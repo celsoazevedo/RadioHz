@@ -1,6 +1,6 @@
 # RadioHz documentation
 
-Version 0.1.0 is under construction. These documents are its specification: they describe how 0.1.0 works, and the code is built to match them. Every change keeps code and documents in step.
+These documents are the specification of RadioHz: they describe how it works, and the code is built to match them. Every change keeps code and documents in step.
 
 ## Start here
 

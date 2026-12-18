@@ -223,7 +223,7 @@ What the recipe holds, by the [Build Metadata Reference](https://f-droid.org/en/
 - [x] Confirm the app ID: `com.celsoazevedo.radiohz`.
 - [x] Create the signing key with the owner, store it outside the repository, and back it up.
 - [x] Register the app ID and the key's SHA-256 fingerprint for Android developer verification, by Google's open-source path ([Android developer verification](#android-developer-verification)), before the APK is published.
-- [ ] Make the GitHub repository public, before the APK is published. The privacy policy's address, About's Source code row, and the issue tracker that the policy and About's Report a problem name all point at it, as do the tag's release that carries the APK and the source F-Droid builds from; while it is private, no one else can open them.
+- [x] Make the GitHub repository public, before the APK is published. The privacy policy's address, About's Source code row, and the issue tracker that the policy and About's Report a problem name all point at it, as do the tag's release that carries the APK and the source F-Droid builds from; while it is private, no one else can open them.
 - [ ] Build, sign, test and publish the APK by [The APK](#the-apk). Its step 5, the signed APK installed and walked through on Android 10, 14, 16 and 17, holds for every release, and for the bundle's APKs before Google Play.
 - [x] App icon: the On air logo in the Blue theme's colours, as an adaptive icon with a monochrome layer ([design-system.md](design-system.md#the-app-icon)).
 - [x] README and a changelog.
