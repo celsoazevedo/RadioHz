@@ -117,6 +117,7 @@ fun ComposeTestRule.assertAccessible() {
                                     anyOf(
                                         SameTextAsNoOtherControl,
                                         TextAtAScrollingEdge,
+                                        TextBoxesMissingTheText,
                                         TextUnderAWindow,
                                         underASnackbar,
                                     )
@@ -124,6 +125,7 @@ fun ComposeTestRule.assertAccessible() {
                                     anyOf(
                                         SameTextAsNoOtherControl,
                                         TextAtAScrollingEdge,
+                                        TextBoxesMissingTheText,
                                         underASnackbar,
                                     )
                                 },
@@ -151,6 +153,30 @@ private object TextAtAScrollingEdge : TypeSafeMatcher<AccessibilityViewCheckResu
         result.sourceCheckClass == TextContrastCheck::class.java &&
             result.metadata?.getBoolean(TextContrastCheck.KEY_IS_AGAINST_SCROLLABLE_EDGE, false) ==
                 true
+}
+
+/**
+ * The framework's estimates of text contrast for a text whose characters' boxes miss the text as
+ * drawn: no box is wider than a pixel. The framework judges a text by the pixels inside the union
+ * of its characters' boxes, when there are any (TextContrastCheck.attemptHeavyweightEval,
+ * Accessibility Test Framework 4.1.1). For a short right-to-left line in a wider column, Compose's
+ * getBoundingBox places the boxes beyond the text as drawn, by the room left in the column; clipped
+ * to the text's bounds, those of a line about half the column's width collapse to a column a pixel
+ * wide at its edge, as About's "Licences for what we use" in the pseudo-locale ar-XB, where the
+ * framework reads the blurred edge of a letter as a pale foreground. A box of a pixel or less holds
+ * no letter, so the estimate is of no text. Any box wider, even boxes that cover only part of the
+ * line, is judged as the framework gives it.
+ */
+private object TextBoxesMissingTheText : TypeSafeMatcher<AccessibilityViewCheckResult>() {
+    override fun describeTo(description: Description) {
+        description.appendText("text contrast estimated from character boxes that miss the text")
+    }
+
+    override fun matchesSafely(result: AccessibilityViewCheckResult): Boolean {
+        if (result.sourceCheckClass != TextContrastCheck::class.java) return false
+        val boxes = result.element?.textCharacterLocations.orEmpty()
+        return boxes.isNotEmpty() && boxes.all { it.width <= 1 }
+    }
 }
 
 /**

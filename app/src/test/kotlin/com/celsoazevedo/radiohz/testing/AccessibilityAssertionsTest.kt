@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +42,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -54,6 +57,7 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -500,6 +504,36 @@ class AccessibilityAssertionsTest {
         assertTrue(error.message, error.message!!.contains("contrast ratio is 4.29"))
     }
 
+    /**
+     * A short right-to-left line narrower than its column, such as About's "Licences for what we
+     * use" in the pseudo-locale ar-XB: Compose gives its characters boxes beyond the text as drawn,
+     * clipped to a column a pixel wide at its edge, and the framework, which judges a text by the
+     * pixels inside its characters' boxes, read the edge of a letter there as a pale foreground.
+     */
+    @Test
+    @Config(qualifiers = "w411dp-xhdpi")
+    fun passesAShortRightToLeftLineWhoseCharacterBoxesMissTheText() {
+        show { ShortRightToLeftLine(PASSING_GREY) }
+
+        compose.assertAccessible()
+    }
+
+    /**
+     * The same line drawn faint, as wide as its column, so that its characters' boxes cover it,
+     * fails: a right-to-left text is still judged by its own pixels.
+     */
+    @Test
+    @Config(qualifiers = "w411dp-xhdpi")
+    fun failsAFaintRightToLeftLine() {
+        show { ShortRightToLeftLine(FAINT, Modifier.fillMaxWidth()) }
+
+        val error =
+            assertThrows(AccessibilityViewCheckException::class.java) {
+                compose.assertAccessible()
+            }
+        assertTrue(error.message, error.message!!.contains("contrast ratio"))
+    }
+
     @Test
     @Config(fontScale = 2f)
     fun failsOnTextClippedAtMaxLinesWithoutAnEllipsis() {
@@ -647,6 +681,28 @@ class AccessibilityAssertionsTest {
         }
     }
 
+    /**
+     * A short line in a right-to-left layout, in [colour] on white, as the pseudo-locale ar-XB
+     * writes it: each word between a right-to-left override and its pop. Its column, 323 dp, is
+     * just under twice the line's width, so that Compose's boxes for it collapse to a pixel at its
+     * edge, unless [modifier] makes the text as wide as the column.
+     */
+    @Composable
+    private fun ShortRightToLeftLine(colour: Color, modifier: Modifier = Modifier) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Surface(color = Color.White) {
+                Column(Modifier.width(323.dp)) {
+                    Text(
+                        SHORT_RIGHT_TO_LEFT,
+                        modifier,
+                        color = colour,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
+    }
+
     /** Shows [content] in a theme, as every screen is, so that text has a font size. */
     private fun show(content: @Composable () -> Unit) {
         compose.setContent { MaterialTheme(content = content) }
@@ -660,6 +716,10 @@ class AccessibilityAssertionsTest {
         const val FOURTH_LABEL = "Share"
         const val LONG_TEXT = "Radio Paradise Main Mix, eclectic online radio from California"
         const val TIMES = "Today, 13:30 - 14:30"
+        const val SHORT_RIGHT_TO_LEFT =
+            "\u200F\u202ELicences\u202C\u200F \u200F\u202Efor\u202C\u200F " +
+                "\u200F\u202Ewhat\u202C\u200F \u200F\u202Ewe\u202C\u200F " +
+                "\u200F\u202Euse\u202C\u200F"
 
         /** A grey with too little contrast for text on Material's light surface: about 2.5 to 1. */
         val FAINT = Color(0xFF9E9E9E)
