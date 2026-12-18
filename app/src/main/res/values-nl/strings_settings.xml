@@ -181,13 +181,15 @@
     <string name="help_exit">Afsluiten in het menu stopt de radio en elke opname, en sluit de app. Als u de app op een andere manier verlaat, blijft de radio spelen.</string>
 
     <string name="about_report_problem">Probleem melden</string>
+    <string name="about_report_problem_detail">Via GitHub-issues</string>
 
     <string name="about_version">Versie %1$s</string>
     <string name="about_licence">Licentie</string>
     <string name="about_source_code">Broncode</string>
     <string name="about_privacy_policy">Privacybeleid</string>
     <string name="about_privacy_policy_detail">Wat het apparaat verlaat en wat erop wordt opgeslagen</string>
-    <string name="about_licences_detail">De bibliotheken waarmee RadioHz is gebouwd</string>
+    <string name="about_more">Meer</string>
+    <string name="about_licences_detail">Licenties van wat we gebruiken</string>
 
     <string name="licences_title">Licenties (open source)</string>
     <string name="licences_intro">RadioHz is gebouwd met deze bibliotheken, alle open source en elk onder de licentie die erbij staat vermeld.</string>

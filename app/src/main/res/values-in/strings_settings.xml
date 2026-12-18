@@ -180,13 +180,15 @@
     <string name="help_exit">Keluar, di menu, menghentikan radio dan perekaman apa pun, lalu menutup aplikasi. Jika Anda meninggalkan aplikasi dengan cara lain, radio terus diputar.</string>
 
     <string name="about_report_problem">Laporkan masalah</string>
+    <string name="about_report_problem_detail">Melalui issue GitHub</string>
 
     <string name="about_version">Versi %1$s</string>
     <string name="about_licence">Lisensi</string>
     <string name="about_source_code">Kode sumber</string>
     <string name="about_privacy_policy">Kebijakan privasi</string>
     <string name="about_privacy_policy_detail">Apa yang keluar dari perangkat dan apa yang disimpan di dalamnya</string>
-    <string name="about_licences_detail">Library yang digunakan untuk membangun RadioHz</string>
+    <string name="about_more">Lainnya</string>
+    <string name="about_licences_detail">Lisensi untuk apa yang kami gunakan</string>
 
     <string name="licences_title">Lisensi open source</string>
     <string name="licences_intro">RadioHz dibangun dengan library open source berikut, masing-masing di bawah lisensi yang disebutkan bersamanya.</string>

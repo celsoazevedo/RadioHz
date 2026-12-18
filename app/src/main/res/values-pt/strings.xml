@@ -9,7 +9,7 @@
     <string name="menu_add_station">Adicionar uma estação</string>
     <string name="menu_settings">Definições</string>
     <string name="menu_help">Ajuda</string>
-    <string name="menu_about">Acerca de</string>
+    <string name="menu_about">Sobre</string>
     <string name="menu_exit">Sair</string>
 
     <string name="end_recording_title">Parar a gravação?</string>

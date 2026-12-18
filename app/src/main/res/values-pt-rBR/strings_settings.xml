@@ -182,13 +182,15 @@
     <string name="help_exit">Sair, no menu, interrompe o rádio e qualquer gravação e fecha o app. Se você sair do app de outra forma, o rádio continua tocando.</string>
 
     <string name="about_report_problem">Relatar um problema</string>
+    <string name="about_report_problem_detail">Pelas issues do GitHub</string>
 
     <string name="about_version">Versão %1$s</string>
     <string name="about_licence">Licença</string>
     <string name="about_source_code">Código-fonte</string>
     <string name="about_privacy_policy">Política de privacidade</string>
     <string name="about_privacy_policy_detail">O que sai do dispositivo e o que fica armazenado nele</string>
-    <string name="about_licences_detail">As bibliotecas usadas para criar o RadioHz</string>
+    <string name="about_more">Mais</string>
+    <string name="about_licences_detail">Licenças do que usamos</string>
 
     <string name="licences_title">Licenças de código aberto</string>
     <string name="licences_intro">O RadioHz é feito com estas bibliotecas de código aberto, cada uma sob a licença indicada.</string>

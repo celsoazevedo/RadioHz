@@ -181,13 +181,15 @@
     <string name="help_exit">मेन्यू में बाहर निकलें रेडियो और किसी भी रिकॉर्डिंग को रोकता है, और ऐप बंद कर देता है। अगर आप ऐप किसी और तरीके से छोड़ते हैं, तो रेडियो चलता रहता है।</string>
 
     <string name="about_report_problem">समस्या की शिकायत करें</string>
+    <string name="about_report_problem_detail">GitHub Issues के माध्यम से</string>
 
     <string name="about_version">वर्शन %1$s</string>
     <string name="about_licence">लाइसेंस</string>
     <string name="about_source_code">सोर्स कोड</string>
     <string name="about_privacy_policy">निजता नीति</string>
     <string name="about_privacy_policy_detail">क्या डिवाइस से बाहर जाता है और क्या उसमें सेव रहता है</string>
-    <string name="about_licences_detail">वे लाइब्रेरी जिनसे RadioHz बना है</string>
+    <string name="about_more">अधिक</string>
+    <string name="about_licences_detail">हम जो उपयोग करते हैं, उनके लाइसेंस</string>
 
     <string name="licences_title">ओपन-सोर्स लाइसेंस</string>
     <string name="licences_intro">RadioHz इन ओपन-सोर्स लाइब्रेरी से बना है, और हर लाइब्रेरी अपने साथ बताए गए लाइसेंस के तहत है।</string>

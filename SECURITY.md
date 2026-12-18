@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Report it privately through GitHub's private vulnerability reporting: open the repository's **Security** tab at [github.com/celsoazevedo/radiohz](https://github.com/celsoazevedo/radiohz) and choose **Report a vulnerability**.
+Report it privately through GitHub's private vulnerability reporting: open the repository's **Security** tab at [github.com/celsoazevedo/RadioHz](https://github.com/celsoazevedo/RadioHz) and choose **Report a vulnerability**.
 
 Do not open a public issue for a vulnerability.
 

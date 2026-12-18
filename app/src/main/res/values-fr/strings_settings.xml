@@ -183,13 +183,15 @@
     <string name="help_exit">Quitter, dans le menu, arrête la radio et tout enregistrement, puis ferme l\'application. Si vous quittez l\'application autrement, la lecture continue.</string>
 
     <string name="about_report_problem">Signaler un problème</string>
+    <string name="about_report_problem_detail">Via les tickets GitHub</string>
 
     <string name="about_version">Version %1$s</string>
     <string name="about_licence">Licence</string>
     <string name="about_source_code">Code source</string>
     <string name="about_privacy_policy">Politique de confidentialité</string>
     <string name="about_privacy_policy_detail">Ce qui quitte l\'appareil et ce qui y est stocké</string>
-    <string name="about_licences_detail">Les bibliothèques utilisées par RadioHz</string>
+    <string name="about_more">Plus</string>
+    <string name="about_licences_detail">Licences de ce que nous utilisons</string>
 
     <string name="licences_title">Licences open source</string>
     <string name="licences_intro">RadioHz utilise ces bibliothèques open source, chacune sous la licence indiquée.</string>

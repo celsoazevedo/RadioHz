@@ -386,8 +386,14 @@
     <string name="about_privacy_policy_detail">What leaves the device and what is stored on it</string>
     <!-- Opens the project's list of reported problems on its website. -->
     <string name="about_report_problem">Report a problem</string>
-    <!-- Under Open-source licences: what the page lists. "RadioHz" is the app's name and is not translated. -->
-    <string name="about_licences_detail">The libraries RadioHz is built with</string>
+    <!-- Under Report a problem: where problems are reported, the project's issue tracker on
+         GitHub. "GitHub" is a name and is not translated. -->
+    <string name="about_report_problem_detail">Via GitHub issues</string>
+    <!-- The heading over Open-source licences. -->
+    <string name="about_more">More</string>
+    <!-- Under Open-source licences: what the page lists, the licences of the libraries the app
+         uses. -->
+    <string name="about_licences_detail">Licences for what we use</string>
 
     <!-- About › Open-source licences. -->
     <string name="licences_title">Open-source licences</string>

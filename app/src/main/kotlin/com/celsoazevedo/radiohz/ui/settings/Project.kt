@@ -3,7 +3,7 @@ package com.celsoazevedo.radiohz.ui.settings
 import android.net.Uri
 
 /** The project's repository: About's Source code. */
-internal const val SOURCE_CODE_ADDRESS = "https://github.com/celsoazevedo/radiohz"
+internal const val SOURCE_CODE_ADDRESS = "https://github.com/celsoazevedo/RadioHz"
 
 /**
  * The app's privacy policy, the repository's PRIVACY.md on its website: About's Privacy policy, and

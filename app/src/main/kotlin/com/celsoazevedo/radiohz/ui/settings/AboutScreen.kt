@@ -38,12 +38,12 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
  * About (docs/features/settings-and-menu.md, about): the app's icon, name and version at the top,
- * then three groups, each item with its icon: the licence, which opens its text, the source code,
- * the privacy policy and Report a problem, the project's issue tracker; under "Sources", the
+ * then three groups, each item with its icon: the source code, Report a problem, the project's
+ * issue tracker, the privacy policy and the licence, which opens its text; under "Sources", the
  * directories the stations come from, Radio Browser and the Icecast directory, each by its address;
- * and the open-source licences of the libraries. The source code, the privacy policy, the issue
- * tracker and the directories open in the browser; nothing is downloaded. It shows only what the
- * app holds, so it has no view model.
+ * and under "More", the open-source licences of the libraries. The source code, the issue tracker,
+ * the privacy policy and the directories open in the browser; nothing is downloaded. It shows only
+ * what the app holds, so it has no view model.
  */
 @Composable
 fun AboutScreen(navigator: Navigator) {
@@ -62,20 +62,21 @@ fun AboutScreen(navigator: Navigator) {
             Group {
                 item {
                     ListRow(
-                        headline = stringResource(R.string.about_licence),
-                        supporting = APP_LICENCE,
-                        leading = { TonalIcon(R.drawable.ic_description) },
-                        onClick = { navigator.navigate(Destination.LicenceText(APP_LICENCE)) },
-                        onClickLabel = stringResource(R.string.settings_read),
-                    )
-                }
-                item {
-                    ListRow(
                         headline = stringResource(R.string.about_source_code),
                         supporting = SOURCE_CODE_ADDRESS.removePrefix("https://"),
                         leading = { TonalIcon(R.drawable.ic_code) },
                         trailing = { OpensInBrowser() },
                         onClick = { openPage(SOURCE_CODE_ADDRESS) },
+                        onClickLabel = open,
+                    )
+                }
+                item {
+                    ListRow(
+                        headline = stringResource(R.string.about_report_problem),
+                        supporting = stringResource(R.string.about_report_problem_detail),
+                        leading = { TonalIcon(R.drawable.ic_bug_report) },
+                        trailing = { OpensInBrowser() },
+                        onClick = { openPage(ISSUES_ADDRESS) },
                         onClickLabel = open,
                     )
                 }
@@ -91,12 +92,11 @@ fun AboutScreen(navigator: Navigator) {
                 }
                 item {
                     ListRow(
-                        headline = stringResource(R.string.about_report_problem),
-                        supporting = ISSUES_ADDRESS.removePrefix("https://"),
-                        leading = { TonalIcon(R.drawable.ic_bug_report) },
-                        trailing = { OpensInBrowser() },
-                        onClick = { openPage(ISSUES_ADDRESS) },
-                        onClickLabel = open,
+                        headline = stringResource(R.string.about_licence),
+                        supporting = APP_LICENCE,
+                        leading = { TonalIcon(R.drawable.ic_description) },
+                        onClick = { navigator.navigate(Destination.LicenceText(APP_LICENCE)) },
+                        onClickLabel = stringResource(R.string.settings_read),
                     )
                 }
             }
@@ -122,7 +122,7 @@ fun AboutScreen(navigator: Navigator) {
                     )
                 }
             }
-            Group {
+            Group(heading = stringResource(R.string.about_more)) {
                 item {
                     ListRow(
                         headline = stringResource(R.string.licences_title),

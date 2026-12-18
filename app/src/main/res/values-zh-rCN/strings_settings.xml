@@ -180,13 +180,15 @@
     <string name="help_exit">菜单中的\"退出\"会停止电台和所有录音，并关闭应用。若以其他方式离开应用，电台会继续播放。</string>
 
     <string name="about_report_problem">报告问题</string>
+    <string name="about_report_problem_detail">通过 GitHub Issues</string>
 
     <string name="about_version">版本 %1$s</string>
     <string name="about_licence">许可证</string>
     <string name="about_source_code">源代码</string>
     <string name="about_privacy_policy">隐私政策</string>
     <string name="about_privacy_policy_detail">哪些内容会离开设备，哪些内容存储在设备上</string>
-    <string name="about_licences_detail">构建 RadioHz 所用的库</string>
+    <string name="about_more">更多</string>
+    <string name="about_licences_detail">我们所用软件的许可证</string>
 
     <string name="licences_title">开源许可证</string>
     <string name="licences_intro">RadioHz 使用以下开源库构建，每个库都采用其名称旁注明的许可证。</string>

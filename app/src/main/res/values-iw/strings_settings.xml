@@ -183,13 +183,15 @@
     <string name="help_exit">יציאה, בתפריט, עוצרת את הרדיו ואת כל הקלטה, וסוגרת את האפליקציה. אם יוצאים מהאפליקציה בכל דרך אחרת, הרדיו ממשיך להתנגן.</string>
 
     <string name="about_report_problem">דיווח על בעיה</string>
+    <string name="about_report_problem_detail">דרך ה-Issues ב-GitHub</string>
 
     <string name="about_version">גרסה %1$s</string>
     <string name="about_licence">רישיון</string>
     <string name="about_source_code">קוד מקור</string>
     <string name="about_privacy_policy">מדיניות פרטיות</string>
     <string name="about_privacy_policy_detail">מה יוצא מהמכשיר ומה נשמר בו</string>
-    <string name="about_licences_detail">הספריות שבעזרתן נבנתה RadioHz</string>
+    <string name="about_more">עוד</string>
+    <string name="about_licences_detail">רישיונות של מה שאנו משתמשים בו</string>
 
     <string name="licences_title">רישיונות קוד פתוח</string>
     <string name="licences_intro">האפליקציה RadioHz נבנתה בעזרת ספריות הקוד הפתוח האלה, כל אחת ברישיון שמצוין לצידה.</string>

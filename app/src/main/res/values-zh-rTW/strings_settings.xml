@@ -180,13 +180,15 @@
     <string name="help_exit">選單中的「結束」會停止廣播和任何錄音，並關閉應用程式。若以其他方式離開應用程式，廣播會繼續播放。</string>
 
     <string name="about_report_problem">回報問題</string>
+    <string name="about_report_problem_detail">透過 GitHub Issues</string>
 
     <string name="about_version">版本 %1$s</string>
     <string name="about_licence">授權</string>
     <string name="about_source_code">原始碼</string>
     <string name="about_privacy_policy">隱私權政策</string>
     <string name="about_privacy_policy_detail">哪些資料會離開裝置，以及哪些資料儲存在裝置上</string>
-    <string name="about_licences_detail">RadioHz 使用的程式庫</string>
+    <string name="about_more">更多</string>
+    <string name="about_licences_detail">我們所用軟體的授權</string>
 
     <string name="licences_title">開放原始碼授權</string>
     <string name="licences_intro">RadioHz 使用以下開放原始碼程式庫建構而成，各程式庫採用的授權標示於其名稱旁。</string>

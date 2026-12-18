@@ -183,13 +183,15 @@
     <string name="help_exit">Пункт Вийти в меню зупиняє радіо та будь-який запис і закриває застосунок. Якщо вийти із застосунку іншим способом, радіо гратиме далі.</string>
 
     <string name="about_report_problem">Повідомити про проблему</string>
+    <string name="about_report_problem_detail">Через Issues на GitHub</string>
 
     <string name="about_version">Версія %1$s</string>
     <string name="about_licence">Ліцензія</string>
     <string name="about_source_code">Вихідний код</string>
     <string name="about_privacy_policy">Політика конфіденційності</string>
     <string name="about_privacy_policy_detail">Що залишає пристрій і що на ньому зберігається</string>
-    <string name="about_licences_detail">Бібліотеки, використані в RadioHz</string>
+    <string name="about_more">Ще</string>
+    <string name="about_licences_detail">Ліцензії того, що ми використовуємо</string>
 
     <string name="licences_title">Ліцензії відкритого коду</string>
     <string name="licences_intro">RadioHz створено з використанням цих бібліотек із відкритим кодом, кожна з яких поширюється за вказаною біля неї ліцензією.</string>

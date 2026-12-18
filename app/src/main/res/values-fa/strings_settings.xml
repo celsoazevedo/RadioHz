@@ -182,13 +182,15 @@
     <string name="help_exit">خروج در منو رادیو و هر ضبطی را متوقف می‌کند و برنامه را می‌بندد. اگر به شیوه دیگری از برنامه خارج شوید، رادیو به پخش ادامه می‌دهد.</string>
 
     <string name="about_report_problem">گزارش مشکل</string>
+    <string name="about_report_problem_detail">از طریق Issues در GitHub</string>
 
     <string name="about_version">نسخه %1$s</string>
     <string name="about_licence">مجوز</string>
     <string name="about_source_code">کد منبع</string>
     <string name="about_privacy_policy">خط‌مشی رازداری</string>
     <string name="about_privacy_policy_detail">آنچه از دستگاه خارج می‌شود و آنچه روی آن ذخیره می‌شود</string>
-    <string name="about_licences_detail">کتابخانه‌هایی که RadioHz با آن‌ها ساخته شده است</string>
+    <string name="about_more">بیشتر</string>
+    <string name="about_licences_detail">مجوزهای آنچه استفاده می‌کنیم</string>
 
     <string name="licences_title">مجوزهای متن‌باز</string>
     <string name="licences_intro">برای ساخت RadioHz از این کتابخانه‌های متن‌باز استفاده شده است که هر کدام تحت مجوزی است که کنار نامش آمده است.</string>

@@ -180,13 +180,15 @@
     <string name="help_exit">メニューの「終了」は、ラジオと録音を停止し、アプリを閉じます。それ以外の方法でアプリを離れた場合、ラジオは再生を続けます。</string>
 
     <string name="about_report_problem">問題を報告</string>
+    <string name="about_report_problem_detail">GitHub の Issues から</string>
 
     <string name="about_version">バージョン %1$s</string>
     <string name="about_licence">ライセンス</string>
     <string name="about_source_code">ソースコード</string>
     <string name="about_privacy_policy">プライバシーポリシー</string>
     <string name="about_privacy_policy_detail">デバイスから送信される情報と、保存される情報</string>
-    <string name="about_licences_detail">RadioHzが使用するライブラリ</string>
+    <string name="about_more">その他</string>
+    <string name="about_licences_detail">使用しているソフトウェアのライセンス</string>
 
     <string name="licences_title">オープンソースライセンス</string>
     <string name="licences_intro">RadioHzは以下のオープンソースライブラリを使用しています。各ライブラリは、併記されたライセンスの下で提供されています。</string>

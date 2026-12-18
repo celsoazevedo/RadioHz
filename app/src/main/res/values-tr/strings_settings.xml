@@ -181,13 +181,15 @@
     <string name="help_exit">Menüdeki Çıkış, radyoyu ve süren kaydı durdurur, uygulamayı kapatır. Uygulamadan başka bir yolla çıkarsanız radyo çalmaya devam eder.</string>
 
     <string name="about_report_problem">Sorun bildir</string>
+    <string name="about_report_problem_detail">GitHub Issues üzerinden</string>
 
     <string name="about_version">Sürüm %1$s</string>
     <string name="about_licence">Lisans</string>
     <string name="about_source_code">Kaynak kodu</string>
     <string name="about_privacy_policy">Gizlilik politikası</string>
     <string name="about_privacy_policy_detail">Cihazdan neler ayrılır ve cihazda neler saklanır</string>
-    <string name="about_licences_detail">RadioHz yapımında kullanılan kütüphaneler</string>
+    <string name="about_more">Daha fazla</string>
+    <string name="about_licences_detail">Kullandıklarımızın lisansları</string>
 
     <string name="licences_title">Açık kaynak lisansları</string>
     <string name="licences_intro">RadioHz, her biri yanında adı belirtilen lisansla sunulan bu açık kaynak kütüphanelerle geliştirilmiştir.</string>

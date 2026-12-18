@@ -68,9 +68,8 @@ class HelpAndAboutScreenTest {
         return intent.dataString
     }
 
-    /** A row that opens [text], which reads where it goes. */
-    private fun link(text: String) =
-        compose.onNode(hasClickAction() and hasText(text, substring = true))
+    /** The row whose first line is [text], which reads where it goes. */
+    private fun link(text: String) = compose.onNode(hasClickAction() and hasText(text))
 
     /** The text of each row of the list, as the row reads it: its lines, in order. */
     private fun rows(): List<List<String>> =
@@ -217,7 +216,7 @@ class HelpAndAboutScreenTest {
     /**
      * About reads row by row, in the order it shows, each row one item: first the header, once, as
      * the app's name and version, its icon a picture that says nothing; then the rows, with the
-     * sources' heading over theirs.
+     * headings Sources and More over theirs.
      */
     @Test
     fun aboutReadsRowByRowInOrder() {
@@ -226,16 +225,16 @@ class HelpAndAboutScreenTest {
         assertEquals(
             listOf(
                 "RadioHz, Version ${builtVersionName()}",
-                "Licence, MIT {click: Read}",
-                "Source code, github.com/celsoazevedo/radiohz, Opens in browser {click: Open}",
+                "Source code, github.com/celsoazevedo/RadioHz, Opens in browser {click: Open}",
+                "Report a problem, Via GitHub issues, Opens in browser {click: Open}",
                 "Privacy policy, What leaves the device and what is stored on it, " +
                     "Opens in browser {click: Open}",
-                "Report a problem, github.com/celsoazevedo/radiohz/issues, " +
-                    "Opens in browser {click: Open}",
+                "Licence, MIT {click: Read}",
                 "Sources [heading]",
                 "Radio Browser, $RADIO_BROWSER_SHOWN_ADDRESS, Opens in browser {click: Open}",
                 "Icecast directory, dir.xiph.org, Opens in browser {click: Open}",
-                "Open-source licences, The libraries RadioHz is built with {click: Open}",
+                "More [heading]",
+                "Open-source licences, Licences for what we use {click: Open}",
             ),
             readInOrder(),
         )
@@ -276,7 +275,7 @@ class HelpAndAboutScreenTest {
 
         link("Report a problem").performScrollTo().performClick()
 
-        assertEquals("https://github.com/celsoazevedo/radiohz/issues", openedPage())
+        assertEquals("https://github.com/celsoazevedo/RadioHz/issues", openedPage())
     }
 
     /** On a phone with no browser, Report a problem says so, and the page stays as it was. */
@@ -320,12 +319,12 @@ class HelpAndAboutScreenTest {
         compose.showSettingsPage(graph, Destination.About, navigator)
 
         assertEquals(
-            listOf("Read", "Open", "Open", "Open", "Open", "Open", "Open"),
+            listOf("Open", "Open", "Open", "Read", "Open", "Open", "Open"),
             listOf(
-                    "Licence",
                     "Source code",
-                    "Privacy policy",
                     "Report a problem",
+                    "Privacy policy",
+                    "Licence",
                     "Radio Browser",
                     "Icecast directory",
                     "Open-source licences",
@@ -346,8 +345,9 @@ class HelpAndAboutScreenTest {
 
     /**
      * About shows the header, the app's name over its version in one item, then its rows, Report a
-     * problem with the issue tracker's address among them, the two sources under their heading. The
-     * old credit row, "Stations from radio-browser.info", is gone.
+     * problem saying it goes through GitHub's issues among them, the two sources under their
+     * heading, and Open-source licences under More. There is no credit row, "Stations from
+     * radio-browser.info".
      */
     @Test
     fun aboutShowsTheHeaderLicenceSourceCodeAndSources() {
@@ -358,16 +358,15 @@ class HelpAndAboutScreenTest {
             .onNode(hasText("RadioHz") and hasText("Version ${builtVersionName()}"))
             .assertIsDisplayed()
         compose.onNodeWithText("MIT").assertIsDisplayed()
-        compose.onNodeWithText("github.com/celsoazevedo/radiohz").assertIsDisplayed()
+        compose.onNodeWithText("github.com/celsoazevedo/RadioHz").assertIsDisplayed()
         link("Privacy policy").assertIsDisplayed()
-        link("Report a problem")
-            .assert(hasText("github.com/celsoazevedo/radiohz/issues"))
-            .assertIsDisplayed()
+        link("Report a problem").assert(hasText("Via GitHub issues")).assertIsDisplayed()
         compose.onNodeWithText("Sources").assert(isHeading())
         link("Radio Browser").assert(hasText(RADIO_BROWSER_SHOWN_ADDRESS)).assertIsDisplayed()
         link("Icecast directory").assert(hasText("dir.xiph.org")).assertIsDisplayed()
         compose.onAllNodesWithText("Stations from", substring = true).assertCountEquals(0)
-        link("Open-source licences").assertIsDisplayed()
+        compose.onNodeWithText("More").assert(isHeading())
+        link("Open-source licences").assert(hasText("Licences for what we use")).assertIsDisplayed()
         compose.assertAccessible()
     }
 
@@ -415,7 +414,7 @@ class HelpAndAboutScreenTest {
 
         link("Source code").performClick()
 
-        assertEquals("https://github.com/celsoazevedo/radiohz", openedPage())
+        assertEquals("https://github.com/celsoazevedo/RadioHz", openedPage())
     }
 
     @Test
@@ -451,7 +450,7 @@ class HelpAndAboutScreenTest {
 
         link("Privacy policy").performClick()
 
-        assertEquals("https://github.com/celsoazevedo/radiohz/blob/main/PRIVACY.md", openedPage())
+        assertEquals("https://github.com/celsoazevedo/RadioHz/blob/main/PRIVACY.md", openedPage())
         assertTrue("no PRIVACY.md in the repository", File(SourceTree.root, "PRIVACY.md").isFile)
     }
 

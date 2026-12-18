@@ -186,13 +186,15 @@
     <string name="help_exit">يوقف الخروج، في القائمة، الراديو وأي تسجيل، ويغلق التطبيق. إذا غادرت التطبيق بأي طريقة أخرى، يستمر الراديو في العمل.</string>
 
     <string name="about_report_problem">الإبلاغ عن مشكلة</string>
+    <string name="about_report_problem_detail">عبر بلاغات GitHub</string>
 
     <string name="about_version">الإصدار %1$s</string>
     <string name="about_licence">الترخيص</string>
     <string name="about_source_code">رمز المصدر</string>
     <string name="about_privacy_policy">سياسة الخصوصية</string>
     <string name="about_privacy_policy_detail">ما يغادر الجهاز وما يُخزَّن عليه</string>
-    <string name="about_licences_detail">المكتبات المستخدمة في بناء RadioHz</string>
+    <string name="about_more">المزيد</string>
+    <string name="about_licences_detail">تراخيص ما نستخدمه</string>
 
     <string name="licences_title">تراخيص البرامج المفتوحة المصدر</string>
     <string name="licences_intro">بُني RadioHz باستخدام هذه المكتبات المفتوحة المصدر، وكل منها بموجب الترخيص المذكور معها.</string>

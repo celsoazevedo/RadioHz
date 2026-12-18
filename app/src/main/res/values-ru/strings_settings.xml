@@ -183,13 +183,15 @@
     <string name="help_exit">Пункт \"Выйти\" в меню останавливает радио и любую запись и закрывает приложение. Если вы покидаете приложение иначе, радио продолжает играть.</string>
 
     <string name="about_report_problem">Сообщить о проблеме</string>
+    <string name="about_report_problem_detail">Через Issues на GitHub</string>
 
     <string name="about_version">Версия %1$s</string>
     <string name="about_licence">Лицензия</string>
     <string name="about_source_code">Исходный код</string>
     <string name="about_privacy_policy">Политика конфиденциальности</string>
     <string name="about_privacy_policy_detail">Что покидает устройство и что на нем хранится</string>
-    <string name="about_licences_detail">Библиотеки, на которых построено приложение RadioHz</string>
+    <string name="about_more">Ещё</string>
+    <string name="about_licences_detail">Лицензии того, что мы используем</string>
 
     <string name="licences_title">Лицензии открытого ПО</string>
     <string name="licences_intro">Приложение RadioHz построено на этих библиотеках с открытым исходным кодом, каждая под лицензией, указанной рядом с ней.</string>

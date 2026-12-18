@@ -15,6 +15,7 @@
     <string name="help_favourites">Tap the heart on a station to add it to Favorites. You can sort them, show them as a list or a grid, or put them in your own order: press and hold a favorite, then choose Reorder.</string>
     <string name="help_backup">Settings › Export backup saves your favorites, the stations you added, your history and your settings to a file. Use Import backup, on this device or a new one, to bring them back. Recordings are not included.</string>
     <string name="about_licence">License</string>
+    <string name="about_licences_detail">Licenses for what we use</string>
     <string name="licences_title">Open-source licenses</string>
     <string name="licences_intro">RadioHz is built with these open-source libraries, each under the license named with it.</string>
     <string name="licences_texts">License texts</string>

@@ -183,13 +183,15 @@
     <string name="help_exit">Opcja Zakończ w menu zatrzymuje radio i nagrywanie oraz zamyka aplikację. Jeśli opuścisz aplikację w inny sposób, radio gra dalej.</string>
 
     <string name="about_report_problem">Zgłoś problem</string>
+    <string name="about_report_problem_detail">Przez zgłoszenia w serwisie GitHub</string>
 
     <string name="about_version">Wersja %1$s</string>
     <string name="about_licence">Licencja</string>
     <string name="about_source_code">Kod źródłowy</string>
     <string name="about_privacy_policy">Polityka prywatności</string>
     <string name="about_privacy_policy_detail">Co opuszcza urządzenie i co jest na nim przechowywane</string>
-    <string name="about_licences_detail">Biblioteki, z których zbudowano RadioHz</string>
+    <string name="about_more">Więcej</string>
+    <string name="about_licences_detail">Licencje tego, czego używamy</string>
 
     <string name="licences_title">Licencje open source</string>
     <string name="licences_intro">Aplikację RadioHz zbudowano z użyciem poniższych bibliotek open source, z których każda jest objęta licencją podaną przy niej.</string>

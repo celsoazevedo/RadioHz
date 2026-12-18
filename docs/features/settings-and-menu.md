@@ -312,17 +312,17 @@ A short built-in help page, in topics, each a heading in bold and a short text i
 
 At the top, centred, the app's icon, 88 dp, over the app's name, "RadioHz", and "Version 0.1", its version name. The icon is the app icon as a launcher shows it, drawn from the adaptive icon's two layers, not from a picture: the middle 72 dp of their 108 dp canvas, in a rounded square whose corners are 30% of its side ([design-system.md](../design-system.md#the-app-icon)). TalkBack reads the header once, as the name and the version; the icon is a picture only.
 
-Then three groups: Licence, Source code, Privacy policy and Report a problem; under the heading "Sources", the directories the stations come from, Radio Browser and the Icecast directory; Open-source licences. Each item has its icon in a tonal circle (in brackets), as every item of a group of icon-led items has its icon ([design-system.md](../design-system.md#icons)). The Icecast directory shows whether or not it is switched on in Settings › Sources. The links that open in the browser end in the open-in-browser icon (`ic_open_in_new`). On a small phone at 200%, beside its icon, "radio-browser.info" is too long for the line, so Radio Browser's address wraps after its hyphen, never inside a word: a zero-width space after the hyphen is the place, as Android's line breaker does not break after a hyphen inside a word.
+Then three groups: Source code, Report a problem, Privacy policy and Licence; under the heading "Sources", the directories the stations come from, Radio Browser and the Icecast directory; under the heading "More", Open-source licences. Each item has its icon in a tonal circle (in brackets), as every item of a group of icon-led items has its icon ([design-system.md](../design-system.md#icons)). The Icecast directory shows whether or not it is switched on in Settings › Sources. The links that open in the browser end in the open-in-browser icon (`ic_open_in_new`). On a small phone at 200%, beside its icon, "radio-browser.info" is too long for the line, so Radio Browser's address wraps after its hyphen, never inside a word: a zero-width space after the hyphen is the place, as Android's line breaker does not break after a hyphen inside a word.
 
 | Item | Content |
 |---|---|
+| Source code (`ic_code`) | github.com/celsoazevedo/RadioHz, opened in the browser |
+| Report a problem (`ic_bug_report`) | "Via GitHub issues". Opens the project's issue tracker in the browser (github.com/celsoazevedo/RadioHz/issues) |
+| Privacy policy (`ic_shield`) | "What leaves the device and what is stored on it". Opens the repository's `PRIVACY.md` in the browser (github.com/celsoazevedo/RadioHz/blob/main/PRIVACY.md), the address given to Google Play too ([release.md](../release.md#google-play)) |
 | Licence (`ic_description`) | MIT. Opens the licence's text in the app ([A licence's text](#about--a-licences-text)) |
-| Source code (`ic_code`) | github.com/celsoazevedo/radiohz, opened in the browser |
-| Privacy policy (`ic_shield`) | "What leaves the device and what is stored on it". Opens the repository's `PRIVACY.md` in the browser (github.com/celsoazevedo/radiohz/blob/main/PRIVACY.md), the address given to Google Play too ([release.md](../release.md#google-play)) |
-| Report a problem (`ic_bug_report`) | github.com/celsoazevedo/radiohz/issues. Opens the project's issue tracker in the browser |
 | Radio Browser (`ic_public`, its icon in Sources) | radio-browser.info. Opens its website in the browser (https://www.radio-browser.info) |
 | Icecast directory (`ic_radio`, its icon in Sources) | dir.xiph.org. Opens its website in the browser (https://dir.xiph.org) |
-| Open-source licences (`ic_info_i`) | "The libraries RadioHz is built with". Opens About › Open-source licences |
+| Open-source licences (`ic_info_i`, under "More") | "Licences for what we use". Opens About › Open-source licences |
 
 The header's lines and every item's lines show whole, at any text size, since they are what the page is for ([design-system.md](../design-system.md#text-length)).
 

@@ -49,4 +49,4 @@ The developer keeps nothing, since nothing reaches the developer. Radio Browser,
 
 ## Questions
 
-Ask about this policy in the project's issue tracker: https://github.com/celsoazevedo/radiohz/issues. Issues are public, so do not post personal details there.
+Ask about this policy in the project's issue tracker: https://github.com/celsoazevedo/RadioHz/issues. Issues are public, so do not post personal details there.
