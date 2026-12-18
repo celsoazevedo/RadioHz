@@ -182,7 +182,7 @@
     <string name="help_exit">Sair, no menu, desliga a rádio, termina qualquer gravação e fecha a aplicação. Se sair da aplicação de outra forma, a rádio continua a tocar.</string>
 
     <string name="about_report_problem">Comunicar um problema</string>
-    <string name="about_report_problem_detail">Através das issues do GitHub</string>
+    <string name="about_report_problem_detail">Através do GitHub</string>
 
     <string name="about_version">Versão %1$s</string>
     <string name="about_licence">Licença</string>
