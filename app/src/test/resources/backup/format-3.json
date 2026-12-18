@@ -1,0 +1,12 @@
+[
+{"type":"radiohz_backup","version":3,"types":["favourites","own_stations","history","tracks","settings"]},
+{"type":"settings","settings":{"theme":"pink","wallpaper_colours":false,"mode":"system","pure_black":true,"favourites_sort":"your_order","favourites_view":"list","history":true,"recording":true,"continue_after_pause":false,"start_page":"automatic","keep_history":"three_months","keep_recordings":"forever","recording_place":"phone","recording_format":"automatic","converted_format":"opus","opus_bitrate":96,"aac_bitrate":128,"recording_limit":"no_limit","icecast_directory":false,"icecast_update":"every_2_weeks","icecast_wifi_only":false,"buffer_before_playing":"standard","keep_trying":"2_minutes","sleep_timer_minutes":15}},
+{"type":"station","station":{"stationuuid":"00000000-0000-4000-8000-000000000001","name":"Station 1","url":"https://stream.example/1","url_resolved":"https://stream.example/1/live","homepage":"https://one.example/","favicon":"https://one.example/logo.png","tags":"jazz,swing","countrycode":"PT","state":"Porto","codec":"AAC","bitrate":96,"hls":1},"source":"radio_browser"},
+{"type":"station","station":{"stationuuid":"00000000-0000-4000-8000-000000000002","name":"Station 2","url":"https://stream.example/2","url_resolved":"","homepage":"","favicon":"","tags":"","countrycode":"","state":"","codec":"MP3","bitrate":128,"hls":0},"source":"own"},
+{"type":"favourite","station_id":"00000000-0000-4000-8000-000000000002","position":0,"added_at":1796580000000},
+{"type":"favourite","station_id":"00000000-0000-4000-8000-000000000001","position":1,"added_at":1796580005000,"played_at":1796580009000},
+{"type":"session","id":1,"station_id":"00000000-0000-4000-8000-000000000001","started_at":1796580000000,"ended_at":1796580600000,"last_heard_at":1796580600000,"sent_song_info":true},
+{"type":"session","id":2,"station_id":"00000000-0000-4000-8000-000000000002","started_at":1796580900000,"ended_at":1796581000000,"last_heard_at":1796581000000,"sent_song_info":false},
+{"type":"track","station_id":"00000000-0000-4000-8000-000000000001","session_id":1,"played_at":1796580030000,"text":"Artist - Title"},
+{"type":"track","station_id":"00000000-0000-4000-8000-000000000002","played_at":1796580090000,"text":"Jingle"}
+]

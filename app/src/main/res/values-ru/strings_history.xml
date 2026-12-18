@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="history_tab_listening">Прослушанное</string>
+    <string name="history_tab_tracks">Треки</string>
+    <string name="history_tab_recordings">Записи</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s трек</item>
+        <item quantity="few">%1$s трека</item>
+        <item quantity="many">%1$s треков</item>
+        <item quantity="other">%1$s трека</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Воспроизвести станцию %1$s</string>
+    <string name="history_copy_song">Копировать трек %1$s</string>
+    <string name="history_show_songs">Показать треки</string>
+    <string name="history_listen">Слушать</string>
+
+    <string name="history_listening_empty">История прослушивания пока пуста</string>
+    <string name="history_listening_error">Не удалось загрузить историю прослушивания</string>
+    <string name="history_tracks_empty">Прослушанных треков пока нет</string>
+    <string name="history_tracks_empty_station">На этой станции пока нет прослушанных треков</string>
+    <string name="history_tracks_error">Не удалось загрузить прослушанные треки</string>
+    <string name="history_retry_beside">Повторить загрузку треков рядом со списком</string>
+    <string name="history_session_no_songs">Нет треков</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Удалить %1$s элемент из истории прослушивания?</item>
+        <item quantity="few">Удалить %1$s элемента из истории прослушивания?</item>
+        <item quantity="many">Удалить %1$s элементов из истории прослушивания?</item>
+        <item quantity="other">Удалить %1$s элемента из истории прослушивания?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Удалить %1$s трек?</item>
+        <item quantity="few">Удалить %1$s трека?</item>
+        <item quantity="many">Удалить %1$s треков?</item>
+        <item quantity="other">Удалить %1$s трека?</item>
+    </plurals>
+    <!-- Every quantity reads the same, since "one" also counts 21, 31 and so on. -->
+    <plurals name="history_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Выбранное будет удалено с этого устройства. Это действие нельзя отменить.</item>
+        <item quantity="few">Выбранное будет удалено с этого устройства. Это действие нельзя отменить.</item>
+        <item quantity="many">Выбранное будет удалено с этого устройства. Это действие нельзя отменить.</item>
+        <item quantity="other">Выбранное будет удалено с этого устройства. Это действие нельзя отменить.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s элемент удален из истории прослушивания</item>
+        <item quantity="few">%1$s элемента удалены из истории прослушивания</item>
+        <item quantity="many">%1$s элементов удалены из истории прослушивания</item>
+        <item quantity="other">%1$s элемента удалены из истории прослушивания</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s трек удален</item>
+        <item quantity="few">%1$s трека удалены</item>
+        <item quantity="many">%1$s треков удалены</item>
+        <item quantity="other">%1$s трека удалены</item>
+    </plurals>
+</resources>

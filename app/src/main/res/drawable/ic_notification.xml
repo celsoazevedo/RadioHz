@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification's small icon, and About's RadioHz in its tonal circle: the app icon's mark
+     (ic_launcher_foreground) in white, which Android and the tonal circle tint, scaled so that its
+     height fills the 20 dp inside the icon's 2 dp padding.
+     The group moves the mark's centre, at (55.05, 54) on the 108 dp canvas, to the centre. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <group
+      android:pivotX="55.05"
+      android:pivotY="54"
+      android:scaleX="0.469"
+      android:scaleY="0.469"
+      android:translateX="-43.05"
+      android:translateY="-42">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M36.57,42.87L36.57,65.13L55.26,54Z"
+        android:strokeColor="@android:color/white"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.78" />
+    <path
+        android:pathData="M58.65,40.23A21.42,21.42 0,0 1,58.65 67.77"
+        android:strokeColor="@android:color/white"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.62" />
+    <path
+        android:pathData="M66.57,34.99A30.87,30.87 0,0 1,66.57 73.01"
+        android:strokeColor="@android:color/white"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.62" />
+  </group>
+</vector>

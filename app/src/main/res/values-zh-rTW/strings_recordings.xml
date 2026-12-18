@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">開啟「檔案」應用程式，前往 %1$s</string>
+    <string name="recordings_empty">尚無錄音</string>
+    <string name="recordings_empty_detail">如要錄製電台，請先播放該電台，然後在播放器中輕觸「錄音」。</string>
+    <string name="recordings_error">無法讀取錄音</string>
+
+    <string name="recordings_saved">已儲存</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">無法使用 SD 卡</string>
+    <string name="recordings_usb_drive_not_available">無法使用 USB 隨身碟</string>
+    <string name="recordings_storage_not_available">無法使用儲存空間</string>
+    <string name="recordings_insert_sd_card">請插入 SD 卡以播放此錄音。</string>
+    <string name="recordings_connect_usb_drive">請連接 USB 隨身碟以播放此錄音。</string>
+    <string name="recordings_connect_storage">請連接此錄音所在的儲存空間以播放。</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">開啟播放器</string>
+    <string name="recordings_close_player">關閉播放器</string>
+    <string name="recordings_more_options">更多選項：%2$s 的 %1$s 錄音</string>
+    <string name="recordings_menu_share">分享</string>
+    <string name="recordings_open_with">選擇開啟工具</string>
+    <string name="recordings_details">詳細資料</string>
+    <string name="recordings_delete">刪除</string>
+    <string name="recordings_delete_title">刪除這段錄音？</string>
+    <string name="recordings_delete_text">%2$s 的 %1$s 錄音將從此裝置刪除。此操作無法復原。</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="other">刪除 %1$s 段錄音？</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="other">將從此裝置刪除。此操作無法復原。</item>
+    </plurals>
+    <string name="recordings_delete_message">已刪除錄音</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="other">已刪除 %1$s 段錄音</item>
+    </plurals>
+
+    <string name="recording_details_title">錄音詳細資料</string>
+    <string name="recording_details_station">電台</string>
+    <string name="recording_details_recorded">錄製時間</string>
+    <string name="recording_details_length">長度</string>
+    <string name="recording_details_size">大小</string>
+    <string name="recording_details_status">狀態</string>
+    <string name="recording_details_finished">已完成</string>
+    <string name="recording_details_in_progress">進行中</string>
+    <string name="recording_details_audio">音訊</string>
+    <string name="recording_details_format">格式</string>
+    <string name="recording_details_bitrate">平均位元率</string>
+    <string name="recording_details_sample_rate">取樣率</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">聲道</string>
+    <string name="recording_details_mono">單聲道</string>
+    <string name="recording_details_stereo">立體聲</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="other">%1$s 個聲道</item>
+    </plurals>
+    <string name="recording_details_file">檔案</string>
+    <string name="recording_details_file_name">檔案名稱</string>
+    <string name="recording_details_place">儲存位置</string>
+    <string name="recording_details_chosen_folder">您選擇的資料夾</string>
+</resources>

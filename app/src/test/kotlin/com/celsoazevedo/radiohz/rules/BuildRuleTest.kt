@@ -1,0 +1,249 @@
+package com.celsoazevedo.radiohz.rules
+
+import org.junit.Test
+
+/**
+ * The release build leaves out of the APK what would make it differ between two builds of one
+ * commit, what F-Droid rejects, and files that nothing in it reads (docs/release.md, Building). And
+ * the JVM tests stop before the CI workflow does (docs/testing.md, Running the checks). Each check
+ * reads the comment-free text of app/build.gradle.kts and finds the setting in its block; a failure
+ * names the line of the block that should hold it.
+ */
+class BuildRuleTest {
+    @Test
+    fun theReleaseLeavesOutTheVersionControlInfo() {
+        assertNoViolations(
+            rule =
+                "The release build type must set vcsInfo { include = false }. Otherwise AGP writes " +
+                    "META-INF/version-control-info.textproto, which holds the Git revision in a " +
+                    "plain clone and an error in a worktree, so one commit gives two APKs.",
+            fix = "In android { buildTypes { release { ... } } }, add vcsInfo { include = false }.",
+            violations = versionControlInfo(BUILD_FILE, SourceTree.code(BUILD_FILE)),
+        )
+    }
+
+    @Test
+    fun theDependencyBlockIsLeftOut() {
+        assertNoViolations(
+            rule =
+                "android { dependenciesInfo { ... } } must set includeInApk = false and " +
+                    "includeInBundle = false: F-Droid rejects the dependency block that Google " +
+                    "encrypts into APKs and bundles.",
+            fix =
+                "In android { ... }, write dependenciesInfo { includeInApk = false; " +
+                    "includeInBundle = false }.",
+            violations = dependencyBlock(BUILD_FILE, SourceTree.code(BUILD_FILE)),
+        )
+    }
+
+    @Test
+    fun theReleaseLeavesOutFilesNothingReads() {
+        assertNoViolations(
+            rule =
+                "The release variant must exclude from its APK the files nothing in it reads: " +
+                    UNREAD.joinToString { "${it.kind}.excludes \"${it.pattern}\"" } +
+                    ".",
+            fix =
+                "In androidComponents { onVariants(selector().withBuildType(\"release\")) { ... } " +
+                    "}, add variant.packaging.<kind>.excludes.add(\"<pattern>\") for each.",
+            violations = unreadFiles(BUILD_FILE, SourceTree.code(BUILD_FILE)),
+        )
+    }
+
+    @Test
+    fun theTestsStopBeforeTheWorkflowDoes() {
+        val limit = workflowMinutes(SourceTree.read(WORKFLOW))
+        assertNoViolations(
+            rule =
+                "The JVM tests' task must stop at least $MINUTES_AROUND_TESTS minutes before " +
+                    "the CI workflow's $limit ($WORKFLOW), so that a test that never ends fails " +
+                    "by name instead of holding the build until the workflow is stopped.",
+            fix =
+                "In tasks.withType<Test>().configureEach { ... }, set timeout = " +
+                    "Duration.ofMinutes(n) with n at most ${limit - MINUTES_AROUND_TESTS}, and " +
+                    "set it nowhere else, as docs/testing.md says.",
+            violations = testTimeout(BUILD_FILE, SourceTree.code(BUILD_FILE), limit),
+        )
+    }
+
+    @Test
+    fun dataStoreStaysSingleProcess() {
+        assertNoViolations(
+            rule =
+                "Main code must not use DataStore's multi-process store: the release APK leaves " +
+                    "out its native library, libdatastore_shared_counter.so, so the store would " +
+                    "fail to load it.",
+            fix =
+                "Use PreferenceDataStoreFactory.create, as data/DataGraph.kt does, or remove the " +
+                    "jniLibs exclusion from app/build.gradle.kts and docs/release.md.",
+            violations =
+                SourceTree.mainSources.flatMap { multiProcessStores(it, SourceTree.code(it)) },
+        )
+    }
+
+    /** A file the release APK leaves out: the packaging [kind] and its exclusion [pattern]. */
+    data class Exclusion(val kind: String, val pattern: String)
+
+    companion object {
+        const val BUILD_FILE = "app/build.gradle.kts"
+        const val WORKFLOW = ".github/workflows/ci.yml"
+
+        val UNREAD =
+            listOf(
+                Exclusion("resources", "/DebugProbesKt.bin"),
+                Exclusion("resources", "/kotlin/**.kotlin_builtins"),
+                Exclusion("jniLibs", "**/libdatastore_shared_counter.so"),
+            )
+
+        /** Where [code], a comment-free build file at [path], fails to leave out the VCS info. */
+        fun versionControlInfo(path: String, code: String): List<Violation> {
+            val buildTypes =
+                block(code, "android", 0 until code.length)?.let { block(code, "buildTypes", it) }
+                    ?: return listOf(Violation(path, 1, code.lineSequence().first()))
+            val release =
+                block(code, "release", buildTypes)
+                    ?: return listOf(at(path, code, buildTypes.first))
+            val ok = VCS_INFO_OFF.containsMatchIn(code.substring(release.first, release.last + 1))
+            return if (ok) emptyList() else listOf(at(path, code, release.first))
+        }
+
+        /** Where [code], a comment-free build file at [path], keeps the dependency block. */
+        fun dependencyBlock(path: String, code: String): List<Violation> {
+            val info =
+                block(code, "android", 0 until code.length)?.let {
+                    block(code, "dependenciesInfo", it)
+                } ?: return listOf(Violation(path, 1, code.lineSequence().first()))
+            val body = code.substring(info.first, info.last + 1)
+            val ok =
+                listOf("includeInApk", "includeInBundle").all {
+                    Regex("""\b$it\s*=\s*false\b""").containsMatchIn(body)
+                }
+            return if (ok) emptyList() else listOf(at(path, code, info.first))
+        }
+
+        /** Where [code], a comment-free build file at [path], ships a file nothing reads. */
+        fun unreadFiles(path: String, code: String): List<Violation> {
+            val components =
+                block(code, "androidComponents", 0 until code.length)
+                    ?: return listOf(Violation(path, 1, code.lineSequence().first()))
+            val release =
+                RELEASE_VARIANTS.find(code.substring(components.first, components.last + 1))?.let {
+                    body(code, components.first + it.range.last)
+                } ?: return listOf(at(path, code, components.first))
+            val text = code.substring(release.first, release.last + 1)
+            val ok = UNREAD.all {
+                Regex(
+                        """\bpackaging\s*\.\s*${it.kind}\s*\.\s*excludes\s*\.\s*add\s*\(\s*"""" +
+                            Regex.escape(it.pattern) +
+                            """"\s*\)""",
+                    )
+                    .containsMatchIn(text)
+            }
+            return if (ok) emptyList() else listOf(at(path, code, release.first))
+        }
+
+        /**
+         * Where [code], a comment-free build file at [path], lets the test tasks run too long for a
+         * workflow whose jobs stop after [workflowMinutes]: `tasks.withType<Test>().configureEach {
+         * ... }` sets no time-out of at most [workflowMinutes] less [MINUTES_AROUND_TESTS], or
+         * `timeout` is named anywhere in the file other than to set it, in full, to a plain
+         * `Duration.ofMinutes(n)` or `Duration.ofHours(n)` of at most that.
+         */
+        fun testTimeout(path: String, code: String, workflowMinutes: Int): List<Violation> {
+            val tests =
+                TEST_TASKS.find(code)?.let { body(code, it.range.last) }
+                    ?: return listOf(Violation(path, 1, code.lineSequence().first()))
+            val limit = workflowMinutes - MINUTES_AROUND_TESTS
+            val (good, bad) =
+                TIMEOUT_NAMED.findAll(code)
+                    .map { it.range.first }
+                    .partition { at ->
+                        val set = TEST_TIMEOUT.matchAt(code, at) ?: return@partition false
+                        // One of the two forms' unit and count.
+                        val (unit, count) = set.groupValues.drop(1).filter { it.isNotEmpty() }
+                        count.toLong() * (if (unit == "Hours") 60 else 1) <= limit
+                    }
+            val missing =
+                if ((good + bad).any { it in tests }) emptyList()
+                else listOf(at(path, code, tests.first))
+            return missing + bad.sorted().map { violationAt(path, code, it) }
+        }
+
+        /** The shortest timeout-minutes of a job in [workflow], the text of a GitHub workflow. */
+        fun workflowMinutes(workflow: String): Int =
+            checkNotNull(
+                WORKFLOW_TIMEOUT.findAll(workflow).minOfOrNull { it.groupValues[1].toInt() },
+            ) {
+                "The workflow sets no timeout-minutes"
+            }
+
+        /** Where [code], the comment-free text of [path], uses a multi-process DataStore. */
+        fun multiProcessStores(path: String, code: String): List<Violation> =
+            MULTI_PROCESS.findAll(code).map { violationAt(path, code, it.range.first) }.toList()
+
+        private val VCS_INFO_OFF =
+            Regex("""\bvcsInfo\s*(\{\s*include\s*=\s*false\s*}|\.\s*include\s*=\s*false\b)""")
+
+        private val RELEASE_VARIANTS =
+            Regex(
+                """\bonVariants\s*\(\s*selector\s*\(\s*\)\s*\.\s*""" +
+                    """withBuildType\s*\(\s*"release"\s*\)\s*\)\s*\{""",
+            )
+
+        private val TEST_TASKS =
+            Regex("""\btasks\s*\.\s*withType\s*<\s*Test\s*>\s*\(\s*\)\s*\.\s*configureEach\s*\{""")
+
+        /**
+         * The minutes a CI job needs besides the JVM tests' task: up to 8.5 before it (compiling
+         * and the other checks, with nothing cached), then Gradle stopping the task and the job
+         * keeping its reports (docs/testing.md, Running the checks).
+         */
+        const val MINUTES_AROUND_TESTS = 15
+
+        private val TIMEOUT_NAMED = Regex("""\btimeout\b""")
+
+        /** The duration's unit and count. */
+        private const val DURATION =
+            """(?:java\s*\.\s*time\s*\.\s*)?Duration\s*\.\s*of(Minutes|Hours)\s*\(\s*(\d+)L?\s*\)"""
+
+        /**
+         * The end of the value: on its line, nothing follows but a semicolon or a closing brace,
+         * and the next line does not go on with a call or a safe call.
+         */
+        private const val VALUE_END = """(?![ \t]*[^\s;}])(?!\s*[.?])"""
+
+        private val TEST_TIMEOUT =
+            Regex("""timeout\s*(?:=\s*$DURATION|\.\s*set\s*\(\s*$DURATION\s*\))$VALUE_END""")
+
+        private val WORKFLOW_TIMEOUT =
+            Regex("""^\s*timeout-minutes:\s*(\d+)\s*$""", RegexOption.MULTILINE)
+
+        private val MULTI_PROCESS =
+            Regex("""\b(MultiProcessDataStoreFactory|createMultiProcessCoordinator)\b""")
+
+        /**
+         * The body of the first block `name { ... }` that starts within [range] of [code], from its
+         * first character to the character before its closing brace, or null if none.
+         */
+        private fun block(code: String, name: String, range: IntRange): IntRange? =
+            Regex("""(?<![\w.])$name\s*\{""")
+                .find(code.substring(range.first, range.last + 1))
+                ?.let { body(code, range.first + it.range.last) }
+
+        /** The body of the block whose opening brace is at [open] in [code]. */
+        private fun body(code: String, open: Int): IntRange {
+            var depth = 0
+            for (i in open until code.length) {
+                when (code[i]) {
+                    '{' -> depth++
+                    '}' -> if (--depth == 0) return open + 1 until i
+                }
+            }
+            return open + 1 until code.length
+        }
+
+        /** The violation at the line that holds [offset], the start of a block's body. */
+        private fun at(path: String, code: String, offset: Int): Violation =
+            violationAt(path, code, maxOf(offset - 1, 0))
+    }
+}

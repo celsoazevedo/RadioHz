@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <!-- The name of the playback notification's channel, shown in Android's notification
+         settings for the app. -->
+    <string name="playback_notification_channel">Playback</string>
+    <!-- A button in the playback notification that stops everything and closes the app, as
+         Exit does. -->
+    <string name="playback_close">Close</string>
+    <!-- Under the station's name in the playback notification while a saved recording of that
+         station plays. -->
+    <string name="playback_saved_recording">Saved recording</string>
+    <!-- Under the station's name in the playback notification and the lock screen while a live
+         station plays before its song is known, when neither the station's place nor its format
+         and bitrate are known. -->
+    <string name="playback_live_radio">Live radio</string>
+</resources>

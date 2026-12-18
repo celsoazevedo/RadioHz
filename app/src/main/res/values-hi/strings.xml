@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">स्टेशन</string>
+    <string name="tab_favourites">पसंदीदा</string>
+    <string name="tab_history">इतिहास</string>
+    <string name="tab_recordings">रिकॉर्डिंग</string>
+
+    <string name="more_options">ज़्यादा विकल्प</string>
+    <string name="menu_add_station">स्टेशन जोड़ें</string>
+    <string name="menu_settings">सेटिंग</string>
+    <string name="menu_help">सहायता</string>
+    <string name="menu_about">ऐप के बारे में</string>
+    <string name="menu_exit">बाहर निकलें</string>
+
+    <string name="end_recording_title">रिकॉर्डिंग रोकें?</string>
+    <string name="end_recording_text">चल रही रिकॉर्डिंग रुक जाएगी। उसकी फ़ाइल सेव रहेगी।</string>
+
+    <string name="back">वापस जाएं</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="play">चलाएं</string>
+    <string name="pause">रोकें</string>
+
+    <string name="add_to_favourites">पसंदीदा में जोड़ें</string>
+    <string name="remove_from_favourites">पसंदीदा से हटाएं</string>
+    <string name="add_station_to_favourites">%1$s को पसंदीदा में जोड़ें</string>
+    <string name="remove_station_from_favourites">%1$s को पसंदीदा से हटाएं</string>
+    <string name="favourite_added">%1$s पसंदीदा में जोड़ा गया</string>
+    <string name="favourite_removed">%1$s पसंदीदा से हटाया गया</string>
+    <string name="undo">पूर्ववत करें</string>
+    <string name="remove_favourite_title">पसंदीदा से हटाएं?</string>
+    <string name="remove_favourite_text">%1$s आपके पसंदीदा से हटा दिया जाएगा।</string>
+    <string name="remove">हटाएं</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">%1$s स्टेशन पसंदीदा से हटाएं?</item>
+        <item quantity="other">%1$s स्टेशन पसंदीदा से हटाएं?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s स्टेशन आपके पसंदीदा से हटा दिया जाएगा।</item>
+        <item quantity="other">%1$s स्टेशन आपके पसंदीदा से हटा दिए जाएंगे।</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s स्टेशन पसंदीदा से हटाया गया</item>
+        <item quantity="other">%1$s स्टेशन पसंदीदा से हटाए गए</item>
+    </plurals>
+
+    <string name="selection_close">चयन बंद करें</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s चुना गया</item>
+        <item quantity="other">%1$s चुने गए</item>
+    </plurals>
+    <string name="select_all">सभी चुनें</string>
+    <string name="select">चुनें</string>
+    <string name="deselect">चयन हटाएं</string>
+
+    <string name="delete_history">इतिहास मिटाएं</string>
+    <string name="delete_history_listening">सुनने का इतिहास</string>
+    <string name="delete_history_tracks">ट्रैक</string>
+    <string name="delete_history_recordings">रिकॉर्डिंग</string>
+    <string name="delete">मिटाएं</string>
+    <string name="delete_history_confirm_title">हमेशा के लिए मिटाएं?</string>
+    <string name="delete_history_confirm_all">आपका सुनने का इतिहास, ट्रैक और रिकॉर्डिंग इस डिवाइस से मिटा दिए जाएंगे। इसे वापस नहीं किया जा सकता।</string>
+    <string name="delete_history_confirm_listening_tracks">आपका सुनने का इतिहास और ट्रैक इस डिवाइस से मिटा दिए जाएंगे। इसे वापस नहीं किया जा सकता।</string>
+    <string name="delete_history_confirm_listening_recordings">आपका सुनने का इतिहास और रिकॉर्डिंग इस डिवाइस से मिटा दी जाएंगी। इसे वापस नहीं किया जा सकता।</string>
+    <string name="delete_history_confirm_tracks_recordings">आपके ट्रैक और रिकॉर्डिंग इस डिवाइस से मिटा दी जाएंगी। इसे वापस नहीं किया जा सकता।</string>
+    <string name="delete_history_confirm_listening">आपका सुनने का इतिहास इस डिवाइस से मिटा दिया जाएगा। इसे वापस नहीं किया जा सकता।</string>
+    <string name="delete_history_confirm_tracks">आपके ट्रैक इस डिवाइस से मिटा दिए जाएंगे। इसे वापस नहीं किया जा सकता।</string>
+    <string name="delete_history_confirm_recordings">आपकी रिकॉर्डिंग इस डिवाइस से मिटा दी जाएंगी। इसे वापस नहीं किया जा सकता।</string>
+    <string name="history_deleted">इतिहास मिटा दिया गया</string>
+
+    <string name="playing_now">अभी चल रहा है</string>
+    <string name="station_source_own">आपका स्टेशन</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">लोड हो रहा है</string>
+    <string name="retry">फिर से कोशिश करें</string>
+    <string name="retry_named">%1$s: फिर से कोशिश करें</string>
+    <string name="could_not_update">अपडेट नहीं हो सका</string>
+    <string name="could_not_load_more">और लोड नहीं हो सका</string>
+
+    <string name="no_song_info">गाने की जानकारी नहीं है</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">सेव की गई रिकॉर्डिंग · %1$s</string>
+    <string name="recording_could_not_play">यह रिकॉर्डिंग नहीं चलाई जा सकी</string>
+    <string name="recording_position">स्थिति</string>
+    <string name="recording_position_of">%2$s में से %1$s</string>
+    <string name="recording_back_10">10 सेकंड पीछे</string>
+    <string name="recording_forward_10">10 सेकंड आगे</string>
+    <string name="recording_time">रिकॉर्डिंग · %1$s</string>
+    <string name="stop_recording">रिकॉर्डिंग रोकें</string>
+    <string name="stop">रोकें</string>
+
+    <string name="clear_filter">फ़िल्टर हटाएं</string>
+
+    <string name="clear_search">खोज साफ़ करें</string>
+
+    <string name="sort_by">क्रम: %1$s</string>
+
+    <string name="show_all">सभी देखें</string>
+
+    <string name="open_player">प्लेयर खोलें</string>
+
+    <string name="no_browser">इस डिवाइस में वेब पेज खोलने के लिए कोई ऐप नहीं है</string>
+
+    <string name="change_failed">बदलाव नहीं किया जा सका। कृपया फिर से कोशिश करें।</string>
+
+    <string name="copied">कॉपी किया गया</string>
+
+    <string name="day_today">आज</string>
+    <string name="day_yesterday">कल</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - अभी</string>
+
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kilobytes">%1$s kB</string>
+    <string name="size_megabytes">%1$s MB</string>
+    <string name="size_gigabytes">%1$s GB</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s फ़ाइल</item>
+        <item quantity="other">%1$s फ़ाइलें</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s खाली</string>
+    <string name="storage_not_available">उपलब्ध नहीं है</string>
+    <string name="open_folder">फ़ोल्डर खोलें</string>
+
+    <string name="message_low_space">डिवाइस में जगह कम होने के कारण रिकॉर्डिंग रुक गई। फ़ाइल सेव कर ली गई है।</string>
+    <string name="message_recording_not_started">रिकॉर्डिंग शुरू नहीं हो सकी। डिवाइस में जगह कम हो सकती है।</string>
+    <string name="message_recording_lost">एक रिकॉर्डिंग पूरी होने से पहले ही किसी दूसरे ऐप ने मिटा दी।</string>
+    <string name="message_recording_interrupted">स्ट्रीम बदलने या समय पर सेव न हो पाने के कारण रिकॉर्डिंग रुक गई। फ़ाइल सेव कर ली गई है।</string>
+    <string name="message_stopped_after_6_hours">6 घंटे बाद रिकॉर्डिंग रुक गई।</string>
+    <string name="message_stopped_after_12_hours">12 घंटे बाद रिकॉर्डिंग रुक गई।</string>
+    <string name="message_stopped_after_24_hours">24 घंटे बाद रिकॉर्डिंग रुक गई।</string>
+    <string name="message_stopped_after_48_hours">48 घंटे बाद रिकॉर्डिंग रुक गई।</string>
+    <string name="message_sd_card_not_available">SD कार्ड उपलब्ध नहीं है, इसलिए यह रिकॉर्डिंग इस डिवाइस में Music/RadioHz में सेव की गई है।</string>
+    <string name="message_usb_drive_not_available">USB ड्राइव उपलब्ध नहीं है, इसलिए यह रिकॉर्डिंग इस डिवाइस में Music/RadioHz में सेव की गई है।</string>
+    <string name="message_folder_not_available">चुना गया फ़ोल्डर उपलब्ध नहीं है, इसलिए यह रिकॉर्डिंग इस डिवाइस में Music/RadioHz में सेव की गई है।</string>
+    <string name="message_data_lost_some_history">आपके इतिहास का कुछ हिस्सा पढ़ा नहीं जा सका और खो गया। आपके पसंदीदा सुरक्षित रखे गए।</string>
+    <string name="message_data_lost_history">आपका इतिहास पढ़ा नहीं जा सका और खो गया। आपके पसंदीदा सुरक्षित रखे गए।</string>
+    <string name="message_data_lost_some_favourites">आपके कुछ पसंदीदा पढ़े नहीं जा सके और खो गए। आपका इतिहास सुरक्षित रखा गया।</string>
+    <string name="message_data_lost_some_of_both">आपके कुछ पसंदीदा और इतिहास पढ़े नहीं जा सके और खो गए। बाकी सुरक्षित रखा गया।</string>
+    <string name="message_data_lost_some_favourites_and_history">आपका इतिहास और कुछ पसंदीदा पढ़े नहीं जा सके और खो गए।</string>
+    <string name="message_data_lost_favourites">आपके पसंदीदा पढ़े नहीं जा सके और खो गए। आपका इतिहास सुरक्षित रखा गया।</string>
+    <string name="message_data_lost_favourites_and_some_history">आपके पसंदीदा और इतिहास का कुछ हिस्सा पढ़ा नहीं जा सका और खो गया।</string>
+    <string name="message_data_lost_all">आपके पसंदीदा और इतिहास पढ़े नहीं जा सके और खो गए।</string>
+    <string name="settings_unread">आपकी सेटिंग लोड नहीं हो सकीं</string>
+    <string name="message_settings_reset">आपकी सेटिंग पढ़ी नहीं जा सकीं और रीसेट कर दी गईं।</string>
+</resources>

@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Now playing: the full player page and the Now playing pane of large screens. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <!-- The title of the Now playing pane on large screens. -->
+    <string name="player_now_playing">Now playing</string>
+    <!-- The button at the top of the full player that closes it, read by screen readers. -->
+    <string name="player_close">Close player</string>
+
+    <!-- The Now playing pane before anything has been played. -->
+    <string name="player_nothing_playing">Nothing is playing</string>
+    <string name="player_choose_station">Choose a station to start listening.</string>
+
+    <!-- The three-dot button of the player, read by screen readers. It opens the player's menu
+         (Visit website, Station details, then the app's menu). "Now playing" is the player's title,
+         as in player_now_playing. Says what it is for, since on large screens the page beside the
+         player has a three-dot button of its own, read as "More options". -->
+    <string name="player_more_options">More options for Now playing</string>
+    <!-- The player's menu. Opens the station's website in the browser. -->
+    <string name="player_visit_website">Visit website</string>
+    <!-- A station's details page, its last link. Opens the station's page on Radio Browser, the
+         directory it comes from, in the browser. "Radio Browser" is the name of the directory and
+         is not translated. -->
+    <string name="player_view_on_radio_browser">View on Radio Browser</string>
+    <!-- The player's menu, after "Visit website". Opens a page that lists what the app
+         knows about the station: its addresses, format and the rest. -->
+    <string name="player_station_details">Station details</string>
+
+    <!-- A short label on a small chip over the lower edge of the station's logo in the player,
+         beside a radio-tower icon: the player has a live station, not a saved recording. Written
+         in capitals by choice; keep it one short word, as on a broadcast's "live" sign. -->
+    <string name="player_chip_live">LIVE</string>
+    <!-- A short label on a small chip over the lower edge of the station's logo in the player,
+         beside a tape icon: the player has a saved recording, not a live station. Short for
+         "recording", as on a recorder; written in capitals by choice; keep it as short. -->
+    <string name="player_chip_recording">REC</string>
+    <!-- Read by screen readers after the station's name in the player, for the chip "LIVE"
+         (player_chip_live): the player has a live station. -->
+    <string name="player_chip_live_description">Live</string>
+    <!-- Read by screen readers after the station's name in the player, for the chip "REC"
+         (player_chip_recording): the player has a saved recording. -->
+    <string name="player_chip_recording_description">Recording</string>
+
+    <!-- What tapping the song does, read by screen readers. %1$s: the station name, for example
+         "Harbour Jazz". -->
+    <string name="player_show_songs_played">Show songs played on %1$s</string>
+    <!-- A link under the controls on a foldable half open on a table; it opens History › Tracks
+         for the station. %1$s: the station name, for example "Harbour Jazz". -->
+    <string name="player_songs_played">Songs played on %1$s</string>
+
+    <!-- Under the song while the player connects to the station's stream; also under the
+         station's name in the playback notification and on the lock screen. -->
+    <string name="player_connecting">Connecting</string>
+    <!-- Under the song while the player connects again after the stream dropped; also under the
+         station's name in the playback notification and on the lock screen. -->
+    <string name="player_reconnecting">Reconnecting</string>
+    <!-- Under the song while the device has no network; the player connects when it returns. Also
+         under the station's name in the playback notification and on the lock screen. -->
+    <string name="player_waiting_for_network">Waiting for network</string>
+    <!-- Shown with a Retry button when no sound has come from the station for 2 minutes; also
+         under the station's name in the playback notification and on the lock screen. -->
+    <string name="player_error">Could not play this station</string>
+
+    <!-- The sleep timer button, read by screen readers, while the timer is off; also the title of
+         the sheet the button opens, which sets the timer. -->
+    <string name="player_sleep_timer">Sleep timer</string>
+    <!-- The sleep timer button, read by screen readers, while the timer is set. %1$s: the time
+         left, for example "14:59". -->
+    <string name="player_sleep_timer_left">Sleep timer: %1$s left</string>
+    <!-- The sleep timer's sheet: the first of its two ways to set the timer, after a length of
+         time, chosen below it as "15 min", "30 min" and so on. -->
+    <string name="player_sleep_timer_after">After</string>
+    <!-- The sleep timer's sheet: the second way to set the timer, at a time of day, chosen below
+         it as hours and minutes. -->
+    <string name="player_sleep_timer_at_a_time">At a time</string>
+    <!-- The sleep timer's sheet: the button under its lengths that opens a window asking for any
+         number of minutes; also the title of that window. -->
+    <string name="player_sleep_timer_custom">Custom length</string>
+    <!-- The sleep timer's sheet: the button under its lengths, while a length asked for with
+         "Custom length" is chosen. %1$s: the length, for example "50 mins". -->
+    <string name="player_sleep_timer_custom_length">Custom: %1$s</string>
+    <!-- The sleep timer's sheet, under the length or time chosen: when the timer will stop, and
+         how long from now. %1$s: the time of day, for example "01:30"; %2$s: the length, for
+         example "3 hrs, 12 mins". -->
+    <string name="player_sleep_timer_stops">Stops at %1$s, in %2$s</string>
+    <!-- The sleep timer's sheet while the timer runs, under the time left: when it will stop.
+         %1$s: the time of day, for example "01:30". -->
+    <string name="player_sleep_timer_stops_at">Stops at %1$s</string>
+    <!-- The sleep timer's sheet while the timer runs and playback is paused: the time left does
+         not count down until playback goes on. -->
+    <string name="player_sleep_timer_held">Held while paused</string>
+    <!-- The sleep timer's sheet while the timer runs: the time left, read by screen readers once
+         a minute. %1$s: the length, rounded up to the minute, for example "30 mins". -->
+    <string name="player_sleep_timer_time_left">%1$s left</string>
+    <!-- The sleep timer's sheet while the timer runs: a button that adds time to it. %1$s: the
+         length added, for example "5 mins". -->
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <!-- The sleep timer's buttons that add time, read by screen readers. %1$s: the number of
+         minutes, for example "5". -->
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">Add %1$s minute</item>
+        <item quantity="other">Add %1$s minutes</item>
+    </plurals>
+    <!-- The sleep timer's sheet: its main button, which starts the timer and closes the sheet. -->
+    <string name="player_sleep_timer_start">Start</string>
+    <!-- The sleep timer's sheet while the timer runs: turns the timer off and closes the sheet. -->
+    <string name="player_sleep_timer_turn_off">Turn off</string>
+    <!-- The sleep timer's sheet while the timer runs: shows the ways to set it again, After and
+         At a time, to replace it. -->
+    <string name="player_sleep_timer_change">Change</string>
+    <!-- The sleep timer's sheet while the timer runs: closes the sheet, leaving the timer
+         running. -->
+    <string name="player_sleep_timer_done">Done</string>
+    <!-- The field of the window "Custom length" opens: the length of the sleep timer, in
+         minutes. -->
+    <string name="player_sleep_timer_minutes">Minutes</string>
+    <!-- Under the field of the window "Custom length" opens: the lengths it takes. %1$s: the
+         least, "1"; %2$s: the most, "720". -->
+    <string name="player_sleep_timer_minutes_range">From %1$s to %2$s minutes</string>
+    <!-- The button of the window "Custom length" opens, which sets the length typed in the
+         field. -->
+    <string name="player_sleep_timer_set">Set</string>
+
+    <!-- The button that starts recording the station, read by screen readers; also the button of
+         the question asked before a recording starts, whose other button is Cancel. -->
+    <string name="player_record">Record</string>
+    <!-- The title of the question asked when Record is pressed, before the recording starts. -->
+    <string name="player_start_recording_title">Start recording?</string>
+    <!-- The text of the question asked before a recording starts. %1$s: the station name, for
+         example "Harbour Jazz". -->
+    <string name="player_start_recording_text">%1$s will be recorded until you stop the recording.</string>
+    <!-- The text of the question asked before a recording starts, when a recording limit is set
+         in Settings › Recording options. %1$s: the station name, for example "Harbour Jazz".
+         %2$s: the limit, as Recording options names it, for example "6 hours". -->
+    <string name="player_start_recording_text_limit">%1$s will be recorded until you stop the recording or it reaches your recording limit of %2$s.</string>
+    <!-- Under the controls when the station's audio format is one the app cannot save, such as
+         one the device cannot decode; the Record button is disabled. -->
+    <string name="player_cannot_record">This station\'s format cannot be recorded</string>
+    <!-- Under the controls while recording. %1$s: the audio recorded so far, for example
+         "12:48". %2$s: the size of the file so far, for example "12.3 MB". -->
+    <string name="player_recording_time_size">Recording · %1$s · %2$s</string>
+
+    <!-- A station's details, the page the player's menu "Station details" opens, headed by the
+         station's name: what the app knows about the station, in groups, each field a row with
+         its name over its value and a button that copies the value. -->
+    <!-- The heading of the group of what the station is: its name, logo, website, tags, place
+         and languages. -->
+    <string name="station_details_station">Station</string>
+    <!-- The heading of the group of how the station is played: its stream addresses, format and
+         bitrate. -->
+    <string name="station_details_stream">Stream</string>
+    <!-- The heading of the group of what the Radio Browser directory says of the station. "Radio
+         Browser" is the name of the directory and is not translated. -->
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <!-- A field: the station's name. -->
+    <string name="station_details_name">Name</string>
+    <!-- A field: the web address of the station's logo. -->
+    <string name="station_details_logo">Logo address</string>
+    <!-- A field: the address of the station's website. -->
+    <string name="station_details_website">Website</string>
+    <!-- A field: the station's tags, words such as genres, for example "jazz, swing". -->
+    <string name="station_details_tags">Tags</string>
+    <!-- A field: the country the station is in. -->
+    <string name="station_details_country">Country</string>
+    <!-- A field: the part of the country the station is in, as the directory gives it: a state, a
+         region or a city. -->
+    <string name="station_details_region">Region</string>
+    <!-- A field: the languages spoken on the station, as the directory names them, for example
+         "english, french". -->
+    <string name="station_details_languages">Languages</string>
+    <!-- A field: the address the station's stream plays from, as entered in the directory. -->
+    <string name="station_details_stream_address">Stream address</string>
+    <!-- A field: the stream's address after the directory followed its redirects and
+         playlists. -->
+    <string name="station_details_resolved_address">Resolved address</string>
+    <!-- A field: the stream's audio format, for example "MP3" or "AAC+". -->
+    <string name="station_details_format">Format</string>
+    <!-- A field: the stream's bitrate, for example "128 kbps". -->
+    <string name="station_details_bitrate">Bitrate</string>
+    <!-- A field: whether the stream uses HLS (HTTP Live Streaming), answered "Yes" or "No". "HLS"
+         is the name of the technology and is not translated. -->
+    <string name="station_details_hls">HLS</string>
+    <!-- A field: the station's identifier in the directory, a code such as
+         "960e6e12-0601-11e8-ae97-52543be04c81". -->
+    <string name="station_details_id">Station ID</string>
+    <!-- A field: how many votes the station has had in the directory. -->
+    <string name="station_details_votes">Votes</string>
+    <!-- A field: how many times the station was played lately, as the directory counts it. -->
+    <string name="station_details_clicks">Clicks</string>
+    <!-- A field: when the directory last checked that the stream plays, for example "Today,
+         18:32". -->
+    <string name="station_details_last_check">Last check</string>
+    <!-- A field: whether the stream played at the directory's last check, answered "Yes" or
+         "No". -->
+    <string name="station_details_last_check_passed">Last check passed</string>
+    <!-- A field: when the stream last played at one of the directory's checks, for example "Mon 7
+         Dec, 09:15". -->
+    <string name="station_details_last_passed_check">Last passed check</string>
+    <!-- A field: when the station's details last changed in the directory, for example "Mon 7
+         Dec, 09:15". -->
+    <string name="station_details_last_change">Last changed</string>
+    <!-- A field: where the station is, its latitude in degrees, for example "51.5072". -->
+    <string name="station_details_latitude">Latitude</string>
+    <!-- A field: where the station is, its longitude in degrees, for example "-0.1276". -->
+    <string name="station_details_longitude">Longitude</string>
+    <!-- The answer of a field that is yes or no, such as "HLS". -->
+    <string name="station_details_yes">Yes</string>
+    <!-- The answer of a field that is yes or no, such as "HLS". -->
+    <string name="station_details_no">No</string>
+    <!-- The button at the end of each field, read by screen readers: copies the field's value.
+         %1$s: the field's name, for example "Stream address". -->
+    <string name="station_details_copy">Copy %1$s</string>
+</resources>

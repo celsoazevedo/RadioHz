@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (France): the Favourites page, the user's saved stations, in a list or a grid. -->
+<resources>
+    <string name="favourites_sort_your_order">Personnalisé</string>
+    <string name="favourites_sort_name">Nom</string>
+    <string name="favourites_sort_recently_played">Dernières écoutes</string>
+    <string name="favourites_sort_recently_added">Derniers ajouts</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s station</item>
+        <item quantity="many">%1$s de stations</item>
+        <item quantity="other">%1$s stations</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Afficher en grille</string>
+    <string name="favourites_show_list">Afficher en liste</string>
+
+    <string name="favourites_empty">Aucun favori pour l\'instant</string>
+    <string name="favourites_empty_detail">Appuyez sur le cœur d\'une station pour l\'ajouter ici.</string>
+    <string name="favourites_find_stations">Trouver des stations</string>
+    <string name="favourites_error">Impossible de lire vos favoris</string>
+
+    <string name="favourites_open_menu">Ouvrir le menu</string>
+    <string name="favourites_reorder">Réorganiser</string>
+    <string name="favourites_done">Terminé</string>
+    <string name="favourites_move_up">Déplacer vers le haut</string>
+    <string name="favourites_move_down">Déplacer vers le bas</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Position %1$s sur %2$s</item>
+        <item quantity="many">Position %1$s sur %2$s</item>
+        <item quantity="other">Position %1$s sur %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">En lecture, position %1$s sur %2$s</item>
+        <item quantity="many">En lecture, position %1$s sur %2$s</item>
+        <item quantity="other">En lecture, position %1$s sur %2$s</item>
+    </plurals>
+</resources>

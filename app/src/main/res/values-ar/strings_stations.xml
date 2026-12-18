@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic: the Stations page, its sections, chips, search and filters, and the full lists. -->
+<resources>
+    <string name="stations_search">البحث في المحطات</string>
+
+    <string name="stations_filters">الفلاتر</string>
+    <string name="stations_close">إغلاق</string>
+    <string name="stations_filter_country">البلد</string>
+    <string name="stations_filter_language">اللغة</string>
+    <string name="stations_filter_genre">النوع</string>
+    <string name="stations_filter_any">الكل</string>
+    <string name="stations_filter_change">تغيير</string>
+    <string name="stations_sort">الترتيب</string>
+    <string name="stations_sort_popular">الأكثر استماعًا</string>
+    <string name="stations_sort_name">الاسم</string>
+
+    <string name="stations_popular_in">الأكثر استماعًا في %1$s</string>
+    <string name="stations_popular_worldwide">الأكثر استماعًا عالميًا</string>
+    <string name="stations_popular_in_language">الأكثر استماعًا باللغة %1$s</string>
+    <string name="stations_most_voted">الأكثر تصويتًا</string>
+    <string name="stations_new">محطات جديدة</string>
+
+    <string name="stations_genres">الأنواع</string>
+    <string name="stations_show_all_genres">عرض كل الأنواع</string>
+    <string name="stations_countries">البلدان</string>
+    <string name="stations_show_all_countries">عرض كل البلدان</string>
+    <string name="stations_countries_empty">لم يتم العثور على بلدان</string>
+    <string name="stations_countries_error">تعذر تحميل البلدان</string>
+
+    <string name="stations_empty">لم يتم العثور على محطات</string>
+    <string name="stations_search_add_hint">لا تجدها؟ أضفها من القائمة.</string>
+    <string name="stations_error">تعذر تحميل المحطات</string>
+    <string name="stations_languages_empty">لم يتم العثور على لغات</string>
+    <string name="stations_languages_error">تعذر تحميل اللغات</string>
+
+    <string name="stations_genre_pop">بوب</string>
+    <string name="stations_genre_rock">روك</string>
+    <string name="stations_genre_news">أخبار</string>
+    <string name="stations_genre_talk">برامج حوارية</string>
+    <string name="stations_genre_dance">موسيقى راقصة</string>
+    <string name="stations_genre_oldies">أغانٍ قديمة</string>
+    <string name="stations_genre_classical">كلاسيكية</string>
+    <string name="stations_genre_jazz">جاز</string>
+    <string name="stations_genre_electronic">إلكترونية</string>
+    <string name="stations_genre_country">كانتري</string>
+</resources>

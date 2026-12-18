@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Stations page: its sections, chips, search and filters, and the full lists. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <!-- The placeholder in the search bar at the top of the Stations page. -->
+    <string name="stations_search">Search stations</string>
+
+    <!-- The button at the end of the search bar that opens the search filters, read by screen
+         readers, and the title of the filters. -->
+    <string name="stations_filters">Filters</string>
+    <!-- The button that closes the filters, read by screen readers. -->
+    <string name="stations_close">Close</string>
+    <!-- The search filters, each followed by what it is set to. -->
+    <string name="stations_filter_country">Country</string>
+    <string name="stations_filter_language">Language</string>
+    <string name="stations_filter_genre">Genre</string>
+    <!-- What a filter is set to when it is not set: any country, language or genre. -->
+    <string name="stations_filter_any">Any</string>
+    <!-- What a tap on a filter does, read by screen readers after the filter and what it is set
+         to, as in "Country, Any, double-tap to change": it opens the filter's choices. -->
+    <string name="stations_filter_change">Change</string>
+    <!-- The heading over the choice of the order of search results. -->
+    <string name="stations_sort">Sort</string>
+    <!-- Search results sorted by how often Radio Browser's users play the stations. -->
+    <string name="stations_sort_popular">Popular</string>
+    <!-- Search results sorted by station name, A to Z. -->
+    <string name="stations_sort_name">Name</string>
+
+    <!-- A section and its full list: the most played stations in a country. %1$s: the country,
+         for example "Portugal". -->
+    <string name="stations_popular_in">Popular in %1$s</string>
+    <!-- A section and its full list: the most played stations everywhere. -->
+    <string name="stations_popular_worldwide">Popular worldwide</string>
+    <!-- A section and its full list: the most played stations in a language, from every country.
+         %1$s: the language the app is shown in, in that language, written as it is within a
+         sentence, for example "Portuguese" in English and "português" in Portuguese. -->
+    <string name="stations_popular_in_language">Popular in %1$s</string>
+    <!-- A section and its full list: the stations with the most votes from Radio Browser's users,
+         from every country. Radio Browser is a name and is not translated. -->
+    <string name="stations_most_voted">Most voted</string>
+    <!-- A section and its full list: the stations added or changed in Radio Browser last, newest
+         first, from every country. -->
+    <string name="stations_new">New stations</string>
+
+    <!-- The heading over the row of genres on the Stations page, and the title of the page that
+         lists every genre. -->
+    <string name="stations_genres">Genres</string>
+    <!-- What a tap on the Genres heading does, read by screen readers after it, as in "Genres,
+         heading, double-tap to show all genres": it opens the page of every genre. -->
+    <string name="stations_show_all_genres">Show all genres</string>
+    <!-- The heading over the row of countries on the Stations page, and the title of the page
+         that lists every country. -->
+    <string name="stations_countries">Countries</string>
+    <!-- What a tap on the Countries heading does, read by screen readers after it: it opens the
+         page of every country. -->
+    <string name="stations_show_all_countries">Show all countries</string>
+    <!-- The row of countries on the Stations page, with nothing in it. -->
+    <string name="stations_countries_empty">No countries found</string>
+    <!-- The row of countries on the Stations page, which could not be fetched. Shown with
+         Retry. -->
+    <string name="stations_countries_error">Could not load countries</string>
+
+    <!-- A list of stations, or search results, with nothing in it. -->
+    <string name="stations_empty">No stations found</string>
+    <!-- Under "No stations found" when a search finds nothing: the app menu has "Add a station". -->
+    <string name="stations_search_add_hint">Cannot find it? Add it from the menu.</string>
+    <!-- A list of stations, or search results, that could not be fetched. Shown with Retry. -->
+    <string name="stations_error">Could not load stations</string>
+    <!-- The languages in the filters, with nothing in them. -->
+    <string name="stations_languages_empty">No languages found</string>
+    <!-- The languages in the filters, which could not be fetched. Shown with Retry. -->
+    <string name="stations_languages_error">Could not load languages</string>
+
+    <!-- Genres: the home page's genres, the Genres page, full lists and the genre filter. Use the established name of each
+         style of music or programme in the language. -->
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <!-- News programmes. -->
+    <string name="stations_genre_news">News</string>
+    <!-- Talk radio: programmes of people talking, such as phone-ins and discussion. -->
+    <string name="stations_genre_talk">Talk</string>
+    <!-- Dance music. -->
+    <string name="stations_genre_dance">Dance</string>
+    <!-- Popular music of past decades. -->
+    <string name="stations_genre_oldies">Oldies</string>
+    <!-- Classical music. -->
+    <string name="stations_genre_classical">Classical</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <!-- Electronic music. -->
+    <string name="stations_genre_electronic">Electronic</string>
+    <!-- Country music, the genre; not a country. -->
+    <string name="stations_genre_country">Country music</string>
+</resources>

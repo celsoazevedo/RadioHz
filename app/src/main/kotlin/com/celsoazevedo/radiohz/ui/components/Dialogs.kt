@@ -1,0 +1,341 @@
+package com.celsoazevedo.radiohz.ui.components
+
+import android.icu.text.NumberFormat
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.maxLengthReject
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.then
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
+
+/**
+ * Asks before doing something that cannot be taken back: [title], marked as a heading, [text], a
+ * button labelled [dismissLabel], Cancel unless given, that calls [onDismiss], and a button
+ * labelled [confirmLabel] that calls [onConfirm]. Delete history's question, Delete, deleting what
+ * is selected, Import and Record's "Start recording?" use it, and so does saving a station the user
+ * adds after a problem is found, with Edit and Save anyway; ending a recording uses
+ * [EndRecordingDialog].
+ */
+@Composable
+fun ConfirmDialog(
+    title: String,
+    text: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    dismissLabel: String = stringResource(R.string.cancel),
+) {
+    DialogFrame(
+        title = title,
+        onDismiss = onDismiss,
+        dismissLabel = dismissLabel,
+        confirmButton = {
+            DialogButton(confirmLabel, onConfirm)
+        },
+    ) {
+        Text(text)
+    }
+}
+
+/**
+ * Asks before an action would end the recording in progress (docs/playback.md, ending a recording):
+ * Exit, playing another station or playing a saved recording, when `PlayerState.wouldEndRecording`
+ * says so, and Stop. [confirmLabel] names the action: "Exit", "Play", "Stop". Cancelling leaves
+ * everything as it was.
+ */
+@Composable
+fun EndRecordingDialog(confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ConfirmDialog(
+        title = stringResource(R.string.end_recording_title),
+        text = stringResource(R.string.end_recording_text),
+        confirmLabel = confirmLabel,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    )
+}
+
+/**
+ * One choice among a few, as a window: [title], marked as a heading, then each of [choices] as a
+ * [ChoiceRow] in the window's group of options ([DialogOptions]), [selected] chosen and
+ * highlighted, read as one group of radio buttons; and Cancel, which calls [onDismiss], as Back and
+ * a tap outside do. Tapping a row calls [onSelect] with its index; the caller closes the window. A
+ * choice with a detail in [details], at its index, shows it under its name, as Start page's
+ * Automatic does. A [note] about all the choices goes over them, as Converted format's does.
+ * Settings' Start page and Keep history, the choices of Settings › Playback and Settings ›
+ * Recording options, and Sources' Update the list use it.
+ */
+@Composable
+fun ChoiceDialog(
+    title: String,
+    choices: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit,
+    details: List<String?> = emptyList(),
+    note: String? = null,
+) {
+    DialogFrame(title = title, onDismiss = onDismiss, confirmButton = {}) {
+        if (note != null) Text(note, Modifier.padding(bottom = NoteGap))
+        DialogOptions(choices, Modifier.selectableGroup()) { index, choice ->
+            ChoiceRow(
+                label = choice,
+                selected = index == selected,
+                onClick = { onSelect(index) },
+                detail = details.getOrNull(index),
+            )
+        }
+    }
+}
+
+/** The space between a window's note and its choices. */
+private val NoteGap = 16.dp
+
+/**
+ * A whole number from [range], as a window: [title], marked as a heading, then Material's outlined
+ * field labelled [label], holding [initial] as it opens, or nothing when it is null, with [detail]
+ * under it, in the error colour while the field holds a number outside [range]. The field takes
+ * digits only, no more than [range]'s last has, and the focus as the window opens, so that the
+ * keyboard, of digits, comes up. Then Cancel, which calls [onDismiss], as Back and a tap outside
+ * do, and a button labelled [confirmLabel], which calls [onConfirm] with the number and is enabled
+ * only while the field holds one from [range]; the keyboard's Done does the same. What is typed is
+ * kept across rotation. The sleep timer's Custom length uses it.
+ */
+@Composable
+fun NumberDialog(
+    title: String,
+    label: String,
+    detail: String,
+    range: IntRange,
+    initial: Int?,
+    confirmLabel: String,
+    onConfirm: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val locale = LocalConfiguration.current.locales[0]
+    val digits =
+        remember(locale) {
+            NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = false }
+        }
+    val field = rememberTextFieldState(initial?.let(digits::format).orEmpty())
+    val number = field.text.toString().toIntOrNull()?.takeIf { it in range }
+    val confirm: () -> Unit = { if (number != null) onConfirm(number) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    DialogFrame(
+        title = title,
+        onDismiss = onDismiss,
+        confirmButton = {
+            DialogButton(confirmLabel, confirm, number != null)
+        },
+    ) {
+        OutlinedTextField(
+            state = field,
+            // Its outline in the window's secondary text colour, which stands 4.5:1 from the
+            // window, as the text it holds is judged; Material's outline does not.
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            label = { Text(label) },
+            supportingText = { Text(detail) },
+            isError = field.text.isNotEmpty() && number == null,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            inputTransformation =
+                InputTransformation.maxLengthReject(range.last.toString().length).then {
+                    if (!asCharSequence().all(Char::isDigit)) revertAllChanges()
+                },
+            keyboardOptions =
+                KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            onKeyboardAction = { confirm() },
+            modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        )
+    }
+}
+
+/**
+ * A web address, as a window: [title], marked as a heading, then Material's outlined field labelled
+ * [label], as [NumberDialog]'s, holding [initial] as it opens, the cursor at its end, and taking
+ * the focus, so that the keyboard for web addresses comes up. Then Cancel, which calls [onDismiss],
+ * as Back and a tap outside do, and a button labelled [confirmLabel], which checks the address: one
+ * the address check accepts goes to [onConfirm] in its canonical form; otherwise, an empty field
+ * included, [error] shows under the field, in the error colour, read with it, until the text
+ * changes. The keyboard's Done does the same. What is typed, and the error, are kept across
+ * rotation and when Android ends the app in the background. The station form's From the web uses
+ * it.
+ */
+@Composable
+fun AddressDialog(
+    title: String,
+    label: String,
+    initial: String,
+    error: String,
+    confirmLabel: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val field = rememberTextFieldState(initial)
+    // The text last refused, so that the error shows until the text changes.
+    var refused by rememberSaveable { mutableStateOf<String?>(null) }
+    val text = field.text.toString()
+    val confirm: () -> Unit = {
+        val address = webAddressOrNull(text)
+        if (address != null) onConfirm(address.toString()) else refused = text
+    }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    DialogFrame(
+        title = title,
+        onDismiss = onDismiss,
+        confirmButton = {
+            DialogButton(confirmLabel, confirm)
+        },
+    ) {
+        OutlinedTextField(
+            state = field,
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            label = { Text(label) },
+            supportingText = if (text == refused) ({ Text(error) }) else null,
+            isError = text == refused,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            keyboardOptions =
+                KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+            onKeyboardAction = { confirm() },
+            modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        )
+    }
+}
+
+/**
+ * Some of a few, as a window: [title], marked as a heading, then each of [options] as a checkbox
+ * row in the window's group of options ([DialogOptions]), ticked as [checked] says, each read as a
+ * checkbox with its state, the whole row toggling it and calling [onCheck] with its index and its
+ * new state; then Cancel, which calls [onDismiss], as Back and a tap outside do, and a button
+ * labelled [confirmLabel], which calls [onConfirm] and needs something ticked. Delete history uses
+ * it.
+ */
+@Composable
+fun CheckboxDialog(
+    title: String,
+    options: List<String>,
+    checked: List<Boolean>,
+    onCheck: (Int, Boolean) -> Unit,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    DialogFrame(
+        title = title,
+        onDismiss = onDismiss,
+        confirmButton = {
+            DialogButton(confirmLabel, onConfirm, checked.any { it })
+        },
+    ) {
+        DialogOptions(options) { index, option ->
+            val ticked = checked[index]
+            ListRow(
+                headline = option,
+                leading = { Checkbox(checked = ticked, onCheckedChange = null) },
+                onClick = { onCheck(index, !ticked) },
+                modifier =
+                    Modifier.semantics {
+                        role = Role.Checkbox
+                        toggleableState = ToggleableState(ticked)
+                    },
+            )
+        }
+    }
+}
+
+/**
+ * The one frame of every window in the app (docs/design-system.md, states, messages and dialogs):
+ * Material's alert dialog in its own colours, shape and type, with [title] as its heading, then
+ * [content], which scrolls inside the window when the window is too short for it, as at large text
+ * sizes, while the title and the buttons stay; then the buttons: [confirmButton], at the end, and
+ * Cancel, or [dismissLabel], beside it, which calls [onDismiss], as Back and a tap outside do.
+ */
+@Composable
+private fun DialogFrame(
+    title: String,
+    onDismiss: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissLabel: String = stringResource(R.string.cancel),
+    content: @Composable () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title, Modifier.semantics { heading() }) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) { content() } },
+        confirmButton = confirmButton,
+        dismissButton = {
+            DialogButton(dismissLabel, onDismiss)
+        },
+    )
+}
+
+/** A window's button: Material's text button labelled [label], which calls [onClick]. */
+@Composable
+private fun DialogButton(label: String, onClick: () -> Unit, enabled: Boolean = true) {
+    TextButton(
+        onClick = onClick,
+        shapes = ButtonDefaults.shapes(),
+        contentPadding = ButtonDefaults.TextButtonContentPadding,
+        enabled = enabled,
+    ) {
+        Text(label)
+    }
+}
+
+/**
+ * The options of a window, the one look of a window's choices: a [Group] with an item for each of
+ * [options], drawn by [row] from its index and text, inset only by the window's own padding.
+ */
+@Composable
+private fun DialogOptions(
+    options: List<String>,
+    modifier: Modifier = Modifier,
+    row: @Composable (Int, String) -> Unit,
+) {
+    Group(modifier, margin = 0.dp) {
+        options.forEachIndexed { index, option -> item { row(index, option) } }
+    }
+}

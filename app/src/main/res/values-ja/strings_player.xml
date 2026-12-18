@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">再生中</string>
+    <string name="player_close">プレーヤーを閉じる</string>
+
+    <string name="player_nothing_playing">何も再生していません</string>
+    <string name="player_choose_station">聴きたい放送局を選択してください。</string>
+
+    <string name="player_more_options">「再生中」のその他のオプション</string>
+    <string name="player_visit_website">サイトを開く</string>
+    <string name="player_view_on_radio_browser">Radio Browserで見る</string>
+    <string name="player_station_details">放送局の詳細</string>
+
+    <string name="player_chip_live">ライブ</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">ライブ</string>
+    <string name="player_chip_recording_description">録音</string>
+
+    <string name="player_show_songs_played">%1$sで流れた曲を表示</string>
+    <string name="player_songs_played">%1$sで流れた曲</string>
+
+    <string name="player_connecting">接続中</string>
+    <string name="player_reconnecting">再接続中</string>
+    <string name="player_waiting_for_network">ネットワークを待機中</string>
+    <string name="player_error">この放送局を再生できませんでした</string>
+
+    <string name="player_sleep_timer">スリープタイマー</string>
+    <string name="player_sleep_timer_left">スリープタイマー：残り%1$s</string>
+    <string name="player_sleep_timer_after">経過後</string>
+    <string name="player_sleep_timer_at_a_time">時刻を指定</string>
+    <string name="player_sleep_timer_custom">時間を指定</string>
+    <string name="player_sleep_timer_custom_length">指定：%1$s</string>
+    <string name="player_sleep_timer_stops">%2$s後の%1$sに停止します</string>
+    <string name="player_sleep_timer_stops_at">%1$sに停止します</string>
+    <string name="player_sleep_timer_held">一時停止中は保留</string>
+    <string name="player_sleep_timer_time_left">残り%1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="other">%1$s分を追加</item>
+    </plurals>
+    <string name="player_sleep_timer_start">開始</string>
+    <string name="player_sleep_timer_turn_off">オフにする</string>
+    <string name="player_sleep_timer_change">変更</string>
+    <string name="player_sleep_timer_done">完了</string>
+    <string name="player_sleep_timer_minutes">分</string>
+    <string name="player_sleep_timer_minutes_range">%1$s分から%2$s分まで</string>
+    <string name="player_sleep_timer_set">設定</string>
+
+    <string name="player_record">録音</string>
+    <string name="player_start_recording_title">録音を開始しますか？</string>
+    <string name="player_start_recording_text">%1$sを、停止するまで録音します。</string>
+    <string name="player_start_recording_text_limit">%1$sを、停止するか録音の上限（%2$s）に達するまで録音します。</string>
+    <string name="player_cannot_record">この放送局の形式は録音できません</string>
+    <string name="player_recording_time_size">録音中 · %1$s · %2$s</string>
+
+    <string name="station_details_station">放送局</string>
+    <string name="station_details_stream">ストリーム</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">名前</string>
+    <string name="station_details_logo">ロゴのアドレス</string>
+    <string name="station_details_website">ウェブサイト</string>
+    <string name="station_details_tags">タグ</string>
+    <string name="station_details_country">国</string>
+    <string name="station_details_region">地域</string>
+    <string name="station_details_languages">言語</string>
+    <string name="station_details_stream_address">ストリームのアドレス</string>
+    <string name="station_details_resolved_address">解決後のアドレス</string>
+    <string name="station_details_format">形式</string>
+    <string name="station_details_bitrate">ビットレート</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">放送局ID</string>
+    <string name="station_details_votes">投票数</string>
+    <string name="station_details_clicks">クリック数</string>
+    <string name="station_details_last_check">最終確認</string>
+    <string name="station_details_last_check_passed">最終確認の結果</string>
+    <string name="station_details_last_passed_check">最後に成功した確認</string>
+    <string name="station_details_last_change">最終更新</string>
+    <string name="station_details_latitude">緯度</string>
+    <string name="station_details_longitude">経度</string>
+    <string name="station_details_yes">はい</string>
+    <string name="station_details_no">いいえ</string>
+    <string name="station_details_copy">%1$sをコピー</string>
+</resources>

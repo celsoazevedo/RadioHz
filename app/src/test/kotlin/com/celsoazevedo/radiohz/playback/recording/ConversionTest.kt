@@ -1,0 +1,240 @@
+package com.celsoazevedo.radiohz.playback.recording
+
+import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
+import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.ConvertedFormat
+import com.celsoazevedo.radiohz.data.model.RecordingConversion
+import com.celsoazevedo.radiohz.data.model.RecordingFormat
+import com.celsoazevedo.radiohz.data.model.Settings
+import com.celsoazevedo.radiohz.playback.PlayerMessage
+import com.celsoazevedo.radiohz.playback.PlayerRig
+import com.celsoazevedo.radiohz.playback.RecordingState
+import com.celsoazevedo.radiohz.playback.audio
+import com.celsoazevedo.radiohz.playback.fixture
+import java.io.IOException
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * docs/playback.md, conversion: what a recording of each stream is saved as, with the settings and
+ * what the phone's codecs offer; the record button for a format only conversion can record; the
+ * player's state while converting; and the parts of the encoders' output the writers take apart.
+ * The conversion itself needs real codecs, which only a device has (`ConversionDeviceTest`).
+ */
+@RunWith(AndroidJUnit4::class)
+class ConversionTest {
+    @get:Rule
+    val shadowCodecs: ShadowMediaCodecConfig =
+        ShadowMediaCodecConfig.withAllDefaultSupportedCodecs()
+
+    private val mp3 =
+        Format.Builder()
+            .setSampleMimeType(MimeTypes.AUDIO_MPEG)
+            .setSampleRate(44_100)
+            .setChannelCount(2)
+            .build()
+    private val mp2 = mp3.buildUpon().setSampleMimeType(MimeTypes.AUDIO_MPEG_L2).build()
+
+    private val all = ConvertedFormat.entries.associateWith { "c2.android.${it.name}.encoder" }
+    private val phone = Codecs(setOf(MimeTypes.AUDIO_MPEG, MimeTypes.AUDIO_MPEG_L2), all)
+
+    private val settings = MutableStateFlow(Settings())
+    private var real: RealRecorder? = null
+    private var rig: PlayerRig<MediaStoreRecorder>? = null
+
+    @After
+    fun tearDown() {
+        rig?.close()
+        real?.close()
+    }
+
+    @Test
+    fun automaticCopiesWhatTheFileCanHoldAndConvertsTheRest() {
+        assertTrue(recordingWriter(mp3, Settings(), phone) is Mp3Writer)
+        // Not known yet: copied all the same.
+        assertTrue(recordingWriter(mp3, Settings(), null) is Mp3Writer)
+
+        val converted = recordingWriter(mp2, Settings(), phone) as ConvertingWriter
+        assertEquals(ConvertedFormat.Opus, converted.target)
+        assertEquals(RecordingFormat.Opus, converted.format)
+        assertEquals(96, converted.bitrateKbps)
+    }
+
+    @Test
+    fun alwaysConvertConvertsEveryStreamThePhoneCanDecode() {
+        val always = Settings(recordingConversion = RecordingConversion.AlwaysConvert)
+
+        val aac = always.copy(convertedFormat = ConvertedFormat.Aac, aacBitrate = 160)
+        val toAac = recordingWriter(mp3, aac, phone) as ConvertingWriter
+        assertEquals(RecordingFormat.Aac, toAac.format)
+        assertEquals(160, toAac.bitrateKbps)
+
+        val toFlac =
+            recordingWriter(mp3, always.copy(convertedFormat = ConvertedFormat.Flac), phone)
+                as ConvertingWriter
+        assertEquals(RecordingFormat.Flac, toFlac.format)
+
+        // A stream the device cannot decode is copied where it can be.
+        assertTrue(recordingWriter(mp3, always, Codecs(emptySet(), all)) is Mp3Writer)
+    }
+
+    /** An encoder the phone lacks: the next of Opus, AAC and FLAC that it has. */
+    @Test
+    fun aMissingEncoderFallsBackInTheOrderOpusAacFlac() {
+        val noOpus = Codecs(setOf(MimeTypes.AUDIO_MPEG_L2), all - ConvertedFormat.Opus)
+        assertEquals(
+            ConvertedFormat.Aac,
+            (recordingWriter(mp2, Settings(), noOpus) as ConvertingWriter).target,
+        )
+        val flacOnly =
+            Codecs(setOf(MimeTypes.AUDIO_MPEG_L2), all.filterKeys { it == ConvertedFormat.Flac })
+        val writer =
+            recordingWriter(mp2, Settings(convertedFormat = ConvertedFormat.Aac), flacOnly)
+                as ConvertingWriter
+        assertEquals(ConvertedFormat.Flac, writer.target)
+        assertEquals(0, writer.bitrateKbps)
+    }
+
+    /** Only a format the phone lists a decoder for, with some encoder, can be converted. */
+    @Test
+    fun withoutADecoderOrAnEncoderAFormatCannotBeRecorded() {
+        assertNull(recordingWriter(mp2, Settings(), Codecs(setOf(MimeTypes.AUDIO_MPEG), all)))
+        assertNull(
+            recordingWriter(mp2, Settings(), Codecs(setOf(MimeTypes.AUDIO_MPEG_L2), emptyMap())),
+        )
+        assertNull(recordingWriter(mp2, Settings(), null))
+    }
+
+    /**
+     * Formats: MPEG Layer II, which no writer holds, can be recorded where the phone decodes it,
+     * converted to Opus: the file is Ogg Opus. The codecs here are not real, so the conversion
+     * fails, and the recording stops with a message, as a file that cannot be written does.
+     */
+    @Test
+    fun aFormatThePhoneCanDecodeIsRecordedByConverting() {
+        val rig = rig(phone)
+        rig.server.answer("/live.mp2", audio(fixture("mp2-44k.mp2"), "audio/mpeg"))
+        rig.play(rig.station("/live.mp2"), RecordingState.Available)
+
+        val recording = rig.startRecording()
+
+        assertEquals(RecordingFormat.Opus, recording.format)
+        assertEquals("audio/ogg", checkNotNull(real).files.mimeType(recording.uri))
+        assertEquals("20261206-1830_Harbour_Jazz.opus", rig.recordings.fileName(recording.id))
+        rig.runUntilMessage(PlayerMessage.RecordingInterrupted)
+        assertEquals(RecordingState.Available, rig.player.state.value.recording)
+    }
+
+    /** Without an encoder, MPEG Layer II cannot be recorded, as without a decoder. */
+    @Test
+    fun noEncoderLeavesTheFormatUnrecordable() {
+        val rig = rig(Codecs(setOf(MimeTypes.AUDIO_MPEG_L2), emptyMap()))
+        rig.server.answer("/live.mp2", audio(fixture("mp2-44k.mp2"), "audio/mpeg"))
+
+        rig.play(rig.station("/live.mp2"), RecordingState.UnsupportedFormat)
+    }
+
+    /** Settings: a change during a recording applies from the next recording. */
+    @Test
+    fun aChangeOfTheSettingsAppliesFromTheNextRecording() {
+        val rig = rig(phone)
+        rig.server.answer("/live.mp3", audio(fixture("mp3-44k.mp3"), "audio/mpeg"))
+        rig.play(rig.station("/live.mp3"))
+        val first = rig.startRecording()
+
+        settings.value = Settings(recordingConversion = RecordingConversion.AlwaysConvert)
+        rig.runUntil { true }
+
+        assertEquals(RecordingFormat.Mp3, first.format)
+        rig.stopRecording(first.id)
+        val second = rig.startRecording()
+        assertEquals(RecordingFormat.Opus, second.format)
+    }
+
+    /** Android 10's FLAC encoder may give several frames at once: each is taken apart. */
+    @Test
+    fun flacFramesInOneBufferAreTakenApart() {
+        val file = fixture("flac.flac")
+        val audio = file.copyOfRange(metadataEnd(file), file.size)
+
+        val frames = flacFrames(audio)
+
+        assertTrue("Several frames: ${frames.size}", frames.size > 2)
+        assertArrayEquals(audio, frames.reduce { a, b -> a + b })
+        var samples = 0L
+        frames.forEachIndexed { i, frame ->
+            val header = checkNotNull(flacFrameHeader(frame, frame.size))
+            assertEquals(if (header.variable) samples else i.toLong(), header.number)
+            samples += header.blockSize
+        }
+        assertEquals(totalSamples(file), samples)
+        val damaged = audio.copyOf().also { it[it.size / 2] = (it[it.size / 2] + 1).toByte() }
+        assertThrows { flacFrames(damaged) }
+        assertThrows { flacFrames(audio.copyOf(audio.size - 1)) }
+    }
+
+    /**
+     * Android's Opus encoder gives its configuration as records of a marker, a length in the
+     * phone's byte order and the data: the identification header is the `AOPUSHDR` record's.
+     */
+    @Test
+    fun theOpusHeaderIsFoundInTheEncodersConfiguration() {
+        val head = OPUS_HEAD + ByteArray(11) { it.toByte() }
+        assertArrayEquals(head, opusHeadOf(head))
+
+        val records = ByteBuffer.allocate(3 * 16 + head.size + 16).order(ByteOrder.nativeOrder())
+        records.put("AOPUSHDR".toByteArray()).putLong(head.size.toLong()).put(head)
+        records.put("AOPUSDLY".toByteArray()).putLong(8).putLong(6_500_000)
+        records.put("AOPUSPRL".toByteArray()).putLong(8).putLong(80_000_000)
+        assertArrayEquals(head, opusHeadOf(records.array()))
+
+        assertNull(opusHeadOf("AOPUSDLY".toByteArray() + ByteArray(16)))
+        assertNull(opusHeadOf(ByteArray(3)))
+    }
+
+    private fun rig(codecs: Codecs): PlayerRig<MediaStoreRecorder> {
+        val recorder = RealRecorder(settings = settings, codecs = codecs).also { real = it }
+        return PlayerRig(recorder::make).also { rig = it }
+    }
+
+    private fun assertThrows(block: () -> Unit) {
+        try {
+            block()
+        } catch (_: IOException) {
+            return
+        }
+        throw AssertionError("No IOException")
+    }
+
+    /** Where a native FLAC file's metadata blocks end and its frames begin. */
+    private fun metadataEnd(file: ByteArray): Int {
+        var at = 4
+        while (true) {
+            val last = file[at].toInt() and 0x80 != 0
+            val length =
+                (file[at + 1].toInt() and 0xFF shl 16) or
+                    (file[at + 2].toInt() and 0xFF shl 8) or
+                    (file[at + 3].toInt() and 0xFF)
+            at += 4 + length
+            if (last) return at
+        }
+    }
+
+    /** STREAMINFO's 36-bit total samples. */
+    private fun totalSamples(file: ByteArray): Long {
+        var total = (file[21].toLong() and 0x0F)
+        for (i in 22..25) total = (total shl 8) or (file[i].toLong() and 0xFF)
+        return total
+    }
+}

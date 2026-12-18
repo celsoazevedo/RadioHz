@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (Canada): the text of the Stations page where usage in Quebec differs from France; the rest comes from values-fr. -->
+<resources>
+    <string name="stations_search_add_hint">Introuvable? Ajoutez-la depuis le menu.</string>
+    <string name="stations_genre_news">Nouvelles</string>
+    <string name="stations_genre_talk">Radio parlée</string>
+    <string name="stations_genre_oldies">Rétro</string>
+</resources>

@@ -1,0 +1,103 @@
+package com.celsoazevedo.radiohz.ui.settings
+
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import com.celsoazevedo.radiohz.AppGraph
+import com.celsoazevedo.radiohz.ui.components.DeleteHistoryViewModel
+import com.celsoazevedo.radiohz.ui.navigation.Destination
+import com.celsoazevedo.radiohz.ui.navigation.Navigator
+
+/** Registers the pages the app menu opens (docs/features/settings-and-menu.md). */
+fun EntryProviderScope<NavKey>.settingsEntries(graph: AppGraph, navigator: Navigator) {
+    entry<Destination.Settings> {
+        val model = viewModel {
+            SettingsViewModel(
+                graph.settings,
+                graph.favourites,
+                graph.cache,
+                graph.icecast,
+                graph.backup,
+                graph.recordings,
+                graph.player,
+            )
+        }
+        val deleteHistory = viewModel {
+            DeleteHistoryViewModel(
+                graph.history,
+                graph.recordings,
+                graph.player,
+                createSavedStateHandle(),
+            )
+        }
+        SettingsScreen(model, deleteHistory, navigator)
+    }
+    entry<Destination.Appearance> {
+        val model = viewModel { AppearanceViewModel(graph.settings) }
+        AppearanceScreen(model, navigator)
+    }
+    entry<Destination.Language> { LanguageScreen(navigator) }
+    entry<Destination.Country> {
+        val model = viewModel { CountryViewModel(graph.settings, graph.references) }
+        CountryScreen(model, navigator)
+    }
+    entry<Destination.Sources> {
+        val model = viewModel {
+            SourcesViewModel(
+                graph.ownStations,
+                graph.settings,
+                graph.icecast,
+                createSavedStateHandle(),
+            )
+        }
+        SourcesScreen(model, navigator)
+    }
+    entry<Destination.Playback> {
+        val model = viewModel { PlaybackViewModel(graph.settings) }
+        PlaybackScreen(model, navigator)
+    }
+    entry<Destination.RecordingOptions> {
+        val model = viewModel {
+            RecordingOptionsViewModel(graph.settings, graph.recordings, graph.player)
+        }
+        RecordingOptionsScreen(model, navigator)
+    }
+    entry<Destination.ExportBackup> {
+        val resolver = LocalContext.current.applicationContext.contentResolver
+        val model = viewModel { ExportBackupViewModel(graph.backup, ContentDocuments(resolver)) }
+        ExportBackupScreen(model, navigator)
+    }
+    entry<Destination.ImportBackup> {
+        val resolver = LocalContext.current.applicationContext.contentResolver
+        val model = viewModel { ImportBackupViewModel(graph.backup, ContentDocuments(resolver)) }
+        ImportBackupScreen(model, navigator)
+    }
+    entry<Destination.AddStation> { AddStationScreen(navigator) }
+    entry<Destination.StationForm> { key ->
+        val model = viewModel {
+            StationFormViewModel(
+                key.stationId,
+                graph.ownStations,
+                graph.streamCheck,
+                createSavedStateHandle(),
+            )
+        }
+        StationFormScreen(model, key, navigator)
+    }
+    entry<Destination.Help> { HelpScreen(navigator) }
+    entry<Destination.About> { AboutScreen(navigator) }
+    entry<Destination.Licences> {
+        val assets = LocalContext.current.applicationContext.assets
+        val model = viewModel { ReadingViewModel({ readLibraries(assets.open(LICENCES_ASSET)) }) }
+        LicencesScreen(model, navigator)
+    }
+    entry<Destination.LicenceText> { key ->
+        val assets = LocalContext.current.applicationContext.assets
+        val model = viewModel {
+            ReadingViewModel({ readParagraphs(assets.open(licenceTextAsset(key.licence))) })
+        }
+        LicenceTextScreen(key.licence, model, navigator)
+    }
+}

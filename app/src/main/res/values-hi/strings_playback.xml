@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">प्लेबैक</string>
+    <string name="playback_close">बंद करें</string>
+    <string name="playback_saved_recording">सेव की गई रिकॉर्डिंग</string>
+    <string name="playback_live_radio">लाइव रेडियो</string>
+</resources>

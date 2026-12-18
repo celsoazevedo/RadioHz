@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew: the playback notification. -->
+<resources>
+    <string name="playback_notification_channel">השמעה</string>
+    <string name="playback_close">סגירה</string>
+    <string name="playback_saved_recording">הקלטה שמורה</string>
+    <string name="playback_live_radio">רדיו בשידור חי</string>
+</resources>

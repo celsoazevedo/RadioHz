@@ -1,0 +1,101 @@
+# Settings
+
+Every setting the app stores, its default and its effect. Settings are kept with DataStore, in the preferences file `settings` (`files/datastore/settings.preferences_pb`), and are part of the backup ([data.md](data.md#backup)), except what is [kept for the player](#kept-for-the-player).
+
+| Setting | Where | Values | Default | Effect |
+|---|---|---|---|---|
+| Theme | Settings › Appearance › Colour | Orange, Yellow, Lime, Green, Teal, Blue, Purple, Pink, Graphite | Blue | The app's colour scheme ([design-system.md](design-system.md#themes)). Kept while Wallpaper colours is on, and applies again when it goes off |
+| Wallpaper colours | Settings › Appearance › Colour | On, off | Off | On: the app uses the phone's wallpaper colours instead of the theme ([design-system.md](design-system.md#themes)). Offered only on Android 12 and later; below, it is not shown and the theme applies |
+| Mode | Settings › Appearance › Mode | System, Light, Dark | System | Light or dark colours. System follows the phone's dark theme setting |
+| Pure black | Settings › Appearance | On, off | Off | In dark mode, page backgrounds become black and cards and bars near-black |
+| Language | Settings › Language, while the app has more than one language | Automatic, or any language the app has | Automatic: the device's language if the app has it, otherwise English | The language the app is shown in, and its layout direction ([text.md](text.md#translation)). Kept apart from the other settings and not in the backup ([Language](#language)) |
+| Country | Settings › Country | Automatic, or any country the phone knows (the list comes from the phone, not from radio-browser) | Automatic: from the SIM or network, then the phone's region | The country of the first section on the Stations page, and the first of its countries |
+| Start page | Settings | Automatic, Stations, Favourites, and the third tab by its name: History, or Recordings while only Recording is on | Automatic | The page the app opens on, when it does not bring back the pages it had ([frame-and-navigation.md](features/frame-and-navigation.md#what-it-shows)). Automatic opens on Favourites while there is at least one favourite, and on Stations while there is none; a page chosen opens whatever the favourites. A page whose tab is hidden, as History with both History and Recording off, gives Stations; the choice is kept, and comes back with its tab |
+| History | Settings | On, off | On | Off: no listening sessions or tracks are saved, Listening and Tracks are hidden, and Now playing's song opens nothing. What is saved is kept and shows again when it is switched back on ([data.md](data.md#history)) |
+| Keep history | Settings, under History while it is on | Forever, 1 year, 6 months, 3 months, 1 month | 3 months | Older listening sessions and their tracks are deleted at each start ([data.md](data.md#retention)) |
+| Recording | Settings | On, off | On | Off: Record is hidden, the Recordings tab is hidden, Settings' Recording options is hidden, and a recording in progress stops and keeps its file. Recordings stay in their folder ([playback.md](playback.md#recording)) |
+| Keep recordings | Settings › Recording options | Forever, 1 year, 6 months, 3 months, 1 month | Forever | Older recordings are deleted with their files at each start, and at once when a period is chosen, after asking ([data.md](data.md#retention)). An import never makes it shorter ([data.md](data.md#import)) |
+| Save recordings to | Settings › Recording options | On this device, SD card, USB drive (each while one is there, or chosen), or a folder chosen with Choose a folder… | On this device | Where recordings are saved: `Music/RadioHz` on the phone, the SD card or the USB drive, through the media store, or the folder chosen with the system's folder picker, on any of them. While the place chosen is not there, a recording goes to the phone, with a message ([playback.md](playback.md#where-files-go)) |
+| Recording format | Settings › Recording options, when the phone can convert | Automatic, Always convert | Automatic | Automatic copies the station's own audio where the file can hold it (MP3, AAC, Opus, Vorbis, FLAC) and converts any other format the phone can decode; Always convert converts every recording, except a stream the phone cannot decode, which is copied ([playback.md](playback.md#conversion)) |
+| Converted format | Settings › Recording options, when the phone can convert | Opus, AAC, FLAC: those the phone has an encoder for | Opus | The format a converted recording is saved in. One the phone has no encoder for, as after a transfer from another phone, gives the first of Opus, AAC and FLAC it has |
+| Bitrate | Settings › Recording options, when the phone can convert | Opus: 64, 96, 128, 160 or 192 kbps. AAC: 64, 96, 128, 160 or 192 kbps. Not shown for FLAC, which is lossless | Opus 96, AAC 128 | The encoder's bitrate for that converted format; each format keeps its own |
+| Recording limit | Settings › Recording options | 6 hours, 12 hours, 24 hours, 48 hours, No limit | No limit | A recording stops by itself, keeping its file, with a message, once its recorded audio reaches this length; pauses do not count ([playback.md](playback.md#recording-limit)). Applies to the recording in progress too |
+| Continue after a pause | Settings › Recording options | On, off | Off | Off: the user's Pause, from anywhere, and another app taking audio focus for good end a recording as Stop does, keeping the file, without asking; switched off while the user's pause holds a recording, it ends that one. On: a pause holds the recording, and Play continues the same file if the stream's format is unchanged. Off, 5 minutes waiting for the network end a recording too; on, the recording waits however long. A call and a dropped connection with a network present never end it, short of the error state ([playback.md](playback.md#ending-a-recording)) |
+| Icecast directory | Settings › Sources | On, off | Off | On, the Icecast directory's list is downloaded and its streams join search results; off, the list is deleted ([data.md](data.md#the-icecast-directory)) |
+| Update the list | Settings › Sources, while the Icecast directory is on | Every week, Every 2 weeks, Every month | Every 2 weeks | How long the Icecast directory's list is kept before it is downloaded again |
+| Only on Wi-Fi | Settings › Sources, while the Icecast directory is on | On, off | Off | On, the Icecast directory's list is downloaded only on a network that is not metered, as Wi-Fi usually is; off, on any network. Update downloads it on any network |
+| Buffer before playing | Settings › Playback | Shorter (1 second), Standard (2.5 seconds), Longer (8 seconds) | Standard | How much of a station is loaded before its sound starts, and starts again after it stopped. More starts later and rides out longer drops and network changes without a gap ([playback.md](playback.md#live-behaviour)). Applies from the next start |
+| Keep trying for | Settings › Playback | 2 minutes, 10 minutes, Until you stop it | 2 minutes | How long the player tries to reconnect without sound before it stops with an error. Until you stop it never shows the error, and after 2 minutes stops keeping the phone awake for its tries ([playback.md](playback.md#live-behaviour)). Applies at once, counting from when the trying began |
+
+## Remembered choices
+
+These are not on the Settings page, but are stored and backed up the same way:
+
+| Choice | Where | Values | Default | Effect |
+|---|---|---|---|---|
+| Favourites sort | Favourites, sort button | Your order, Name, Recently played, Recently added | Your order | The order of the favourites. Reordering switches it to Your order |
+| Favourites view | Favourites, list or grid switch | List, grid | List | How favourites are shown |
+| Sleep timer length | Now playing, the sleep timer's sheet, After | Any whole number of minutes from 1 to 720 | 15 minutes | The length the sleep timer was last started with after a time, its preset or Custom; the sheet starts with it chosen ([features/player.md](features/player.md#the-sleep-timer)). A timer started at a time leaves it as it was |
+
+## Storage keys
+
+A setting that is not stored has its default, and so has a stored value the app does not know. Stored values are these strings, never enum names, so renaming code does not change them. A backup holds the settings under the same keys, with the same values ([data.md](data.md#the-file)).
+
+| Key | Type | Values |
+|---|---|---|
+| `theme` | String | `orange`, `yellow`, `lime`, `green`, `teal`, `blue`, `purple`, `pink`, `graphite` |
+| `wallpaper_colours` | Boolean | |
+| `mode` | String | `system`, `light`, `dark` |
+| `pure_black` | Boolean | |
+| `country` | String | An ISO 3166-1 alpha-2 code; absent means Automatic |
+| `favourites_sort` | String | `your_order`, `name`, `recently_played`, `recently_added` |
+| `favourites_view` | String | `list`, `grid` |
+| `start_page` | String | `automatic`, `stations`, `favourites`, `history` (the third tab, whatever its name) |
+| `history` | Boolean | |
+| `keep_history` | String | `forever`, `one_year`, `six_months`, `three_months`, `one_month` |
+| `recording` | Boolean | |
+| `continue_after_pause` | Boolean | |
+| `keep_recordings` | String | `forever`, `one_year`, `six_months`, `three_months`, `one_month` |
+| `recording_place` | String | `phone`, `sd_card`, `usb`, `folder` |
+| `recording_folder` | String | The folder chosen with the system's folder picker, as its document tree address (`content://com.android.externalstorage.documents/tree/...`); absent until one is chosen. A value that does not start so, or is longer than 2,000 characters, the cap on an address ([data.md](data.md#caps-and-time-outs)), as from a hostile backup, is no folder |
+| `recording_format` | String | `automatic`, `always_convert` |
+| `converted_format` | String | `opus`, `aac`, `flac` |
+| `opus_bitrate` | Int | The kbit/s: `64`, `96`, `128`, `160`, `192` |
+| `aac_bitrate` | Int | The kbit/s: `64`, `96`, `128`, `160`, `192` |
+| `recording_limit` | String | `6_hours`, `12_hours`, `24_hours`, `48_hours`, `no_limit` |
+| `icecast_directory` | Boolean | |
+| `icecast_update` | String | `every_week`, `every_2_weeks`, `every_month` |
+| `icecast_wifi_only` | Boolean | |
+| `buffer_before_playing` | String | `shorter`, `standard`, `longer` |
+| `keep_trying` | String | `2_minutes`, `10_minutes`, `until_stopped` |
+| `sleep_timer_minutes` | Int | The minutes, from `1` to `720` |
+
+## Language
+
+The language is not kept with the other settings, and is not in the backup: it belongs to the device, as Android keeps it.
+
+- **Android 13 and later:** the choice is Android's per-app language (`LocaleManager.setApplicationLocales`), which Android keeps and shows in its own per-app language setting; a change made there shows in Settings, and one made in Settings shows there. Android lists the app's languages there from the build's locale configuration. Android's setting can give a region the app does not list, as English (Australia); Settings reads it as the language the app shows for it.
+- **Android 10 to 12:** the app keeps the choice itself, as its language tag in `no_backup/language`, written whole to a file of its own and then renamed into place, and applies it to the activity and to the application's resources, which the notification's text comes from (`ui/AppLanguage.kt`). The file is neither backed up nor transferred. Automatic deletes it; a language the app no longer has is Automatic.
+- **Where the list comes from:** the locale configuration the build makes from the `res/values-*` folders (`generateLocaleConfig`), the same list the layout direction is decided from ([text.md](text.md#translation)). A translation added appears in the list with no other change. While the app has only English, the Language item is not shown; the debug build's pseudo-locales en-XA and ar-XB count as languages, so it shows there.
+
+## Kept for the player
+
+The settings store also keeps the player's messages that no screen has shown yet ([playback.md](playback.md#messages)), so they survive the process. They are not settings: they are not shown on any page and are not in the backup.
+
+| Key | Type | Values |
+|---|---|---|
+| `pending_messages` | String set | `low_space`, `recording_not_started`, `recording_lost`, `recording_interrupted`, `stopped_after_6_hours`, `stopped_after_12_hours`, `stopped_after_24_hours`, `stopped_after_48_hours`, `sd_card_not_available`, `usb_drive_not_available`, `folder_not_available`, and `settings_reset`, which the store itself writes into the defaults that replace a damaged file ([data.md](data.md#damage-to-each-store)); absent when none is pending |
+
+## Rules
+
+- A setting the phone cannot apply falls back to its default. For example, Wallpaper colours restored from a backup onto Android 11 is off there, and the theme kept applies. A place to save recordings to that is not there, as a folder restored from a backup or brought by a transfer, whose permission Android does not carry, is kept as stored, and recordings go to the phone, with a message, until it is there or another is chosen. A converted format the phone has no encoder for is kept as stored and gives the first of Opus, AAC and FLAC it has, where it is used: by the recorder, and as the choice Settings shows.
+- Settings apply at once; there is no Save button. The choices of Recording options apply from the next recording: one in progress goes on as it started, except Recording limit and Continue after a pause, which apply to the recording in progress at once. Buffer before playing applies from the player's next start, and Keep trying for at once.
+
+## Not settings
+
+These follow the phone and have no setting in the app:
+
+- **Contrast:** Standard, Medium or High, from Android 14's contrast setting.
+- **Text size:** the phone's font size, up to 200%.
+- **Animations:** Android's Remove animations setting stops the playing line, the playing icon and the loading ring.
+- **Sources:** radio-browser is always used, and the stations the user added are data, stored and backed up as stations ([data.md](data.md#sources)). Settings › Sources stores only the Icecast directory's settings, above.

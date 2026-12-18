@@ -1,0 +1,135 @@
+package com.celsoazevedo.radiohz.data.db
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import java.time.Instant
+
+/**
+ * A favourite. [position] is its place in "Your order" (not unique, so places can shift in one
+ * update). One index per sort but Name, which sorts by the station's name, which no index may hold
+ * (StationEntity).
+ */
+@Entity(
+    tableName = "favourites",
+    indices = [Index("position"), Index("added_at"), Index("played_at")],
+    foreignKeys =
+        [
+            ForeignKey(
+                entity = StationEntity::class,
+                parentColumns = ["id"],
+                childColumns = ["station_id"],
+                onDelete = ForeignKey.RESTRICT,
+            ),
+        ],
+)
+data class FavouriteEntity(
+    @PrimaryKey @ColumnInfo(name = "station_id") val stationId: String,
+    val position: Int,
+    @ColumnInfo(name = "added_at") val addedAt: Instant,
+    @ColumnInfo(name = "played_at") val playedAt: Instant?,
+)
+
+/**
+ * A listening session. [endedAt] is null while it is in progress. [lastHeardAt] is written about
+ * once a minute while sound plays, so a session left in progress by a killed app is ended there at
+ * the next start. [sentSongInfo] is set once the station sends song information, and stays set
+ * after Clear tracks.
+ */
+@Entity(
+    tableName = "sessions",
+    indices = [Index("started_at"), Index("station_id", "started_at")],
+    foreignKeys =
+        [
+            ForeignKey(
+                entity = StationEntity::class,
+                parentColumns = ["id"],
+                childColumns = ["station_id"],
+                onDelete = ForeignKey.RESTRICT,
+            ),
+        ],
+)
+data class SessionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long,
+    @ColumnInfo(name = "station_id") val stationId: String,
+    @ColumnInfo(name = "started_at") val startedAt: Instant,
+    @ColumnInfo(name = "ended_at") val endedAt: Instant?,
+    @ColumnInfo(name = "last_heard_at") val lastHeardAt: Instant,
+    @ColumnInfo(name = "sent_song_info") val sentSongInfo: Boolean,
+)
+
+/**
+ * A song heard. It refers to its station directly, so it outlives its session: clearing listening
+ * history sets [sessionId] to null. [text] is the song information as the app keeps it (`songOf`):
+ * cleaned, without the station's own parts; [artist] and [title] are its parts when it could be
+ * split.
+ */
+@Entity(
+    tableName = "tracks",
+    indices =
+        [
+            Index("played_at"),
+            Index("station_id", "played_at"),
+            Index("session_id", "played_at"),
+        ],
+    foreignKeys =
+        [
+            ForeignKey(
+                entity = StationEntity::class,
+                parentColumns = ["id"],
+                childColumns = ["station_id"],
+                onDelete = ForeignKey.RESTRICT,
+            ),
+            ForeignKey(
+                entity = SessionEntity::class,
+                parentColumns = ["id"],
+                childColumns = ["session_id"],
+                onDelete = ForeignKey.SET_NULL,
+            ),
+        ],
+)
+data class TrackEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long,
+    @ColumnInfo(name = "station_id") val stationId: String,
+    @ColumnInfo(name = "session_id") val sessionId: Long?,
+    @ColumnInfo(name = "played_at") val playedAt: Instant,
+    val text: String,
+    val artist: String?,
+    val title: String?,
+)
+
+/**
+ * The recordings index, including the recording in progress. [format] is the file's extension,
+ * `mp3`, `aac`, `opus`, `ogg` or `flac`; [uri] is the media store address, or in a chosen folder
+ * the document address; [fileName] is the name Android gave the file. [place] is where it was
+ * saved, `phone`, `sd_card`, `usb` or `folder`, and [volume] the storage volume it is on, by the
+ * media store's name for it (docs/data.md, schema).
+ */
+@Entity(
+    tableName = "recordings",
+    indices = [Index("started_at"), Index("station_id")],
+    foreignKeys =
+        [
+            ForeignKey(
+                entity = StationEntity::class,
+                parentColumns = ["id"],
+                childColumns = ["station_id"],
+                onDelete = ForeignKey.RESTRICT,
+            ),
+        ],
+)
+data class RecordingEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long,
+    @ColumnInfo(name = "station_id") val stationId: String,
+    @ColumnInfo(name = "started_at") val startedAt: Instant,
+    @ColumnInfo(name = "duration_ms") val durationMs: Long,
+    @ColumnInfo(name = "size_bytes") val sizeBytes: Long,
+    val format: String,
+    val uri: String,
+    @ColumnInfo(name = "file_name") val fileName: String,
+    @ColumnInfo(name = "in_progress") val inProgress: Boolean,
+    val place: String,
+    val volume: String,
+)

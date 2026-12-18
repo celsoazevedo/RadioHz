@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Favourites page: the user's saved stations, in a list or a grid. The page title is the
+     tab's name, in strings.xml. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <!-- The orders the favourites can be shown in, on the sort button and in its menu. The
+         user's own order, which they set by dragging. -->
+    <string name="favourites_sort_your_order">Your order</string>
+    <!-- By station name, A to Z. -->
+    <string name="favourites_sort_name">Name</string>
+    <!-- The stations played most recently first. -->
+    <string name="favourites_sort_recently_played">Recently played</string>
+    <!-- The stations added to favourites most recently first. -->
+    <string name="favourites_sort_recently_added">Recently added</string>
+
+    <!-- How many favourites there are, beside the sort button; also how many favourites, or
+         stations the user added, the backup pages count. -->
+    <plurals name="favourites_stations">
+        <!-- %1$s: the number of favourite stations, for example "1". -->
+        <item quantity="one">%1$s station</item>
+        <!-- %1$s: the number of favourite stations, for example "12". -->
+        <item quantity="other">%1$s stations</item>
+    </plurals>
+
+    <!-- The button that switches the favourites to a grid of station logos, read by screen
+         readers. -->
+    <string name="favourites_show_grid">Show as grid</string>
+    <!-- The button that switches the favourites back to a list of stations, read by screen
+         readers. -->
+    <string name="favourites_show_list">Show as list</string>
+
+    <!-- Shown in place of the list when there are no favourites. -->
+    <string name="favourites_empty">No favourites yet</string>
+    <!-- Under "No favourites yet": how to add one. The heart is the button on each station that
+         saves it as a favourite. -->
+    <string name="favourites_empty_detail">Tap the heart on a station to add it here.</string>
+    <!-- The button after the last favourite that opens the Stations tab, where stations are
+         found and added to favourites. -->
+    <string name="favourites_find_stations">Find stations</string>
+    <!-- Shown in place of the list when the favourites could not be read from the device, above a
+         Retry button. -->
+    <string name="favourites_error">Could not read your favourites</string>
+
+    <!-- What pressing and holding a favourite does, read by screen readers: it opens a menu with
+         Play, Remove from favourites and Reorder. -->
+    <string name="favourites_open_menu">Open menu</string>
+    <!-- Menu item that lets the user change the order of the favourites by dragging them. -->
+    <string name="favourites_reorder">Reorder</string>
+    <!-- The button that ends reordering and returns to the normal page. -->
+    <string name="favourites_done">Done</string>
+    <!-- While reordering, actions screen readers offer on a favourite: move it one place earlier
+         or later in the order. -->
+    <string name="favourites_move_up">Move up</string>
+    <string name="favourites_move_down">Move down</string>
+    <!-- While reordering, read by screen readers on each favourite, and again after it moves: its
+         place in the order. The quantity is the number of favourites. -->
+    <plurals name="favourites_place">
+        <!-- %1$s: the favourite's place, for example "2". %2$s: how many favourites there are,
+             for example "1". -->
+        <item quantity="one">Place %1$s of %2$s</item>
+        <!-- %1$s: the favourite's place, for example "2". %2$s: how many favourites there are,
+             for example "12". -->
+        <item quantity="other">Place %1$s of %2$s</item>
+    </plurals>
+    <!-- As favourites_place, for the station playing now in the grid, whose tile shows a playing
+         badge. -->
+    <plurals name="favourites_playing_place">
+        <!-- %1$s: the favourite's place, for example "2". %2$s: how many favourites there are,
+             for example "1". -->
+        <item quantity="one">Playing now, place %1$s of %2$s</item>
+        <!-- %1$s: the favourite's place, for example "2". %2$s: how many favourites there are,
+             for example "12". -->
+        <item quantity="other">Playing now, place %1$s of %2$s</item>
+    </plurals>
+</resources>

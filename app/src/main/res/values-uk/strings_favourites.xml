@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Ваш порядок</string>
+    <string name="favourites_sort_name">Назва</string>
+    <string name="favourites_sort_recently_played">Нещодавно відтворені</string>
+    <string name="favourites_sort_recently_added">Нещодавно додані</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s станція</item>
+        <item quantity="few">%1$s станції</item>
+        <item quantity="many">%1$s станцій</item>
+        <item quantity="other">%1$s станції</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Показати сіткою</string>
+    <string name="favourites_show_list">Показати списком</string>
+
+    <string name="favourites_empty">В обраному ще нічого немає</string>
+    <string name="favourites_empty_detail">Торкніться сердечка на станції, щоб додати її сюди.</string>
+    <string name="favourites_find_stations">Знайти станції</string>
+    <string name="favourites_error">Не вдалося прочитати обране</string>
+
+    <string name="favourites_open_menu">Відкрити меню</string>
+    <string name="favourites_reorder">Змінити порядок</string>
+    <string name="favourites_done">Готово</string>
+    <string name="favourites_move_up">Перемістити вгору</string>
+    <string name="favourites_move_down">Перемістити вниз</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Місце %1$s з %2$s</item>
+        <item quantity="few">Місце %1$s з %2$s</item>
+        <item quantity="many">Місце %1$s з %2$s</item>
+        <item quantity="other">Місце %1$s з %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Відтворюється, місце %1$s з %2$s</item>
+        <item quantity="few">Відтворюється, місце %1$s з %2$s</item>
+        <item quantity="many">Відтворюється, місце %1$s з %2$s</item>
+        <item quantity="other">Відтворюється, місце %1$s з %2$s</item>
+    </plurals>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German text of History: Listening, Tracks and a session's songs. -->
+<resources>
+    <string name="history_tab_listening">Gehört</string>
+    <string name="history_tab_tracks">Songs</string>
+    <string name="history_tab_recordings">Aufnahmen</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s Song</item>
+        <item quantity="other">%1$s Songs</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">%1$s abspielen</string>
+    <string name="history_copy_song">%1$s kopieren</string>
+    <string name="history_show_songs">Songs anzeigen</string>
+    <string name="history_listen">Anhören</string>
+
+    <string name="history_listening_empty">Noch kein Hörverlauf</string>
+    <string name="history_listening_error">Ihr Hörverlauf konnte nicht gelesen werden</string>
+    <string name="history_tracks_empty">Noch keine Songs gehört</string>
+    <string name="history_tracks_empty_station">Auf diesem Sender noch keine Songs gehört</string>
+    <string name="history_tracks_error">Die gehörten Songs konnten nicht gelesen werden</string>
+    <string name="history_retry_beside">Wiederholen: Songs neben der Liste</string>
+    <string name="history_session_no_songs">Keine Songs</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">%1$s Eintrag aus dem Hörverlauf löschen?</item>
+        <item quantity="other">%1$s Einträge aus dem Hörverlauf löschen?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">%1$s Song löschen?</item>
+        <item quantity="other">%1$s Songs löschen?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">Er wird von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</item>
+        <item quantity="other">Sie werden von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s Eintrag aus dem Hörverlauf gelöscht</item>
+        <item quantity="other">%1$s Einträge aus dem Hörverlauf gelöscht</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s Song gelöscht</item>
+        <item quantity="other">%1$s Songs gelöscht</item>
+    </plurals>
+</resources>

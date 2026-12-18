@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">再生</string>
+    <string name="playback_close">閉じる</string>
+    <string name="playback_saved_recording">保存した録音</string>
+    <string name="playback_live_radio">ライブ放送</string>
+</resources>

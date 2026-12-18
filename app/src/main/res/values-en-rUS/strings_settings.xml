@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- US English: the text of Settings, Help and feedback, and About that differs from the UK
+     English in values/strings_settings.xml. -->
+<resources>
+    <string name="start_page_automatic_detail">Favorites if you have any, otherwise Stations</string>
+    <string name="backup_type_favourites">Favorites</string>
+    <string name="backup_import_replaces">What you checked will be replaced by what is in the backup. This cannot be undone. Recordings will not be changed, and playback will continue.</string>
+    <string name="backup_import_replaces_and_adds">Stations you added that are in the backup will be added to yours, and everything else you checked will be replaced by what is in the backup. This cannot be undone. Recordings will not be changed, and playback will continue.</string>
+    <string name="settings_cache_cleared">Cache cleared: %1$s before, %2$s now. Logos of favorites are kept.</string>
+    <string name="settings_cache_cleared_icecast">Cache cleared: %1$s before, %2$s now. Logos of favorites are kept. The Icecast directory\'s list will be downloaded again.</string>
+    <string name="appearance_colour">Color</string>
+    <string name="appearance_wallpaper_colours">Wallpaper colors</string>
+    <string name="appearance_wallpaper_colours_detail">Use your device\'s colors instead</string>
+    <string name="help_favourites_title">Favorites</string>
+    <string name="help_favourites">Tap the heart on a station to add it to Favorites. You can sort them, show them as a list or a grid, or put them in your own order: press and hold a favorite, then choose Reorder.</string>
+    <string name="help_backup">Settings › Export backup saves your favorites, the stations you added, your history and your settings to a file. Use Import backup, on this device or a new one, to bring them back. Recordings are not included.</string>
+    <string name="about_licence">License</string>
+    <string name="licences_title">Open-source licenses</string>
+    <string name="licences_intro">RadioHz is built with these open-source libraries, each under the license named with it.</string>
+    <string name="licences_texts">License texts</string>
+    <string name="licence_text_error">Could not read the license</string>
+    <string name="sources_icecast_detail">Adds streams from the Icecast directory to your search results. Its list, about 9 MB, is downloaded from time to time while you use the app. Streams you play or add to your favorites are kept on this device.</string>
+    <string name="sources_delete_text">%1$s will be deleted from this device, with its favorite, its listening history and its tracks. Its recordings will stay in Music/RadioHz. This cannot be undone.</string>
+    <string name="station_form_added">%1$s added to favorites. Help others find this station: add it to Radio Browser.</string>
+</resources>

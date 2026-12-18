@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="recordings_open_files_app">Files ऐप खोलें और %1$s पर जाएं</string>
+    <string name="recordings_empty">अभी तक कोई रिकॉर्डिंग नहीं</string>
+    <string name="recordings_empty_detail">किसी स्टेशन को रिकॉर्ड करने के लिए उसे चलाएं और प्लेयर में \"रिकॉर्ड करें\" दबाएं।</string>
+    <string name="recordings_error">आपकी रिकॉर्डिंग लोड नहीं हो सकीं</string>
+
+    <string name="recordings_saved">सेव की गई रिकॉर्डिंग</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">SD कार्ड उपलब्ध नहीं है</string>
+    <string name="recordings_usb_drive_not_available">USB ड्राइव उपलब्ध नहीं है</string>
+    <string name="recordings_storage_not_available">स्टोरेज उपलब्ध नहीं है</string>
+    <string name="recordings_insert_sd_card">इस रिकॉर्डिंग को चलाने के लिए SD कार्ड लगाएं।</string>
+    <string name="recordings_connect_usb_drive">इस रिकॉर्डिंग को चलाने के लिए USB ड्राइव जोड़ें।</string>
+    <string name="recordings_connect_storage">इस रिकॉर्डिंग को चलाने के लिए वह स्टोरेज जोड़ें जिसमें यह है।</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">प्लेयर खोलें</string>
+    <string name="recordings_close_player">प्लेयर बंद करें</string>
+    <string name="recordings_more_options">%1$s की %2$s वाली रिकॉर्डिंग के लिए ज़्यादा विकल्प</string>
+    <string name="recordings_menu_share">शेयर करें</string>
+    <string name="recordings_open_with">किसी दूसरे ऐप में खोलें</string>
+    <string name="recordings_details">विवरण</string>
+    <string name="recordings_delete">मिटाएं</string>
+    <string name="recordings_delete_title">यह रिकॉर्डिंग मिटाएं?</string>
+    <string name="recordings_delete_text">%2$s की %1$s की रिकॉर्डिंग इस डिवाइस से मिटा दी जाएगी। इसे वापस नहीं किया जा सकता।</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">%1$s रिकॉर्डिंग मिटाएं?</item>
+        <item quantity="other">%1$s रिकॉर्डिंग मिटाएं?</item>
+    </plurals>
+    <!-- A selection is never empty, so "one" is only ever 1 here. -->
+    <plurals name="recordings_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">इसे इस डिवाइस से मिटा दिया जाएगा। इसे वापस नहीं किया जा सकता।</item>
+        <item quantity="other">इन्हें इस डिवाइस से मिटा दिया जाएगा। इसे वापस नहीं किया जा सकता।</item>
+    </plurals>
+    <string name="recordings_delete_message">रिकॉर्डिंग मिटा दी गई</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s रिकॉर्डिंग मिटाई गई</item>
+        <item quantity="other">%1$s रिकॉर्डिंग मिटाई गईं</item>
+    </plurals>
+
+    <string name="recording_details_title">रिकॉर्डिंग का विवरण</string>
+    <string name="recording_details_station">स्टेशन</string>
+    <string name="recording_details_recorded">रिकॉर्ड किया गया</string>
+    <string name="recording_details_length">अवधि</string>
+    <string name="recording_details_size">आकार</string>
+    <string name="recording_details_status">स्थिति</string>
+    <string name="recording_details_finished">पूरी हुई</string>
+    <string name="recording_details_in_progress">जारी है</string>
+    <string name="recording_details_audio">ऑडियो</string>
+    <string name="recording_details_format">फ़ॉर्मैट</string>
+    <string name="recording_details_bitrate">औसत बिटरेट</string>
+    <string name="recording_details_sample_rate">सैंपल रेट</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">चैनल</string>
+    <string name="recording_details_mono">मोनो</string>
+    <string name="recording_details_stereo">स्टीरियो</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s चैनल</item>
+        <item quantity="other">%1$s चैनल</item>
+    </plurals>
+    <string name="recording_details_file">फ़ाइल</string>
+    <string name="recording_details_file_name">फ़ाइल का नाम</string>
+    <string name="recording_details_place">यहां सेव की गई</string>
+    <string name="recording_details_chosen_folder">आपका चुना हुआ फ़ोल्डर</string>
+</resources>

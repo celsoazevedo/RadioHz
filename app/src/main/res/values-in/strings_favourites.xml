@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Urutan Anda</string>
+    <string name="favourites_sort_name">Nama</string>
+    <string name="favourites_sort_recently_played">Baru diputar</string>
+    <string name="favourites_sort_recently_added">Baru ditambahkan</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="other">%1$s stasiun</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Tampilkan sebagai petak</string>
+    <string name="favourites_show_list">Tampilkan sebagai daftar</string>
+
+    <string name="favourites_empty">Belum ada favorit</string>
+    <string name="favourites_empty_detail">Ketuk ikon hati pada stasiun untuk menambahkannya ke sini.</string>
+    <string name="favourites_find_stations">Temukan stasiun</string>
+    <string name="favourites_error">Tidak dapat membaca favorit Anda</string>
+
+    <string name="favourites_open_menu">Buka menu</string>
+    <string name="favourites_reorder">Ubah urutan</string>
+    <string name="favourites_done">Selesai</string>
+    <string name="favourites_move_up">Pindahkan ke atas</string>
+    <string name="favourites_move_down">Pindahkan ke bawah</string>
+    <plurals name="favourites_place">
+        <item quantity="other">Posisi %1$s dari %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="other">Sedang diputar, posisi %1$s dari %2$s</item>
+    </plurals>
+</resources>

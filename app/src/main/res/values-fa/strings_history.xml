@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Persian: History, with Listening, Tracks and a session's songs. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="history_tab_listening">شنیدن</string>
+    <string name="history_tab_tracks">آهنگ‌ها</string>
+    <string name="history_tab_recordings">ضبط‌شده‌ها</string>
+
+    <string name="history_span_and_songs">%1$s • %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s آهنگ</item>
+        <item quantity="other">%1$s آهنگ</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s • %2$s</string>
+
+    <string name="history_play_station">پخش %1$s</string>
+    <string name="history_copy_song">کپی %1$s</string>
+    <string name="history_show_songs">نمایش آهنگ‌ها</string>
+    <string name="history_listen">گوش دادن</string>
+
+    <string name="history_listening_empty">هنوز سابقه شنیدن وجود ندارد</string>
+    <string name="history_listening_error">سابقه شنیدن شما خوانده نشد</string>
+    <string name="history_tracks_empty">هنوز آهنگی شنیده نشده است</string>
+    <string name="history_tracks_empty_station">هنوز آهنگی از این ایستگاه شنیده نشده است</string>
+    <string name="history_tracks_error">آهنگ‌هایی که شنیده‌اید خوانده نشد</string>
+    <string name="history_retry_beside">تلاش دوباره برای آهنگ‌های کنار فهرست</string>
+    <string name="history_session_no_songs">بدون آهنگ</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">%1$s مورد از سابقه شنیدن حذف شود؟</item>
+        <item quantity="other">%1$s مورد از سابقه شنیدن حذف شود؟</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">%1$s آهنگ حذف شود؟</item>
+        <item quantity="other">%1$s آهنگ حذف شود؟</item>
+    </plurals>
+    <!-- A selection is never empty, so "one" is only ever 1 here. -->
+    <plurals name="history_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">از این دستگاه حذف خواهد شد. این کار قابل واگرد نیست.</item>
+        <item quantity="other">از این دستگاه حذف خواهند شد. این کار قابل واگرد نیست.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s مورد از سابقه شنیدن حذف شد</item>
+        <item quantity="other">%1$s مورد از سابقه شنیدن حذف شد</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s آهنگ حذف شد</item>
+        <item quantity="other">%1$s آهنگ حذف شد</item>
+    </plurals>
+</resources>

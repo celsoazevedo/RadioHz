@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">आपका क्रम</string>
+    <string name="favourites_sort_name">नाम</string>
+    <string name="favourites_sort_recently_played">हाल ही में चलाए गए</string>
+    <string name="favourites_sort_recently_added">हाल ही में जोड़े गए</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s स्टेशन</item>
+        <item quantity="other">%1$s स्टेशन</item>
+    </plurals>
+
+    <string name="favourites_show_grid">ग्रिड के रूप में दिखाएं</string>
+    <string name="favourites_show_list">सूची के रूप में दिखाएं</string>
+
+    <string name="favourites_empty">अभी तक कोई पसंदीदा स्टेशन नहीं</string>
+    <string name="favourites_empty_detail">स्टेशन को यहां जोड़ने के लिए उसके दिल पर टैप करें।</string>
+    <string name="favourites_find_stations">स्टेशन खोजें</string>
+    <string name="favourites_error">आपके पसंदीदा स्टेशन लोड नहीं हो सके</string>
+
+    <string name="favourites_open_menu">मेन्यू खोलें</string>
+    <string name="favourites_reorder">क्रम बदलें</string>
+    <string name="favourites_done">हो गया</string>
+    <string name="favourites_move_up">ऊपर ले जाएं</string>
+    <string name="favourites_move_down">नीचे ले जाएं</string>
+    <plurals name="favourites_place">
+        <item quantity="one">स्थान %1$s, कुल %2$s</item>
+        <item quantity="other">स्थान %1$s, कुल %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">अभी चल रहा है, स्थान %1$s, कुल %2$s</item>
+        <item quantity="other">अभी चल रहा है, स्थान %1$s, कुल %2$s</item>
+    </plurals>
+</resources>

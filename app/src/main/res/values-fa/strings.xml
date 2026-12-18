@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Persian: text used by more than one feature, by the shared components and by the app frame. -->
+<resources>
+    <string name="tab_stations">ایستگاه‌ها</string>
+    <string name="tab_favourites">علاقه‌مندی‌ها</string>
+    <string name="tab_history">سابقه</string>
+    <string name="tab_recordings">ضبط‌ها</string>
+
+    <string name="more_options">گزینه‌های بیشتر</string>
+    <string name="menu_add_station">افزودن ایستگاه</string>
+    <string name="menu_settings">تنظیمات</string>
+    <string name="menu_help">راهنما</string>
+    <string name="menu_about">درباره</string>
+    <string name="menu_exit">خروج</string>
+
+    <string name="end_recording_title">ضبط متوقف شود؟</string>
+    <string name="end_recording_text">ضبط در حال انجام متوقف خواهد شد. فایل آن حفظ خواهد شد.</string>
+
+    <string name="back">بازگشت</string>
+    <string name="cancel">لغو</string>
+    <string name="play">پخش</string>
+    <string name="pause">مکث</string>
+
+    <string name="add_to_favourites">افزودن به علاقه‌مندی‌ها</string>
+    <string name="remove_from_favourites">حذف از علاقه‌مندی‌ها</string>
+    <string name="add_station_to_favourites">افزودن %1$s به علاقه‌مندی‌ها</string>
+    <string name="remove_station_from_favourites">حذف %1$s از علاقه‌مندی‌ها</string>
+    <string name="favourite_added">%1$s به علاقه‌مندی‌ها افزوده شد</string>
+    <string name="favourite_removed">%1$s از علاقه‌مندی‌ها حذف شد</string>
+    <string name="undo">واگرد</string>
+    <string name="remove_favourite_title">از علاقه‌مندی‌ها حذف شود؟</string>
+    <string name="remove_favourite_text">%1$s از علاقه‌مندی‌های شما حذف خواهد شد.</string>
+    <string name="remove">حذف</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">%1$s ایستگاه از علاقه‌مندی‌ها حذف شود؟</item>
+        <item quantity="other">%1$s ایستگاه از علاقه‌مندی‌ها حذف شود؟</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s ایستگاه از علاقه‌مندی‌های شما حذف خواهد شد.</item>
+        <item quantity="other">%1$s ایستگاه از علاقه‌مندی‌های شما حذف خواهد شد.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s ایستگاه از علاقه‌مندی‌ها حذف شد</item>
+        <item quantity="other">%1$s ایستگاه از علاقه‌مندی‌ها حذف شد</item>
+    </plurals>
+
+    <string name="selection_close">بستن انتخاب</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s انتخاب شد</item>
+        <item quantity="other">%1$s انتخاب شد</item>
+    </plurals>
+    <string name="select_all">انتخاب همه</string>
+    <string name="select">انتخاب</string>
+    <string name="deselect">لغو انتخاب</string>
+
+    <string name="delete_history">حذف سابقه</string>
+    <string name="delete_history_listening">سابقه شنیدن</string>
+    <string name="delete_history_tracks">آهنگ‌ها</string>
+    <string name="delete_history_recordings">ضبط‌شده‌ها</string>
+    <string name="delete">حذف</string>
+    <string name="delete_history_confirm_title">برای همیشه حذف شود؟</string>
+    <string name="delete_history_confirm_all">سابقه شنیدن، آهنگ‌ها و ضبط‌های شما از این دستگاه حذف خواهد شد. این کار قابل واگرد نیست.</string>
+    <string name="delete_history_confirm_listening_tracks">سابقه شنیدن و آهنگ‌های شما از این دستگاه حذف خواهد شد. این کار قابل واگرد نیست.</string>
+    <string name="delete_history_confirm_listening_recordings">سابقه شنیدن و ضبط‌های شما از این دستگاه حذف خواهد شد. این کار قابل واگرد نیست.</string>
+    <string name="delete_history_confirm_tracks_recordings">آهنگ‌ها و ضبط‌های شما از این دستگاه حذف خواهد شد. این کار قابل واگرد نیست.</string>
+    <string name="delete_history_confirm_listening">سابقه شنیدن شما از این دستگاه حذف خواهد شد. این کار قابل واگرد نیست.</string>
+    <string name="delete_history_confirm_tracks">آهنگ‌های شما از این دستگاه حذف خواهد شد. این کار قابل واگرد نیست.</string>
+    <string name="delete_history_confirm_recordings">ضبط‌های شما از این دستگاه حذف خواهد شد. این کار قابل واگرد نیست.</string>
+    <string name="history_deleted">سابقه حذف شد</string>
+
+    <string name="playing_now">در حال پخش</string>
+    <string name="station_source_own">ایستگاه شما</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">در حال بارگیری</string>
+    <string name="retry">تلاش دوباره</string>
+    <string name="retry_named">تلاش دوباره: %1$s</string>
+    <string name="could_not_update">به‌روزرسانی نشد</string>
+    <string name="could_not_load_more">بارگیری بیشتر ممکن نشد</string>
+
+    <string name="no_song_info">بدون اطلاعات آهنگ</string>
+    <string name="song_artist_title">%1$s • %2$s</string>
+    <string name="saved_recording_when">ضبط ذخیره‌شده • %1$s</string>
+    <string name="recording_could_not_play">پخش این ضبط ممکن نشد</string>
+    <string name="recording_position">موقعیت</string>
+    <string name="recording_position_of">%1$s از %2$s</string>
+    <string name="recording_back_10">۱۰ ثانیه عقب</string>
+    <string name="recording_forward_10">۱۰ ثانیه جلو</string>
+    <string name="recording_time">در حال ضبط • %1$s</string>
+    <string name="stop_recording">توقف ضبط</string>
+    <string name="stop">توقف</string>
+
+    <string name="clear_filter">پاک کردن فیلتر</string>
+
+    <string name="clear_search">پاک کردن جستجو</string>
+
+    <string name="sort_by">مرتب‌سازی: %1$s</string>
+
+    <string name="show_all">نمایش همه</string>
+
+    <string name="open_player">باز کردن پخش‌کننده</string>
+
+    <string name="no_browser">این دستگاه برنامه‌ای برای باز کردن صفحه‌های وب ندارد</string>
+
+    <string name="change_failed">تغییر انجام نشد. لطفاً دوباره تلاش کنید.</string>
+
+    <string name="copied">کپی شد</string>
+
+    <string name="day_today">امروز</string>
+    <string name="day_yesterday">دیروز</string>
+    <string name="day_and_time">%1$s، %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - اکنون</string>
+
+    <string name="size_bytes">%1$s بایت</string>
+    <string name="size_kilobytes">%1$s کیلوبایت</string>
+    <string name="size_megabytes">%1$s مگابایت</string>
+    <string name="size_gigabytes">%1$s گیگابایت</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s فایل</item>
+        <item quantity="other">%1$s فایل</item>
+    </plurals>
+    <string name="files_and_duration">%1$s • %2$s</string>
+    <string name="free_space">%1$s آزاد</string>
+    <string name="storage_not_available">در دسترس نیست</string>
+    <string name="open_folder">باز کردن پوشه</string>
+
+    <string name="message_low_space">ضبط به دلیل کمبود فضای دستگاه متوقف شد. فایل حفظ شد.</string>
+    <string name="message_recording_not_started">شروع ضبط ممکن نشد. ممکن است فضای دستگاه کم باشد.</string>
+    <string name="message_recording_lost">برنامه‌ای دیگر یک ضبط را پیش از پایان آن حذف کرد.</string>
+    <string name="message_recording_interrupted">ضبط متوقف شد، زیرا جریان صوتی تغییر کرد یا به‌موقع ذخیره نشد. فایل حفظ شد.</string>
+    <string name="message_stopped_after_6_hours">ضبط پس از ۶ ساعت متوقف شد.</string>
+    <string name="message_stopped_after_12_hours">ضبط پس از ۱۲ ساعت متوقف شد.</string>
+    <string name="message_stopped_after_24_hours">ضبط پس از ۲۴ ساعت متوقف شد.</string>
+    <string name="message_stopped_after_48_hours">ضبط پس از ۴۸ ساعت متوقف شد.</string>
+    <string name="message_sd_card_not_available">کارت SD در دسترس نیست، بنابراین این ضبط در Music/RadioHz روی این دستگاه ذخیره شد.</string>
+    <string name="message_usb_drive_not_available">درایو USB در دسترس نیست، بنابراین این ضبط در Music/RadioHz روی این دستگاه ذخیره شد.</string>
+    <string name="message_folder_not_available">پوشه انتخاب‌شده در دسترس نیست، بنابراین این ضبط در Music/RadioHz روی این دستگاه ذخیره شد.</string>
+    <string name="message_data_lost_some_history">بخشی از سابقه شما خوانده نشد و از بین رفت. علاقه‌مندی‌های شما حفظ شد.</string>
+    <string name="message_data_lost_history">سابقه شما خوانده نشد و از بین رفت. علاقه‌مندی‌های شما حفظ شد.</string>
+    <string name="message_data_lost_some_favourites">بخشی از علاقه‌مندی‌های شما خوانده نشد و از بین رفت. سابقه شما حفظ شد.</string>
+    <string name="message_data_lost_some_of_both">بخشی از علاقه‌مندی‌ها و سابقه شما خوانده نشد و از بین رفت. بقیه حفظ شد.</string>
+    <string name="message_data_lost_some_favourites_and_history">سابقه شما و بخشی از علاقه‌مندی‌هایتان خوانده نشد و از بین رفت.</string>
+    <string name="message_data_lost_favourites">علاقه‌مندی‌های شما خوانده نشد و از بین رفت. سابقه شما حفظ شد.</string>
+    <string name="message_data_lost_favourites_and_some_history">علاقه‌مندی‌های شما و بخشی از سابقه‌تان خوانده نشد و از بین رفت.</string>
+    <string name="message_data_lost_all">علاقه‌مندی‌ها و سابقه شما خوانده نشد و از بین رفت.</string>
+    <string name="settings_unread">تنظیمات شما خوانده نشد</string>
+    <string name="message_settings_reset">تنظیمات شما خوانده نشد و بازنشانی شد.</string>
+</resources>

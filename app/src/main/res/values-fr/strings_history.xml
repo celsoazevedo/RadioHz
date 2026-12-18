@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (France): text of History, its Listening and Tracks tabs and a session's songs. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="history_tab_listening">Écoutes</string>
+    <string name="history_tab_tracks">Morceaux</string>
+    <string name="history_tab_recordings">Enregistrements</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s morceau</item>
+        <item quantity="many">%1$s de morceaux</item>
+        <item quantity="other">%1$s morceaux</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Lire %1$s</string>
+    <string name="history_copy_song">Copier %1$s</string>
+    <string name="history_show_songs">Afficher les morceaux</string>
+    <string name="history_listen">Écouter</string>
+
+    <string name="history_listening_empty">Aucun historique d\'écoute pour l\'instant</string>
+    <string name="history_listening_error">Impossible de lire votre historique d\'écoute</string>
+    <string name="history_tracks_empty">Aucun morceau écouté pour l\'instant</string>
+    <string name="history_tracks_empty_station">Aucun morceau écouté sur cette station pour l\'instant</string>
+    <string name="history_tracks_error">Impossible de lire les morceaux que vous avez écoutés</string>
+    <string name="history_retry_beside">Réessayer de charger les morceaux à côté de la liste</string>
+    <string name="history_session_no_songs">Aucun morceau</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Supprimer %1$s élément de l\'historique d\'écoute\u202F?</item>
+        <item quantity="many">Supprimer %1$s d\'éléments de l\'historique d\'écoute\u202F?</item>
+        <item quantity="other">Supprimer %1$s éléments de l\'historique d\'écoute\u202F?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Supprimer %1$s morceau\u202F?</item>
+        <item quantity="many">Supprimer %1$s de morceaux\u202F?</item>
+        <item quantity="other">Supprimer %1$s morceaux\u202F?</item>
+    </plurals>
+    <!-- A selection is never empty, so "one" is only ever 1 here. -->
+    <plurals name="history_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Il sera supprimé de cet appareil. Cette action est irréversible.</item>
+        <item quantity="many">Ils seront supprimés de cet appareil. Cette action est irréversible.</item>
+        <item quantity="other">Ils seront supprimés de cet appareil. Cette action est irréversible.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s élément supprimé de l\'historique d\'écoute</item>
+        <item quantity="many">%1$s d\'éléments supprimés de l\'historique d\'écoute</item>
+        <item quantity="other">%1$s éléments supprimés de l\'historique d\'écoute</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s morceau supprimé</item>
+        <item quantity="many">%1$s de morceaux supprimés</item>
+        <item quantity="other">%1$s morceaux supprimés</item>
+    </plurals>
+</resources>

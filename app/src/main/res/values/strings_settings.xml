@@ -1,0 +1,579 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text of the pages the app menu opens: Settings with Appearance and Country, Help, and
+     About with the open-source licences. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <!-- Settings. -->
+    <!-- Heading over Settings' first group, the settings of the app as a whole: Appearance,
+         Country, Start page and Sources. -->
+    <string name="settings_general">General</string>
+    <string name="settings_appearance">Appearance</string>
+    <!-- Under Appearance in Settings: the chosen theme and mode. %1$s: the theme, for example
+         "Blue". %2$s: the mode, for example "System". -->
+    <string name="settings_appearance_summary">%1$s · %2$s</string>
+    <!-- The language the app is shown in. Opens a page of the app's languages, each named in
+         itself. -->
+    <string name="settings_language">Language</string>
+    <!-- Under Language in Settings while it is Automatic. %1$s: the language the app is shown in
+         now, named in itself, for example "English" or "Deutsch". -->
+    <string name="settings_language_automatic">Automatic · %1$s</string>
+    <!-- On the Language page: the choice that follows the device's language. -->
+    <string name="language_automatic">Automatic</string>
+    <!-- Under Automatic on the Language page. -->
+    <string name="language_automatic_detail">The device\'s language, or English if the app does not have it</string>
+    <!-- The country whose stations the Stations page shows first. -->
+    <string name="settings_country">Country</string>
+    <!-- Under Country in Settings while it is Automatic. %1$s: the country Automatic found, for
+         example "Portugal". -->
+    <string name="settings_country_automatic">Automatic · %1$s</string>
+    <!-- Where stations come from. Opens Settings › Sources: the station directories the app uses,
+         and the stations the user added. Also the heading over the directories in About, Radio
+         Browser and the Icecast directory. -->
+    <string name="settings_sources">Sources</string>
+    <!-- Under Sources in Settings. -->
+    <string name="settings_sources_summary">Where stations come from</string>
+    <!-- Opens Settings › Playback, the page of the choices about how stations play: how much is
+         loaded before the sound starts, and how long the app tries to reconnect; also that
+         page's title. -->
+    <string name="settings_playback">Playback</string>
+    <!-- Under Playback in Settings: what the page is for. -->
+    <string name="settings_playback_summary">Buffering and reconnecting</string>
+    <!-- On the Playback page: how much of a station is loaded before its sound starts, and
+         starts again after it stopped. -->
+    <string name="playback_buffer">Buffer before playing</string>
+    <!-- Over the choices in the Buffer before playing window. -->
+    <string name="playback_buffer_note">How much of a station is loaded before it plays. More takes longer to start, but cuts out less when the connection is weak or changes.</string>
+    <!-- A choice of Buffer before playing: about 1 second loaded. -->
+    <string name="playback_buffer_shorter">Shorter</string>
+    <!-- Under Shorter in the Buffer before playing window: its upside and downside. -->
+    <string name="playback_buffer_shorter_detail">Starts quickest, but may cut out on a weak connection.</string>
+    <!-- A choice of Buffer before playing, the default: about 2.5 seconds loaded. -->
+    <string name="playback_buffer_standard">Standard</string>
+    <!-- Under Standard in the Buffer before playing window. -->
+    <string name="playback_buffer_standard_detail">Starts quickly and rarely cuts out.</string>
+    <!-- A choice of Buffer before playing: 8 seconds loaded. -->
+    <string name="playback_buffer_longer">Longer</string>
+    <!-- Under Longer in the Buffer before playing window: its upside and downside. -->
+    <string name="playback_buffer_longer_detail">Takes a few seconds longer to start, but cuts out least.</string>
+    <!-- On the Playback page: how long the app tries to reconnect to a station whose sound
+         stopped before it gives up and shows an error. Followed by the time, as in "Keep trying
+         for 2 minutes". -->
+    <string name="playback_keep_trying">Keep trying for</string>
+    <!-- Over the choices in the Keep trying for window. -->
+    <string name="playback_keep_trying_note">If a station stops, how long to keep reconnecting before giving up.</string>
+    <!-- A choice of Keep trying for, the default. -->
+    <string name="playback_keep_trying_2_minutes">2 minutes</string>
+    <!-- A choice of Keep trying for. -->
+    <string name="playback_keep_trying_10_minutes">10 minutes</string>
+    <!-- A choice of Keep trying for: the app never gives up, until the user pauses or stops. -->
+    <string name="playback_keep_trying_until_stopped">Until you stop it</string>
+    <!-- Under Until you stop it in the Keep trying for window. -->
+    <string name="playback_keep_trying_until_stopped_detail">After 2 minutes, it tries only while the device is awake, to save battery.</string>
+    <!-- The page the app opens on: Stations, Favourites, or the third tab, History or
+         Recordings, named as the tabs are. -->
+    <string name="settings_start_page">Start page</string>
+    <!-- Under Start page in Settings while it is Automatic. %1$s: the page Automatic opens on
+         now, named as its tab is: "Favourites" or "Stations". -->
+    <string name="settings_start_page_automatic">Automatic · %1$s</string>
+    <!-- In the Start page window: the choice that opens on Favourites while the user has a
+         favourite, and on Stations while there is none. -->
+    <string name="start_page_automatic">Automatic</string>
+    <!-- Under Automatic in the Start page window. "Favourites" and "Stations" are the tabs, by
+         their names. -->
+    <string name="start_page_automatic_detail">Favourites if you have any, otherwise Stations</string>
+    <!-- Heading over the History switch, Keep history and Delete history; also the switch's
+         name. Off, the app saves no listening history or tracks. -->
+    <string name="settings_history">History</string>
+    <!-- Under the History switch. "Delete history" is the item under it, by that name. -->
+    <string name="settings_history_note">Your saved history is kept. To delete it, use Delete history.</string>
+    <!-- How long listening history and tracks are kept before they are deleted. -->
+    <string name="settings_keep_history">Keep history</string>
+    <!-- Heading over the Recording switch, Recording options and Delete recordings; also the
+         switch's name. Off, Record is hidden and a recording in progress stops. -->
+    <string name="settings_recording">Recording</string>
+    <!-- Under the Recording switch. "Delete recordings" is the item under it, by that name. -->
+    <string name="settings_recording_note">Your recordings are kept. To delete them, use Delete recordings.</string>
+    <!-- Opens Settings › Recording options, the page of the choices about how recordings are
+         kept, saved and ended; also that page's title. -->
+    <string name="settings_recording_options">Recording options</string>
+    <!-- A switch in Settings › Recording options, under Recording limit. On, a recording waits
+         through a pause and Play continues the same recording; off, the default, Pause ends the
+         recording and keeps its file. -->
+    <string name="settings_continue_after_pause">Continue after a pause</string>
+    <!-- Under the Continue after a pause switch: on, a pause or a long loss of network leaves one
+         recording going on in the same file; off, the recording ends at either. "A long loss of network": 5
+         minutes without a network, while the player waits for it. -->
+    <string name="settings_continue_after_pause_note">Keeps recording to the same file after a pause or a long loss of network. When off, the recording ends instead.</string>
+    <!-- Under Recording options in Settings: its choices in short. %1$s: how long recordings are
+         kept, for example "Forever". %2$s: where they are saved, for example "On this device", "SD
+         card", a folder's name, or "SD card not available". %3$s: the recording format,
+         "Automatic" or "Always convert". -->
+    <string name="settings_recording_options_summary">%1$s · %2$s · %3$s</string>
+    <!-- As above, on a device that cannot convert recordings, which has no recording format to
+         choose. %1$s: how long recordings are kept. %2$s: where they are saved. -->
+    <string name="settings_recording_options_summary_no_format">%1$s · %2$s</string>
+    <!-- Deletes every saved recording, after asking; the recording in progress is kept. -->
+    <string name="settings_delete_recordings">Delete recordings</string>
+    <!-- Under Delete recordings when there is no saved recording to delete. It cannot be tapped
+         then. -->
+    <string name="settings_no_saved_recordings">No saved recordings</string>
+    <!-- Asked before Delete recordings deletes. Its buttons are Cancel and Delete. Recordings may
+         be saved on the device, an SD card, a USB drive or a folder the user chose. -->
+    <string name="settings_delete_recordings_title">Delete all recordings?</string>
+    <string name="settings_delete_recordings_text">Your recordings will be deleted from where they are saved. This cannot be undone.</string>
+    <!-- How long recordings are kept before they are deleted from the device. -->
+    <string name="settings_keep_recordings">Keep recordings</string>
+    <!-- The periods Keep history and Keep recordings offer. -->
+    <string name="keep_forever">Forever</string>
+    <string name="keep_one_year">1 year</string>
+    <string name="keep_six_months">6 months</string>
+    <string name="keep_three_months">3 months</string>
+    <string name="keep_one_month">1 month</string>
+    <!-- Asked before Keep recordings is set to a period, which deletes older recordings at once
+         and at every start. Its buttons are Cancel and Delete. -->
+    <string name="settings_keep_recordings_title">Delete older recordings?</string>
+    <string name="settings_keep_recordings_one_year">Recordings older than 1 year will be deleted from this device, now and from then on.</string>
+    <string name="settings_keep_recordings_six_months">Recordings older than 6 months will be deleted from this device, now and from then on.</string>
+    <string name="settings_keep_recordings_three_months">Recordings older than 3 months will be deleted from this device, now and from then on.</string>
+    <string name="settings_keep_recordings_one_month">Recordings older than 1 month will be deleted from this device, now and from then on.</string>
+    <!-- Heading over Clear cache, Export backup and Import backup: what the app keeps on the
+         device, apart from recordings. -->
+    <string name="settings_app_data">App data</string>
+    <string name="settings_clear_cache">Clear cache</string>
+    <!-- Under Clear cache: the space the cache uses. %1$s: a size, for example "12.3 MB". -->
+    <string name="settings_cache_used">%1$s used</string>
+    <!-- An item of Settings, opening the page of that name, and that page's title; also the
+         button at the foot of the Export backup page that writes the backup. -->
+    <string name="settings_export">Export backup</string>
+    <!-- An item of Settings, opening the page of that name, and that page's title. -->
+    <string name="settings_import">Import backup</string>
+    <!-- Under Export backup, and on its page, while it runs. %1$s: the share done, for example
+         "45%". -->
+    <string name="settings_exporting">Exporting · %1$s</string>
+    <!-- Under Import backup, and on its page, while a file chosen is read to see what it holds.
+         %1$s: the share done, for example "45%". -->
+    <string name="settings_reading">Reading the file · %1$s</string>
+    <!-- As above, when the share done is not known. -->
+    <string name="settings_reading_unknown">Reading the file</string>
+    <!-- Under Import backup, and on its page, while it runs. %1$s: the share done, for example
+         "45%". -->
+    <string name="settings_importing">Importing · %1$s</string>
+    <!-- Read once by screen readers, on any page, as an export of the backup starts. -->
+    <string name="backup_exporting">Exporting backup</string>
+    <!-- Read once by screen readers, on any page, as a file chosen to import starts being read. -->
+    <string name="backup_reading">Reading the backup file</string>
+    <!-- Read once by screen readers, on any page, as an import of a backup starts. -->
+    <string name="backup_importing">Importing backup</string>
+    <!-- On the Export backup page: the heading over what the backup can hold, each with a
+         checkbox. -->
+    <string name="backup_export_what">What to back up</string>
+    <!-- What a backup can hold, each a checkbox row on the Export backup and Import backup
+         pages. -->
+    <string name="backup_type_favourites">Favourites</string>
+    <string name="backup_type_own_stations">Stations you added</string>
+    <string name="backup_type_history">Listening history</string>
+    <string name="backup_type_tracks">Tracks</string>
+    <string name="backup_type_settings">Settings</string>
+    <!-- Under Listening history on the backup pages: how many listening sessions there are, each
+         an item of History › Listening. %1$s: how many, for example "340". -->
+    <plurals name="backup_history_items">
+        <item quantity="one">%1$s item</item>
+        <item quantity="other">%1$s items</item>
+    </plurals>
+    <!-- The Import backup page's first line, before a file is chosen. "RadioHz" is the app's name
+         and is not translated. -->
+    <string name="backup_import_intro">Choose a backup file made with RadioHz, on this device or another.</string>
+    <!-- The button on the Import backup page that opens the device's file picker. -->
+    <string name="backup_import_choose">Choose a file</string>
+    <!-- The same button once a file is chosen: the file chosen next replaces it. -->
+    <string name="backup_import_choose_another">Choose another file</string>
+    <!-- On the Import backup page, the heading over what the chosen file holds when its provider
+         gives no name for it; otherwise the heading is the file's name. -->
+    <string name="backup_import_unnamed">Backup file</string>
+    <!-- On Settings › Recording options: where recordings are saved, with the place chosen under
+         it; also the title of the window of places. -->
+    <string name="settings_recording_place">Save recordings to</string>
+    <!-- On Settings › Recording options: the longest one recording runs before it stops by
+         itself, keeping its file, with the length chosen under it, for example "6 hours" or "No
+         limit"; also the title of the window of the lengths. -->
+    <string name="settings_recording_limit">Recording limit</string>
+    <!-- The lengths Recording limit offers, under it and in its window. -->
+    <string name="recording_limit_6_hours">6 hours</string>
+    <string name="recording_limit_12_hours">12 hours</string>
+    <string name="recording_limit_24_hours">24 hours</string>
+    <string name="recording_limit_48_hours">48 hours</string>
+    <!-- A choice of Recording limit, the default: a recording runs until something else
+         ends it, as the user stopping it. -->
+    <string name="recording_limit_none">No limit</string>
+    <!-- Places recordings are saved to, in the window of Save recordings to. Under the first
+         three, the folder they go in, "Music/RadioHz", which is not translated. The SD card and the
+         USB drive are offered while one is there. Also, before "· Music/RadioHz", the place the
+         Recordings tab and Save recordings to name, and in Settings, under Recording options, the
+         place alone. -->
+    <string name="recording_place_phone">On this device</string>
+    <string name="recording_place_sd_card">SD card</string>
+    <string name="recording_place_usb_drive">USB drive</string>
+    <!-- A place to save recordings to: opens the system's folder picker. Once a folder is
+         chosen, its name shows under it. -->
+    <string name="recording_place_folder">Choose a folder…</string>
+    <!-- Shown when the folder chosen in the system's folder picker is not on the device's own
+         storage, an SD card or a USB drive, as a cloud service's folder is. -->
+    <string name="settings_folder_refused">Choose a folder on this device, an SD card or a USB drive.</string>
+    <!-- On Settings › Recording options, over the group of Recording format, Converted format and
+         Bitrate: what converting is. "Always convert" is the choice of that name
+         (settings_recording_always_convert); use the same words as its translation. -->
+    <string name="settings_recording_formats_explained">Recordings keep the station\'s own audio format when possible. Otherwise, they are converted to the format you choose below. To force a conversion of every recording, choose Always convert.</string>
+    <!-- On Settings › Recording options, with the format chosen under it, Automatic or Always
+         convert; also the title of the window of the two. -->
+    <string name="settings_recording_format">Recording format</string>
+    <!-- A recording format: the station's own audio is saved as it is where possible, and
+         converted otherwise. -->
+    <string name="settings_recording_automatic">Automatic</string>
+    <!-- Under Automatic, in the window of Recording format: a recording is converted only when
+         the station's audio cannot be saved as it is. At most four words in English; a
+         translation may be longer. -->
+    <string name="settings_recording_automatic_note">Converts only when needed</string>
+    <!-- A recording format: every recording is converted to the converted format. -->
+    <string name="settings_recording_always_convert">Always convert</string>
+    <!-- Under Always convert, in the window of Recording format. At most four words in English;
+         a translation may be longer. -->
+    <string name="settings_recording_always_convert_note">Converts every recording</string>
+    <!-- On Settings › Recording options, with the format chosen under it, the name of an audio
+         format: Opus, AAC or FLAC; also the title of the window of those formats. -->
+    <string name="settings_converted_format">Converted format</string>
+    <!-- In the window of Converted format, over the formats: converting decodes the station's
+         audio and encodes it again. -->
+    <string name="settings_converting_note">Converting uses more battery and may slightly reduce quality.</string>
+    <!-- Under the converted format Opus, in the window of Converted format: an open format, with
+         small files of good quality. At most four words in English; a translation may be longer. -->
+    <string name="settings_opus_note">Open, small, good quality</string>
+    <!-- Under the converted format AAC, in the window of Converted format: almost every player
+         and device can play it. At most four words in English; a translation may be longer. -->
+    <string name="settings_aac_note">Plays almost everywhere</string>
+    <!-- Under the converted format FLAC, in the window of Converted format: it loses nothing of
+         the audio, and its files are large. At most four words in English; a translation may be
+         longer. -->
+    <string name="settings_flac_note">Lossless, large files</string>
+    <!-- On Settings › Recording options, with the bit rate of the converted format chosen under
+         it, for example "128 kbps"; also the title of the window of the bit rates. -->
+    <string name="settings_bitrate">Bitrate</string>
+
+    <!-- Asked on the Import backup page before what was ticked is imported. Its buttons are
+         Cancel and Import. -->
+    <string name="settings_import_title">Import this backup?</string>
+    <!-- Its text when Stations you added is not ticked: what is ticked (favourites, listening
+         history, tracks or settings) is replaced. -->
+    <string name="backup_import_replaces">What you ticked will be replaced by what is in the backup. This cannot be undone. Recordings will not be changed, and playback will continue.</string>
+    <!-- Its text when only Stations you added is ticked. -->
+    <string name="backup_import_adds">Stations you added that are in the backup will be added to yours. Recordings will not be changed, and playback will continue.</string>
+    <!-- Its text when Stations you added is ticked with other types, which are replaced. -->
+    <string name="backup_import_replaces_and_adds">Stations you added that are in the backup will be added to yours, and everything else you ticked will be replaced by what is in the backup. This cannot be undone. Recordings will not be changed, and playback will continue.</string>
+    <!-- The button at the foot of the Import backup page, and the question's button. -->
+    <string name="settings_import_confirm">Import</string>
+
+    <!-- Messages shown once, at the bottom of the screen. -->
+    <!-- After Clear cache. %1$s: the space the cache used before, for example "12.3 MB".
+         %2$s: the space it uses now, for example "1.2 MB", the logos of favourites. -->
+    <string name="settings_cache_cleared">Cache cleared: %1$s before, %2$s now. Logos of favourites are kept.</string>
+    <!-- After Clear cache, when it also deleted the Icecast directory's list, which the app
+         downloads again later. %1$s and %2$s as in settings_cache_cleared. -->
+    <string name="settings_cache_cleared_icecast">Cache cleared: %1$s before, %2$s now. Logos of favourites are kept. The Icecast directory\'s list will be downloaded again.</string>
+    <string name="settings_exported">Backup saved</string>
+    <!-- The backup file could not be written; nothing in the app changed. -->
+    <string name="settings_export_failed">Could not save the backup. Please try again.</string>
+    <string name="settings_imported">Backup imported</string>
+    <!-- The chosen file is not a backup made by RadioHz, or is damaged. "RadioHz" is the app's name and is not translated. -->
+    <string name="settings_import_not_a_backup">This file is not a RadioHz backup, or it is damaged. Nothing was changed.</string>
+    <!-- One record of the chosen file is larger than the app imports (256 KB). -->
+    <string name="settings_import_too_large">This file is too large to import. Nothing was changed.</string>
+    <!-- The device has too little free space for the chosen file's copy and its data. -->
+    <string name="settings_import_no_space">There is not enough free space on this device to import this backup. Nothing was changed.</string>
+    <!-- The chosen backup was made by a newer version of the app. "RadioHz" is the app's name and is not translated. -->
+    <string name="settings_import_newer_version">This backup comes from a newer version of RadioHz. Update the app to import it. Nothing was changed.</string>
+    <!-- The chosen file could not be opened. -->
+    <string name="settings_import_unreadable">Could not open the file. Nothing was changed.</string>
+    <!-- The device has no app to choose where to save a file, or which file to open. -->
+    <string name="settings_no_file_picker">This device has no app for choosing files</string>
+
+    <!-- Read by screen readers after a link, which opens a web page in the device's browser. -->
+    <string name="settings_opens_in_browser">Opens in browser</string>
+    <!-- What a tap on a row that opens a page or a web page does, read by screen readers after
+         the row, as in "Source code, double-tap to open". -->
+    <string name="settings_open">Open</string>
+    <!-- What a tap on a licence's row does, read by screen readers after the row: it shows the
+         licence's full text, as in "Licence, MIT, double-tap to read". -->
+    <string name="settings_read">Read</string>
+    <!-- What a tap on Clear cache does, read by screen readers after the item, as in "Clear
+         cache, 12.3 MB used, double-tap to clear". -->
+    <string name="settings_clear_action">Clear</string>
+
+    <!-- Settings › Appearance. The heading over the themes. -->
+    <string name="appearance_colour">Colour</string>
+    <!-- The colour themes, named after their main colour. -->
+    <string name="theme_orange">Orange</string>
+    <string name="theme_yellow">Yellow</string>
+    <!-- A yellowish green. -->
+    <string name="theme_lime">Lime</string>
+    <string name="theme_green">Green</string>
+    <!-- Between green and blue. -->
+    <string name="theme_teal">Teal</string>
+    <string name="theme_blue">Blue</string>
+    <string name="theme_purple">Purple</string>
+    <!-- A vivid pink, near magenta. -->
+    <string name="theme_pink">Pink</string>
+    <!-- A theme with almost no colour, dark grey. -->
+    <string name="theme_graphite">Graphite</string>
+    <!-- A switch over the colour themes: on, the app takes its colours from the device's wallpaper instead. Also shown in Settings, on the Appearance item, in place of the theme's name while on. -->
+    <string name="appearance_wallpaper_colours">Wallpaper colours</string>
+    <string name="appearance_wallpaper_colours_detail">Use your device\'s colours instead</string>
+    <!-- The heading over the choice of light or dark colours. -->
+    <string name="appearance_mode">Mode</string>
+    <!-- Follows the device's dark theme setting. -->
+    <string name="mode_system">System</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_dark">Dark</string>
+    <string name="appearance_pure_black">Pure black</string>
+    <string name="appearance_pure_black_detail">Black backgrounds when dark</string>
+
+    <!-- Settings › Country. The choice that takes the country from the device. -->
+    <string name="country_automatic">Automatic</string>
+    <!-- Under Automatic when it finds no country. -->
+    <string name="country_automatic_detail">From the SIM, the network or the device\'s region</string>
+    <!-- Under the title of Settings › Country: what the country is for. "Popular in" is the start
+         of the Stations tab's section title (stations_popular_in, "Popular in Portugal"); use the
+         same words as its translation. The chip is the one that opens that section's list. -->
+    <string name="country_explained">Sets the country the Stations tab puts first, and its \"Popular in\" section. Automatic takes it from the SIM, the network or the device\'s region.</string>
+    <!-- The placeholder in the search bar that narrows the list of countries by name. -->
+    <string name="country_search">Search countries</string>
+    <string name="country_no_match">No country has that name</string>
+
+    <!-- Help: topics, each a title and a short text. -->
+    <string name="help_stations_title">Finding stations</string>
+    <string name="help_stations">The Stations tab shows popular stations in your country and around the world, new stations, and genres. Search finds a station by name, and the filter button narrows it by country, language or genre. Tap a station to play it. You can change your country in Settings › Country.</string>
+    <string name="help_favourites_title">Favourites</string>
+    <string name="help_favourites">Tap the heart on a station to add it to Favourites. You can sort them, show them as a list or a grid, or put them in your own order: press and hold a favourite, then choose Reorder.</string>
+    <string name="help_now_playing_title">Now playing</string>
+    <string name="help_now_playing">Tap the player at the bottom to open Now playing. On larger screens it stays open beside the list. Tap the song to see what else the station played. The menu has the station\'s website and details. The station keeps playing with the screen off, and you can control it from the notification.</string>
+    <string name="help_sleep_timer_title">Sleep timer</string>
+    <string name="help_sleep_timer">The timer button in Now playing stops the radio after a set time, or at a time you choose.</string>
+    <string name="help_add_station_title">Adding a station</string>
+    <!-- "Radio Browser" is a name and is not translated. -->
+    <string name="help_add_station">Cannot find a station? Choose Add a station in the menu and enter its stream address. You can also ask Radio Browser to add it, so everyone can find it.</string>
+    <string name="help_more_stations_title">More stations</string>
+    <!-- "Icecast" is a name and is not translated. -->
+    <string name="help_more_stations">Turn on the Icecast directory in Settings › Sources to find more stations when you search.</string>
+    <string name="help_sound_stops_title">If the sound stops</string>
+    <string name="help_sound_stops">If the connection drops, the app keeps trying to reconnect. Settings › Playback sets how long it keeps trying, and how much it loads before it starts playing.</string>
+    <string name="help_history_title">History</string>
+    <!-- "Listening" and "Tracks" are the names of two tabs in History. -->
+    <string name="help_history">History › Listening shows what you listened to, day by day. History › Tracks lists the songs you heard, when the station shares them. You can clear History or turn it off in Settings.</string>
+    <string name="help_recording_title">Recording</string>
+    <!-- "Music/RadioHz" is a folder name on the device and is not translated. -->
+    <string name="help_recording">Tap the record button in Now playing to record what is playing. It keeps recording with the screen off. Recordings are saved in the Music/RadioHz folder, where other apps can play them, and are listed in History › Recordings. You can set a time limit in Settings › Recording options.</string>
+    <string name="help_not_recordable_title">Stations that cannot be recorded</string>
+    <string name="help_not_recordable">Most stations can be recorded. A few use a format this device cannot handle, and Now playing says so.</string>
+    <string name="help_backup_title">Backups</string>
+    <string name="help_backup">Settings › Export backup saves your favourites, the stations you added, your history and your settings to a file. Use Import backup, on this device or a new one, to bring them back. Recordings are not included.</string>
+    <string name="help_exit_title">Exit</string>
+    <string name="help_exit">Exit, in the menu, stops the radio and any recording, and closes the app. If you leave the app any other way, the radio keeps playing.</string>
+
+    <!-- About. %1$s: the app's version, for example "0.1.0". -->
+    <string name="about_version">Version %1$s</string>
+    <string name="about_licence">Licence</string>
+    <!-- Opens the app's source code on the project's website. -->
+    <string name="about_source_code">Source code</string>
+    <!-- Opens the app's privacy policy on the project's website. -->
+    <string name="about_privacy_policy">Privacy policy</string>
+    <string name="about_privacy_policy_detail">What leaves the device and what is stored on it</string>
+    <!-- Opens the project's list of reported problems on its website. -->
+    <string name="about_report_problem">Report a problem</string>
+    <!-- Under Open-source licences: what the page lists. "RadioHz" is the app's name and is not translated. -->
+    <string name="about_licences_detail">The libraries RadioHz is built with</string>
+
+    <!-- About › Open-source licences. -->
+    <string name="licences_title">Open-source licences</string>
+    <!-- At the top of the page. "RadioHz" is the app's name and is not translated. -->
+    <string name="licences_intro">RadioHz is built with these open-source libraries, each under the licence named with it.</string>
+    <!-- Under a library's name. %1$s: the library's group, name and version, for example
+         "androidx.activity:activity:1.13.0", not translated. %2$s: its licences, for example
+         "Apache License 2.0". -->
+    <string name="licences_library">%1$s · %2$s</string>
+    <!-- Notices that the licences of parts of libraries require the app to show, under the
+         library's line (docs/release.md, what a release carries). They are legal text, and are not
+         translated, as the licences' texts are not. Those from a NOTICE file are its words as the
+         file gives them, its spelling included. -->
+    <string name="licences_notice_protobuf" translatable="false">Includes Protocol Buffers. Copyright 2008 Google Inc. All rights reserved.</string>
+    <string name="licences_notice_public_suffix_list" translatable="false">Includes the Public Suffix List, version 2024-11-26_09-06-27_UTC, from https://github.com/publicsuffix/list/blob/bf32ba1ae6228a185ebf297d636f1c6541149c45/public_suffix_list.dat, which is subject to the terms of the Mozilla Public License, v. 2.0.</string>
+    <string name="licences_notice_unicode_idna" translatable="false">Includes data derived from Unicode\'s IDNA Mapping Table (UTS #46), version 15.1.0. © 2023 Unicode®, Inc.</string>
+    <string name="licences_notice_threetenbp" translatable="false">Includes code based on the ThreeTenBP project. Copyright (c) 2007-present, Stephen Colebourne &amp; Michael Nascimento Santos. All rights reserved.</string>
+    <string name="licences_notice_atomicfu" translatable="false">kotlinx.atoimcfu library. Copyright 2017 JetBrains s.r.o and respective authors and developers</string>
+    <string name="licences_notice_kotlinx_coroutines" translatable="false">kotlinx.coroutines library. Copyright 2016-2025 JetBrains s.r.o and contributors</string>
+    <string name="licences_notice_kotlinx_serialization" translatable="false">kotlinx.serialization library. Copyright 2017-2019 JetBrains s.r.o and respective authors and developers</string>
+    <string name="licences_empty">No libraries are listed</string>
+    <string name="licences_error">Could not read the list of libraries</string>
+    <!-- Over the licences the libraries use, each of which opens its full text. -->
+    <string name="licences_texts">Licence texts</string>
+    <!-- Over the libraries. -->
+    <string name="licences_libraries">Libraries</string>
+    <!-- A licence's text page, when its text cannot be read. -->
+    <string name="licence_text_error">Could not read the licence</string>
+
+    <!-- The page that "Add a station" in the app menu opens. Its first choice opens the search
+         on the Stations page. -->
+    <string name="add_station_search">Search the directory</string>
+    <!-- Under "Search the directory": the search finds stations in the online directories the
+         app uses, one or more. -->
+    <string name="add_station_search_detail">Find it in online radio directories.</string>
+    <!-- The page's second choice: opens the form to add a station by the web address of its
+         stream. -->
+    <string name="add_station_enter">Enter its address</string>
+    <!-- Under "Enter its address". The stream address is the link the station's audio plays from,
+         not the station's website; the form's field has the same name. -->
+    <string name="add_station_enter_detail">Add it with its stream address, the link that plays the station.</string>
+    <!-- Under the page's two choices: stations the user adds are not sent anywhere, and may be
+         added to the directory by hand. %1$s: add_station_suggestion_link, a link that opens Radio
+         Browser's page for adding a station in the browser. -->
+    <string name="add_station_suggestion">Stations you add are saved only on this device. To help others find them, %1$s.</string>
+    <!-- The link in add_station_suggestion, in the middle of its sentence: opens Radio Browser's
+         page for adding a station in the browser. "Radio Browser" is the name of the station
+         directory and is not translated. -->
+    <string name="add_station_suggestion_link">add them to Radio Browser</string>
+
+    <!-- Settings › Sources, and the link to its website in About. "Radio Browser" is the name of
+         the station directory and is not translated. -->
+    <string name="sources_radio_browser">Radio Browser</string>
+    <!-- Under Radio Browser in Sources, beside a switch that is always on. -->
+    <string name="sources_radio_browser_detail">The main directory. Always used.</string>
+    <!-- The name of the directory at dir.xiph.org. In Sources, a switch: adds the streams it lists
+         to search results. In About, the link to its website. "Icecast" is a name and is not
+         translated. -->
+    <string name="sources_icecast">Icecast directory</string>
+    <!-- Under the Icecast directory's switch. "Icecast" is a name and is not translated. "9 MB":
+         nine megabytes, the size of the list. -->
+    <string name="sources_icecast_detail">Adds streams from the Icecast directory to your search results. Its list, about 9 MB, is downloaded from time to time while you use the app. Streams you play or add to your favourites are kept on this device.</string>
+    <!-- How often the Icecast directory's list is downloaded again. Under it, the choice made, for
+         example "Every week". Also the title of the window that offers the choices. -->
+    <string name="sources_icecast_update">Update the list</string>
+    <!-- The choices of how often the Icecast directory's list is downloaded again. -->
+    <string name="sources_icecast_every_week">Every week</string>
+    <string name="sources_icecast_every_2_weeks">Every 2 weeks</string>
+    <string name="sources_icecast_every_month">Every month</string>
+    <!-- A switch: the Icecast directory's list is downloaded only on Wi-Fi, never on mobile
+         data. -->
+    <string name="sources_icecast_wifi_only">Only on Wi-Fi</string>
+    <!-- When the Icecast directory's list was last downloaded. Under it, a day and a time, for
+         example "Today, 18:32"; beside it, the Update button. -->
+    <string name="sources_icecast_last_updated">Last updated</string>
+    <!-- Under "Last updated" before the Icecast directory's list has been downloaded. -->
+    <string name="sources_icecast_not_yet">Not yet</string>
+    <!-- Under "Last updated" while the Icecast directory's list downloads. -->
+    <string name="sources_icecast_updating">Updating</string>
+    <!-- Read once by screen readers, as the Icecast directory's list starts to download. "Icecast"
+         is a name and is not translated. -->
+    <string name="sources_icecast_updating_announced">Updating the Icecast directory\'s list</string>
+    <!-- What a tap on "Update the list" does, read by screen readers after the item, as in
+         "Update the list, Every week, double-tap to change". -->
+    <string name="sources_icecast_change_action">Change</string>
+    <!-- A button beside "Last updated": downloads the Icecast directory's list at once. -->
+    <string name="sources_icecast_update_action">Update</string>
+    <!-- After Update, once the Icecast directory's list has been downloaded. -->
+    <string name="sources_icecast_updated">List updated</string>
+    <!-- After Update, when the Icecast directory's list could not be downloaded. -->
+    <string name="sources_icecast_update_failed">Could not update the list. Please try again.</string>
+    <!-- Heading over the stations the user added. -->
+    <string name="sources_your_stations">Your stations</string>
+    <!-- The stations the user added could not be read. Shown with Retry. -->
+    <string name="sources_error">Could not read your stations</string>
+    <!-- What a tap on one of the user's stations does, read by screen readers after the row, as
+         in "Harbour Jazz, double-tap to edit". -->
+    <string name="sources_edit_action">Edit</string>
+    <!-- Label of the three-dot button on one of the user's stations. %1$s: the station's name, for
+         example "Harbour Jazz". -->
+    <string name="sources_more_options">More options for %1$s</string>
+    <!-- Menu item on one of the user's stations: opens Radio Browser's page for adding a station,
+         in the browser. "Radio Browser" is the name of the station directory and is not
+         translated. -->
+    <string name="sources_add_to_radio_browser">Add to Radio Browser</string>
+    <!-- Menu item on one of the user's stations. -->
+    <string name="sources_delete">Delete</string>
+    <!-- Asked before deleting one of the user's stations. Its buttons are Cancel and Delete. -->
+    <string name="sources_delete_title">Delete this station?</string>
+    <!-- %1$s: the station's name, for example "Harbour Jazz". "Music/RadioHz" is the folder the
+         recordings are in, and is not translated. -->
+    <string name="sources_delete_text">%1$s will be deleted from this device, with its favourite, its listening history and its tracks. Its recordings will stay in Music/RadioHz. This cannot be undone.</string>
+    <!-- After deleting one of the user's stations. %1$s: the station's name, for example "Harbour
+         Jazz". -->
+    <string name="sources_deleted">%1$s deleted</string>
+    <!-- A station cannot be deleted while the player has it loaded. -->
+    <string name="sources_in_player">This station is in the player. Play another station, then delete it.</string>
+
+    <!-- The form for a station the user adds or edits. Title of the page when editing. -->
+    <string name="station_form_edit_title">Edit station</string>
+    <!-- Shown in place of the form when the station to edit could not be read, with Retry. -->
+    <string name="station_form_unread">Could not read this station</string>
+    <!-- Heading over the group of the station's fields: its name, stream address and website. -->
+    <string name="station_form_station">Station</string>
+    <!-- Label of the field for the station's name. -->
+    <string name="station_form_name">Name</string>
+    <!-- Label of the field for the address the station's audio is played from. -->
+    <string name="station_form_stream">Stream address</string>
+    <!-- Under the group of the station's fields: the stream address is the link the station's
+         audio plays from, as add_station_enter_detail says. -->
+    <string name="station_form_stream_detail">The link that plays the station, starting with http:// or https://</string>
+    <!-- Label of the field for the station's website. -->
+    <string name="station_form_website">Website (optional)</string>
+    <!-- Heading over the station's logo, shown as it will look, with the rows that set it. -->
+    <string name="station_form_logo_heading">Logo (optional)</string>
+    <!-- Beside the station's logo, as it will look: what the picture is. -->
+    <string name="station_form_logo">Logo</string>
+    <!-- Under "Logo", while the station has no logo: where its logo is shown. -->
+    <string name="station_form_logo_none">Shown in lists and on Now playing.</string>
+    <!-- Under "Logo", while an image chosen from the device is the station's logo. -->
+    <string name="station_form_logo_image">Image from this device</string>
+    <!-- Opens the device's photo picker to choose an image as the station's logo. -->
+    <string name="station_form_from_device">From this device</string>
+    <!-- Opens a window to enter the web address of the station's logo. -->
+    <string name="station_form_from_web">From the web</string>
+    <!-- Removes the station's logo, an image from the device or a web address. -->
+    <string name="station_form_remove_logo">Remove logo</string>
+    <!-- Title of the window that takes the web address of the station's logo. -->
+    <string name="station_form_web_title">Logo from the web</string>
+    <!-- Label of the field for the web address of the station's logo, in the window above. -->
+    <string name="station_form_logo_address">Logo address</string>
+    <!-- Makes the address typed in the window above the station's logo. -->
+    <string name="station_form_use">Use</string>
+    <!-- Saves a station the user adds, at the end of its form. -->
+    <string name="station_form_save_station">Save station</string>
+    <!-- Saves the changes to a station the user added, at the end of its form. -->
+    <string name="station_form_save">Save</string>
+    <!-- Shown while the app tries the stream address, before saving. -->
+    <string name="station_form_checking">Trying the address</string>
+    <!-- Under the name field when it is empty on Save. -->
+    <string name="station_form_name_missing">Enter a name.</string>
+    <!-- Under an address field whose text is not a web address, on Save, or on Use in the window
+         for the logo's web address. -->
+    <string name="station_form_address_wrong">Enter an address that starts with http:// or https://.</string>
+    <!-- The image chosen as the logo could not be read or used. -->
+    <string name="station_form_image_failed">Could not use this image</string>
+    <!-- Asked on Save when a station the user added, or a favourite, already plays from the same
+         address. Its buttons are Edit and Save anyway. -->
+    <string name="station_form_same_address_title">This address is already saved</string>
+    <!-- %1$s: the name of the station with the same address, for example "Harbour Jazz". -->
+    <string name="station_form_same_address_text">%1$s plays from this address.</string>
+    <!-- Asked on Save when the stream could not be played in a few seconds. Its buttons are Edit
+         and Save anyway. -->
+    <string name="station_form_unplayable_title">Could not play this address</string>
+    <string name="station_form_unplayable_text">It may be off the air, or the address may be wrong.</string>
+    <!-- Saves the station although the app found a problem. -->
+    <string name="station_form_save_anyway">Save anyway</string>
+    <!-- Goes back to the form to change it. -->
+    <string name="station_form_edit">Edit</string>
+    <!-- After a station the user added is saved. %1$s: its name, for example "Harbour Jazz".
+         "Radio Browser" is the name of the station directory and is not translated. -->
+    <string name="station_form_added">%1$s added to favourites. Help others find this station: add it to Radio Browser.</string>
+    <!-- The action beside the message above: opens Radio Browser's page for adding a station in
+         the browser. "Radio Browser" is the name of the station directory and is not
+         translated. -->
+    <string name="station_form_open_radio_browser">Open Radio Browser</string>
+    <!-- After a station the user added is changed. -->
+    <string name="station_form_changed">Changes saved</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Пошук станцій</string>
+
+    <string name="stations_filters">Фільтри</string>
+    <string name="stations_close">Закрити</string>
+    <string name="stations_filter_country">Країна</string>
+    <string name="stations_filter_language">Мова</string>
+    <string name="stations_filter_genre">Жанр</string>
+    <string name="stations_filter_any">Усі</string>
+    <string name="stations_filter_change">Змінити</string>
+    <string name="stations_sort">Сортування</string>
+    <string name="stations_sort_popular">Популярність</string>
+    <string name="stations_sort_name">Назва</string>
+
+    <string name="stations_popular_in">Популярне: %1$s</string>
+    <string name="stations_popular_worldwide">Популярне у світі</string>
+    <string name="stations_popular_in_language">Популярне: %1$s</string>
+    <string name="stations_most_voted">Найбільше голосів</string>
+    <string name="stations_new">Нові станції</string>
+
+    <string name="stations_genres">Жанри</string>
+    <string name="stations_show_all_genres">Показати всі жанри</string>
+    <string name="stations_countries">Країни</string>
+    <string name="stations_show_all_countries">Показати всі країни</string>
+    <string name="stations_countries_empty">Країн не знайдено</string>
+    <string name="stations_countries_error">Не вдалося завантажити країни</string>
+
+    <string name="stations_empty">Станцій не знайдено</string>
+    <string name="stations_search_add_hint">Не знаходите? Додайте її з меню.</string>
+    <string name="stations_error">Не вдалося завантажити станції</string>
+    <string name="stations_languages_empty">Мов не знайдено</string>
+    <string name="stations_languages_error">Не вдалося завантажити мови</string>
+
+    <string name="stations_genre_pop">Поп</string>
+    <string name="stations_genre_rock">Рок</string>
+    <string name="stations_genre_news">Новини</string>
+    <string name="stations_genre_talk">Розмовне радіо</string>
+    <string name="stations_genre_dance">Танцювальна</string>
+    <string name="stations_genre_oldies">Ретро</string>
+    <string name="stations_genre_classical">Класична</string>
+    <string name="stations_genre_jazz">Джаз</string>
+    <string name="stations_genre_electronic">Електронна</string>
+    <string name="stations_genre_country">Кантрі</string>
+</resources>

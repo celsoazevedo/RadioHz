@@ -1,0 +1,5 @@
+# The English strings and plurals that the translations do not hold yet: one name a line, in
+# alphabetical order. TranslationRuleTest does not report these as missing, and fails on a name
+# that every translation holds, or that the English no longer has. The list only shrinks: a new
+# string is added to it only on purpose, to leave it for the translation pass, which empties it.
+# It is empty for a release (docs/text.md, Translation).

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Dinlemeler</string>
+    <string name="history_tab_tracks">Parçalar</string>
+    <string name="history_tab_recordings">Kayıtlar</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s şarkı</item>
+        <item quantity="other">%1$s şarkı</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Oynat: %1$s</string>
+    <string name="history_copy_song">Kopyala: %1$s</string>
+    <string name="history_show_songs">Şarkıları göster</string>
+    <string name="history_listen">Dinle</string>
+
+    <string name="history_listening_empty">Henüz dinleme geçmişi yok</string>
+    <string name="history_listening_error">Dinleme geçmişiniz okunamadı</string>
+    <string name="history_tracks_empty">Henüz şarkı dinlenmedi</string>
+    <string name="history_tracks_empty_station">Bu istasyonda henüz şarkı dinlenmedi</string>
+    <string name="history_tracks_error">Dinlediğiniz şarkılar okunamadı</string>
+    <string name="history_retry_beside">Yeniden dene: listenin yanındaki şarkılar</string>
+    <string name="history_session_no_songs">Şarkı yok</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Dinleme geçmişinden %1$s öğe silinsin mi?</item>
+        <item quantity="other">Dinleme geçmişinden %1$s öğe silinsin mi?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">%1$s şarkı silinsin mi?</item>
+        <item quantity="other">%1$s şarkı silinsin mi?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">Bu cihazdan silinecek. Bu işlem geri alınamaz.</item>
+        <item quantity="other">Bu cihazdan silinecekler. Bu işlem geri alınamaz.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">Dinleme geçmişinden %1$s öğe silindi</item>
+        <item quantity="other">Dinleme geçmişinden %1$s öğe silindi</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s şarkı silindi</item>
+        <item quantity="other">%1$s şarkı silindi</item>
+    </plurals>
+</resources>

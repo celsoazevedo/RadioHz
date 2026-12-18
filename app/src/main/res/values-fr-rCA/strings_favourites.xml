@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (Canada): the text of the Favourites page where usage in Quebec differs from France; the rest comes from values-fr. -->
+<resources>
+    <string name="favourites_empty_detail">Touchez le cœur d\'une station pour l\'ajouter ici.</string>
+</resources>

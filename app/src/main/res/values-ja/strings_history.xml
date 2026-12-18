@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">再生履歴</string>
+    <string name="history_tab_tracks">トラック</string>
+    <string name="history_tab_recordings">録音</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="other">%1$s曲</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">%1$sを再生</string>
+    <string name="history_copy_song">%1$sをコピー</string>
+    <string name="history_show_songs">曲を表示</string>
+    <string name="history_listen">聴く</string>
+
+    <string name="history_listening_empty">再生履歴はまだありません</string>
+    <string name="history_listening_error">再生履歴を読み込めませんでした</string>
+    <string name="history_tracks_empty">聴いた曲はまだありません</string>
+    <string name="history_tracks_empty_station">この放送局で聴いた曲はまだありません</string>
+    <string name="history_tracks_error">聴いた曲を読み込めませんでした</string>
+    <string name="history_retry_beside">リストの横の曲の読み込みを再試行</string>
+    <string name="history_session_no_songs">曲はありません</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="other">再生履歴から%1$s件を削除しますか？</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="other">%1$s曲を削除しますか？</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="other">このデバイスから削除されます。この操作は元に戻せません。</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="other">再生履歴から%1$s件を削除しました</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="other">%1$s曲を削除しました</item>
+    </plurals>
+</resources>

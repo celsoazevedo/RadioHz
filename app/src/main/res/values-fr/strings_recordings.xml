@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (France): History › Recordings, the recordings the app made, the one in progress and the saved ones. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="recordings_open_files_app">Ouvrez l\'application Fichiers et accédez à %1$s</string>
+    <string name="recordings_empty">Aucun enregistrement pour l\'instant</string>
+    <string name="recordings_empty_detail">Pour enregistrer une station, lancez sa lecture et appuyez sur Enregistrer dans le lecteur.</string>
+    <string name="recordings_error">Impossible de lire vos enregistrements</string>
+
+    <string name="recordings_saved">Sauvegardés</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">Carte SD indisponible</string>
+    <string name="recordings_usb_drive_not_available">Clé USB indisponible</string>
+    <string name="recordings_storage_not_available">Stockage indisponible</string>
+    <string name="recordings_insert_sd_card">Insérez la carte SD pour lire cet enregistrement.</string>
+    <string name="recordings_connect_usb_drive">Branchez la clé USB pour lire cet enregistrement.</string>
+    <string name="recordings_connect_storage">Branchez le stockage contenant cet enregistrement pour le lire.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Ouvrir le lecteur</string>
+    <string name="recordings_close_player">Fermer le lecteur</string>
+    <string name="recordings_more_options">Plus d\'options pour l\'enregistrement de la station %1$s (%2$s)</string>
+    <string name="recordings_menu_share">Partager</string>
+    <string name="recordings_open_with">Ouvrir avec une autre application</string>
+    <string name="recordings_details">Détails</string>
+    <string name="recordings_delete">Supprimer</string>
+    <string name="recordings_delete_title">Supprimer cet enregistrement\u202F?</string>
+    <string name="recordings_delete_text">L\'enregistrement de %1$s (%2$s) sera supprimé de cet appareil. Cette action est irréversible.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Supprimer %1$s enregistrement\u202F?</item>
+        <item quantity="many">Supprimer %1$s d\'enregistrements\u202F?</item>
+        <item quantity="other">Supprimer %1$s enregistrements\u202F?</item>
+    </plurals>
+    <!-- A selection is never empty, so "one" is only ever 1 here. -->
+    <plurals name="recordings_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Il sera supprimé de cet appareil. Cette action est irréversible.</item>
+        <item quantity="many">Ils seront supprimés de cet appareil. Cette action est irréversible.</item>
+        <item quantity="other">Ils seront supprimés de cet appareil. Cette action est irréversible.</item>
+    </plurals>
+    <string name="recordings_delete_message">Enregistrement supprimé</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s enregistrement supprimé</item>
+        <item quantity="many">%1$s d\'enregistrements supprimés</item>
+        <item quantity="other">%1$s enregistrements supprimés</item>
+    </plurals>
+
+    <string name="recording_details_title">Détails de l\'enregistrement</string>
+    <string name="recording_details_station">Station</string>
+    <string name="recording_details_recorded">Date d\'enregistrement</string>
+    <string name="recording_details_length">Durée</string>
+    <string name="recording_details_size">Taille</string>
+    <string name="recording_details_status">État</string>
+    <string name="recording_details_finished">Terminé</string>
+    <string name="recording_details_in_progress">En cours</string>
+    <string name="recording_details_audio">Audio</string>
+    <string name="recording_details_format">Format</string>
+    <string name="recording_details_bitrate">Débit binaire moyen</string>
+    <string name="recording_details_sample_rate">Fréquence d\'échantillonnage</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Canaux</string>
+    <string name="recording_details_mono">Mono</string>
+    <string name="recording_details_stereo">Stéréo</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s canal</item>
+        <item quantity="many">%1$s de canaux</item>
+        <item quantity="other">%1$s canaux</item>
+    </plurals>
+    <string name="recording_details_file">Fichier</string>
+    <string name="recording_details_file_name">Nom du fichier</string>
+    <string name="recording_details_place">Sauvegardé dans</string>
+    <string name="recording_details_chosen_folder">Un dossier que vous avez choisi</string>
+</resources>

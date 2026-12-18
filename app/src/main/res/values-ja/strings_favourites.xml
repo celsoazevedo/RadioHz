@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">カスタム順</string>
+    <string name="favourites_sort_name">名前順</string>
+    <string name="favourites_sort_recently_played">最近再生した順</string>
+    <string name="favourites_sort_recently_added">最近追加した順</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="other">%1$s局</item>
+    </plurals>
+
+    <string name="favourites_show_grid">グリッドで表示</string>
+    <string name="favourites_show_list">リストで表示</string>
+
+    <string name="favourites_empty">お気に入りはまだありません</string>
+    <string name="favourites_empty_detail">放送局のハートをタップするとここに追加されます。</string>
+    <string name="favourites_find_stations">放送局を探す</string>
+    <string name="favourites_error">お気に入りを読み込めませんでした</string>
+
+    <string name="favourites_open_menu">メニューを開く</string>
+    <string name="favourites_reorder">順序を変更</string>
+    <string name="favourites_done">完了</string>
+    <string name="favourites_move_up">上に移動</string>
+    <string name="favourites_move_down">下に移動</string>
+    <plurals name="favourites_place">
+        <item quantity="other">%2$s件中%1$s番目</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="other">再生中、%2$s件中%1$s番目</item>
+    </plurals>
+</resources>

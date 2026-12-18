@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Reproducción</string>
+    <string name="playback_close">Cerrar</string>
+    <string name="playback_saved_recording">Grabación guardada</string>
+    <string name="playback_live_radio">Radio en vivo</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic: the Favourites page. -->
+<resources>
+    <string name="favourites_sort_your_order">ترتيبك</string>
+    <string name="favourites_sort_name">الاسم</string>
+    <string name="favourites_sort_recently_played">تم تشغيلها مؤخرًا</string>
+    <string name="favourites_sort_recently_added">تمت إضافتها مؤخرًا</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="zero">%1$s محطة</item>
+        <item quantity="one">محطة واحدة</item>
+        <item quantity="two">%1$s محطتان</item>
+        <item quantity="few">%1$s محطات</item>
+        <item quantity="many">%1$s محطة</item>
+        <item quantity="other">%1$s محطة</item>
+    </plurals>
+
+    <string name="favourites_show_grid">العرض كشبكة</string>
+    <string name="favourites_show_list">العرض كقائمة</string>
+
+    <string name="favourites_empty">لا توجد محطات مفضلة بعد</string>
+    <string name="favourites_empty_detail">اضغط على القلب في أي محطة لإضافتها هنا.</string>
+    <string name="favourites_find_stations">البحث عن محطات</string>
+    <string name="favourites_error">تعذرت قراءة المحطات المفضلة</string>
+
+    <string name="favourites_open_menu">فتح القائمة</string>
+    <string name="favourites_reorder">إعادة الترتيب</string>
+    <string name="favourites_done">تم</string>
+    <string name="favourites_move_up">نقل لأعلى</string>
+    <string name="favourites_move_down">نقل لأسفل</string>
+    <plurals name="favourites_place">
+        <item quantity="zero">الموضع %1$s من %2$s</item>
+        <item quantity="one">الموضع %1$s من %2$s</item>
+        <item quantity="two">الموضع %1$s من %2$s</item>
+        <item quantity="few">الموضع %1$s من %2$s</item>
+        <item quantity="many">الموضع %1$s من %2$s</item>
+        <item quantity="other">الموضع %1$s من %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="zero">يُشغَّل الآن، الموضع %1$s من %2$s</item>
+        <item quantity="one">يُشغَّل الآن، الموضع %1$s من %2$s</item>
+        <item quantity="two">يُشغَّل الآن، الموضع %1$s من %2$s</item>
+        <item quantity="few">يُشغَّل الآن، الموضع %1$s من %2$s</item>
+        <item quantity="many">يُشغَّل الآن، الموضع %1$s من %2$s</item>
+        <item quantity="other">يُشغَّل الآن، الموضع %1$s من %2$s</item>
+    </plurals>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">İstasyon ara</string>
+
+    <string name="stations_filters">Filtreler</string>
+    <string name="stations_close">Kapat</string>
+    <string name="stations_filter_country">Ülke</string>
+    <string name="stations_filter_language">Dil</string>
+    <string name="stations_filter_genre">Tür</string>
+    <string name="stations_filter_any">Tümü</string>
+    <string name="stations_filter_change">Değiştir</string>
+    <string name="stations_sort">Sıralama</string>
+    <string name="stations_sort_popular">Popüler</string>
+    <string name="stations_sort_name">Ad</string>
+
+    <string name="stations_popular_in">Popüler: %1$s</string>
+    <string name="stations_popular_worldwide">Dünyada popüler</string>
+    <string name="stations_popular_in_language">%1$s dilinde popüler</string>
+    <string name="stations_most_voted">En çok oy alanlar</string>
+    <string name="stations_new">Yeni istasyonlar</string>
+
+    <string name="stations_genres">Türler</string>
+    <string name="stations_show_all_genres">Tüm türleri göster</string>
+    <string name="stations_countries">Ülkeler</string>
+    <string name="stations_show_all_countries">Tüm ülkeleri göster</string>
+    <string name="stations_countries_empty">Ülke bulunamadı</string>
+    <string name="stations_countries_error">Ülkeler yüklenemedi</string>
+
+    <string name="stations_empty">İstasyon bulunamadı</string>
+    <string name="stations_search_add_hint">Bulamadınız mı? Menüden ekleyin.</string>
+    <string name="stations_error">İstasyonlar yüklenemedi</string>
+    <string name="stations_languages_empty">Dil bulunamadı</string>
+    <string name="stations_languages_error">Diller yüklenemedi</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Haber</string>
+    <string name="stations_genre_talk">Sohbet</string>
+    <string name="stations_genre_dance">Dans</string>
+    <string name="stations_genre_oldies">Nostalji</string>
+    <string name="stations_genre_classical">Klasik</string>
+    <string name="stations_genre_jazz">Caz</string>
+    <string name="stations_genre_electronic">Elektronik</string>
+    <string name="stations_genre_country">Country müzik</string>
+</resources>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew: History, its Listening and Tracks tabs and the songs of a session. -->
+<resources>
+    <string name="history_tab_listening">האזנה</string>
+    <string name="history_tab_tracks">רצועות</string>
+    <string name="history_tab_recordings">הקלטות</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s שיר</item>
+        <item quantity="two">%1$s שירים</item>
+        <item quantity="other">%1$s שירים</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">הפעלת %1$s</string>
+    <string name="history_copy_song">העתקת %1$s</string>
+    <string name="history_show_songs">הצגת השירים</string>
+    <string name="history_listen">להאזנה</string>
+
+    <string name="history_listening_empty">אין עדיין היסטוריית האזנה</string>
+    <string name="history_listening_error">לא ניתן היה לקרוא את היסטוריית ההאזנה שלך</string>
+    <string name="history_tracks_empty">אין עדיין שירים שנשמעו</string>
+    <string name="history_tracks_empty_station">אין עדיין שירים שנשמעו בתחנה הזו</string>
+    <string name="history_tracks_error">לא ניתן היה לקרוא את השירים שנשמעו</string>
+    <string name="history_retry_beside">ניסיון חוזר לטעינת השירים שליד הרשימה</string>
+    <string name="history_session_no_songs">אין שירים</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">למחוק פריט אחד מהיסטוריית ההאזנה?</item>
+        <item quantity="two">למחוק שני פריטים מהיסטוריית ההאזנה?</item>
+        <item quantity="other">למחוק %1$s פריטים מהיסטוריית ההאזנה?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">למחוק שיר אחד?</item>
+        <item quantity="two">למחוק שני שירים?</item>
+        <item quantity="other">למחוק %1$s שירים?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">הוא יימחק מהמכשיר הזה. לא ניתן לבטל פעולה זו.</item>
+        <item quantity="two">הם יימחקו מהמכשיר הזה. לא ניתן לבטל פעולה זו.</item>
+        <item quantity="other">הם יימחקו מהמכשיר הזה. לא ניתן לבטל פעולה זו.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">פריט אחד נמחק מהיסטוריית ההאזנה</item>
+        <item quantity="two">שני פריטים נמחקו מהיסטוריית ההאזנה</item>
+        <item quantity="other">%1$s פריטים נמחקו מהיסטוריית ההאזנה</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">שיר אחד נמחק</item>
+        <item quantity="two">שני שירים נמחקו</item>
+        <item quantity="other">%1$s שירים נמחקו</item>
+    </plurals>
+</resources>

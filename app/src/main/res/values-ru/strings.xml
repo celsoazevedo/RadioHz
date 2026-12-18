@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Станции</string>
+    <string name="tab_favourites">Избранное</string>
+    <string name="tab_history">История</string>
+    <string name="tab_recordings">Записи</string>
+
+    <string name="more_options">Другие параметры</string>
+    <string name="menu_add_station">Добавить станцию</string>
+    <string name="menu_settings">Настройки</string>
+    <string name="menu_help">Справка</string>
+    <string name="menu_about">О приложении</string>
+    <string name="menu_exit">Выйти</string>
+
+    <string name="end_recording_title">Остановить запись?</string>
+    <string name="end_recording_text">Текущая запись будет остановлена. Файл записи будет сохранен.</string>
+
+    <string name="back">Назад</string>
+    <string name="cancel">Отмена</string>
+    <string name="play">Воспроизвести</string>
+    <string name="pause">Пауза</string>
+
+    <string name="add_to_favourites">Добавить в избранное</string>
+    <string name="remove_from_favourites">Удалить из избранного</string>
+    <string name="add_station_to_favourites">Добавить станцию %1$s в избранное</string>
+    <string name="remove_station_from_favourites">Удалить станцию %1$s из избранного</string>
+    <string name="favourite_added">Станция %1$s добавлена в избранное</string>
+    <string name="favourite_removed">Станция %1$s удалена из избранного</string>
+    <string name="undo">Отменить</string>
+    <string name="remove_favourite_title">Удалить из избранного?</string>
+    <string name="remove_favourite_text">Станция %1$s будет удалена из избранного.</string>
+    <string name="remove">Удалить</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Удалить %1$s станцию из избранного?</item>
+        <item quantity="few">Удалить %1$s станции из избранного?</item>
+        <item quantity="many">Удалить %1$s станций из избранного?</item>
+        <item quantity="other">Удалить %1$s станции из избранного?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s станция будет удалена из избранного.</item>
+        <item quantity="few">%1$s станции будут удалены из избранного.</item>
+        <item quantity="many">%1$s станций будут удалены из избранного.</item>
+        <item quantity="other">%1$s станции будут удалены из избранного.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s станция удалена из избранного</item>
+        <item quantity="few">%1$s станции удалены из избранного</item>
+        <item quantity="many">%1$s станций удалены из избранного</item>
+        <item quantity="other">%1$s станции удалены из избранного</item>
+    </plurals>
+
+    <string name="selection_close">Закрыть выбор</string>
+    <plurals name="selection_count">
+        <item quantity="one">Выбрано: %1$s</item>
+        <item quantity="few">Выбрано: %1$s</item>
+        <item quantity="many">Выбрано: %1$s</item>
+        <item quantity="other">Выбрано: %1$s</item>
+    </plurals>
+    <string name="select_all">Выбрать все</string>
+    <string name="select">Выбрать</string>
+    <string name="deselect">Отменить выбор</string>
+
+    <string name="delete_history">Удалить историю</string>
+    <string name="delete_history_listening">История прослушивания</string>
+    <string name="delete_history_tracks">Треки</string>
+    <string name="delete_history_recordings">Записи</string>
+    <string name="delete">Удалить</string>
+    <string name="delete_history_confirm_title">Удалить навсегда?</string>
+    <string name="delete_history_confirm_all">История прослушивания, треки и записи будут удалены с этого устройства. Это действие нельзя отменить.</string>
+    <string name="delete_history_confirm_listening_tracks">История прослушивания и треки будут удалены с этого устройства. Это действие нельзя отменить.</string>
+    <string name="delete_history_confirm_listening_recordings">История прослушивания и записи будут удалены с этого устройства. Это действие нельзя отменить.</string>
+    <string name="delete_history_confirm_tracks_recordings">Треки и записи будут удалены с этого устройства. Это действие нельзя отменить.</string>
+    <string name="delete_history_confirm_listening">История прослушивания будет удалена с этого устройства. Это действие нельзя отменить.</string>
+    <string name="delete_history_confirm_tracks">Треки будут удалены с этого устройства. Это действие нельзя отменить.</string>
+    <string name="delete_history_confirm_recordings">Записи будут удалены с этого устройства. Это действие нельзя отменить.</string>
+    <string name="history_deleted">История удалена</string>
+
+    <string name="playing_now">Сейчас играет</string>
+    <string name="station_source_own">Ваша станция</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Загрузка</string>
+    <string name="retry">Повторить</string>
+    <string name="retry_named">Повторить: %1$s</string>
+    <string name="could_not_update">Не удалось обновить</string>
+    <string name="could_not_load_more">Не удалось загрузить продолжение</string>
+
+    <string name="no_song_info">Нет данных о треке</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Сохраненная запись · %1$s</string>
+    <string name="recording_could_not_play">Не удалось воспроизвести эту запись</string>
+    <string name="recording_position">Позиция</string>
+    <string name="recording_position_of">%1$s из %2$s</string>
+    <string name="recording_back_10">Назад на 10 секунд</string>
+    <string name="recording_forward_10">Вперед на 10 секунд</string>
+    <string name="recording_time">Запись · %1$s</string>
+    <string name="stop_recording">Остановить запись</string>
+    <string name="stop">Остановить</string>
+
+    <string name="clear_filter">Сбросить фильтр</string>
+
+    <string name="clear_search">Очистить поиск</string>
+
+    <string name="sort_by">Сортировка: %1$s</string>
+
+    <string name="show_all">Показать все</string>
+
+    <string name="open_player">Открыть плеер</string>
+
+    <string name="no_browser">На этом устройстве нет приложения для открытия веб-страниц</string>
+
+    <string name="change_failed">Не удалось внести изменение. Повторите попытку.</string>
+
+    <string name="copied">Скопировано</string>
+
+    <string name="day_today">Сегодня</string>
+    <string name="day_yesterday">Вчера</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - сейчас</string>
+
+    <string name="size_bytes">%1$s Б</string>
+    <string name="size_kilobytes">%1$s КБ</string>
+    <string name="size_megabytes">%1$s МБ</string>
+    <string name="size_gigabytes">%1$s ГБ</string>
+
+    <string name="bitrate">%1$s кбит/с</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s файл</item>
+        <item quantity="few">%1$s файла</item>
+        <item quantity="many">%1$s файлов</item>
+        <item quantity="other">%1$s файла</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">Свободно: %1$s</string>
+    <string name="storage_not_available">Недоступно</string>
+    <string name="open_folder">Открыть папку</string>
+
+    <string name="message_low_space">Запись остановлена: на устройстве мало места. Файл сохранен.</string>
+    <string name="message_recording_not_started">Не удалось начать запись. Возможно, на устройстве мало места.</string>
+    <string name="message_recording_lost">Другое приложение удалило запись до ее завершения.</string>
+    <string name="message_recording_interrupted">Запись остановлена: поток изменился или его не удалось вовремя сохранить. Файл сохранен.</string>
+    <string name="message_stopped_after_6_hours">Запись остановлена через 6 часов.</string>
+    <string name="message_stopped_after_12_hours">Запись остановлена через 12 часов.</string>
+    <string name="message_stopped_after_24_hours">Запись остановлена через 24 часа.</string>
+    <string name="message_stopped_after_48_hours">Запись остановлена через 48 часов.</string>
+    <string name="message_sd_card_not_available">SD-карта недоступна, поэтому эта запись сохранена в Music/RadioHz на этом устройстве.</string>
+    <string name="message_usb_drive_not_available">USB-накопитель недоступен, поэтому эта запись сохранена в Music/RadioHz на этом устройстве.</string>
+    <string name="message_folder_not_available">Выбранная папка недоступна, поэтому эта запись сохранена в Music/RadioHz на этом устройстве.</string>
+    <string name="message_data_lost_some_history">Часть вашей истории не удалось прочитать, и она потеряна. Избранное сохранено.</string>
+    <string name="message_data_lost_history">Вашу историю не удалось прочитать, и она потеряна. Избранное сохранено.</string>
+    <string name="message_data_lost_some_favourites">Часть вашего избранного не удалось прочитать, и она потеряна. История сохранена.</string>
+    <string name="message_data_lost_some_of_both">Часть вашего избранного и истории не удалось прочитать, и она потеряна. Остальное сохранено.</string>
+    <string name="message_data_lost_some_favourites_and_history">Вашу историю и часть избранного не удалось прочитать, и они потеряны.</string>
+    <string name="message_data_lost_favourites">Ваше избранное не удалось прочитать, и оно потеряно. История сохранена.</string>
+    <string name="message_data_lost_favourites_and_some_history">Ваше избранное и часть истории не удалось прочитать, и они потеряны.</string>
+    <string name="message_data_lost_all">Ваше избранное и историю не удалось прочитать, и они потеряны.</string>
+    <string name="settings_unread">Не удалось прочитать ваши настройки</string>
+    <string name="message_settings_reset">Ваши настройки не удалось прочитать, и они сброшены.</string>
+</resources>

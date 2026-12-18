@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Stacje</string>
+    <string name="tab_favourites">Ulubione</string>
+    <string name="tab_history">Historia</string>
+    <string name="tab_recordings">Nagrania</string>
+
+    <string name="more_options">Więcej opcji</string>
+    <string name="menu_add_station">Dodaj stację</string>
+    <string name="menu_settings">Ustawienia</string>
+    <string name="menu_help">Pomoc</string>
+    <string name="menu_about">O aplikacji</string>
+    <string name="menu_exit">Zakończ</string>
+
+    <string name="end_recording_title">Zatrzymać nagrywanie?</string>
+    <string name="end_recording_text">Trwające nagrywanie zostanie zatrzymane. Plik nagrania zostanie zachowany.</string>
+
+    <string name="back">Wstecz</string>
+    <string name="cancel">Anuluj</string>
+    <string name="play">Odtwórz</string>
+    <string name="pause">Wstrzymaj</string>
+
+    <string name="add_to_favourites">Dodaj do ulubionych</string>
+    <string name="remove_from_favourites">Usuń z ulubionych</string>
+    <string name="add_station_to_favourites">Dodaj do ulubionych: %1$s</string>
+    <string name="remove_station_from_favourites">Usuń z ulubionych: %1$s</string>
+    <string name="favourite_added">%1$s dodano do ulubionych</string>
+    <string name="favourite_removed">%1$s usunięto z ulubionych</string>
+    <string name="undo">Cofnij</string>
+    <string name="remove_favourite_title">Usunąć z ulubionych?</string>
+    <string name="remove_favourite_text">Stacja %1$s zostanie usunięta z ulubionych.</string>
+    <string name="remove">Usuń</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Usunąć %1$s stację z ulubionych?</item>
+        <item quantity="few">Usunąć %1$s stacje z ulubionych?</item>
+        <item quantity="many">Usunąć %1$s stacji z ulubionych?</item>
+        <item quantity="other">Usunąć %1$s stacji z ulubionych?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s stacja zostanie usunięta z ulubionych.</item>
+        <item quantity="few">%1$s stacje zostaną usunięte z ulubionych.</item>
+        <item quantity="many">%1$s stacji zostanie usuniętych z ulubionych.</item>
+        <item quantity="other">%1$s stacji zostanie usuniętych z ulubionych.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">Usunięto %1$s stację z ulubionych</item>
+        <item quantity="few">Usunięto %1$s stacje z ulubionych</item>
+        <item quantity="many">Usunięto %1$s stacji z ulubionych</item>
+        <item quantity="other">Usunięto %1$s stacji z ulubionych</item>
+    </plurals>
+
+    <string name="selection_close">Zamknij zaznaczanie</string>
+    <plurals name="selection_count">
+        <item quantity="one">Zaznaczono: %1$s</item>
+        <item quantity="few">Zaznaczono: %1$s</item>
+        <item quantity="many">Zaznaczono: %1$s</item>
+        <item quantity="other">Zaznaczono: %1$s</item>
+    </plurals>
+    <string name="select_all">Zaznacz wszystko</string>
+    <string name="select">Zaznacz</string>
+    <string name="deselect">Odznacz</string>
+
+    <string name="delete_history">Usuń historię</string>
+    <string name="delete_history_listening">Historia słuchania</string>
+    <string name="delete_history_tracks">Utwory</string>
+    <string name="delete_history_recordings">Nagrania</string>
+    <string name="delete">Usuń</string>
+    <string name="delete_history_confirm_title">Usunąć bezpowrotnie?</string>
+    <string name="delete_history_confirm_all">Historia słuchania, utwory i nagrania zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć.</string>
+    <string name="delete_history_confirm_listening_tracks">Historia słuchania i utwory zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć.</string>
+    <string name="delete_history_confirm_listening_recordings">Historia słuchania i nagrania zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć.</string>
+    <string name="delete_history_confirm_tracks_recordings">Utwory i nagrania zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć.</string>
+    <string name="delete_history_confirm_listening">Historia słuchania zostanie usunięta z tego urządzenia. Tej operacji nie można cofnąć.</string>
+    <string name="delete_history_confirm_tracks">Utwory zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć.</string>
+    <string name="delete_history_confirm_recordings">Nagrania zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć.</string>
+    <string name="history_deleted">Historia usunięta</string>
+
+    <string name="playing_now">Odtwarzana teraz</string>
+    <string name="station_source_own">Twoja stacja</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Wczytywanie</string>
+    <string name="retry">Ponów</string>
+    <string name="retry_named">Ponów: %1$s</string>
+    <string name="could_not_update">Nie udało się zaktualizować</string>
+    <string name="could_not_load_more">Nie udało się wczytać więcej</string>
+
+    <string name="no_song_info">Brak informacji o utworze</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Zapisane nagranie · %1$s</string>
+    <string name="recording_could_not_play">Nie udało się odtworzyć tego nagrania</string>
+    <string name="recording_position">Pozycja</string>
+    <string name="recording_position_of">%1$s z %2$s</string>
+    <string name="recording_back_10">Do tyłu o 10 sekund</string>
+    <string name="recording_forward_10">Do przodu o 10 sekund</string>
+    <string name="recording_time">Nagrywanie · %1$s</string>
+    <string name="stop_recording">Zatrzymaj nagrywanie</string>
+    <string name="stop">Zatrzymaj</string>
+
+    <string name="clear_filter">Wyczyścić filtr</string>
+
+    <string name="clear_search">Wyczyść wyszukiwanie</string>
+
+    <string name="sort_by">Sortowanie: %1$s</string>
+
+    <string name="show_all">Pokazać wszystkie</string>
+
+    <string name="open_player">Otworzyć odtwarzacz</string>
+
+    <string name="no_browser">To urządzenie nie ma aplikacji do otwierania stron internetowych</string>
+
+    <string name="change_failed">Nie udało się wprowadzić zmiany. Prosimy spróbować ponownie.</string>
+
+    <string name="copied">Skopiowano</string>
+
+    <string name="day_today">Dzisiaj</string>
+    <string name="day_yesterday">Wczoraj</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - teraz</string>
+
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kilobytes">%1$s kB</string>
+    <string name="size_megabytes">%1$s MB</string>
+    <string name="size_gigabytes">%1$s GB</string>
+
+    <string name="bitrate">%1$s kb/s</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s plik</item>
+        <item quantity="few">%1$s pliki</item>
+        <item quantity="many">%1$s plików</item>
+        <item quantity="other">%1$s pliku</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">Wolne: %1$s</string>
+    <string name="storage_not_available">Niedostępne</string>
+    <string name="open_folder">Otwórz folder</string>
+
+    <string name="message_low_space">Nagrywanie zatrzymano, ponieważ na urządzeniu brakuje miejsca. Plik został zachowany.</string>
+    <string name="message_recording_not_started">Nie udało się rozpocząć nagrywania. Na urządzeniu może brakować miejsca.</string>
+    <string name="message_recording_lost">Inna aplikacja usunęła nagranie, zanim się zakończyło.</string>
+    <string name="message_recording_interrupted">Nagrywanie zatrzymano, ponieważ strumień się zmienił lub nie udało się go zapisać na czas. Plik został zachowany.</string>
+    <string name="message_stopped_after_6_hours">Nagrywanie zatrzymano po 6 godzinach.</string>
+    <string name="message_stopped_after_12_hours">Nagrywanie zatrzymano po 12 godzinach.</string>
+    <string name="message_stopped_after_24_hours">Nagrywanie zatrzymano po 24 godzinach.</string>
+    <string name="message_stopped_after_48_hours">Nagrywanie zatrzymano po 48 godzinach.</string>
+    <string name="message_sd_card_not_available">Karta SD jest niedostępna, więc to nagranie zapisano w Music/RadioHz na tym urządzeniu.</string>
+    <string name="message_usb_drive_not_available">Dysk USB jest niedostępny, więc to nagranie zapisano w Music/RadioHz na tym urządzeniu.</string>
+    <string name="message_folder_not_available">Wybrany folder jest niedostępny, więc to nagranie zapisano w Music/RadioHz na tym urządzeniu.</string>
+    <string name="message_data_lost_some_history">Część historii nie mogła zostać odczytana i została utracona. Ulubione zachowano.</string>
+    <string name="message_data_lost_history">Historia nie mogła zostać odczytana i została utracona. Ulubione zachowano.</string>
+    <string name="message_data_lost_some_favourites">Część ulubionych nie mogła zostać odczytana i została utracona. Historię zachowano.</string>
+    <string name="message_data_lost_some_of_both">Część ulubionych i historii nie mogła zostać odczytana i została utracona. Resztę zachowano.</string>
+    <string name="message_data_lost_some_favourites_and_history">Historia i część ulubionych nie mogły zostać odczytane i zostały utracone.</string>
+    <string name="message_data_lost_favourites">Ulubione nie mogły zostać odczytane i zostały utracone. Historię zachowano.</string>
+    <string name="message_data_lost_favourites_and_some_history">Ulubione i część historii nie mogły zostać odczytane i zostały utracone.</string>
+    <string name="message_data_lost_all">Ulubione i historia nie mogły zostać odczytane i zostały utracone.</string>
+    <string name="settings_unread">Nie udało się odczytać ustawień</string>
+    <string name="message_settings_reset">Ustawienia nie mogły zostać odczytane i zostały zresetowane.</string>
+</resources>

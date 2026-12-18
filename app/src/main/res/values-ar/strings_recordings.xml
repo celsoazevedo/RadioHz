@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic: History › Recordings. -->
+<resources>
+    <string name="recordings_open_files_app">افتح تطبيق الملفات وانتقل إلى %1$s</string>
+    <string name="recordings_empty">لا توجد تسجيلات بعد</string>
+    <string name="recordings_empty_detail">لتسجيل محطة، شغّلها ثم اضغط على \"تسجيل\" في المشغل.</string>
+    <string name="recordings_error">تعذرت قراءة التسجيلات</string>
+
+    <string name="recordings_saved">المحفوظة</string>
+    <string name="recordings_when_length">%1$s • %2$s</string>
+    <string name="recordings_when_length_size">%1$s • %2$s • %3$s</string>
+    <string name="recordings_sd_card_not_available">بطاقة SD غير متاحة</string>
+    <string name="recordings_usb_drive_not_available">محرك USB غير متاح</string>
+    <string name="recordings_storage_not_available">وحدة التخزين غير متاحة</string>
+    <string name="recordings_insert_sd_card">أدخل بطاقة SD لتشغيل هذا التسجيل.</string>
+    <string name="recordings_connect_usb_drive">وصّل محرك USB لتشغيل هذا التسجيل.</string>
+    <string name="recordings_connect_storage">وصّل وحدة التخزين التي يوجد عليها هذا التسجيل لتشغيله.</string>
+    <string name="recordings_place_folder">%1$s • %2$s</string>
+
+    <string name="recordings_open_player">فتح المشغل</string>
+    <string name="recordings_close_player">إغلاق المشغل</string>
+    <string name="recordings_more_options">خيارات إضافية لتسجيل %1$s من %2$s</string>
+    <string name="recordings_menu_share">مشاركة</string>
+    <string name="recordings_open_with">فتح باستخدام تطبيق آخر</string>
+    <string name="recordings_details">التفاصيل</string>
+    <string name="recordings_delete">حذف</string>
+    <string name="recordings_delete_title">هل تريد حذف هذا التسجيل؟</string>
+    <string name="recordings_delete_text">سيتم حذف تسجيل %1$s (%2$s) من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="zero">حذف %1$s تسجيلًا؟</item>
+        <item quantity="one">حذف تسجيل واحد؟</item>
+        <item quantity="two">حذف تسجيلين؟</item>
+        <item quantity="few">حذف %1$s تسجيلات؟</item>
+        <item quantity="many">حذف %1$s تسجيلًا؟</item>
+        <item quantity="other">حذف %1$s تسجيلًا؟</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="zero">سيتم حذفها من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
+        <item quantity="one">سيتم حذفه من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
+        <item quantity="two">سيتم حذفهما من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
+        <item quantity="few">سيتم حذفها من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
+        <item quantity="many">سيتم حذفها من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
+        <item quantity="other">سيتم حذفها من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
+    </plurals>
+    <string name="recordings_delete_message">تم حذف التسجيل</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="zero">تم حذف %1$s تسجيلًا</item>
+        <item quantity="one">تم حذف تسجيل واحد</item>
+        <item quantity="two">تم حذف تسجيلين</item>
+        <item quantity="few">تم حذف %1$s تسجيلات</item>
+        <item quantity="many">تم حذف %1$s تسجيلًا</item>
+        <item quantity="other">تم حذف %1$s تسجيلًا</item>
+    </plurals>
+
+    <string name="recording_details_title">تفاصيل التسجيل</string>
+    <string name="recording_details_station">المحطة</string>
+    <string name="recording_details_recorded">وقت التسجيل</string>
+    <string name="recording_details_length">المدة</string>
+    <string name="recording_details_size">الحجم</string>
+    <string name="recording_details_status">الحالة</string>
+    <string name="recording_details_finished">مكتمل</string>
+    <string name="recording_details_in_progress">قيد التنفيذ</string>
+    <string name="recording_details_audio">الصوت</string>
+    <string name="recording_details_format">الصيغة</string>
+    <string name="recording_details_bitrate">متوسط معدل البت</string>
+    <string name="recording_details_sample_rate">معدل العينة</string>
+    <string name="recording_details_kilohertz">%1$s كيلوهرتز</string>
+    <string name="recording_details_channels">القنوات</string>
+    <string name="recording_details_mono">أحادي</string>
+    <string name="recording_details_stereo">ستيريو</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="zero">%1$s قناة</item>
+        <item quantity="one">قناة واحدة</item>
+        <item quantity="two">قناتان</item>
+        <item quantity="few">%1$s قنوات</item>
+        <item quantity="many">%1$s قناة</item>
+        <item quantity="other">%1$s قناة</item>
+    </plurals>
+    <string name="recording_details_file">الملف</string>
+    <string name="recording_details_file_name">اسم الملف</string>
+    <string name="recording_details_place">محفوظ في</string>
+    <string name="recording_details_chosen_folder">مجلد اخترته</string>
+</resources>

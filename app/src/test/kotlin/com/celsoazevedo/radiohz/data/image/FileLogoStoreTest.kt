@@ -1,0 +1,764 @@
+package com.celsoazevedo.radiohz.data.image
+
+import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import coil3.decode.DataSource
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
+import com.celsoazevedo.radiohz.testing.SampleData
+import com.celsoazevedo.radiohz.testing.TEST_USER_AGENT
+import com.celsoazevedo.radiohz.testing.backgroundWorkScope
+import com.celsoazevedo.radiohz.testing.stopAndJoin
+import com.celsoazevedo.radiohz.testing.testHttpClientFactory
+import java.io.File
+import java.time.Duration
+import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import okio.Buffer
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+
+/**
+ * The logo store's rules (docs/data.md, logos; caps and time-outs), against a local server through
+ * the test client factory, with an in-memory database and a test clock.
+ */
+@RunWith(AndroidJUnit4::class)
+class FileLogoStoreTest {
+    @get:Rule val temporary = TemporaryFolder()
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val server = MockWebServer()
+    private val database =
+        Room.inMemoryDatabaseBuilder(context, RadioHzDatabase::class.java).build()
+    private val dao = CountingLogoDao(database.logoDao())
+    private lateinit var folder: File
+    private var time = Instant.parse("2026-12-06T10:00:00Z")
+    private var online = true
+    private val scope = backgroundWorkScope()
+    private lateinit var store: FileLogoStore
+
+    @Before
+    fun setUp() {
+        server.start()
+        folder = File(temporary.root, "logos")
+        store =
+            FileLogoStore(
+                context,
+                dao,
+                testHttpClientFactory().logoClient(),
+                folder = { folder },
+                isOnline = { online },
+                scope = scope,
+                now = { time },
+            )
+    }
+
+    @After
+    fun tearDown() {
+        scope.stopAndJoin()
+        server.close()
+        database.close()
+    }
+
+    // Fetching.
+
+    @Test
+    fun aLogoIsFetchedThroughTheLogoClientAndKeptAsAWebpFileWithItsRecord() = runTest {
+        server.enqueue(image(TestImages.png(64, 64)))
+        val address = address("/logo.png")
+
+        val webp = assertNotNull(store.logo(address))
+
+        assertEquals(TEST_USER_AGENT, server.takeRequest().headers["User-Agent"])
+        assertTrue(TestImages.isLossyWebp(webp))
+        assertArrayEquals(webp, store.fileFor(address).readBytes())
+        val record = assertNotNull(dao.get(address))
+        assertEquals(webp.size.toLong(), record.bytes)
+        assertEquals(time, record.usedAt)
+        assertNull(record.failedAt)
+    }
+
+    @Test
+    fun aStoredLogoIsReadFromTheStoreWithoutTheNetwork() = runTest {
+        server.enqueue(image(TestImages.png(64, 64)))
+        val address = address("/logo.png")
+        val first = store.logo(address)
+
+        time = time.plus(USED_AT_RESOLUTION).plusMillis(1)
+        val second = store.logo(address)
+
+        assertArrayEquals(first, second)
+        assertEquals(1, server.requestCount)
+        assertEquals("Reading it marks it used", time, dao.get(address)?.usedAt)
+    }
+
+    @Test
+    fun showingAStoredLogoMarksItUsedAtMostOnceADay() = runTest {
+        val shown = time
+        plant("logo", megabytes = 1, usedAt = shown)
+
+        for (later in listOf(Duration.ZERO, Duration.ofHours(1), USED_AT_RESOLUTION)) {
+            time = shown.plus(later)
+            assertNotNull(store.logo(planted("logo")))
+        }
+        assertEquals("Within a day nothing is written", 0, dao.touches)
+
+        time = shown.plus(USED_AT_RESOLUTION).plusMillis(1)
+        repeat(3) { assertNotNull(store.logo(planted("logo"))) }
+
+        assertEquals("Once a day has passed it is written once", 1, dao.touches)
+        assertEquals(time, dao.get(planted("logo"))?.usedAt)
+        assertEquals(1, USED_AT_RESOLUTION.toDays())
+    }
+
+    /** The clock can be set back (docs/data.md, untidy data): a time ahead of it is not recent. */
+    @Test
+    fun aLogoMarkedUsedAheadOfTheClockIsMarkedAgainWhenShown() = runTest {
+        plant("logo", megabytes = 1, usedAt = time.plusSeconds(60))
+
+        assertNotNull(store.logo(planted("logo")))
+
+        assertEquals(time, dao.get(planted("logo"))?.usedAt)
+    }
+
+    @Test
+    fun aLogoIsKeptAtMostTheLargestSideOnItsLongerSide() = runTest {
+        server.enqueue(image(TestImages.png(4000, 2000)))
+
+        val webp = assertNotNull(store.logo(address("/big.png")))
+
+        val bitmap = BitmapFactory.decodeByteArray(webp, 0, webp.size)
+        assertEquals(MAX_LOGO_SIDE, bitmap.width)
+        assertEquals(MAX_LOGO_SIDE / 2, bitmap.height)
+    }
+
+    @Test
+    fun onlyHttpAndHttpsAddressesAreFetched() = runTest {
+        val refused =
+            listOf(
+                "",
+                "null",
+                "ftp://localhost:${server.port}/logo.png",
+                "file:///etc/hosts",
+                "content://media/external/images/1",
+                "data:image/png;base64,iVBORw0KGgo=",
+                "javascript:alert(1)",
+            )
+        for (address in refused) assertNull(address, store.logo(address))
+
+        assertEquals(0, server.requestCount)
+        assertEquals(0L, store.usedBytes.first())
+        assertTrue(dao.stored().isEmpty())
+    }
+
+    @Test
+    fun theServersContentTypeIsNotTrusted() = runTest {
+        server.enqueue(image(TestImages.png(64, 64), contentType = "text/html"))
+        server.enqueue(image(TestImages.HTML, contentType = "image/png"))
+
+        assertNotNull("A PNG called a web page is kept", store.logo(address("/a")))
+        assertNull("A web page called a PNG is not", store.logo(address("/b")))
+        assertFailed(address("/b"))
+    }
+
+    @Test
+    fun anSvgLogoFails() = runTest {
+        server.enqueue(image(TestImages.SVG, contentType = "image/svg+xml"))
+
+        assertNull(store.logo(address("/logo.svg")))
+        assertFailed(address("/logo.svg"))
+    }
+
+    @Test
+    fun anHttpErrorFails() = runTest {
+        server.enqueue(MockResponse.Builder().code(404).body("Not found").build())
+
+        assertNull(store.logo(address("/missing.png")))
+        assertFailed(address("/missing.png"))
+    }
+
+    // The 5 MB cap and the time-out.
+
+    @Test
+    fun aLogoOver5MbWithAContentLengthFails() = runTest {
+        server.enqueue(
+            MockResponse.Builder().body(Buffer().write(padded(FIVE_MB + 1))).build(),
+        )
+
+        assertNull(store.logo(address("/huge.png")))
+        assertFailed(address("/huge.png"))
+    }
+
+    @Test
+    fun aLogoOver5MbWithoutAContentLengthFailsWhileReading() = runTest {
+        server.enqueue(
+            MockResponse.Builder()
+                .chunkedBody(Buffer().write(padded(FIVE_MB + 1)), maxChunkSize = 64 * 1024)
+                .build(),
+        )
+
+        assertNull(store.logo(address("/huge.png")))
+        assertFailed(address("/huge.png"))
+    }
+
+    @Test
+    fun aLogoOfExactly5MbIsKept() = runTest {
+        server.enqueue(
+            MockResponse.Builder()
+                .chunkedBody(Buffer().write(padded(FIVE_MB)), maxChunkSize = 64 * 1024)
+                .build(),
+        )
+
+        assertNotNull(store.logo(address("/exact.png")))
+    }
+
+    /**
+     * The headers come at once and the body drips, so only a time-out over the whole call, the body
+     * included, ends it. The logo client's own 15 seconds are pinned in HttpClientFactoryTest
+     * (clientsHaveTheirTimeOuts); here the same client has 300 ms, so the test is quick. Without a
+     * call time-out the logo would arrive whole after 32 seconds, and the test would fail.
+     */
+    @Test
+    fun aSlowDripFailsAtTheCallTimeOutAndIsRecordedAsAFailure() = runTest {
+        val client =
+            testHttpClientFactory()
+                .logoClient()
+                .newBuilder()
+                .callTimeout(300, TimeUnit.MILLISECONDS)
+                .build()
+        store =
+            FileLogoStore(
+                context,
+                dao,
+                client,
+                folder = { folder },
+                isOnline = { online },
+                scope = scope,
+                now = { time },
+            )
+        // 2 KB a second: the whole 64 KB would take 32 seconds.
+        server.enqueue(
+            image(padded(64 * 1024)).newBuilder().throttleBody(2048, 1, TimeUnit.SECONDS).build(),
+        )
+
+        assertNull(store.logo(address("/slow.png")))
+
+        assertFailed(address("/slow.png"))
+    }
+
+    // Hostile addresses.
+
+    @Test
+    fun aRedirectToARefusedAddressFails() = runTest {
+        server.enqueue(redirectTo("http://10.0.0.1/logo.png"))
+        // The test factory allows loopback only; the app's own rule is HttpClientFactoryTest's.
+        server.enqueue(redirectTo("http://[fe80::1]/logo.png"))
+        server.enqueue(redirectTo("file:///etc/hosts"))
+
+        for (path in listOf("/a", "/b", "/c")) {
+            assertNull(path, store.logo(address(path)))
+            assertFailed(address(path))
+        }
+        // The redirects were read and none was followed.
+        assertEquals(3, server.requestCount)
+    }
+
+    @Test
+    fun noAddressNamesAFileOutsideTheStoreFolder() = runTest {
+        val paths =
+            listOf("/../../../escape.png", "/a/..%2f..%2fx.png", "/x.png?name=../../../escape")
+        paths.forEach { server.enqueue(image(TestImages.png(8, 8))) }
+
+        for (path in paths) assertNotNull(path, store.logo(address(path)))
+
+        val names = folder.list().orEmpty().toList()
+        assertEquals(3, names.size)
+        assertTrue(names.toString(), names.all { it.matches(Regex("[0-9a-f]{64}\\.webp")) })
+        assertEquals(listOf("logos"), temporary.root.list().orEmpty().toList())
+    }
+
+    // Failures and the 7-day wait.
+
+    @Test
+    fun aLogoThatFailedIsNotTriedAgainFor7Days() = runTest {
+        server.enqueue(MockResponse.Builder().code(500).build())
+        server.enqueue(image(TestImages.png(8, 8)))
+        val address = address("/flaky.png")
+        assertNull(store.logo(address))
+
+        time = time.plus(SEVEN_DAYS).minusMillis(1)
+        assertNull(store.logo(address))
+        assertEquals(1, server.requestCount)
+
+        time = time.plusMillis(1)
+        assertNotNull(store.logo(address))
+        assertEquals(2, server.requestCount)
+        assertNull(dao.get(address)?.failedAt)
+    }
+
+    /**
+     * The clock can be set back (docs/data.md, untidy data): a failure ahead of it is not recent.
+     */
+    @Test
+    fun aLogoWhoseFailureIsDatedAheadOfTheClockIsTriedAgain() = runTest {
+        val address = address("/logo.png")
+        dao.upsert(LogoEntity(address, 0, time, failedAt = time.plus(Duration.ofDays(1))))
+        server.enqueue(image(TestImages.png(8, 8)))
+
+        assertNotNull(store.logo(address))
+
+        assertEquals(1, server.requestCount)
+        assertNull(dao.get(address)?.failedAt)
+    }
+
+    @Test
+    fun aFailureWhileOfflineIsNotRecorded() = runTest {
+        online = false
+        server.enqueue(MockResponse.Builder().code(503).build())
+        server.enqueue(image(TestImages.png(8, 8)))
+        val address = address("/logo.png")
+
+        assertNull(store.logo(address))
+        assertNull(dao.get(address))
+        assertNotNull("Tried again at once", store.logo(address))
+    }
+
+    // Sharing and limiting downloads.
+
+    @Test
+    fun concurrentRequestsForOneLogoFetchItOnce() = runTest {
+        server.enqueue(
+            image(TestImages.png(64, 64))
+                .newBuilder()
+                .headersDelay(500, TimeUnit.MILLISECONDS)
+                .build(),
+        )
+        val address = address("/shared.png")
+
+        val logos = List(20) { async { store.logo(address) } }.awaitAll()
+
+        assertEquals(1, server.requestCount)
+        logos.forEach { assertArrayEquals(logos.first(), it) }
+    }
+
+    @Test
+    fun aDownloadIsCancelledWhenNoRequestWaitsForItAndIsNotAFailure() = runTest {
+        server.enqueue(
+            image(TestImages.png(8, 8)).newBuilder().headersDelay(30, TimeUnit.SECONDS).build(),
+        )
+        server.enqueue(image(TestImages.png(8, 8)))
+        val address = address("/abandoned.png")
+        // On a real thread, so that the request starts while this test blocks below.
+        val request = async(Dispatchers.IO) { store.logo(address) }
+        assertNotNull(server.takeRequest(5, TimeUnit.SECONDS))
+
+        withTimeout(5.seconds) { request.cancel() }
+        request.join()
+
+        assertNull(dao.get(address))
+        assertNotNull("A new request starts a new download", store.logo(address))
+        assertEquals(2, server.requestCount)
+    }
+
+    /**
+     * Every download is held until the first four have arrived and the test has waited for a fifth,
+     * so a fifth can only arrive if more than four run at once, however slow the machine.
+     */
+    @Test
+    fun atMost4DownloadsRunAtOnce() = runTest {
+        val release = CountDownLatch(1)
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    release.await(10, TimeUnit.SECONDS)
+                    return image(TestImages.png(8, 8))
+                }
+            }
+
+        val logos = List(6) { async(Dispatchers.IO) { store.logo(address("/$it.png")) } }
+        val received = List(MAX_DOWNLOADS) { server.takeRequest(5, TimeUnit.SECONDS) }
+        val fifth = server.takeRequest(300, TimeUnit.MILLISECONDS)
+        release.countDown()
+
+        assertTrue(received.all { it != null })
+        assertNull("The fifth waits for a free download", fifth)
+        assertEquals(6, logos.awaitAll().count { it != null })
+        assertEquals(4, MAX_DOWNLOADS)
+    }
+
+    /** docs/data.md, logos: two downloads are decoded and shrunk at once, and a third waits. */
+    @Test
+    fun atMost2DecodesRunAtOnce() = runTest {
+        val decoding = AtomicInteger()
+        val most = AtomicInteger()
+        val started = Semaphore(0)
+        val release = CountDownLatch(1)
+        val held =
+            FileLogoStore(
+                context,
+                dao,
+                testHttpClientFactory().logoClient(),
+                folder = { folder },
+                isOnline = { online },
+                scope = scope,
+                now = { time },
+                shrink = { download ->
+                    most.accumulateAndGet(decoding.incrementAndGet(), ::maxOf)
+                    started.release()
+                    try {
+                        release.await(10, TimeUnit.SECONDS)
+                        shrinkLogo(download)
+                    } finally {
+                        decoding.decrementAndGet()
+                    }
+                },
+            )
+        repeat(3) { server.enqueue(image(TestImages.png(8, 8))) }
+
+        val logos = List(3) { async(Dispatchers.IO) { held.logo(address("/$it.png")) } }
+        assertTrue("Two decodes did not start", started.tryAcquire(2, 10, TimeUnit.SECONDS))
+        repeat(3) { server.takeRequest(5, TimeUnit.SECONDS) }
+        val third = started.tryAcquire(300, TimeUnit.MILLISECONDS)
+        release.countDown()
+
+        assertFalse("The third decode did not wait for a free one", third)
+        assertEquals(3, logos.awaitAll().count { it != null })
+        assertEquals(2, most.get())
+        assertEquals(2, MAX_DECODES)
+    }
+
+    // Keeping: missing files, the 100 MB limit, favourites, clearing, start-up.
+
+    @Test
+    fun aRecordWhoseFileIsMissingCountsAsNotFetched() = runTest {
+        server.enqueue(image(TestImages.png(8, 8)))
+        server.enqueue(image(TestImages.png(8, 8)))
+        val address = address("/logo.png")
+        store.logo(address)
+
+        assertTrue(store.fileFor(address).delete())
+
+        assertNotNull(store.logo(address))
+        assertEquals(2, server.requestCount)
+        assertTrue(store.fileFor(address).exists())
+    }
+
+    /**
+     * docs/data.md, damage to each store: a stored logo damaged, cut short or overwritten, counts
+     * as not fetched, and is fetched again in its place.
+     */
+    @Test
+    fun aDamagedLogoIsFetchedAgain() = runTest {
+        repeat(3) { server.enqueue(image(TestImages.png(8, 8))) }
+        val address = address("/logo.png")
+        val stored = checkNotNull(store.logo(address))
+
+        store.fileFor(address).writeBytes(stored.copyOf(stored.size / 2))
+        assertArrayEquals(stored, store.logo(address))
+        store.fileFor(address).writeBytes(ByteArray(stored.size) { 0x5A })
+        assertArrayEquals(stored, store.logo(address))
+
+        assertEquals(3, server.requestCount)
+        assertArrayEquals(stored, store.fileFor(address).readBytes())
+    }
+
+    @Test
+    fun over100MbTheLeastRecentlyUsedLogoIsRemovedFirst() = runTest {
+        // Records stand in for large files: the limit counts the recorded bytes.
+        val dayAgo = time.minus(USED_AT_RESOLUTION)
+        plant("old", megabytes = 40, usedAt = dayAgo.minusSeconds(300))
+        plant("older", megabytes = 40, usedAt = dayAgo.minusSeconds(400))
+        plant("newer", megabytes = 20, usedAt = dayAgo.minusSeconds(100))
+        // Reading "older", unseen for over a day, makes it the most recently used.
+        assertNotNull(store.logo(planted("older")))
+        server.enqueue(image(TestImages.png(8, 8)))
+
+        store.logo(address("/new.png"))
+
+        assertNull("Least recently used: removed", dao.get(planted("old")))
+        assertFalse(store.fileFor(planted("old")).exists())
+        for (kept in listOf("older", "newer")) {
+            assertNotNull(kept, dao.get(planted(kept)))
+            assertTrue(kept, store.fileFor(planted(kept)).exists())
+        }
+        assertNotNull(dao.get(address("/new.png")))
+        assertTrue(dao.evictableBytes() <= MAX_STORE_BYTES)
+        assertEquals(100L * 1024 * 1024, MAX_STORE_BYTES)
+    }
+
+    /** Under the limit, storing a logo reads no records to find what the limit removes. */
+    @Test
+    fun underTheLimitStoringALogoReadsNothingToEvict() = runTest {
+        repeat(3) { server.enqueue(image(TestImages.png(8, 8))) }
+
+        repeat(3) { store.logo(address("/$it.png")) }
+
+        assertEquals(0, dao.evictableBytesReads)
+        assertEquals(emptyList<Int>(), dao.evictableLimits)
+    }
+
+    /** Over the limit, what may be removed is read a bounded piece at a time, oldest first. */
+    @Test
+    fun aLargeExcessIsRemovedABoundedPieceAtATime() = runTest {
+        for (i in 1..160) plant("old$i", megabytes = 1, usedAt = time.minusSeconds(1000L - i))
+        server.enqueue(image(TestImages.png(8, 8)))
+
+        store.logo(address("/new.png"))
+
+        // 160 MB and the new logo: the 61 least recently used go.
+        for (i in 1..61) assertNull("old$i", dao.get(planted("old$i")))
+        for (i in 62..160) assertNotNull("old$i", dao.get(planted("old$i")))
+        assertTrue(dao.evictableLimits.toString(), dao.evictableLimits.size > 1)
+        assertTrue(dao.evictableLimits.all { it <= EVICTION_PAGE })
+    }
+
+    @Test
+    fun favouritesLogosAreNeverRemovedByTheLimitAndDoNotCountTowardsIt() = runTest {
+        plant("favourite", megabytes = 150, usedAt = time.minusSeconds(1000))
+        favourite(planted("favourite"))
+        plant("other", megabytes = 99, usedAt = time.minusSeconds(500))
+        server.enqueue(image(TestImages.png(8, 8)))
+
+        store.logo(address("/new.png"))
+
+        assertNotNull("Under 100 MB without the favourite", dao.get(planted("other")))
+        assertNotNull(dao.get(planted("favourite")))
+
+        plant("more", megabytes = 10, usedAt = time.minusSeconds(100))
+        server.enqueue(image(TestImages.png(8, 8)))
+        store.logo(address("/newer.png"))
+
+        assertNull(
+            "Over 100 MB: the oldest that is not a favourite goes",
+            dao.get(planted("other")),
+        )
+        assertNotNull(dao.get(planted("favourite")))
+        assertTrue(store.fileFor(planted("favourite")).exists())
+    }
+
+    @Test
+    fun usedBytesIsTheSumOfTheStoredLogos() = runTest {
+        server.enqueue(image(TestImages.png(64, 64)))
+        assertEquals(0L, store.usedBytes.first())
+        plant("planted", megabytes = 1, usedAt = time)
+
+        val webp = assertNotNull(store.logo(address("/logo.png")))
+
+        assertEquals(1024L * 1024 + webp.size, store.usedBytes.first())
+    }
+
+    @Test
+    fun clearingRemovesEveryLogoButFavouritesLogos() = runTest {
+        plant("favourite", megabytes = 1, usedAt = time)
+        favourite(planted("favourite"))
+        plant("other", megabytes = 2, usedAt = time)
+        server.enqueue(MockResponse.Builder().code(404).build())
+        store.logo(address("/failed.png"))
+
+        store.clear()
+
+        assertEquals(listOf(planted("favourite")), dao.stored().map { it.url })
+        assertNull("Failures go too", dao.get(address("/failed.png")))
+        assertEquals(listOf(store.fileFor(planted("favourite")).name), folder.list()?.toList())
+        assertEquals(1024L * 1024, store.usedBytes.first())
+    }
+
+    /**
+     * docs/data.md, clear cache: a logo shown before, which the image loader keeps decoded, is
+     * fetched again once shown after Clear cache, and a favourite's is read again from the store.
+     */
+    @Test
+    fun afterClearingALogoShownBeforeIsFetchedAgainAndAFavouritesReadFromDisk() = runTest {
+        val other = address("/other.png")
+        repeat(2) { server.enqueue(image(TestImages.png(16, 16))) }
+        plant("favourite", megabytes = 1, usedAt = time)
+        favourite(planted("favourite"))
+        assertEquals(DataSource.DISK, show(other))
+        assertEquals(DataSource.DISK, show(planted("favourite")))
+        // Shown again, both come from the loader's memory, and nothing is asked of the store.
+        assertEquals(DataSource.MEMORY_CACHE, show(other))
+        assertEquals(DataSource.MEMORY_CACHE, show(planted("favourite")))
+        assertEquals(1, server.requestCount)
+
+        store.clear()
+
+        assertEquals(DataSource.DISK, show(other))
+        assertEquals("Fetched again", 2, server.requestCount)
+        assertEquals(DataSource.DISK, show(planted("favourite")))
+        assertEquals("The favourite's was read from disk", 2, server.requestCount)
+    }
+
+    @Test
+    fun atStartRecordsWhoseFileIsMissingAreRemoved() = runTest {
+        plant("present", megabytes = 1, usedAt = time)
+        plant("transferred", megabytes = 1, usedAt = time)
+        assertTrue(store.fileFor(planted("transferred")).delete())
+
+        store.removeMissing()
+
+        assertNotNull(dao.get(planted("present")))
+        assertNull(dao.get(planted("transferred")))
+        assertEquals(1024L * 1024, store.usedBytes.first())
+    }
+
+    @Test
+    fun atStartFilesLeftByAProcessThatDiedWhileWritingAreRemoved() = runTest {
+        plant("present", megabytes = 1, usedAt = time)
+        val kept = store.fileFor(planted("present"))
+        // Died mid-write: a temporary file. Died after the rename: a file with no record.
+        File(folder, "${store.fileFor("x").name}.tmp").writeText("half")
+        store.fileFor("unrecorded").writeText("whole")
+
+        store.removeMissing()
+
+        assertEquals(listOf(kept.name), folder.list()?.toList())
+    }
+
+    /** A failure dated ahead of the clock, as before it was set back, is past the wait too. */
+    @Test
+    fun atStartFailuresPastThe7DayWaitAreRemoved() = runTest {
+        dao.upsert(
+            LogoEntity("http://a/", 0, time, failedAt = time.minus(SEVEN_DAYS).minusMillis(1)),
+        )
+        dao.upsert(
+            LogoEntity("http://b/", 0, time, failedAt = time.minus(SEVEN_DAYS).plusMillis(1)),
+        )
+        dao.upsert(LogoEntity("http://c/", 0, time, failedAt = time.plusMillis(1)))
+
+        store.removeMissing()
+
+        assertNull(dao.get("http://a/"))
+        assertNotNull(dao.get("http://b/"))
+        assertNull(dao.get("http://c/"))
+    }
+
+    // Helpers.
+
+    /** Shows the logo at [address] as a row does, and gives where the image came from. */
+    private suspend fun show(address: String): DataSource {
+        val station = SampleData.harbourJazz.copy(favicon = address)
+        val result =
+            store.imageLoader.execute(
+                ImageRequest.Builder(context).data(station).size(48, 48).build(),
+            )
+        assertTrue("Expected the logo at $address, got $result", result is SuccessResult)
+        return (result as SuccessResult).dataSource
+    }
+
+    private fun address(path: String) = server.url(path).toString()
+
+    private fun image(bytes: ByteArray, contentType: String = "image/png") =
+        MockResponse.Builder()
+            .setHeader("Content-Type", contentType)
+            .body(Buffer().write(bytes))
+            .build()
+
+    private fun redirectTo(location: String) =
+        MockResponse.Builder().code(302).setHeader("Location", location).build()
+
+    /** A valid PNG followed by zeros, [size] bytes in all; decoders ignore what follows its end. */
+    private fun padded(size: Long): ByteArray = TestImages.png(8, 8).copyOf(size.toInt())
+
+    private fun planted(name: String) = "https://logos.example/$name.png"
+
+    private companion object {
+        /** The logo cap of docs/data.md, where 1 MB is 1,048,576 bytes. */
+        const val FIVE_MB = 5L * 1024 * 1024
+
+        /** The wait of docs/data.md before a logo that failed is tried again. */
+        val SEVEN_DAYS: Duration = Duration.ofDays(7)
+    }
+
+    /**
+     * The store's records, counting the reads that look for what the limit removes and the writes
+     * that mark a logo used.
+     */
+    private class CountingLogoDao(private val dao: LogoDao) : LogoDao by dao {
+        var evictableBytesReads = 0
+        val evictableLimits = mutableListOf<Int>()
+        var touches = 0
+
+        override suspend fun touch(url: String, usedAt: Instant) {
+            touches++
+            dao.touch(url, usedAt)
+        }
+
+        override suspend fun evictableBytes(): Long {
+            evictableBytesReads++
+            return dao.evictableBytes()
+        }
+
+        override suspend fun evictable(limit: Int): List<LogoEntity> {
+            evictableLimits += limit
+            return dao.evictable(limit)
+        }
+    }
+
+    /** A stored logo whose record claims [megabytes], with a small file standing in for it. */
+    private fun plant(name: String, megabytes: Long, usedAt: Instant) = runBlocking {
+        val address = planted(name)
+        folder.mkdirs()
+        store.fileFor(address).writeBytes(TestImages.webp(4, 4))
+        dao.upsert(LogoEntity(address, megabytes * 1024 * 1024, usedAt, failedAt = null))
+    }
+
+    /** Makes the logo at [address] a favourite's: a station with that logo, and its favourite. */
+    private fun favourite(address: String) {
+        val id = "00000000-0000-0000-0000-00000000000${address.length % 10}"
+        database.openHelper.writableDatabase.run {
+            execSQL(
+                "INSERT INTO stations (id, name, url, url_resolved, homepage, favicon, tags, " +
+                    "country_code, state, codec, bitrate, hls) " +
+                    "VALUES (?, 'Station', 'http://s/', '', '', ?, '', '', '', '', 0, 0)",
+                arrayOf(id, address),
+            )
+            execSQL(
+                "INSERT INTO favourites (station_id, position, added_at, played_at) " +
+                    "VALUES (?, 0, 0, NULL)",
+                arrayOf(id),
+            )
+        }
+    }
+
+    private suspend fun assertFailed(address: String) {
+        val record = assertNotNull("No record for $address", dao.get(address))
+        assertEquals(0L, record.bytes)
+        assertEquals(time, record.failedAt)
+    }
+
+    private fun <T : Any> assertNotNull(message: String, value: T?): T {
+        org.junit.Assert.assertNotNull(message, value)
+        return value!!
+    }
+
+    private fun <T : Any> assertNotNull(value: T?): T = assertNotNull("Expected a value", value)
+}

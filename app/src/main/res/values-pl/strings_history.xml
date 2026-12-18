@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Słuchanie</string>
+    <string name="history_tab_tracks">Utwory</string>
+    <string name="history_tab_recordings">Nagrania</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s utwór</item>
+        <item quantity="few">%1$s utwory</item>
+        <item quantity="many">%1$s utworów</item>
+        <item quantity="other">%1$s utworu</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Odtwórz: %1$s</string>
+    <string name="history_copy_song">Kopiuj: %1$s</string>
+    <string name="history_show_songs">Pokazać utwory</string>
+    <string name="history_listen">Słuchaj</string>
+
+    <string name="history_listening_empty">Nie ma jeszcze historii słuchania</string>
+    <string name="history_listening_error">Nie udało się odczytać historii słuchania</string>
+    <string name="history_tracks_empty">Nie ma jeszcze odsłuchanych utworów</string>
+    <string name="history_tracks_empty_station">Nie ma jeszcze utworów odsłuchanych na tej stacji</string>
+    <string name="history_tracks_error">Nie udało się odczytać odsłuchanych utworów</string>
+    <string name="history_retry_beside">Ponów wczytanie utworów obok listy</string>
+    <string name="history_session_no_songs">Brak utworów</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Usunąć %1$s pozycję z historii słuchania?</item>
+        <item quantity="few">Usunąć %1$s pozycje z historii słuchania?</item>
+        <item quantity="many">Usunąć %1$s pozycji z historii słuchania?</item>
+        <item quantity="other">Usunąć %1$s pozycji z historii słuchania?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Usunąć %1$s utwór?</item>
+        <item quantity="few">Usunąć %1$s utwory?</item>
+        <item quantity="many">Usunąć %1$s utworów?</item>
+        <item quantity="other">Usunąć %1$s utworów?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">Element zostanie usunięty z tego urządzenia. Tej operacji nie można cofnąć.</item>
+        <item quantity="few">Elementy zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć.</item>
+        <item quantity="many">Elementy zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć.</item>
+        <item quantity="other">Elementy zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">Usunięto %1$s pozycję z historii słuchania</item>
+        <item quantity="few">Usunięto %1$s pozycje z historii słuchania</item>
+        <item quantity="many">Usunięto %1$s pozycji z historii słuchania</item>
+        <item quantity="other">Usunięto %1$s pozycji z historii słuchania</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">Usunięto %1$s utwór</item>
+        <item quantity="few">Usunięto %1$s utwory</item>
+        <item quantity="many">Usunięto %1$s utworów</item>
+        <item quantity="other">Usunięto %1$s utworów</item>
+    </plurals>
+</resources>

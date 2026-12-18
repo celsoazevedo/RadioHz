@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew: Now playing, the full player page and the Now playing pane of large screens. -->
+<resources>
+    <string name="player_now_playing">מתנגן עכשיו</string>
+    <string name="player_close">סגירת הנגן</string>
+
+    <string name="player_nothing_playing">שום דבר לא מתנגן</string>
+    <string name="player_choose_station">יש לבחור תחנה כדי להתחיל להאזין.</string>
+
+    <string name="player_more_options">אפשרויות נוספות: מתנגן עכשיו</string>
+    <string name="player_visit_website">מעבר לאתר</string>
+    <string name="player_view_on_radio_browser">הצגה ב-Radio Browser</string>
+    <string name="player_station_details">פרטי התחנה</string>
+
+    <string name="player_chip_live">חי</string>
+    <string name="player_chip_recording">הקלטה</string>
+    <string name="player_chip_live_description">שידור חי</string>
+    <string name="player_chip_recording_description">הקלטה</string>
+
+    <string name="player_show_songs_played">הצגת השירים שהושמעו בתחנה %1$s</string>
+    <string name="player_songs_played">שירים שהושמעו בתחנה %1$s</string>
+
+    <string name="player_connecting">מתחבר</string>
+    <string name="player_reconnecting">מתחבר מחדש</string>
+    <string name="player_waiting_for_network">ממתין לרשת</string>
+    <string name="player_error">לא ניתן היה להפעיל את התחנה הזו</string>
+
+    <string name="player_sleep_timer">טיימר שינה</string>
+    <string name="player_sleep_timer_left">טיימר שינה: נותרו %1$s</string>
+    <string name="player_sleep_timer_after">לאחר</string>
+    <string name="player_sleep_timer_at_a_time">בשעה</string>
+    <string name="player_sleep_timer_custom">אורך מותאם אישית</string>
+    <string name="player_sleep_timer_custom_length">מותאם אישית: %1$s</string>
+    <string name="player_sleep_timer_stops">ייעצר בשעה %1$s, בעוד %2$s</string>
+    <string name="player_sleep_timer_stops_at">ייעצר בשעה %1$s</string>
+    <string name="player_sleep_timer_held">מושהה בזמן ההשהיה</string>
+    <string name="player_sleep_timer_time_left">נותרו %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">הוספת דקה אחת</item>
+        <item quantity="two">הוספת שתי דקות</item>
+        <item quantity="other">הוספת %1$s דקות</item>
+    </plurals>
+    <string name="player_sleep_timer_start">התחלה</string>
+    <string name="player_sleep_timer_turn_off">כיבוי</string>
+    <string name="player_sleep_timer_change">שינוי</string>
+    <string name="player_sleep_timer_done">סיום</string>
+    <string name="player_sleep_timer_minutes">דקות</string>
+    <string name="player_sleep_timer_minutes_range">מ-%1$s עד %2$s דקות</string>
+    <string name="player_sleep_timer_set">הגדרה</string>
+
+    <string name="player_record">הקלטה</string>
+    <string name="player_start_recording_title">להתחיל להקליט?</string>
+    <string name="player_start_recording_text">ההקלטה של %1$s תימשך עד לעצירתה.</string>
+    <string name="player_start_recording_text_limit">ההקלטה של %1$s תימשך עד לעצירתה או עד להגעה למגבלת ההקלטה שהגדרת, %2$s.</string>
+    <string name="player_cannot_record">לא ניתן להקליט את הפורמט של התחנה הזו</string>
+    <string name="player_recording_time_size">בהקלטה · %1$s · %2$s</string>
+
+    <string name="station_details_station">תחנה</string>
+    <string name="station_details_stream">שידור</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">שם</string>
+    <string name="station_details_logo">כתובת הלוגו</string>
+    <string name="station_details_website">אתר</string>
+    <string name="station_details_tags">תגיות</string>
+    <string name="station_details_country">מדינה</string>
+    <string name="station_details_region">אזור</string>
+    <string name="station_details_languages">שפות</string>
+    <string name="station_details_stream_address">כתובת השידור</string>
+    <string name="station_details_resolved_address">כתובת מפוענחת</string>
+    <string name="station_details_format">פורמט</string>
+    <string name="station_details_bitrate">קצב סיביות</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">מזהה תחנה</string>
+    <string name="station_details_votes">הצבעות</string>
+    <string name="station_details_clicks">לחיצות</string>
+    <string name="station_details_last_check">בדיקה אחרונה</string>
+    <string name="station_details_last_check_passed">הבדיקה האחרונה עברה בהצלחה</string>
+    <string name="station_details_last_passed_check">בדיקה מוצלחת אחרונה</string>
+    <string name="station_details_last_change">שונה לאחרונה</string>
+    <string name="station_details_latitude">קו רוחב</string>
+    <string name="station_details_longitude">קו אורך</string>
+    <string name="station_details_yes">כן</string>
+    <string name="station_details_no">לא</string>
+    <string name="station_details_copy">העתקת %1$s</string>
+</resources>

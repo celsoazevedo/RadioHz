@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Reproduciendo ahora</string>
+    <string name="player_close">Cerrar reproductor</string>
+
+    <string name="player_nothing_playing">No se reproduce nada</string>
+    <string name="player_choose_station">Elija una estación para empezar a escuchar.</string>
+
+    <string name="player_more_options">Más opciones de Reproduciendo ahora</string>
+    <string name="player_visit_website">Visitar sitio web</string>
+    <string name="player_view_on_radio_browser">Ver en Radio Browser</string>
+    <string name="player_station_details">Detalles de la estación</string>
+
+    <string name="player_chip_live">EN VIVO</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">En vivo</string>
+    <string name="player_chip_recording_description">Grabación</string>
+
+    <string name="player_show_songs_played">Mostrar canciones que sonaron en %1$s</string>
+    <string name="player_songs_played">Canciones que sonaron en %1$s</string>
+
+    <string name="player_connecting">Conectando</string>
+    <string name="player_reconnecting">Reconectando</string>
+    <string name="player_waiting_for_network">Esperando la red</string>
+    <string name="player_error">No se pudo reproducir esta estación</string>
+
+    <string name="player_sleep_timer">Temporizador de apagado</string>
+    <string name="player_sleep_timer_left">Temporizador de apagado: quedan %1$s</string>
+    <string name="player_sleep_timer_after">Dentro de</string>
+    <string name="player_sleep_timer_at_a_time">A una hora</string>
+    <string name="player_sleep_timer_custom">Duración personalizada</string>
+    <string name="player_sleep_timer_custom_length">Personalizada: %1$s</string>
+    <string name="player_sleep_timer_stops">Se detiene a las %1$s, en %2$s</string>
+    <string name="player_sleep_timer_stops_at">Se detiene a las %1$s</string>
+    <string name="player_sleep_timer_held">En pausa mientras no se reproduzca</string>
+    <string name="player_sleep_timer_time_left">Quedan %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">Agregar %1$s minuto</item>
+        <item quantity="many">Agregar %1$s de minutos</item>
+        <item quantity="other">Agregar %1$s minutos</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Iniciar</string>
+    <string name="player_sleep_timer_turn_off">Desactivar</string>
+    <string name="player_sleep_timer_change">Cambiar</string>
+    <string name="player_sleep_timer_done">Listo</string>
+    <string name="player_sleep_timer_minutes">Minutos</string>
+    <string name="player_sleep_timer_minutes_range">De %1$s a %2$s minutos</string>
+    <string name="player_sleep_timer_set">Establecer</string>
+
+    <string name="player_record">Grabar</string>
+    <string name="player_start_recording_title">¿Iniciar la grabación?</string>
+    <string name="player_start_recording_text">%1$s se grabará hasta que usted detenga la grabación.</string>
+    <string name="player_start_recording_text_limit">%1$s se grabará hasta que usted detenga la grabación o se alcance su límite de grabación de %2$s.</string>
+    <string name="player_cannot_record">Esta estación usa un formato que no se puede grabar</string>
+    <string name="player_recording_time_size">Grabando · %1$s · %2$s</string>
+
+    <string name="station_details_station">Estación</string>
+    <string name="station_details_stream">Transmisión</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Nombre</string>
+    <string name="station_details_logo">Dirección del logotipo</string>
+    <string name="station_details_website">Sitio web</string>
+    <string name="station_details_tags">Etiquetas</string>
+    <string name="station_details_country">País</string>
+    <string name="station_details_region">Región</string>
+    <string name="station_details_languages">Idiomas</string>
+    <string name="station_details_stream_address">Dirección de la transmisión</string>
+    <string name="station_details_resolved_address">Dirección resuelta</string>
+    <string name="station_details_format">Formato</string>
+    <string name="station_details_bitrate">Tasa de bits</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">ID de la estación</string>
+    <string name="station_details_votes">Votos</string>
+    <string name="station_details_clicks">Clics</string>
+    <string name="station_details_last_check">Última verificación</string>
+    <string name="station_details_last_check_passed">Última verificación superada</string>
+    <string name="station_details_last_passed_check">Última verificación superada el</string>
+    <string name="station_details_last_change">Último cambio</string>
+    <string name="station_details_latitude">Latitud</string>
+    <string name="station_details_longitude">Longitud</string>
+    <string name="station_details_yes">Sí</string>
+    <string name="station_details_no">No</string>
+    <string name="station_details_copy">Copiar %1$s</string>
+</resources>

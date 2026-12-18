@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Another app's media controller for the emulator tests. It runs in the test APK's own
+             process and user ID; exported so that the tests, in the app's process, can bind it. -->
+        <service
+            android:name="com.celsoazevedo.radiohz.wholeapp.ForeignController"
+            android:exported="true" />
+        <!-- Another app's content provider, outside the media store, for the emulator tests. It
+             runs in the test APK's own process; exported so that the app's process can open it. -->
+        <provider
+            android:name="com.celsoazevedo.radiohz.playback.ToneProvider"
+            android:authorities="com.celsoazevedo.radiohz.tests.tone"
+            android:exported="true" />
+    </application>
+
+</manifest>

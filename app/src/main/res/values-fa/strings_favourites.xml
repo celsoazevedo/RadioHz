@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Persian: the Favourites page. -->
+<resources>
+    <string name="favourites_sort_your_order">ترتیب شما</string>
+    <string name="favourites_sort_name">نام</string>
+    <string name="favourites_sort_recently_played">اخیراً پخش‌شده</string>
+    <string name="favourites_sort_recently_added">اخیراً افزوده‌شده</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s ایستگاه</item>
+        <item quantity="other">%1$s ایستگاه</item>
+    </plurals>
+
+    <string name="favourites_show_grid">نمایش به‌صورت شبکه</string>
+    <string name="favourites_show_list">نمایش به‌صورت فهرست</string>
+
+    <string name="favourites_empty">هنوز علاقه‌مندی‌ای ندارید</string>
+    <string name="favourites_empty_detail">روی قلب یک ایستگاه ضربه بزنید تا به اینجا افزوده شود.</string>
+    <string name="favourites_find_stations">یافتن ایستگاه‌ها</string>
+    <string name="favourites_error">علاقه‌مندی‌های شما خوانده نشد</string>
+
+    <string name="favourites_open_menu">باز کردن منو</string>
+    <string name="favourites_reorder">تغییر ترتیب</string>
+    <string name="favourites_done">تمام</string>
+    <string name="favourites_move_up">انتقال به بالا</string>
+    <string name="favourites_move_down">انتقال به پایین</string>
+    <plurals name="favourites_place">
+        <item quantity="one">جایگاه %1$s از %2$s</item>
+        <item quantity="other">جایگاه %1$s از %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">در حال پخش، جایگاه %1$s از %2$s</item>
+        <item quantity="other">در حال پخش، جایگاه %1$s از %2$s</item>
+    </plurals>
+</resources>

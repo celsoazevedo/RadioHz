@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">İstasyonlar</string>
+    <string name="tab_favourites">Favoriler</string>
+    <string name="tab_history">Geçmiş</string>
+    <string name="tab_recordings">Kayıtlar</string>
+
+    <string name="more_options">Diğer seçenekler</string>
+    <string name="menu_add_station">İstasyon ekle</string>
+    <string name="menu_settings">Ayarlar</string>
+    <string name="menu_help">Yardım</string>
+    <string name="menu_about">Hakkında</string>
+    <string name="menu_exit">Çıkış</string>
+
+    <string name="end_recording_title">Kayıt durdurulsun mu?</string>
+    <string name="end_recording_text">Devam eden kayıt durdurulacak. Kayıt dosyası korunacak.</string>
+
+    <string name="back">Geri</string>
+    <string name="cancel">İptal</string>
+    <string name="play">Oynat</string>
+    <string name="pause">Duraklat</string>
+
+    <string name="add_to_favourites">Favorilere ekle</string>
+    <string name="remove_from_favourites">Favorilerden kaldır</string>
+    <string name="add_station_to_favourites">Favorilere ekle: %1$s</string>
+    <string name="remove_station_from_favourites">Favorilerden kaldır: %1$s</string>
+    <string name="favourite_added">%1$s favorilere eklendi</string>
+    <string name="favourite_removed">%1$s favorilerden kaldırıldı</string>
+    <string name="undo">Geri al</string>
+    <string name="remove_favourite_title">Favorilerden kaldırılsın mı?</string>
+    <string name="remove_favourite_text">%1$s favorilerinizden kaldırılacak.</string>
+    <string name="remove">Kaldır</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">%1$s istasyon favorilerden kaldırılsın mı?</item>
+        <item quantity="other">%1$s istasyon favorilerden kaldırılsın mı?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s istasyon favorilerinizden kaldırılacak.</item>
+        <item quantity="other">%1$s istasyon favorilerinizden kaldırılacak.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s istasyon favorilerden kaldırıldı</item>
+        <item quantity="other">%1$s istasyon favorilerden kaldırıldı</item>
+    </plurals>
+
+    <string name="selection_close">Seçimi kapat</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s seçildi</item>
+        <item quantity="other">%1$s seçildi</item>
+    </plurals>
+    <string name="select_all">Tümünü seç</string>
+    <string name="select">Seç</string>
+    <string name="deselect">Seçimi kaldır</string>
+
+    <string name="delete_history">Geçmişi sil</string>
+    <string name="delete_history_listening">Dinleme geçmişi</string>
+    <string name="delete_history_tracks">Parçalar</string>
+    <string name="delete_history_recordings">Kayıtlar</string>
+    <string name="delete">Sil</string>
+    <string name="delete_history_confirm_title">Kalıcı olarak silinsin mi?</string>
+    <string name="delete_history_confirm_all">Dinleme geçmişiniz, şarkılarınız ve kayıtlarınız bu cihazdan silinecek. Bu işlem geri alınamaz.</string>
+    <string name="delete_history_confirm_listening_tracks">Dinleme geçmişiniz ve şarkılarınız bu cihazdan silinecek. Bu işlem geri alınamaz.</string>
+    <string name="delete_history_confirm_listening_recordings">Dinleme geçmişiniz ve kayıtlarınız bu cihazdan silinecek. Bu işlem geri alınamaz.</string>
+    <string name="delete_history_confirm_tracks_recordings">Şarkılarınız ve kayıtlarınız bu cihazdan silinecek. Bu işlem geri alınamaz.</string>
+    <string name="delete_history_confirm_listening">Dinleme geçmişiniz bu cihazdan silinecek. Bu işlem geri alınamaz.</string>
+    <string name="delete_history_confirm_tracks">Şarkılarınız bu cihazdan silinecek. Bu işlem geri alınamaz.</string>
+    <string name="delete_history_confirm_recordings">Kayıtlarınız bu cihazdan silinecek. Bu işlem geri alınamaz.</string>
+    <string name="history_deleted">Geçmiş silindi</string>
+
+    <string name="playing_now">Şu an çalıyor</string>
+    <string name="station_source_own">İstasyonunuz</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Yükleniyor</string>
+    <string name="retry">Yeniden dene</string>
+    <string name="retry_named">Yeniden dene: %1$s</string>
+    <string name="could_not_update">Güncellenemedi</string>
+    <string name="could_not_load_more">Daha fazlası yüklenemedi</string>
+
+    <string name="no_song_info">Şarkı bilgisi yok</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Kaydedilen yayın · %1$s</string>
+    <string name="recording_could_not_play">Bu kayıt oynatılamadı</string>
+    <string name="recording_position">Konum</string>
+    <string name="recording_position_of">%1$s, toplam %2$s</string>
+    <string name="recording_back_10">10 saniye geri</string>
+    <string name="recording_forward_10">10 saniye ileri</string>
+    <string name="recording_time">Kaydediliyor · %1$s</string>
+    <string name="stop_recording">Kaydı durdur</string>
+    <string name="stop">Durdur</string>
+
+    <string name="clear_filter">Filtreyi temizle</string>
+
+    <string name="clear_search">Aramayı temizle</string>
+
+    <string name="sort_by">Sıralama: %1$s</string>
+
+    <string name="show_all">Tümünü göster</string>
+
+    <string name="open_player">Oynatıcıyı aç</string>
+
+    <string name="no_browser">Bu cihazda web sayfalarını açacak bir uygulama yok</string>
+
+    <string name="change_failed">Değişiklik yapılamadı. Lütfen tekrar deneyin.</string>
+
+    <string name="copied">Kopyalandı</string>
+
+    <string name="day_today">Bugün</string>
+    <string name="day_yesterday">Dün</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - şimdi</string>
+
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kilobytes">%1$s kB</string>
+    <string name="size_megabytes">%1$s MB</string>
+    <string name="size_gigabytes">%1$s GB</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s dosya</item>
+        <item quantity="other">%1$s dosya</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s boş</string>
+    <string name="storage_not_available">Kullanılamıyor</string>
+    <string name="open_folder">Klasörü aç</string>
+
+    <string name="message_low_space">Cihazda yer azaldığı için kayıt durduruldu. Dosya korundu.</string>
+    <string name="message_recording_not_started">Kayıt başlatılamadı. Cihazda yer azalmış olabilir.</string>
+    <string name="message_recording_lost">Bir kayıt, tamamlanmadan önce başka bir uygulama tarafından silindi.</string>
+    <string name="message_recording_interrupted">Yayın değiştiği ya da zamanında kaydedilemediği için kayıt durdu. Dosya korundu.</string>
+    <string name="message_stopped_after_6_hours">Kayıt 6 saat sonra durduruldu.</string>
+    <string name="message_stopped_after_12_hours">Kayıt 12 saat sonra durduruldu.</string>
+    <string name="message_stopped_after_24_hours">Kayıt 24 saat sonra durduruldu.</string>
+    <string name="message_stopped_after_48_hours">Kayıt 48 saat sonra durduruldu.</string>
+    <string name="message_sd_card_not_available">SD kart kullanılamıyor, bu nedenle bu kayıt bu cihazda Music/RadioHz klasörüne kaydedildi.</string>
+    <string name="message_usb_drive_not_available">USB sürücü kullanılamıyor, bu nedenle bu kayıt bu cihazda Music/RadioHz klasörüne kaydedildi.</string>
+    <string name="message_folder_not_available">Seçilen klasör kullanılamıyor, bu nedenle bu kayıt bu cihazda Music/RadioHz klasörüne kaydedildi.</string>
+    <string name="message_data_lost_some_history">Geçmişinizin bir kısmı okunamadı ve kayboldu. Favorileriniz korundu.</string>
+    <string name="message_data_lost_history">Geçmişiniz okunamadı ve kayboldu. Favorileriniz korundu.</string>
+    <string name="message_data_lost_some_favourites">Favorilerinizin bir kısmı okunamadı ve kayboldu. Geçmişiniz korundu.</string>
+    <string name="message_data_lost_some_of_both">Favorilerinizin ve geçmişinizin bir kısmı okunamadı ve kayboldu. Geri kalanı korundu.</string>
+    <string name="message_data_lost_some_favourites_and_history">Geçmişiniz ve favorilerinizin bir kısmı okunamadı ve kayboldu.</string>
+    <string name="message_data_lost_favourites">Favorileriniz okunamadı ve kayboldu. Geçmişiniz korundu.</string>
+    <string name="message_data_lost_favourites_and_some_history">Favorileriniz ve geçmişinizin bir kısmı okunamadı ve kayboldu.</string>
+    <string name="message_data_lost_all">Favorileriniz ve geçmişiniz okunamadı ve kayboldu.</string>
+    <string name="settings_unread">Ayarlarınız okunamadı</string>
+    <string name="message_settings_reset">Ayarlarınız okunamadı ve sıfırlandı.</string>
+</resources>

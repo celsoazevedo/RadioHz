@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew: History › Recordings. -->
+<resources>
+    <string name="recordings_open_files_app">יש לפתוח את אפליקציית הקבצים ולעבור אל %1$s</string>
+    <string name="recordings_empty">אין עדיין הקלטות</string>
+    <string name="recordings_empty_detail">כדי להקליט תחנה, יש להפעיל אותה וללחוץ על \"הקלטה\" בנגן.</string>
+    <string name="recordings_error">לא ניתן היה לקרוא את ההקלטות שלך</string>
+
+    <string name="recordings_saved">שמורות</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">כרטיס SD אינו זמין</string>
+    <string name="recordings_usb_drive_not_available">כונן USB אינו זמין</string>
+    <string name="recordings_storage_not_available">האחסון אינו זמין</string>
+    <string name="recordings_insert_sd_card">יש להכניס את כרטיס ה-SD כדי להפעיל את ההקלטה הזו.</string>
+    <string name="recordings_connect_usb_drive">יש לחבר את כונן ה-USB כדי להפעיל את ההקלטה הזו.</string>
+    <string name="recordings_connect_storage">יש לחבר את האחסון שבו נמצאת ההקלטה הזו כדי להפעיל אותה.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">פתיחת הנגן</string>
+    <string name="recordings_close_player">סגירת הנגן</string>
+    <string name="recordings_more_options">אפשרויות נוספות להקלטה של %1$s (%2$s)</string>
+    <string name="recordings_menu_share">שיתוף</string>
+    <string name="recordings_open_with">פתיחה באפליקציה אחרת</string>
+    <string name="recordings_details">פרטים</string>
+    <string name="recordings_delete">מחיקה</string>
+    <string name="recordings_delete_title">למחוק את ההקלטה הזו?</string>
+    <string name="recordings_delete_text">ההקלטה של %1$s (%2$s) תימחק מהמכשיר הזה. לא ניתן לבטל פעולה זו.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">למחוק הקלטה אחת?</item>
+        <item quantity="two">למחוק שתי הקלטות?</item>
+        <item quantity="other">למחוק %1$s הקלטות?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">היא תימחק מהמכשיר הזה. לא ניתן לבטל פעולה זו.</item>
+        <item quantity="two">הן יימחקו מהמכשיר הזה. לא ניתן לבטל פעולה זו.</item>
+        <item quantity="other">הן יימחקו מהמכשיר הזה. לא ניתן לבטל פעולה זו.</item>
+    </plurals>
+    <string name="recordings_delete_message">ההקלטה נמחקה</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">הקלטה אחת נמחקה</item>
+        <item quantity="two">שתי הקלטות נמחקו</item>
+        <item quantity="other">%1$s הקלטות נמחקו</item>
+    </plurals>
+
+    <string name="recording_details_title">פרטי ההקלטה</string>
+    <string name="recording_details_station">תחנה</string>
+    <string name="recording_details_recorded">הוקלטה</string>
+    <string name="recording_details_length">אורך</string>
+    <string name="recording_details_size">גודל</string>
+    <string name="recording_details_status">מצב</string>
+    <string name="recording_details_finished">הסתיימה</string>
+    <string name="recording_details_in_progress">בתהליך</string>
+    <string name="recording_details_audio">שמע</string>
+    <string name="recording_details_format">פורמט</string>
+    <string name="recording_details_bitrate">קצב סיביות ממוצע</string>
+    <string name="recording_details_sample_rate">קצב דגימה</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">ערוצים</string>
+    <string name="recording_details_mono">מונו</string>
+    <string name="recording_details_stereo">סטריאו</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">ערוץ אחד</item>
+        <item quantity="two">שני ערוצים</item>
+        <item quantity="other">%1$s ערוצים</item>
+    </plurals>
+    <string name="recording_details_file">קובץ</string>
+    <string name="recording_details_file_name">שם הקובץ</string>
+    <string name="recording_details_place">נשמרה ב</string>
+    <string name="recording_details_chosen_folder">תיקייה שבחרת</string>
+</resources>

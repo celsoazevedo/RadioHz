@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Persian: Now playing, the full player page and the Now playing pane of large screens. -->
+<resources>
+    <string name="player_now_playing">در حال پخش</string>
+    <string name="player_close">بستن پخش‌کننده</string>
+
+    <string name="player_nothing_playing">چیزی در حال پخش نیست</string>
+    <string name="player_choose_station">برای شروع گوش دادن، یک ایستگاه انتخاب کنید.</string>
+
+    <string name="player_more_options">گزینه‌های بیشتر صفحهٔ در حال پخش</string>
+    <string name="player_visit_website">بازدید از وب‌سایت</string>
+    <string name="player_view_on_radio_browser">مشاهده در Radio Browser</string>
+    <string name="player_station_details">جزئیات ایستگاه</string>
+
+    <string name="player_chip_live">زنده</string>
+    <string name="player_chip_recording">ضبط</string>
+    <string name="player_chip_live_description">زنده</string>
+    <string name="player_chip_recording_description">در حال ضبط</string>
+
+    <string name="player_show_songs_played">نمایش آهنگ‌های پخش‌شده در %1$s</string>
+    <string name="player_songs_played">آهنگ‌های پخش‌شده در %1$s</string>
+
+    <string name="player_connecting">در حال اتصال</string>
+    <string name="player_reconnecting">در حال اتصال دوباره</string>
+    <string name="player_waiting_for_network">در انتظار شبکه</string>
+    <string name="player_error">پخش این ایستگاه ممکن نشد</string>
+
+    <string name="player_sleep_timer">زمان‌سنج خواب</string>
+    <string name="player_sleep_timer_left">زمان‌سنج خواب: %1$s باقی‌مانده</string>
+    <string name="player_sleep_timer_after">پس از</string>
+    <string name="player_sleep_timer_at_a_time">در یک ساعت مشخص</string>
+    <string name="player_sleep_timer_custom">مدت دلخواه</string>
+    <string name="player_sleep_timer_custom_length">دلخواه: %1$s</string>
+    <string name="player_sleep_timer_stops">در %1$s متوقف می‌شود، %2$s دیگر</string>
+    <string name="player_sleep_timer_stops_at">در %1$s متوقف می‌شود</string>
+    <string name="player_sleep_timer_held">در حالت مکث متوقف است</string>
+    <string name="player_sleep_timer_time_left">%1$s باقی مانده</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">افزودن %1$s دقیقه</item>
+        <item quantity="other">افزودن %1$s دقیقه</item>
+    </plurals>
+    <string name="player_sleep_timer_start">شروع</string>
+    <string name="player_sleep_timer_turn_off">خاموش کردن</string>
+    <string name="player_sleep_timer_change">تغییر</string>
+    <string name="player_sleep_timer_done">تمام</string>
+    <string name="player_sleep_timer_minutes">دقیقه</string>
+    <string name="player_sleep_timer_minutes_range">از %1$s تا %2$s دقیقه</string>
+    <string name="player_sleep_timer_set">تنظیم</string>
+
+    <string name="player_record">ضبط</string>
+    <string name="player_start_recording_title">ضبط شروع شود؟</string>
+    <string name="player_start_recording_text">%1$s تا زمانی که ضبط را متوقف کنید ضبط خواهد شد.</string>
+    <string name="player_start_recording_text_limit">%1$s تا زمانی که ضبط را متوقف کنید یا به حد ضبط شما یعنی %2$s برسد، ضبط خواهد شد.</string>
+    <string name="player_cannot_record">قالب این ایستگاه قابل ضبط نیست</string>
+    <string name="player_recording_time_size">در حال ضبط • %1$s • %2$s</string>
+
+    <string name="station_details_station">ایستگاه</string>
+    <string name="station_details_stream">جریان</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">نام</string>
+    <string name="station_details_logo">نشانی لوگو</string>
+    <string name="station_details_website">وب‌سایت</string>
+    <string name="station_details_tags">برچسب‌ها</string>
+    <string name="station_details_country">کشور</string>
+    <string name="station_details_region">منطقه</string>
+    <string name="station_details_languages">زبان‌ها</string>
+    <string name="station_details_stream_address">نشانی جریان</string>
+    <string name="station_details_resolved_address">نشانی نهایی</string>
+    <string name="station_details_format">قالب</string>
+    <string name="station_details_bitrate">نرخ بیت</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">شناسه ایستگاه</string>
+    <string name="station_details_votes">رأی‌ها</string>
+    <string name="station_details_clicks">کلیک‌ها</string>
+    <string name="station_details_last_check">آخرین بررسی</string>
+    <string name="station_details_last_check_passed">آخرین بررسی موفق بود</string>
+    <string name="station_details_last_passed_check">آخرین بررسی موفق</string>
+    <string name="station_details_last_change">آخرین تغییر</string>
+    <string name="station_details_latitude">عرض جغرافیایی</string>
+    <string name="station_details_longitude">طول جغرافیایی</string>
+    <string name="station_details_yes">بله</string>
+    <string name="station_details_no">خیر</string>
+    <string name="station_details_copy">کپی %1$s</string>
+</resources>

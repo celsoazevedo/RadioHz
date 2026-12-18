@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Eigen volgorde</string>
+    <string name="favourites_sort_name">Naam</string>
+    <string name="favourites_sort_recently_played">Recent afgespeeld</string>
+    <string name="favourites_sort_recently_added">Recent toegevoegd</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s zender</item>
+        <item quantity="other">%1$s zenders</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Als raster weergeven</string>
+    <string name="favourites_show_list">Als lijst weergeven</string>
+
+    <string name="favourites_empty">Nog geen favorieten</string>
+    <string name="favourites_empty_detail">Tik op het hartje bij een zender om deze hier toe te voegen.</string>
+    <string name="favourites_find_stations">Zenders zoeken</string>
+    <string name="favourites_error">Kan uw favorieten niet lezen</string>
+
+    <string name="favourites_open_menu">Menu openen</string>
+    <string name="favourites_reorder">Volgorde wijzigen</string>
+    <string name="favourites_done">Klaar</string>
+    <string name="favourites_move_up">Omhoog verplaatsen</string>
+    <string name="favourites_move_down">Omlaag verplaatsen</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Plaats %1$s van %2$s</item>
+        <item quantity="other">Plaats %1$s van %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Speelt nu, plaats %1$s van %2$s</item>
+        <item quantity="other">Speelt nu, plaats %1$s van %2$s</item>
+    </plurals>
+</resources>

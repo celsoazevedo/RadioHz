@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (Canada): the text of Now playing where usage in Quebec differs from France; the rest comes from values-fr. -->
+<resources>
+    <string name="player_chip_live">EN DIRECT</string>
+    <string name="player_show_songs_played">Afficher les chansons diffusées sur %1$s</string>
+    <string name="player_songs_played">Chansons diffusées sur %1$s</string>
+    <string name="player_sleep_timer">Minuterie de mise en veille</string>
+    <string name="player_sleep_timer_left">Minuterie de mise en veille\u00A0: il reste %1$s</string>
+    <string name="player_start_recording_title">Démarrer l\'enregistrement?</string>
+    <string name="station_details_website">Site Web</string>
+</resources>

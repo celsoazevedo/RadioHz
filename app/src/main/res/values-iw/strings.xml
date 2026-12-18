@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew: text shared by more than one feature, by the shared components and by the app frame. -->
+<resources>
+    <string name="tab_stations">תחנות</string>
+    <string name="tab_favourites">מועדפים</string>
+    <string name="tab_history">היסטוריה</string>
+    <string name="tab_recordings">הקלטות</string>
+
+    <string name="more_options">אפשרויות נוספות</string>
+    <string name="menu_add_station">הוספת תחנה</string>
+    <string name="menu_settings">הגדרות</string>
+    <string name="menu_help">עזרה</string>
+    <string name="menu_about">אודות</string>
+    <string name="menu_exit">יציאה</string>
+
+    <string name="end_recording_title">לעצור את ההקלטה?</string>
+    <string name="end_recording_text">ההקלטה הנוכחית תיעצר. הקובץ שלה יישמר.</string>
+
+    <string name="back">חזרה</string>
+    <string name="cancel">ביטול</string>
+    <string name="play">הפעלה</string>
+    <string name="pause">השהיה</string>
+
+    <string name="add_to_favourites">הוספה למועדפים</string>
+    <string name="remove_from_favourites">הסרה מהמועדפים</string>
+    <string name="add_station_to_favourites">הוספת %1$s למועדפים</string>
+    <string name="remove_station_from_favourites">הסרת %1$s מהמועדפים</string>
+    <string name="favourite_added">%1$s נוספה למועדפים</string>
+    <string name="favourite_removed">%1$s הוסרה מהמועדפים</string>
+    <string name="undo">ביטול</string>
+    <string name="remove_favourite_title">להסיר מהמועדפים?</string>
+    <string name="remove_favourite_text">%1$s תוסר מהמועדפים שלך.</string>
+    <string name="remove">הסרה</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">להסיר תחנה אחת מהמועדפים?</item>
+        <item quantity="two">להסיר שתי תחנות מהמועדפים?</item>
+        <item quantity="other">להסיר %1$s תחנות מהמועדפים?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">תחנה אחת תוסר מהמועדפים שלך.</item>
+        <item quantity="two">שתי תחנות יוסרו מהמועדפים שלך.</item>
+        <item quantity="other">%1$s תחנות יוסרו מהמועדפים שלך.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">תחנה אחת הוסרה מהמועדפים</item>
+        <item quantity="two">שתי תחנות הוסרו מהמועדפים</item>
+        <item quantity="other">%1$s תחנות הוסרו מהמועדפים</item>
+    </plurals>
+
+    <string name="selection_close">סגירת הבחירה</string>
+    <plurals name="selection_count">
+        <item quantity="one">נבחר פריט אחד</item>
+        <item quantity="two">נבחרו שני פריטים</item>
+        <item quantity="other">נבחרו %1$s</item>
+    </plurals>
+    <string name="select_all">בחירת הכול</string>
+    <string name="select">בחירה</string>
+    <string name="deselect">ביטול הבחירה</string>
+
+    <string name="delete_history">מחיקת היסטוריה</string>
+    <string name="delete_history_listening">היסטוריית האזנה</string>
+    <string name="delete_history_tracks">רצועות</string>
+    <string name="delete_history_recordings">הקלטות</string>
+    <string name="delete">מחיקה</string>
+    <string name="delete_history_confirm_title">למחוק לצמיתות?</string>
+    <string name="delete_history_confirm_all">היסטוריית ההאזנה, השירים וההקלטות שלך יימחקו מהמכשיר הזה. לא ניתן לבטל פעולה זו.</string>
+    <string name="delete_history_confirm_listening_tracks">היסטוריית ההאזנה והשירים שלך יימחקו מהמכשיר הזה. לא ניתן לבטל פעולה זו.</string>
+    <string name="delete_history_confirm_listening_recordings">היסטוריית ההאזנה וההקלטות שלך יימחקו מהמכשיר הזה. לא ניתן לבטל פעולה זו.</string>
+    <string name="delete_history_confirm_tracks_recordings">השירים וההקלטות שלך יימחקו מהמכשיר הזה. לא ניתן לבטל פעולה זו.</string>
+    <string name="delete_history_confirm_listening">היסטוריית ההאזנה שלך תימחק מהמכשיר הזה. לא ניתן לבטל פעולה זו.</string>
+    <string name="delete_history_confirm_tracks">השירים שלך יימחקו מהמכשיר הזה. לא ניתן לבטל פעולה זו.</string>
+    <string name="delete_history_confirm_recordings">ההקלטות שלך יימחקו מהמכשיר הזה. לא ניתן לבטל פעולה זו.</string>
+    <string name="history_deleted">ההיסטוריה נמחקה</string>
+
+    <string name="playing_now">בהשמעה עכשיו</string>
+    <string name="station_source_own">התחנה שלך</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">בטעינה</string>
+    <string name="retry">ניסיון חוזר</string>
+    <string name="retry_named">ניסיון חוזר: %1$s</string>
+    <string name="could_not_update">לא ניתן היה לעדכן</string>
+    <string name="could_not_load_more">לא ניתן לטעון עוד</string>
+
+    <string name="no_song_info">אין מידע על השיר</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">הקלטה שמורה · %1$s</string>
+    <string name="recording_could_not_play">לא ניתן היה להפעיל את ההקלטה הזו</string>
+    <string name="recording_position">מיקום</string>
+    <string name="recording_position_of">%1$s מתוך %2$s</string>
+    <string name="recording_back_10">10 שניות אחורה</string>
+    <string name="recording_forward_10">10 שניות קדימה</string>
+    <string name="recording_time">בהקלטה · %1$s</string>
+    <string name="stop_recording">עצירת ההקלטה</string>
+    <string name="stop">עצירה</string>
+
+    <string name="clear_filter">ניקוי המסנן</string>
+
+    <string name="clear_search">ניקוי החיפוש</string>
+
+    <string name="sort_by">מיון: %1$s</string>
+
+    <string name="show_all">הצגת הכול</string>
+
+    <string name="open_player">פתיחת הנגן</string>
+
+    <string name="no_browser">אין במכשיר הזה אפליקציה לפתיחת דפי אינטרנט</string>
+
+    <string name="change_failed">לא ניתן היה לבצע את השינוי. יש לנסות שוב.</string>
+
+    <string name="copied">הועתק</string>
+
+    <string name="day_today">היום</string>
+    <string name="day_yesterday">אתמול</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - עכשיו</string>
+
+    <string name="size_bytes">%1$s בייט</string>
+    <string name="size_kilobytes">%1$s ק״ב</string>
+    <string name="size_megabytes">%1$s מ״ב</string>
+    <string name="size_gigabytes">%1$s ג״ב</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s קובץ</item>
+        <item quantity="two">%1$s קבצים</item>
+        <item quantity="other">%1$s קבצים</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s פנויים</string>
+    <string name="storage_not_available">לא זמין</string>
+    <string name="open_folder">פתיחת התיקייה</string>
+
+    <string name="message_low_space">ההקלטה נעצרה כי נותר מעט מקום פנוי במכשיר. הקובץ נשמר.</string>
+    <string name="message_recording_not_started">לא ניתן להתחיל להקליט. ייתכן שנותר מעט מקום פנוי במכשיר.</string>
+    <string name="message_recording_lost">אפליקציה אחרת מחקה הקלטה לפני שהסתיימה.</string>
+    <string name="message_recording_interrupted">ההקלטה נעצרה כי השידור השתנה או שלא ניתן היה לשמור אותו בזמן. הקובץ נשמר.</string>
+    <string name="message_stopped_after_6_hours">ההקלטה נעצרה לאחר 6 שעות.</string>
+    <string name="message_stopped_after_12_hours">ההקלטה נעצרה לאחר 12 שעות.</string>
+    <string name="message_stopped_after_24_hours">ההקלטה נעצרה לאחר 24 שעות.</string>
+    <string name="message_stopped_after_48_hours">ההקלטה נעצרה לאחר 48 שעות.</string>
+    <string name="message_sd_card_not_available">כרטיס ה-SD אינו זמין, ולכן ההקלטה הזו נשמרת ב-Music/RadioHz במכשיר הזה.</string>
+    <string name="message_usb_drive_not_available">כונן ה-USB אינו זמין, ולכן ההקלטה הזו נשמרת ב-Music/RadioHz במכשיר הזה.</string>
+    <string name="message_folder_not_available">התיקייה שנבחרה אינה זמינה, ולכן ההקלטה הזו נשמרת ב-Music/RadioHz במכשיר הזה.</string>
+    <string name="message_data_lost_some_history">חלק מההיסטוריה שלך לא ניתן לקריאה ואבד. המועדפים שלך נשמרו.</string>
+    <string name="message_data_lost_history">ההיסטוריה שלך לא ניתנה לקריאה ואבדה. המועדפים שלך נשמרו.</string>
+    <string name="message_data_lost_some_favourites">חלק מהמועדפים שלך לא ניתנו לקריאה ואבדו. ההיסטוריה שלך נשמרה.</string>
+    <string name="message_data_lost_some_of_both">חלק מהמועדפים וההיסטוריה שלך לא ניתנו לקריאה ואבדו. השאר נשמר.</string>
+    <string name="message_data_lost_some_favourites_and_history">ההיסטוריה שלך וחלק מהמועדפים שלך לא ניתנו לקריאה ואבדו.</string>
+    <string name="message_data_lost_favourites">המועדפים שלך לא ניתנו לקריאה ואבדו. ההיסטוריה שלך נשמרה.</string>
+    <string name="message_data_lost_favourites_and_some_history">המועדפים שלך וחלק מההיסטוריה שלך לא ניתנו לקריאה ואבדו.</string>
+    <string name="message_data_lost_all">המועדפים וההיסטוריה שלך לא ניתנו לקריאה ואבדו.</string>
+    <string name="settings_unread">לא ניתן לקרוא את ההגדרות שלך</string>
+    <string name="message_settings_reset">לא ניתן היה לקרוא את ההגדרות שלך, והן אופסו.</string>
+</resources>

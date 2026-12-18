@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic: text used by more than one feature, by the shared components and by the app frame. -->
+<resources>
+    <string name="tab_stations">المحطات</string>
+    <string name="tab_favourites">المفضلة</string>
+    <string name="tab_history">السجل</string>
+    <string name="tab_recordings">التسجيلات</string>
+
+    <string name="more_options">خيارات إضافية</string>
+    <string name="menu_add_station">إضافة محطة</string>
+    <string name="menu_settings">الإعدادات</string>
+    <string name="menu_help">المساعدة</string>
+    <string name="menu_about">حول التطبيق</string>
+    <string name="menu_exit">خروج</string>
+
+    <string name="end_recording_title">هل تريد إيقاف التسجيل؟</string>
+    <string name="end_recording_text">سيتوقف التسجيل الجاري. سيتم الاحتفاظ بملفه.</string>
+
+    <string name="back">رجوع</string>
+    <string name="cancel">إلغاء</string>
+    <string name="play">تشغيل</string>
+    <string name="pause">إيقاف مؤقت</string>
+
+    <string name="add_to_favourites">إضافة إلى المفضلة</string>
+    <string name="remove_from_favourites">إزالة من المفضلة</string>
+    <string name="add_station_to_favourites">إضافة %1$s إلى المفضلة</string>
+    <string name="remove_station_from_favourites">إزالة %1$s من المفضلة</string>
+    <string name="favourite_added">تمت إضافة %1$s إلى المفضلة</string>
+    <string name="favourite_removed">تمت إزالة %1$s من المفضلة</string>
+    <string name="undo">تراجع</string>
+    <string name="remove_favourite_title">إزالة من المفضلة؟</string>
+    <string name="remove_favourite_text">ستتم إزالة %1$s من المفضلة.</string>
+    <string name="remove">إزالة</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="zero">إزالة %1$s محطة من المفضلة؟</item>
+        <item quantity="one">إزالة محطة واحدة من المفضلة؟</item>
+        <item quantity="two">إزالة محطتين من المفضلة؟</item>
+        <item quantity="few">إزالة %1$s محطات من المفضلة؟</item>
+        <item quantity="many">إزالة %1$s محطة من المفضلة؟</item>
+        <item quantity="other">إزالة %1$s محطة من المفضلة؟</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="zero">ستتم إزالة %1$s محطة من المفضلة.</item>
+        <item quantity="one">ستتم إزالة محطة واحدة من المفضلة.</item>
+        <item quantity="two">ستتم إزالة محطتين من المفضلة.</item>
+        <item quantity="few">ستتم إزالة %1$s محطات من المفضلة.</item>
+        <item quantity="many">ستتم إزالة %1$s محطة من المفضلة.</item>
+        <item quantity="other">ستتم إزالة %1$s محطة من المفضلة.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="zero">تمت إزالة %1$s محطة من المفضلة</item>
+        <item quantity="one">تمت إزالة محطة واحدة من المفضلة</item>
+        <item quantity="two">تمت إزالة محطتين من المفضلة</item>
+        <item quantity="few">تمت إزالة %1$s محطات من المفضلة</item>
+        <item quantity="many">تمت إزالة %1$s محطة من المفضلة</item>
+        <item quantity="other">تمت إزالة %1$s محطة من المفضلة</item>
+    </plurals>
+
+    <string name="selection_close">إغلاق التحديد</string>
+    <plurals name="selection_count">
+        <item quantity="zero">تم تحديد %1$s عنصرًا</item>
+        <item quantity="one">تم تحديد عنصر واحد</item>
+        <item quantity="two">تم تحديد عنصرين</item>
+        <item quantity="few">تم تحديد %1$s عناصر</item>
+        <item quantity="many">تم تحديد %1$s عنصرًا</item>
+        <item quantity="other">تم تحديد %1$s عنصرًا</item>
+    </plurals>
+    <string name="select_all">تحديد الكل</string>
+    <string name="select">تحديد</string>
+    <string name="deselect">إلغاء التحديد</string>
+
+    <string name="delete_history">حذف السجل</string>
+    <string name="delete_history_listening">سجل الاستماع</string>
+    <string name="delete_history_tracks">الأغاني</string>
+    <string name="delete_history_recordings">التسجيلات</string>
+    <string name="delete">حذف</string>
+    <string name="delete_history_confirm_title">الحذف نهائيًا؟</string>
+    <string name="delete_history_confirm_all">سيتم حذف سجل الاستماع والأغاني والتسجيلات من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="delete_history_confirm_listening_tracks">سيتم حذف سجل الاستماع والأغاني من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="delete_history_confirm_listening_recordings">سيتم حذف سجل الاستماع والتسجيلات من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="delete_history_confirm_tracks_recordings">سيتم حذف الأغاني والتسجيلات من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="delete_history_confirm_listening">سيتم حذف سجل الاستماع من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="delete_history_confirm_tracks">سيتم حذف الأغاني من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="delete_history_confirm_recordings">سيتم حذف التسجيلات من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="history_deleted">تم حذف السجل</string>
+
+    <string name="playing_now">يُشغَّل الآن</string>
+    <string name="station_source_own">محطتك</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">جارٍ التحميل</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="retry_named">إعادة محاولة %1$s</string>
+    <string name="could_not_update">تعذر التحديث</string>
+    <string name="could_not_load_more">تعذر تحميل المزيد</string>
+
+    <string name="no_song_info">لا معلومات عن الأغنية</string>
+    <string name="song_artist_title">%1$s • %2$s</string>
+    <string name="saved_recording_when">تسجيل محفوظ • %1$s</string>
+    <string name="recording_could_not_play">تعذر تشغيل هذا التسجيل</string>
+    <string name="recording_position">الموضع</string>
+    <string name="recording_position_of">%1$s من %2$s</string>
+    <string name="recording_back_10">الرجوع ١٠ ثوانٍ</string>
+    <string name="recording_forward_10">التقديم ١٠ ثوانٍ</string>
+    <string name="recording_time">جارٍ التسجيل • %1$s</string>
+    <string name="stop_recording">إيقاف التسجيل</string>
+    <string name="stop">إيقاف</string>
+
+    <string name="clear_filter">محو الفلتر</string>
+
+    <string name="clear_search">محو البحث</string>
+
+    <string name="sort_by">الترتيب: %1$s</string>
+
+    <string name="show_all">عرض الكل</string>
+
+    <string name="open_player">فتح المشغل</string>
+
+    <string name="no_browser">لا يحتوي هذا الجهاز على تطبيق لفتح صفحات الويب</string>
+
+    <string name="change_failed">تعذر إجراء التغيير. يرجى المحاولة مرة أخرى.</string>
+
+    <string name="copied">تم النسخ</string>
+
+    <string name="day_today">اليوم</string>
+    <string name="day_yesterday">أمس</string>
+    <string name="day_and_time">%1$s، %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - الآن</string>
+
+    <string name="size_bytes">%1$s بايت</string>
+    <string name="size_kilobytes">%1$s كيلوبايت</string>
+    <string name="size_megabytes">%1$s ميغابايت</string>
+    <string name="size_gigabytes">%1$s غيغابايت</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="zero">%1$s ملف</item>
+        <item quantity="one">ملف واحد</item>
+        <item quantity="two">%1$s ملفان</item>
+        <item quantity="few">%1$s ملفات</item>
+        <item quantity="many">%1$s ملفًا</item>
+        <item quantity="other">%1$s ملف</item>
+    </plurals>
+    <string name="files_and_duration">%1$s • %2$s</string>
+    <string name="free_space">%1$s متاحة</string>
+    <string name="storage_not_available">غير متاح</string>
+    <string name="open_folder">فتح المجلد</string>
+
+    <string name="message_low_space">توقف التسجيل لأن مساحة الجهاز منخفضة. تم الاحتفاظ بالملف.</string>
+    <string name="message_recording_not_started">تعذر بدء التسجيل. قد تكون مساحة الجهاز منخفضة.</string>
+    <string name="message_recording_lost">حذف تطبيق آخر أحد التسجيلات قبل اكتماله.</string>
+    <string name="message_recording_interrupted">توقف التسجيل لأن البث تغير أو تعذر حفظه في الوقت المناسب. تم الاحتفاظ بالملف.</string>
+    <string name="message_stopped_after_6_hours">توقف التسجيل بعد ٦ ساعات.</string>
+    <string name="message_stopped_after_12_hours">توقف التسجيل بعد ١٢ ساعة.</string>
+    <string name="message_stopped_after_24_hours">توقف التسجيل بعد ٢٤ ساعة.</string>
+    <string name="message_stopped_after_48_hours">توقف التسجيل بعد ٤٨ ساعة.</string>
+    <string name="message_sd_card_not_available">بطاقة SD غير متاحة، لذلك تم حفظ هذا التسجيل في Music/RadioHz على هذا الجهاز.</string>
+    <string name="message_usb_drive_not_available">محرك USB غير متاح، لذلك تم حفظ هذا التسجيل في Music/RadioHz على هذا الجهاز.</string>
+    <string name="message_folder_not_available">المجلد المحدد غير متاح، لذلك تم حفظ هذا التسجيل في Music/RadioHz على هذا الجهاز.</string>
+    <string name="message_data_lost_some_history">تعذرت قراءة جزء من السجل وفُقد. تم الاحتفاظ بالمفضلة.</string>
+    <string name="message_data_lost_history">تعذرت قراءة السجل وفُقد. تم الاحتفاظ بالمفضلة.</string>
+    <string name="message_data_lost_some_favourites">تعذرت قراءة جزء من المفضلة وفُقد. تم الاحتفاظ بالسجل.</string>
+    <string name="message_data_lost_some_of_both">تعذرت قراءة جزء من المفضلة والسجل وفُقد. تم الاحتفاظ بالباقي.</string>
+    <string name="message_data_lost_some_favourites_and_history">تعذرت قراءة السجل وجزء من المفضلة وفُقدا.</string>
+    <string name="message_data_lost_favourites">تعذرت قراءة المفضلة وفُقدت. تم الاحتفاظ بالسجل.</string>
+    <string name="message_data_lost_favourites_and_some_history">تعذرت قراءة المفضلة وجزء من السجل وفُقدا.</string>
+    <string name="message_data_lost_all">تعذرت قراءة المفضلة والسجل وفُقدا.</string>
+    <string name="settings_unread">تعذرت قراءة الإعدادات</string>
+    <string name="message_settings_reset">تعذرت قراءة الإعدادات وتمت إعادة ضبطها.</string>
+</resources>

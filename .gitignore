@@ -1,0 +1,49 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows / Linux
+Thumbs.db
+Desktop.ini
+*~
+
+# Android / Gradle
+.gradle/
+build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Local configuration (SDK paths, secrets)
+local.properties
+*.keystore
+*.jks
+google-services.json
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.navigation/
+
+# VS Code
+.vscode/
+
+# Kotlin
+.kotlin/
+
+# Logs
+*.log
+
+# Node (design tools)
+node_modules/
+
+# Claude Code worktrees and local settings
+.claude/worktrees/
+.claude/settings.local.json

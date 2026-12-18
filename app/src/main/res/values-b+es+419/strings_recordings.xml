@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">Abra la aplicación Archivos y vaya a %1$s</string>
+    <string name="recordings_empty">Aún no hay grabaciones</string>
+    <string name="recordings_empty_detail">Para grabar una estación, reprodúzcala y toque Grabar en el reproductor.</string>
+    <string name="recordings_error">No se pudieron leer sus grabaciones</string>
+
+    <string name="recordings_saved">Guardadas</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">Tarjeta SD no disponible</string>
+    <string name="recordings_usb_drive_not_available">Unidad USB no disponible</string>
+    <string name="recordings_storage_not_available">Almacenamiento no disponible</string>
+    <string name="recordings_insert_sd_card">Inserte la tarjeta SD para reproducir esta grabación.</string>
+    <string name="recordings_connect_usb_drive">Conecte la unidad USB para reproducir esta grabación.</string>
+    <string name="recordings_connect_storage">Conecte el almacenamiento donde está esta grabación para reproducirla.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Abrir el reproductor</string>
+    <string name="recordings_close_player">Cerrar el reproductor</string>
+    <string name="recordings_more_options">Más opciones de la grabación de %1$s (%2$s)</string>
+    <string name="recordings_menu_share">Compartir</string>
+    <string name="recordings_open_with">Abrir con otra aplicación</string>
+    <string name="recordings_details">Detalles</string>
+    <string name="recordings_delete">Eliminar</string>
+    <string name="recordings_delete_title">¿Eliminar esta grabación?</string>
+    <string name="recordings_delete_text">La grabación de %1$s (%2$s) se eliminará de este dispositivo. Esta acción no se puede deshacer.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">¿Eliminar %1$s grabación?</item>
+        <item quantity="many">¿Eliminar %1$s de grabaciones?</item>
+        <item quantity="other">¿Eliminar %1$s grabaciones?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">Se eliminará de este dispositivo. Esta acción no se puede deshacer.</item>
+        <item quantity="many">Se eliminarán de este dispositivo. Esta acción no se puede deshacer.</item>
+        <item quantity="other">Se eliminarán de este dispositivo. Esta acción no se puede deshacer.</item>
+    </plurals>
+    <string name="recordings_delete_message">Grabación eliminada</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">Se eliminó %1$s grabación</item>
+        <item quantity="many">Se eliminaron %1$s de grabaciones</item>
+        <item quantity="other">Se eliminaron %1$s grabaciones</item>
+    </plurals>
+
+    <string name="recording_details_title">Detalles de la grabación</string>
+    <string name="recording_details_station">Estación</string>
+    <string name="recording_details_recorded">Grabada</string>
+    <string name="recording_details_length">Duración</string>
+    <string name="recording_details_size">Tamaño</string>
+    <string name="recording_details_status">Estado</string>
+    <string name="recording_details_finished">Finalizada</string>
+    <string name="recording_details_in_progress">En curso</string>
+    <string name="recording_details_audio">Audio</string>
+    <string name="recording_details_format">Formato</string>
+    <string name="recording_details_bitrate">Tasa de bits promedio</string>
+    <string name="recording_details_sample_rate">Frecuencia de muestreo</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Canales</string>
+    <string name="recording_details_mono">Mono</string>
+    <string name="recording_details_stereo">Estéreo</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s canal</item>
+        <item quantity="many">%1$s de canales</item>
+        <item quantity="other">%1$s canales</item>
+    </plurals>
+    <string name="recording_details_file">Archivo</string>
+    <string name="recording_details_file_name">Nombre del archivo</string>
+    <string name="recording_details_place">Guardada en</string>
+    <string name="recording_details_chosen_folder">Una carpeta que usted eligió</string>
+</resources>

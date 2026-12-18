@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew: the Favourites page. -->
+<resources>
+    <string name="favourites_sort_your_order">סדר אישי</string>
+    <string name="favourites_sort_name">שם</string>
+    <string name="favourites_sort_recently_played">הושמעו לאחרונה</string>
+    <string name="favourites_sort_recently_added">נוספו לאחרונה</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s תחנה</item>
+        <item quantity="two">%1$s תחנות</item>
+        <item quantity="other">%1$s תחנות</item>
+    </plurals>
+
+    <string name="favourites_show_grid">הצגה כרשת</string>
+    <string name="favourites_show_list">הצגה כרשימה</string>
+
+    <string name="favourites_empty">אין עדיין מועדפים</string>
+    <string name="favourites_empty_detail">יש להקיש על הלב שבתחנה כדי להוסיף אותה לכאן.</string>
+    <string name="favourites_find_stations">חיפוש תחנות</string>
+    <string name="favourites_error">לא ניתן היה לקרוא את המועדפים שלך</string>
+
+    <string name="favourites_open_menu">פתיחת התפריט</string>
+    <string name="favourites_reorder">שינוי הסדר</string>
+    <string name="favourites_done">סיום</string>
+    <string name="favourites_move_up">הזזה למעלה</string>
+    <string name="favourites_move_down">הזזה למטה</string>
+    <plurals name="favourites_place">
+        <item quantity="one">מקום %1$s מתוך %2$s</item>
+        <item quantity="two">מקום %1$s מתוך %2$s</item>
+        <item quantity="other">מקום %1$s מתוך %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">בהשמעה עכשיו, מקום %1$s מתוך %2$s</item>
+        <item quantity="two">בהשמעה עכשיו, מקום %1$s מתוך %2$s</item>
+        <item quantity="other">בהשמעה עכשיו, מקום %1$s מתוך %2$s</item>
+    </plurals>
+</resources>

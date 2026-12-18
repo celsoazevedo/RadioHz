@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Telusuri stasiun</string>
+
+    <string name="stations_filters">Filter</string>
+    <string name="stations_close">Tutup</string>
+    <string name="stations_filter_country">Negara</string>
+    <string name="stations_filter_language">Bahasa</string>
+    <string name="stations_filter_genre">Genre</string>
+    <string name="stations_filter_any">Semua</string>
+    <string name="stations_filter_change">Ubah</string>
+    <string name="stations_sort">Urutkan</string>
+    <string name="stations_sort_popular">Populer</string>
+    <string name="stations_sort_name">Nama</string>
+
+    <string name="stations_popular_in">Populer di %1$s</string>
+    <string name="stations_popular_worldwide">Populer di seluruh dunia</string>
+    <string name="stations_popular_in_language">Populer dalam bahasa %1$s</string>
+    <string name="stations_most_voted">Suara terbanyak</string>
+    <string name="stations_new">Stasiun baru</string>
+
+    <string name="stations_genres">Genre</string>
+    <string name="stations_show_all_genres">Tampilkan semua genre</string>
+    <string name="stations_countries">Negara</string>
+    <string name="stations_show_all_countries">Tampilkan semua negara</string>
+    <string name="stations_countries_empty">Tidak ada negara ditemukan</string>
+    <string name="stations_countries_error">Tidak dapat memuat negara</string>
+
+    <string name="stations_empty">Tidak ada stasiun yang ditemukan</string>
+    <string name="stations_search_add_hint">Tidak menemukannya? Tambahkan dari menu.</string>
+    <string name="stations_error">Tidak dapat memuat stasiun</string>
+    <string name="stations_languages_empty">Tidak ada bahasa yang ditemukan</string>
+    <string name="stations_languages_error">Tidak dapat memuat bahasa</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Berita</string>
+    <string name="stations_genre_talk">Talk show</string>
+    <string name="stations_genre_dance">Dance</string>
+    <string name="stations_genre_oldies">Lagu lawas</string>
+    <string name="stations_genre_classical">Klasik</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Elektronik</string>
+    <string name="stations_genre_country">Musik country</string>
+</resources>

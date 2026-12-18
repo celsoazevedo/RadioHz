@@ -1,0 +1,90 @@
+package com.celsoazevedo.radiohz.data.db
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import com.celsoazevedo.radiohz.data.StorageFailures
+import com.celsoazevedo.radiohz.data.image.LogoDao
+import com.celsoazevedo.radiohz.data.image.LogoEntity
+import kotlinx.coroutines.Dispatchers
+
+/**
+ * The app's database: every table version 0.1 uses (docs/data.md, schema). The exported schema is
+ * in app/schemas and is checked by SchemaTest. A schema change needs the owner's approval, a new
+ * version and a migration that keeps every row, with its test (docs/architecture.md, schema
+ * changes). A database Room has no migration for is kept aside, not emptied
+ * ([KeepingOpenHelperFactory]).
+ */
+@Database(
+    version = 1,
+    entities =
+        [
+            StationEntity::class,
+            ListEntity::class,
+            ListEntryEntity::class,
+            LanguageEntity::class,
+            CountryEntity::class,
+            ServerEntity::class,
+            RefreshTimeEntity::class,
+            RefreshFailureEntity::class,
+            FavouriteEntity::class,
+            SessionEntity::class,
+            TrackEntity::class,
+            RecordingEntity::class,
+            LogoEntity::class,
+            IcecastEntryEntity::class,
+            IcecastSearchEntity::class,
+        ],
+)
+@TypeConverters(Converters::class)
+abstract class RadioHzDatabase : RoomDatabase() {
+    abstract fun stationDao(): StationDao
+
+    abstract fun referenceDao(): ReferenceDao
+
+    abstract fun favouriteDao(): FavouriteDao
+
+    abstract fun historyDao(): HistoryDao
+
+    abstract fun recordingDao(): RecordingDao
+
+    abstract fun backupDao(): BackupDao
+
+    abstract fun logoDao(): LogoDao
+
+    abstract fun icecastDao(): IcecastDao
+
+    companion object {
+        /** The database file, in the database folder that device transfer copies. */
+        const val FILE_NAME = "radiohz.db"
+
+        /**
+         * One migration for each step from a version to the next, each keeping every row, each with
+         * its test in MigrationTest (docs/architecture.md, schema changes).
+         */
+        internal val MIGRATIONS: List<Migration> = emptyList()
+
+        /**
+         * Builds the database in the file [name] as the app opens it: kept aside when SQLite finds
+         * it damaged, or when it is of a version Room has no migration for
+         * ([KeepingOpenHelperFactory]), which calls [onReset] when it had to replace it by an empty
+         * one and not all of the user's data came back. Room's own work, its queries, flows and the
+         * watch of its tables that paged lists use, runs in the background with [StorageFailures],
+         * so that a database SQLite cannot open ends only the work that met it (docs/data.md,
+         * damage to each store).
+         */
+        fun build(
+            context: Context,
+            onReset: (Rescued) -> Unit,
+            name: String = FILE_NAME,
+        ): RadioHzDatabase =
+            Room.databaseBuilder(context, RadioHzDatabase::class.java, name)
+                .addMigrations(*MIGRATIONS.toTypedArray())
+                .openHelperFactory(KeepingOpenHelperFactory(onReset))
+                .setQueryCoroutineContext(Dispatchers.IO + StorageFailures)
+                .build()
+    }
+}

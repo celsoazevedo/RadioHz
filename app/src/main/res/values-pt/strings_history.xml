@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="history_tab_listening">Audições</string>
+    <string name="history_tab_tracks">Músicas</string>
+    <string name="history_tab_recordings">Gravações</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s música</item>
+        <item quantity="many">%1$s de músicas</item>
+        <item quantity="other">%1$s músicas</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Reproduzir %1$s</string>
+    <string name="history_copy_song">Copiar %1$s</string>
+    <string name="history_show_songs">Mostrar músicas</string>
+    <string name="history_listen">Ouvir</string>
+
+    <string name="history_listening_empty">Ainda não há histórico de audições</string>
+    <string name="history_listening_error">Não foi possível ler o seu histórico de audições</string>
+    <string name="history_tracks_empty">Ainda não há músicas ouvidas</string>
+    <string name="history_tracks_empty_station">Ainda não há músicas ouvidas nesta estação</string>
+    <string name="history_tracks_error">Não foi possível ler as músicas que ouviu</string>
+    <string name="history_retry_beside">Tentar carregar novamente as músicas ao lado da lista</string>
+    <string name="history_session_no_songs">Sem músicas</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Eliminar %1$s item do histórico de audições?</item>
+        <item quantity="many">Eliminar %1$s itens do histórico de audições?</item>
+        <item quantity="other">Eliminar %1$s itens do histórico de audições?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Eliminar %1$s música?</item>
+        <item quantity="many">Eliminar %1$s músicas?</item>
+        <item quantity="other">Eliminar %1$s músicas?</item>
+    </plurals>
+    <!-- A selection is never empty, so "one" is only ever 1 here. -->
+    <plurals name="history_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Será eliminado deste dispositivo. Esta ação não pode ser anulada.</item>
+        <item quantity="many">Serão eliminados deste dispositivo. Esta ação não pode ser anulada.</item>
+        <item quantity="other">Serão eliminados deste dispositivo. Esta ação não pode ser anulada.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s item eliminado do histórico de audições</item>
+        <item quantity="many">%1$s itens eliminados do histórico de audições</item>
+        <item quantity="other">%1$s itens eliminados do histórico de audições</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s música eliminada</item>
+        <item quantity="many">%1$s músicas eliminadas</item>
+        <item quantity="other">%1$s músicas eliminadas</item>
+    </plurals>
+</resources>

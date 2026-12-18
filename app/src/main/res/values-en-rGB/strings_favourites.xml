@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The UK English of values/strings_favourites.xml for the strings values-en-rUS holds, so that UK
+     English phones keep the UK text rather than take the US one. -->
+<resources>
+    <string name="favourites_empty">No favourites yet</string>
+    <string name="favourites_error">Could not read your favourites</string>
+</resources>

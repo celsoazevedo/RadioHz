@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German text of the Favourites page: the user's saved stations, in a list or a grid. -->
+<resources>
+    <string name="favourites_sort_your_order">Manuell</string>
+    <string name="favourites_sort_name">Name</string>
+    <string name="favourites_sort_recently_played">Zuletzt gespielt</string>
+    <string name="favourites_sort_recently_added">Zuletzt hinzugefügt</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s Sender</item>
+        <item quantity="other">%1$s Sender</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Als Raster anzeigen</string>
+    <string name="favourites_show_list">Als Liste anzeigen</string>
+
+    <string name="favourites_empty">Noch keine Favoriten</string>
+    <string name="favourites_empty_detail">Tippen Sie bei einem Sender auf das Herz, um ihn hier hinzuzufügen.</string>
+    <string name="favourites_find_stations">Sender finden</string>
+    <string name="favourites_error">Ihre Favoriten konnten nicht gelesen werden</string>
+
+    <string name="favourites_open_menu">Menü öffnen</string>
+    <string name="favourites_reorder">Neu anordnen</string>
+    <string name="favourites_done">Fertig</string>
+    <string name="favourites_move_up">Nach oben verschieben</string>
+    <string name="favourites_move_down">Nach unten verschieben</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Platz %1$s von %2$s</item>
+        <item quantity="other">Platz %1$s von %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Läuft gerade, Platz %1$s von %2$s</item>
+        <item quantity="other">Läuft gerade, Platz %1$s von %2$s</item>
+    </plurals>
+</resources>

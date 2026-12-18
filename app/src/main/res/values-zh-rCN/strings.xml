@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">电台</string>
+    <string name="tab_favourites">收藏</string>
+    <string name="tab_history">历史</string>
+    <string name="tab_recordings">录音</string>
+
+    <string name="more_options">更多选项</string>
+    <string name="menu_add_station">添加电台</string>
+    <string name="menu_settings">设置</string>
+    <string name="menu_help">帮助</string>
+    <string name="menu_about">关于</string>
+    <string name="menu_exit">退出</string>
+
+    <string name="end_recording_title">停止录音？</string>
+    <string name="end_recording_text">当前录音将停止。录音文件将保留。</string>
+
+    <string name="back">返回</string>
+    <string name="cancel">取消</string>
+    <string name="play">播放</string>
+    <string name="pause">暂停</string>
+
+    <string name="add_to_favourites">添加到收藏</string>
+    <string name="remove_from_favourites">从收藏中移除</string>
+    <string name="add_station_to_favourites">将 %1$s 添加到收藏</string>
+    <string name="remove_station_from_favourites">将 %1$s 从收藏中移除</string>
+    <string name="favourite_added">已将 %1$s 添加到收藏</string>
+    <string name="favourite_removed">已将 %1$s 从收藏中移除</string>
+    <string name="undo">撤销</string>
+    <string name="remove_favourite_title">从收藏中移除？</string>
+    <string name="remove_favourite_text">%1$s 将从您的收藏中移除。</string>
+    <string name="remove">移除</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="other">从收藏中移除 %1$s 个电台？</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="other">%1$s 个电台将从您的收藏中移除。</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="other">已从收藏中移除 %1$s 个电台</item>
+    </plurals>
+
+    <string name="selection_close">关闭选择</string>
+    <plurals name="selection_count">
+        <item quantity="other">已选择 %1$s 项</item>
+    </plurals>
+    <string name="select_all">全选</string>
+    <string name="select">选择</string>
+    <string name="deselect">取消选择</string>
+
+    <string name="delete_history">删除历史记录</string>
+    <string name="delete_history_listening">收听记录</string>
+    <string name="delete_history_tracks">曲目</string>
+    <string name="delete_history_recordings">录音</string>
+    <string name="delete">删除</string>
+    <string name="delete_history_confirm_title">永久删除？</string>
+    <string name="delete_history_confirm_all">您的收听记录、曲目和录音将从此设备中删除。此操作无法撤销。</string>
+    <string name="delete_history_confirm_listening_tracks">您的收听记录和曲目将从此设备中删除。此操作无法撤销。</string>
+    <string name="delete_history_confirm_listening_recordings">您的收听记录和录音将从此设备中删除。此操作无法撤销。</string>
+    <string name="delete_history_confirm_tracks_recordings">您的曲目和录音将从此设备中删除。此操作无法撤销。</string>
+    <string name="delete_history_confirm_listening">您的收听记录将从此设备中删除。此操作无法撤销。</string>
+    <string name="delete_history_confirm_tracks">您的曲目将从此设备中删除。此操作无法撤销。</string>
+    <string name="delete_history_confirm_recordings">您的录音将从此设备中删除。此操作无法撤销。</string>
+    <string name="history_deleted">历史记录已删除</string>
+
+    <string name="playing_now">正在播放</string>
+    <string name="station_source_own">您的电台</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">正在加载</string>
+    <string name="retry">重试</string>
+    <string name="retry_named">重试 %1$s</string>
+    <string name="could_not_update">无法更新</string>
+    <string name="could_not_load_more">无法加载更多</string>
+
+    <string name="no_song_info">无歌曲信息</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">已保存的录音 · %1$s</string>
+    <string name="recording_could_not_play">无法播放此录音</string>
+    <string name="recording_position">播放位置</string>
+    <string name="recording_position_of">%1$s，共 %2$s</string>
+    <string name="recording_back_10">快退 10 秒</string>
+    <string name="recording_forward_10">快进 10 秒</string>
+    <string name="recording_time">正在录音 · %1$s</string>
+    <string name="stop_recording">停止录音</string>
+    <string name="stop">停止</string>
+
+    <string name="clear_filter">清除筛选条件</string>
+
+    <string name="clear_search">清除搜索内容</string>
+
+    <string name="sort_by">排序：%1$s</string>
+
+    <string name="show_all">查看全部</string>
+
+    <string name="open_player">打开播放器</string>
+
+    <string name="no_browser">此设备上没有可打开网页的应用</string>
+
+    <string name="change_failed">无法完成更改，请重试。</string>
+
+    <string name="copied">已复制</string>
+
+    <string name="day_today">今天</string>
+    <string name="day_yesterday">昨天</string>
+    <string name="day_and_time">%1$s %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - 现在</string>
+
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kilobytes">%1$s kB</string>
+    <string name="size_megabytes">%1$s MB</string>
+    <string name="size_gigabytes">%1$s GB</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="other">%1$s 个文件</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">可用 %1$s</string>
+    <string name="storage_not_available">不可用</string>
+    <string name="open_folder">打开文件夹</string>
+
+    <string name="message_low_space">设备存储空间不足，录音已停止。文件已保留。</string>
+    <string name="message_recording_not_started">无法开始录音。设备存储空间可能不足。</string>
+    <string name="message_recording_lost">一段录音在完成前已被其他应用删除。</string>
+    <string name="message_recording_interrupted">由于音频流发生变化或未能及时保存，录音已停止。文件已保留。</string>
+    <string name="message_stopped_after_6_hours">录音已在 6 小时后停止。</string>
+    <string name="message_stopped_after_12_hours">录音已在 12 小时后停止。</string>
+    <string name="message_stopped_after_24_hours">录音已在 24 小时后停止。</string>
+    <string name="message_stopped_after_48_hours">录音已在 48 小时后停止。</string>
+    <string name="message_sd_card_not_available">SD 卡不可用，因此本次录音已保存到此设备的 Music/RadioHz 中。</string>
+    <string name="message_usb_drive_not_available">U 盘不可用，因此本次录音已保存到此设备的 Music/RadioHz 中。</string>
+    <string name="message_folder_not_available">所选文件夹不可用，因此本次录音已保存到此设备的 Music/RadioHz 中。</string>
+    <string name="message_data_lost_some_history">您的部分历史记录无法读取，已丢失。您的收藏已保留。</string>
+    <string name="message_data_lost_history">您的历史记录无法读取，已丢失。您的收藏已保留。</string>
+    <string name="message_data_lost_some_favourites">您的部分收藏无法读取，已丢失。您的历史记录已保留。</string>
+    <string name="message_data_lost_some_of_both">您的部分收藏和历史记录无法读取，已丢失。其余部分已保留。</string>
+    <string name="message_data_lost_some_favourites_and_history">您的历史记录和部分收藏无法读取，已丢失。</string>
+    <string name="message_data_lost_favourites">您的收藏无法读取，已丢失。您的历史记录已保留。</string>
+    <string name="message_data_lost_favourites_and_some_history">您的收藏和部分历史记录无法读取，已丢失。</string>
+    <string name="message_data_lost_all">您的收藏和历史记录无法读取，已丢失。</string>
+    <string name="settings_unread">无法读取您的设置</string>
+    <string name="message_settings_reset">您的设置无法读取，已重置。</string>
+</resources>

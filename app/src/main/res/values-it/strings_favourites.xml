@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian: the Favourites page, the user's saved stations in a list or a grid. -->
+<resources>
+    <string name="favourites_sort_your_order">Ordine personale</string>
+    <string name="favourites_sort_name">Nome</string>
+    <string name="favourites_sort_recently_played">Ascoltati di recente</string>
+    <string name="favourites_sort_recently_added">Aggiunti di recente</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s stazione</item>
+        <item quantity="many">%1$s di stazioni</item>
+        <item quantity="other">%1$s stazioni</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Mostra come griglia</string>
+    <string name="favourites_show_list">Mostra come elenco</string>
+
+    <string name="favourites_empty">Ancora nessun preferito</string>
+    <string name="favourites_empty_detail">Tocchi il cuore su una stazione per aggiungerla qui.</string>
+    <string name="favourites_find_stations">Trova stazioni</string>
+    <string name="favourites_error">Impossibile leggere i preferiti</string>
+
+    <string name="favourites_open_menu">Aprire il menu</string>
+    <string name="favourites_reorder">Riordina</string>
+    <string name="favourites_done">Fine</string>
+    <string name="favourites_move_up">Sposta su</string>
+    <string name="favourites_move_down">Sposta giù</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Posizione %1$s di %2$s</item>
+        <item quantity="many">Posizione %1$s di %2$s</item>
+        <item quantity="other">Posizione %1$s di %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">In riproduzione, posizione %1$s di %2$s</item>
+        <item quantity="many">In riproduzione, posizione %1$s di %2$s</item>
+        <item quantity="other">In riproduzione, posizione %1$s di %2$s</item>
+    </plurals>
+</resources>

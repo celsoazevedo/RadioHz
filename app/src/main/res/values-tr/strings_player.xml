@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Şimdi çalıyor</string>
+    <string name="player_close">Oynatıcıyı kapat</string>
+
+    <string name="player_nothing_playing">Hiçbir şey çalmıyor</string>
+    <string name="player_choose_station">Dinlemeye başlamak için bir istasyon seçin.</string>
+
+    <string name="player_more_options">Diğer seçenekler: Şimdi çalıyor</string>
+    <string name="player_visit_website">Web sitesine git</string>
+    <string name="player_view_on_radio_browser">Radio Browser\'da görüntüle</string>
+    <string name="player_station_details">İstasyon ayrıntıları</string>
+
+    <string name="player_chip_live">CANLI</string>
+    <string name="player_chip_recording">KAYIT</string>
+    <string name="player_chip_live_description">Canlı</string>
+    <string name="player_chip_recording_description">Kayıt</string>
+
+    <string name="player_show_songs_played">%1$s istasyonunda çalınan şarkıları göster</string>
+    <string name="player_songs_played">%1$s istasyonunda çalınan şarkılar</string>
+
+    <string name="player_connecting">Bağlanıyor</string>
+    <string name="player_reconnecting">Yeniden bağlanıyor</string>
+    <string name="player_waiting_for_network">Ağ bekleniyor</string>
+    <string name="player_error">Bu istasyon oynatılamadı</string>
+
+    <string name="player_sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="player_sleep_timer_left">Uyku zamanlayıcısı: %1$s kaldı</string>
+    <string name="player_sleep_timer_after">Sonra</string>
+    <string name="player_sleep_timer_at_a_time">Belirli saatte</string>
+    <string name="player_sleep_timer_custom">Özel süre</string>
+    <string name="player_sleep_timer_custom_length">Özel: %1$s</string>
+    <string name="player_sleep_timer_stops">Durma saati: %1$s (%2$s sonra)</string>
+    <string name="player_sleep_timer_stops_at">Durma saati: %1$s</string>
+    <string name="player_sleep_timer_held">Duraklatıldığı sürece bekletilir</string>
+    <string name="player_sleep_timer_time_left">%1$s kaldı</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">%1$s dakika ekle</item>
+        <item quantity="other">%1$s dakika ekle</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Başlat</string>
+    <string name="player_sleep_timer_turn_off">Kapat</string>
+    <string name="player_sleep_timer_change">Değiştir</string>
+    <string name="player_sleep_timer_done">Bitti</string>
+    <string name="player_sleep_timer_minutes">Dakika</string>
+    <string name="player_sleep_timer_minutes_range">%1$s ile %2$s dakika arasında</string>
+    <string name="player_sleep_timer_set">Ayarla</string>
+
+    <string name="player_record">Kaydı başlat</string>
+    <string name="player_start_recording_title">Kayıt başlatılsın mı?</string>
+    <string name="player_start_recording_text">%1$s, kaydı durdurana kadar kaydedilecek.</string>
+    <string name="player_start_recording_text_limit">%1$s, kaydı durdurana veya %2$s kayıt sınırınıza ulaşana kadar kaydedilecek.</string>
+    <string name="player_cannot_record">Bu istasyonun biçimi kaydedilemiyor</string>
+    <string name="player_recording_time_size">Kaydediliyor · %1$s · %2$s</string>
+
+    <string name="station_details_station">İstasyon</string>
+    <string name="station_details_stream">Yayın</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Ad</string>
+    <string name="station_details_logo">Logo adresi</string>
+    <string name="station_details_website">Web sitesi</string>
+    <string name="station_details_tags">Etiketler</string>
+    <string name="station_details_country">Ülke</string>
+    <string name="station_details_region">Bölge</string>
+    <string name="station_details_languages">Diller</string>
+    <string name="station_details_stream_address">Yayın adresi</string>
+    <string name="station_details_resolved_address">Çözümlenen adres</string>
+    <string name="station_details_format">Biçim</string>
+    <string name="station_details_bitrate">Bit hızı</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">İstasyon kimliği</string>
+    <string name="station_details_votes">Oylar</string>
+    <string name="station_details_clicks">Tıklamalar</string>
+    <string name="station_details_last_check">Son denetim</string>
+    <string name="station_details_last_check_passed">Son denetim başarılı</string>
+    <string name="station_details_last_passed_check">Son başarılı denetim</string>
+    <string name="station_details_last_change">Son değişiklik</string>
+    <string name="station_details_latitude">Enlem</string>
+    <string name="station_details_longitude">Boylam</string>
+    <string name="station_details_yes">Evet</string>
+    <string name="station_details_no">Hayır</string>
+    <string name="station_details_copy">%1$s alanını kopyala</string>
+</resources>

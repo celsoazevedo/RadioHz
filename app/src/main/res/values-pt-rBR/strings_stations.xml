@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Buscar estações</string>
+
+    <string name="stations_filters">Filtros</string>
+    <string name="stations_close">Fechar</string>
+    <string name="stations_filter_country">País</string>
+    <string name="stations_filter_language">Idioma</string>
+    <string name="stations_filter_genre">Gênero</string>
+    <string name="stations_filter_any">Qualquer</string>
+    <string name="stations_filter_change">Alterar</string>
+    <string name="stations_sort">Ordem</string>
+    <string name="stations_sort_popular">Popularidade</string>
+    <string name="stations_sort_name">Nome</string>
+
+    <string name="stations_popular_in">Populares · %1$s</string>
+    <string name="stations_popular_worldwide">Populares no mundo</string>
+    <string name="stations_popular_in_language">Populares em %1$s</string>
+    <string name="stations_most_voted">Mais votadas</string>
+    <string name="stations_new">Estações novas</string>
+
+    <string name="stations_genres">Gêneros</string>
+    <string name="stations_show_all_genres">Mostrar todos os gêneros</string>
+    <string name="stations_countries">Países</string>
+    <string name="stations_show_all_countries">Mostrar todos os países</string>
+    <string name="stations_countries_empty">Nenhum país encontrado</string>
+    <string name="stations_countries_error">Não foi possível carregar os países</string>
+
+    <string name="stations_empty">Nenhuma estação encontrada</string>
+    <string name="stations_search_add_hint">Não encontrou? Adicione pelo menu.</string>
+    <string name="stations_error">Não foi possível carregar as estações</string>
+    <string name="stations_languages_empty">Nenhum idioma encontrado</string>
+    <string name="stations_languages_error">Não foi possível carregar os idiomas</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Notícias</string>
+    <!-- Talk radio; Brazil also says "rádio falada", too long for a chip. -->
+    <string name="stations_genre_talk">Debates</string>
+    <string name="stations_genre_dance">Dance</string>
+    <!-- Radio stations in Brazil call oldies "flashback". -->
+    <string name="stations_genre_oldies">Flashback</string>
+    <string name="stations_genre_classical">Clássica</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Eletrônica</string>
+    <!-- "Country" alone does not mean a country in Portuguese. -->
+    <string name="stations_genre_country">Country</string>
+</resources>

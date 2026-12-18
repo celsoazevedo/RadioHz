@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's icon: the Blue theme's colour behind the mark (docs/design-system.md, the app icon).
+     Adaptive, so it serves every mask, round included. The monochrome layer, for themed icons, is
+     the mark itself: the launcher keeps only its shape and colours it. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>

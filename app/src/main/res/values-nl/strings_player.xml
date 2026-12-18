@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Wordt nu afgespeeld</string>
+    <string name="player_close">Speler sluiten</string>
+
+    <string name="player_nothing_playing">Er wordt niets afgespeeld</string>
+    <string name="player_choose_station">Kies een zender om te gaan luisteren.</string>
+
+    <string name="player_more_options">Meer opties voor de speler</string>
+    <string name="player_visit_website">Website bezoeken</string>
+    <string name="player_view_on_radio_browser">Weergeven op Radio Browser</string>
+    <string name="player_station_details">Zenderdetails</string>
+
+    <string name="player_chip_live">LIVE</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">Live</string>
+    <string name="player_chip_recording_description">Opname</string>
+
+    <string name="player_show_songs_played">Nummers gedraaid op %1$s weergeven</string>
+    <string name="player_songs_played">Nummers gedraaid op %1$s</string>
+
+    <string name="player_connecting">Verbinding maken</string>
+    <string name="player_reconnecting">Opnieuw verbinding maken</string>
+    <string name="player_waiting_for_network">Wachten op netwerk</string>
+    <string name="player_error">Kan deze zender niet afspelen</string>
+
+    <string name="player_sleep_timer">Slaaptimer</string>
+    <string name="player_sleep_timer_left">Slaaptimer: nog %1$s</string>
+    <string name="player_sleep_timer_after">Na</string>
+    <string name="player_sleep_timer_at_a_time">Op een tijdstip</string>
+    <string name="player_sleep_timer_custom">Eigen duur</string>
+    <string name="player_sleep_timer_custom_length">Eigen duur: %1$s</string>
+    <string name="player_sleep_timer_stops">Stopt om %1$s, over %2$s</string>
+    <string name="player_sleep_timer_stops_at">Stopt om %1$s</string>
+    <string name="player_sleep_timer_held">Wacht tijdens pauze</string>
+    <string name="player_sleep_timer_time_left">Nog %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">%1$s minuut toevoegen</item>
+        <item quantity="other">%1$s minuten toevoegen</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Starten</string>
+    <string name="player_sleep_timer_turn_off">Uitschakelen</string>
+    <string name="player_sleep_timer_change">Wijzigen</string>
+    <string name="player_sleep_timer_done">Klaar</string>
+    <string name="player_sleep_timer_minutes">Minuten</string>
+    <string name="player_sleep_timer_minutes_range">Van %1$s tot %2$s minuten</string>
+    <string name="player_sleep_timer_set">Instellen</string>
+
+    <string name="player_record">Opnemen</string>
+    <string name="player_start_recording_title">Opname starten?</string>
+    <string name="player_start_recording_text">%1$s wordt opgenomen totdat u de opname stopt.</string>
+    <string name="player_start_recording_text_limit">%1$s wordt opgenomen totdat u de opname stopt of uw opnamelimiet van %2$s is bereikt.</string>
+    <string name="player_cannot_record">De indeling van deze zender kan niet worden opgenomen</string>
+    <string name="player_recording_time_size">Opname · %1$s · %2$s</string>
+
+    <string name="station_details_station">Zender</string>
+    <string name="station_details_stream">Stream</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Naam</string>
+    <string name="station_details_logo">Logo-adres</string>
+    <string name="station_details_website">Website</string>
+    <string name="station_details_tags">Tags</string>
+    <string name="station_details_country">Land</string>
+    <string name="station_details_region">Regio</string>
+    <string name="station_details_languages">Talen</string>
+    <string name="station_details_stream_address">Streamadres</string>
+    <string name="station_details_resolved_address">Omgezet adres</string>
+    <string name="station_details_format">Indeling</string>
+    <string name="station_details_bitrate">Bitrate</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">Zender-ID</string>
+    <string name="station_details_votes">Stemmen</string>
+    <string name="station_details_clicks">Kliks</string>
+    <string name="station_details_last_check">Laatste controle</string>
+    <string name="station_details_last_check_passed">Laatste controle geslaagd</string>
+    <string name="station_details_last_passed_check">Laatste geslaagde controle</string>
+    <string name="station_details_last_change">Laatst gewijzigd</string>
+    <string name="station_details_latitude">Breedtegraad</string>
+    <string name="station_details_longitude">Lengtegraad</string>
+    <string name="station_details_yes">Ja</string>
+    <string name="station_details_no">Nee</string>
+    <string name="station_details_copy">%1$s kopiëren</string>
+</resources>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">ファイルアプリで %1$s を開いてください</string>
+    <string name="recordings_empty">録音はまだありません</string>
+    <string name="recordings_empty_detail">放送局を録音するには、再生してからプレーヤーの「録音」をタップしてください。</string>
+    <string name="recordings_error">録音を読み込めませんでした</string>
+
+    <string name="recordings_saved">保存済み</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">SDカードを利用できません</string>
+    <string name="recordings_usb_drive_not_available">USBドライブを利用できません</string>
+    <string name="recordings_storage_not_available">ストレージを利用できません</string>
+    <string name="recordings_insert_sd_card">この録音を再生するには、SDカードを挿入してください。</string>
+    <string name="recordings_connect_usb_drive">この録音を再生するには、USBドライブを接続してください。</string>
+    <string name="recordings_connect_storage">この録音を再生するには、録音が保存されているストレージを接続してください。</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">プレーヤーを開く</string>
+    <string name="recordings_close_player">プレーヤーを閉じる</string>
+    <string name="recordings_more_options">%1$sの録音（%2$s）のその他のオプション</string>
+    <string name="recordings_menu_share">共有</string>
+    <string name="recordings_open_with">別のアプリで開く</string>
+    <string name="recordings_details">詳細</string>
+    <string name="recordings_delete">削除</string>
+    <string name="recordings_delete_title">録音を削除しますか？</string>
+    <string name="recordings_delete_text">%2$sの%1$sの録音がこのデバイスから削除されます。この操作は元に戻せません。</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="other">録音%1$s件を削除しますか？</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="other">このデバイスから削除されます。この操作は元に戻せません。</item>
+    </plurals>
+    <string name="recordings_delete_message">録音を削除しました</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="other">録音%1$s件を削除しました</item>
+    </plurals>
+
+    <string name="recording_details_title">録音の詳細</string>
+    <string name="recording_details_station">放送局</string>
+    <string name="recording_details_recorded">録音日時</string>
+    <string name="recording_details_length">長さ</string>
+    <string name="recording_details_size">サイズ</string>
+    <string name="recording_details_status">状態</string>
+    <string name="recording_details_finished">完了</string>
+    <string name="recording_details_in_progress">録音中</string>
+    <string name="recording_details_audio">音声</string>
+    <string name="recording_details_format">形式</string>
+    <string name="recording_details_bitrate">平均ビットレート</string>
+    <string name="recording_details_sample_rate">サンプリングレート</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">チャンネル</string>
+    <string name="recording_details_mono">モノラル</string>
+    <string name="recording_details_stereo">ステレオ</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="other">%1$sチャンネル</item>
+    </plurals>
+    <string name="recording_details_file">ファイル</string>
+    <string name="recording_details_file_name">ファイル名</string>
+    <string name="recording_details_place">保存先</string>
+    <string name="recording_details_chosen_folder">選択したフォルダ</string>
+</resources>

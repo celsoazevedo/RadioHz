@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="history_tab_listening">सुनना</string>
+    <string name="history_tab_tracks">ट्रैक</string>
+    <string name="history_tab_recordings">रिकॉर्डिंग</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s गाना</item>
+        <item quantity="other">%1$s गाने</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">%1$s चलाएं</string>
+    <string name="history_copy_song">%1$s कॉपी करें</string>
+    <string name="history_show_songs">गाने दिखाएं</string>
+    <string name="history_listen">सुनें</string>
+
+    <string name="history_listening_empty">अभी तक सुनने का कोई इतिहास नहीं</string>
+    <string name="history_listening_error">आपके सुनने का इतिहास लोड नहीं हो सका</string>
+    <string name="history_tracks_empty">अभी तक कोई गाना नहीं सुना गया</string>
+    <string name="history_tracks_empty_station">इस स्टेशन पर अभी तक कोई गाना नहीं सुना गया</string>
+    <string name="history_tracks_error">आपके सुने हुए गाने लोड नहीं हो सके</string>
+    <string name="history_retry_beside">सूची के बगल वाले गानों के लिए फिर से कोशिश करें</string>
+    <string name="history_session_no_songs">कोई गाना नहीं</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">सुनने के इतिहास से %1$s आइटम मिटाएं?</item>
+        <item quantity="other">सुनने के इतिहास से %1$s आइटम मिटाएं?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">%1$s गाना मिटाएं?</item>
+        <item quantity="other">%1$s गाने मिटाएं?</item>
+    </plurals>
+    <!-- A selection is never empty, so "one" is only ever 1 here. -->
+    <plurals name="history_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">इसे इस डिवाइस से मिटा दिया जाएगा। इसे वापस नहीं किया जा सकता।</item>
+        <item quantity="other">इन्हें इस डिवाइस से मिटा दिया जाएगा। इसे वापस नहीं किया जा सकता।</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">सुनने के इतिहास से %1$s आइटम मिटाया गया</item>
+        <item quantity="other">सुनने के इतिहास से %1$s आइटम मिटाए गए</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s गाना मिटाया गया</item>
+        <item quantity="other">%1$s गाने मिटाए गए</item>
+    </plurals>
+</resources>

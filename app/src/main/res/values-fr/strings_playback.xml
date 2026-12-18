@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (France): text of the playback notification and the lock screen. -->
+<resources>
+    <string name="playback_notification_channel">Lecture</string>
+    <string name="playback_close">Fermer</string>
+    <string name="playback_saved_recording">Enregistrement sauvegardé</string>
+    <string name="playback_live_radio">Radio en direct</string>
+</resources>

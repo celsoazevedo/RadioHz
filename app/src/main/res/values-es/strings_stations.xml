@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Buscar emisoras</string>
+
+    <string name="stations_filters">Filtros</string>
+    <string name="stations_close">Cerrar</string>
+    <string name="stations_filter_country">País</string>
+    <string name="stations_filter_language">Idioma</string>
+    <string name="stations_filter_genre">Género</string>
+    <string name="stations_filter_any">Cualquiera</string>
+    <string name="stations_filter_change">Cambiar</string>
+    <string name="stations_sort">Ordenar</string>
+    <string name="stations_sort_popular">Popularidad</string>
+    <string name="stations_sort_name">Nombre</string>
+
+    <string name="stations_popular_in">Populares en %1$s</string>
+    <string name="stations_popular_worldwide">Populares en el mundo</string>
+    <string name="stations_popular_in_language">Populares en %1$s</string>
+    <string name="stations_most_voted">Más votadas</string>
+    <string name="stations_new">Emisoras nuevas</string>
+
+    <string name="stations_genres">Géneros</string>
+    <string name="stations_show_all_genres">Ver todos los géneros</string>
+    <string name="stations_countries">Países</string>
+    <string name="stations_show_all_countries">Ver todos los países</string>
+    <string name="stations_countries_empty">No se han encontrado países</string>
+    <string name="stations_countries_error">No se han podido cargar los países</string>
+
+    <string name="stations_empty">No se han encontrado emisoras</string>
+    <string name="stations_search_add_hint">¿No la encuentra? Añádala desde el menú.</string>
+    <string name="stations_error">No se han podido cargar las emisoras</string>
+    <string name="stations_languages_empty">No se han encontrado idiomas</string>
+    <string name="stations_languages_error">No se han podido cargar los idiomas</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Noticias</string>
+    <!-- Talk radio is known in Spain by its main form, the "tertulia". -->
+    <string name="stations_genre_talk">Tertulias</string>
+    <string name="stations_genre_dance">Dance</string>
+    <!-- "Oldies" is the name Spanish radio uses for the genre; "Clásicos" would be confused with
+         "Clásica" (classical music). -->
+    <string name="stations_genre_oldies">Oldies</string>
+    <string name="stations_genre_classical">Clásica</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Electrónica</string>
+    <!-- "Country" alone is unambiguous in Spanish, where a country is "país". -->
+    <string name="stations_genre_country">Country</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic: the playback notification. -->
+<resources>
+    <string name="playback_notification_channel">التشغيل</string>
+    <string name="playback_close">إغلاق</string>
+    <string name="playback_saved_recording">تسجيل محفوظ</string>
+    <string name="playback_live_radio">راديو مباشر</string>
+</resources>

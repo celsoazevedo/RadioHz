@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">Buka aplikasi File dan buka %1$s</string>
+    <string name="recordings_empty">Belum ada rekaman</string>
+    <string name="recordings_empty_detail">Untuk merekam stasiun, putar stasiun tersebut, lalu tekan Rekam di pemutar.</string>
+    <string name="recordings_error">Tidak dapat membaca rekaman Anda</string>
+
+    <string name="recordings_saved">Tersimpan</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">Kartu SD tidak tersedia</string>
+    <string name="recordings_usb_drive_not_available">Drive USB tidak tersedia</string>
+    <string name="recordings_storage_not_available">Penyimpanan tidak tersedia</string>
+    <string name="recordings_insert_sd_card">Masukkan kartu SD untuk memutar rekaman ini.</string>
+    <string name="recordings_connect_usb_drive">Sambungkan drive USB untuk memutar rekaman ini.</string>
+    <string name="recordings_connect_storage">Sambungkan penyimpanan tempat rekaman ini berada untuk memutarnya.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Buka pemutar</string>
+    <string name="recordings_close_player">Tutup pemutar</string>
+    <string name="recordings_more_options">Opsi lainnya untuk rekaman %1$s (%2$s)</string>
+    <string name="recordings_menu_share">Bagikan</string>
+    <string name="recordings_open_with">Buka di aplikasi lain</string>
+    <string name="recordings_details">Detail</string>
+    <string name="recordings_delete">Hapus</string>
+    <string name="recordings_delete_title">Hapus rekaman?</string>
+    <string name="recordings_delete_text">Rekaman %1$s (%2$s) akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="other">Hapus %1$s rekaman?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="other">Rekaman ini akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</item>
+    </plurals>
+    <string name="recordings_delete_message">Rekaman dihapus</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="other">%1$s rekaman dihapus</item>
+    </plurals>
+
+    <string name="recording_details_title">Detail rekaman</string>
+    <string name="recording_details_station">Stasiun</string>
+    <string name="recording_details_recorded">Direkam</string>
+    <string name="recording_details_length">Durasi</string>
+    <string name="recording_details_size">Ukuran</string>
+    <string name="recording_details_status">Status</string>
+    <string name="recording_details_finished">Selesai</string>
+    <string name="recording_details_in_progress">Sedang berlangsung</string>
+    <string name="recording_details_audio">Audio</string>
+    <string name="recording_details_format">Format</string>
+    <string name="recording_details_bitrate">Bitrate rata-rata</string>
+    <string name="recording_details_sample_rate">Sample rate</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Kanal</string>
+    <string name="recording_details_mono">Mono</string>
+    <string name="recording_details_stereo">Stereo</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="other">%1$s kanal</item>
+    </plurals>
+    <string name="recording_details_file">File</string>
+    <string name="recording_details_file_name">Nama file</string>
+    <string name="recording_details_place">Disimpan di</string>
+    <string name="recording_details_chosen_folder">Folder yang Anda pilih</string>
+</resources>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Zenders</string>
+    <string name="tab_favourites">Favorieten</string>
+    <string name="tab_history">Geschiedenis</string>
+    <string name="tab_recordings">Opnamen</string>
+
+    <string name="more_options">Meer opties</string>
+    <string name="menu_add_station">Een zender toevoegen</string>
+    <string name="menu_settings">Instellingen</string>
+    <string name="menu_help">Help</string>
+    <string name="menu_about">Over</string>
+    <string name="menu_exit">Afsluiten</string>
+
+    <string name="end_recording_title">Opname stoppen?</string>
+    <string name="end_recording_text">De lopende opname wordt gestopt. Het bestand blijft bewaard.</string>
+
+    <string name="back">Terug</string>
+    <string name="cancel">Annuleren</string>
+    <string name="play">Afspelen</string>
+    <string name="pause">Pauzeren</string>
+
+    <string name="add_to_favourites">Toevoegen aan favorieten</string>
+    <string name="remove_from_favourites">Verwijderen uit favorieten</string>
+    <string name="add_station_to_favourites">%1$s toevoegen aan favorieten</string>
+    <string name="remove_station_from_favourites">%1$s verwijderen uit favorieten</string>
+    <string name="favourite_added">%1$s toegevoegd aan favorieten</string>
+    <string name="favourite_removed">%1$s verwijderd uit favorieten</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="remove_favourite_title">Verwijderen uit favorieten?</string>
+    <string name="remove_favourite_text">%1$s wordt uit uw favorieten verwijderd.</string>
+    <string name="remove">Verwijderen</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">%1$s zender verwijderen uit favorieten?</item>
+        <item quantity="other">%1$s zenders verwijderen uit favorieten?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s zender wordt uit uw favorieten verwijderd.</item>
+        <item quantity="other">%1$s zenders worden uit uw favorieten verwijderd.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s zender verwijderd uit favorieten</item>
+        <item quantity="other">%1$s zenders verwijderd uit favorieten</item>
+    </plurals>
+
+    <string name="selection_close">Selectie sluiten</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s geselecteerd</item>
+        <item quantity="other">%1$s geselecteerd</item>
+    </plurals>
+    <string name="select_all">Alles selecteren</string>
+    <string name="select">Selecteren</string>
+    <string name="deselect">Selectie opheffen</string>
+
+    <string name="delete_history">Geschiedenis verwijderen</string>
+    <string name="delete_history_listening">Luistergeschiedenis</string>
+    <string name="delete_history_tracks">Nummers</string>
+    <string name="delete_history_recordings">Opnamen</string>
+    <string name="delete">Verwijderen</string>
+    <string name="delete_history_confirm_title">Definitief verwijderen?</string>
+    <string name="delete_history_confirm_all">Uw luistergeschiedenis, nummers en opnamen worden van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="delete_history_confirm_listening_tracks">Uw luistergeschiedenis en nummers worden van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="delete_history_confirm_listening_recordings">Uw luistergeschiedenis en opnamen worden van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="delete_history_confirm_tracks_recordings">Uw nummers en opnamen worden van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="delete_history_confirm_listening">Uw luistergeschiedenis wordt van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="delete_history_confirm_tracks">Uw nummers worden van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="delete_history_confirm_recordings">Uw opnamen worden van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="history_deleted">Geschiedenis verwijderd</string>
+
+    <string name="playing_now">Speelt nu</string>
+    <string name="station_source_own">Uw zender</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Laden</string>
+    <string name="retry">Opnieuw proberen</string>
+    <string name="retry_named">%1$s opnieuw proberen</string>
+    <string name="could_not_update">Kan niet bijwerken</string>
+    <string name="could_not_load_more">Kan niet meer laden</string>
+
+    <string name="no_song_info">Geen nummerinfo</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Opgeslagen opname · %1$s</string>
+    <string name="recording_could_not_play">Kan deze opname niet afspelen</string>
+    <string name="recording_position">Positie</string>
+    <string name="recording_position_of">%1$s van %2$s</string>
+    <string name="recording_back_10">10 seconden terug</string>
+    <string name="recording_forward_10">10 seconden vooruit</string>
+    <string name="recording_time">Opname · %1$s</string>
+    <string name="stop_recording">Opname stoppen</string>
+    <string name="stop">Stoppen</string>
+
+    <string name="clear_filter">Filter wissen</string>
+
+    <string name="clear_search">Zoekopdracht wissen</string>
+
+    <string name="sort_by">Sortering: %1$s</string>
+
+    <string name="show_all">Alles weergeven</string>
+
+    <string name="open_player">Speler openen</string>
+
+    <string name="no_browser">Dit apparaat heeft geen app om webpagina\'s te openen</string>
+
+    <string name="change_failed">Kan de wijziging niet doorvoeren. Probeer het opnieuw.</string>
+
+    <string name="copied">Gekopieerd</string>
+
+    <string name="day_today">Vandaag</string>
+    <string name="day_yesterday">Gisteren</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - nu</string>
+
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kilobytes">%1$s kB</string>
+    <string name="size_megabytes">%1$s MB</string>
+    <string name="size_gigabytes">%1$s GB</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s bestand</item>
+        <item quantity="other">%1$s bestanden</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s vrij</string>
+    <string name="storage_not_available">Niet beschikbaar</string>
+    <string name="open_folder">De map openen</string>
+
+    <string name="message_low_space">De opname is gestopt omdat het apparaat weinig opslagruimte heeft. Het bestand is bewaard.</string>
+    <string name="message_recording_not_started">Kan de opname niet starten. Het apparaat heeft mogelijk te weinig opslagruimte.</string>
+    <string name="message_recording_lost">Een opname is door een andere app verwijderd voordat deze klaar was.</string>
+    <string name="message_recording_interrupted">De opname is gestopt omdat de stream is gewijzigd of niet op tijd kon worden opgeslagen. Het bestand is bewaard.</string>
+    <string name="message_stopped_after_6_hours">Opname gestopt na 6 uur.</string>
+    <string name="message_stopped_after_12_hours">Opname gestopt na 12 uur.</string>
+    <string name="message_stopped_after_24_hours">Opname gestopt na 24 uur.</string>
+    <string name="message_stopped_after_48_hours">Opname gestopt na 48 uur.</string>
+    <string name="message_sd_card_not_available">De sd-kaart is niet beschikbaar, daarom wordt deze opname op dit apparaat opgeslagen in Music/RadioHz.</string>
+    <string name="message_usb_drive_not_available">De usb-stick is niet beschikbaar, daarom wordt deze opname op dit apparaat opgeslagen in Music/RadioHz.</string>
+    <string name="message_folder_not_available">De gekozen map is niet beschikbaar, daarom wordt deze opname op dit apparaat opgeslagen in Music/RadioHz.</string>
+    <string name="message_data_lost_some_history">Een deel van uw geschiedenis kon niet worden gelezen en is verloren gegaan. Uw favorieten zijn bewaard.</string>
+    <string name="message_data_lost_history">Uw geschiedenis kon niet worden gelezen en is verloren gegaan. Uw favorieten zijn bewaard.</string>
+    <string name="message_data_lost_some_favourites">Een deel van uw favorieten kon niet worden gelezen en is verloren gegaan. Uw geschiedenis is bewaard.</string>
+    <string name="message_data_lost_some_of_both">Een deel van uw favorieten en geschiedenis kon niet worden gelezen en is verloren gegaan. De rest is bewaard.</string>
+    <string name="message_data_lost_some_favourites_and_history">Uw geschiedenis en een deel van uw favorieten konden niet worden gelezen en zijn verloren gegaan.</string>
+    <string name="message_data_lost_favourites">Uw favorieten konden niet worden gelezen en zijn verloren gegaan. Uw geschiedenis is bewaard.</string>
+    <string name="message_data_lost_favourites_and_some_history">Uw favorieten en een deel van uw geschiedenis konden niet worden gelezen en zijn verloren gegaan.</string>
+    <string name="message_data_lost_all">Uw favorieten en geschiedenis konden niet worden gelezen en zijn verloren gegaan.</string>
+    <string name="settings_unread">Kan uw instellingen niet lezen</string>
+    <string name="message_settings_reset">Uw instellingen konden niet worden gelezen en zijn teruggezet.</string>
+</resources>

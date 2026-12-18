@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">自定义顺序</string>
+    <string name="favourites_sort_name">名称</string>
+    <string name="favourites_sort_recently_played">最近播放</string>
+    <string name="favourites_sort_recently_added">最近添加</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="other">%1$s 个电台</item>
+    </plurals>
+
+    <string name="favourites_show_grid">以网格形式显示</string>
+    <string name="favourites_show_list">以列表形式显示</string>
+
+    <string name="favourites_empty">暂无收藏</string>
+    <string name="favourites_empty_detail">点按电台上的心形按钮，即可将其添加到这里。</string>
+    <string name="favourites_find_stations">查找电台</string>
+    <string name="favourites_error">无法读取收藏</string>
+
+    <string name="favourites_open_menu">打开菜单</string>
+    <string name="favourites_reorder">调整顺序</string>
+    <string name="favourites_done">完成</string>
+    <string name="favourites_move_up">上移</string>
+    <string name="favourites_move_down">下移</string>
+    <plurals name="favourites_place">
+        <item quantity="other">第 %1$s 个，共 %2$s 个</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="other">正在播放，第 %1$s 个，共 %2$s 个</item>
+    </plurals>
+</resources>

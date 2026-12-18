@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Stasiun</string>
+    <string name="tab_favourites">Favorit</string>
+    <string name="tab_history">Riwayat</string>
+    <string name="tab_recordings">Rekaman</string>
+
+    <string name="more_options">Opsi lainnya</string>
+    <string name="menu_add_station">Tambahkan stasiun</string>
+    <string name="menu_settings">Setelan</string>
+    <string name="menu_help">Bantuan</string>
+    <string name="menu_about">Tentang</string>
+    <string name="menu_exit">Keluar</string>
+
+    <string name="end_recording_title">Hentikan rekaman?</string>
+    <string name="end_recording_text">Rekaman yang sedang berlangsung akan dihentikan. File rekaman akan tetap disimpan.</string>
+
+    <string name="back">Kembali</string>
+    <string name="cancel">Batal</string>
+    <string name="play">Putar</string>
+    <string name="pause">Jeda</string>
+
+    <string name="add_to_favourites">Tambahkan ke favorit</string>
+    <string name="remove_from_favourites">Hapus dari favorit</string>
+    <string name="add_station_to_favourites">Tambahkan %1$s ke favorit</string>
+    <string name="remove_station_from_favourites">Hapus %1$s dari favorit</string>
+    <string name="favourite_added">%1$s ditambahkan ke favorit</string>
+    <string name="favourite_removed">%1$s dihapus dari favorit</string>
+    <string name="undo">Urungkan</string>
+    <string name="remove_favourite_title">Hapus dari favorit?</string>
+    <string name="remove_favourite_text">%1$s akan dihapus dari favorit Anda.</string>
+    <string name="remove">Hapus</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="other">Hapus %1$s stasiun dari favorit?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="other">%1$s stasiun akan dihapus dari favorit Anda.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="other">%1$s stasiun dihapus dari favorit</item>
+    </plurals>
+
+    <string name="selection_close">Tutup pilihan</string>
+    <plurals name="selection_count">
+        <item quantity="other">%1$s dipilih</item>
+    </plurals>
+    <string name="select_all">Pilih semua</string>
+    <string name="select">Pilih</string>
+    <string name="deselect">Batalkan pilihan</string>
+
+    <string name="delete_history">Hapus riwayat</string>
+    <string name="delete_history_listening">Riwayat mendengarkan</string>
+    <string name="delete_history_tracks">Lagu</string>
+    <string name="delete_history_recordings">Rekaman</string>
+    <string name="delete">Hapus</string>
+    <string name="delete_history_confirm_title">Hapus selamanya?</string>
+    <string name="delete_history_confirm_all">Riwayat mendengarkan, lagu, dan rekaman Anda akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="delete_history_confirm_listening_tracks">Riwayat mendengarkan dan lagu Anda akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="delete_history_confirm_listening_recordings">Riwayat mendengarkan dan rekaman Anda akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="delete_history_confirm_tracks_recordings">Lagu dan rekaman Anda akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="delete_history_confirm_listening">Riwayat mendengarkan Anda akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="delete_history_confirm_tracks">Lagu Anda akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="delete_history_confirm_recordings">Rekaman Anda akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="history_deleted">Riwayat dihapus</string>
+
+    <string name="playing_now">Sedang diputar</string>
+    <string name="station_source_own">Stasiun Anda</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Memuat</string>
+    <string name="retry">Coba lagi</string>
+    <string name="retry_named">Coba lagi: %1$s</string>
+    <string name="could_not_update">Tidak dapat memperbarui</string>
+    <string name="could_not_load_more">Tidak dapat memuat lebih banyak</string>
+
+    <string name="no_song_info">Tidak ada info lagu</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Rekaman tersimpan · %1$s</string>
+    <string name="recording_could_not_play">Tidak dapat memutar rekaman ini</string>
+    <string name="recording_position">Posisi</string>
+    <string name="recording_position_of">%1$s dari %2$s</string>
+    <string name="recording_back_10">Mundur 10 detik</string>
+    <string name="recording_forward_10">Maju 10 detik</string>
+    <string name="recording_time">Merekam · %1$s</string>
+    <string name="stop_recording">Hentikan rekaman</string>
+    <string name="stop">Hentikan</string>
+
+    <string name="clear_filter">Hapus filter</string>
+
+    <string name="clear_search">Hapus penelusuran</string>
+
+    <string name="sort_by">Urutkan: %1$s</string>
+
+    <string name="show_all">Tampilkan semua</string>
+
+    <string name="open_player">Buka pemutar</string>
+
+    <string name="no_browser">Perangkat ini tidak memiliki aplikasi untuk membuka halaman web</string>
+
+    <string name="change_failed">Perubahan tidak dapat dilakukan. Silakan coba lagi.</string>
+
+    <string name="copied">Disalin</string>
+
+    <string name="day_today">Hari ini</string>
+    <string name="day_yesterday">Kemarin</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - sekarang</string>
+
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kilobytes">%1$s kB</string>
+    <string name="size_megabytes">%1$s MB</string>
+    <string name="size_gigabytes">%1$s GB</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="other">%1$s file</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s tersedia</string>
+    <string name="storage_not_available">Tidak tersedia</string>
+    <string name="open_folder">Buka folder</string>
+
+    <string name="message_low_space">Perekaman dihentikan karena ruang penyimpanan perangkat hampir penuh. File tetap disimpan.</string>
+    <string name="message_recording_not_started">Tidak dapat memulai perekaman. Ruang penyimpanan perangkat mungkin hampir penuh.</string>
+    <string name="message_recording_lost">Sebuah rekaman dihapus oleh aplikasi lain sebelum selesai.</string>
+    <string name="message_recording_interrupted">Perekaman dihentikan karena stream berubah atau tidak dapat disimpan tepat waktu. File tetap disimpan.</string>
+    <string name="message_stopped_after_6_hours">Perekaman dihentikan setelah 6 jam.</string>
+    <string name="message_stopped_after_12_hours">Perekaman dihentikan setelah 12 jam.</string>
+    <string name="message_stopped_after_24_hours">Perekaman dihentikan setelah 24 jam.</string>
+    <string name="message_stopped_after_48_hours">Perekaman dihentikan setelah 48 jam.</string>
+    <string name="message_sd_card_not_available">Kartu SD tidak tersedia, sehingga rekaman ini disimpan di Music/RadioHz pada perangkat ini.</string>
+    <string name="message_usb_drive_not_available">Drive USB tidak tersedia, sehingga rekaman ini disimpan di Music/RadioHz pada perangkat ini.</string>
+    <string name="message_folder_not_available">Folder yang dipilih tidak tersedia, sehingga rekaman ini disimpan di Music/RadioHz pada perangkat ini.</string>
+    <string name="message_data_lost_some_history">Sebagian riwayat Anda tidak dapat dibaca dan hilang. Favorit Anda tetap tersimpan.</string>
+    <string name="message_data_lost_history">Riwayat Anda tidak dapat dibaca dan hilang. Favorit Anda tetap tersimpan.</string>
+    <string name="message_data_lost_some_favourites">Sebagian favorit Anda tidak dapat dibaca dan hilang. Riwayat Anda tetap tersimpan.</string>
+    <string name="message_data_lost_some_of_both">Sebagian favorit dan riwayat Anda tidak dapat dibaca dan hilang. Sisanya tetap tersimpan.</string>
+    <string name="message_data_lost_some_favourites_and_history">Riwayat Anda dan sebagian favorit Anda tidak dapat dibaca dan hilang.</string>
+    <string name="message_data_lost_favourites">Favorit Anda tidak dapat dibaca dan hilang. Riwayat Anda tetap tersimpan.</string>
+    <string name="message_data_lost_favourites_and_some_history">Favorit Anda dan sebagian riwayat Anda tidak dapat dibaca dan hilang.</string>
+    <string name="message_data_lost_all">Favorit dan riwayat Anda tidak dapat dibaca dan hilang.</string>
+    <string name="settings_unread">Tidak dapat membaca setelan Anda</string>
+    <string name="message_settings_reset">Setelan Anda tidak dapat dibaca dan telah diatur ulang.</string>
+</resources>

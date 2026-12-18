@@ -1,0 +1,145 @@
+package com.celsoazevedo.radiohz.ui
+
+import android.net.ConnectivityManager
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.lifecycle.Lifecycle
+import androidx.room.Room
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.RadioHzApplication
+import com.celsoazevedo.radiohz.RadioHzGraph
+import com.celsoazevedo.radiohz.data.DataGraph
+import com.celsoazevedo.radiohz.data.HttpClientFactory
+import com.celsoazevedo.radiohz.data.api.ServerDns
+import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
+import com.celsoazevedo.radiohz.data.networkCapabilities
+import com.celsoazevedo.radiohz.testing.SampleData
+import com.celsoazevedo.radiohz.testing.TEST_USER_AGENT
+import com.celsoazevedo.radiohz.ui.navigation.Destination
+import java.net.UnknownHostException
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+/**
+ * The app starts with the real application and the real app graph and shows its first page. The
+ * graph is built through the test seam (docs/testing.md, the seam and its guard) with its two ways
+ * to the network closed: the client factory looks no name up and may contact no address, and the
+ * DNS that finds radio-browser's servers answers nothing. So the test cannot reach the network,
+ * whatever the app does, and every try is kept. On a phone without internet the app must make none.
+ * The graph's background work is stopped before the test ends.
+ */
+@RunWith(AndroidJUnit4::class)
+@Config(application = AppStartTest.App::class)
+class AppStartTest {
+    /** The real application, building the real graph over the app's database file. */
+    class App : RadioHzApplication() {
+        /** Each time the app tried to look a name up or to contact an address, in order. */
+        val tries = CopyOnWriteArrayList<String>()
+
+        lateinit var database: RadioHzDatabase
+            private set
+
+        override fun createGraph(): RadioHzGraph {
+            database =
+                Room.databaseBuilder(this, RadioHzDatabase::class.java, RadioHzDatabase.FILE_NAME)
+                    .build()
+            val clients =
+                HttpClientFactory(
+                    { TEST_USER_AGENT },
+                    { name -> refuse("look up $name") },
+                    { address ->
+                        tries += "contact $address"
+                        false
+                    },
+                )
+            val serverDns =
+                ServerDns(
+                    addressesOf = { name -> refuse("look up $name") },
+                    nameOf = { address -> refuse("name $address") },
+                )
+            val data =
+                DataGraph(this, database, clients, HttpClientFactory::apiClient, serverDns, 443)
+            return RadioHzGraph(this, data)
+        }
+
+        private fun refuse(attempt: String): Nothing {
+            tries += attempt
+            throw UnknownHostException(attempt)
+        }
+    }
+
+    @get:Rule val compose = createEmptyComposeRule()
+
+    private val app = ApplicationProvider.getApplicationContext<App>()
+
+    /** Whether the phone has internet, as the test set it. */
+    private var online = false
+
+    @After
+    fun stopTheGraph() {
+        runBlocking { app.graph.stopBackgroundWork() }
+        app.database.close()
+        // Checked once the background work has ended, so no try can still be on its way.
+        if (!online) assertEquals(emptyList<String>(), app.tries.toList())
+    }
+
+    @Test
+    fun startsOnItsFirstPageWithTheRealGraphAndNoNetwork() {
+        setOnline(false)
+
+        startAndShowTheFirstPage()
+    }
+
+    /**
+     * Online, a station refresh, as the player asks for one, tries the network: the try is kept and
+     * refused, so the test above would see any try the app made without internet.
+     */
+    @Test
+    fun everyTryAtTheNetworkIsKeptAndRefused() {
+        setOnline(true)
+        startAndShowTheFirstPage()
+
+        runBlocking { app.graph.stations.refreshStation(SampleData.harbourJazz.id) }
+
+        assertTrue(app.tries.toString(), "look up all.api.radio-browser.info" in app.tries)
+    }
+
+    private fun setOnline(internet: Boolean) {
+        online = internet
+        val connectivity = app.getSystemService(ConnectivityManager::class.java)
+        shadowOf(connectivity)
+            .setNetworkCapabilities(connectivity.activeNetwork, networkCapabilities(internet))
+    }
+
+    private fun startAndShowTheFirstPage() {
+        val firstPage = Destination.Stations.toString()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { assertEquals(Lifecycle.State.RESUMED, it.lifecycle.currentState) }
+            // The frame draws once the settings are read, which happens off the main thread.
+            compose.waitUntil(FIRST_PAGE_GUARD) {
+                compose.onAllNodesWithTag(firstPage).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag(firstPage).assertIsDisplayed()
+        }
+    }
+
+    companion object {
+        /**
+         * The guard over the app's first start in a test process, its database and settings opened
+         * for the first time: nearly a second on a recent Mac (docs/testing.md, limits on time).
+         */
+        const val FIRST_PAGE_GUARD = 30_000L
+    }
+}

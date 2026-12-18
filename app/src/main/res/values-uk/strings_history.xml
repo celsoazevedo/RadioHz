@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="history_tab_listening">Прослухане</string>
+    <string name="history_tab_tracks">Треки</string>
+    <string name="history_tab_recordings">Записи</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s пісня</item>
+        <item quantity="few">%1$s пісні</item>
+        <item quantity="many">%1$s пісень</item>
+        <item quantity="other">%1$s пісні</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Відтворити станцію %1$s</string>
+    <string name="history_copy_song">Копіювати пісню %1$s</string>
+    <string name="history_show_songs">Показати пісні</string>
+    <string name="history_listen">Слухати</string>
+
+    <string name="history_listening_empty">Історії прослуховування ще немає</string>
+    <string name="history_listening_error">Не вдалося прочитати історію прослуховування</string>
+    <string name="history_tracks_empty">Прослуханих пісень ще немає</string>
+    <string name="history_tracks_empty_station">На цій станції ще немає прослуханих пісень</string>
+    <string name="history_tracks_error">Не вдалося прочитати прослухані пісні</string>
+    <string name="history_retry_beside">Повторити завантаження пісень поруч зі списком</string>
+    <string name="history_session_no_songs">Немає пісень</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Видалити %1$s елемент з історії прослуховування?</item>
+        <item quantity="few">Видалити %1$s елементи з історії прослуховування?</item>
+        <item quantity="many">Видалити %1$s елементів з історії прослуховування?</item>
+        <item quantity="other">Видалити %1$s елемента з історії прослуховування?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Видалити %1$s пісню?</item>
+        <item quantity="few">Видалити %1$s пісні?</item>
+        <item quantity="many">Видалити %1$s пісень?</item>
+        <item quantity="other">Видалити %1$s пісні?</item>
+    </plurals>
+    <!-- Every quantity reads the same, since "one" also counts 21, 31 and so on. -->
+    <plurals name="history_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Буде видалено з цього пристрою. Цю дію не можна скасувати.</item>
+        <item quantity="few">Буде видалено з цього пристрою. Цю дію не можна скасувати.</item>
+        <item quantity="many">Буде видалено з цього пристрою. Цю дію не можна скасувати.</item>
+        <item quantity="other">Буде видалено з цього пристрою. Цю дію не можна скасувати.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s елемент видалено з історії прослуховування</item>
+        <item quantity="few">%1$s елементи видалено з історії прослуховування</item>
+        <item quantity="many">%1$s елементів видалено з історії прослуховування</item>
+        <item quantity="other">%1$s елемента видалено з історії прослуховування</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s пісню видалено</item>
+        <item quantity="few">%1$s пісні видалено</item>
+        <item quantity="many">%1$s пісень видалено</item>
+        <item quantity="other">%1$s пісні видалено</item>
+    </plurals>
+</resources>

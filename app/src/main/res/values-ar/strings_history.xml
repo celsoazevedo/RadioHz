@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic: History, with Listening, Tracks and a session's songs. -->
+<resources>
+    <string name="history_tab_listening">الاستماع</string>
+    <string name="history_tab_tracks">الأغاني</string>
+    <string name="history_tab_recordings">التسجيلات</string>
+
+    <string name="history_span_and_songs">%1$s • %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="zero">%1$s أغنية</item>
+        <item quantity="one">أغنية واحدة</item>
+        <item quantity="two">%1$s أغنيتان</item>
+        <item quantity="few">%1$s أغانٍ</item>
+        <item quantity="many">%1$s أغنية</item>
+        <item quantity="other">%1$s أغنية</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s • %2$s</string>
+
+    <string name="history_play_station">تشغيل %1$s</string>
+    <string name="history_copy_song">نسخ %1$s</string>
+    <string name="history_show_songs">عرض الأغاني</string>
+    <string name="history_listen">استماع</string>
+
+    <string name="history_listening_empty">لا يوجد سجل استماع بعد</string>
+    <string name="history_listening_error">تعذرت قراءة سجل الاستماع</string>
+    <string name="history_tracks_empty">لا توجد أغانٍ مسموعة بعد</string>
+    <string name="history_tracks_empty_station">لا توجد أغانٍ مسموعة على هذه المحطة بعد</string>
+    <string name="history_tracks_error">تعذرت قراءة الأغاني المسموعة</string>
+    <string name="history_retry_beside">إعادة محاولة تحميل الأغاني بجانب القائمة</string>
+    <string name="history_session_no_songs">لا توجد أغانٍ</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="zero">حذف %1$s عنصرًا من سجل الاستماع؟</item>
+        <item quantity="one">حذف عنصر واحد من سجل الاستماع؟</item>
+        <item quantity="two">حذف عنصرين من سجل الاستماع؟</item>
+        <item quantity="few">حذف %1$s عناصر من سجل الاستماع؟</item>
+        <item quantity="many">حذف %1$s عنصرًا من سجل الاستماع؟</item>
+        <item quantity="other">حذف %1$s عنصرًا من سجل الاستماع؟</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="zero">حذف %1$s أغنية؟</item>
+        <item quantity="one">حذف أغنية واحدة؟</item>
+        <item quantity="two">حذف أغنيتين؟</item>
+        <item quantity="few">حذف %1$s أغانٍ؟</item>
+        <item quantity="many">حذف %1$s أغنية؟</item>
+        <item quantity="other">حذف %1$s أغنية؟</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="zero">سيتم حذفها من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
+        <item quantity="one">سيتم حذفه من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
+        <item quantity="two">سيتم حذفهما من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
+        <item quantity="few">سيتم حذفها من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
+        <item quantity="many">سيتم حذفها من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
+        <item quantity="other">سيتم حذفها من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="zero">تم حذف %1$s عنصرًا من سجل الاستماع</item>
+        <item quantity="one">تم حذف عنصر واحد من سجل الاستماع</item>
+        <item quantity="two">تم حذف عنصرين من سجل الاستماع</item>
+        <item quantity="few">تم حذف %1$s عناصر من سجل الاستماع</item>
+        <item quantity="many">تم حذف %1$s عنصرًا من سجل الاستماع</item>
+        <item quantity="other">تم حذف %1$s عنصرًا من سجل الاستماع</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="zero">تم حذف %1$s أغنية</item>
+        <item quantity="one">تم حذف أغنية واحدة</item>
+        <item quantity="two">تم حذف أغنيتين</item>
+        <item quantity="few">تم حذف %1$s أغانٍ</item>
+        <item quantity="many">تم حذف %1$s أغنية</item>
+        <item quantity="other">تم حذف %1$s أغنية</item>
+    </plurals>
+</resources>

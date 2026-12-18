@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Kendi sıranız</string>
+    <string name="favourites_sort_name">Ad</string>
+    <string name="favourites_sort_recently_played">Son çalınanlar</string>
+    <string name="favourites_sort_recently_added">Son eklenenler</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s istasyon</item>
+        <item quantity="other">%1$s istasyon</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Izgara olarak göster</string>
+    <string name="favourites_show_list">Liste olarak göster</string>
+
+    <string name="favourites_empty">Henüz favori yok</string>
+    <string name="favourites_empty_detail">Bir istasyonu buraya eklemek için istasyondaki kalbe dokunun.</string>
+    <string name="favourites_find_stations">İstasyon bul</string>
+    <string name="favourites_error">Favorileriniz okunamadı</string>
+
+    <string name="favourites_open_menu">Menüyü açmak</string>
+    <string name="favourites_reorder">Yeniden sırala</string>
+    <string name="favourites_done">Bitti</string>
+    <string name="favourites_move_up">Yukarı taşı</string>
+    <string name="favourites_move_down">Aşağı taşı</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Sıra %1$s, toplam %2$s</item>
+        <item quantity="other">Sıra %1$s, toplam %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Şu an çalıyor, sıra %1$s, toplam %2$s</item>
+        <item quantity="other">Şu an çalıyor, sıra %1$s, toplam %2$s</item>
+    </plurals>
+</resources>

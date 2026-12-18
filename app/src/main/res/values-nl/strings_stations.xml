@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Zenders zoeken</string>
+
+    <string name="stations_filters">Filters</string>
+    <string name="stations_close">Sluiten</string>
+    <string name="stations_filter_country">Land</string>
+    <string name="stations_filter_language">Taal</string>
+    <string name="stations_filter_genre">Genre</string>
+    <string name="stations_filter_any">Alle</string>
+    <string name="stations_filter_change">Wijzigen</string>
+    <string name="stations_sort">Sorteren</string>
+    <string name="stations_sort_popular">Populair</string>
+    <string name="stations_sort_name">Naam</string>
+
+    <string name="stations_popular_in">Populair in %1$s</string>
+    <string name="stations_popular_worldwide">Populair wereldwijd</string>
+    <string name="stations_popular_in_language">Populair in het %1$s</string>
+    <string name="stations_most_voted">Meest gestemd</string>
+    <string name="stations_new">Nieuwe zenders</string>
+
+    <string name="stations_genres">Genres</string>
+    <string name="stations_show_all_genres">Alle genres weergeven</string>
+    <string name="stations_countries">Landen</string>
+    <string name="stations_show_all_countries">Alle landen weergeven</string>
+    <string name="stations_countries_empty">Geen landen gevonden</string>
+    <string name="stations_countries_error">Kan landen niet laden</string>
+
+    <string name="stations_empty">Geen zenders gevonden</string>
+    <string name="stations_search_add_hint">Niet te vinden? Voeg de zender toe via het menu.</string>
+    <string name="stations_error">Kan zenders niet laden</string>
+    <string name="stations_languages_empty">Geen talen gevonden</string>
+    <string name="stations_languages_error">Kan talen niet laden</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Nieuws</string>
+    <string name="stations_genre_talk">Praatradio</string>
+    <string name="stations_genre_dance">Dance</string>
+    <string name="stations_genre_oldies">Oldies</string>
+    <string name="stations_genre_classical">Klassiek</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Elektronisch</string>
+    <string name="stations_genre_country">Country</string>
+</resources>

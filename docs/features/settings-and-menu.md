@@ -1,0 +1,434 @@
+# Settings and the menu pages
+
+The pages the app menu opens: Add a station (its page and the form), Settings (with Appearance, Language, Country, Sources, Playback, Recording options, Export backup and Import backup), Help, and About (with Open-source licences). The menu itself and Exit are in [frame-and-navigation.md](frame-and-navigation.md). Every setting, its default and its effect is in [settings.md](../settings.md).
+
+The code is in `ui/settings`: one screen and one view model for each of Settings, Appearance, Country, Sources, Playback, Recording options, Export backup, Import backup, a station's form, Open-source licences and a licence's text, and the screens of Language and Add a station, which have none: Language reads the app's languages and the choice from Android and the app's resources (`ui/AppLanguage.kt`), and Add a station shows only text from the app. The windows of Start page and Keep history, Playback's two windows, the six windows of Recording options, and Sources' Update the list, are the shared `ChoiceDialog` ([design-system.md](../design-system.md#states-messages-and-dialogs)), in the frame every window shares; the form's window for a logo's web address is the shared `AddressDialog`, in the same frame. Settings' Delete history is the shared `DeleteHistoryDialogs` with its `DeleteHistoryViewModel` ([design-system.md](../design-system.md#states-messages-and-dialogs)), which History's title bar opens too. Help and About show only text and values the app holds, so they have no view model. `TransferMessages`, which the frame calls, tells how a backup transfer ended; `StationSavedMessage`, which the frame calls too, shows the message after a station is saved.
+
+## Settings
+
+### What it shows
+
+A page with a back button and the title "Settings", in groups, each a group of rounded items under its heading ([design-system.md](../design-system.md#groups)), each item led by its icon in a tonal circle (in brackets):
+
+| Group | Items |
+|---|---|
+| General | Appearance (`ic_palette`), showing the theme and mode ("Blue · System"), or "Wallpaper colours" in place of the theme while it is on; Language (`ic_language`), only while the app has more than one language, showing the language chosen, named in itself ("Deutsch"), or "Automatic · English (United Kingdom)" with the language Automatic shows now, named the same way; Country (`ic_flag`), showing the choice ("Portugal", or "Automatic · United Kingdom" with the country Automatic gives; "Automatic" alone when it gives none); Start page (`ic_home`), showing the page the app opens on ("Stations"), by the name its tab has now, or "Automatic · Favourites" or "Automatic · Stations" with the page Automatic gives now; Sources (`ic_radio`), "Where stations come from"; Playback (`ic_network_check`), "Buffering and reconnecting" |
+| History | History (`ic_history`), a switch, with "Your saved history is kept. To delete it, use Delete history." under it; Keep history (`ic_auto_delete`), showing the period ("3 months"), only while History is on; Delete history (`ic_delete`) |
+| Recording | Recording (`ic_fiber_manual_record_filled`, the record dot), a switch, with "Your recordings are kept. To delete them, use Delete recordings." under it; Recording options (`ic_instant_mix`), only while Recording is on, showing its choices in short: how long recordings are kept, where they are saved and, when the phone can convert, the recording format ("Forever · On this device · Automatic"); Delete recordings (`ic_delete`), which reads "No saved recordings" under it, and cannot be tapped, while there is no saved recording |
+| App data | Clear cache (`ic_delete_sweep`), showing the space used ("12.3 MB used"); Export backup (`ic_upload`); Import backup (`ic_download`) |
+
+An item that comes or goes with a switch opens or closes its room, and the items beside it take their new corners steadily. Recording options names the place chosen alone ("On this device", "SD card", "USB drive", or the chosen folder's name), or, while it is not there, which ("SD card not available", "USB drive not available", or "Storage not available" for a folder); the places, the folder's name, whether the place chosen is there and the formats the phone can convert to are the player's, read as the page opens, the place again when the place chosen changes ([Settings › Recording options](#settings--recording-options)). The page shows once the settings, the space used and these are read: nothing shows before them. Delete recordings knows whether there is a saved recording from the recordings' list, the recording in progress not counted.
+
+While an export runs, Export backup reads how far it has gone, "Exporting · 45%"; while a file chosen to import is read, or imported, Import backup reads "Reading the file · 45%" ("Reading the file" alone while the share is not known, over an indeterminate indicator) or "Importing · 45%"; each over a linear progress indicator that shows the same ([data.md](../data.md#progress)). The share goes up in place. This holds from the moment it starts until it ends, and on the page opened again while it runs, since the page shows what the data layer is running ([data.md](../data.md#backup)). Both items still open their pages, which show the transfer too. While it runs, the frame also shows a slim line on every page, and TalkBack hears "Exporting backup", "Reading the backup file" or "Importing backup" once, as it starts ([frame-and-navigation.md](frame-and-navigation.md#states)); the item is not a live region, so the share is not read out as it goes up.
+
+### Actions
+
+| Item | Result |
+|---|---|
+| Appearance | Opens Settings › Appearance |
+| Language | Opens Settings › Language ([below](#settings--language)) |
+| Country | Opens Settings › Country |
+| Start page | Opens the Start page window: Automatic first, with "Favourites if you have any, otherwise Stations" under it, then Stations, Favourites and the third tab, as the tabs show them (History, Recordings, or none while both are off), the choice in use chosen. A choice applies at once and closes the window; the app opens on it from then on ([settings.md](../settings.md)) |
+| Sources | Opens Settings › Sources |
+| Playback | Opens Settings › Playback |
+| History switch | Turns the saving of listening history and tracks on or off ([data.md](../data.md#history)). The tabs follow at once ([frame-and-navigation.md](frame-and-navigation.md#what-it-shows)): off, Listening and Tracks go from History, which becomes Recordings, or goes with Recording off too; a session's songs open on their own page leave the back stack. What is saved is kept |
+| Keep history | Opens the Keep history window: Forever, 1 year, 6 months, 3 months, 1 month, the period in use chosen. A choice applies at once and closes the window; the deleting is done at the next start ([data.md](../data.md#retention)) |
+| Delete history | Opens the Delete history window, the same as History's title bar opens ([history.md](history.md#delete-history)): Listening history, Tracks and Recordings, all ticked, then "Delete forever?", then the deletion, which keeps what is playing now and the recording in progress, and says "History deleted". The window keeps its three choices whatever is switched off, since what is saved is kept |
+| Recording switch | Turns recording on or off. Off: Record goes from Now playing ([player.md](player.md#what-it-shows)), the Recordings tab goes ([frame-and-navigation.md](frame-and-navigation.md#what-it-shows)), and a recording in progress stops and keeps its file, as Stop does ([playback.md](../playback.md#ending-a-recording)); recordings stay in their folder. Recording options goes with it, and comes back as it was, its choices kept |
+| Recording options | Opens Settings › Recording options |
+| Delete recordings | Asks first ("Delete all recordings?"), then deletes every saved recording, its file and its row, each through the player, as a single delete is ([recordings.md](recordings.md#actions)), which stops one that is playing first; the recording in progress is kept. A recording on storage that is not there loses its row only, and its file stays. Then it says how many: "3 recordings deleted" ("1 recording deleted" for one). Not offered while there is no saved recording; the recordings stay whatever Recording is |
+| Clear cache | Deletes cached station lists, search results, the languages, the countries with stations and logos, except favourites' logos, the radio-browser server names found, and the Icecast directory's list, without asking ([data.md](../data.md#clear-cache)); what shows, or is opened next, is fetched again, with its logos, and nothing from before shows. It then gives the space used before and after: "Cache cleared: 12.3 MB before, 1.2 MB now. Logos of favourites are kept." When it deleted an Icecast directory's list, the message adds "The Icecast directory's list will be downloaded again." The item shows the new space used |
+| Export backup | Opens Settings › Export backup ([below](#settings--export-backup)) |
+| Import backup | Opens Settings › Import backup ([below](#settings--import-backup)) |
+
+The questions:
+
+| Question | Text | Buttons |
+|---|---|---|
+| Delete all recordings? | Your recordings will be deleted from where they are saved. This cannot be undone. | Cancel, Delete |
+
+The windows of Start page and Keep history each have the setting's name as their title, then their choices as a group of rounded items, each a radio button row, the choice in use highlighted, and Cancel; Cancel, Back or a tap outside closes them and changes nothing. A window open and the questions are kept through a rotation.
+
+### Backup transfers
+
+- No storage permission: the file picker grants the app the one file chosen. The data layer opens, writes and reads it ([data.md](../data.md#backup)); the page tells it which file.
+- A picker closed without a file does nothing.
+- An export or import that has started finishes even if the page is left meanwhile, so an export is never left half written and an import that was confirmed is never dropped. The page opened again before it ends shows it as in progress until then.
+- The user is told how each transfer ended, once, wherever they are: the frame shows its message in the app's snackbar, on whichever page is open when it ends, Settings or another, for the snackbar's long duration, one message at a time. If the app is not on screen then, the message shows when it is next on screen. The message is marked shown when its snackbar has gone, and is not shown again; one cut short because the app left the screen shows again next time. The data layer keeps the message owed in memory only ([data.md](../data.md#backup)), so none outlives the process.
+- If the process ends during a transfer, nothing is owed: when the app is opened again, it shows no message and Settings shows no transfer in progress. An import changed nothing, or, if the process ended just after its database change, left the file's favourites, history and tracks with the old settings ([data.md](../data.md#import)); an export may have left the chosen file part-written, which import refuses as damaged ([data.md](../data.md#export)).
+- Reading a file chosen to import is given up when its page is left before the file is read, which owes nothing; a file read waits on its page for the user, and leaving the page, or choosing another file, forgets it ([data.md](../data.md#import)).
+- If another transfer reaches the data layer first, as one started on a page opened again just before the first reached it, the data layer refuses the later one, and the user is told it could not save the backup (the file the picker made is deleted) or could not make the change.
+- Each outcome has its own message:
+
+| Outcome | Message |
+|---|---|
+| Exported | Backup saved |
+| The file could not be opened or written | Could not save the backup. Please try again. The file it opened, or the empty one the picker made, is deleted, so no partial backup is left; a file chosen to replace that it did not open is kept ([data.md](../data.md#export)) |
+| Imported | Backup imported |
+| Not a backup, or damaged | This file is not a RadioHz backup, or it is damaged. Nothing was changed. |
+| A record over its size cap, or more settings records than their cap ([data.md](../data.md#caps-and-time-outs)) | This file is too large to import. Nothing was changed. |
+| Too little free space for the file's copy or its data ([data.md](../data.md#import)) | There is not enough free space on this device to import this backup. Nothing was changed. |
+| From a newer version of the app | This backup comes from a newer version of RadioHz. Update the app to import it. Nothing was changed. |
+| The file could not be opened, or could not be read to its end | Could not open the file. Nothing was changed. |
+| The import failed for another reason | Could not make the change. Please try again. |
+| The phone has no file picker | This phone has no app for choosing files |
+
+A failed delete or Clear cache says "Could not make the change. Please try again."
+
+## Settings › Playback
+
+How stations play ([playback.md](../playback.md#live-behaviour)). A page with a back button and the title "Playback", one group of two items, each led by its icon in a tonal circle and showing its choice:
+
+| Item | Shows | Result |
+|---|---|---|
+| Buffer before playing (`ic_speed`) | "Shorter", "Standard" or "Longer" | Opens the Buffer before playing window: "How much of a station is loaded before it plays. More takes longer to start, but cuts out less when the connection is weak or changes." over the choices; Shorter, with "Starts quickest, but may cut out on a weak connection." under it; Standard, with "Starts quickly and rarely cuts out."; Longer, with "Takes a few seconds longer to start, but cuts out least."; the choice in use chosen |
+| Keep trying for (`ic_update`) | "2 minutes", "10 minutes" or "Until you stop it" | Opens the Keep trying for window: "If a station stops, how long to keep reconnecting before giving up." over the choices; 2 minutes; 10 minutes; Until you stop it, with "After 2 minutes, it tries only while the device is awake, to save battery." under it; the choice in use chosen |
+
+A choice applies at once and closes its window; Cancel, Back and a tap outside close it with nothing changed. The window open stays open through a rotation. A write that fails says "Could not make the change. Please try again." in the snackbar. Nothing shows before the settings are read.
+
+## Settings › Recording options
+
+### What it shows
+
+A page with a back button and the title "Recording options", opened from Settings' Recording options while Recording is on. Each choice but Continue after a pause is the same kind of item: a row with its icon in a tonal circle, its name, and its value under it, which opens the shared choice window ([design-system.md](../design-system.md#states-messages-and-dialogs)). Three groups, with no headings:
+
+| Group | Items |
+|---|---|
+| Where and how long | Keep recordings (`ic_auto_delete`), showing the period ("Forever"); Save recordings to (`ic_folder`), showing the place and its folder: "On this device · Music/RadioHz", "SD card · Music/RadioHz", "USB drive · Music/RadioHz", or the chosen folder's name, or "Not available" while the place chosen is not there, as an SD card taken out or a chosen folder deleted; recordings then go to the phone ([playback.md](../playback.md#where-files-go)) |
+| When a recording ends | Recording limit (`ic_timer`), showing the limit ("No limit", "6 hours"); Continue after a pause (`ic_resume`), a switch, with "Keeps recording to the same file after a pause or a long loss of network. When off, the recording ends instead." under it. Both decide when a recording stops, so they sit together |
+| The format | Recording format (`ic_sync_alt`), showing Automatic or Always convert; Converted format (`ic_audio_file`), showing the format ("Opus"); Bitrate (`ic_speed`), showing the converted format's bitrate ("96 kbps"), not shown for FLAC. Over the group, in line with the text inside it, in the page's supporting style (`bodyMedium`, `onSurfaceVariant`), the note "Recordings keep the station's own audio format when possible. Otherwise, they are converted to the format you choose below. To force a conversion of every recording, choose Always convert." The group and its note show only when the device can convert to at least one format |
+
+The places offered, the chosen folder's name and whether the place chosen is there are the player's (`RadioPlayer.recordingStorage`), read as the page opens and again when the place chosen changes; an SD card put in or taken out while the page shows appears the next time it opens. The formats offered are the player's (`RadioPlayer.convertedFormats`), read once as the page opens. The page shows once the settings and these are read: nothing shows before them. A stored converted format the phone cannot encode shows as the one used in its place ([settings.md](../settings.md#rules)). Bitrate opens its room under Converted format as Opus or AAC is chosen, and closes it as FLAC is, the items beside it taking their new corners steadily.
+
+Recording is never off while the page opens, since Settings offers it only while Recording is on. Should Recording go off while it shows, as by a backup imported, the page stays as it is, and its choices still apply when Recording is next on.
+
+The window open and the question are kept through a rotation, and so is the place on the page.
+
+### Actions
+
+Each row but Continue after a pause opens its window, titled with the row's name: its choices as a group of rounded items, each a radio button row, the choice in use highlighted, and Cancel. A choice applies at once and closes the window; it applies from the next recording, except Recording limit, which applies to the recording in progress too ([settings.md](../settings.md)). Cancel, Back or a tap outside closes it and changes nothing. Continue after a pause is a switch, which the whole row toggles.
+
+| Item | Its window |
+|---|---|
+| Keep recordings | Forever, 1 year, 6 months, 3 months, 1 month. Forever applies at once. Any other period asks first ("Delete older recordings?"); Delete applies it and deletes at once the saved recordings older than it, and from then on at each start ([data.md](../data.md#retention)); Cancel changes nothing |
+| Save recordings to | On this device, SD card and USB drive, each with "Music/RadioHz" under it, the SD card and the USB drive only while one is there or chosen, then Choose a folder…, with the chosen folder's name under it while it is chosen. The place chosen says "Not available" in place of its line while it is not there. On this device, SD card or USB drive is chosen at once. Choose a folder… closes the window and opens the system's folder picker, at the folder chosen before, if any; also while it is chosen, to choose another. A folder on the phone, an SD card or a USB drive is chosen and applies from the next recording; one from anywhere else, as a cloud service, is refused with "Choose a folder on this device, an SD card or a USB drive.", and the place stays as it was. Closing the picker changes nothing. A phone with no folder picker says so, as for a backup |
+| Recording limit | 6 hours, 12 hours, 24 hours, 48 hours, No limit. A recording that reaches the limit stops and keeps its file, with "Recording stopped after 6 hours." (the limit named); one already past a limit chosen while it runs stops at once ([playback.md](../playback.md#recording-limit)) |
+| Continue after a pause (a switch, no window) | Off, the default: the user's Pause, from anywhere, ends a recording as Stop does, keeping the file, without asking, and so do 5 minutes waiting for the network. On: a pause holds the recording, and Play continues the same file; a wait for the network holds it however long. It applies at once, to the recording in progress too: switched off while a pause holds a recording, that recording ends; switched off during a wait for the network, the 5 minutes count from the start of the wait ([playback.md](../playback.md#ending-a-recording)) |
+| Recording format | Automatic, with "Converts only when needed" under it, and Always convert, with "Converts every recording" under it |
+| Converted format | Opus, AAC, FLAC, those the phone has an encoder for, with the note "Converting uses more battery and may slightly reduce quality." over them, and under each its description: Opus "Open, small, good quality", AAC "Plays almost everywhere", FLAC "Lossless, large files" |
+| Bitrate | The converted format's bitrates: 64, 96, 128, 160, 192 kbps |
+
+The question:
+
+| Question | Text | Buttons |
+|---|---|---|
+| Delete older recordings? | Recordings older than 3 months will be deleted from this device, now and from then on. (The period chosen is named: 1 year, 6 months, 3 months or 1 month.) | Cancel, Delete |
+
+A failed write says "Could not make the change. Please try again."
+
+## Settings › Appearance
+
+### What it shows
+
+1. A back button and the title "Appearance".
+2. **Mode**, a group of two items: the mode, System, Light, Dark, side by side as Material's connected button group: equal buttons 2 dp apart, the outer corners of System and Dark fully round, the inner corners small. The selected one is filled in the accent colour and fully round, Material's checked shape for the group, so that the choice is not shown by colour alone; the others tonal. Each keeps its shape when pressed (`ChoiceButtonGroup`, [design-system.md](../design-system.md#controls)). Then **Pure black**, a switch, "Black backgrounds when dark".
+3. **Colour**, a group of two items: **Wallpaper colours**, a switch, "Use your device's colours instead"; then a swatch for each of the nine themes. Each swatch is a circle showing the theme's colours (its primary colour over its secondary and tertiary containers, from its light scheme in every mode), with its name under it. The selected one has a ring and a tick; the others have a thin edge in the outline colour, so that a pale circle shows where it ends on its group. Three swatches share a row (Orange, Yellow, Lime; Green, Teal, Blue; Purple, Pink, Graphite), or fewer when the window is narrow or their names need the room, as at large text sizes. Right to left, the swatches run from the right; the circle itself is not mirrored, since its parts show colours, not a direction. While Wallpaper colours is on, the swatches are dimmed (to Material's disabled opacity, 38%) and cannot be chosen, and still show which theme is kept for when it goes off. On phones older than Android 12 the switch is not shown, and the group holds the swatches alone.
+
+The themes and modes are described in [design-system.md](../design-system.md#colour).
+
+The place on the page is kept through a rotation and when Android ends the app in the background.
+
+### Actions
+
+| Action | Result |
+|---|---|
+| Wallpaper colours switch | On: the app takes the phone's wallpaper colours at once, and the swatches dim. Off: the theme chosen applies again |
+| Tap a swatch | Applies that theme at once; not while Wallpaper colours is on |
+| Tap a mode | Applies it at once |
+| Pure black switch | Turns black backgrounds on or off for dark mode |
+
+A failed write says "Could not make the change. Please try again."
+
+## Settings › Language
+
+Shown while the app has more than one language ([settings.md](../settings.md#language)).
+
+### What it shows
+
+1. A back button and the title "Language".
+2. Automatic, with "The device's language, or English if the app does not have it" under it, in a group of its own.
+3. Each language the app has, in one group: the one that serves the device's language first, then the others sorted by name in the language the app is shown in.
+
+Each is a radio button; the choice in use is selected, and highlighted in its group. The list has no search bar, unlike Country's: it holds about 25 languages, each named in itself, so a search typed in the app's script would not find most of them, and the list is short enough to scroll.
+
+Each language is named in itself, with a capital first letter by its own rules ("Français", "Deutsch", "日本語"), and with its region only where the app has the language in more than one ("English (United Kingdom)", "Português (Brasil)"). The names are Android's, except where the language's speakers call it otherwise ([text.md](../text.md#translation)). Each name is marked as text in its language, so that TalkBack reads it in that language's voice, "日本語" in Japanese on a page in English, and the phone draws it in that language's letters.
+
+The place in the list is kept through a rotation and when Android ends the app in the background.
+
+### Actions
+
+| Action | Result |
+|---|---|
+| Tap Automatic or a language | Applies it at once: the app is drawn again in the new language, laid out in its direction, on this page, which stays open, as Country does. Tapping the choice in use changes nothing |
+| Back | Returns to Settings, which shows the new choice |
+
+## Settings › Country
+
+### What it shows
+
+1. A back button and the title "Country".
+2. A line saying what the country is for, in the supporting style (`bodyMedium`, `onSurfaceVariant`): "Sets the country the Stations tab puts first, and its "Popular in" section. Automatic takes it from the SIM, the network or the device's region." These are the country's only effects ([stations.md](stations.md#country)): the search and its country filter do not follow it. While the search bar has text or the keyboard is up, the line goes up under the header, giving its room to the search and its results, which at 200% text or on a short window would otherwise have little room above the keyboard; it comes back once the bar is empty and the keyboard down.
+3. The search bar, "Search countries": the app's one search bar, as on Stations ([design-system.md](../design-system.md#controls)), with no action at its end.
+4. Automatic (the default: from the SIM or network, then the phone's region), showing the country it gives, also while another country is chosen, in a group of its own. When Automatic finds none, it reads "From the SIM, the network or the device's region".
+5. Every country the phone knows, named in the phone's language and sorted by name, in one group. The list comes from the phone, not from radio-browser.
+
+Each is a radio button; the choice is selected, and highlighted in its group.
+
+The typed search and the place in the list are kept through a rotation and when Android ends the app in the background.
+
+### Actions
+
+| Action | Result |
+|---|---|
+| Type in the search bar | Narrows the list, shown from its top, to the countries whose names contain the text, ignoring case and accents ("cote" finds "Côte d'Ivoire"). Automatic is hidden while searching. With no match: "No country has that name" |
+| Clear search | Shows at the end of the bar while it has text. Empties the bar and shows the whole list. The focus stays in the bar, so the keyboard stays up; with a keyboard, the focus goes back to the bar. It is the search bar's own, as on Stations ([design-system.md](../design-system.md#controls)) |
+| Done on the keyboard | Closes the keyboard; the text and the list stay |
+| Tap Automatic or a country | Makes it the country used on the Stations page, at once. The page stays open |
+
+A failed write says "Could not make the change. Please try again."
+
+## Add a station
+
+Stations the user adds are their own, kept on the phone as saved, never updated by radio-browser and never sent to it ([data.md](../data.md#sources)).
+
+### The page
+
+The app menu's Add a station, on every main page and in Now playing's menu, and Settings › Sources › Add a station, open a page of its own over the page shown, as a page opened from it: a back button and the title "Add a station", then its two choices, a group of two rows in the grouped style, each with its icon in a tonal circle (`ic_search`, `ic_link`) and a line under it, shown whole, then under the group, in line with its text, the note "Stations you add are saved only on this device. To help others find them, add them to Radio Browser." Its last words, "add them to Radio Browser", are a link, in the accent colour and underlined, that opens Radio Browser's page for adding a station (https://www.radio-browser.info/add) in the browser, or on a device with no browser says so in the snackbar ("This device has no app for opening web pages"); the app sends Radio Browser nothing. The link's words are a string of their own, put into the note's sentence through its placeholder ([text.md](../text.md#translation)). Sources opens the same page rather than the form, so that Search the directory, the quicker way for most stations, is offered there too, and Back from the form returns to it as from the app menu's.
+
+| Choice | Line under it | Result |
+|---|---|---|
+| Search the directory | Find it in online radio directories. | Opens Stations, as its tab does, with the search bar focused and the keyboard up ([stations.md](stations.md#actions)); the page leaves the back stack with the rest of the tab's pages |
+| Enter its address | Add it with its stream address, the link that plays the station. | Opens the form over the page, as a page opened from it, sliding in along the shared axis ([design-system.md](../design-system.md#motion)). Back from the form returns to the page |
+
+Back closes the page, returning to the page it was opened from. It and the form over it are kept through a rotation and when Android ends the app in the background, as every page is. It works in every window size, beside the rail and beside the Now playing pane, as Settings' pages do ([Window sizes](#window-sizes)).
+
+### The form
+
+A page with a back button and the title "Add a station", opened from Add a station's Enter its address, or "Edit station" for one the user added, opened from Settings › Sources. From the top:
+
+1. **Station**, a group heading, then the station's fields as a group in the grouped style, each an item of it: Material's filled field, with its label and its icon at its start, one line, drawn on the item's colour, its line under the text shown only while it has the focus (`primary`) or an error (`error`), so that the group reads as one calm block and the field being typed in still shows.
+
+   | Field | Icon | Required | Content |
+   |---|---|---|---|
+   | Name | `ic_radio` | Yes | The station's name, cleaned and capped as any station's ([data.md](../data.md#untidy-data)) |
+   | Stream address | `ic_link` | Yes | `http` or `https`. A stream or a playlist. Saved as entered (in its canonical form) and resolved at each play: a playlist is followed by the player as it follows any ([playback.md](../playback.md#stream-addresses)) |
+   | Website (optional) | `ic_public` | No | `http` or `https`; Now playing's Visit website opens it |
+
+   Under the group, in line with its text, the stream address's line: "The link that plays the station, starting with http:// or https://", the words of Add a station's "Enter its address" too.
+2. **Logo (optional)**, a group heading, then a group in the grouped style. Its first item is the logo's card: the logo as it will look, 72 dp, in a logo's rounded shape ([design-system.md](../design-system.md#station-logos)), the radio icon on its colour while there is none; beside it "Logo", and under that what the logo is: "Shown in lists and on Now playing." while there is none, "Image from this device", or the web address, in at most two lines. While there is a logo, the card ends in Remove logo, an icon button (`ic_close`) labelled "Remove logo", which leaves the station without one. Then two rows of the same group, as Settings' rows that open something: each with its icon in a tonal circle and its label, which wraps as it needs, the row growing with it:
+   - **From this device** (`ic_folder`) opens the photo picker. The image is copied into the app, made at most 1024 px on its longer side and kept as WebP ([data.md](../data.md#logos-of-stations-the-user-added)).
+   - **From the web** (`ic_link`) opens the window "Logo from the web" (the shared `AddressDialog`): the field "Logo address", holding the logo's web address while it has one, with the focus and the keyboard for web addresses, then Cancel and Use. Use, and the keyboard's Done, check the address: one that is not an `http` or `https` web address, an empty field included, shows "Enter an address that starts with http:// or https://." under the field, in the error colour, until the text changes; one that is becomes the logo, in its canonical form, and the window closes. Cancel, Back or a tap outside closes it and changes nothing. The address is fetched and stored as radio-browser's logos are, first for the card.
+
+   A station has one logo at a time: the last one set replaces the other, and the card shows it.
+3. **Save**, the whole width less a group's margins: Material's filled button, "Save station" for a station added, "Save" for one edited. Filled rather than tonal, the page's main button elsewhere ([design-system.md](../design-system.md#controls)): it is the one action that completes the form, which Material gives the filled button.
+
+Back, in the header, leaves the form as Cancel would. The keyboard goes from Name to Stream address to Website with Next, and Website's key is Done, which closes it.
+
+No country, language, tags, format or bitrate: the player reads the format and bitrate from the stream. The fields, the logo chosen, and From the web's window with what is typed in it, are kept through a rotation and when Android ends the app in the background.
+
+The form of a station being edited shows once the station is read. One that cannot be read, as in a damaged database, shows "Could not read this station" with Retry in place of the form ([data.md](../data.md#damage-to-each-store)).
+
+The photo picker needs no permission. Where the phone has no photo picker, Android's file picker opens for images instead; with neither, the snackbar says "This device has no app for choosing files". An image that cannot be read or made a logo says "Could not use this image", and the logo stays as it was.
+
+### Save
+
+1. The fields are checked. An empty name shows "Enter a name." under it; a stream address or website that is not an `http` or `https` web address shows "Enter an address that starts with http:// or https://." under it, in the error colour, inside its item. Nothing is saved; typing in any field, or setting or removing the logo, clears the errors. The logo's web address needs no check here: From the web's window checked it.
+2. A station the user added, or a favourite, that already plays from the stream address (as its stream address or its resolved one) is pointed out: "This address is already saved", "Harbour Jazz plays from this address.", with Edit and Save anyway. Editing a station leaves itself out.
+3. The address is tried for up to 8 seconds, as the player would play it ([playback.md](../playback.md#trying-an-address)): Save is replaced by a loading indicator and "Trying the address", centred in its room, which TalkBack reads as it appears. If it does not play: "Could not play this address", "It may be off the air, or the address may be wrong.", with Edit and Save anyway. Edit, Back or a tap outside goes back to the form as it was.
+4. The station is saved. A station added gets a random UUID as its ID and goes into the favourites, at the end of Your order, in one change ([favourites.md](favourites.md#adding-and-removing)). The page closes, and with a station added Add a station under it too, so the flow ends on the page Add a station was opened from, and the frame says, on whichever page is open, for the snackbar's long duration: after one added, "Harbour Jazz added to favourites. Help others find this station: add it to Radio Browser." with "Open Radio Browser", which opens Radio Browser's page for adding a station (https://www.radio-browser.info/add) in the browser; after one changed, "Changes saved". The app sends Radio Browser nothing.
+
+A save that fails says "Could not make the change. Please try again." and the form stays as it was.
+
+## Settings › Sources
+
+A page with a back button and the title "Sources", in three groups:
+
+1. **Radio Browser** (`ic_public`), "The main directory. Always used.", with a switch that is on and cannot be changed, alone in its group.
+2. **Icecast directory** (`ic_radio`), with a switch, off by default ([settings.md](../settings.md)), and under it: "Adds streams from the Icecast directory to your search results. Its list, about 9 MB, is downloaded from time to time while you use the app. Streams you play or add to your favourites are kept on this device." While it is on, under it:
+   - In its group, each opening and closing its room with the switch, each with its icon in a tonal circle, **Update the list** (`ic_event_repeat`), showing the interval chosen ("Every 2 weeks", the default). A tap opens a window titled "Update the list" with Every week, Every 2 weeks and Every month as a group of radio button rows, the one chosen checked and highlighted, and Cancel: choosing one applies it and closes the window.
+   - **Only on Wi-Fi** (`ic_wifi`), a switch, off by default.
+   - **Last updated** (`ic_update`), showing when the list was last downloaded ("Today, 18:32"), or "Not yet" when none is stored, as after Clear cache until the list is downloaded again, with **Update** at its end, Material's tonal button: a clear action of its own, at the end of a row that a tap does not act on, where a text button would read as part of the row's words. Update downloads the list at once, on any network, at most once every 30 seconds ([data.md](../data.md#the-icecast-directory)). While an update runs, whichever started it, and from the moment Update is tapped, the row's line reads "Updating", the button shows Material's circular progress indicator in place of its word, in the word's room, keeping its colours, and cannot be pressed again. Once the update ends, the line shows the time again, and, for an update the user asked for, the snackbar says "List updated", or "Could not update the list. Please try again." when it failed or came within 30 seconds of the last. After an update that fails, the button shows its word again, so the user can try again. Once a list is stored while Sources is open, by Update or by the app's own update, Update goes and the line shows just the new time, so that the directory is not asked again and again. Update comes back when Sources is opened again: from Settings, after it has been left. Sources stays open, and Update gone, while it is on the back stack: through a rotation, a page opened over it and back, and Android ending the app in the background, as the page's saved state keeps the list's time when it opened.
+
+   Switching it on downloads the list as soon as the network allows; switching it off deletes the list ([data.md](../data.md#the-icecast-directory)).
+3. **Your stations**, a group heading, then its group:
+   - Add a station (`ic_add`), which opens Add a station's page ([The page](#the-page)).
+   - The stations the user added, sorted by name in the app's language: each row its logo, its name and its stream address. A tap opens its form, to edit every field. Its three-dot button, "More options for Harbour Jazz", opens a menu: Add to Radio Browser, which opens Radio Browser's page for adding a station in the browser (the app sends nothing), and Delete, in a section of its own, in the error colour.
+
+Delete asks first: "Delete this station?", "Harbour Jazz will be deleted from this device, with its favourite, its listening history and its tracks. Its recordings will stay in Music/RadioHz. This cannot be undone.", Cancel and Delete. Delete removes the station, its favourite, its listening sessions and tracks, and its recordings from History › Recordings, whose files stay in `Music/RadioHz` ([data.md](../data.md#sources)), and says "Harbour Jazz deleted". A station the player has loaded (the one the mini player shows) is not deleted, since what plays is kept: the snackbar says "This station is in the player. Play another station, then delete it." The question stays through a rotation, and goes once its station has gone.
+
+The list is read from the phone: while it is read, and when there are no stations, Your stations shows only Add a station; a read that fails shows "Could not read your stations" with Retry. The page is a lazy list, which lays out only the rows on screen, since backups can bring many stations the user added, with no cap ([data.md](../data.md#import)).
+
+## Settings › Export backup
+
+A page with a back button and the title "Export backup": under the heading "What to back up", a group of the types a backup can hold, each a checkbox row with its icon in a tonal circle, its name and, under it, how many there are on the device, all ticked as the page opens:
+
+| Type | Icon | Count |
+|---|---|---|
+| Favourites | `ic_favorite` | "12 stations" |
+| Stations you added | `ic_radio` | "3 stations" |
+| Listening history | `ic_history` | "340 items", as History › Listening counts them |
+| Tracks | `ic_queue_music` | "1,200 songs" |
+| Settings | `ic_settings` | None |
+
+Then **Export backup**, the page's main button at its foot, Material's filled button the whole width less a group's margins, as the station form's Save; unavailable while nothing is ticked. It opens the system file picker to save the backup, suggesting `RadioHz_Backup_YYYYMMDD-HHMM.json`; the backup, holding only the types ticked ([data.md](../data.md#export)), is written to the file chosen, and the app says "Backup saved". A picker closed without a file does nothing, and a device with no file picker says so ("This device has no app for choosing files"). While a transfer runs, what it does and how far it has gone, "Exporting · 45%", over a determinate linear progress indicator, take the button's place, as the station form's "Trying the address" takes Save's, and the rows cannot be changed; with animations removed, the indicator shows the share without moving. The page opened again while an export runs shows it so. The rows ticked are kept through a rotation.
+
+TalkBack reads each row as one checkbox: its name, its count and whether it is ticked.
+
+## Settings › Import backup
+
+A page with a back button and the title "Import backup", from the top:
+
+1. "Choose a backup file made with RadioHz, on this device or another.", in the page's note style.
+2. **Choose a file**, Material's tonal button with the folder icon (`ic_folder`), the whole width less a group's margins. It opens the system file picker, showing every file, since some providers do not report a JSON file as JSON. A picker closed without a file does nothing, and a device with no file picker says so. While the file is copied and read through, "Reading the file · 45%" ("Reading the file" alone while the share is not known), over the progress indicator, takes its place ([data.md](../data.md#import)). A file refused, as not a backup, too large, from a newer version, unreadable or too big for the free space, shows nothing more: the snackbar says why, and nothing changes. Once a file is chosen, the button reads **Choose another file**; the file chosen next replaces the first, which is forgotten.
+3. Once the file is read, what follows opens its room under the button: under the file's name as a group heading ("Backup file" when its provider gives none), each type the file holds as a checkbox row with its icon and its count, as on Export backup, all ticked; a type the file does not hold is not shown. Then **Import**, the page's main button at its foot, unavailable while nothing is ticked.
+
+Import asks first, "Import this backup?", in words that say what the types ticked do, with Cancel and Import:
+
+| Ticked | Text |
+|---|---|
+| Not Stations you added | What you ticked will be replaced by what is in the backup. This cannot be undone. Recordings will not be changed, and playback will continue. |
+| Stations you added alone | Stations you added that are in the backup will be added to yours. Recordings will not be changed, and playback will continue. |
+| Stations you added and others | Stations you added that are in the backup will be added to yours, and everything else you ticked will be replaced by what is in the backup. This cannot be undone. Recordings will not be changed, and playback will continue. |
+
+Import then imports the types ticked ([data.md](../data.md#import)): favourites, listening history, tracks and settings take the place of the device's, the stations the user added are added to theirs, and the others stay as they were, except that a station the user added that a favourite, session or track imported refers to comes with it, so that nothing ticked is dropped. Recordings are never touched, Keep recordings is never made shorter, and playback goes on. While it runs, "Importing · 45%", over the progress indicator, takes Import's place, and the rows and Choose another file cannot be changed; once it ends, the page shows as before a file was chosen, and the snackbar says how it went ([Backup transfers](#backup-transfers)). The import runs to its end if the page is left. The file read and the question are kept through a rotation; after Android ends the process the file read has gone, and is chosen again.
+
+TalkBack reads the line, then Choose a file, then the file's name, a heading, then each row as one checkbox, its name, its count and whether it is ticked, then Import.
+
+## Help
+
+A short built-in help page, in topics, each a heading in bold and a short text in a card of its own, in plain words for users who are not technical: finding stations; favourites; Now playing, opened from the player at the bottom or open beside the list on larger screens, the song's link and the notification; the sleep timer; adding a station; more stations from the Icecast directory; what happens when the sound stops, and Settings › Playback; history; recording, where recordings are saved (`Music/RadioHz`) and the recording limit; stations that cannot be recorded; backups; what Exit does. It holds the instructions only; Report a problem is on About.
+
+## About
+
+At the top, centred, the app's icon, 88 dp, over the app's name, "RadioHz", and "Version 0.1", its version name. The icon is the app icon as a launcher shows it, drawn from the adaptive icon's two layers, not from a picture: the middle 72 dp of their 108 dp canvas, in a rounded square whose corners are 30% of its side ([design-system.md](../design-system.md#the-app-icon)). TalkBack reads the header once, as the name and the version; the icon is a picture only.
+
+Then three groups: Licence, Source code, Privacy policy and Report a problem; under the heading "Sources", the directories the stations come from, Radio Browser and the Icecast directory; Open-source licences. Each item has its icon in a tonal circle (in brackets), as every item of a group of icon-led items has its icon ([design-system.md](../design-system.md#icons)). The Icecast directory shows whether or not it is switched on in Settings › Sources. The links that open in the browser end in the open-in-browser icon (`ic_open_in_new`). On a small phone at 200%, beside its icon, "radio-browser.info" is too long for the line, so Radio Browser's address wraps after its hyphen, never inside a word: a zero-width space after the hyphen is the place, as Android's line breaker does not break after a hyphen inside a word.
+
+| Item | Content |
+|---|---|
+| Licence (`ic_description`) | MIT. Opens the licence's text in the app ([A licence's text](#about--a-licences-text)) |
+| Source code (`ic_code`) | github.com/celsoazevedo/radiohz, opened in the browser |
+| Privacy policy (`ic_shield`) | "What leaves the device and what is stored on it". Opens the repository's `PRIVACY.md` in the browser (github.com/celsoazevedo/radiohz/blob/main/PRIVACY.md), the address given to Google Play too ([release.md](../release.md#google-play)) |
+| Report a problem (`ic_bug_report`) | github.com/celsoazevedo/radiohz/issues. Opens the project's issue tracker in the browser |
+| Radio Browser (`ic_public`, its icon in Sources) | radio-browser.info. Opens its website in the browser (https://www.radio-browser.info) |
+| Icecast directory (`ic_radio`, its icon in Sources) | dir.xiph.org. Opens its website in the browser (https://dir.xiph.org) |
+| Open-source licences (`ic_info_i`) | "The libraries RadioHz is built with". Opens About › Open-source licences |
+
+The header's lines and every item's lines show whole, at any text size, since they are what the page is for ([design-system.md](../design-system.md#text-length)).
+
+### About › Open-source licences
+
+A back button and the title "Open-source licences", a line saying what the list is, then two groups, each a group of rounded items under its heading:
+
+| Group | Items |
+|---|---|
+| Licence texts | Each licence the libraries use, their notices' included, once, sorted by name: its name and its SPDX identifier ("Apache License 2.0", "Apache-2.0"; 'BSD 3-Clause "New" or "Revised" License', "BSD-3-Clause"; "Mozilla Public License 2.0", "MPL-2.0"; "Unicode License v3", "Unicode-3.0"). Opens the licence's text |
+| Libraries | Every library the app ships with, sorted by name: its name (its artifact's name when it has none), then its group, artifact and version and its licences ("androidx.activity:activity:1.13.0 · Apache License 2.0"), then each of its notices, a paragraph of its own |
+
+A library's lines under its name show whole, at any text size, as About's addresses do ([design-system.md](../design-system.md#text-length)). Its group, artifact and version hold no space, so on a small phone, or with large text, they can be longer than the line; they then break where the line ends, inside a word.
+
+The list is the one the build's licence check writes and bundles in the app, as the asset `app/cash/licensee/artifacts.json` ([architecture.md](../architecture.md#libraries-and-their-licences)): a JSON array with, for each library, `groupId`, `artifactId`, `version`, an optional `name`, `spdxLicenses` (each an `identifier`, a `name` and a `url`), optional `unknownLicenses` (each an optional `name` and `url`), and `scm`, which is not shown. The check writes a name for every licence it knows by an SPDX identifier, so every licence row reads its name and its identifier; a list with a licence that lacks either is not the one the build writes, and shows the error. A licence without an SPDX identifier is named by its name, or its address when it has none; none ships, since `LicenceTextsTest` fails on it. Nothing is downloaded.
+
+A notice is what the licence of a part of a library requires every copy of the app to show and the list does not give, because the library's own metadata leaves it out ([release.md](../release.md#what-a-release-carries)). The notices are in `NOTICES` in `ui/settings/LicencesViewModel.kt`, each naming its library by group and artifact, its text, and any licence of the part that is not the library's own, which then joins the library's licences and the licence texts. The texts are string resources (`licences_notice_*`), marked not to be translated: they are legal text in English, as the licence texts are. A notice from a `NOTICE` file gives its attribution lines in the file's own words, its spelling included.
+
+| Library | Notice | Licence it adds |
+|---|---|---|
+| `androidx.datastore:datastore-preferences-external-protobuf` | "Includes Protocol Buffers. Copyright 2008 Google Inc. All rights reserved." | None: BSD-3-Clause is the library's own |
+| `com.squareup.okhttp3:okhttp-android` | "Includes the Public Suffix List, version 2024-11-26_09-06-27_UTC, from https://github.com/publicsuffix/list/blob/bf32ba1ae6228a185ebf297d636f1c6541149c45/public_suffix_list.dat, which is subject to the terms of the Mozilla Public License, v. 2.0." | MPL-2.0 |
+| `com.squareup.okhttp3:okhttp-android` | "Includes data derived from Unicode's IDNA Mapping Table (UTS #46), version 15.1.0. © 2023 Unicode®, Inc." | Unicode-3.0 |
+| `org.jetbrains.kotlin:kotlin-stdlib` | "Includes code based on the ThreeTenBP project. Copyright (c) 2007-present, Stephen Colebourne & Michael Nascimento Santos. All rights reserved." | BSD-3-Clause |
+| `org.jetbrains.kotlinx:atomicfu` | "kotlinx.atoimcfu library. Copyright 2017 JetBrains s.r.o and respective authors and developers" | None |
+| `org.jetbrains.kotlinx:kotlinx-coroutines-core` | "kotlinx.coroutines library. Copyright 2016-2025 JetBrains s.r.o and contributors" | None |
+| `org.jetbrains.kotlinx:kotlinx-serialization-core` | "kotlinx.serialization library. Copyright 2017-2019 JetBrains s.r.o and respective authors and developers" | None |
+
+`LicenceTextsTest` holds each notice to the text of this table, word for word, and fails when a notice names a library the app does not ship, or when a library with a notice changes version, until its notice is checked again ([release.md](../release.md#what-a-release-carries)).
+
+### About › A licence's text
+
+A back button, the licence's SPDX identifier as the title ("Apache-2.0"), then the licence's full text. The text flows to the width of the screen: its paragraphs, which are separated by blank lines in the file, keep their words, and the line breaks and indents inside a paragraph are not kept, so that it reads at any text size. The lines and boxes a plain-text file draws with marks are not kept either: a line of two or more hyphens, equals signs or asterisks and nothing else, which underlines a heading or draws a rule, is dropped, and the heading above it is a paragraph of its own ("1. Definitions" in MPL-2.0); a frame of asterisks, a line of asterisks, then lines that each start and end with one, then another line of asterisks, is dropped, so a framed section reads as the paragraphs inside it ("6. Disclaimer of Warranty"). Lines of asterisks that close no such frame are only rules, and a line of a single mark is kept as text. A list item, a line that starts with an asterisk and a space, starts a paragraph of its own and keeps its asterisk, so that BSD-3-Clause's three conditions read as three paragraphs. Licence texts are English and are not translated, so in a right-to-left language the text, and its title, stay left to right: each paragraph starts at the left, its numbers ("1. Definitions.") before its words, even a paragraph with no letter to take its direction from.
+
+The app carries the full text of its own licence and of every licence its libraries use, so that each goes with every copy of the app, as those licences require ([release.md](../release.md#what-a-release-carries)). Each is an asset, `licences/<SPDX identifier>.txt`:
+
+- The app's own, `MIT.txt`, is the repository's `LICENSE` file, which the build copies; there is no second copy in the repository.
+- The libraries' licences are in `app/src/main/assets/licences/`, each taken word for word from the libraries' own artefacts: `Apache-2.0.txt` from the `LICENSE.txt` that AndroidX libraries carry (for example `androidx.core:core:1.19.1` and `androidx.annotation:annotation-jvm`), and `BSD-3-Clause.txt` from the one in `androidx.datastore:datastore-preferences-external-protobuf:1.3.0`. A text no artefact carries comes from the SPDX licence list's plain text: `MPL-2.0.txt` and `Unicode-3.0.txt`.
+
+`LicenceTextsTest` fails when a library in the list, with its notices' licences, has a licence with no text in the app, or a licence without an SPDX identifier, so a new library or a new version cannot ship without its licence's text. It holds each library licence's text to the SHA-256 of the text it was taken from, and the Apache-2.0 and BSD-3-Clause texts to the copies in the artefacts on the test classpath, so a text changed or cut short fails; and it checks that every text reads on its page word for word as its file. Nothing is downloaded.
+
+## States
+
+- Settings, Appearance, Language, Country, Sources, Playback, Recording options, Help and About show data from the phone; they have no network states. Sources' Update says how it ended in the snackbar, and "Updating" and the progress indicator show while the list downloads.
+- About's Source code, Privacy policy, Report a problem, Radio Browser and Icecast directory open the browser; on a phone with no browser the snackbar says "This device has no app for opening web pages", and the page stays as it was.
+- Clear cache shows the space used: the size of the stored logos ([data.md](../data.md#clear-cache)).
+- Import: on success, the new data shows everywhere. On a bad file, one from a newer version of the app, or one the free space would not take, a message says so and nothing changes. The message shows on whichever page is open when the transfer ends ([Backup transfers](#backup-transfers)).
+- Export backup shows nothing until the counts are read, so that no row moves as they arrive; counts that cannot be read leave the rows without them.
+- Open-source licences: loading while the list is read; the list; or "Could not read the list of libraries" with Retry. A list with no libraries says "No libraries are listed".
+- A licence's text: loading while the text is read; the text; or "Could not read the licence" with Retry, which an empty text also shows, without Retry.
+
+## Motion
+
+Every change on these pages follows the app's motion rules ([design-system.md](../design-system.md#motion)). `SettingsMotionTest` takes the real pages through each one with the motion check, at xhdpi, at 420dpi and with text at 200%, and again with Remove animations on, where each is instant, the page's colours too ([testing.md](../testing.md#the-motion-check)).
+
+| Change | Transition | Spec | What stays still |
+|---|---|---|---|
+| Settings, Appearance, Country, Sources, Playback or Recording options showing once the settings, Settings' space used, and what the player offers for recordings, are read | At once, in place: nothing shows before them, so nothing is replaced, and a read from the phone is quick | None | The header |
+| A value changing in its row while the page shows: Appearance's theme and mode, Country's choice and the country Automatic gives, Clear cache's space used after Clear cache, the value of Start page or Keep history after a choice, the summary of Recording options as its choices or the place change, the value of each of Recording options' rows after a choice, Automatic's country on the Country page | The line fades through in place. A line of another height, as at large text, changes the row's room smoothly, and the rows below move with it | `FadeThroughContent` with `spatial()` (`ListRow`'s `supportingChanges`, `ChoiceRow`'s `detailChanges`) | The rows above; the rows below too while the row keeps its height |
+| Settings coming back from Appearance or Country with a value changed there | Nothing changes as it comes: it shows the new value from its first frame, as its state is kept current while another page shows ([architecture.md](../architecture.md#screens-and-view-models)) | None | Every row: the page moves only as a page does |
+| An export or import starting, going on and ending | How far it has gone, with its progress indicator close under it, opens its room under the item and fades in, the item's name moving up steadily as the row's lines take their place; the share goes up in place, at once; at the end it fades out and closes its room again. The indicator sits close under the text, so that at the standard text size the row keeps its least height. Becoming unavailable and available again changes nothing on screen | `expandUnder`, `collapseUnder`, with the lines moving at `spatial()` (`ListRow`'s `supportingChanges`) | The rows above; the rows below at the standard text size, where the row keeps its height, and otherwise they move with its room |
+| On the backup pages, a transfer starting and ending | What it does and how far it has gone, over the progress indicator, take the button's place at once, as the station form's "Trying the address" takes Save's; the share goes up in place; the button comes back at once when it ends | None | The rows above |
+| On Import backup, a file read | What the file holds, under its name, with Import, opens its room under Choose a file and fades in, as the Icecast directory's rows do; it fades out and closes its room once the file is imported or another is chosen | `expand`, `collapse` | The line and the button above |
+| History or Recording switched on or off | The switch's thumb moves as Material's. Keep history, or Recording options, opens its room under the switch and fades in, or fades out and closes its room, the rows below moving with its edge | `Motion.scheme` for the switch; `Motion.expand`, `Motion.collapse` for the row | The rows above |
+| Delete recordings' line coming, as the last saved recording is deleted, and going, as one is saved | "No saved recordings" opens its room under the item and fades in, the item's name moving up steadily as the row's lines take their place, or fades out and closes its room; the rows below move with the row's edge | `expandUnder`, `collapseUnder`, with the lines moving at `spatial()` (`ListRow`'s `supportingChanges`) | The rows above |
+| Recording options' Continue after a pause switched on or off | The switch's thumb moves as Material's; nothing else moves | `Motion.scheme` for the switch | Everything else |
+| Recording options' Bitrate going as FLAC is chosen, and coming as Opus or AAC is | It fades out as its room closes, or opens its room and fades in, under Converted format, whose value fades through | `Motion.expand`, `Motion.collapse`; `FadeThroughContent` for the value | The rows above |
+| Typing in Country's search, and Clear search | The list of each search replaces the last at once, in place, from its top: its rows are its own, so none moves from where it was, and typing is never delayed. Automatic goes while searching and comes back with the whole list. Clear search cross-fades in its room at the end of the bar, kept while nothing is typed, so the bar's text does not move | None for the list; `CrossfadeContent` for Clear search | The header; the bar, once the line has gone |
+| Country's line going, as the keyboard rises or the first letter is typed, and coming back, once the bar is empty and the keyboard down | It closes its room upwards, going under the header as it fades out, the search bar and the list moving up steadily with its edge; coming back, it opens its room as it fades in, and they move down | `Motion.expand`, `Motion.collapse` | The header |
+| "No country has that name" and the list replacing one another | In place, by fade-through | `FadeThroughContent` | The header and the bar |
+| A theme, the mode, Pure black or Wallpaper colours chosen | The whole window takes its new colours at once, on the next frame, as when the window changes: following it with motion would only delay it. The control tapped changes as its own: the swatches' ring and tick, or edge, cross-fade; the mode's buttons keep their place, the one chosen and the one left changing colour and shape within their bounds; a switch's thumb moves as Material's. With Wallpaper colours, the swatches dim, or come back, at once, with the window's colours | None for the colours and the dimming; `CrossfadeContent` for a swatch's marks; `fastEffects()` for the mode buttons' colours (`ChoiceButtonGroup`); `Motion.scheme` for the switches | Everything else, to the pixel |
+| A country chosen | Its radio button moves as Material's does | `Motion.scheme` | Every row |
+| The licences' and a licence's text's states: loading, the list or the text, an error, Retry | In place, by fade-through; the loading indicator goes at once | `FadeThroughContent` (`ListStateContent`) | The header |
+| The Delete history window and its question, the windows of Start page and Keep history, Playback's two windows, the Delete all recordings question, Recording options' six windows, the Delete older recordings question, Import backup's question, Delete this station? and the form's two questions and its window for the logo's web address, Sources' Update the list window, and the messages in the snackbar | Material's own | Material's | The page behind them |
+| Add a station opening over the page shown, and the form opening over Add a station, and Back from each | As one page opening another: Material's shared X axis, forward and back ([design-system.md](../design-system.md#motion)). Saving a station added closes the form and Add a station together, as one step back | The frame's page motion | The bar or the rail, and the Now playing pane |
+| Sources' stations: one added, changed or deleted | At once, in place: the page lists what the phone holds | None | The rows above |
+| Sources' Icecast directory switched on or off | Its three rows open their room under the switch and fade in, the rows below moving down steadily; switched off, they fade out as their room closes, and the rows below move up | `expandUnder`, `collapseUnder` | The rows above and the switch's own row |
+| Sources' interval chosen, and an update starting and ending | The line fades through in place: the interval, or Last updated's time and "Updating". Update's word and the progress indicator cross-fade in the button, which keeps its size. After an update that stored a list, the button, still showing the progress indicator, fades out in its place, its room kept, laid out and not drawn, so that the line's room does not change | `FadeThroughContent` (`ListRow`'s `supportingChanges`), `CrossfadeContent` | Every row |
+| The form: an error under a field coming and going, the logo's card showing another logo and its line, Remove logo coming at the end of the card and going, and Save replaced by "Trying the address" | At once, in place | None | The fields above; with an error, the items below move with its room |
+
+Help and About show only what the app holds, so nothing on them changes while they show; About's links leave the app, or say in the snackbar that the phone has no browser.
+
+## Window sizes
+
+- Compact, medium and expanded: each page fills the content area.
+- Large: Settings and its pages, Recording options among them, open in the content area, with the Now playing pane beside them. The tab the menu was opened from stays selected.
+
+## Accessibility
+
+- Each theme swatch reads its name and whether it is selected, as a radio button, in one group; selection is shown by a ring and a tick, not by colour alone. While Wallpaper colours is on, each reads as unavailable too, and Tab and the arrow keys pass over them. The name is the swatch's own label, its text giving services nothing, so that a swatch whose name the page's scrolling edge hides still says it, as a favourite's tile does.
+- The mode buttons read as a group with the selected one marked.
+- The Pure black and Wallpaper colours switches read their label, their line and their state, and so do the History and Recording switches, and Recording options' Continue after a pause, each with the note under it; each whole row toggles its switch.
+- Sources' Radio Browser switch reads its label, its line, on, and unavailable; its Icecast directory and Only on Wi-Fi switches read their labels, the Icecast directory its line, and their state.
+- Last updated reads as one item, its time or "Updating"; Update is its own button, "Update", read as unavailable while an update runs, as the progress indicator, which it does not read, shows. Once Update has gone, the row reads its time alone, and the snackbar's "List updated" says how the user's update ended. Screen readers hear "Updating the Icecast directory's list" once, as an update starts, without the focus moving, as a backup transfer is announced; the line's own changes are not announced.
+- Update the list's choices read as one group of radio buttons, with the choice selected; the window's title is a heading.
+- The windows of Start page and Keep history, and Recording options' six windows, read their title as a heading and their choices as one group of radio buttons, the one in use selected; each whole row chooses.
+- On Country, the title, a heading, is read first, then the line saying what the country is for, then the search bar, which reads "Search countries" with text in it too, then Clear search, "Clear search", while the bar has text, then the list.
+- Automatic and each country read as radio buttons, with the choice selected.
+- Delete recordings reads as unavailable, with "No saved recordings", while there is no saved recording.
+- On Recording options, the title, a heading, is read first, then each row in turn, its name, its value, then what a tap does; Continue after a pause, after Recording limit, reads its label, its note and its state, as a switch; the note on converting is read between it and Recording format. With a keyboard, Tab goes from the back button to each row in turn, and Enter opens its window.
+- Links read where they go, for example "Report a problem, opens in browser".
+- About's header reads as one item, the app's name and version ("RadioHz, Version 0.1"); its icon reads nothing.
+- Each row that a tap acts on says what the tap does, which TalkBack reads after the row: "Open" on Appearance, Country, Start page, Sources, Playback and its two rows, Keep history, Delete history, Recording options, Delete recordings, each of Recording options' rows, the links, Open-source licences and Sources' Add a station, and the station form's From this device and From the web ("double-tap to open"); "Read" on About's Licence and on each licence in Open-source licences; "Clear" on Clear cache; "Open" on Export backup and Import backup; "Edit" on each of the user's stations; "Change" on Update the list. The radio buttons and the switch say what TalkBack says for their kind.
+- The group headings, the help topics and each page's title, Add a station's among them, are headings.
+- Add a station's two choices each read as one item, their text then what a tap does ("Search the directory, Find it in online radio directories, double-tap to open"); the note under them is read after them, with its link, which accessibility services get as a link in the note's text (a clickable span over its words), as Compose gives every link in a text; TalkBack offers it from the note. With a keyboard, Tab goes from the back button to each choice in turn, then to the link, whose focus shows in the highlight's colours (`onSecondaryContainer` on `secondaryContainer`), as does a mouse over it, and Enter chooses it or opens the link.
+- The link is a touch target of 48 dp or more: Compose widens a link's touch area to its minimum touch target, 48 dp, around the link's line, as it does for any small clickable (`TextLinkScope`, Compose Foundation 1.13), and nothing else that can be tapped is near the note.
+- Each field of the form reads its label, its text, and its error. The stream address's line is read after the group, before the Logo heading. The logo's card reads as one item, "Logo" and what the logo is ("Logo, Shown in lists and on Now playing."), then Remove logo, while it shows, as a button, then From this device and From the web, each read as one item, its label then what a tap does ("From this device, double-tap to open"), then Save; Tab follows the same order. From the web's window reads its title as a heading, then its field, with its error.
+- A licence's text is read a paragraph at a time: each paragraph is its own item in the list, which loads only what is on screen.
+- With a keyboard, Tab and the arrow keys move through a licence's text a paragraph at a time, the paragraph with focus shown as a row shows it, and Page Up and Page Down scroll it a screen at a time.

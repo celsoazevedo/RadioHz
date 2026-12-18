@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- radio-browser, station streams and their playlists, and logos. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Knowing when the phone has no network: the player waits instead of failing, and data
+         refreshes do not count being offline as a server failure. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The player's network wake lock, so playback and recording continue with the screen off,
+         and its own wake lock while it waits to reconnect. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The playback service runs in the foreground while playing, as a media playback service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+    <!-- Cloud backup is off and device-to-device transfer copies settings and the database only:
+         backup_rules (Android 10-11) includes them for transfers alone, and data_extraction_rules
+         (Android 12 and later) excludes everything from cloud backup.
+         Predictive back is on: Android 16 turns it on by itself, Android 13 to 15 only when asked.
+         The icon is adaptive, so it also serves launchers that ask for a round one.
+         Right to left is supported; MainActivity lays the app out so only in a right-to-left
+         translation, not while it shows English with the phone in such a language. -->
+    <application
+        android:name=".RadioHzApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.RadioHz">
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Exported so that other apps' media controllers (system media controls, Bluetooth) can
+             connect; the session gives them read-only access. -->
+        <service
+            android:name=".playback.PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+
+        <!-- EmojiCompat's start-up initializer would look for a downloadable emoji font. Without it
+             no emoji font is fetched and the app shows the system's emoji. The provider comes from
+             androidx.startup, which libraries bring in at run time only, so lint cannot see it. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:ignore="MissingClass"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
+    </application>
+
+</manifest>

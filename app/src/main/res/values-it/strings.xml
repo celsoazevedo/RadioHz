@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian: text used by more than one feature, by the shared components and by the app frame. -->
+<resources>
+    <string name="tab_stations">Stazioni</string>
+    <string name="tab_favourites">Preferiti</string>
+    <string name="tab_history">Cronologia</string>
+    <string name="tab_recordings">Registrazioni</string>
+
+    <string name="more_options">Altre opzioni</string>
+    <string name="menu_add_station">Aggiungi una stazione</string>
+    <string name="menu_settings">Impostazioni</string>
+    <string name="menu_help">Guida</string>
+    <string name="menu_about">Informazioni</string>
+    <string name="menu_exit">Esci</string>
+
+    <string name="end_recording_title">Interrompere la registrazione?</string>
+    <string name="end_recording_text">La registrazione in corso verrà interrotta. Il file verrà conservato.</string>
+
+    <string name="back">Indietro</string>
+    <string name="cancel">Annulla</string>
+    <string name="play">Riproduci</string>
+    <string name="pause">Pausa</string>
+
+    <string name="add_to_favourites">Aggiungi ai preferiti</string>
+    <string name="remove_from_favourites">Rimuovi dai preferiti</string>
+    <string name="add_station_to_favourites">Aggiungi %1$s ai preferiti</string>
+    <string name="remove_station_from_favourites">Rimuovi %1$s dai preferiti</string>
+    <string name="favourite_added">%1$s aggiunta ai preferiti</string>
+    <string name="favourite_removed">%1$s rimossa dai preferiti</string>
+    <string name="undo">Annulla</string>
+    <string name="remove_favourite_title">Rimuovere dai preferiti?</string>
+    <string name="remove_favourite_text">%1$s verrà rimossa dai preferiti.</string>
+    <string name="remove">Rimuovi</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Rimuovere %1$s stazione dai preferiti?</item>
+        <item quantity="many">Rimuovere %1$s stazioni dai preferiti?</item>
+        <item quantity="other">Rimuovere %1$s stazioni dai preferiti?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s stazione verrà rimossa dai preferiti.</item>
+        <item quantity="many">%1$s stazioni verranno rimosse dai preferiti.</item>
+        <item quantity="other">%1$s stazioni verranno rimosse dai preferiti.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s stazione rimossa dai preferiti</item>
+        <item quantity="many">%1$s stazioni rimosse dai preferiti</item>
+        <item quantity="other">%1$s stazioni rimosse dai preferiti</item>
+    </plurals>
+
+    <string name="selection_close">Chiudi selezione</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s selezionato</item>
+        <item quantity="many">%1$s selezionati</item>
+        <item quantity="other">%1$s selezionati</item>
+    </plurals>
+    <string name="select_all">Seleziona tutto</string>
+    <string name="select">Seleziona</string>
+    <string name="deselect">Deseleziona</string>
+
+    <string name="delete_history">Elimina cronologia</string>
+    <string name="delete_history_listening">Cronologia degli ascolti</string>
+    <string name="delete_history_tracks">Brani</string>
+    <string name="delete_history_recordings">Registrazioni</string>
+    <string name="delete">Elimina</string>
+    <string name="delete_history_confirm_title">Eliminare definitivamente?</string>
+    <string name="delete_history_confirm_all">La cronologia degli ascolti, i brani e le registrazioni verranno eliminati da questo dispositivo. L\'operazione non può essere annullata.</string>
+    <string name="delete_history_confirm_listening_tracks">La cronologia degli ascolti e i brani verranno eliminati da questo dispositivo. L\'operazione non può essere annullata.</string>
+    <string name="delete_history_confirm_listening_recordings">La cronologia degli ascolti e le registrazioni verranno eliminate da questo dispositivo. L\'operazione non può essere annullata.</string>
+    <string name="delete_history_confirm_tracks_recordings">I brani e le registrazioni verranno eliminati da questo dispositivo. L\'operazione non può essere annullata.</string>
+    <string name="delete_history_confirm_listening">La cronologia degli ascolti verrà eliminata da questo dispositivo. L\'operazione non può essere annullata.</string>
+    <string name="delete_history_confirm_tracks">I brani verranno eliminati da questo dispositivo. L\'operazione non può essere annullata.</string>
+    <string name="delete_history_confirm_recordings">Le registrazioni verranno eliminate da questo dispositivo. L\'operazione non può essere annullata.</string>
+    <string name="history_deleted">Cronologia eliminata</string>
+
+    <string name="playing_now">In riproduzione</string>
+    <string name="station_source_own">Aggiunta da Lei</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Caricamento</string>
+    <string name="retry">Riprova</string>
+    <string name="retry_named">Riprova a caricare %1$s</string>
+    <string name="could_not_update">Impossibile aggiornare</string>
+    <string name="could_not_load_more">Impossibile caricare altro</string>
+
+    <string name="no_song_info">Nessuna info sul brano</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Registrazione salvata · %1$s</string>
+    <string name="recording_could_not_play">Impossibile riprodurre questa registrazione</string>
+    <string name="recording_position">Posizione</string>
+    <string name="recording_position_of">%1$s di %2$s</string>
+    <string name="recording_back_10">Indietro di 10 secondi</string>
+    <string name="recording_forward_10">Avanti di 10 secondi</string>
+    <string name="recording_time">Registrazione · %1$s</string>
+    <string name="stop_recording">Interrompi registrazione</string>
+    <string name="stop">Interrompi</string>
+
+    <string name="clear_filter">Cancella filtro</string>
+
+    <string name="clear_search">Cancella ricerca</string>
+
+    <string name="sort_by">Ordina: %1$s</string>
+
+    <string name="show_all">Mostrare tutto</string>
+
+    <string name="open_player">Aprire il lettore</string>
+
+    <string name="no_browser">Questo dispositivo non ha un\'app per aprire pagine web</string>
+
+    <string name="change_failed">Impossibile apportare la modifica. Riprovi.</string>
+
+    <string name="copied">Copiato</string>
+
+    <string name="day_today">Oggi</string>
+    <string name="day_yesterday">Ieri</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - ora</string>
+
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kilobytes">%1$s kB</string>
+    <string name="size_megabytes">%1$s MB</string>
+    <string name="size_gigabytes">%1$s GB</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s file</item>
+        <item quantity="many">%1$s di file</item>
+        <item quantity="other">%1$s file</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s liberi</string>
+    <string name="storage_not_available">Non disponibile</string>
+    <string name="open_folder">Apri la cartella</string>
+
+    <string name="message_low_space">Registrazione interrotta perché lo spazio sul dispositivo è quasi esaurito. Il file è stato conservato.</string>
+    <string name="message_recording_not_started">Impossibile avviare la registrazione. Lo spazio sul dispositivo potrebbe essere quasi esaurito.</string>
+    <string name="message_recording_lost">Una registrazione è stata eliminata da un\'altra app prima di essere completata.</string>
+    <string name="message_recording_interrupted">Registrazione interrotta perché lo stream è cambiato o non è stato possibile salvarlo in tempo. Il file è stato conservato.</string>
+    <string name="message_stopped_after_6_hours">Registrazione interrotta dopo 6 ore.</string>
+    <string name="message_stopped_after_12_hours">Registrazione interrotta dopo 12 ore.</string>
+    <string name="message_stopped_after_24_hours">Registrazione interrotta dopo 24 ore.</string>
+    <string name="message_stopped_after_48_hours">Registrazione interrotta dopo 48 ore.</string>
+    <string name="message_sd_card_not_available">La scheda SD non è disponibile, quindi questa registrazione è salvata in Music/RadioHz su questo dispositivo.</string>
+    <string name="message_usb_drive_not_available">L\'unità USB non è disponibile, quindi questa registrazione è salvata in Music/RadioHz su questo dispositivo.</string>
+    <string name="message_folder_not_available">La cartella scelta non è disponibile, quindi questa registrazione è salvata in Music/RadioHz su questo dispositivo.</string>
+    <string name="message_data_lost_some_history">Una parte della cronologia non ha potuto essere letta ed è andata persa. I preferiti sono stati conservati.</string>
+    <string name="message_data_lost_history">La cronologia non ha potuto essere letta ed è andata persa. I preferiti sono stati conservati.</string>
+    <string name="message_data_lost_some_favourites">Alcuni preferiti non hanno potuto essere letti e sono andati persi. La cronologia è stata conservata.</string>
+    <string name="message_data_lost_some_of_both">Una parte dei preferiti e della cronologia non ha potuto essere letta ed è andata persa. Il resto è stato conservato.</string>
+    <string name="message_data_lost_some_favourites_and_history">La cronologia e alcuni preferiti non hanno potuto essere letti e sono andati persi.</string>
+    <string name="message_data_lost_favourites">I preferiti non hanno potuto essere letti e sono andati persi. La cronologia è stata conservata.</string>
+    <string name="message_data_lost_favourites_and_some_history">I preferiti e una parte della cronologia non hanno potuto essere letti e sono andati persi.</string>
+    <string name="message_data_lost_all">I preferiti e la cronologia non hanno potuto essere letti e sono andati persi.</string>
+    <string name="settings_unread">Impossibile leggere le impostazioni</string>
+    <string name="message_settings_reset">Le impostazioni non hanno potuto essere lette e sono state ripristinate.</string>
+</resources>

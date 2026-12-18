@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (Canada): the text of Settings, Help and feedback, and About where usage in Quebec differs from France; the rest comes from values-fr. -->
+<resources>
+    <string name="settings_delete_recordings_title">Supprimer tous les enregistrements?</string>
+    <string name="settings_keep_recordings_title">Supprimer les enregistrements plus anciens?</string>
+    <string name="settings_import_title">Importer cette sauvegarde?</string>
+    <string name="theme_lime">Lime</string>
+    <string name="help_now_playing">Touchez le lecteur en bas pour ouvrir En cours de lecture. Sur les grands écrans, il reste ouvert à côté de la liste. Touchez la chanson pour voir ce que la station a diffusé d\'autre. Le menu donne le site Web et les détails de la station. La lecture continue écran éteint, et vous pouvez la commander depuis la notification.</string>
+    <string name="help_sleep_timer_title">Minuterie de mise en veille</string>
+    <string name="help_sleep_timer">Le bouton de la minuterie dans En cours de lecture arrête la radio après une durée donnée, ou à l\'heure que vous choisissez.</string>
+    <string name="help_add_station">Vous ne trouvez pas une station? Choisissez Ajouter une station dans le menu et saisissez l\'adresse de son flux. Vous pouvez aussi demander à Radio Browser de l\'ajouter, afin que tout le monde puisse la trouver.</string>
+    <string name="help_history">Historique › Écoutes montre ce que vous avez écouté, jour par jour. Historique › Morceaux liste les chansons que vous avez entendues, lorsque la station les communique. Vous pouvez effacer l\'historique ou le désactiver dans Paramètres.</string>
+    <string name="licences_title">Licences de logiciels libres</string>
+    <string name="licences_intro">RadioHz utilise ces bibliothèques libres, chacune sous la licence indiquée.</string>
+    <string name="sources_delete_title">Supprimer cette station?</string>
+    <string name="station_form_website">Site Web (facultatif)</string>
+    <string name="station_form_from_web">Depuis le Web</string>
+    <string name="station_form_web_title">Logo depuis le Web</string>
+</resources>

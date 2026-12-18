@@ -1,0 +1,187 @@
+# Architecture
+
+## Stack
+
+| Area | Choice |
+|---|---|
+| Language and UI | Kotlin, Jetpack Compose, Material 3 with the adaptive library. One activity |
+| Android versions | Minimum 10 (API 29). Target 36. Compile against 37 |
+| Build | Gradle on JDK 25, pinned in the project. One version catalogue |
+| Navigation | Navigation 3 |
+| HTTP | OkHttp only, through one client factory. kotlinx.serialization for JSON. No Retrofit |
+| Storage | Room for data, Paging 3 for long lists, DataStore for settings |
+| Playback | Media3: ExoPlayer, media session, HLS, with OkHttp as its only network source |
+| Images | Coil 3 without its network part, reading only from the app's logo store |
+| Wiring | Manual. No dependency-injection framework |
+| Background work | None. Only the playback service runs outside the app |
+| Not used | Google Play Services, Firebase, analytics, crash reporting, ads, WebView |
+
+### Libraries and their licences
+
+Every library is open source under a permissive licence (or MPL-2.0), so that the app stays under MIT, and a new one needs the owner's approval ([CONTRIBUTING.md](../CONTRIBUTING.md), rule 17). The libraries and their versions are in the version catalogue, `gradle/libs.versions.toml`. A library that others bring in may be raised past the version they ask for by a constraint in `app/build.gradle.kts`, its reason beside its version in the catalogue: `androidx.navigationevent`, whose 1.1.1 ended the app on a back gesture over a menu. Their licences are recorded by the licence check, which fails the build on a licence not allowed in `app/build.gradle.kts`; `./gradlew licenseeAndroidRelease` writes every library in the app with its licence to `app/build/reports/licensee/androidRelease/artifacts.json`. There is no hand-kept list to fall out of step. About shows the full text of each library's licence from `app/src/main/assets/licences/<SPDX identifier>.txt` (the app's own licence is the repository's `LICENSE`, which the build adds), so a library under a licence new to the app needs that licence's text there too; `LicenceTextsTest` fails without it.
+
+## Permissions
+
+The app requests these, and no others. The manifest test fails when the merged manifest requests anything else.
+
+| Permission | Why |
+|---|---|
+| `INTERNET` | radio-browser, station streams and their playlists, logos, and the Icecast directory's list while the user has it switched on |
+| `ACCESS_NETWORK_STATE` | Knowing when the phone has no network: the player waits instead of failing, and a data refresh does not count being offline as a server failure; and whether its network is metered, for the Icecast directory's Only on Wi-Fi |
+| `WAKE_LOCK` | The player's network wake lock, so playback and recording continue with the screen off; and its own partial wake lock while it waits to reconnect, at most until it gives up ([playback.md](playback.md#live-behaviour)) |
+| `FOREGROUND_SERVICE` | The playback service runs in the foreground while playing |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | The type of that foreground service, which Android 14 and later require |
+| `<app ID>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Added by AndroidX; defined and held by the app itself, so that receivers it registers while running cannot be called by other apps |
+
+No storage, location, microphone or notification permission: recordings go through the media store, which needs none for the app's own files, or into a folder the user chose with the system's folder picker, which grants that folder alone; the country comes from the SIM, the network or the phone's region; nothing is captured from a microphone; and Android exempts media session notifications from the notification permission, so the app shows its own messages in the app instead of posting notifications.
+
+## One module, three packages
+
+There is one Gradle module, `:app`. Its code is split into three packages:
+
+| Package | Holds | May import |
+|---|---|---|
+| `data` | Models, the HTTP client factory, the radio-browser client and the Icecast directory's list, the database, repositories, settings, validators, backup and cache clearing, the logo store (`data.image`) | Neither of the others |
+| `playback` | The playback service, the player interface the UI uses, stream resolving, reconnecting, song information, sleep timer, notification, click reporting, Exit, and the recorder (`playback.recording`) | `data` |
+| `ui` | The frame and navigation, the theme (`ui.theme`), shared components (`ui.components`), formatters (`ui.format`), and one package per feature with its view models | `data` and `playback` |
+
+A test fails if `data` imports `playback` or `ui`, or if `playback` imports `ui`.
+
+## Layers and data flow
+
+```
+screen -> view model -> repository (data) -> database <- network refresh (data)
+                     -> player interface (playback) -> playback service
+```
+
+- **Local first.** Screens read lists from the database only. The network only updates the database. What was fetched is kept and shown until a refresh succeeds. The rules and numbers are in [data.md](data.md).
+- **One HTTP client factory** in `data` builds every OkHttp client: for the radio-browser API and the Icecast directory's list, for logos, and for streams (Media3 plays through it). It applies the address rules, size caps and User-Agent. No other route to the network exists, and a static test enforces this ([quality.md](quality.md#network)).
+- **Untrusted data is checked once.** One implementation of the text and address checks serves every source: the API, the Icecast directory's list, playlists, stream metadata, logos and imported backups.
+- **The player service.** One Media3 player runs in a media session service. The UI talks to it through the player interface in `playback`. The player's commands are called on the main thread. See [playback.md](playback.md#the-player-interface).
+- **Narrow reads.** Screens and view models read the narrowest flow they need, such as `state.map { it.item }.distinctUntilChanged()` for what is loaded, and read the player's ticking progress only where a ticking value is shown. A screen-level composable never reads the whole player state.
+- **Manual wiring.** One app graph object, created by the `Application`, builds and exposes the repositories and the player. Screens and view models get what they need from it; entry functions receive it. There is no DI framework.
+- **Navigation.** Each feature has its navigation keys and its own entry file. The Now playing pane on large screens (1,200 dp and wider) is part of the app frame, not a navigation destination.
+- **Start-up work.** Disk-only recovery may run when the process starts, in the background: ending sessions left in progress by a killed app, recovering recordings, removing logo records whose file is missing, removing the temporary files of exports that a process ended part-way, removing the logos from the phone that no station the user added names, deleting history and recordings older than Keep history and Keep recordings keep ([data.md](data.md#retention)), and pruning old lists. A failure of storage ends only the piece of work it stopped, never the app ([data.md](data.md#damage-to-each-store)). Work that uses the network (the favourites re-check) runs when the app's screen is first opened in the process, never merely because the process started, since another app can start the process by connecting to the playback service. `MainActivity` calls `RadioHzGraph.onAppOpened()` for this. It keeps the Icecast directory's list up to date only while its window is started (`IcecastRepository.keepUpdated`, [data.md](data.md#the-icecast-directory)). List refreshes need no start-up work: a list refreshes when a screen opens it.
+
+## Contracts
+
+These are frozen. Changing one needs the owner's approval ([CONTRIBUTING.md](../CONTRIBUTING.md), rule 18). Paths are under `app/src/main/kotlin/com/celsoazevedo/radiohz/` unless they say otherwise.
+
+| Contract | Where | Guarded by |
+|---|---|---|
+| Model types: station, the fields of a station's record that only radio-browser has, favourite, session, track, song, recording, country, language, list key, list state, settings, the Icecast directory's list's status | `data/model/` | `ModelImmutabilityRuleTest` |
+| Repository interfaces: stations, the stations the user adds, reference lists, favourites, history, recordings index (read, and the recorder's writes), settings, backup, cache, the Icecast directory's list | `data/*Repository.kt` | |
+| Logo store interfaces: what screens get, and what Clear cache uses | `data/image/LogoRepository.kt` | |
+| No logo: the icon, its size and colour, and the colour behind it, for a station without a logo | `data/image/NoLogo.kt` | `NoLogoTest` |
+| The two HTTP clients other layers get: logos and streams | `data/HttpClientFactory.kt` | |
+| The player's interface to the UI: its state, its progress and its messages | `playback/RadioPlayer.kt`, `playback/PlayerState.kt` | `PlayerStateTest` |
+| The check of a stream address before a station the user adds is saved | `playback/StreamCheck.kt` (the interface) | |
+| The database schema: entities, version 1, DAO getters, and the migrations | `data/db/`, `data/image/LogoEntity.kt`; exported to `app/schemas/` | `SchemaTest`, `MigrationTest` |
+| Navigation keys | `ui/navigation/Destination.kt` | `DestinationTest` |
+| How screens navigate | `ui/navigation/Navigator.kt` (the interface) | |
+| One entry file per feature, and the two composables the frame and History call: `NowPlayingPane`, `RecordingsTab` | `ui/<feature>/<Feature>Entries.kt` | `DestinationTest` |
+| The app graph and what it exposes | `AppGraph.kt`, and the parts below | |
+| The manifest: permissions, the playback service, backup and transfer rules, network security, locale configuration, removed library initializers, predictive back, the app icon | `app/src/main/AndroidManifest.xml`, `app/src/main/res/xml/`, `app/src/main/res/resources.properties`, `app/src/main/res/mipmap-anydpi/` and its layers `app/src/main/res/drawable/ic_launcher_*.xml` | `ManifestTest`, `AppIconTest` |
+
+What may change without approval: the bodies behind these signatures, the DAOs' queries, private members, and each feature's entry file beyond the signatures of its functions.
+
+### Schema changes
+
+The user's data survives every change of the schema. The schema started again at version 1 for the first release, leaving behind the test builds' versions, up to 7, with no migration from them; Room has no destructive fallback. An approved schema change takes a new database version, exports its schema to `app/schemas/` beside those of the earlier versions, which stay, adds the version and hash `SchemaTest` pins, and adds a migration that keeps every row to `RadioHzDatabase.MIGRATIONS`, with a test in `MigrationTest` that creates the earlier version from its exported schema, fills it, and opens it through the app's own open. `MigrationTest` fails when a version has no schema file or a step from one version to the next has no migration, and opens a database of each earlier version, created from its schema, at the newest. Room's own migration from the exported schemas (`AutoMigration`) is not used: for a dropped index it rebuilds the whole table.
+
+A database of a version Room has no migration for, newer than the app's or older, is kept aside, never emptied, and its data read back ([data.md](data.md#schema), `DatabaseVersionTest`). The rescue reads the tables and columns it knows; a migration that changes one of those changes the rescue with it, so that it still reads copies of every earlier version ([data.md](data.md#a-damaged-database)).
+
+### The app graph
+
+`RadioHzApplication` creates `RadioHzGraph`, which implements `AppGraph` from two parts, each filled in by its own code:
+
+| Part | File | Builds |
+|---|---|---|
+| Data | `data/DataGraph.kt` | The database, the HTTP client factory, every repository (the stations the user adds among them, with their logos from the phone, and the Icecast directory's list), and whether the database was reset (`databaseReset`, [data.md](data.md#a-damaged-database)); it creates the logo part. It holds the station in use by the player (`stationInUse`, [data.md](data.md#the-station-copy)), and starts the network start-up work from `onAppOpened()` |
+| Logos | `data/image/LogoGraph.kt` | The logo store |
+| Playback | `playback/PlaybackGraph.kt` | The player; the playback service reaches it through the Application. The check of a stream address (`streamCheck`), apart from the player. `RadioHzGraph` gives it the station's details line from `ui.format` (`stationDetails`), which the media session shows before a song is known ([playback.md](playback.md#notification-and-lock-screen)) |
+
+- `AppGraph` gives screens only what they need: the recordings index to read (the recorder writes through `DataGraph`), the logo store's image loader (Clear cache alone clears logos), and one cache entry point.
+- Members are read when first used, so the app starts while a part is not built yet.
+- Creating a part does no work on the calling thread. It may start disk-only start-up work in the background; network work waits for `onAppOpened()`.
+- UI tests pass a `TestAppGraph` (in `src/test`), which holds a fake for every member, wired together ([testing.md](testing.md)).
+
+### Navigation
+
+| Key | Argument | Entry file |
+|---|---|---|
+| `Stations` | | `ui/stations/StationsEntries.kt` |
+| `Genres`, `Countries` | | `ui/stations/StationsEntries.kt` |
+| `StationList` | `list`: the list key of a section, a genre or a country; a search key is refused | `ui/stations/StationsEntries.kt` |
+| `Favourites` | | `ui/favourites/FavouritesEntries.kt` |
+| `History` | `tab`: Listening, Tracks or Recordings; `stationId`: the station Tracks is filtered to, from the player | `ui/history/HistoryEntries.kt` |
+| `Session` | `sessionId`: the session shown in the detail (compact and medium) | `ui/history/HistoryEntries.kt` |
+| `NowPlaying` | | `ui/player/PlayerEntries.kt` |
+| `Settings`, `Appearance`, `Country`, `Sources`, `Help`, `About`, `Licences` | | `ui/settings/SettingsEntries.kt` |
+| `StationForm` | `stationId`: the station the user added that the form edits; none for a station to add | `ui/settings/SettingsEntries.kt` |
+| `LicenceText` | `licence`: the SPDX identifier of the licence whose text the page shows | `ui/settings/SettingsEntries.kt` |
+
+- Not destinations: the Now playing pane on large screens (the frame shows `NowPlayingPane` from the player's entry file), History › Recordings (the History screen shows `RecordingsTab` from `ui/recordings/RecordingsEntries.kt` under its tabs), search results and filters (part of the Stations page), menus and dialogs, and the message after a station is saved (the frame shows `StationSavedMessage` from `ui/settings`).
+- The frame (`ui/RadioHzApp.kt`) owns the one back stack and the list of entry functions, built once; a feature edits only its own entry file.
+- History and Recordings share one screen. History owns the screen: its header, the tabs, which tab is chosen, and the layout at each window size; for the Recordings tab it calls `RecordingsTab(graph, navigator)` where the tab's content goes. Recordings owns that content and its view model. `RecordingsTab` is composed inside the History entry, so a view model it creates with `viewModel { }` lives in the History entry's view model store and is cleared with it. Neither feature edits the other's entry file.
+
+## Where new code goes
+
+| Code | Place |
+|---|---|
+| Talking to radio-browser, caching, the database, settings, validation | `data` |
+| Backup export and import, Clear cache, and the backup coverage test | `data`. The settings screens only call `BackupRepository` and `CacheRepository` |
+| Downloading, checking and storing logos | `data.image` |
+| What a station without a logo shows: the icon, its size and colour, and the colour behind it | `data.image`, `NoLogo.kt`: constants and one pure function, used by both drawings below |
+| Drawing that icon on screen, at any size | One composable in `ui.components` |
+| Drawing that icon as a bitmap for the notification and lock screen | The logo store's image loader, in `data.image` |
+| Anything the playback service does | `playback` |
+| Capturing and writing recordings, where a file goes and its life there | `playback.recording` |
+| Colours, type, shapes, icons, motion | `ui.theme` (motion in `Motion`, [design-system.md](design-system.md#motion)) |
+| A piece of UI used by more than one screen | `ui.components` |
+| Showing the player's messages, how a backup transfer ended, and that the database was reset | The app frame, as snackbars |
+| Formatting for display: times of day following the 12 or 24-hour setting, day headings, durations, sizes, the place and tags line, format and bitrate labels, country and language names, the text a song is copied as | `ui.format`, one function for each |
+| A screen and its view model | its feature package under `ui` |
+| Text the user sees | the feature's strings file, `values/strings_<feature>.xml`: `stations`, `favourites`, `history`, `recordings`, `player`, `settings`; `values/strings_playback.xml` for the notification and other playback text; `values/strings.xml` for shared text only |
+| Tests | `src/test` (JVM) or the instrumented test source set (emulator) |
+| Test fakes | In `src/test`, in the package of what they stand in for, shared by all tests: fakes of the data repositories in `data`, a fake logo repository in `data.image`, a fake player in `playback` |
+| The script that makes the tone fixtures for playback and recording tests | `scripts/`, shared by both |
+
+### Shared code
+
+Each feature uses only shared components for anything another feature also shows. A component needed twice moves to `ui.components` ([CONTRIBUTING.md](../CONTRIBUTING.md), rule 6).
+
+- A feature keeps what only it uses in its own package (`ui/<feature>/`) and its own strings file (`values/strings_<feature>.xml`), even when it is general enough to share. It moves to shared code when a second feature needs it.
+- Shared code is `ui.components`, `ui.format`, `values/strings.xml`, the frame, and [design-system.md](design-system.md), which lists every shared piece. Each changes in a change of its own, never inside a feature's change: a feature that needs something shared asks for it first, and builds on it once it has landed. Two features working at once then never edit the same shared file.
+- The exception: a feature may add an icon it needs, from the same set and in the same form ([design-system.md](design-system.md#icons)), as a new file in `res/drawable` in its own change. The icon list in design-system.md is brought up to date with the next shared change.
+
+## Screens and view models
+
+How a screen's logic is written, so that every feature does it the same way. The worked example is the frame's `PlayerMessagesViewModel` in `ui/RadioHzApp.kt`, with its test `PlayerMessagesViewModelTest`; how to test a view model is in [testing.md](testing.md#view-models).
+
+- **One view model per screen,** a `ViewModel` in the feature's package. It takes only the members of the app graph it uses, as constructor parameters, never the graph itself: `class FavouritesViewModel(favourites: FavouriteRepository, settings: SettingsRepository, player: RadioPlayer) : ViewModel()`.
+- **Created in the entry,** with `viewModel { }` from `androidx.lifecycle.viewmodel.compose` (lifecycle 2.11.1, `ViewModel.kt`), passing what it needs from the graph the entry function receives:
+
+  ```kotlin
+  entry<Destination.Favourites> {
+      val model = viewModel { FavouritesViewModel(graph.favourites, graph.settings, graph.player) }
+      FavouritesScreen(model, navigator)
+  }
+  ```
+
+  The frame's `rememberViewModelStoreNavEntryDecorator` gives each entry its own view model store, keyed by the entry and cleared when the page leaves the back stack (lifecycle-viewmodel-navigation3 2.11.1, `ViewModelStoreNavEntryDecorator.kt`). So a view model outlives rotation and lives as long as its page. The screen composable takes the view model, or its state and callbacks; screen tests pass one built from `TestAppGraph`.
+- **State is one immutable value:** a `data class` of everything the screen shows, exposed as a `StateFlow`, built from the repositories' and the player's flows and shared with `stateForPage(viewModelScope, initial)` (`ui/components/PageState.kt`). It is read while the app is shown, whatever page is open (the frame marks it shown with `AppShown()` while its window is started), and while a screen collects it; once neither has been so for 5 seconds the reads stop, and the state keeps its last value. A page under the one shown is not composed (Navigation 3), so nothing collects its state, yet it stays current: a page that comes back shows on its first frame what changed while it was away, rather than what it showed when it was left followed by the change. (Read only while collected, the state would keep its last value once its page had been away 5 seconds, and `collectAsStateWithLifecycle` starts from that value.) With the app in the background nothing is read, and the 5 seconds outlast a rotation, so turning the phone does not start the reads again. The initial value is what the screen shows before the first read, usually its Loading state. The screen collects it with `collectAsStateWithLifecycle()` (lifecycle-runtime-compose 2.11.1, `FlowExt.kt`).
+- **Narrow reads from the player:** the state takes only what the screen shows, such as `player.playingStationId()` for the playing marker or `player.state.map { it.item }.distinctUntilChanged()`. The ticking `progress` is never part of a screen's state: the one composable that shows a ticking value collects it ([Layers and data flow](#layers-and-data-flow)).
+- **Paged lists stay outside the state value,** as their own flow cached in the view model: `val sessions = history.sessions().cachedIn(viewModelScope)` (paging 3.5.3, `CachedPagingData.kt`). The screen collects them with `collectAsLazyPagingItemsWhileStarted()`, which reads them only while the screen is started, and shows them with `ListStateContent(items.listState, ...)`, which turns their load states into a `ListState` by the one rule (`pagedListState`, [design-system.md](design-system.md#states-messages-and-dialogs)). Each list of paged items, `PagedStations` and History's `PagedRows`, calls `AskForRowsOnScreen(items, state)` beside its lazy list or grid: Paging passes the rows the screen asks for to the read shown, so rows asked for while a new read runs, as after a jump far down, go to the read it replaces, and a new read that finds the same rows changes nothing on screen, so nothing would ask it again (PagingDataPresenter.kt and LazyPagingItems.kt, Paging 3.5.3). Each time a read shows (its source's refresh becomes NotLoading), it asks that read for the rows on screen it has not loaded, and only those, so a read that brings them asks for nothing more. `PagedRowsAskedRuleTest` holds every list of paged items to it. Short lists with a `ListState` (a Stations home section, the languages) go into the state value as they are: the data layer gives a read that fails as their Error state ([data.md](data.md#damage-to-each-store)). A short list read from the phone without one (the favourites, the recordings) becomes one with `asListState()`, and Retry collects it again: `retries.flatMapLatest { favourites.favourites(sort).asListState() }`, where `retries` is a `MutableStateFlow` that Retry changes.
+- **Suspend calls** to a repository, and the player's `deleteRecording`, `removeMissingRecordings` and `freeSpaceBytes`, run in `viewModelScope`, so they finish even if the screen is rotated meanwhile. A write goes through `launchWrite` (`ui/components/Writes.kt`), which launches it there, passes cancellation on, and on a failure hands the view model the message to put in its state:
+
+  ```kotlin
+  fun remove(stationId: String) =
+      launchWrite(onFailure = { message.value = it }) { favourites.remove(stationId) }
+  ```
+
+  A call whose failure needs no message, such as a Retry whose list shows its own state, passes `onFailure = {}`. A page's hearts read the favourites' IDs with `heartIds()`; adding and removing go through the frame's favourite actions, `LocalFavouriteActions`, whose `FavouriteActionsViewModel` writes through `launchWrite` ([design-system.md](design-system.md#states-messages-and-dialogs)).
+
+  The screen shows the state's message in the app's snackbar with `SnackbarMessage(state.message?.let { stringResource(it) }, model::messageShown)`, or, where a message gives a count, as "3 songs deleted" in History, with a `ScreenMessage` in the state, passed as it is: `SnackbarMessage(state.message, model::messageShown)`. It calls `messageShown()` to clear it once the snackbar has gone, as the frame does with the player's messages. A message with an action, such as the favourite actions' Undo, calls `LocalSnackbarHostState.current.showSnackbar` itself. A failed write says `change_failed`, "Could not make the change. Please try again.", unless the feature's document gives its own message (Import does). A read that fails is the list's Error state, not a message.
+- **Player commands run on the main thread,** where the player lives ([playback.md](playback.md#the-player-and-its-service)). Call them from a click, or from a view model function a click calls: `viewModelScope` runs on the main thread (`Dispatchers.Main.immediate`, lifecycle 2.11.1, `CloseableCoroutineScope.kt`). Never call one from a background dispatcher.
+- **Playing a station or a saved recording, Exit, Record and Stop** go through `LocalPlayerActions` from the composable, never straight to the player: it asks first when a recording would end, and always before a recording starts or stops ([design-system.md](design-system.md#player)). The player's other commands (`play`, `pause`, `playOrPause()`, `setSleepTimer`, `extendSleepTimer`, `seekTo`) never end a recording in a way that asks, and are called directly.

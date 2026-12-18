@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (Canada): the text of History › Recordings where usage in Quebec differs from France; the rest comes from values-fr. -->
+<resources>
+    <string name="recordings_empty_detail">Pour enregistrer une station, lancez sa lecture et touchez Enregistrer dans le lecteur.</string>
+    <string name="recordings_delete_title">Supprimer cet enregistrement?</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Supprimer %1$s enregistrement?</item>
+        <item quantity="many">Supprimer %1$s d\'enregistrements?</item>
+        <item quantity="other">Supprimer %1$s enregistrements?</item>
+    </plurals>
+</resources>

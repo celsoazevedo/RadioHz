@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German text used by more than one feature, by the shared components and by the app frame. -->
+<resources>
+    <string name="tab_stations">Sender</string>
+    <string name="tab_favourites">Favoriten</string>
+    <string name="tab_history">Verlauf</string>
+    <string name="tab_recordings">Aufnahmen</string>
+
+    <string name="more_options">Weitere Optionen</string>
+    <string name="menu_add_station">Sender hinzufügen</string>
+    <string name="menu_settings">Einstellungen</string>
+    <string name="menu_help">Hilfe</string>
+    <string name="menu_about">Info</string>
+    <string name="menu_exit">Beenden</string>
+
+    <string name="end_recording_title">Aufnahme beenden?</string>
+    <string name="end_recording_text">Die laufende Aufnahme wird beendet. Die Datei bleibt erhalten.</string>
+
+    <string name="back">Zurück</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="play">Abspielen</string>
+    <string name="pause">Pause</string>
+
+    <string name="add_to_favourites">Zu Favoriten hinzufügen</string>
+    <string name="remove_from_favourites">Favorit entfernen</string>
+    <string name="add_station_to_favourites">%1$s zu Favoriten hinzufügen</string>
+    <string name="remove_station_from_favourites">%1$s aus Favoriten entfernen</string>
+    <string name="favourite_added">%1$s zu Favoriten hinzugefügt</string>
+    <string name="favourite_removed">%1$s aus Favoriten entfernt</string>
+    <string name="undo">Rückgängig</string>
+    <string name="remove_favourite_title">Aus Favoriten entfernen?</string>
+    <string name="remove_favourite_text">%1$s wird aus Ihren Favoriten entfernt.</string>
+    <string name="remove">Entfernen</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">%1$s Sender aus Favoriten entfernen?</item>
+        <item quantity="other">%1$s Sender aus Favoriten entfernen?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s Sender wird aus Ihren Favoriten entfernt.</item>
+        <item quantity="other">%1$s Sender werden aus Ihren Favoriten entfernt.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s Sender aus Favoriten entfernt</item>
+        <item quantity="other">%1$s Sender aus Favoriten entfernt</item>
+    </plurals>
+
+    <string name="selection_close">Auswahl schließen</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s ausgewählt</item>
+        <item quantity="other">%1$s ausgewählt</item>
+    </plurals>
+    <string name="select_all">Alle auswählen</string>
+    <string name="select">Auswählen</string>
+    <string name="deselect">Auswahl aufheben</string>
+
+    <string name="delete_history">Verlauf löschen</string>
+    <string name="delete_history_listening">Hörverlauf</string>
+    <string name="delete_history_tracks">Songs</string>
+    <string name="delete_history_recordings">Aufnahmen</string>
+    <string name="delete">Löschen</string>
+    <string name="delete_history_confirm_title">Endgültig löschen?</string>
+    <string name="delete_history_confirm_all">Ihr Hörverlauf, Ihre Songs und Ihre Aufnahmen werden von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="delete_history_confirm_listening_tracks">Ihr Hörverlauf und Ihre Songs werden von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="delete_history_confirm_listening_recordings">Ihr Hörverlauf und Ihre Aufnahmen werden von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="delete_history_confirm_tracks_recordings">Ihre Songs und Ihre Aufnahmen werden von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="delete_history_confirm_listening">Ihr Hörverlauf wird von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="delete_history_confirm_tracks">Ihre Songs werden von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="delete_history_confirm_recordings">Ihre Aufnahmen werden von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="history_deleted">Verlauf gelöscht</string>
+
+    <string name="playing_now">Läuft gerade</string>
+    <string name="station_source_own">Ihr Sender</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Wird geladen</string>
+    <string name="retry">Wiederholen</string>
+    <string name="retry_named">Wiederholen: %1$s</string>
+    <string name="could_not_update">Nicht aktualisiert</string>
+    <string name="could_not_load_more">Weitere konnten nicht geladen werden</string>
+
+    <string name="no_song_info">Keine Songinfos</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Gespeicherte Aufnahme · %1$s</string>
+    <string name="recording_could_not_play">Diese Aufnahme kann nicht abgespielt werden</string>
+    <string name="recording_position">Position</string>
+    <string name="recording_position_of">%1$s von %2$s</string>
+    <string name="recording_back_10">10 Sekunden zurückspulen</string>
+    <string name="recording_forward_10">10 Sekunden vorspulen</string>
+    <string name="recording_time">Aufnahme · %1$s</string>
+    <string name="stop_recording">Aufnahme beenden</string>
+    <string name="stop">Beenden</string>
+
+    <string name="clear_filter">Filter löschen</string>
+
+    <string name="clear_search">Suche löschen</string>
+
+    <string name="sort_by">Sortierung: %1$s</string>
+
+    <string name="show_all">Alle anzeigen</string>
+
+    <string name="open_player">Player öffnen</string>
+
+    <string name="no_browser">Auf diesem Gerät ist keine App zum Öffnen von Webseiten vorhanden</string>
+
+    <string name="change_failed">Die Änderung konnte nicht vorgenommen werden. Bitte versuchen Sie es noch einmal.</string>
+
+    <string name="copied">Kopiert</string>
+
+    <string name="day_today">Heute</string>
+    <string name="day_yesterday">Gestern</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - jetzt</string>
+
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kilobytes">%1$s kB</string>
+    <string name="size_megabytes">%1$s MB</string>
+    <string name="size_gigabytes">%1$s GB</string>
+
+    <string name="bitrate">%1$s kbit/s</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s Datei</item>
+        <item quantity="other">%1$s Dateien</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s frei</string>
+    <string name="storage_not_available">Nicht verfügbar</string>
+    <string name="open_folder">Ordner öffnen</string>
+
+    <string name="message_low_space">Die Aufnahme wurde beendet, weil auf dem Gerät der Speicherplatz knapp ist. Die Datei wurde erhalten.</string>
+    <string name="message_recording_not_started">Die Aufnahme konnte nicht gestartet werden. Möglicherweise ist auf dem Gerät der Speicherplatz knapp.</string>
+    <string name="message_recording_lost">Eine Aufnahme wurde vor ihrem Ende von einer anderen App gelöscht.</string>
+    <string name="message_recording_interrupted">Die Aufnahme wurde beendet, weil sich der Stream geändert hat oder nicht rechtzeitig gespeichert werden konnte. Die Datei bleibt erhalten.</string>
+    <string name="message_stopped_after_6_hours">Die Aufnahme wurde nach 6 Stunden beendet.</string>
+    <string name="message_stopped_after_12_hours">Die Aufnahme wurde nach 12 Stunden beendet.</string>
+    <string name="message_stopped_after_24_hours">Die Aufnahme wurde nach 24 Stunden beendet.</string>
+    <string name="message_stopped_after_48_hours">Die Aufnahme wurde nach 48 Stunden beendet.</string>
+    <string name="message_sd_card_not_available">Die SD-Karte ist nicht verfügbar, daher wird diese Aufnahme auf diesem Gerät in Music/RadioHz gespeichert.</string>
+    <string name="message_usb_drive_not_available">Der USB-Datenträger ist nicht verfügbar, daher wird diese Aufnahme auf diesem Gerät in Music/RadioHz gespeichert.</string>
+    <string name="message_folder_not_available">Der gewählte Ordner ist nicht verfügbar, daher wird diese Aufnahme auf diesem Gerät in Music/RadioHz gespeichert.</string>
+    <string name="message_data_lost_some_history">Ein Teil Ihres Verlaufs konnte nicht gelesen werden und ging verloren. Ihre Favoriten wurden erhalten.</string>
+    <string name="message_data_lost_history">Ihr Verlauf konnte nicht gelesen werden und ging verloren. Ihre Favoriten wurden erhalten.</string>
+    <string name="message_data_lost_some_favourites">Ein Teil Ihrer Favoriten konnte nicht gelesen werden und ging verloren. Ihr Verlauf wurde erhalten.</string>
+    <string name="message_data_lost_some_of_both">Ein Teil Ihrer Favoriten und Ihres Verlaufs konnte nicht gelesen werden und ging verloren. Der Rest wurde erhalten.</string>
+    <string name="message_data_lost_some_favourites_and_history">Ihr Verlauf und ein Teil Ihrer Favoriten konnten nicht gelesen werden und gingen verloren.</string>
+    <string name="message_data_lost_favourites">Ihre Favoriten konnten nicht gelesen werden und gingen verloren. Ihr Verlauf wurde erhalten.</string>
+    <string name="message_data_lost_favourites_and_some_history">Ihre Favoriten und ein Teil Ihres Verlaufs konnten nicht gelesen werden und gingen verloren.</string>
+    <string name="message_data_lost_all">Ihre Favoriten und Ihr Verlauf konnten nicht gelesen werden und gingen verloren.</string>
+    <string name="settings_unread">Ihre Einstellungen konnten nicht gelesen werden</string>
+    <string name="message_settings_reset">Ihre Einstellungen konnten nicht gelesen werden und wurden zurückgesetzt.</string>
+</resources>

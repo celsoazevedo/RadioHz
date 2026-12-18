@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Buscar estación</string>
+
+    <string name="stations_filters">Filtros</string>
+    <string name="stations_close">Cerrar</string>
+    <string name="stations_filter_country">País</string>
+    <string name="stations_filter_language">Idioma</string>
+    <string name="stations_filter_genre">Género</string>
+    <string name="stations_filter_any">Cualquiera</string>
+    <string name="stations_filter_change">Cambiar</string>
+    <string name="stations_sort">Ordenar</string>
+    <string name="stations_sort_popular">Popularidad</string>
+    <string name="stations_sort_name">Nombre</string>
+
+    <string name="stations_popular_in">Populares en %1$s</string>
+    <string name="stations_popular_worldwide">Populares en el mundo</string>
+    <string name="stations_popular_in_language">Populares en %1$s</string>
+    <string name="stations_most_voted">Más votadas</string>
+    <string name="stations_new">Estaciones nuevas</string>
+
+    <string name="stations_genres">Géneros</string>
+    <string name="stations_show_all_genres">Mostrar todos los géneros</string>
+    <string name="stations_countries">Países</string>
+    <string name="stations_show_all_countries">Mostrar todos los países</string>
+    <string name="stations_countries_empty">No se encontraron países</string>
+    <string name="stations_countries_error">No se pudieron cargar los países</string>
+
+    <string name="stations_empty">No se encontraron estaciones</string>
+    <string name="stations_search_add_hint">¿No la encuentra? Agréguela desde el menú.</string>
+    <string name="stations_error">No se pudieron cargar las estaciones</string>
+    <string name="stations_languages_empty">No se encontraron idiomas</string>
+    <string name="stations_languages_error">No se pudieron cargar los idiomas</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Noticias</string>
+    <!-- "Radio hablada" is the usual name for talk radio in the region. -->
+    <string name="stations_genre_talk">Radio hablada</string>
+    <string name="stations_genre_dance">Dance</string>
+    <!-- "Retro" is short for a chip and keeps clear of "Clásica"; the region's radio also says
+         "música del recuerdo". -->
+    <string name="stations_genre_oldies">Retro</string>
+    <string name="stations_genre_classical">Clásica</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Electrónica</string>
+    <!-- Spanish says "País" for a country, so the genre keeps its English name unambiguously. -->
+    <string name="stations_genre_country">Country</string>
+</resources>

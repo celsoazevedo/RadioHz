@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">收聽記錄</string>
+    <string name="history_tab_tracks">曲目</string>
+    <string name="history_tab_recordings">錄音</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="other">%1$s 首歌曲</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">播放 %1$s</string>
+    <string name="history_copy_song">複製 %1$s</string>
+    <string name="history_show_songs">顯示歌曲</string>
+    <string name="history_listen">收聽</string>
+
+    <string name="history_listening_empty">尚無收聽記錄</string>
+    <string name="history_listening_error">無法讀取收聽記錄</string>
+    <string name="history_tracks_empty">尚未聽過任何歌曲</string>
+    <string name="history_tracks_empty_station">尚未在這個電台聽過任何歌曲</string>
+    <string name="history_tracks_error">無法讀取聽過的歌曲</string>
+    <string name="history_retry_beside">重試清單旁的歌曲</string>
+    <string name="history_session_no_songs">沒有歌曲</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="other">從收聽記錄刪除 %1$s 項？</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="other">刪除 %1$s 首歌曲？</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="other">將從此裝置刪除。此操作無法復原。</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="other">已從收聽記錄刪除 %1$s 項</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="other">已刪除 %1$s 首歌曲</item>
+    </plurals>
+</resources>

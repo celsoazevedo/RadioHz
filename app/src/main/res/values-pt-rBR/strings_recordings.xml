@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="recordings_open_files_app">Abra o app Arquivos e vá para %1$s</string>
+    <string name="recordings_empty">Nenhuma gravação ainda</string>
+    <string name="recordings_empty_detail">Para gravar uma estação, comece a ouvi-la e toque em Gravar no player.</string>
+    <string name="recordings_error">Não foi possível carregar suas gravações</string>
+
+    <string name="recordings_saved">Salvas</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">Cartão SD indisponível</string>
+    <string name="recordings_usb_drive_not_available">Unidade USB indisponível</string>
+    <string name="recordings_storage_not_available">Armazenamento indisponível</string>
+    <string name="recordings_insert_sd_card">Insira o cartão SD para tocar esta gravação.</string>
+    <string name="recordings_connect_usb_drive">Conecte a unidade USB para tocar esta gravação.</string>
+    <string name="recordings_connect_storage">Conecte o armazenamento em que esta gravação está para tocá-la.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Abrir o player</string>
+    <string name="recordings_close_player">Fechar o player</string>
+    <!-- The when (%2$s, for example "Hoje, 18:32") is set in brackets: "de" before "Hoje"
+         would read wrong. -->
+    <string name="recordings_more_options">Mais opções da gravação de %1$s (%2$s)</string>
+    <string name="recordings_menu_share">Compartilhar</string>
+    <string name="recordings_open_with">Abrir com outro app</string>
+    <string name="recordings_details">Detalhes</string>
+    <string name="recordings_delete">Excluir</string>
+    <string name="recordings_delete_title">Excluir esta gravação?</string>
+    <string name="recordings_delete_text">A gravação de %1$s (%2$s) será excluída deste dispositivo. Esta ação não pode ser desfeita.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Excluir %1$s gravação?</item>
+        <item quantity="many">Excluir %1$s gravações?</item>
+        <item quantity="other">Excluir %1$s gravações?</item>
+    </plurals>
+    <!-- A selection is never empty, so "one" is only ever 1 here. -->
+    <plurals name="recordings_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Ela será excluída deste dispositivo. Esta ação não pode ser desfeita.</item>
+        <item quantity="many">Elas serão excluídas deste dispositivo. Esta ação não pode ser desfeita.</item>
+        <item quantity="other">Elas serão excluídas deste dispositivo. Esta ação não pode ser desfeita.</item>
+    </plurals>
+    <string name="recordings_delete_message">Gravação excluída</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s gravação excluída</item>
+        <item quantity="many">%1$s gravações excluídas</item>
+        <item quantity="other">%1$s gravações excluídas</item>
+    </plurals>
+
+    <string name="recording_details_title">Detalhes da gravação</string>
+    <string name="recording_details_station">Estação</string>
+    <string name="recording_details_recorded">Gravada em</string>
+    <string name="recording_details_length">Duração</string>
+    <string name="recording_details_size">Tamanho</string>
+    <string name="recording_details_status">Status</string>
+    <string name="recording_details_finished">Concluída</string>
+    <string name="recording_details_in_progress">Em andamento</string>
+    <string name="recording_details_audio">Áudio</string>
+    <string name="recording_details_format">Formato</string>
+    <string name="recording_details_bitrate">Taxa de bits média</string>
+    <string name="recording_details_sample_rate">Taxa de amostragem</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Canais</string>
+    <string name="recording_details_mono">Mono</string>
+    <string name="recording_details_stereo">Estéreo</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s canal</item>
+        <item quantity="many">%1$s canais</item>
+        <item quantity="other">%1$s canais</item>
+    </plurals>
+    <string name="recording_details_file">Arquivo</string>
+    <string name="recording_details_file_name">Nome do arquivo</string>
+    <string name="recording_details_place">Salva em</string>
+    <string name="recording_details_chosen_folder">Uma pasta que você escolheu</string>
+</resources>

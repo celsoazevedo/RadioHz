@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text of History: Listening, Tracks and a session's songs (docs/features/history.md). The page
+     title is the shared tab_history. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <!-- The three tabs inside History. -->
+    <string name="history_tab_listening">Listening</string>
+    <!-- The tab that lists every song heard. Use only as the tab's name. -->
+    <string name="history_tab_tracks">Tracks</string>
+    <string name="history_tab_recordings">Recordings</string>
+
+    <!-- The second line of a listening session. %1$s: when it started and ended, for example
+         "18:20 - 19:05" or "21:00 - now". %2$s: the number of songs heard, for example
+         "7 songs", or "No song info" when the station sent none. -->
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <!-- The number of songs heard in a listening session; also the number of tracks the backup
+         pages count. -->
+    <plurals name="history_songs">
+        <!-- %1$s: the number of songs. -->
+        <item quantity="one">%1$s song</item>
+        <item quantity="other">%1$s songs</item>
+    </plurals>
+    <!-- The second line of a song in Tracks. %1$s: the artist, for example "Khruangbin".
+         %2$s: the station it was heard on, for example "FIP". -->
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <!-- The play button on a listening session, read by screen readers, which name the station
+         because the list shows many. %1$s: the station name, for example "FIP". -->
+    <string name="history_play_station">Play %1$s</string>
+    <!-- The copy button on a song, read by screen readers, which name the song because the list
+         shows many. %1$s: the song's title, for example "Low Tide". -->
+    <string name="history_copy_song">Copy %1$s</string>
+    <!-- What tapping a listening session does, read by screen readers after the session: it
+         shows the songs heard in it, on their own page or beside the list. -->
+    <string name="history_show_songs">Show songs</string>
+    <!-- The button that plays the station of the listening session shown. -->
+    <string name="history_listen">Listen</string>
+
+    <!-- Listening, when no listening session has been kept yet. -->
+    <string name="history_listening_empty">No listening history yet</string>
+    <!-- Listening, or a listening session's songs, when the listening history could not be read
+         from the device. Under it is a Retry button. -->
+    <string name="history_listening_error">Could not read your listening history</string>
+    <!-- Tracks, when no song has been heard yet. -->
+    <string name="history_tracks_empty">No songs heard yet</string>
+    <!-- Tracks filtered to one station, when no song has been heard on it. The station is named
+         in the chip above. -->
+    <string name="history_tracks_empty_station">No songs heard on this station yet</string>
+    <!-- Tracks, when the songs heard could not be read from the device. Under it is a Retry
+         button. -->
+    <string name="history_tracks_error">Could not read the songs you heard</string>
+    <!-- What screen readers read for the Retry of a listening session's songs shown beside the
+         list, on large screens, which still shows "Retry". The list's own Retry, which can show at
+         the same time, reads "Retry Listening". -->
+    <string name="history_retry_beside">Retry the songs beside the list</string>
+    <!-- A listening session's songs, when it has none left because they were cleared. -->
+    <string name="history_session_no_songs">No songs</string>
+    <!-- Asked before the listening sessions selected in History › Listening are deleted. Its
+         buttons are Cancel and Delete. %1$s: how many, for example "3". -->
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Delete %1$s item from listening history?</item>
+        <item quantity="other">Delete %1$s items from listening history?</item>
+    </plurals>
+    <!-- Asked before the songs selected in History › Tracks are deleted. Its buttons are Cancel
+         and Delete. %1$s: how many, for example "3". -->
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Delete %1$s song?</item>
+        <item quantity="other">Delete %1$s songs?</item>
+    </plurals>
+    <!-- The text of the two questions above. %1$s: how many, for example "3", which the title
+         gives too: the text says "it" for one and "they" for more. -->
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">It will be deleted from this device. This cannot be undone.</item>
+        <item quantity="other">They will be deleted from this device. This cannot be undone.</item>
+    </plurals>
+    <!-- Shown in a snackbar once the listening sessions selected in History › Listening are
+         deleted. %1$s: how many, for example "3", as the question before gave it. -->
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s item deleted from listening history</item>
+        <item quantity="other">%1$s items deleted from listening history</item>
+    </plurals>
+    <!-- Shown in a snackbar once the songs selected in History › Tracks are deleted. %1$s: how
+         many, for example "3", as the question before gave it. -->
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s song deleted</item>
+        <item quantity="other">%1$s songs deleted</item>
+    </plurals>
+</resources>

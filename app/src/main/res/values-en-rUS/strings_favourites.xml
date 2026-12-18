@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- US English: the Favorites page's text that differs from the UK English in
+     values/strings_favourites.xml. -->
+<resources>
+    <string name="favourites_empty">No favorites yet</string>
+    <string name="favourites_error">Could not read your favorites</string>
+</resources>

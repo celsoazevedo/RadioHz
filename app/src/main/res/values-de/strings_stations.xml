@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German text of the Stations page: its sections, chips, search and filters, and the full lists. -->
+<resources>
+    <string name="stations_search">Sender suchen</string>
+
+    <string name="stations_filters">Filter</string>
+    <string name="stations_close">Schließen</string>
+    <string name="stations_filter_country">Land</string>
+    <string name="stations_filter_language">Sprache</string>
+    <string name="stations_filter_genre">Genre</string>
+    <string name="stations_filter_any">Alle</string>
+    <string name="stations_filter_change">Ändern</string>
+    <string name="stations_sort">Sortieren</string>
+    <string name="stations_sort_popular">Beliebt</string>
+    <string name="stations_sort_name">Name</string>
+
+    <string name="stations_popular_in">Beliebt: %1$s</string>
+    <string name="stations_popular_worldwide">Weltweit beliebt</string>
+    <string name="stations_popular_in_language">Beliebt auf %1$s</string>
+    <string name="stations_most_voted">Meiste Stimmen</string>
+    <string name="stations_new">Neue Sender</string>
+
+    <string name="stations_genres">Genres</string>
+    <string name="stations_show_all_genres">Alle Genres anzeigen</string>
+    <string name="stations_countries">Länder</string>
+    <string name="stations_show_all_countries">Alle Länder anzeigen</string>
+    <string name="stations_countries_empty">Keine Länder gefunden</string>
+    <string name="stations_countries_error">Länder konnten nicht geladen werden</string>
+
+    <string name="stations_empty">Keine Sender gefunden</string>
+    <string name="stations_search_add_hint">Nicht gefunden? Fügen Sie ihn über das Menü hinzu.</string>
+    <string name="stations_error">Sender konnten nicht geladen werden</string>
+    <string name="stations_languages_empty">Keine Sprachen gefunden</string>
+    <string name="stations_languages_error">Sprachen konnten nicht geladen werden</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Nachrichten</string>
+    <string name="stations_genre_talk">Talk</string>
+    <string name="stations_genre_dance">Dance</string>
+    <string name="stations_genre_oldies">Oldies</string>
+    <string name="stations_genre_classical">Klassik</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Electronic</string>
+    <string name="stations_genre_country">Country</string>
+</resources>

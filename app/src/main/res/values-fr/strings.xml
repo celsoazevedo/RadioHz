@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (France): text used by more than one feature, by the shared components and by the app frame. -->
+<resources>
+    <string name="tab_stations">Stations</string>
+    <string name="tab_favourites">Favoris</string>
+    <string name="tab_history">Historique</string>
+    <string name="tab_recordings">Enregistrements</string>
+
+    <string name="more_options">Plus d\'options</string>
+    <string name="menu_add_station">Ajouter une station</string>
+    <string name="menu_settings">Paramètres</string>
+    <string name="menu_help">Aide</string>
+    <string name="menu_about">À propos</string>
+    <string name="menu_exit">Quitter</string>
+
+    <string name="end_recording_title">Arrêter l\'enregistrement\u202F?</string>
+    <string name="end_recording_text">L\'enregistrement en cours s\'arrêtera. Son fichier sera conservé.</string>
+
+    <string name="back">Retour</string>
+    <string name="cancel">Annuler</string>
+    <string name="play">Lire</string>
+    <string name="pause">Pause</string>
+
+    <string name="add_to_favourites">Ajouter aux favoris</string>
+    <string name="remove_from_favourites">Retirer des favoris</string>
+    <string name="add_station_to_favourites">Ajouter %1$s aux favoris</string>
+    <string name="remove_station_from_favourites">Retirer %1$s des favoris</string>
+    <string name="favourite_added">%1$s ajoutée aux favoris</string>
+    <string name="favourite_removed">%1$s retirée des favoris</string>
+    <string name="undo">Annuler</string>
+    <string name="remove_favourite_title">Retirer des favoris\u202F?</string>
+    <string name="remove_favourite_text">%1$s sera retirée de vos favoris.</string>
+    <string name="remove">Retirer</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Retirer %1$s station des favoris\u202F?</item>
+        <item quantity="many">Retirer %1$s de stations des favoris\u202F?</item>
+        <item quantity="other">Retirer %1$s stations des favoris\u202F?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s station sera retirée de vos favoris.</item>
+        <item quantity="many">%1$s de stations seront retirées de vos favoris.</item>
+        <item quantity="other">%1$s stations seront retirées de vos favoris.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s station retirée des favoris</item>
+        <item quantity="many">%1$s de stations retirées des favoris</item>
+        <item quantity="other">%1$s stations retirées des favoris</item>
+    </plurals>
+
+    <string name="selection_close">Fermer la sélection</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s sélectionné</item>
+        <item quantity="many">%1$s sélectionnés</item>
+        <item quantity="other">%1$s sélectionnés</item>
+    </plurals>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="select">Sélectionner</string>
+    <string name="deselect">Désélectionner</string>
+
+    <string name="delete_history">Supprimer l\'historique</string>
+    <string name="delete_history_listening">Historique d\'écoute</string>
+    <string name="delete_history_tracks">Morceaux</string>
+    <string name="delete_history_recordings">Enregistrements</string>
+    <string name="delete">Supprimer</string>
+    <string name="delete_history_confirm_title">Supprimer définitivement\u202F?</string>
+    <string name="delete_history_confirm_all">Votre historique d\'écoute, vos morceaux et vos enregistrements seront supprimés de cet appareil. Cette action est irréversible.</string>
+    <string name="delete_history_confirm_listening_tracks">Votre historique d\'écoute et vos morceaux seront supprimés de cet appareil. Cette action est irréversible.</string>
+    <string name="delete_history_confirm_listening_recordings">Votre historique d\'écoute et vos enregistrements seront supprimés de cet appareil. Cette action est irréversible.</string>
+    <string name="delete_history_confirm_tracks_recordings">Vos morceaux et vos enregistrements seront supprimés de cet appareil. Cette action est irréversible.</string>
+    <string name="delete_history_confirm_listening">Votre historique d\'écoute sera supprimé de cet appareil. Cette action est irréversible.</string>
+    <string name="delete_history_confirm_tracks">Vos morceaux seront supprimés de cet appareil. Cette action est irréversible.</string>
+    <string name="delete_history_confirm_recordings">Vos enregistrements seront supprimés de cet appareil. Cette action est irréversible.</string>
+    <string name="history_deleted">Historique supprimé</string>
+
+    <string name="playing_now">En lecture</string>
+    <string name="station_source_own">Votre station</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Chargement</string>
+    <string name="retry">Réessayer</string>
+    <string name="retry_named">Réessayer %1$s</string>
+    <string name="could_not_update">Impossible de mettre à jour</string>
+    <string name="could_not_load_more">Impossible de charger la suite</string>
+
+    <string name="no_song_info">Aucune info sur le morceau</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Enregistrement sauvegardé · %1$s</string>
+    <string name="recording_could_not_play">Impossible de lire cet enregistrement</string>
+    <string name="recording_position">Position</string>
+    <string name="recording_position_of">%1$s sur %2$s</string>
+    <string name="recording_back_10">Reculer de 10 secondes</string>
+    <string name="recording_forward_10">Avancer de 10 secondes</string>
+    <string name="recording_time">Enregistrement · %1$s</string>
+    <string name="stop_recording">Arrêter l\'enregistrement</string>
+    <string name="stop">Arrêter</string>
+
+    <string name="clear_filter">Effacer le filtre</string>
+
+    <string name="clear_search">Effacer la recherche</string>
+
+    <string name="sort_by">Tri\u00A0: %1$s</string>
+
+    <string name="show_all">Tout afficher</string>
+
+    <string name="open_player">Ouvrir le lecteur</string>
+
+    <string name="no_browser">Cet appareil ne dispose d\'aucune application pour ouvrir des pages web</string>
+
+    <string name="change_failed">Impossible d\'effectuer la modification. Veuillez réessayer.</string>
+
+    <string name="copied">Copié</string>
+
+    <string name="day_today">Aujourd\'hui</string>
+    <string name="day_yesterday">Hier</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - maintenant</string>
+
+    <string name="size_bytes">%1$s o</string>
+    <string name="size_kilobytes">%1$s ko</string>
+    <string name="size_megabytes">%1$s Mo</string>
+    <string name="size_gigabytes">%1$s Go</string>
+
+    <string name="bitrate">%1$s kbit/s</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s fichier</item>
+        <item quantity="many">%1$s de fichiers</item>
+        <item quantity="other">%1$s fichiers</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s libres</string>
+    <string name="storage_not_available">Indisponible</string>
+    <string name="open_folder">Ouvrir le dossier</string>
+
+    <string name="message_low_space">L\'enregistrement s\'est arrêté, car l\'espace de stockage de l\'appareil est insuffisant. Le fichier a été conservé.</string>
+    <string name="message_recording_not_started">Impossible de démarrer l\'enregistrement. L\'espace de stockage de l\'appareil est peut-être insuffisant.</string>
+    <string name="message_recording_lost">Un enregistrement a été supprimé par une autre application avant la fin.</string>
+    <string name="message_recording_interrupted">Enregistrement arrêté, car le flux a changé ou n\'a pas pu être sauvegardé à temps. Le fichier a été conservé.</string>
+    <string name="message_stopped_after_6_hours">Enregistrement arrêté après 6 heures.</string>
+    <string name="message_stopped_after_12_hours">Enregistrement arrêté après 12 heures.</string>
+    <string name="message_stopped_after_24_hours">Enregistrement arrêté après 24 heures.</string>
+    <string name="message_stopped_after_48_hours">Enregistrement arrêté après 48 heures.</string>
+    <string name="message_sd_card_not_available">La carte SD n\'est pas disponible. Cet enregistrement est donc sauvegardé dans Music/RadioHz sur cet appareil.</string>
+    <string name="message_usb_drive_not_available">La clé USB n\'est pas disponible. Cet enregistrement est donc sauvegardé dans Music/RadioHz sur cet appareil.</string>
+    <string name="message_folder_not_available">Le dossier choisi n\'est pas disponible. Cet enregistrement est donc sauvegardé dans Music/RadioHz sur cet appareil.</string>
+    <string name="message_data_lost_some_history">Une partie de votre historique n\'a pas pu être lue et a été perdue. Vos favoris ont été conservés.</string>
+    <string name="message_data_lost_history">Votre historique n\'a pas pu être lu et a été perdu. Vos favoris ont été conservés.</string>
+    <string name="message_data_lost_some_favourites">Une partie de vos favoris n\'a pas pu être lue et a été perdue. Votre historique a été conservé.</string>
+    <string name="message_data_lost_some_of_both">Une partie de vos favoris et de votre historique n\'a pas pu être lue et a été perdue. Le reste a été conservé.</string>
+    <string name="message_data_lost_some_favourites_and_history">Votre historique et une partie de vos favoris n\'ont pas pu être lus et ont été perdus.</string>
+    <string name="message_data_lost_favourites">Vos favoris n\'ont pas pu être lus et ont été perdus. Votre historique a été conservé.</string>
+    <string name="message_data_lost_favourites_and_some_history">Vos favoris et une partie de votre historique n\'ont pas pu être lus et ont été perdus.</string>
+    <string name="message_data_lost_all">Vos favoris et votre historique n\'ont pas pu être lus et ont été perdus.</string>
+    <string name="settings_unread">Impossible de lire vos paramètres</string>
+    <string name="message_settings_reset">Vos paramètres n\'ont pas pu être lus et ont été réinitialisés.</string>
+</resources>

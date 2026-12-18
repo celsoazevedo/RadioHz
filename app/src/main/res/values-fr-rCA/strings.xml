@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (Canada): the shared text where usage in Quebec differs from France; the rest comes from values-fr. -->
+<resources>
+    <string name="end_recording_title">Arrêter l\'enregistrement?</string>
+    <string name="remove_favourite_title">Retirer des favoris?</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Retirer %1$s station des favoris?</item>
+        <item quantity="many">Retirer %1$s de stations des favoris?</item>
+        <item quantity="other">Retirer %1$s stations des favoris?</item>
+    </plurals>
+    <string name="delete_history_confirm_title">Supprimer définitivement?</string>
+    <string name="no_song_info">Aucune info sur la chanson</string>
+    <string name="no_browser">Cet appareil ne dispose d\'aucune application pour ouvrir des pages Web</string>
+</resources>

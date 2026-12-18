@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">現正播放</string>
+    <string name="player_close">關閉播放器</string>
+
+    <string name="player_nothing_playing">目前沒有播放任何內容</string>
+    <string name="player_choose_station">選擇電台即可開始收聽。</string>
+
+    <string name="player_more_options">「現正播放」的更多選項</string>
+    <string name="player_visit_website">前往網站</string>
+    <string name="player_view_on_radio_browser">在 Radio Browser 查看</string>
+    <string name="player_station_details">電台詳細資料</string>
+
+    <string name="player_chip_live">直播</string>
+    <string name="player_chip_recording">錄音</string>
+    <string name="player_chip_live_description">直播</string>
+    <string name="player_chip_recording_description">錄音</string>
+
+    <string name="player_show_songs_played">顯示 %1$s 播放過的歌曲</string>
+    <string name="player_songs_played">%1$s 播放過的歌曲</string>
+
+    <string name="player_connecting">連線中</string>
+    <string name="player_reconnecting">重新連線中</string>
+    <string name="player_waiting_for_network">等待網路連線中</string>
+    <string name="player_error">無法播放這個電台</string>
+
+    <string name="player_sleep_timer">睡眠定時器</string>
+    <string name="player_sleep_timer_left">睡眠定時器：剩餘 %1$s</string>
+    <string name="player_sleep_timer_after">經過</string>
+    <string name="player_sleep_timer_at_a_time">指定時間</string>
+    <string name="player_sleep_timer_custom">自訂時間長度</string>
+    <string name="player_sleep_timer_custom_length">自訂：%1$s</string>
+    <string name="player_sleep_timer_stops">將於 %1$s 停止，%2$s後</string>
+    <string name="player_sleep_timer_stops_at">將於 %1$s 停止</string>
+    <string name="player_sleep_timer_held">暫停時保留</string>
+    <string name="player_sleep_timer_time_left">剩餘 %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="other">增加 %1$s 分鐘</item>
+    </plurals>
+    <string name="player_sleep_timer_start">開始</string>
+    <string name="player_sleep_timer_turn_off">關閉</string>
+    <string name="player_sleep_timer_change">變更</string>
+    <string name="player_sleep_timer_done">完成</string>
+    <string name="player_sleep_timer_minutes">分鐘</string>
+    <string name="player_sleep_timer_minutes_range">%1$s 至 %2$s 分鐘</string>
+    <string name="player_sleep_timer_set">設定</string>
+
+    <string name="player_record">錄音</string>
+    <string name="player_start_recording_title">開始錄音？</string>
+    <string name="player_start_recording_text">將錄製 %1$s，直到您停止錄音。</string>
+    <string name="player_start_recording_text_limit">將錄製 %1$s，直到您停止錄音，或達到您設定的錄音上限 %2$s。</string>
+    <string name="player_cannot_record">這個電台的格式無法錄音</string>
+    <string name="player_recording_time_size">錄音中 · %1$s · %2$s</string>
+
+    <string name="station_details_station">電台</string>
+    <string name="station_details_stream">串流</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">名稱</string>
+    <string name="station_details_logo">標誌網址</string>
+    <string name="station_details_website">網站</string>
+    <string name="station_details_tags">標籤</string>
+    <string name="station_details_country">國家/地區</string>
+    <string name="station_details_region">地區</string>
+    <string name="station_details_languages">語言</string>
+    <string name="station_details_stream_address">串流網址</string>
+    <string name="station_details_resolved_address">解析後的網址</string>
+    <string name="station_details_format">格式</string>
+    <string name="station_details_bitrate">位元率</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">電台 ID</string>
+    <string name="station_details_votes">投票數</string>
+    <string name="station_details_clicks">點擊數</string>
+    <string name="station_details_last_check">上次檢查</string>
+    <string name="station_details_last_check_passed">上次檢查通過</string>
+    <string name="station_details_last_passed_check">上次通過檢查</string>
+    <string name="station_details_last_change">上次變更</string>
+    <string name="station_details_latitude">緯度</string>
+    <string name="station_details_longitude">經度</string>
+    <string name="station_details_yes">是</string>
+    <string name="station_details_no">否</string>
+    <string name="station_details_copy">複製%1$s</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French (Canada): the text of History where usage in Quebec differs from France; the rest comes from values-fr. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <plurals name="history_songs">
+        <item quantity="one">%1$s chanson</item>
+        <item quantity="many">%1$s de chansons</item>
+        <item quantity="other">%1$s chansons</item>
+    </plurals>
+    <string name="history_show_songs">Afficher les chansons</string>
+    <string name="history_tracks_empty">Aucune chanson écoutée pour l\'instant</string>
+    <string name="history_tracks_empty_station">Aucune chanson écoutée sur cette station pour l\'instant</string>
+    <string name="history_tracks_error">Impossible de lire les chansons que vous avez écoutées</string>
+    <string name="history_retry_beside">Réessayer de charger les chansons à côté de la liste</string>
+    <string name="history_session_no_songs">Aucune chanson</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Supprimer %1$s élément de l\'historique d\'écoute?</item>
+        <item quantity="many">Supprimer %1$s d\'éléments de l\'historique d\'écoute?</item>
+        <item quantity="other">Supprimer %1$s éléments de l\'historique d\'écoute?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Supprimer %1$s chanson?</item>
+        <item quantity="many">Supprimer %1$s de chansons?</item>
+        <item quantity="other">Supprimer %1$s chansons?</item>
+    </plurals>
+    <!-- A selection is never empty, so "one" is only ever 1 here. -->
+    <plurals name="history_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Cet élément sera supprimé de cet appareil. Cette action est irréversible.</item>
+        <item quantity="many">Ces éléments seront supprimés de cet appareil. Cette action est irréversible.</item>
+        <item quantity="other">Ces éléments seront supprimés de cet appareil. Cette action est irréversible.</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s chanson supprimée</item>
+        <item quantity="many">%1$s de chansons supprimées</item>
+        <item quantity="other">%1$s chansons supprimées</item>
+    </plurals>
+</resources>

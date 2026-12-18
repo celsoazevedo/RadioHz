@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app icon's mark: a play triangle sending two arcs of sound, inside the 66 dp safe zone of
+     the 108 dp canvas. Its colours are the Blue theme's light standard roles: the triangle surface,
+     the inner arc primaryContainer, the outer arc inversePrimary. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <path
+      android:fillColor="#FFF8F9FF"
+      android:pathData="M36.57,42.87L36.57,65.13L55.26,54Z"
+      android:strokeColor="#FFF8F9FF"
+      android:strokeLineJoin="round"
+      android:strokeWidth="3.78" />
+  <path
+      android:pathData="M58.65,40.23A21.42,21.42 0,0 1,58.65 67.77"
+      android:strokeColor="#FFD2E4FF"
+      android:strokeLineCap="round"
+      android:strokeWidth="4.62" />
+  <path
+      android:pathData="M66.57,34.99A30.87,30.87 0,0 1,66.57 73.01"
+      android:strokeColor="#FFA0C9FF"
+      android:strokeLineCap="round"
+      android:strokeWidth="4.62" />
+</vector>

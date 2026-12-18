@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Mendengarkan</string>
+    <string name="history_tab_tracks">Lagu</string>
+    <string name="history_tab_recordings">Rekaman</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="other">%1$s lagu</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Putar %1$s</string>
+    <string name="history_copy_song">Salin %1$s</string>
+    <string name="history_show_songs">Tampilkan lagu</string>
+    <string name="history_listen">Dengarkan</string>
+
+    <string name="history_listening_empty">Belum ada riwayat mendengarkan</string>
+    <string name="history_listening_error">Tidak dapat membaca riwayat mendengarkan Anda</string>
+    <string name="history_tracks_empty">Belum ada lagu yang didengar</string>
+    <string name="history_tracks_empty_station">Belum ada lagu yang didengar di stasiun ini</string>
+    <string name="history_tracks_error">Tidak dapat membaca lagu yang Anda dengar</string>
+    <string name="history_retry_beside">Coba lagi memuat lagu di samping daftar</string>
+    <string name="history_session_no_songs">Tidak ada lagu</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="other">Hapus %1$s item dari riwayat mendengarkan?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="other">Hapus %1$s lagu?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="other">Item ini akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="other">%1$s item dihapus dari riwayat mendengarkan</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="other">%1$s lagu dihapus</item>
+    </plurals>
+</resources>

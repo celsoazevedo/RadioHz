@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Воспроизведение</string>
+    <string name="playback_close">Закрыть</string>
+    <string name="playback_saved_recording">Сохраненная запись</string>
+    <string name="playback_live_radio">Прямой эфир</string>
+</resources>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic: Now playing, the full player page and the Now playing pane of large screens. -->
+<resources>
+    <string name="player_now_playing">قيد التشغيل الآن</string>
+    <string name="player_close">إغلاق المشغل</string>
+
+    <string name="player_nothing_playing">لا يتم تشغيل أي شيء</string>
+    <string name="player_choose_station">اختر محطة لبدء الاستماع.</string>
+
+    <string name="player_more_options">خيارات إضافية لشاشة قيد التشغيل الآن</string>
+    <string name="player_visit_website">زيارة الموقع الإلكتروني</string>
+    <string name="player_view_on_radio_browser">عرض في Radio Browser</string>
+    <string name="player_station_details">تفاصيل المحطة</string>
+
+    <string name="player_chip_live">مباشر</string>
+    <string name="player_chip_recording">تسجيل</string>
+    <string name="player_chip_live_description">مباشر</string>
+    <string name="player_chip_recording_description">تسجيل</string>
+
+    <string name="player_show_songs_played">عرض الأغاني التي تم تشغيلها على %1$s</string>
+    <string name="player_songs_played">الأغاني التي تم تشغيلها على %1$s</string>
+
+    <string name="player_connecting">جارٍ الاتصال</string>
+    <string name="player_reconnecting">جارٍ إعادة الاتصال</string>
+    <string name="player_waiting_for_network">في انتظار الشبكة</string>
+    <string name="player_error">تعذر تشغيل هذه المحطة</string>
+
+    <string name="player_sleep_timer">مؤقت النوم</string>
+    <string name="player_sleep_timer_left">مؤقت النوم: يتبقى %1$s</string>
+    <string name="player_sleep_timer_after">بعد</string>
+    <string name="player_sleep_timer_at_a_time">في وقت محدد</string>
+    <string name="player_sleep_timer_custom">مدة مخصصة</string>
+    <string name="player_sleep_timer_custom_length">مخصصة: %1$s</string>
+    <string name="player_sleep_timer_stops">يتوقف في %1$s، بعد %2$s</string>
+    <string name="player_sleep_timer_stops_at">يتوقف في %1$s</string>
+    <string name="player_sleep_timer_held">معلّق أثناء الإيقاف المؤقت</string>
+    <string name="player_sleep_timer_time_left">متبقي %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="zero">إضافة %1$s دقيقة</item>
+        <item quantity="one">إضافة دقيقة واحدة</item>
+        <item quantity="two">إضافة دقيقتين</item>
+        <item quantity="few">إضافة %1$s دقائق</item>
+        <item quantity="many">إضافة %1$s دقيقة</item>
+        <item quantity="other">إضافة %1$s دقيقة</item>
+    </plurals>
+    <string name="player_sleep_timer_start">بدء</string>
+    <string name="player_sleep_timer_turn_off">إيقاف</string>
+    <string name="player_sleep_timer_change">تغيير</string>
+    <string name="player_sleep_timer_done">تم</string>
+    <string name="player_sleep_timer_minutes">دقائق</string>
+    <string name="player_sleep_timer_minutes_range">من %1$s إلى %2$s دقيقة</string>
+    <string name="player_sleep_timer_set">ضبط</string>
+
+    <string name="player_record">تسجيل</string>
+    <string name="player_start_recording_title">بدء التسجيل؟</string>
+    <string name="player_start_recording_text">سيتم تسجيل %1$s إلى أن توقف التسجيل.</string>
+    <string name="player_start_recording_text_limit">سيتم تسجيل %1$s إلى أن توقف التسجيل أو يبلغ حد التسجيل الذي حددته، وهو %2$s.</string>
+    <string name="player_cannot_record">لا يمكن تسجيل صيغة هذه المحطة</string>
+    <string name="player_recording_time_size">جارٍ التسجيل • %1$s • %2$s</string>
+
+    <string name="station_details_station">المحطة</string>
+    <string name="station_details_stream">البث</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">الاسم</string>
+    <string name="station_details_logo">عنوان الشعار</string>
+    <string name="station_details_website">الموقع الإلكتروني</string>
+    <string name="station_details_tags">الوسوم</string>
+    <string name="station_details_country">البلد</string>
+    <string name="station_details_region">المنطقة</string>
+    <string name="station_details_languages">اللغات</string>
+    <string name="station_details_stream_address">عنوان البث</string>
+    <string name="station_details_resolved_address">العنوان المحلول</string>
+    <string name="station_details_format">الصيغة</string>
+    <string name="station_details_bitrate">معدل البت</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">معرّف المحطة</string>
+    <string name="station_details_votes">الأصوات</string>
+    <string name="station_details_clicks">النقرات</string>
+    <string name="station_details_last_check">آخر فحص</string>
+    <string name="station_details_last_check_passed">نجح آخر فحص</string>
+    <string name="station_details_last_passed_check">آخر فحص ناجح</string>
+    <string name="station_details_last_change">آخر تغيير</string>
+    <string name="station_details_latitude">خط العرض</string>
+    <string name="station_details_longitude">خط الطول</string>
+    <string name="station_details_yes">نعم</string>
+    <string name="station_details_no">لا</string>
+    <string name="station_details_copy">نسخ %1$s</string>
+</resources>

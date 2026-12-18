@@ -1,0 +1,113 @@
+name: CI
+
+# Pushes to main and pull requests, and by hand (Actions, CI, Run workflow). A pull request from a
+# branch of this repository would otherwise run twice: once for the push, once for the pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run, whose result no longer matters. Every other
+# run is in a group of its own, named by its run's ID, so a push to main never cancels the run of
+# the commit before it, nor replaces it while it waits: each commit on main gets its result.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+# Two jobs, each on a runner of its own, so they run side by side: every check, and the release
+# build. Each runner has 3 cores and 7 GB, too few for the tests and R8 at once.
+#
+# Each job's limit of 100 minutes, and the JVM tests' own time-out of 75 (app/build.gradle.kts),
+# are set from the times of a run on GitHub's runner: docs/testing.md, Running the checks.
+#
+# The emulator tests (app/src/androidTest) do not run here: GitHub's macOS runners cannot start the
+# Android emulator. docs/testing.md ("When to run them") says when to run them by hand, how long
+# they take, and what a job of their own would need.
+jobs:
+  check:
+    # The screenshot baselines are recorded on macOS on Apple silicon. Robolectric renders slightly
+    # differently on Linux and on x86_64, so verification must run on the same platform.
+    runs-on: macos-latest
+    timeout-minutes: 100
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # gradle/gradle-daemon-jvm.properties requires JDK 25 exactly.
+      - &java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      # The build tools are the Android Gradle plugin's default, which the build does not change
+      # (android.buildToolsVersion); README.md names the same.
+      - &sdk
+        name: Install the Android SDK packages the build needs
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
+
+      # Validates the wrapper jar and caches Gradle's downloads with the open-source cache. On main
+      # this job writes the cache, as it needs more of the downloads than the release job does.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+
+      # gradle.properties is sized for a 48 GB machine; GitHub's arm64 macOS runner has 3 cores and
+      # 7 GB, so the build gets a 3 GB heap and 3 workers here (the test JVM's 2 GB is set in
+      # app/build.gradle.kts).
+      - name: Run every check
+        run: >-
+          ./gradlew check
+          "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8"
+          -Dorg.gradle.workers.max=3
+
+      - name: Keep the reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/outputs/roborazzi/
+            app/build/test-results/
+          retention-days: 7
+
+  # The release build runs R8, so a problem R8 finds while building shows before a release. A
+  # missing keep rule shows only when the app runs: docs/release.md, Before the first release.
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 100
+    steps:
+      - *checkout
+      - *java
+      - *sdk
+
+      # Both jobs' caches have one key, and the first job to end would keep only its own
+      # downloads, so this job reads the check job's cache and writes none.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+          cache-read-only: true
+
+      # The same heap and workers as the check job, for the same runner.
+      - name: Build the release
+        run: >-
+          ./gradlew assembleRelease
+          "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8"
+          -Dorg.gradle.workers.max=3
+
+      # R8's configuration, and the rules it would need for classes it found missing
+      # (missing_rules.txt).
+      - name: Keep R8's output
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-mapping
+          path: app/build/outputs/mapping/release/
+          retention-days: 7

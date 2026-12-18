@@ -1,0 +1,5 @@
+# A sample of the Icecast directory's list
+
+`yp.xml` holds 17 entries of the Icecast directory's list, `https://dir.xiph.org/yp.xml`, for the data layer's tests. Tests serve it from a local server; no test calls the directory (docs/testing.md).
+
+Downloaded once on 10 December 2026, when the whole list was 9,376,978 bytes, served as `Content-Type: application/xml` without compression, with 33,211 entries, 13,100 of them with a `listen_url`. Each entry kept is as received, byte for byte; the list itself has no line breaks and no XML declaration, and here each entry is on a line of its own. Chosen to cover the stream types the list uses (`audio/mpeg`, `audio/aac`, `audio/aacp`, `audio/ogg`, `application/ogg`, `application/mp3`, `audio/mp3`, `mp3`, `video/nsv`, `video/ogg`), names in other scripts and with accents, an `&amp;`, and four entries without a `listen_url` at the end, as most entries of the list are. Entries whose names held an en dash or characters the directory had already lost (U+FFFD) were left out, to keep to the repository's typography rule.

@@ -1,0 +1,43 @@
+<div align="center">
+  <img src="docs/images/icon.png" width="128" height="128" alt="RadioHz icon">
+  <h1>RadioHz</h1>
+  <p>An Android app for listening to internet radio stations, using the <a href="https://www.radio-browser.info/">radio-browser.info</a> directory. Built using AI.</p>
+</div>
+
+## Another radio app?
+
+There are many radio apps, but they did not work the way I wanted them to, so I built this one for me and my father. It works in a way I'm familiar with and has the features I need. That's why it exists.
+
+Main points:
+
+- **Stations** from [radio-browser.info](https://www.radio-browser.info/), and from the Icecast directory if you switch it on.
+- **Favourites**, shown as a list or as a grid of logos.
+- **History** of the stations you listened to, and of the songs you heard when the station sends them.
+- **Recording.** Save your streams: in the station's own format with no loss of quality (MP3, AAC, Opus, Vorbis or FLAC), or converted to the format you prefer (Opus, AAC or FLAC). Recordings are saved to `Music/RadioHz` on the device or to a folder on an SD card/external storage.
+- **Sleep timer**, in case you fall asleep.
+- **Add your own stations** locally, in case they're not on the directory.
+- **Local first**: stations and lists are kept on the device, so they still play if a station leaves the directory, or if Radio Browser or the Icecast directory is offline.
+- **Export and import** of your data.
+
+History and recording can be disabled in the app settings if you don't want them.
+
+[PRIVACY.md](PRIVACY.md) lists what leaves the device and what is stored on it.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first; AI agents start at [AGENTS.md](AGENTS.md). [docs/](docs/README.md) says how the app works and how it is built, and is kept in step with the code. [CHANGELOG.md](CHANGELOG.md) lists each version's changes, and [SECURITY.md](SECURITY.md) says how to report a vulnerability.
+
+## Building
+
+You need JDK 25 (`JAVA_HOME`) and the Android SDK with the API 37.2 platform and build tools 36.0.0 (`ANDROID_HOME`, or `sdk.dir` in `local.properties`).
+
+```sh
+./gradlew check            # every check; a change is finished when it passes
+./gradlew assembleRelease  # the release APK, shrunk with R8 and unsigned
+```
+
+## Licence
+
+RadioHz is released under the MIT License; the full text is in [LICENSE](LICENSE).
+
+SPDX-License-Identifier: MIT

@@ -1,0 +1,30 @@
+## What and why
+
+<!-- What this change does and why. Link the issue if there is one. -->
+
+## Evidence
+
+<!-- What you checked and how: the file and line, or the command and its output, for each claim. -->
+
+## Departures and open issues
+
+<!-- Anything that differs from the documents, and anything left open. Write "None" if there is nothing. -->
+
+## Checklist
+
+The one checklist for every change, whether or not it becomes a pull request.
+
+- [ ] `./gradlew check` passes on the final state of this change.
+- [ ] Tests are added or updated. A bug fix has a test that fails without the fix. No test uses the network.
+- [ ] A change to a screen, the frame, navigation, the player, the playback service, recording or the manifest was run on emulators for Android 10, 14, 16 and 17 (`connectedDebugAndroidTest`), or it changes none of them.
+- [ ] The documents in `docs/` (and `PRIVACY.md`, if affected) are updated for any change in behaviour, settings or design.
+- [ ] The change does only what the task needs, reuses what exists, and adds no interface with a single implementation unless a test fake needs it.
+- [ ] Accessibility, security and performance checklists in `docs/quality.md` hold for what changed.
+- [ ] Every user-visible string is a resource. Text is UK English with Oxford spelling and uses plain hyphens only.
+- [ ] No new library, or the owner approved it and the licence check, which records its licence, passes.
+- [ ] No frozen contract or generated file is edited by hand without approval.
+- [ ] No keys, builds, local configuration or design files are committed.
+- [ ] I reviewed my own change critically before opening this pull request.
+- [ ] Every claim under Evidence cites a file and line, or a command and its output.
+- [ ] Departures from the documents and open issues are listed above.
+- [ ] Scratch files are removed, and nothing I started is left running.

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Oynatma</string>
+    <string name="playback_close">Kapat</string>
+    <string name="playback_saved_recording">Kaydedilen yayın</string>
+    <string name="playback_live_radio">Canlı radyo</string>
+</resources>

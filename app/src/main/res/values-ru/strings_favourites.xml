@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Свой порядок</string>
+    <string name="favourites_sort_name">По названию</string>
+    <string name="favourites_sort_recently_played">Недавно прослушанные</string>
+    <string name="favourites_sort_recently_added">Недавно добавленные</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s станция</item>
+        <item quantity="few">%1$s станции</item>
+        <item quantity="many">%1$s станций</item>
+        <item quantity="other">%1$s станции</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Показать сеткой</string>
+    <string name="favourites_show_list">Показать списком</string>
+
+    <string name="favourites_empty">Избранных станций пока нет</string>
+    <string name="favourites_empty_detail">Нажмите на сердечко у станции, чтобы добавить ее сюда.</string>
+    <string name="favourites_find_stations">Найти станции</string>
+    <string name="favourites_error">Не удалось загрузить избранное</string>
+
+    <string name="favourites_open_menu">Открыть меню</string>
+    <string name="favourites_reorder">Изменить порядок</string>
+    <string name="favourites_done">Готово</string>
+    <string name="favourites_move_up">Переместить вверх</string>
+    <string name="favourites_move_down">Переместить вниз</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Место %1$s из %2$s</item>
+        <item quantity="few">Место %1$s из %2$s</item>
+        <item quantity="many">Место %1$s из %2$s</item>
+        <item quantity="other">Место %1$s из %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Сейчас играет, место %1$s из %2$s</item>
+        <item quantity="few">Сейчас играет, место %1$s из %2$s</item>
+        <item quantity="many">Сейчас играет, место %1$s из %2$s</item>
+        <item quantity="other">Сейчас играет, место %1$s из %2$s</item>
+    </plurals>
+</resources>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">Otwórz aplikację Pliki i przejdź do: %1$s</string>
+    <string name="recordings_empty">Nie ma jeszcze nagrań</string>
+    <string name="recordings_empty_detail">Aby nagrać stację, należy ją odtworzyć i nacisnąć przycisk Nagraj w odtwarzaczu.</string>
+    <string name="recordings_error">Nie udało się odczytać nagrań</string>
+
+    <string name="recordings_saved">Zapisane</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">Karta SD niedostępna</string>
+    <string name="recordings_usb_drive_not_available">Dysk USB niedostępny</string>
+    <string name="recordings_storage_not_available">Pamięć niedostępna</string>
+    <string name="recordings_insert_sd_card">Włóż kartę SD, aby odtworzyć to nagranie.</string>
+    <string name="recordings_connect_usb_drive">Podłącz dysk USB, aby odtworzyć to nagranie.</string>
+    <string name="recordings_connect_storage">Podłącz pamięć, na której znajduje się to nagranie, aby je odtworzyć.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Otworzyć odtwarzacz</string>
+    <string name="recordings_close_player">Zamknij odtwarzacz</string>
+    <string name="recordings_more_options">Więcej opcji nagrania stacji %1$s (%2$s)</string>
+    <string name="recordings_menu_share">Udostępnij</string>
+    <string name="recordings_open_with">Otwórz w innej aplikacji</string>
+    <string name="recordings_details">Szczegóły</string>
+    <string name="recordings_delete">Usuń</string>
+    <string name="recordings_delete_title">Usunąć to nagranie?</string>
+    <string name="recordings_delete_text">Nagranie stacji %1$s (%2$s) zostanie usunięte z tego urządzenia. Tej operacji nie można cofnąć.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Usunąć %1$s nagranie?</item>
+        <item quantity="few">Usunąć %1$s nagrania?</item>
+        <item quantity="many">Usunąć %1$s nagrań?</item>
+        <item quantity="other">Usunąć %1$s nagrań?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">Nagranie zostanie usunięte z tego urządzenia. Tej operacji nie można cofnąć.</item>
+        <item quantity="few">Nagrania zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć.</item>
+        <item quantity="many">Nagrania zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć.</item>
+        <item quantity="other">Nagrania zostaną usunięte z tego urządzenia. Tej operacji nie można cofnąć.</item>
+    </plurals>
+    <string name="recordings_delete_message">Nagranie usunięte</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">Usunięto %1$s nagranie</item>
+        <item quantity="few">Usunięto %1$s nagrania</item>
+        <item quantity="many">Usunięto %1$s nagrań</item>
+        <item quantity="other">Usunięto %1$s nagrań</item>
+    </plurals>
+
+    <string name="recording_details_title">Szczegóły nagrania</string>
+    <string name="recording_details_station">Stacja</string>
+    <string name="recording_details_recorded">Nagrano</string>
+    <string name="recording_details_length">Długość</string>
+    <string name="recording_details_size">Rozmiar</string>
+    <string name="recording_details_status">Stan</string>
+    <string name="recording_details_finished">Zakończone</string>
+    <string name="recording_details_in_progress">W trakcie</string>
+    <string name="recording_details_audio">Dźwięk</string>
+    <string name="recording_details_format">Format</string>
+    <string name="recording_details_bitrate">Średnia przepływność</string>
+    <string name="recording_details_sample_rate">Częstotliwość próbkowania</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Kanały</string>
+    <string name="recording_details_mono">Mono</string>
+    <string name="recording_details_stereo">Stereo</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s kanał</item>
+        <item quantity="few">%1$s kanały</item>
+        <item quantity="many">%1$s kanałów</item>
+        <item quantity="other">%1$s kanałów</item>
+    </plurals>
+    <string name="recording_details_file">Plik</string>
+    <string name="recording_details_file_name">Nazwa pliku</string>
+    <string name="recording_details_place">Zapisano w</string>
+    <string name="recording_details_chosen_folder">Wybrany przez Ciebie folder</string>
+</resources>

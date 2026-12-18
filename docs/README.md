@@ -1,0 +1,47 @@
+# RadioHz documentation
+
+Version 0.1.0 is under construction. These documents are its specification: they describe how 0.1.0 works, and the code is built to match them. Every change keeps code and documents in step.
+
+## Start here
+
+| Document | Holds |
+|---|---|
+| [../README.md](../README.md) | What the app is, how to build it, licence |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | The rules for every change, and the workflow |
+| [../AGENTS.md](../AGENTS.md) | The entry point for AI agents |
+| [../PRIVACY.md](../PRIVACY.md) | What leaves the device, and what is stored on it |
+| [../SECURITY.md](../SECURITY.md) | How to report a vulnerability |
+| [../CHANGELOG.md](../CHANGELOG.md) | The changes in each version |
+
+## How the app is built
+
+| Document | Holds |
+|---|---|
+| [architecture.md](architecture.md) | Stack, libraries and licences, permissions, packages and the import rule, layers, data flow, start-up work, contracts, where code goes |
+| [data.md](data.md) | radio-browser use, caching rules and numbers, what is stored, logos, history, backup, clear cache |
+| [playback.md](playback.md) | The player and its service, streams, song information, the notification, recording |
+| [design-system.md](design-system.md) | Themes, type, icons, shared components, adaptive layouts |
+| [settings.md](settings.md) | Every setting, its default and its effect |
+
+## How the app behaves
+
+One document per area. Each gives what the screen shows, every action, its states, how it changes with window size, and its accessibility points.
+
+| Document | Area |
+|---|---|
+| [features/frame-and-navigation.md](features/frame-and-navigation.md) | Tabs, mini player, menu, window sizes, Exit |
+| [features/stations.md](features/stations.md) | Stations: sections, chips, search, filters |
+| [features/player.md](features/player.md) | Now playing, the Now playing pane, sleep timer, recording controls |
+| [features/favourites.md](features/favourites.md) | Favourites: list, grid, sort, reorder |
+| [features/history.md](features/history.md) | History: Listening and Tracks |
+| [features/recordings.md](features/recordings.md) | History › Recordings |
+| [features/settings-and-menu.md](features/settings-and-menu.md) | Settings, Appearance, Language, Country, Help, About, Open-source licences, a licence's text |
+
+## How work is checked and shipped
+
+| Document | Holds |
+|---|---|
+| [quality.md](quality.md) | Accessibility, security and performance checklists |
+| [testing.md](testing.md) | Kinds of test, what "covering everything" means, what each change needs |
+| [text.md](text.md) | Writing style, spelling, the hyphen rule, translation rules, glossary |
+| [release.md](release.md) | Versions, build types, signing, what a release carries, channels, changelog and store listing, Google Play, F-Droid, before the first release |

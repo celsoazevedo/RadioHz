@@ -1,0 +1,36 @@
+RadioHz plays internet radio stations from radio-browser.info, a free and open-source directory of internet radio stations.
+
+Stations
+- The most popular stations in your country, worldwide and in ten genres.
+- Search by name, narrowed by country, language or genre, sorted by popularity or by name.
+
+Playing
+- Plays in the background, with controls in the notification and on the lock screen.
+- Shows the song's title and artist when the station sends them.
+- Tries to reconnect when the connection drops, and waits for the network when the device is offline.
+- Sleep timer: 15, 30, 45, 60 or 90 minutes.
+
+Favourites
+- Your saved stations, as a list or a grid, in your own order or sorted by name, recently played or recently added.
+
+History
+- Listening: what you listened to, by day, with the songs heard in each session.
+- Tracks: every song heard on stations that send song names.
+
+Recording
+- Records the station that is playing, as it arrives, in MP3 or AAC, with no re-encoding. Stations that send other formats, such as Ogg, Opus or FLAC, cannot be recorded.
+- Recordings are saved in Music/RadioHz on the device, and can be played, shared and deleted in the app.
+
+Settings
+- Nine colour themes, or the device's wallpaper colours on Android 12 and later.
+- Light, dark or the device's setting, with black backgrounds in dark mode if you choose.
+- Export and import a backup of settings, favourites, listening history and tracks.
+
+Privacy
+- No accounts, no analytics service, no crash reporting and no ads. No Google Play Services or Firebase.
+- The app contacts only radio-browser.info, the stations' streams and their playlists, and station logos. Radio Browser counts each station you start, for its lists of popular stations.
+- The country of the popular stations comes from the SIM, the network or the device's region, and can be changed in Settings. No location permission is used.
+
+RadioHz works on phones, tablets and foldables with Android 10 or later. It is free software, released under the MIT License.
+
+Source code: https://github.com/celsoazevedo/radiohz

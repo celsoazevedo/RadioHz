@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Persian: History › Recordings. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="recordings_open_files_app">برنامه فایل‌ها را باز کنید و به %1$s بروید</string>
+    <string name="recordings_empty">هنوز ضبطی وجود ندارد</string>
+    <string name="recordings_empty_detail">برای ضبط یک ایستگاه، آن را پخش کنید و در پخش‌کننده دکمه ضبط را بزنید.</string>
+    <string name="recordings_error">ضبط‌های شما خوانده نشد</string>
+
+    <string name="recordings_saved">ذخیره‌شده</string>
+    <string name="recordings_when_length">%1$s • %2$s</string>
+    <string name="recordings_when_length_size">%1$s • %2$s • %3$s</string>
+    <string name="recordings_sd_card_not_available">کارت SD در دسترس نیست</string>
+    <string name="recordings_usb_drive_not_available">درایو USB در دسترس نیست</string>
+    <string name="recordings_storage_not_available">حافظه در دسترس نیست</string>
+    <string name="recordings_insert_sd_card">برای پخش این ضبط، کارت SD را وارد کنید.</string>
+    <string name="recordings_connect_usb_drive">برای پخش این ضبط، درایو USB را وصل کنید.</string>
+    <string name="recordings_connect_storage">برای پخش این ضبط، حافظه‌ای را که ضبط روی آن است وصل کنید.</string>
+    <string name="recordings_place_folder">%1$s • %2$s</string>
+
+    <string name="recordings_open_player">باز کردن پخش‌کننده</string>
+    <string name="recordings_close_player">بستن پخش‌کننده</string>
+    <string name="recordings_more_options">گزینه‌های بیشتر برای ضبط %1$s مربوط به %2$s</string>
+    <string name="recordings_menu_share">هم‌رسانی</string>
+    <string name="recordings_open_with">باز کردن با برنامه‌ای دیگر</string>
+    <string name="recordings_details">جزئیات</string>
+    <string name="recordings_delete">حذف</string>
+    <string name="recordings_delete_title">این ضبط حذف شود؟</string>
+    <string name="recordings_delete_text">ضبط %1$s (%2$s) از این دستگاه حذف خواهد شد. این کار قابل واگرد نیست.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">%1$s ضبط حذف شود؟</item>
+        <item quantity="other">%1$s ضبط حذف شود؟</item>
+    </plurals>
+    <!-- A selection is never empty, so "one" is only ever 1 here. -->
+    <plurals name="recordings_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">از این دستگاه حذف خواهد شد. این کار قابل واگرد نیست.</item>
+        <item quantity="other">از این دستگاه حذف خواهند شد. این کار قابل واگرد نیست.</item>
+    </plurals>
+    <string name="recordings_delete_message">ضبط حذف شد</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s ضبط حذف شد</item>
+        <item quantity="other">%1$s ضبط حذف شد</item>
+    </plurals>
+
+    <string name="recording_details_title">جزئیات ضبط</string>
+    <string name="recording_details_station">ایستگاه</string>
+    <string name="recording_details_recorded">زمان ضبط</string>
+    <string name="recording_details_length">مدت</string>
+    <string name="recording_details_size">حجم</string>
+    <string name="recording_details_status">وضعیت</string>
+    <string name="recording_details_finished">پایان‌یافته</string>
+    <string name="recording_details_in_progress">در حال انجام</string>
+    <string name="recording_details_audio">صدا</string>
+    <string name="recording_details_format">قالب</string>
+    <string name="recording_details_bitrate">نرخ بیت میانگین</string>
+    <string name="recording_details_sample_rate">نرخ نمونه‌برداری</string>
+    <string name="recording_details_kilohertz">%1$s کیلوهرتز</string>
+    <string name="recording_details_channels">کانال‌ها</string>
+    <string name="recording_details_mono">تک‌کاناله</string>
+    <string name="recording_details_stereo">استریو</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s کانال</item>
+        <item quantity="other">%1$s کانال</item>
+    </plurals>
+    <string name="recording_details_file">فایل</string>
+    <string name="recording_details_file_name">نام فایل</string>
+    <string name="recording_details_place">ذخیره‌شده در</string>
+    <string name="recording_details_chosen_folder">پوشه‌ای که انتخاب کرده‌اید</string>
+</resources>

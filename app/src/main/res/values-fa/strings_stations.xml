@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Persian: the Stations page, its sections, chips, search and filters, and the full lists. -->
+<resources>
+    <string name="stations_search">جستجوی ایستگاه‌ها</string>
+
+    <string name="stations_filters">فیلترها</string>
+    <string name="stations_close">بستن</string>
+    <string name="stations_filter_country">کشور</string>
+    <string name="stations_filter_language">زبان</string>
+    <string name="stations_filter_genre">سبک</string>
+    <string name="stations_filter_any">همه</string>
+    <string name="stations_filter_change">تغییر</string>
+    <string name="stations_sort">مرتب‌سازی</string>
+    <string name="stations_sort_popular">محبوبیت</string>
+    <string name="stations_sort_name">نام</string>
+
+    <string name="stations_popular_in">محبوب در %1$s</string>
+    <string name="stations_popular_worldwide">محبوب در سراسر جهان</string>
+    <string name="stations_popular_in_language">محبوب به زبان %1$s</string>
+    <string name="stations_most_voted">پررأی‌ترین‌ها</string>
+    <string name="stations_new">ایستگاه‌های جدید</string>
+
+    <string name="stations_genres">سبک‌ها</string>
+    <string name="stations_show_all_genres">نمایش همه سبک‌ها</string>
+    <string name="stations_countries">کشورها</string>
+    <string name="stations_show_all_countries">نمایش همه کشورها</string>
+    <string name="stations_countries_empty">کشوری یافت نشد</string>
+    <string name="stations_countries_error">بارگیری کشورها ممکن نشد</string>
+
+    <string name="stations_empty">ایستگاهی پیدا نشد</string>
+    <string name="stations_search_add_hint">پیدا نمی‌کنید؟ آن را از منو بیفزایید.</string>
+    <string name="stations_error">ایستگاه‌ها بارگیری نشد</string>
+    <string name="stations_languages_empty">زبانی پیدا نشد</string>
+    <string name="stations_languages_error">زبان‌ها بارگیری نشد</string>
+
+    <string name="stations_genre_pop">پاپ</string>
+    <string name="stations_genre_rock">راک</string>
+    <string name="stations_genre_news">اخبار</string>
+    <string name="stations_genre_talk">گفتگو</string>
+    <string name="stations_genre_dance">دنس</string>
+    <string name="stations_genre_oldies">قدیمی‌ها</string>
+    <string name="stations_genre_classical">کلاسیک</string>
+    <string name="stations_genre_jazz">جاز</string>
+    <string name="stations_genre_electronic">الکترونیک</string>
+    <string name="stations_genre_country">کانتری</string>
+</resources>

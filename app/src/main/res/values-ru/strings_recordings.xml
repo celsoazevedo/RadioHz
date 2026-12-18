@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="recordings_open_files_app">Откройте приложение \"Файлы\" и перейдите в %1$s</string>
+    <string name="recordings_empty">Записей пока нет</string>
+    <string name="recordings_empty_detail">Чтобы записать станцию, включите ее и нажмите \"Записать\" в плеере.</string>
+    <string name="recordings_error">Не удалось загрузить записи</string>
+
+    <string name="recordings_saved">Сохраненные</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">SD-карта недоступна</string>
+    <string name="recordings_usb_drive_not_available">USB-накопитель недоступен</string>
+    <string name="recordings_storage_not_available">Хранилище недоступно</string>
+    <string name="recordings_insert_sd_card">Вставьте SD-карту, чтобы воспроизвести эту запись.</string>
+    <string name="recordings_connect_usb_drive">Подключите USB-накопитель, чтобы воспроизвести эту запись.</string>
+    <string name="recordings_connect_storage">Подключите хранилище, на котором находится эта запись, чтобы воспроизвести ее.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Открыть плеер</string>
+    <string name="recordings_close_player">Закрыть плеер</string>
+    <string name="recordings_more_options">Другие параметры записи станции %1$s (%2$s)</string>
+    <string name="recordings_menu_share">Поделиться</string>
+    <string name="recordings_open_with">Открыть в другом приложении</string>
+    <string name="recordings_details">Сведения</string>
+    <string name="recordings_delete">Удалить</string>
+    <string name="recordings_delete_title">Удалить эту запись?</string>
+    <string name="recordings_delete_text">Запись станции %1$s (%2$s) будет удалена с этого устройства. Это действие нельзя отменить.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Удалить %1$s запись?</item>
+        <item quantity="few">Удалить %1$s записи?</item>
+        <item quantity="many">Удалить %1$s записей?</item>
+        <item quantity="other">Удалить %1$s записи?</item>
+    </plurals>
+    <!-- Every quantity reads the same, since "one" also counts 21, 31 and so on. -->
+    <plurals name="recordings_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Выбранное будет удалено с этого устройства. Это действие нельзя отменить.</item>
+        <item quantity="few">Выбранное будет удалено с этого устройства. Это действие нельзя отменить.</item>
+        <item quantity="many">Выбранное будет удалено с этого устройства. Это действие нельзя отменить.</item>
+        <item quantity="other">Выбранное будет удалено с этого устройства. Это действие нельзя отменить.</item>
+    </plurals>
+    <string name="recordings_delete_message">Запись удалена</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s запись удалена</item>
+        <item quantity="few">%1$s записи удалены</item>
+        <item quantity="many">%1$s записей удалены</item>
+        <item quantity="other">%1$s записи удалены</item>
+    </plurals>
+
+    <string name="recording_details_title">Сведения о записи</string>
+    <string name="recording_details_station">Станция</string>
+    <string name="recording_details_recorded">Записано</string>
+    <string name="recording_details_length">Длительность</string>
+    <string name="recording_details_size">Размер</string>
+    <string name="recording_details_status">Состояние</string>
+    <string name="recording_details_finished">Завершена</string>
+    <string name="recording_details_in_progress">Идет запись</string>
+    <string name="recording_details_audio">Аудио</string>
+    <string name="recording_details_format">Формат</string>
+    <string name="recording_details_bitrate">Средний битрейт</string>
+    <string name="recording_details_sample_rate">Частота дискретизации</string>
+    <string name="recording_details_kilohertz">%1$s кГц</string>
+    <string name="recording_details_channels">Каналы</string>
+    <string name="recording_details_mono">Моно</string>
+    <string name="recording_details_stereo">Стерео</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s канал</item>
+        <item quantity="few">%1$s канала</item>
+        <item quantity="many">%1$s каналов</item>
+        <item quantity="other">%1$s канала</item>
+    </plurals>
+    <string name="recording_details_file">Файл</string>
+    <string name="recording_details_file_name">Имя файла</string>
+    <string name="recording_details_place">Сохранена в</string>
+    <string name="recording_details_chosen_folder">Выбранная вами папка</string>
+</resources>

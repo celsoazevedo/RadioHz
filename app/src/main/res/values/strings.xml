@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text used by more than one feature, by the shared components and by the app frame. Each
+     feature's own text is in values/strings_<feature>.xml. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="app_name" translatable="false">RadioHz</string>
+
+    <!-- The three tabs, also the titles of their pages. -->
+    <string name="tab_stations">Stations</string>
+    <string name="tab_favourites">Favourites</string>
+    <string name="tab_history">History</string>
+    <!-- The third tab, and its page's title, in place of History while History is switched off
+         in Settings and Recording is on: it holds the recordings alone. -->
+    <string name="tab_recordings">Recordings</string>
+
+    <!-- The app menu, opened by the three-dot button on every main page. -->
+    <string name="more_options">More options</string>
+    <!-- App menu item: opens a window with two ways to add a station, searching the directory or
+         entering its address. Also the title of that window and of the page with the form. -->
+    <string name="menu_add_station">Add a station</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_help">Help</string>
+    <string name="menu_about">About</string>
+    <!-- Stops playback and recording and closes the app. Not "Quit". -->
+    <string name="menu_exit">Exit</string>
+
+    <!-- Asked before an action that would end the recording in progress: Exit, playing something
+         else, or Stop. Its buttons are Cancel and the action: Exit, Play or Stop. -->
+    <string name="end_recording_title">Stop the recording?</string>
+    <string name="end_recording_text">The recording in progress will stop. Its file will be kept.</string>
+
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <!-- Button, and the label of the button that starts playback. -->
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+
+    <!-- The heart button on a station shown alone, as in the player. -->
+    <string name="add_to_favourites">Add to favourites</string>
+    <string name="remove_from_favourites">Remove from favourites</string>
+    <!-- The heart button on a station row or tile, read by screen readers, which name the
+         station because a list shows many hearts. %1$s: the station name, for example
+         "Harbour Jazz". -->
+    <string name="add_station_to_favourites">Add %1$s to favourites</string>
+    <!-- As above, for a station that is a favourite. %1$s: the station name, for example
+         "Harbour Jazz". -->
+    <string name="remove_station_from_favourites">Remove %1$s from favourites</string>
+    <!-- Shown in a snackbar after a station is added to favourites, with an Undo button.
+         %1$s: the station name, for example "Harbour Jazz". -->
+    <string name="favourite_added">%1$s added to favourites</string>
+    <!-- Shown in a snackbar after a favourite is removed, with an Undo button. %1$s: the station
+         name, for example "Harbour Jazz". -->
+    <string name="favourite_removed">%1$s removed from favourites</string>
+    <!-- The snackbar button that takes back the change just made: it removes the station just
+         added, or puts the favourite just removed back where it was. -->
+    <string name="undo">Undo</string>
+    <!-- Asked before a favourite is removed, by its heart or its menu. -->
+    <string name="remove_favourite_title">Remove from favourites?</string>
+    <!-- The text of the question above. %1$s: the station name, for example "Harbour Jazz". -->
+    <string name="remove_favourite_text">%1$s will be removed from your favourites.</string>
+    <!-- The button that answers the question above: it removes the favourite. -->
+    <string name="remove">Remove</string>
+    <!-- Asked before several favourites chosen on the Favourites page are removed together. Its
+         buttons are Cancel and Remove. %1$s: how many, for example "3". -->
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Remove %1$s station from favourites?</item>
+        <item quantity="other">Remove %1$s stations from favourites?</item>
+    </plurals>
+    <!-- The text of the question above. %1$s: how many stations, for example "3". -->
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s station will be removed from your favourites.</item>
+        <item quantity="other">%1$s stations will be removed from your favourites.</item>
+    </plurals>
+    <!-- Shown in a snackbar after several favourites are removed together, with an Undo button,
+         which puts them all back. %1$s: how many, for example "3". -->
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s station removed from favourites</item>
+        <item quantity="other">%1$s stations removed from favourites</item>
+    </plurals>
+
+    <!-- Selecting several items of a list, as on the Favourites page and in History. The bar that
+         stands in the page's title while items are selected. -->
+    <!-- The button at the start of the bar: it ends the selection, ticking nothing. -->
+    <string name="selection_close">Close selection</string>
+    <!-- The bar's title. %1$s: how many items are selected, for example "3". -->
+    <plurals name="selection_count">
+        <item quantity="one">%1$s selected</item>
+        <item quantity="other">%1$s selected</item>
+    </plurals>
+    <!-- The bar's button that ticks every item of the list. -->
+    <string name="select_all">Select all</string>
+    <!-- The press-and-hold menu's item that starts selecting with that item ticked; and what a tap
+         on an item that is not ticked does while selecting, read by screen readers after it, as in
+         "Harbour Jazz, not selected, double-tap to select". -->
+    <string name="select">Select</string>
+    <!-- What a tap on a ticked item does while selecting, read by screen readers after it, as in
+         "Harbour Jazz, selected, double-tap to deselect". -->
+    <string name="deselect">Deselect</string>
+
+    <!-- Delete history, in History's title bar and in Settings: a window with three choices,
+         then a question. The title bar's bin button, the window's title, and the Settings item. -->
+    <string name="delete_history">Delete history</string>
+    <!-- The window's choices, each a checkbox, all ticked when it opens. "Tracks" and
+         "Recordings" are the names of History's tabs. -->
+    <string name="delete_history_listening">Listening history</string>
+    <string name="delete_history_tracks">Tracks</string>
+    <string name="delete_history_recordings">Recordings</string>
+    <!-- The button that deletes, in the window, its question, and the questions before deleting
+         items selected in History. -->
+    <string name="delete">Delete</string>
+    <!-- Asked after Delete in the window. Its buttons are Cancel and Delete. Its text names only
+         what was ticked: one of the seven texts below. -->
+    <string name="delete_history_confirm_title">Delete forever?</string>
+    <string name="delete_history_confirm_all">Your listening history, tracks and recordings will be deleted from this device. This cannot be undone.</string>
+    <string name="delete_history_confirm_listening_tracks">Your listening history and tracks will be deleted from this device. This cannot be undone.</string>
+    <string name="delete_history_confirm_listening_recordings">Your listening history and recordings will be deleted from this device. This cannot be undone.</string>
+    <string name="delete_history_confirm_tracks_recordings">Your tracks and recordings will be deleted from this device. This cannot be undone.</string>
+    <string name="delete_history_confirm_listening">Your listening history will be deleted from this device. This cannot be undone.</string>
+    <string name="delete_history_confirm_tracks">Your tracks will be deleted from this device. This cannot be undone.</string>
+    <string name="delete_history_confirm_recordings">Your recordings will be deleted from this device. This cannot be undone.</string>
+    <!-- Shown in a snackbar once Delete history has deleted what was ticked. -->
+    <string name="history_deleted">History deleted</string>
+
+    <!-- Shown in place of the second line of the station that is playing. -->
+    <string name="playing_now">Playing now</string>
+    <!-- A small label at the start of the second line of a station the user added to the app
+         themselves, in the rows of the Stations page's search results only. -->
+    <string name="station_source_own">Your station</string>
+    <!-- A small label at the start of the second line of a station that came from the Icecast
+         directory (dir.xiph.org), in the rows of the Stations page's search results only.
+         "Icecast" is a name and is not translated. -->
+    <string name="station_source_icecast">Icecast</string>
+
+    <!-- List states. -->
+    <string name="loading">Loading</string>
+    <string name="retry">Retry</string>
+    <!-- How screen readers read a Retry button where a page can show more than one; the button
+         itself shows "Retry". %1$s: what it retries, for example the section "Popular in
+         Portugal" or the station "Harbour Jazz". -->
+    <string name="retry_named">Retry %1$s</string>
+    <!-- A saved list is shown, but fetching a newer one failed. Quiet, not an error. -->
+    <string name="could_not_update">Could not update</string>
+    <!-- At the end of a list, as the user scrolls, when the next part of it could not be loaded;
+         Retry follows. -->
+    <string name="could_not_load_more">Could not load more</string>
+
+    <!-- In place of the song when the station sends no song information; also under the
+         station's name in the playback notification and on the lock screen. -->
+    <string name="no_song_info">No song info</string>
+    <!-- A song on one line. %1$s: the artist, for example "Khruangbin". %2$s: the title, for
+         example "Maria También". -->
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <!-- What the player shows for a saved recording. %1$s: when it was recorded, for example
+         "Today, 18:32". -->
+    <string name="saved_recording_when">Saved recording · %1$s</string>
+    <!-- In the player, in the player of History › Recordings, and under the station's name in the
+         playback notification and on the lock screen, when a saved recording cannot be played:
+         its file is gone, cannot be read or is not one the player can play. -->
+    <string name="recording_could_not_play">Could not play this recording</string>
+    <!-- The slider of a saved recording, in the player and in the player of History ›
+         Recordings, read by screen readers. -->
+    <string name="recording_position">Position</string>
+    <!-- Where the slider is, read by screen readers. %1$s: the time played, for example
+         "16:42". %2$s: the recording's length, for example "32:10". -->
+    <string name="recording_position_of">%1$s of %2$s</string>
+    <!-- The buttons either side of Play for a saved recording, read by screen readers. -->
+    <string name="recording_back_10">Back 10 seconds</string>
+    <string name="recording_forward_10">Forward 10 seconds</string>
+    <!-- The recording in progress. %1$s: the audio recorded so far, for example "12:48". -->
+    <string name="recording_time">Recording · %1$s</string>
+    <!-- The button that stops the recording in progress and keeps the file: in the player, in
+         History › Recordings and in the playback notification. -->
+    <string name="stop_recording">Stop recording</string>
+    <!-- Button that stops the recording in progress and keeps the file: on the recording's card
+         in History › Recordings, where screen readers read "Stop recording" instead, and in the
+         question asked before a recording stops, whose other button is Cancel. -->
+    <string name="stop">Stop</string>
+
+    <!-- The action of a chip that names a filter that is set, read by screen readers: tapping the
+         chip clears that filter. For example, the station History › Tracks is filtered to, or
+         "Portugal" over Stations' search results. -->
+    <string name="clear_filter">Clear filter</string>
+
+    <!-- The button at the end of a search field that empties it, read by screen readers: in the
+         Stations page's search bar and in Settings › Country. -->
+    <string name="clear_search">Clear search</string>
+
+    <!-- The button over a sortable list that opens the choice of order, read by screen readers.
+         %1$s: the order chosen now, for example "Your order" or "Name". -->
+    <string name="sort_by">Sort: %1$s</string>
+
+    <!-- What tapping a section's header does, read by screen readers after the section's name:
+         it opens the section's full list, for example all of "Popular in Portugal". -->
+    <string name="show_all">Show all</string>
+
+    <!-- What tapping the mini player does, read by screen readers after the station and the song:
+         it opens the full player, Now playing. -->
+    <string name="open_player">Open the player</string>
+
+    <!-- Shown in a snackbar when a link, such as a station's website, cannot open because the
+         device has no app for web pages. -->
+    <string name="no_browser">This device has no app for opening web pages</string>
+
+    <!-- Shown briefly when a change the user asked for could not be saved, for example adding a
+         favourite, deleting a recording or changing a setting. Nothing was changed. -->
+    <string name="change_failed">Could not make the change. Please try again.</string>
+
+    <!-- A short confirmation after copying, on Android 10 to 12; later versions show their own. -->
+    <string name="copied">Copied</string>
+
+    <!-- Days and times. Times follow the device's 12 or 24-hour setting. -->
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <!-- %1$s: a day, for example "Today" or "Thu 3 Dec". %2$s: a time or a span of time, for
+         example "18:32" or "18:20 - 19:05". -->
+    <string name="day_and_time">%1$s, %2$s</string>
+    <!-- A span of time, with a plain hyphen. %1$s: the start, %2$s: the end, for example
+         "18:20" and "19:05". -->
+    <string name="time_range">%1$s - %2$s</string>
+    <!-- A span of time still going on, for example "21:00 - now". %1$s: the start. -->
+    <string name="time_range_now">%1$s - now</string>
+
+    <!-- Sizes in decimal units. %1$s: the number, for example "12.3". -->
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kilobytes">%1$s kB</string>
+    <string name="size_megabytes">%1$s MB</string>
+    <string name="size_gigabytes">%1$s GB</string>
+
+    <!-- A stream's bit rate. %1$s: kilobits per second, for example "128". -->
+    <string name="bitrate">%1$s kbps</string>
+    <!-- A stream's format and bit rate on one line, as the player shows them. %1$s: the format,
+         for example "AAC". %2$s: the bit rate, for example "128 kbps". -->
+    <string name="format_and_bitrate">%1$s %2$s</string>
+    <!-- The names of the audio formats the player reads from a stream, as the player shows them.
+         They are names and are not translated. -->
+    <string name="format_mp3" translatable="false">MP3</string>
+    <string name="format_aac" translatable="false">AAC</string>
+    <string name="format_aac_plus" translatable="false">AAC+</string>
+    <string name="format_ogg" translatable="false">Ogg</string>
+    <string name="format_opus" translatable="false">Opus</string>
+    <string name="format_vorbis" translatable="false">Vorbis</string>
+    <string name="format_flac" translatable="false">FLAC</string>
+
+    <!-- The recordings total card. -->
+    <plurals name="files">
+        <!-- %1$s: the number of recording files. -->
+        <item quantity="one">%1$s file</item>
+        <item quantity="other">%1$s files</item>
+    </plurals>
+    <!-- %1$s: the number of files, for example "5 files". %2$s: their total length, for example
+         "2 hrs, 45 mins". -->
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <!-- Under the recordings' folder. %1$s: the free space on the storage recordings go to, for
+         example "41 GB". -->
+    <string name="free_space">%1$s free</string>
+    <!-- Under the recordings' folder, in place of its free space, when the SD card, USB drive or
+         folder recordings are saved to is not there now; also under the place chosen in Settings
+         then. -->
+    <string name="storage_not_available">Not available</string>
+    <!-- What tapping the recordings' folder on the total card does, read by screen readers after
+         the folder: it opens the folder in the device's file manager. -->
+    <string name="open_folder">Open the folder</string>
+
+    <!-- Messages from the player, shown once in a snackbar on whichever page is open. -->
+    <string name="message_low_space">Recording stopped because the device is low on space. The file was kept.</string>
+    <string name="message_recording_not_started">Could not start recording. The device may be low on space.</string>
+    <string name="message_recording_lost">A recording was deleted by another app before it finished.</string>
+    <string name="message_recording_interrupted">Recording stopped because the stream changed or could not be saved in time. The file was kept.</string>
+    <!-- When a recording reaches the length chosen in Settings › Recording options › Recording
+         limit and stops by itself, keeping its file. The hours are of audio recorded. -->
+    <string name="message_stopped_after_6_hours">Recording stopped after 6 hours.</string>
+    <string name="message_stopped_after_12_hours">Recording stopped after 12 hours.</string>
+    <string name="message_stopped_after_24_hours">Recording stopped after 24 hours.</string>
+    <string name="message_stopped_after_48_hours">Recording stopped after 48 hours.</string>
+    <!-- When Record is pressed while the SD card, USB drive or folder chosen in Settings to save
+         recordings to is not there. "Music/RadioHz" is the folder recordings are saved in on the
+         device, and is not translated. -->
+    <string name="message_sd_card_not_available">The SD card is not available, so this recording is saved in Music/RadioHz on this device.</string>
+    <string name="message_usb_drive_not_available">The USB drive is not available, so this recording is saved in Music/RadioHz on this device.</string>
+    <string name="message_folder_not_available">The chosen folder is not available, so this recording is saved in Music/RadioHz on this device.</string>
+    <!-- Shown once in a snackbar after the app's stored data was found damaged beyond repair,
+         replaced by an empty store, and what could be read of it copied back: each says what
+         could not be read and what was kept. "Favourites" counts the stations the user added.
+         "History" is the History tab: listening, tracks and the list of recordings. -->
+    <string name="message_data_lost_some_history">Some of your history could not be read and was lost. Your favourites were kept.</string>
+    <string name="message_data_lost_history">Your history could not be read and was lost. Your favourites were kept.</string>
+    <string name="message_data_lost_some_favourites">Some of your favourites could not be read and were lost. Your history was kept.</string>
+    <string name="message_data_lost_some_of_both">Some of your favourites and history could not be read and were lost. The rest was kept.</string>
+    <string name="message_data_lost_some_favourites_and_history">Your history and some of your favourites could not be read and were lost.</string>
+    <string name="message_data_lost_favourites">Your favourites could not be read and were lost. Your history was kept.</string>
+    <string name="message_data_lost_favourites_and_some_history">Your favourites and some of your history could not be read and were lost.</string>
+    <string name="message_data_lost_all">Your favourites and history could not be read and were lost.</string>
+    <!-- Shown in place of the app, with Retry, when its settings could not be read from the
+         device's storage. -->
+    <string name="settings_unread">Could not read your settings</string>
+    <!-- Shown once in a snackbar after the settings were found damaged and replaced by the
+         defaults. -->
+    <string name="message_settings_reset">Your settings could not be read and were reset.</string>
+</resources>

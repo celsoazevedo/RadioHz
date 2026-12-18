@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian: History, Recordings tab: the recording in progress and the saved ones. -->
+<resources>
+    <string name="recordings_open_files_app">Apra l\'app File e vada a %1$s</string>
+    <string name="recordings_empty">Ancora nessuna registrazione</string>
+    <string name="recordings_empty_detail">Per registrare una stazione, la riproduca e prema Registra nel lettore.</string>
+    <string name="recordings_error">Impossibile leggere le registrazioni</string>
+
+    <string name="recordings_saved">Salvate</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">Scheda SD non disponibile</string>
+    <string name="recordings_usb_drive_not_available">Unità USB non disponibile</string>
+    <string name="recordings_storage_not_available">Archiviazione non disponibile</string>
+    <string name="recordings_insert_sd_card">Inserisca la scheda SD per riprodurre questa registrazione.</string>
+    <string name="recordings_connect_usb_drive">Colleghi l\'unità USB per riprodurre questa registrazione.</string>
+    <string name="recordings_connect_storage">Colleghi il dispositivo di archiviazione su cui si trova questa registrazione per riprodurla.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Aprire il lettore</string>
+    <string name="recordings_close_player">Chiudi il lettore</string>
+    <string name="recordings_more_options">Altre opzioni per la registrazione di %1$s (%2$s)</string>
+    <string name="recordings_menu_share">Condividi</string>
+    <string name="recordings_open_with">Apri con</string>
+    <string name="recordings_details">Dettagli</string>
+    <string name="recordings_delete">Elimina</string>
+    <string name="recordings_delete_title">Eliminare questa registrazione?</string>
+    <string name="recordings_delete_text">La registrazione di %1$s (%2$s) verrà eliminata da questo dispositivo. L\'operazione non può essere annullata.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Eliminare %1$s registrazione?</item>
+        <item quantity="many">Eliminare %1$s registrazioni?</item>
+        <item quantity="other">Eliminare %1$s registrazioni?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">Verrà eliminata da questo dispositivo. L\'operazione non può essere annullata.</item>
+        <item quantity="many">Verranno eliminate da questo dispositivo. L\'operazione non può essere annullata.</item>
+        <item quantity="other">Verranno eliminate da questo dispositivo. L\'operazione non può essere annullata.</item>
+    </plurals>
+    <string name="recordings_delete_message">Registrazione eliminata</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s registrazione eliminata</item>
+        <item quantity="many">%1$s registrazioni eliminate</item>
+        <item quantity="other">%1$s registrazioni eliminate</item>
+    </plurals>
+
+    <string name="recording_details_title">Dettagli della registrazione</string>
+    <string name="recording_details_station">Stazione</string>
+    <string name="recording_details_recorded">Registrata</string>
+    <string name="recording_details_length">Durata</string>
+    <string name="recording_details_size">Dimensione</string>
+    <string name="recording_details_status">Stato</string>
+    <string name="recording_details_finished">Terminata</string>
+    <string name="recording_details_in_progress">In corso</string>
+    <string name="recording_details_audio">Audio</string>
+    <string name="recording_details_format">Formato</string>
+    <string name="recording_details_bitrate">Bitrate medio</string>
+    <string name="recording_details_sample_rate">Frequenza di campionamento</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Canali</string>
+    <string name="recording_details_mono">Mono</string>
+    <string name="recording_details_stereo">Stereo</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s canale</item>
+        <item quantity="many">%1$s canali</item>
+        <item quantity="other">%1$s canali</item>
+    </plurals>
+    <string name="recording_details_file">File</string>
+    <string name="recording_details_file_name">Nome del file</string>
+    <string name="recording_details_place">Salvata in</string>
+    <string name="recording_details_chosen_folder">Una cartella scelta da Lei</string>
+</resources>

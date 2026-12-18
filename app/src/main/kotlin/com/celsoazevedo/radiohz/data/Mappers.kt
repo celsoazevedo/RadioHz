@@ -1,0 +1,125 @@
+package com.celsoazevedo.radiohz.data
+
+import com.celsoazevedo.radiohz.data.db.FavouriteRow
+import com.celsoazevedo.radiohz.data.db.RecordingRow
+import com.celsoazevedo.radiohz.data.db.SessionRow
+import com.celsoazevedo.radiohz.data.db.StationEntity
+import com.celsoazevedo.radiohz.data.db.StoredSource
+import com.celsoazevedo.radiohz.data.db.TrackRow
+import com.celsoazevedo.radiohz.data.model.Favourite
+import com.celsoazevedo.radiohz.data.model.Recording
+import com.celsoazevedo.radiohz.data.model.RecordingFormat
+import com.celsoazevedo.radiohz.data.model.RecordingPlace
+import com.celsoazevedo.radiohz.data.model.Session
+import com.celsoazevedo.radiohz.data.model.Song
+import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.model.StationSource
+import com.celsoazevedo.radiohz.data.model.Track
+import kotlin.time.Duration.Companion.milliseconds
+
+/* Rows as stored, turned into the model types screens and the player use, and back. */
+
+internal fun StationEntity.toModel() =
+    Station(
+        id = id,
+        name = name,
+        url = url,
+        urlResolved = urlResolved,
+        homepage = homepage,
+        favicon = favicon,
+        tags = tags,
+        countryCode = countryCode,
+        state = state,
+        codec = codec,
+        bitrate = bitrate,
+        hls = hls,
+        source = stationSource(source),
+    )
+
+internal fun Station.toEntity() =
+    StationEntity(
+        id = id,
+        name = name,
+        url = url,
+        urlResolved = urlResolved,
+        homepage = homepage,
+        favicon = favicon,
+        tags = tags,
+        countryCode = countryCode,
+        state = state,
+        codec = codec,
+        bitrate = bitrate,
+        hls = hls,
+        source = storedSource(source),
+    )
+
+internal fun FavouriteRow.toModel() = Favourite(station.toModel(), position, addedAt, playedAt)
+
+internal fun SessionRow.toModel() =
+    Session(id, station.toModel(), startedAt, endedAt, songCount, sentSongInfo)
+
+internal fun TrackRow.toModel() = Track(id, playedAt, Song(text, artist, title), stationName)
+
+internal fun RecordingRow.toModel() =
+    Recording(
+        id = id,
+        station = station.toModel(),
+        startedAt = startedAt,
+        duration = durationMs.milliseconds,
+        sizeBytes = sizeBytes,
+        format = recordingFormat(format),
+        uri = uri,
+        fileName = fileName,
+        inProgress = inProgress,
+        place = recordingPlace(place),
+        volume = volume,
+    )
+
+/**
+ * The `format` column's value for [format], the file's extension: `mp3`, `aac`, `opus`, `ogg` or
+ * `flac` (docs/data.md, schema).
+ */
+internal fun storedFormat(format: RecordingFormat): String =
+    when (format) {
+        RecordingFormat.Mp3 -> "mp3"
+        RecordingFormat.Aac -> "aac"
+        RecordingFormat.Opus -> "opus"
+        RecordingFormat.Vorbis -> "ogg"
+        RecordingFormat.Flac -> "flac"
+    }
+
+/**
+ * The `place` column's value for [place]: `phone`, `sd_card`, `usb` or `folder`, as the setting
+ * stores it (docs/data.md, schema).
+ */
+internal fun storedPlace(place: RecordingPlace): String =
+    when (place) {
+        RecordingPlace.Phone -> "phone"
+        RecordingPlace.SdCard -> "sd_card"
+        RecordingPlace.UsbDrive -> "usb"
+        RecordingPlace.Folder -> "folder"
+    }
+
+/** The place stored as [stored], in the `place` column or the setting, or null if none is. */
+internal fun recordingPlaceOrNull(stored: String?): RecordingPlace? =
+    RecordingPlace.entries.firstOrNull { storedPlace(it) == stored }
+
+/** The `source` column's value for [source] (docs/data.md, schema). */
+internal fun storedSource(source: StationSource): String =
+    when (source) {
+        StationSource.RadioBrowser -> StoredSource.RADIO_BROWSER
+        StationSource.Own -> StoredSource.OWN
+        StationSource.Icecast -> StoredSource.ICECAST
+    }
+
+/** The source stored as [stored] in the `source` column, or null when it is none of them. */
+internal fun stationSourceOrNull(stored: String?): StationSource? =
+    StationSource.entries.firstOrNull { storedSource(it) == stored }
+
+private fun stationSource(stored: String): StationSource = checkNotNull(stationSourceOrNull(stored))
+
+private fun recordingPlace(stored: String): RecordingPlace =
+    checkNotNull(recordingPlaceOrNull(stored))
+
+private fun recordingFormat(stored: String): RecordingFormat =
+    RecordingFormat.entries.first { storedFormat(it) == stored }

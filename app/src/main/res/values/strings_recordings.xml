@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- History › Recordings: the recordings the app made, the one in progress and the saved ones. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <!-- Shown in a snackbar when no app on the device could open the recordings' folder itself.
+         "Files" is the name of Android's file manager app. %1$s: the folder as the storage card
+         names it: "Music/RadioHz", a folder name that is not translated, "SD card ·
+         Music/RadioHz", or the name of a folder the user chose. -->
+    <string name="recordings_open_files_app">Open the Files app and go to %1$s</string>
+    <!-- The tab with no recordings at all. -->
+    <string name="recordings_empty">No recordings yet</string>
+    <!-- Under "No recordings yet": how to make one. "Record" is the name of the button in the
+         player that starts recording. -->
+    <string name="recordings_empty_detail">To record a station, play it and press Record in the player.</string>
+    <!-- Shown with a Retry button when the list of recordings could not be read. -->
+    <string name="recordings_error">Could not read your recordings</string>
+
+    <!-- The heading over the finished recordings. -->
+    <string name="recordings_saved">Saved</string>
+    <!-- The second line of a saved recording. %1$s: when it started, for example
+         "Today, 18:32". %2$s: its length, for example "32:10", or, when the storage it is on is
+         not there, which storage, for example "SD card not available". -->
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <!-- The second line of a saved recording, with its size, kept short with no spaces in it.
+         %1$s: when it started, for example "Today, 18:32". %2$s: its length, for example
+         "32:10". %3$s: its size, for example "12MB" or "1.2GB". -->
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <!-- After when a recording started, in place of its length, when the storage it is on is not
+         there now: an SD card, a USB drive, or the storage of a folder the user chose. Also, in
+         Settings, under Recording options, in place of the place chosen while it is not there. -->
+    <string name="recordings_sd_card_not_available">SD card not available</string>
+    <string name="recordings_usb_drive_not_available">USB drive not available</string>
+    <string name="recordings_storage_not_available">Storage not available</string>
+    <!-- Shown when a recording on storage that is not there now is tapped. -->
+    <string name="recordings_insert_sd_card">Insert the SD card to play this recording.</string>
+    <string name="recordings_connect_usb_drive">Connect the USB drive to play this recording.</string>
+    <string name="recordings_connect_storage">Connect the storage this recording is on to play it.</string>
+    <!-- The place recordings are saved to, on the storage card, and under Save recordings to in
+         Settings › Recording options; also where a recording is saved, on its details page.
+         %1$s: the storage, "SD card" or "USB drive", or, in Settings and on the details page,
+         "On this device". %2$s: the folder on it, "Music/RadioHz", which is not translated. -->
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <!-- What tapping a saved recording does, read by screen readers after the recording: it
+         opens a small player for it in place of its row, with a slider and Play. -->
+    <string name="recordings_open_player">Open the player</string>
+    <!-- What tapping the open recording's line (its logo, station and time, at the top of its
+         small player) does, read by screen readers after the line: it closes the player and shows
+         the recording's row again. -->
+    <string name="recordings_close_player">Close the player</string>
+    <!-- The three-dot button of a saved recording, read by screen readers. %1$s: the station
+         name, for example "Harbour Jazz". %2$s: when it started, for example "Today, 18:32". -->
+    <string name="recordings_more_options">More options for the recording of %1$s from %2$s</string>
+    <!-- Menu item: opens Android's share sheet with the recording's file. -->
+    <string name="recordings_menu_share">Share</string>
+    <!-- Menu item: opens the recording's file in an app the user picks. -->
+    <string name="recordings_open_with">Open with another app</string>
+    <!-- Menu item: opens a page with everything the app knows about the recording. -->
+    <string name="recordings_details">Details</string>
+    <!-- Menu item, the button at the end of the recording's details page, and the button that
+         confirms either: deletes the recording's file. -->
+    <string name="recordings_delete">Delete</string>
+    <!-- Asked before a recording is deleted. -->
+    <string name="recordings_delete_title">Delete this recording?</string>
+    <!-- %1$s: the station name, for example "Harbour Jazz". %2$s: when it started, for example
+         "Today, 18:32". -->
+    <string name="recordings_delete_text">The recording of %1$s from %2$s will be deleted from this device. This cannot be undone.</string>
+    <!-- Asked before the recordings selected are deleted. Its buttons are Cancel and Delete.
+         %1$s: how many, for example "3". -->
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Delete %1$s recording?</item>
+        <item quantity="other">Delete %1$s recordings?</item>
+    </plurals>
+    <!-- The text of the question above. %1$s: how many, for example "3", which the title gives
+         too: the text says "it" for one and "they" for more. -->
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">It will be deleted from this device. This cannot be undone.</item>
+        <item quantity="other">They will be deleted from this device. This cannot be undone.</item>
+    </plurals>
+    <!-- Shown in a snackbar once a recording is deleted from its menu or its details page. -->
+    <string name="recordings_delete_message">Recording deleted</string>
+    <!-- Shown in a snackbar once the recordings selected are deleted, or once Settings' Delete
+         recordings has deleted every saved recording. %1$s: how many, for example "3". -->
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s recording deleted</item>
+        <item quantity="other">%1$s recordings deleted</item>
+    </plurals>
+
+    <!-- A recording's details: the page's title, over everything the app knows about one
+         recording, each a label with its value under it; also the item of Now playing's menu
+         that opens it while a saved recording is loaded. -->
+    <string name="recording_details_title">Recording details</string>
+    <!-- Labels on the details page, each over its value. "Station": the station's name.
+         "Recorded": when it started, for example "Today, 18:32". "Length": for example "32:10".
+         "Size": for example "23.2 MB". "Status": "Finished", or "In progress" while it is being
+         made. -->
+    <string name="recording_details_station">Station</string>
+    <string name="recording_details_recorded">Recorded</string>
+    <string name="recording_details_length">Length</string>
+    <string name="recording_details_size">Size</string>
+    <string name="recording_details_status">Status</string>
+    <string name="recording_details_finished">Finished</string>
+    <string name="recording_details_in_progress">In progress</string>
+    <!-- The heading over the recording's audio: its format, bit rate, sample rate and
+         channels. -->
+    <string name="recording_details_audio">Audio</string>
+    <string name="recording_details_format">Format</string>
+    <!-- The recording's size divided by its length, for example "128 kbps". -->
+    <string name="recording_details_bitrate">Average bitrate</string>
+    <string name="recording_details_sample_rate">Sample rate</string>
+    <!-- A sample rate. %1$s: thousands of samples a second, for example "44.1". -->
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Channels</string>
+    <string name="recording_details_mono">Mono</string>
+    <string name="recording_details_stereo">Stereo</string>
+    <!-- More than two channels. %1$s: how many, for example "6". -->
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s channel</item>
+        <item quantity="other">%1$s channels</item>
+    </plurals>
+    <!-- The heading over the recording's file: its name and where it is saved. -->
+    <string name="recording_details_file">File</string>
+    <string name="recording_details_file_name">File name</string>
+    <string name="recording_details_place">Saved in</string>
+    <!-- Where a recording is saved, when it is in a folder the user chose whose name the app
+         cannot tell. -->
+    <string name="recording_details_chosen_folder">A folder you chose</string>
+</resources>

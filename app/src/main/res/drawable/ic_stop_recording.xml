@@ -1,0 +1,12 @@
+<!-- Stop recording: the stop square inside a ring, the outline of the record dot, so that it does not
+     read as stopping playback. The app's own drawing, in the form of Material Symbols Rounded. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+  <path
+      android:fillColor="@android:color/white"
+      android:fillType="evenOdd"
+      android:pathData="M480,80A400,400 0,1 1,480,880A400,400 0,1 1,480,80ZM480,160A320,320 0,1 0,480,800A320,320 0,1 0,480,160ZM380,340L580,340Q620,340 620,380L620,580Q620,620 580,620L380,620Q340,620 340,580L340,380Q340,340 380,340Z"/>
+</vector>

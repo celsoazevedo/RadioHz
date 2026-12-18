@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German text of the playback notification and its channel. -->
+<resources>
+    <string name="playback_notification_channel">Wiedergabe</string>
+    <string name="playback_close">Schließen</string>
+    <string name="playback_saved_recording">Gespeicherte Aufnahme</string>
+    <string name="playback_live_radio">Live-Radio</string>
+</resources>

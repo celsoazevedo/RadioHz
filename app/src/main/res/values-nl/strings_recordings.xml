@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">Open de app Bestanden en ga naar %1$s</string>
+    <string name="recordings_empty">Nog geen opnamen</string>
+    <string name="recordings_empty_detail">Om een zender op te nemen, speelt u deze af en tikt u in de speler op Opnemen.</string>
+    <string name="recordings_error">Kan uw opnamen niet lezen</string>
+
+    <string name="recordings_saved">Opgeslagen</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">Sd-kaart niet beschikbaar</string>
+    <string name="recordings_usb_drive_not_available">Usb-stick niet beschikbaar</string>
+    <string name="recordings_storage_not_available">Opslag niet beschikbaar</string>
+    <string name="recordings_insert_sd_card">Plaats de sd-kaart om deze opname af te spelen.</string>
+    <string name="recordings_connect_usb_drive">Sluit de usb-stick aan om deze opname af te spelen.</string>
+    <string name="recordings_connect_storage">Sluit de opslag aan waarop deze opname staat om deze af te spelen.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Speler openen</string>
+    <string name="recordings_close_player">De speler sluiten</string>
+    <string name="recordings_more_options">Meer opties voor de opname van %1$s (%2$s)</string>
+    <string name="recordings_menu_share">Delen</string>
+    <string name="recordings_open_with">Openen met een andere app</string>
+    <string name="recordings_details">Details</string>
+    <string name="recordings_delete">Verwijderen</string>
+    <string name="recordings_delete_title">Deze opname verwijderen?</string>
+    <string name="recordings_delete_text">De opname van %1$s (%2$s) wordt van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">%1$s opname verwijderen?</item>
+        <item quantity="other">%1$s opnamen verwijderen?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">Deze wordt van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</item>
+        <item quantity="other">Ze worden van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</item>
+    </plurals>
+    <string name="recordings_delete_message">Opname verwijderd</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s opname verwijderd</item>
+        <item quantity="other">%1$s opnamen verwijderd</item>
+    </plurals>
+
+    <string name="recording_details_title">Opnamedetails</string>
+    <string name="recording_details_station">Zender</string>
+    <string name="recording_details_recorded">Opgenomen</string>
+    <string name="recording_details_length">Duur</string>
+    <string name="recording_details_size">Grootte</string>
+    <string name="recording_details_status">Status</string>
+    <string name="recording_details_finished">Voltooid</string>
+    <string name="recording_details_in_progress">Bezig</string>
+    <string name="recording_details_audio">Audio</string>
+    <string name="recording_details_format">Indeling</string>
+    <string name="recording_details_bitrate">Gemiddelde bitrate</string>
+    <string name="recording_details_sample_rate">Samplefrequentie</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Kanalen</string>
+    <string name="recording_details_mono">Mono</string>
+    <string name="recording_details_stereo">Stereo</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s kanaal</item>
+        <item quantity="other">%1$s kanalen</item>
+    </plurals>
+    <string name="recording_details_file">Bestand</string>
+    <string name="recording_details_file_name">Bestandsnaam</string>
+    <string name="recording_details_place">Opgeslagen in</string>
+    <string name="recording_details_chosen_folder">Een map die u hebt gekozen</string>
+</resources>

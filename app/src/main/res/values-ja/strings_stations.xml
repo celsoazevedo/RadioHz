@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">放送局を検索</string>
+
+    <string name="stations_filters">フィルタ</string>
+    <string name="stations_close">閉じる</string>
+    <string name="stations_filter_country">国</string>
+    <string name="stations_filter_language">言語</string>
+    <string name="stations_filter_genre">ジャンル</string>
+    <string name="stations_filter_any">指定なし</string>
+    <string name="stations_filter_change">変更</string>
+    <string name="stations_sort">並べ替え</string>
+    <string name="stations_sort_popular">人気順</string>
+    <string name="stations_sort_name">名前順</string>
+
+    <string name="stations_popular_in">%1$sの人気局</string>
+    <string name="stations_popular_worldwide">世界の人気局</string>
+    <string name="stations_popular_in_language">%1$sで人気</string>
+    <string name="stations_most_voted">投票数が多い</string>
+    <string name="stations_new">新しい放送局</string>
+
+    <string name="stations_genres">ジャンル</string>
+    <string name="stations_show_all_genres">すべてのジャンルを表示</string>
+    <string name="stations_countries">国</string>
+    <string name="stations_show_all_countries">すべての国を表示</string>
+    <string name="stations_countries_empty">国が見つかりませんでした</string>
+    <string name="stations_countries_error">国を読み込めませんでした</string>
+
+    <string name="stations_empty">放送局が見つかりません</string>
+    <string name="stations_search_add_hint">見つかりませんか？メニューから追加できます。</string>
+    <string name="stations_error">放送局を読み込めませんでした</string>
+    <string name="stations_languages_empty">言語が見つかりません</string>
+    <string name="stations_languages_error">言語を読み込めませんでした</string>
+
+    <string name="stations_genre_pop">ポップス</string>
+    <string name="stations_genre_rock">ロック</string>
+    <string name="stations_genre_news">ニュース</string>
+    <string name="stations_genre_talk">トーク</string>
+    <string name="stations_genre_dance">ダンス</string>
+    <string name="stations_genre_oldies">オールディーズ</string>
+    <string name="stations_genre_classical">クラシック</string>
+    <string name="stations_genre_jazz">ジャズ</string>
+    <string name="stations_genre_electronic">エレクトロニック</string>
+    <string name="stations_genre_country">カントリー</string>
+</resources>

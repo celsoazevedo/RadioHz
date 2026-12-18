@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Sedang diputar</string>
+    <string name="player_close">Tutup pemutar</string>
+
+    <string name="player_nothing_playing">Tidak ada yang diputar</string>
+    <string name="player_choose_station">Pilih stasiun untuk mulai mendengarkan.</string>
+
+    <string name="player_more_options">Opsi lainnya untuk Sedang diputar</string>
+    <string name="player_visit_website">Buka situs web</string>
+    <string name="player_view_on_radio_browser">Lihat di Radio Browser</string>
+    <string name="player_station_details">Detail stasiun</string>
+
+    <string name="player_chip_live">LIVE</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">Langsung</string>
+    <string name="player_chip_recording_description">Rekaman</string>
+
+    <string name="player_show_songs_played">Tampilkan lagu yang diputar di %1$s</string>
+    <string name="player_songs_played">Lagu yang diputar di %1$s</string>
+
+    <string name="player_connecting">Menghubungkan</string>
+    <string name="player_reconnecting">Menghubungkan kembali</string>
+    <string name="player_waiting_for_network">Menunggu jaringan</string>
+    <string name="player_error">Tidak dapat memutar stasiun ini</string>
+
+    <string name="player_sleep_timer">Timer tidur</string>
+    <string name="player_sleep_timer_left">Timer tidur: sisa %1$s</string>
+    <string name="player_sleep_timer_after">Setelah</string>
+    <string name="player_sleep_timer_at_a_time">Pada pukul</string>
+    <string name="player_sleep_timer_custom">Durasi khusus</string>
+    <string name="player_sleep_timer_custom_length">Khusus: %1$s</string>
+    <string name="player_sleep_timer_stops">Berhenti pukul %1$s, dalam %2$s</string>
+    <string name="player_sleep_timer_stops_at">Berhenti pukul %1$s</string>
+    <string name="player_sleep_timer_held">Ditahan saat dijeda</string>
+    <string name="player_sleep_timer_time_left">%1$s tersisa</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="other">Tambahkan %1$s menit</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Mulai</string>
+    <string name="player_sleep_timer_turn_off">Matikan</string>
+    <string name="player_sleep_timer_change">Ubah</string>
+    <string name="player_sleep_timer_done">Selesai</string>
+    <string name="player_sleep_timer_minutes">Menit</string>
+    <string name="player_sleep_timer_minutes_range">Dari %1$s hingga %2$s menit</string>
+    <string name="player_sleep_timer_set">Atur</string>
+
+    <string name="player_record">Rekam</string>
+    <string name="player_start_recording_title">Mulai merekam?</string>
+    <string name="player_start_recording_text">%1$s akan direkam hingga Anda menghentikan perekaman.</string>
+    <string name="player_start_recording_text_limit">%1$s akan direkam hingga Anda menghentikan perekaman atau perekaman mencapai batas Anda, yaitu %2$s.</string>
+    <string name="player_cannot_record">Format stasiun ini tidak dapat direkam</string>
+    <string name="player_recording_time_size">Merekam · %1$s · %2$s</string>
+
+    <string name="station_details_station">Stasiun</string>
+    <string name="station_details_stream">Stream</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Nama</string>
+    <string name="station_details_logo">Alamat logo</string>
+    <string name="station_details_website">Situs web</string>
+    <string name="station_details_tags">Tag</string>
+    <string name="station_details_country">Negara</string>
+    <string name="station_details_region">Wilayah</string>
+    <string name="station_details_languages">Bahasa</string>
+    <string name="station_details_stream_address">Alamat stream</string>
+    <string name="station_details_resolved_address">Alamat akhir</string>
+    <string name="station_details_format">Format</string>
+    <string name="station_details_bitrate">Bitrate</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">ID stasiun</string>
+    <string name="station_details_votes">Suara</string>
+    <string name="station_details_clicks">Klik</string>
+    <string name="station_details_last_check">Pemeriksaan terakhir</string>
+    <string name="station_details_last_check_passed">Pemeriksaan terakhir berhasil</string>
+    <string name="station_details_last_passed_check">Pemeriksaan berhasil terakhir</string>
+    <string name="station_details_last_change">Terakhir diubah</string>
+    <string name="station_details_latitude">Lintang</string>
+    <string name="station_details_longitude">Bujur</string>
+    <string name="station_details_yes">Ya</string>
+    <string name="station_details_no">Tidak</string>
+    <string name="station_details_copy">Salin %1$s</string>
+</resources>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Escuchas</string>
+    <string name="history_tab_tracks">Canciones</string>
+    <string name="history_tab_recordings">Grabaciones</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s canción</item>
+        <item quantity="many">%1$s de canciones</item>
+        <item quantity="other">%1$s canciones</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Reproducir %1$s</string>
+    <string name="history_copy_song">Copiar %1$s</string>
+    <string name="history_show_songs">Mostrar canciones</string>
+    <string name="history_listen">Escuchar</string>
+
+    <string name="history_listening_empty">Aún no hay historial de escuchas</string>
+    <string name="history_listening_error">No se pudo leer su historial de escuchas</string>
+    <string name="history_tracks_empty">Aún no se escucharon canciones</string>
+    <string name="history_tracks_empty_station">Aún no se escucharon canciones en esta estación</string>
+    <string name="history_tracks_error">No se pudieron leer las canciones que escuchó</string>
+    <string name="history_retry_beside">Reintentar las canciones junto a la lista</string>
+    <string name="history_session_no_songs">Sin canciones</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">¿Eliminar %1$s elemento del historial de escuchas?</item>
+        <item quantity="many">¿Eliminar %1$s de elementos del historial de escuchas?</item>
+        <item quantity="other">¿Eliminar %1$s elementos del historial de escuchas?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">¿Eliminar %1$s canción?</item>
+        <item quantity="many">¿Eliminar %1$s de canciones?</item>
+        <item quantity="other">¿Eliminar %1$s canciones?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">Se eliminará de este dispositivo. Esta acción no se puede deshacer.</item>
+        <item quantity="many">Se eliminarán de este dispositivo. Esta acción no se puede deshacer.</item>
+        <item quantity="other">Se eliminarán de este dispositivo. Esta acción no se puede deshacer.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">Se eliminó %1$s elemento del historial de escuchas</item>
+        <item quantity="many">Se eliminaron %1$s de elementos del historial de escuchas</item>
+        <item quantity="other">Se eliminaron %1$s elementos del historial de escuchas</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">Se eliminó %1$s canción</item>
+        <item quantity="many">Se eliminaron %1$s de canciones</item>
+        <item quantity="other">Se eliminaron %1$s canciones</item>
+    </plurals>
+</resources>

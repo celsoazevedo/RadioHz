@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">放送局</string>
+    <string name="tab_favourites">お気に入り</string>
+    <string name="tab_history">履歴</string>
+    <string name="tab_recordings">録音</string>
+
+    <string name="more_options">その他のオプション</string>
+    <string name="menu_add_station">放送局を追加</string>
+    <string name="menu_settings">設定</string>
+    <string name="menu_help">ヘルプ</string>
+    <string name="menu_about">アプリについて</string>
+    <string name="menu_exit">終了</string>
+
+    <string name="end_recording_title">録音を停止しますか？</string>
+    <string name="end_recording_text">進行中の録音が停止します。録音ファイルは保持されます。</string>
+
+    <string name="back">戻る</string>
+    <string name="cancel">キャンセル</string>
+    <string name="play">再生</string>
+    <string name="pause">一時停止</string>
+
+    <string name="add_to_favourites">お気に入りに追加</string>
+    <string name="remove_from_favourites">お気に入りから削除</string>
+    <string name="add_station_to_favourites">%1$sをお気に入りに追加</string>
+    <string name="remove_station_from_favourites">%1$sをお気に入りから削除</string>
+    <string name="favourite_added">%1$sをお気に入りに追加しました</string>
+    <string name="favourite_removed">%1$sをお気に入りから削除しました</string>
+    <string name="undo">元に戻す</string>
+    <string name="remove_favourite_title">お気に入りから削除しますか？</string>
+    <string name="remove_favourite_text">%1$sがお気に入りから削除されます。</string>
+    <string name="remove">削除</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="other">放送局%1$s件をお気に入りから削除しますか？</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="other">放送局%1$s件がお気に入りから削除されます。</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="other">放送局%1$s件をお気に入りから削除しました</item>
+    </plurals>
+
+    <string name="selection_close">選択を閉じる</string>
+    <plurals name="selection_count">
+        <item quantity="other">%1$s件選択中</item>
+    </plurals>
+    <string name="select_all">すべて選択</string>
+    <string name="select">選択</string>
+    <string name="deselect">選択を解除</string>
+
+    <string name="delete_history">履歴を削除</string>
+    <string name="delete_history_listening">再生履歴</string>
+    <string name="delete_history_tracks">トラック</string>
+    <string name="delete_history_recordings">録音</string>
+    <string name="delete">削除</string>
+    <string name="delete_history_confirm_title">完全に削除しますか？</string>
+    <string name="delete_history_confirm_all">再生履歴、曲、録音がこのデバイスから削除されます。この操作は元に戻せません。</string>
+    <string name="delete_history_confirm_listening_tracks">再生履歴と曲がこのデバイスから削除されます。この操作は元に戻せません。</string>
+    <string name="delete_history_confirm_listening_recordings">再生履歴と録音がこのデバイスから削除されます。この操作は元に戻せません。</string>
+    <string name="delete_history_confirm_tracks_recordings">曲と録音がこのデバイスから削除されます。この操作は元に戻せません。</string>
+    <string name="delete_history_confirm_listening">再生履歴がこのデバイスから削除されます。この操作は元に戻せません。</string>
+    <string name="delete_history_confirm_tracks">曲がこのデバイスから削除されます。この操作は元に戻せません。</string>
+    <string name="delete_history_confirm_recordings">録音がこのデバイスから削除されます。この操作は元に戻せません。</string>
+    <string name="history_deleted">履歴を削除しました</string>
+
+    <string name="playing_now">再生中</string>
+    <string name="station_source_own">自分の放送局</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">読み込み中</string>
+    <string name="retry">再試行</string>
+    <string name="retry_named">%1$sを再試行</string>
+    <string name="could_not_update">更新できませんでした</string>
+    <string name="could_not_load_more">これ以上読み込めませんでした</string>
+
+    <string name="no_song_info">曲情報なし</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">保存した録音 · %1$s</string>
+    <string name="recording_could_not_play">この録音を再生できませんでした</string>
+    <string name="recording_position">再生位置</string>
+    <string name="recording_position_of">%1$s（全体 %2$s）</string>
+    <string name="recording_back_10">10秒戻る</string>
+    <string name="recording_forward_10">10秒進む</string>
+    <string name="recording_time">録音中 · %1$s</string>
+    <string name="stop_recording">録音を停止</string>
+    <string name="stop">停止</string>
+
+    <string name="clear_filter">フィルタを解除</string>
+
+    <string name="clear_search">検索をクリア</string>
+
+    <string name="sort_by">並べ替え：%1$s</string>
+
+    <string name="show_all">すべて表示</string>
+
+    <string name="open_player">プレーヤーを開く</string>
+
+    <string name="no_browser">このデバイスにはウェブページを開くアプリがありません</string>
+
+    <string name="change_failed">変更できませんでした。もう一度お試しください。</string>
+
+    <string name="copied">コピーしました</string>
+
+    <string name="day_today">今日</string>
+    <string name="day_yesterday">昨日</string>
+    <string name="day_and_time">%1$s %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - 現在</string>
+
+    <string name="size_bytes">%1$s B</string>
+    <string name="size_kilobytes">%1$s kB</string>
+    <string name="size_megabytes">%1$s MB</string>
+    <string name="size_gigabytes">%1$s GB</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="other">%1$sファイル</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">空き容量 %1$s</string>
+    <string name="storage_not_available">利用できません</string>
+    <string name="open_folder">フォルダを開く</string>
+
+    <string name="message_low_space">デバイスの空き容量が少ないため、録音を停止しました。ファイルは保持されています。</string>
+    <string name="message_recording_not_started">録音を開始できませんでした。デバイスの空き容量が少ない可能性があります。</string>
+    <string name="message_recording_lost">録音ファイルが、録音の完了前に別のアプリによって削除されました。</string>
+    <string name="message_recording_interrupted">ストリームが切り替わったか、時間内に保存できなかったため、録音を停止しました。録音ファイルは保持されています。</string>
+    <string name="message_stopped_after_6_hours">6時間経過したため、録音を停止しました。</string>
+    <string name="message_stopped_after_12_hours">12時間経過したため、録音を停止しました。</string>
+    <string name="message_stopped_after_24_hours">24時間経過したため、録音を停止しました。</string>
+    <string name="message_stopped_after_48_hours">48時間経過したため、録音を停止しました。</string>
+    <string name="message_sd_card_not_available">SDカードを利用できないため、この録音はこのデバイスの Music/RadioHz に保存されます。</string>
+    <string name="message_usb_drive_not_available">USBドライブを利用できないため、この録音はこのデバイスの Music/RadioHz に保存されます。</string>
+    <string name="message_folder_not_available">選択したフォルダを利用できないため、この録音はこのデバイスの Music/RadioHz に保存されます。</string>
+    <string name="message_data_lost_some_history">履歴の一部を読み取れず、失われました。お気に入りは保持されています。</string>
+    <string name="message_data_lost_history">履歴を読み取れず、失われました。お気に入りは保持されています。</string>
+    <string name="message_data_lost_some_favourites">お気に入りの一部を読み取れず、失われました。履歴は保持されています。</string>
+    <string name="message_data_lost_some_of_both">お気に入りと履歴の一部を読み取れず、失われました。残りは保持されています。</string>
+    <string name="message_data_lost_some_favourites_and_history">履歴と、お気に入りの一部を読み取れず、失われました。</string>
+    <string name="message_data_lost_favourites">お気に入りを読み取れず、失われました。履歴は保持されています。</string>
+    <string name="message_data_lost_favourites_and_some_history">お気に入りと、履歴の一部を読み取れず、失われました。</string>
+    <string name="message_data_lost_all">お気に入りと履歴を読み取れず、失われました。</string>
+    <string name="settings_unread">設定を読み取れませんでした</string>
+    <string name="message_settings_reset">設定を読み取れなかったため、初期状態に戻しました。</string>
+</resources>

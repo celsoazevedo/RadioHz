@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Własna kolejność</string>
+    <string name="favourites_sort_name">Nazwa</string>
+    <string name="favourites_sort_recently_played">Ostatnio odtwarzane</string>
+    <string name="favourites_sort_recently_added">Ostatnio dodane</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s stacja</item>
+        <item quantity="few">%1$s stacje</item>
+        <item quantity="many">%1$s stacji</item>
+        <item quantity="other">%1$s stacji</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Pokaż jako siatkę</string>
+    <string name="favourites_show_list">Pokaż jako listę</string>
+
+    <string name="favourites_empty">Nie ma jeszcze ulubionych</string>
+    <string name="favourites_empty_detail">Aby dodać tu stację, należy dotknąć serca przy jej nazwie.</string>
+    <string name="favourites_find_stations">Znajdź stacje</string>
+    <string name="favourites_error">Nie udało się odczytać ulubionych</string>
+
+    <string name="favourites_open_menu">Otworzyć menu</string>
+    <string name="favourites_reorder">Zmień kolejność</string>
+    <string name="favourites_done">Gotowe</string>
+    <string name="favourites_move_up">Przenieś wyżej</string>
+    <string name="favourites_move_down">Przenieś niżej</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Pozycja %1$s z %2$s</item>
+        <item quantity="few">Pozycja %1$s z %2$s</item>
+        <item quantity="many">Pozycja %1$s z %2$s</item>
+        <item quantity="other">Pozycja %1$s z %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Odtwarzana teraz, pozycja %1$s z %2$s</item>
+        <item quantity="few">Odtwarzana teraz, pozycja %1$s z %2$s</item>
+        <item quantity="many">Odtwarzana teraz, pozycja %1$s z %2$s</item>
+        <item quantity="other">Odtwarzana teraz, pozycja %1$s z %2$s</item>
+    </plurals>
+</resources>
