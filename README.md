@@ -2,6 +2,7 @@
   <img src="docs/images/icon.png" width="128" height="128" alt="RadioHz icon">
   <h1>RadioHz</h1>
   <p>An Android app for listening to internet radio stations, using the <a href="https://www.radio-browser.info/">radio-browser.info</a> directory. Built using AI.</p>
+  <p><a href="https://github.com/celsoazevedo/RadioHz/releases/latest"><img src="https://www.celsoazevedo.com/files/badges/badge-github.svg" height="50" alt="Get it on GitHub"></a> <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/celsoazevedo/RadioHz"><img src="https://www.celsoazevedo.com/files/badges/badge-obtainium.svg" height="50" alt="Get it on Obtainium"></a></p>
 </div>
 
 ## Another radio app?
