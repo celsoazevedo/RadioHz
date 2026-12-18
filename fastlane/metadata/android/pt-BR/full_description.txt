@@ -1,15 +1,15 @@
-O RadioHz toca estações de rádio na internet de radio-browser.info, um diretório livre e de código aberto de estações do mundo todo.
+O RadioHz toca estações de rádio na internet do radio-browser.info, um diretório livre de estações do mundo todo.
 
 - Estações populares no seu país e no mundo, gêneros e busca.
 - Favoritos em lista ou em grade de logotipos.
 - Histórico do que você ouviu e das músicas que tocaram.
-- Gravação, no formato próprio da estação ou convertida.
-- Timer de sono.
+- Gravação, no formato próprio da estação ou convertido para outro formato.
+- Timer.
 - Adicione suas próprias estações, salvas no dispositivo.
 - Estações opcionais do diretório Icecast.
 - Temas de cor, claro e escuro.
-- Exportar e importar um backup.
+- Exportar e importar dados do app.
 
 O histórico e a gravação podem ser desativados. Não é preciso ter conta.
 
-Android 10 ou posterior. A interface se adapta a celulares, tablets e dispositivos dobráveis. Software livre sob a licença MIT.
+Android 10 ou mais recente. A interface se adapta a celulares, tablets e dispositivos dobráveis. Software livre sob a licença MIT.

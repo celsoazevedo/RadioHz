@@ -1,14 +1,14 @@
-RadioHz memutar stasiun radio internet dari radio-browser.info, direktori stasiun dari seluruh dunia yang gratis dan bersumber terbuka.
+RadioHz memutar stasiun radio internet dari radio-browser.info, direktori stasiun dari seluruh dunia yang bebas.
 
 - Stasiun populer di negara Anda dan di seluruh dunia, genre, dan pencarian.
 - Favorit sebagai daftar atau kisi logo.
 - Riwayat apa yang Anda dengarkan dan lagu yang diputar.
-- Perekaman, dalam format asli stasiun atau dikonversi.
-- Timer tidur.
+- Perekaman, dalam format asli stasiun atau dikonversi ke format lain.
+- Timer.
 - Tambahkan stasiun Anda sendiri, disimpan di perangkat.
 - Stasiun opsional dari direktori Icecast.
 - Tema warna, terang dan gelap.
-- Ekspor dan impor cadangan.
+- Ekspor dan impor data aplikasi.
 
 Riwayat dan perekaman dapat dimatikan. Tidak perlu akun.
 

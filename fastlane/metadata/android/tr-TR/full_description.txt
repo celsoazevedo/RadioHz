@@ -1,15 +1,15 @@
-RadioHz, dünyanın dört bir yanındaki istasyonların ücretsiz ve açık kaynaklı dizini olan radio-browser.info'daki internet radyo istasyonlarını çalar.
+RadioHz, dünyanın dört bir yanındaki istasyonların özgür dizini olan radio-browser.info'daki internet radyo istasyonlarını çalar.
 
 - Ülkenizdeki ve dünyadaki popüler istasyonlar, türler ve arama.
 - Favoriler liste veya logo ızgarası olarak.
 - Dinlediklerinizin ve duyduğunuz şarkıların geçmişi.
-- Kayıt, istasyonun kendi biçiminde veya dönüştürülerek.
-- Uyku zamanlayıcısı.
+- Kayıt, istasyonun kendi biçiminde veya başka bir biçime dönüştürülerek.
+- Zamanlayıcı.
 - Kendi istasyonlarınızı ekleyin, cihazda saklanır.
 - Icecast dizininden isteğe bağlı istasyonlar.
 - Renk temaları, açık ve koyu.
-- Yedeği dışa ve içe aktarma.
+- Uygulama verilerini dışa ve içe aktarma.
 
 Geçmiş ve kayıt kapatılabilir. Hesap gerekmez.
 
-Android 10 veya üzeri. Arayüz telefonlara, tabletlere ve katlanabilir cihazlara uyum sağlar. MIT Lisansı altında özgür yazılım.
+Android 10 veya daha yenisi. Arayüz telefonlara, tabletlere ve katlanabilir cihazlara uyum sağlar. MIT Lisansı altında özgür yazılım.

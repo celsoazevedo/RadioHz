@@ -1,15 +1,15 @@
-RadioHz riproduce stazioni radio via internet da radio-browser.info, una directory libera e open source di stazioni di tutto il mondo.
+RadioHz riproduce stazioni radio via internet da radio-browser.info, una directory libera di stazioni di tutto il mondo.
 
 - Stazioni popolari nel Suo paese e nel mondo, generi e ricerca.
 - Preferiti come elenco o come griglia di loghi.
 - Cronologia di ciò che ha ascoltato e dei brani trasmessi.
-- Registrazione, nel formato proprio della stazione o convertita.
-- Timer di spegnimento.
+- Registrazione, nel formato proprio della stazione o convertita in un altro formato.
+- Timer.
 - Aggiunga le Sue stazioni, salvate sul dispositivo.
 - Stazioni facoltative dalla directory Icecast.
 - Temi colore, chiari e scuri.
-- Esporta e importa un backup.
+- Esporta e importa i dati dell'app.
 
 Cronologia e registrazione possono essere disattivate. Nessun account necessario.
 
-Android 10 o successivo. L'interfaccia si adatta a telefoni, tablet e dispositivi pieghevoli. Software libero con licenza MIT.
+Android 10 o più recente. L'interfaccia si adatta a telefoni, tablet e dispositivi pieghevoli. Software libero con licenza MIT.

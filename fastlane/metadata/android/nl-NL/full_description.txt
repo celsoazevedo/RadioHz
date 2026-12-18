@@ -1,14 +1,14 @@
-RadioHz speelt internetradiozenders af van radio-browser.info, een gratis opensourcedirectory van zenders uit de hele wereld.
+RadioHz speelt internetradiozenders af van radio-browser.info, een vrije directory van zenders uit de hele wereld.
 
 - Populaire zenders in uw land en wereldwijd, genres en zoeken.
 - Favorieten als lijst of als raster van logo's.
 - Geschiedenis van wat u hebt beluisterd en van de nummers die voorbijkwamen.
-- Opnemen, in het eigen formaat van de zender of geconverteerd.
-- Slaaptimer.
+- Opnemen, in het eigen formaat van de zender of geconverteerd naar een ander formaat.
+- Timer.
 - Voeg uw eigen zenders toe, bewaard op het apparaat.
 - Optionele zenders uit de Icecast-directory.
 - Kleurthema's, licht en donker.
-- Een back-up exporteren en importeren.
+- App-gegevens exporteren en importeren.
 
 Geschiedenis en opnemen kunnen worden uitgezet. Geen account nodig.
 
