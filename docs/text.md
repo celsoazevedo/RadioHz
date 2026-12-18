@@ -65,7 +65,7 @@ Straight apostrophes (') and quotation marks (") only, everywhere in the reposit
 
 ## Translation
 
-The app is written in UK English and translated into 17 other languages and five regional variants, US English among them: 22 translations. The translations were written by machine, each checked by a second pass, and are to be corrected by native speakers. The store listings (`fastlane/`) stay in English.
+The app is written in UK English and translated into 17 other languages and five regional variants, US English among them: 22 translations. The translations were written by machine, each checked by a second pass, and are to be corrected by native speakers. The store listing (`fastlane/metadata/android/`) is translated the same way into the same languages, in folders named by Google Play's locale codes (`de-DE`, `pt-PT`, `iw-IL` and so on), which F-Droid reads too; `en-US` is the one F-Droid falls back to. The changelogs there stay in English, with US and Canadian copies of each.
 
 | Language | Folder |
 |---|---|

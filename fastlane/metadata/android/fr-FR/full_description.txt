@@ -1,0 +1,15 @@
+RadioHz diffuse des stations de radio web de radio-browser.info, un répertoire libre et open source de stations du monde entier.
+
+- Stations populaires dans votre pays et dans le monde, genres et recherche.
+- Favoris en liste ou en grille de logos.
+- Historique de ce que vous avez écouté et des morceaux entendus.
+- Enregistrement, au format propre à la station ou converti.
+- Minuteur de veille.
+- Ajoutez vos propres stations, conservées sur l'appareil.
+- Stations facultatives du répertoire Icecast.
+- Thèmes de couleur, clair et sombre.
+- Exporter et importer une sauvegarde.
+
+L'historique et l'enregistrement peuvent être désactivés. Aucun compte requis.
+
+Android 10 ou version ultérieure. L'interface s'adapte aux téléphones, aux tablettes et aux appareils pliables. Logiciel libre sous licence MIT.

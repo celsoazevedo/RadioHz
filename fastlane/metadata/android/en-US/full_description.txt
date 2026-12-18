@@ -1,0 +1,15 @@
+RadioHz plays internet radio stations from radio-browser.info, a free and open-source directory of stations from around the world.
+
+- Popular stations in your country and worldwide, genres, and search.
+- Favorites as a list or a grid of logos.
+- History of what you listened to and the songs heard.
+- Recording, in the station's own format or converted.
+- Sleep timer.
+- Add your own stations, kept on the device.
+- Optional stations from the Icecast directory.
+- Color themes, light and dark.
+- Export and import a backup.
+
+History and recording can be switched off. No accounts needed.
+
+Android 10 or later. UI adapts to phones, tablets and foldables. Free software under the MIT License.

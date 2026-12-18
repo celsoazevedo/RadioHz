@@ -1,0 +1,15 @@
+RadioHz spielt Internetradiosender von radio-browser.info ab, einem freien Open-Source-Verzeichnis von Sendern aus aller Welt.
+
+- Beliebte Sender in Ihrem Land und weltweit, Genres und Suche.
+- Favoriten als Liste oder als Raster mit Logos.
+- Verlauf des Gehörten und der dabei gespielten Songs.
+- Aufnahme im eigenen Format des Senders oder konvertiert.
+- Sleep-Timer.
+- Eigene Sender hinzufügen, auf dem Gerät gespeichert.
+- Optionale Sender aus dem Icecast-Verzeichnis.
+- Farbdesigns, hell und dunkel.
+- Backup exportieren und importieren.
+
+Verlauf und Aufnahme lassen sich ausschalten. Kein Konto nötig.
+
+Android 10 oder neuer. Die Oberfläche passt sich Smartphones, Tablets und faltbaren Geräten an. Freie Software unter der MIT-Lizenz.

@@ -1,0 +1,15 @@
+RadioHz reproduce estaciones de radio por internet de radio-browser.info, un directorio libre y de código abierto de estaciones de todo el mundo.
+
+- Estaciones populares en su país y en el mundo, géneros y búsqueda.
+- Favoritos en lista o en cuadrícula de logotipos.
+- Historial de lo que escuchó y de las canciones que sonaron.
+- Grabación, en el formato propio de la estación o convertida.
+- Temporizador de apagado.
+- Agregue sus propias estaciones, guardadas en el dispositivo.
+- Estaciones opcionales del directorio de Icecast.
+- Temas de color, claro y oscuro.
+- Exportar e importar una copia de seguridad.
+
+El historial y la grabación se pueden desactivar. No se necesitan cuentas.
+
+Android 10 o posterior. La interfaz se adapta a teléfonos, tabletas y dispositivos plegables. Software libre con licencia MIT.

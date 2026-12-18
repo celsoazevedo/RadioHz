@@ -1,0 +1,15 @@
+RadioHz reproduce emisoras de radio por internet de radio-browser.info, un directorio libre y de código abierto de emisoras de todo el mundo.
+
+- Emisoras populares en su país y en el mundo, géneros y búsqueda.
+- Favoritos en lista o en cuadrícula de logotipos.
+- Historial de lo que ha escuchado y de las canciones que han sonado.
+- Grabación, en el formato propio de la emisora o convertida.
+- Temporizador de apagado.
+- Añada sus propias emisoras, guardadas en el dispositivo.
+- Emisoras opcionales del directorio Icecast.
+- Temas de color, claro y oscuro.
+- Exportar e importar una copia de seguridad.
+
+El historial y la grabación se pueden desactivar. No hacen falta cuentas.
+
+Android 10 o posterior. La interfaz se adapta a teléfonos, tablets y dispositivos plegables. Software libre con licencia MIT.

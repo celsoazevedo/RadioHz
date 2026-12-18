@@ -1,0 +1,6 @@
+The first release.
+- Stations from radio-browser.info, by popularity, genre and country, with search, and the Icecast directory if you switch it on.
+- Background playback with notification and lock screen controls, song information and a sleep timer.
+- Favorites, listening history and the songs heard.
+- Recording, in the station's own format or converted.
+- Your own stations, backups, color themes, English and 21 translations, and layouts for phones, tablets and foldables.

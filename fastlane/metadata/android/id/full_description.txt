@@ -1,0 +1,15 @@
+RadioHz memutar stasiun radio internet dari radio-browser.info, direktori stasiun dari seluruh dunia yang gratis dan bersumber terbuka.
+
+- Stasiun populer di negara Anda dan di seluruh dunia, genre, dan pencarian.
+- Favorit sebagai daftar atau kisi logo.
+- Riwayat apa yang Anda dengarkan dan lagu yang diputar.
+- Perekaman, dalam format asli stasiun atau dikonversi.
+- Timer tidur.
+- Tambahkan stasiun Anda sendiri, disimpan di perangkat.
+- Stasiun opsional dari direktori Icecast.
+- Tema warna, terang dan gelap.
+- Ekspor dan impor cadangan.
+
+Riwayat dan perekaman dapat dimatikan. Tidak perlu akun.
+
+Android 10 atau lebih baru. Antarmuka menyesuaikan diri dengan ponsel, tablet, dan perangkat lipat. Perangkat lunak bebas dengan lisensi MIT.
