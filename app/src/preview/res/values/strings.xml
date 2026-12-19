@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The preview build's name, under its launcher icon and in About, so that it is told apart from
+     the release installed beside it (docs/release.md, Build types). -->
+<resources>
+    <string name="app_name" translatable="false">RadioHz Preview</string>
+</resources>

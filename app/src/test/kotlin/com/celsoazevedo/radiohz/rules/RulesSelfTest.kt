@@ -713,6 +713,45 @@ class RulesSelfTest {
         )
     }
 
+    /** A preview that would not install beside the release, or a release given its settings. */
+    @Test
+    fun previewSettingsAreFoundMissing() {
+        val good =
+            """
+            android {
+                buildTypes {
+                    release {
+                        isMinifyEnabled = true
+                    }
+                    create("preview") {
+                        initWith(getByName("release"))
+                        applicationIdSuffix = ".preview"
+                        signingConfig = signingConfigs.getByName("debug")
+                    }
+                }
+            }
+            """
+                .trimIndent()
+        assertEquals(emptyList<Violation>(), BuildRuleTest.previewBuild("b", good))
+
+        listOf(
+                good.replace("initWith(getByName(\"release\"))", "initWith(getByName(\"debug\"))"),
+                good.replace("\".preview\"", "\".debug\""),
+                good.replace("getByName(\"debug\")", "getByName(\"release\")"),
+                codeOf(good.replace("signingConfig =", "// signingConfig =")),
+            )
+            .forEach { code ->
+                assertEquals(code, listOf(6), BuildRuleTest.previewBuild("b", code).map { it.line })
+            }
+        val suffixedRelease =
+            good.replace("isMinifyEnabled", "applicationIdSuffix = \".x\"\nisMinifyEnabled")
+        assertEquals(listOf(3), BuildRuleTest.previewBuild("b", suffixedRelease).map { it.line })
+        val noPreview = good.replace("create(\"preview\")", "create(\"other\")")
+        assertEquals(listOf(2), BuildRuleTest.previewBuild("b", noPreview).map { it.line })
+        val noBuildTypes = good.replace("buildTypes {", "other {")
+        assertEquals(listOf(1), BuildRuleTest.previewBuild("b", noBuildTypes).map { it.line })
+    }
+
     /** The test tasks' time-out is found missing, too long, or out of their block. */
     @Test
     fun theTestTimeoutIsFoundMissing() {

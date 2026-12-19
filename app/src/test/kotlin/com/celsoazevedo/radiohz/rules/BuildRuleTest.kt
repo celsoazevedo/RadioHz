@@ -51,6 +51,23 @@ class BuildRuleTest {
     }
 
     @Test
+    fun thePreviewInstallsBesideTheRelease() {
+        assertNoViolations(
+            rule =
+                "The preview build type must be built as the release is, under the app ID suffix " +
+                    "\".preview\" and with the debug key, so that it installs beside the release " +
+                    "and each preview updates the last; the release takes neither a suffix nor a " +
+                    "signing configuration, so that its APK stays the one F-Droid reproduces.",
+            fix =
+                "In android { buildTypes { create(\"preview\") { ... } } }, write " +
+                    "initWith(getByName(\"release\")), applicationIdSuffix = \".preview\" and " +
+                    "signingConfig = signingConfigs.getByName(\"debug\"); in release { ... }, set " +
+                    "no applicationIdSuffix, versionNameSuffix or signingConfig.",
+            violations = previewBuild(BUILD_FILE, SourceTree.code(BUILD_FILE)),
+        )
+    }
+
+    @Test
     fun theTestsStopBeforeTheWorkflowDoes() {
         val limit = workflowMinutes(SourceTree.read(WORKFLOW))
         assertNoViolations(
@@ -143,6 +160,30 @@ class BuildRuleTest {
         }
 
         /**
+         * Where [code], a comment-free build file at [path], builds a preview that would not
+         * install beside the release, or gives the release a preview's settings.
+         */
+        fun previewBuild(path: String, code: String): List<Violation> {
+            val buildTypes =
+                block(code, "android", 0 until code.length)?.let { block(code, "buildTypes", it) }
+                    ?: return listOf(Violation(path, 1, code.lineSequence().first()))
+            val preview =
+                PREVIEW_TYPE.find(code.substring(buildTypes.first, buildTypes.last + 1))?.let {
+                    body(code, buildTypes.first + it.range.last)
+                } ?: return listOf(at(path, code, buildTypes.first))
+            val previewText = code.substring(preview.first, preview.last + 1)
+            val previewOk = PREVIEW_SETTINGS.all { it.containsMatchIn(previewText) }
+            val release = block(code, "release", buildTypes)
+            val releaseOk =
+                release == null ||
+                    !PREVIEW_ONLY.containsMatchIn(code.substring(release.first, release.last + 1))
+            return listOfNotNull(
+                if (previewOk) null else at(path, code, preview.first),
+                if (releaseOk) null else at(path, code, release.first),
+            )
+        }
+
+        /**
          * Where [code], a comment-free build file at [path], lets the test tasks run too long for a
          * workflow whose jobs stop after [workflowMinutes]: `tasks.withType<Test>().configureEach {
          * ... }` sets no time-out of at most [workflowMinutes] less [MINUTES_AROUND_TESTS], or
@@ -189,6 +230,20 @@ class BuildRuleTest {
                 """\bonVariants\s*\(\s*selector\s*\(\s*\)\s*\.\s*""" +
                     """withBuildType\s*\(\s*"release"\s*\)\s*\)\s*\{""",
             )
+
+        private val PREVIEW_TYPE = Regex("""\bcreate\s*\(\s*"preview"\s*\)\s*\{""")
+
+        private val PREVIEW_SETTINGS =
+            listOf(
+                Regex("""\binitWith\s*\(\s*getByName\s*\(\s*"release"\s*\)\s*\)"""),
+                Regex("""\bapplicationIdSuffix\s*=\s*"\.preview""""),
+                Regex(
+                    """\bsigningConfig\s*=\s*signingConfigs\s*\.\s*getByName\s*\(\s*"debug"\s*\)""",
+                ),
+            )
+
+        private val PREVIEW_ONLY =
+            Regex("""\b(applicationIdSuffix|versionNameSuffix|signingConfig)\b""")
 
         private val TEST_TASKS =
             Regex("""\btasks\s*\.\s*withType\s*<\s*Test\s*>\s*\(\s*\)\s*\.\s*configureEach\s*\{""")

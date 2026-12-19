@@ -54,6 +54,16 @@ android {
             // the source was checked out, so a build can be reproduced.
             vcsInfo { include = false }
         }
+        // A test build that installs beside the release: built as the release is, under its own
+        // app ID and launcher name (src/preview/res), and signed with this machine's debug key, so
+        // that each preview updates the last (docs/release.md, Build types).
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
 
     compileOptions {
@@ -114,6 +124,9 @@ kover {
                 gradle.startParameter.taskNames.none { it.contains("kover", ignoreCase = true) }
         }
     }
+    // Kover's verification, which sets no rules, would add a compilation of every build type to
+    // check, the preview's among them.
+    reports { total { verify { onCheck = false } } }
 }
 
 // Baselines are committed. check verifies against them; recordRoborazziDebug rewrites them.

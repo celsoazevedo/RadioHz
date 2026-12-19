@@ -15,6 +15,7 @@
 
 - `debug`: for development.
 - `release`: shrunk and optimized with R8.
+- `preview`: a test build of the release, which installs beside it. It is built as the release is (`initWith(release)`: R8, resource shrinking, the same rules, not debuggable), so it behaves as the release does, and every guard that tells a debug build apart treats it as a release. It differs in four things: its app ID is `com.celsoazevedo.radiohz.preview`, its version name ends in `-preview`, its name under the launcher icon and in About is "RadioHz Preview" (`app/src/preview/res`), and it is signed with the building machine's debug key, so each preview built on one machine updates the last. Every name built from the app ID follows it (`${applicationId}` in the manifest), and the settings, the database and the recordings are the preview's own. Its APK keeps the files the release leaves out ([Building](#building)); nothing in it reads them. `./gradlew check` compiles, lints and tests only the debug build, so the preview adds no second run of them, and F-Droid builds the release alone. How to build and install one: [testing.md](testing.md#other-commands).
 - No product flavours until a store needs one.
 
 ## Building
@@ -22,7 +23,7 @@
 - The build needs JDK 25, which `gradle/gradle-daemon-jvm.properties` asks Gradle for. F-Droid's scanner deletes that file before it builds, with `gradlew`, `gradlew.bat` and the wrapper jar (fdroidserver's `scanner.py`), so the F-Droid recipe installs and selects JDK 25 itself ([F-Droid](#f-droid)).
 - The release APK leaves out AGP's version-control information (`META-INF/version-control-info.textproto`), so that its bytes are the same however the source was checked out, in a plain clone or a Git worktree, and a build can be reproduced.
 - It also leaves out files that nothing in the shrunk app reads, which the debug build keeps for tools: kotlinx-coroutines' `DebugProbesKt.bin`, read only by its debug agent through JVM instrumentation; Kotlin's `kotlin/*.kotlin_builtins`, read only by kotlin-reflect, which the app does not ship; and DataStore's `libdatastore_shared_counter.so`, loaded only for a multi-process store. The app's store is single-process.
-- `BuildRuleTest` fails if the release build keeps any of these, or the dependency information block ([Channels](#channels)), or if main code uses a multi-process store.
+- `BuildRuleTest` fails if the release build keeps any of these, or the dependency information block ([Channels](#channels)), or if main code uses a multi-process store. It also fails if the preview is not built from the release with the `.preview` suffix and the debug key, or if the release sets an app ID suffix, a version name suffix or a signing configuration: what is published is the release build type alone, unsigned until signed by hand ([The APK](#the-apk)).
 
 ## Android versions
 
