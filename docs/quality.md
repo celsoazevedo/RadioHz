@@ -99,6 +99,7 @@ The one home of the address rule. The app connects only to addresses that are gl
 
 - [ ] Dependencies are pinned and verified by Gradle.
 - [ ] The release build uses R8.
+- [ ] Every regular expression compiles on Android, whose engine is ICU: no flag only the JDK knows, as `(?U)` or `UNICODE_CHARACTER_CLASS`. The JVM tests compile patterns with the JDK, so they cannot catch it, and such a pattern stops the app when its class loads (`RegexRuleTest`).
 - [ ] No keys, keystores, builds or local configuration are committed.
 
 ## Performance

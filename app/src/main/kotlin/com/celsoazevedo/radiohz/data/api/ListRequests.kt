@@ -64,8 +64,11 @@ internal fun hasFallback(list: ListKey): Boolean =
 /** The characters radio-browser's name match reads as wildcards. */
 private val WILDCARDS = Regex("[%_]")
 
-/** A run of white space of any kind. */
-private val WHITE_SPACE = Regex("(?U)\\s+")
+/**
+ * A run of white space of any kind: the ASCII kinds and every Unicode space separator, such as the
+ * no-break space. Written out, as Android's ICU refuses the JDK's Unicode flag `(?U)`.
+ */
+private val WHITE_SPACE = Regex("[\\s\\p{Z}]+")
 
 /**
  * The list key as stored in the `lists` table: its query without offset and limit, each name and
