@@ -24,6 +24,13 @@ History and recording can be disabled in the app settings if you don't want them
 
 [PRIVACY.md](PRIVACY.md) lists what leaves the device and what is stored on it.
 
+<p align="center">
+  <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/1.png" width="250" alt="Stations"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/2.png" width="250" alt="Favourites as a grid of logos"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/3.png" width="250" alt="Now playing, light and dark">
+</p>
+<p align="center">
+  <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/4.png" width="250" alt="History"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/5.png" width="250" alt="Songs heard"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/6.png" width="250" alt="Settings, Appearance">
+</p>
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first; AI agents start at [AGENTS.md](AGENTS.md). [docs/](docs/README.md) says how the app works and how it is built, and is kept in step with the code. [CHANGELOG.md](CHANGELOG.md) lists each version's changes, and [SECURITY.md](SECURITY.md) says how to report a vulnerability.
