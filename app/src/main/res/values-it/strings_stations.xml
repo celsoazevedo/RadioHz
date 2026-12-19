@@ -12,7 +12,7 @@
     <string name="stations_filter_change">Modificare</string>
     <string name="stations_search_languages">Cerca lingue</string>
     <string name="stations_language_no_match">Nessuna lingua con questo nome</string>
-    <string name="stations_suggested">Suggerito</string>
+    <string name="stations_suggested">Suggerimento</string>
     <string name="stations_your_country">Il Suo paese</string>
     <string name="stations_your_language">La Sua lingua</string>
     <string name="stations_all_countries">Tutti i paesi</string>

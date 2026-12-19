@@ -190,7 +190,7 @@
     <string name="about_source_code">Вихідний код</string>
     <string name="about_privacy_policy">Політика конфіденційності</string>
     <string name="about_privacy_policy_detail">Що залишає пристрій і що на ньому зберігається</string>
-    <string name="about_more">Ще</string>
+    <string name="about_more">Інше</string>
     <string name="about_licences_detail">Ліцензії того, що ми використовуємо</string>
 
     <string name="licences_title">Ліцензії відкритого коду</string>

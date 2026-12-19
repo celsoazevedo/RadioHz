@@ -190,7 +190,7 @@
     <string name="about_privacy_policy">Datenschutzerklärung</string>
     <string name="about_privacy_policy_detail">Was das Gerät verlässt und was darauf gespeichert wird</string>
     <string name="about_more">Mehr</string>
-    <string name="about_licences_detail">Lizenzen für das, was wir verwenden</string>
+    <string name="about_licences_detail">Lizenzen der Software, die wir verwenden</string>
 
     <string name="licences_title">Open-Source-Lizenzen</string>
     <string name="licences_intro">RadioHz wurde mit diesen Open-Source-Bibliotheken erstellt, jede unter der bei ihr genannten Lizenz.</string>
