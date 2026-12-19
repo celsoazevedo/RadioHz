@@ -47,11 +47,12 @@ fun flag(country: Country): String = buildString {
 private const val REGIONAL_INDICATOR_A = 0x1F1E6
 
 /**
- * Of [named] countries, each with its name, those whose names hold [query], ignoring case and
- * accents, as the app's searches match text; all of them when the query has nothing to match:
- * Settings › Country and Stations' Countries page.
+ * Of [named] things, countries or languages, each with its name, those whose names hold [query],
+ * ignoring case and accents, as the app's searches match text; all of them when the query has
+ * nothing to match: Settings › Country, Stations' Countries page and the Country and Language pages
+ * of its filters.
  */
-fun countriesNamed(named: List<Pair<Country, String>>, query: String): List<Pair<Country, String>> {
+fun <T> namesHolding(named: List<Pair<T, String>>, query: String): List<Pair<T, String>> {
     val wanted = plainText(query)
     return if (wanted.isEmpty()) named else named.filter { (_, name) -> wanted in plainText(name) }
 }

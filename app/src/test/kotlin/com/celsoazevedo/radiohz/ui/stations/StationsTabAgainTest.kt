@@ -12,7 +12,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotFocused
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -135,8 +134,8 @@ class StationsTabAgainTest {
         show()
         compose.openFilters("Genre")
         compose.choice("Jazz").performClick()
-        compose.choice("Name").performClick()
         compose.onNodeWithContentDescription("Close").performClick()
+        compose.sortBy("Name")
         compose.searchFor("jazz")
         compose.awaitRow(found.name)
 
@@ -145,7 +144,11 @@ class StationsTabAgainTest {
         assertAsItOpens()
         compose.openFilters()
         compose.row("Genre").assert(hasText("Any"))
-        compose.choice("Popular").assertIsSelected()
+        // The next search is by popularity again.
+        compose.row("Genre").performClick()
+        compose.choice("Jazz").performClick()
+        compose.onNodeWithContentDescription("Close").performClick()
+        compose.sortButton("Popular").assertExists()
     }
 
     /** Text too short for a search over a scrolled home page: it goes, and the page scrolls up. */

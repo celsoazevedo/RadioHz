@@ -7,6 +7,7 @@ The changes in each version of RadioHz, newest first. Each version has a heading
 ### Changed
 
 - Search finds names with other words between the words you type: "BBC Scotland" finds "BBC Radio Scotland".
+- The filters' Country and Language pages have a search bar, and offer your own country or language first. The sort moved out of the filters to a button over the search results.
 
 ## 0.1.0 (version code 1) - 2026-12-18
 

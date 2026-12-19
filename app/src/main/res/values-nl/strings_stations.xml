@@ -9,7 +9,13 @@
     <string name="stations_filter_genre">Genre</string>
     <string name="stations_filter_any">Alle</string>
     <string name="stations_filter_change">Wijzigen</string>
-    <string name="stations_sort">Sorteren</string>
+    <string name="stations_search_languages">Talen zoeken</string>
+    <string name="stations_language_no_match">Geen taal met die naam</string>
+    <string name="stations_suggested">Voorgesteld</string>
+    <string name="stations_your_country">Uw land</string>
+    <string name="stations_your_language">Uw taal</string>
+    <string name="stations_all_countries">Alle landen</string>
+    <string name="stations_most_stations_first">Op aantal zenders</string>
     <string name="stations_sort_popular">Populair</string>
     <string name="stations_sort_name">Naam</string>
 

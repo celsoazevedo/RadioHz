@@ -657,4 +657,67 @@ class StationsViewModelTest {
         runCurrent()
         assertNull(model.state.value.playingStationId)
     }
+
+    /**
+     * The Country page of the filters suggests the stations country, which follows the settings,
+     * and it is read only while that page is open.
+     */
+    @Test
+    fun theCountryPageSuggestsTheStationsCountryOnlyWhileOpen() = runTest {
+        val model = shown()
+        assertNull(model.state.value.suggestedCountry)
+
+        model.openFilterPage(FilterPage.Country)
+        runCurrent()
+        assertEquals(britain, model.state.value.suggestedCountry)
+
+        graph.settings.settings.value = Settings(country = CountryChoice.Chosen(portugal))
+        runCurrent()
+        assertEquals(portugal, model.state.value.suggestedCountry)
+
+        model.openFilterPage(FilterPage.Filters)
+        runCurrent()
+        assertNull(model.state.value.suggestedCountry)
+    }
+
+    /**
+     * The Language page suggests the app's language, as "Popular in <language>" finds it, once the
+     * languages show; none when radio-browser has none of it.
+     */
+    @Test
+    fun theLanguagePageSuggestsTheAppsLanguageWhenTheLanguagesHaveIt() = runTest {
+        val model = shown()
+        model.showIn(Locale.forLanguageTag("pt-BR"))
+        model.openFilterPage(FilterPage.Language)
+        runCurrent()
+        assertNull(model.state.value.suggestedLanguage)
+
+        graph.references.languages.value = ListState.Showing(languages)
+        runCurrent()
+        assertEquals(portuguese, model.state.value.suggestedLanguage)
+
+        model.showIn(Locale.forLanguageTag("ja"))
+        runCurrent()
+        assertNull(model.state.value.suggestedLanguage)
+    }
+
+    /** The sort orders a search of any kind, kept until Back clears the search. */
+    @Test
+    fun theSortOrdersTheSearchAndGoesWithTheSearch() = runTest {
+        val model = shown()
+        model.search("jazz")
+        model.setSort(SearchSort.Name)
+        runCurrent()
+        assertEquals(ListKey.Search("jazz", sort = SearchSort.Name), model.state.value.search)
+
+        model.search("")
+        model.search("radio")
+        runCurrent()
+        assertEquals(ListKey.Search("radio", sort = SearchSort.Name), model.state.value.search)
+
+        model.clearSearch()
+        model.search("radio")
+        runCurrent()
+        assertEquals(ListKey.Search("radio"), model.state.value.search)
+    }
 }

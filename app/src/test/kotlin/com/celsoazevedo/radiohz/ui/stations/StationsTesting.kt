@@ -124,9 +124,18 @@ fun ComposeContentTestRule.shortcut(label: String) = onNode(hasText(label) and h
 /** A station row, or any other row read as one clickable item, holding [text]. */
 fun ComposeContentTestRule.row(text: String) = onNode(hasClickAction() and hasText(text))
 
-/** A choice on a page of the filters, or a sort. */
+/** A choice on a page of the filters, or a sort in the sort button's menu. */
 fun ComposeContentTestRule.choice(label: String) =
     onNode(hasText(label) and hasRole(Role.RadioButton) and isSelectable())
+
+/** The sort button over the search results, showing [sort]: "Popular" or "Name". */
+fun ComposeContentTestRule.sortButton(sort: String) = onNodeWithContentDescription("Sort: $sort")
+
+/** Orders the search results by [sort], from the sort button over them, which shows [current]. */
+fun ComposeContentTestRule.sortBy(sort: String, current: String = "Popular") {
+    sortButton(current).performClick()
+    choice(sort).performClick()
+}
 
 fun hasRole(role: Role) = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
 

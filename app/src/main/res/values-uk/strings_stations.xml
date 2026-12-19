@@ -9,7 +9,13 @@
     <string name="stations_filter_genre">Жанр</string>
     <string name="stations_filter_any">Усі</string>
     <string name="stations_filter_change">Змінити</string>
-    <string name="stations_sort">Сортування</string>
+    <string name="stations_search_languages">Пошук мов</string>
+    <string name="stations_language_no_match">Немає мови з такою назвою</string>
+    <string name="stations_suggested">Рекомендоване</string>
+    <string name="stations_your_country">Ваша країна</string>
+    <string name="stations_your_language">Ваша мова</string>
+    <string name="stations_all_countries">Усі країни</string>
+    <string name="stations_most_stations_first">За кількістю станцій</string>
     <string name="stations_sort_popular">Популярність</string>
     <string name="stations_sort_name">Назва</string>
 

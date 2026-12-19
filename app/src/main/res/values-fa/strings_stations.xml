@@ -10,7 +10,13 @@
     <string name="stations_filter_genre">سبک</string>
     <string name="stations_filter_any">همه</string>
     <string name="stations_filter_change">تغییر</string>
-    <string name="stations_sort">مرتب‌سازی</string>
+    <string name="stations_search_languages">جستجوی زبان‌ها</string>
+    <string name="stations_language_no_match">زبانی با این نام وجود ندارد</string>
+    <string name="stations_suggested">پیشنهادی</string>
+    <string name="stations_your_country">کشور شما</string>
+    <string name="stations_your_language">زبان شما</string>
+    <string name="stations_all_countries">همه کشورها</string>
+    <string name="stations_most_stations_first">بر اساس تعداد ایستگاه‌ها</string>
     <string name="stations_sort_popular">محبوبیت</string>
     <string name="stations_sort_name">نام</string>
 

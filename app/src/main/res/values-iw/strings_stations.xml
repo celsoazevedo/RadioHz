@@ -10,7 +10,13 @@
     <string name="stations_filter_genre">ז׳אנר</string>
     <string name="stations_filter_any">הכול</string>
     <string name="stations_filter_change">שינוי</string>
-    <string name="stations_sort">מיון</string>
+    <string name="stations_search_languages">חיפוש שפות</string>
+    <string name="stations_language_no_match">אין שפה בשם הזה</string>
+    <string name="stations_suggested">מוצע</string>
+    <string name="stations_your_country">המדינה שלך</string>
+    <string name="stations_your_language">השפה שלך</string>
+    <string name="stations_all_countries">כל המדינות</string>
+    <string name="stations_most_stations_first">לפי מספר התחנות</string>
     <string name="stations_sort_popular">פופולריות</string>
     <string name="stations_sort_name">שם</string>
 

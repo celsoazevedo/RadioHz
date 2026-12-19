@@ -24,7 +24,9 @@ While a search is due, its results take the place of the genres, the countries a
 
 A search by name finds the stations whose names hold every word searched, in the order typed, with anything between, ignoring case and accents: "BBC Scotland" finds "BBC Radio Scotland", but not "Scotland BBC" ([data.md](../data.md#search)).
 
-Over the results, each filter that is set shows as a chip naming it ("Portugal", "Portuguese", "Jazz"); tapping the chip clears that filter. The chips stay as they are while the results load, arrive or fail under them. They scroll away with the results, going first as the results scroll down and coming back once the results are back at their first row, so at large text sizes they leave the results room.
+Over the results, each filter that is set shows as a chip naming it ("Portugal", "Portuguese", "Jazz"); tapping the chip clears that filter. Under the chips, or alone with no filter set, is the sort button, the same as Favourites' ([favourites.md](favourites.md#what-it-shows)), showing the order of the results: Popular (the most played first, the default) or Name (A to Z). It opens a menu of the two, the current one ticked; a choice applies at once, as another search, and the menu closes. The chips and the sort button stay as they are while the results load, arrive or fail under them. They scroll away with the results, going first as the results scroll down and coming back once the results are back at their first row, so at large text sizes they leave the results room.
+
+The sort shows only with results, so it is never set apart from a search. It stays for the next search, also once the bar is emptied by hand and the home page shows, until Back or the Stations tab clears the search ([Back with a search showing](#back-with-a-search-showing)), which takes it back to Popular.
 
 Each search opens at its first row, even when it shows at once from a saved copy.
 
@@ -35,14 +37,24 @@ A search by name with no filter also finds the saved stations on the phone, thos
 The filter button opens the filters in a sheet over the page:
 
 - Country, Language and Genre, each with what it is set to, "Any" when it is not. Each opens a page of the sheet with Any, then its choices, the current one checked; choosing one sets it at once and returns to the filters, as the page's back button does.
-- Sort: Popular or Name, chosen at once. It applies to the search; on its own it is not a search.
 - A close button. Back and a tap outside the sheet close it too.
+
+The sort is not in the filters: it is over the results ([Search results](#search-results)).
+
+The Country and Language pages have the app's one search bar under their title, "Search countries" and "Search languages", as Settings › Country has ([design-system.md](../design-system.md#controls)); it stays while the choices scroll under it. With the bar empty they show Any, then under the heading "Suggested" one choice offered first, then under a heading the whole list:
+
+| Page | Suggested, with the line under it | The list, under its heading |
+|---|---|---|
+| Country | The Stations page's country ([Country](#country)), "Your country"; none when there is no country | "All countries": every country, by name |
+| Language | The language the app is shown in, as [Popular in a language](#popular-in-a-language) finds it, "Your language"; none when radio-browser's languages do not have it | "Most stations first": radio-browser's languages, most stations first |
+
+With no suggestion, the list follows Any with no headings. The suggestion is a choice like those of the list, which holds it too: either chooses it, and both are checked while it is the filter. Text in the bar keeps only the choices whose names hold it, ignoring case and accents ("reu" finds "Réunion"), at once as it is typed, from the list's top; Any, the suggestion and the headings step aside while there is text. With none: "No country has that name" or "No language has that name". The languages' list states show under the bar, which stays. These two pages take the sheet's whole height, however few their choices, so that the keyboard rising takes room from the choices and moves nothing else. Genre, ten choices that fit on a screen, has no bar and keeps the height of its choices.
 
 On a page of choices, Back returns to the filters, as the page's back button does; on the filters, it closes the sheet. Escape does as Back, once, when it is let go: a held Escape goes up one level. The filters scroll when the window is too short for them, as on a phone held sideways at large text sizes. The sheet, centred and at most 640 dp wide as Material makes it, is narrower than the window by the navigation bar or the camera's cut-out at its sides, the wider of the two on both, so that on a phone held sideways at a larger display size it lies under neither.
 
 The countries come from the phone, named in the phone's language and sorted by that name. The languages come from radio-browser, most stations first, named from their code in the phone's language; they are read with the home page, for [Popular in a language](#popular-in-a-language), and while their page of the filters is open, so opening the filters alone requests nothing more.
 
-The text in the search bar, the text searched for, the filters and the open page of the filters are kept in the page's saved state. When Android ends the app in the background, the page comes back as it was and searches the same text with the same filters. Back that clears a search ([Back with a search showing](#back-with-a-search-showing)) clears them there too. The home page, a full list and the results come back at the place they were scrolled to, after a rotation too, whatever the number of columns then.
+The text in the search bar, the text searched for, the filters with the sort and the open page of the filters are kept in the page's saved state, and the text typed on the Country or Language page in the sheet's own, so that it comes back after a rotation with the choices it keeps. When Android ends the app in the background, the page comes back as it was and searches the same text with the same filters. Back that clears a search ([Back with a search showing](#back-with-a-search-showing)) clears them there too. The home page, a full list and the results come back at the place they were scrolled to, after a rotation too, whatever the number of columns then.
 
 ### Station row
 
@@ -118,6 +130,8 @@ By default (Automatic), taken from the SIM or network, then the phone's region. 
 | Search key on the keyboard | Searches for the text at once. The search bar gives up its focus, so the keyboard goes down and stays down until the bar is tapped again |
 | Set a filter | Searches with the filters, with or without text: a country, language or genre alone is enough, for example jazz in Portugal |
 | Tap a filter's chip over the results | Clears that filter |
+| Sort button over the results | Opens the menu of sorts, Popular and Name; a choice orders the results by it at once |
+| Type in the search bar of the Country or Language page of the filters | Keeps only the choices whose names hold the text, at once ([Filters](#filters)) |
 | Filter button | Opens the filters ([Filters](#filters)). The search bar gives up its focus first, so the keyboard goes down and stays down when the filters close. Opened with a keyboard, the filters give the focus back to the filter button when they close |
 | Tap a genre or a country | Opens its list in full: the genre's, or the country's "Popular in" |
 | Tap the Genres or Countries header | Opens the Genres page or the Countries page |
@@ -138,10 +152,10 @@ The page requests nothing the data rules would not ([data.md](../data.md#refresh
 
 A search shows while the search bar has text, even fewer than 3 characters, or a country, language or genre is set: what the page shows then is not what it opens with. Back, from the back button, the back gesture or Escape, then:
 
-- clears the text in the bar, the text searched for, the filters and the sort, and lets go of the bar's focus. With a keyboard the focus stays where it is, as a search field's Escape leaves it: let go, Android would give it back to the bar, and the phone's keyboard would rise again. For the same reason, a focus on what the cleared search takes away (a result, a filter's chip, the home page under text too short for a search, Clear search) goes to the filter button, the last of the bar's controls;
+- clears the text in the bar, the text searched for, the filters and the sort, and lets go of the bar's focus. With a keyboard the focus stays where it is, as a search field's Escape leaves it: let go, Android would give it back to the bar, and the phone's keyboard would rise again. For the same reason, a focus on what the cleared search takes away (a result, a filter's chip, the sort button, the home page under text too short for a search, Clear search) goes to the filter button, the last of the bar's controls;
 - shows the page as it opens: the genres, the countries and the sections, from the top, with each row of shortcuts at its start. The results go at once, as when the text is cleared; a home page that showed under text too short for a search is replaced by the page from its top ([Motion](#motion)).
 
-The next Back leaves the app, as it does with no search ([frame-and-navigation.md](frame-and-navigation.md#actions)). The sort alone is not a search: nothing on the page shows it, so Back leaves the app with it set, as with no search.
+The next Back leaves the app, as it does with no search ([frame-and-navigation.md](frame-and-navigation.md#actions)). The sort shows only over results, so it holds no Back of its own: with the bar emptied by hand and no filter set, Back leaves the app, as with no search.
 
 - With the keyboard up, the first Back closes it and nothing else, as Android's own does everywhere; the next Back clears the search, also while the keyboard is still going down, which takes a few hundred milliseconds. Escape does the same.
 - The back gesture clears the search when it is let go. While it is held the page stays as it is: nothing is left, so nothing is previewed, and Android shows only its back arrow. Taken back, the gesture leaves the search as it was.
@@ -187,10 +201,11 @@ Each change on the page keeps the [motion rules](../design-system.md#motion). `S
 | The country section coming or going, as a country is found or none is; likewise the language section, as the languages arrive or the app's language changes | Coming: the sections below move down to make its room, then it fades in. Going: it is gone at once, then the sections below move up into its place. The countries are replaced in place, as above | `spatial()`, `fadeInAfterMove()` (`animateItem`) | The title, the search bar and the genres |
 | A row of shortcuts scrolled sideways | It follows the finger, as Compose's scrolling does; nothing else moves | None | Everything else |
 | "Could not update" over a home section, and its going | It takes its room at once over the section's stations, which move down to make it, and fades in once they have moved; it goes at once with its room, and they move up into it | `comeAfterMove`, `goAtOnce` (`ListStateContent`'s `itemsBelow`); `spatial()` for the stations | Everything above it |
-| The results or a full list: loading, stations, empty, error | In place, by fade-through, the loading indicator going at once; "Could not update" opens its room over the stations | The list states (`ListStateContent`) | The title, the search bar and the filters' chips |
+| The results or a full list: loading, stations, empty, error | In place, by fade-through, the loading indicator going at once; "Could not update" opens its room over the stations | The list states (`ListStateContent`) | The title, the search bar, the filters' chips and the sort button |
 | "Could not load more" at the end of the results or a full list, and its going | It opens its room under the last stations, across every column; it goes at once with its item as Retry starts, and comes again, opening, if the page fails again | `expand` (`CouldNotLoadMore`) | The stations above it |
-| Another search's results, from more text or another sort | The stations change in place, as new rows do; the list opens at its first row | None | The title, the search bar and the chips |
+| Another search's results, from more text or another sort | The stations change in place, as new rows do; the list opens at its first row | None | The title, the search bar, the chips and the sort button |
 | A filter set or cleared while the results show | The chips fade through as a whole, their room following smoothly | `FadeThroughContent` with `spatial()` | The title and the search bar |
+| A sort chosen from the sort button's menu | The menu goes as Material's does; the button's name changes at once, in place, as Favourites' does; the results change as another search's | Material's; none for the name | The title, the search bar and the chips |
 | The favourites read after the rows show | Each heart comes into the room kept for it, by a cross-fade | `CrossfadeContent` | Everything else |
 | The heart tapped, or Remove chosen in the question it asks | It cross-fades in place, at once | `CrossfadeContent` | Everything else |
 | The playing marker coming, going or moving to another station | "Playing now" and the second line fade through in place, the row's highlight coming or going at once, as in Favourites | `FadeThroughContent` (`StationRow`) | Everything else; in one column, what is below a row whose second line had two lines moves with its height |
@@ -199,7 +214,9 @@ Each change on the page keeps the [motion rules](../design-system.md#motion). `S
 | A row not loaded yet loading in its place | Nothing moves: the row is as tall as the space it held | None | Everything |
 | A page of rows arriving, while scrolling or not | [Not animated](../design-system.md#what-is-not-animated-and-why) | None | The rows on screen |
 | A page of the filters replacing another | At once, the sheet taking its new height in one step | None | - |
-| A sort or a choice chosen in the filters | A choice: Material's radio button's own motion. A sort: the buttons change colour and shape in place, as the Mode's do ([design-system.md](../design-system.md#the-changes)) | `Motion.scheme`; `fastEffects()` for the sort | The rest of the sheet |
+| A choice chosen in the filters | Material's radio button's own motion | `Motion.scheme` | The rest of the sheet |
+| Text typed on the Country or Language page of the filters | One search's choices replace another's at once, from their top; the choices and "No country has that name" or "No language has that name" replace one another in place, by fade-through, as on Settings › Country | `FadeThroughContent` (`NameMatches`) | The sheet's header and the search bar |
+| The keyboard rising or going down over the Country or Language page | The sheet keeps its whole height; the choices' room shortens or lengthens at its bottom edge, as the keyboard's inset moves | None | The sheet, its header and the search bar |
 
 On the home page, as the sections arrive, fail and change, nothing that comes is crossed by what moves: what goes is gone at once, what stays moves steadily to its place, and only then does what comes fade in ([motion rules](../design-system.md#motion)).
 
@@ -224,7 +241,8 @@ The playing marker moves as in Favourites ([favourites.md](favourites.md#motion)
 - The rows of the Genres and Countries pages each read as one item, the genre or the country, whose flag is a picture only; their titles are headings.
 - A filter's chip over the results reads the filter and offers "Clear filter" as its action.
 - The sheet of filters is named by its page's title, "Filters" or the filter's ("Country"), which screen readers get as the name of the pane.
-- In the filters, Country, Language and Genre each say what a tap does, "Change", which TalkBack reads after the filter and what it is set to ("double-tap to change"). Each choice reads as a radio button in one group, with the current one selected; the sorts read as radio buttons too. The titles of the sheet's pages are headings. With a keyboard, each page of the sheet takes the focus at its first button (Close or Back) as it opens.
+- In the filters, Country, Language and Genre each say what a tap does, "Change", which TalkBack reads after the filter and what it is set to ("double-tap to change"). Each choice reads as a radio button in one group, with the current one selected; the suggestion reads with its line, "United Kingdom, Your country". The titles of the sheet's pages, and "Suggested" and the list's heading, are headings. The Country and Language pages' search bars read "Search countries" and "Search languages", before the choices. With a keyboard, each page of the sheet takes the focus at its first button (Close or Back) as it opens.
+- The sort button over the results reads what it does and the current sort, "Sort: Popular", and whether its menu is open; the menu's sorts read as one group of radio buttons, the current one selected, as Favourites' do.
 - Section headers, the Genres and Countries headers, and the title of a full list, are headings for TalkBack.
 - At 200% text the shortcuts grow with their text, which stays on one line, and each row stays one shortcut high.
 - Rows show a hover state with a mouse.

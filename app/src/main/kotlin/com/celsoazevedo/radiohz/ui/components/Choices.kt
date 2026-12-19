@@ -295,20 +295,20 @@ internal fun SideBySideOrElse(
 private const val PROBES = "probes"
 
 /**
- * The line over a sortable list (Favourites): the sort button, showing the current sort
- * ([sorts]`[selected]`) and opening a menu of [sorts] with a tick on the current one; then [count],
- * such as "12 stations"; then [trailing], such as the list or grid switch. When the button and the
- * count do not fit side by side, as at large text sizes, the count goes under the button, so that
- * the button keeps its words whole. TalkBack reads the button as what it does, "Sort: Your order",
- * and whether its menu is open ([opensMenu]), and the menu's sorts as one group of radio buttons
- * with the current one selected.
+ * The line over a sortable list (Favourites, Stations' search results): the sort button, showing
+ * the current sort ([sorts]`[selected]`) and opening a menu of [sorts] with a tick on the current
+ * one; then [count], when given, such as "12 stations"; then [trailing], such as the list or grid
+ * switch. When the button and the count do not fit side by side, as at large text sizes, the count
+ * goes under the button, so that the button keeps its words whole. TalkBack reads the button as
+ * what it does, "Sort: Your order", and whether its menu is open ([opensMenu]), and the menu's
+ * sorts as one group of radio buttons with the current one selected.
  */
 @Composable
 fun SortLine(
     sorts: List<String>,
     selected: Int,
     onSort: (Int) -> Unit,
-    count: String,
+    count: String? = null,
     modifier: Modifier = Modifier,
     trailing: @Composable () -> Unit = {},
 ) {
@@ -365,12 +365,14 @@ fun SortLine(
                 )
             }
             // The start padding lines it up with the button's icon when it goes under the button.
-            Text(
-                text = count,
-                style = MaterialTheme.typography.bodyMediumEmphasized,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp),
-            )
+            if (count != null) {
+                Text(
+                    text = count,
+                    style = MaterialTheme.typography.bodyMediumEmphasized,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 12.dp),
+                )
+            }
         }
         trailing()
     }

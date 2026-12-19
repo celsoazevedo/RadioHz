@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
@@ -25,6 +26,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -913,7 +915,7 @@ class StationsScreenTest {
     }
 
     @Test
-    fun theFiltersShowEachFilterAndTheSort() {
+    fun theFiltersShowEachFilterAndNoSort() {
         show()
 
         compose.openFilters()
@@ -922,7 +924,8 @@ class StationsScreenTest {
         listOf("Country", "Language", "Genre").forEach {
             compose.row(it).assert(hasText("Any"))
         }
-        compose.choice("Popular").assertIsSelected()
+        compose.onNodeWithText("Popular").assertDoesNotExist()
+        compose.onNodeWithText("Sort", substring = true).assertDoesNotExist()
 
         compose.onNodeWithContentDescription("Close").performClick()
         compose.header("Filters").assertDoesNotExist()
@@ -963,6 +966,111 @@ class StationsScreenTest {
         compose.choice("Afghanistan").assertExists()
         compose.scrollChoicesTo("United Kingdom")
         compose.choice("United Kingdom").assertExists()
+    }
+
+    /** The search bar of the open page of the filters, read by [name]. */
+    private fun sheetBar(name: String) =
+        compose.onNode(hasSetTextAction() and hasContentDescription(name))
+
+    /**
+     * With nothing typed, the Country page offers Any, then the stations country, suggested, then
+     * every country; the suggestion chooses its country as the list does.
+     */
+    @Test
+    fun theCountryPageSuggestsTheStationsCountryAfterAny() {
+        graph.references.countries = listOf(portugal, britain, Country("RE"))
+        show()
+        compose.openFilters("Country")
+
+        compose.header("Suggested").assertExists()
+        compose.header("All countries").assertExists()
+        val suggested = compose.onNode(hasText("United Kingdom") and hasText("Your country"))
+        suggested.assert(hasRole(Role.RadioButton)).assertIsNotSelected()
+        suggested.performClick()
+
+        compose.row("Country").assert(hasText("United Kingdom"))
+        compose.row("Country").performClick()
+        compose.onNode(hasText("United Kingdom") and hasText("Your country")).assertIsSelected()
+    }
+
+    /**
+     * Typing keeps only the countries whose names hold the text, at once, ignoring case and
+     * accents; Any and the suggestion step aside; with none, the page says so.
+     */
+    @Test
+    fun typingOnTheCountryPageKeepsTheCountriesWhoseNamesHoldIt() {
+        graph.references.countries = listOf(portugal, britain, Country("RE"))
+        show()
+        compose.openFilters("Country")
+
+        sheetBar("Search countries").performTextInput("REU")
+
+        compose.choice("Réunion").assertExists()
+        compose.onNodeWithText("Portugal").assertDoesNotExist()
+        compose.onNodeWithText("Any").assertDoesNotExist()
+        compose.onNodeWithText("Suggested").assertDoesNotExist()
+        compose.onNodeWithText("All countries").assertDoesNotExist()
+
+        sheetBar("Search countries").performTextReplacement("klingon")
+        compose.awaitText("No country has that name")
+
+        compose.onNodeWithContentDescription("Clear search").performClick()
+        compose.choice("Any").assertIsSelected()
+        compose.header("Suggested").assertExists()
+    }
+
+    /**
+     * The Language page suggests the app's language when radio-browser has it, keeps the others in
+     * their order, and narrows them as the Country page does.
+     */
+    @Test
+    fun theLanguagePageSuggestsTheAppsLanguageAndNarrowsAsTyped() {
+        graph.references.languages.value =
+            ListState.Showing(
+                listOf(Language("de", "german"), Language("en", "english"), Language("pt", "x")),
+            )
+        show()
+        compose.openFilters("Language")
+
+        compose.header("Suggested").assertExists()
+        compose.header("Most stations first").assertExists()
+        compose.onNode(hasText("English") and hasText("Your language")).assertExists()
+
+        sheetBar("Search languages").performTextInput("PORTU")
+        compose.choice("Portuguese").assertExists()
+        compose.onNodeWithText("German").assertDoesNotExist()
+        compose.onNodeWithText("Suggested").assertDoesNotExist()
+
+        sheetBar("Search languages").performTextReplacement("klingon")
+        compose.awaitText("No language has that name")
+    }
+
+    /**
+     * The Country and Language pages take the sheet's whole height, however few their choices, so
+     * that the keyboard rising moves nothing; Genre keeps the height of its choices.
+     */
+    @Test
+    fun theCountryAndLanguagePagesTakeTheSheetsWholeHeight() {
+        graph.references.countries = listOf(portugal)
+        graph.references.languages.value = ListState.Showing(listOf(Language("de", "german")))
+        show()
+
+        fun top(page: String): Float {
+            compose.row(page).performClick()
+            val top = compose.header(page).fetchSemanticsNode().boundsInRoot.top
+            compose.onNodeWithContentDescription("Back").performClick()
+            return top
+        }
+
+        compose.openFilters()
+        // The sheet's window, the last root.
+        val window = compose.onAllNodes(isRoot()).fetchSemanticsNodes().last().size.height
+        val country = top("Country")
+        val language = top("Language")
+        val genre = top("Genre")
+        assertEquals(country, language)
+        assertTrue("$country < $genre", country < genre)
+        assertTrue("$country is near the top of $window px", country * 3 < window)
     }
 
     @Test
@@ -1012,14 +1120,43 @@ class StationsScreenTest {
         show()
         compose.openFilters()
 
-        compose.choice("Name").performClick()
         compose.row("Genre").performClick()
         compose.header("Genre").assertExists()
         compose.choice("Jazz").performClick()
         compose.onNodeWithContentDescription("Close").performClick()
+        compose.sortBy("Name")
 
         compose.awaitRow("Found Jazz")
         compose.onNodeWithText("Jazz").assertExists()
+        compose.sortButton("Name").assertExists()
+    }
+
+    /** The sort button shows over every search, under the chips, and only there. */
+    @Test
+    fun theSortButtonShowsOverTheResultsAlone() {
+        show()
+        compose.sortButton("Popular").assertDoesNotExist()
+
+        compose.searchFor("jazz")
+
+        compose.sortButton("Popular").assertExists()
+        compose.sortButton("Popular").performClick()
+        compose.choice("Popular").assertIsSelected()
+        compose.choice("Name").assertIsNotSelected()
+    }
+
+    /** A search by text alone, with no filter, is ordered by name from the sort button. */
+    @Test
+    fun theSortOrdersASearchWithNoFilter() {
+        val byName = ListKey.Search("jazz", sort = SearchSort.Name)
+        graph.stations.setList(byName, ListState.Showing(listOf(found)))
+        show()
+        compose.searchFor("jazz")
+
+        compose.sortBy("Name")
+
+        compose.awaitRow("Found Jazz")
+        compose.sortButton("Name").assertExists()
     }
 
     @Test

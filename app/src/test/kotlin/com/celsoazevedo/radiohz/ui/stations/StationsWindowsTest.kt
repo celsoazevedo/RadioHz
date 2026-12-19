@@ -483,8 +483,8 @@ class StationsWindowsTest {
     @Config(qualifiers = "en-rGB-w891dp-h411dp")
     fun filtersOnAPhoneSideways() = checkFilters(sideways)
 
-    // docs/design-system.md, text length: text is never cut in height; the filters do not scroll,
-    // so the sort buttons are squeezed.
+    // docs/design-system.md, text length: text is never cut in height, on the filters and on the
+    // Country and Language pages, whose search bars leave their choices little room.
     @Test
     @Config(qualifiers = "en-rGB-w891dp-h411dp", fontScale = 2f)
     fun filtersOnAPhoneSidewaysAt200Percent() = checkFilters(sideways)

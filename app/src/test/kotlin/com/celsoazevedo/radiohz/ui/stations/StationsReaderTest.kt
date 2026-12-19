@@ -402,7 +402,7 @@ class StationsReaderTest {
     // 3. The filters.
 
     @Test
-    fun theFiltersReadInOrderWithHeadingsAndTheSortsAsRadioButtons() {
+    fun theFiltersReadInOrderWithTheirHeading() {
         show()
         compose.openFilters()
 
@@ -415,20 +415,11 @@ class StationsReaderTest {
                 "Country, Any",
                 "Language, Any",
                 "Genre, Any",
-                "Sort",
-                "Popular",
-                "Name",
                 "Close sheet",
             ),
             read.map { it.label },
         )
         assertTrue(read[1].heading)
-        assertTrue(read[5].heading)
-        assertEquals("Selected", read[6].state)
-        assertEquals(true, read[6].checked)
-        assertEquals("Not selected", read[7].state)
-        assertEquals("RadioButton", read[6].role)
-        assertEquals("RadioButton", read[7].role)
     }
 
     @Test
@@ -439,23 +430,41 @@ class StationsReaderTest {
         show()
         compose.openFilters()
 
+        // The stations country, the United Kingdom, is suggested; the app's language, English, is
+        // not among the languages, so none is.
         listOf(
-                "Country" to listOf("Any", "Portugal", "United Kingdom"),
-                "Language" to listOf("Any", "Portuguese", "German"),
+                "Country" to
+                    listOf(
+                        "Search countries",
+                        "Any",
+                        "Suggested",
+                        "United Kingdom, Your country",
+                        "All countries",
+                        "Portugal",
+                        "United Kingdom",
+                    ),
+                "Language" to listOf("Search languages", "Any", "Portuguese", "German"),
                 "Genre" to listOf("Any", "Pop", "Rock"),
             )
-            .forEach { (page, choices) ->
+            .forEach { (page, items) ->
                 compose.row(page).performClick()
                 val read = sheet().also { println("$page:\n" + it.joinToString("\n")) }
 
                 assertEquals("Back", read[0].label)
                 assertEquals(page, read[1].label)
                 assertTrue(read[1].heading)
-                assertEquals(choices, read.drop(2).take(3).map { it.label })
-                read.drop(2).take(3).forEachIndexed { index, choice ->
-                    assertEquals("RadioButton", choice.role)
-                    assertEquals(index == 0, choice.checked)
+                val shown = read.drop(2).take(items.size)
+                assertEquals(items, shown.map { it.label })
+                val headings = listOf("Suggested", "All countries")
+                shown.forEach {
+                    assertEquals(it.label, it.label in headings, it.heading)
                 }
+                val choices = shown.filter { it.role == "RadioButton" }
+                assertEquals(
+                    items.count { it !in headings && !it.startsWith("Search") },
+                    choices.size,
+                )
+                choices.forEachIndexed { index, choice -> assertEquals(index == 0, choice.checked) }
                 compose.onNode(hasContentDescription("Back")).performClick()
             }
     }
@@ -464,15 +473,17 @@ class StationsReaderTest {
     fun theLanguagesStatesAreSpoken() {
         show()
         compose.openFilters("Language")
-        assertEquals("Loading", sheet()[2].label)
+        // Under the search bar, which stays as the states change.
+        assertEquals("Search languages", sheet()[2].label)
+        assertEquals("Loading", sheet()[3].label)
 
         graph.references.languages.value = ListState.Empty
-        assertEquals("No languages found", sheet()[2].label)
+        assertEquals("No languages found", sheet()[3].label)
 
         graph.references.languages.value = ListState.Error
         assertEquals(
             listOf("Could not load languages", "Retry"),
-            sheet().drop(2).take(2).map { it.label },
+            sheet().drop(3).take(2).map { it.label },
         )
     }
 
@@ -576,14 +587,14 @@ class StationsReaderTest {
         show()
         compose.openFilters()
 
-        val focus = tabs(12).also { println("Tab in the filters:\n" + it.joinToString("\n")) }
+        val focus = tabs(8).also { println("Tab in the filters:\n" + it.joinToString("\n")) }
 
         val inSheet = focus.map { it.substringAfter(" + ") }
         assertEquals(
-            listOf("Country, Any", "Language, Any", "Genre, Any", "Popular", "Name", "Close"),
-            inSheet.take(6),
+            listOf("Country, Any", "Language, Any", "Genre, Any", "Close"),
+            inSheet.take(4),
         )
-        assertEquals(inSheet.take(6), inSheet.drop(6))
+        assertEquals(inSheet.take(4), inSheet.drop(4))
         tabs(1)
         press(Key.Enter)
         assertEquals("Back", sheet()[0].label)

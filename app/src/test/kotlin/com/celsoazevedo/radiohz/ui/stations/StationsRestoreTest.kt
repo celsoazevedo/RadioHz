@@ -22,6 +22,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -49,6 +50,7 @@ import com.celsoazevedo.radiohz.data.model.Language
 import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.Mode
+import com.celsoazevedo.radiohz.data.model.SearchSort
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.stationRow
 import com.celsoazevedo.radiohz.data.testStationId
@@ -210,7 +212,8 @@ class StationsRestoreTest {
         restoration.emulateSavedInstanceStateRestore()
     }
 
-    private fun bar() = compose.onNode(hasSetTextAction())
+    private fun bar() =
+        compose.onNode(hasSetTextAction() and hasContentDescription("Search stations"))
 
     private fun type(text: String) = bar().performTextInput(text)
 
@@ -286,18 +289,23 @@ class StationsRestoreTest {
 
     /** Searches "harbour" with the genre Jazz, and leaves the filters open on the countries. */
     private fun searchWithAFilterAndOpenTheCountries() {
-        val search = ListKey.Search("harbour", tag = "jazz")
+        val search = ListKey.Search("harbour", tag = "jazz", sort = SearchSort.Name)
         graph.stations.setList(search, ListState.Showing(stations("Found", 3)))
         showStations()
         compose.openFilters("Genre")
         compose.choice("Jazz").performClick()
         compose.onNodeWithContentDescription("Close").performClick()
+        compose.sortBy("Name")
         submit("harbour")
         compose.awaitRow("Found 1")
         compose.openFilters("Country")
         compose.header("Country").assertExists()
     }
 
+    /**
+     * The search with its filter and sort, and the Country page open. What was typed in the page's
+     * own search bar is the sheet's window's to keep: [FilterSearchRotationTest].
+     */
     private fun assertTheSearchWithItsFilterAndTheCountriesOpen() {
         compose.header("Country").assertExists()
         bar().assert(hasText("harbour"))
@@ -306,6 +314,7 @@ class StationsRestoreTest {
         compose.onNodeWithContentDescription("Close").performClick()
         compose.awaitRow("Found 1")
         compose.onNodeWithText("Jazz").assertIsDisplayed()
+        compose.sortButton("Name").assertExists()
     }
 
     @Test

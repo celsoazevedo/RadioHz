@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui.stations
 
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -320,15 +321,71 @@ class StationsScreenshotTest {
         screen("filters_320_200")
     }
 
-    /** Every country, too many for the window: the sheet stops short of the window's top. */
+    /**
+     * Every country, too many for the window: the sheet stops short of the window's top. Under the
+     * search bar, Any, the stations country suggested, then every country.
+     */
+    private fun everyCountry(name: String, style: SchemeStyle = SchemeStyle.Light) {
+        withSections()
+        graph.references.countries = Locale.getISOCountries().map(::Country)
+        compose.showStations(graph, style = style)
+        compose.openFilters("Country")
+        screen(name)
+    }
+
+    @Test fun filtersEveryCountry() = everyCountry("filters_countries")
+
+    @Test fun filtersEveryCountryDark() = everyCountry("filters_countries_dark", SchemeStyle.Dark)
+
     @Test
-    fun filtersEveryCountry() {
+    @Config(fontScale = 2f)
+    fun filtersEveryCountryLargeText() = everyCountry("filters_countries_200")
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun filtersEveryCountryRightToLeft() = everyCountry("filters_countries_rtl")
+
+    /** Text typed: only the countries whose names hold it, ignoring case and accents. */
+    @Test
+    fun filtersCountriesSearched() {
         withSections()
         graph.references.countries = Locale.getISOCountries().map(::Country)
         compose.showStations(graph)
         compose.openFilters("Country")
-        screen("filters_countries")
+        compose
+            .onNode(hasSetTextAction() and hasContentDescription("Search countries"))
+            .performTextInput("uni")
+        screen("filters_countries_searched")
     }
+
+    @Test
+    fun filtersCountriesNoMatch() {
+        withSections()
+        compose.showStations(graph)
+        compose.openFilters("Country")
+        compose
+            .onNode(hasSetTextAction() and hasContentDescription("Search countries"))
+            .performTextInput("klingon")
+        compose.awaitText("No country has that name")
+        screen("filters_countries_no_match")
+    }
+
+    /** The sort button's menu over the results, the current sort ticked. */
+    private fun sortMenu(name: String) {
+        withSections()
+        graph.stations.setList(search, ListState.Showing(SampleData.stations.drop(2)))
+        compose.showStations(graph)
+        compose.searchFor("radio")
+        compose.awaitRow("Quiet Hours Ambient")
+        compose.sortButton("Popular").performClick()
+        screen(name)
+    }
+
+    @Test fun searchSortMenu() = sortMenu("search_sort_menu")
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun searchSortMenuRightToLeft() = sortMenu("search_sort_menu_rtl")
 
     @Test
     fun filtersLanguages() {

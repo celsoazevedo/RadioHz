@@ -94,7 +94,7 @@ class PagesClearOfTheSidesTest {
     private fun filters(bars: SidewaysBars) {
         show(bars)
         compose.onNodeWithContentDescription("Filters").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("Sort"), WAIT)
+        compose.waitUntilAtLeastOneExists(hasText("Genre"), WAIT)
         compose.layOverEveryWindow(bars)
         check("the filters", bars)
         open("Genre")

@@ -9,7 +9,13 @@
     <string name="stations_filter_genre">流派</string>
     <string name="stations_filter_any">不限</string>
     <string name="stations_filter_change">更改</string>
-    <string name="stations_sort">排序</string>
+    <string name="stations_search_languages">搜索语言</string>
+    <string name="stations_language_no_match">没有与此名称匹配的语言</string>
+    <string name="stations_suggested">推荐</string>
+    <string name="stations_your_country">您的国家/地区</string>
+    <string name="stations_your_language">您的语言</string>
+    <string name="stations_all_countries">所有国家/地区</string>
+    <string name="stations_most_stations_first">按电台数量排序</string>
     <string name="stations_sort_popular">热门</string>
     <string name="stations_sort_name">名称</string>
 

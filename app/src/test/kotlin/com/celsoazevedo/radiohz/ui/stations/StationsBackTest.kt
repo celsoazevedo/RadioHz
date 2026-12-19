@@ -12,7 +12,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotFocused
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -307,8 +306,8 @@ class StationsBackTest {
         show()
         compose.openFilters("Genre")
         compose.choice("Jazz").performClick()
-        compose.choice("Name").performClick()
         compose.onNodeWithContentDescription("Close").performClick()
+        compose.sortBy("Name")
         search("jazz")
 
         back()
@@ -316,7 +315,11 @@ class StationsBackTest {
         assertAsItOpens()
         compose.openFilters()
         compose.row("Genre").assert(hasText("Any"))
-        compose.choice("Popular").assertIsSelected()
+        // The next search is by popularity again.
+        compose.row("Genre").performClick()
+        compose.choice("Jazz").performClick()
+        compose.onNodeWithContentDescription("Close").performClick()
+        compose.sortButton("Popular").assertExists()
     }
 
     /** Text too short for a search still shows in the bar: Back clears it and shows the top. */
@@ -338,17 +341,34 @@ class StationsBackTest {
         assertLeft()
     }
 
+    /**
+     * The sort shows only over the results: with the text cleared by hand it holds no Back of its
+     * own, and stays for the next search.
+     */
     @Test
     fun theSortAloneShowsNoSearchAndBackLeavesTheApp() {
         show()
-        compose.openFilters()
-        compose.choice("Name").performClick()
-        compose.onNodeWithContentDescription("Close").performClick()
+        compose.searchFor("jazz")
+        compose.sortBy("Name")
+        compose.onNodeWithContentDescription("Clear search").performClick()
         compose.waitForIdle()
+        compose.sortButton("Name").assertDoesNotExist()
 
         back()
 
         assertLeft()
+    }
+
+    @Test
+    fun theSortStaysForTheNextSearchUntilBackClearsIt() {
+        show()
+        compose.searchFor("jazz")
+        compose.sortBy("Name")
+        compose.onNodeWithContentDescription("Clear search").performClick()
+
+        compose.searchFor("radio")
+
+        compose.sortButton("Name").assertExists()
     }
 
     @Test

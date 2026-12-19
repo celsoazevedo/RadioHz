@@ -9,7 +9,13 @@
     <string name="stations_filter_genre">शैली</string>
     <string name="stations_filter_any">कोई भी</string>
     <string name="stations_filter_change">बदलें</string>
-    <string name="stations_sort">क्रम</string>
+    <string name="stations_search_languages">भाषा खोजें</string>
+    <string name="stations_language_no_match">इस नाम की कोई भाषा नहीं है</string>
+    <string name="stations_suggested">सुझाव</string>
+    <string name="stations_your_country">आपका देश</string>
+    <string name="stations_your_language">आपकी भाषा</string>
+    <string name="stations_all_countries">सभी देश</string>
+    <string name="stations_most_stations_first">स्टेशनों की संख्या के अनुसार</string>
     <string name="stations_sort_popular">लोकप्रिय</string>
     <string name="stations_sort_name">नाम</string>
 

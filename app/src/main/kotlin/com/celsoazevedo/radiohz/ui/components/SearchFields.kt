@@ -46,18 +46,18 @@ import androidx.compose.ui.zIndex
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.ui.format.countriesByName
-import com.celsoazevedo.radiohz.ui.format.countriesNamed
+import com.celsoazevedo.radiohz.ui.format.namesHolding
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
 
 /**
- * The search bar, the one of every search in the app (Stations, Settings › Country): Material's
- * filled field as a tonal pill, the search icon, the [state]'s text or the [placeholder], Clear
- * search while it has text, then the [trailing] action, if any, at its end. One line, the page's
- * width less its margins, with 8 dp under it. The [keyboardOptions] and [onKeyboardAction] are the
- * field's; without them the keyboard's key is Done, which closes the keyboard. Whether Clear search
- * has the focus goes to [onClearFocus]. [modifier] is the field's.
+ * The search bar, the one of every search in the app (Stations, its filters' Country and Language,
+ * Settings › Country): Material's filled field as a tonal pill, the search icon, the [state]'s text
+ * or the [placeholder], Clear search while it has text, then the [trailing] action, if any, at its
+ * end. One line, the page's width less its margins, with 8 dp under it. The [keyboardOptions] and
+ * [onKeyboardAction] are the field's; without them the keyboard's key is Done, which closes the
+ * keyboard. Whether Clear search has the focus goes to [onClearFocus]. [modifier] is the field's.
  */
 @Composable
 fun SearchBar(
@@ -144,10 +144,9 @@ private fun ClearSearchButton(search: TextFieldState, modifier: Modifier = Modif
  * A search of [countries], each named in the phone's language and sorted by that name:
  * [explanation] over the search bar, given what is searched, then the bar, then [rows] of the
  * countries whose names hold what is searched, or all with nothing searched, or "No country has
- * that name" in place of them. One search's rows replace another's at once, from their top, and the
- * rows and the message replace one another by fade-through, each shown with the search it was for
- * while it fades out. The list, or the message, keeps [bottom] clear of the system bars. Settings ›
- * Country and Stations' Countries page.
+ * that name" in place of them ([NameMatches]). The list, or the message, keeps [bottom] clear of
+ * the system bars. Settings › Country, Stations' Countries page and the Country page of its
+ * filters.
  */
 @Composable
 fun CountrySearch(
@@ -158,30 +157,71 @@ fun CountrySearch(
     rows: @Composable (searched: String, shown: List<Pair<Country, String>>) -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
+    val named = remember(countries, locale) { countriesByName(countries, locale) }
+    NameSearch(stringResource(R.string.country_search), modifier, explanation) { query ->
+        NameMatches(
+            named,
+            query,
+            stringResource(R.string.country_no_match),
+            bottom,
+            Modifier.fillMaxSize().testTag(COUNTRIES_TAG),
+            rows,
+        )
+    }
+}
+
+/**
+ * A search by name: [explanation] over the search bar, given what is searched, then the bar, read
+ * by [placeholder], then [content] for what is searched, which fills the rest. The bar's text is
+ * kept with the page's saved state. Every search of names: [CountrySearch], and the Language page
+ * of Stations' filters, whose list states stand between the bar and its [NameMatches].
+ */
+@Composable
+fun NameSearch(
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    explanation: @Composable ColumnScope.(query: String) -> Unit = {},
+    content: @Composable (query: String) -> Unit,
+) {
     val search = rememberTextFieldState()
     val query = search.text.toString()
-    val named = remember(countries, locale) { countriesByName(countries, locale) }
-    val shown = remember(named, query) { countriesNamed(named, query) }
     Column(modifier) {
         explanation(query)
         // Over the list, as a page's header is over what scrolls: a row cut by the list's top edge
         // would otherwise take the bar's lower part from what screen readers get as its bounds, its
         // touch bounds reaching up over the bar.
-        SearchBar(search, stringResource(R.string.country_search), Modifier.zIndex(1f))
-        FadeThroughContent(
-            query to shown,
-            Modifier.fillMaxSize().testTag(COUNTRIES_TAG),
-            contentKey = { (_, countries) -> countries.isEmpty() },
-        ) { (searched, countries) ->
-            if (countries.isEmpty()) {
-                EmptyState(
-                    stringResource(R.string.country_no_match),
-                    Modifier.fillMaxSize().padding(bottom = bottom),
-                )
-            } else {
-                // Each search's rows are their own, so none moves from where it was in the last.
-                key(searched) { rows(searched, countries) }
-            }
+        SearchBar(search, placeholder, Modifier.zIndex(1f))
+        content(query)
+    }
+}
+
+/**
+ * Of [named] things, each with its name, the [rows] of those whose names hold [query]
+ * ([namesHolding]), or all with nothing searched, or [noMatch] in place of them. One search's rows
+ * replace another's at once, from their top, and the rows and the message replace one another by
+ * fade-through, each shown with the search it was for while it fades out. The message keeps
+ * [bottom] clear of the system bars, as the rows do.
+ */
+@Composable
+fun <T> NameMatches(
+    named: List<Pair<T, String>>,
+    query: String,
+    noMatch: String,
+    bottom: Dp,
+    modifier: Modifier = Modifier,
+    rows: @Composable (searched: String, shown: List<Pair<T, String>>) -> Unit,
+) {
+    val shown = remember(named, query) { namesHolding(named, query) }
+    FadeThroughContent(
+        query to shown,
+        modifier,
+        contentKey = { (_, matches) -> matches.isEmpty() },
+    ) { (searched, matches) ->
+        if (matches.isEmpty()) {
+            EmptyState(noMatch, Modifier.fillMaxSize().padding(bottom = bottom))
+        } else {
+            // Each search's rows are their own, so none moves from where it was in the last.
+            key(searched) { rows(searched, matches) }
         }
     }
 }

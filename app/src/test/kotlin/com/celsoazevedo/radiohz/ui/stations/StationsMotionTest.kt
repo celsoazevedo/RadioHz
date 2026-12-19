@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTestConfig
@@ -39,6 +38,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.lifecycle.SavedStateHandle
@@ -67,6 +67,7 @@ import com.celsoazevedo.radiohz.testing.assertInstant
 import com.celsoazevedo.radiohz.testing.assertMotion
 import com.celsoazevedo.radiohz.testing.assertScrollsToTheTop
 import com.celsoazevedo.radiohz.testing.isScrolledToTheTop
+import com.celsoazevedo.radiohz.ui.components.COUNTRIES_TAG
 import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
 import com.celsoazevedo.radiohz.ui.components.ProvideFailedLogos
 import com.celsoazevedo.radiohz.ui.components.StationRow
@@ -699,22 +700,22 @@ abstract class StationsWalks {
     }
 
     /**
-     * A sort chosen in the filters: its buttons move as Material's do, the tick's room opening in
-     * the one chosen and closing in the other, their labels moving with it; nothing else moves.
+     * On the Country page of the filters, "No country has that name" and the countries replace one
+     * another in place, by fade-through, under the search bar, which shows what is typed at once.
      */
     @Test
-    fun aSortChosenInTheFiltersMovesOnlyItsButtons() {
+    fun noCountryAndTheCountriesReplaceOneAnotherInTheFilters() {
         graph.withHomeSections()
         showStations()
-        compose.openFilters()
+        compose.openFilters("Country")
+        val search =
+            compose.onNode(hasSetTextAction() and hasContentDescription("Search countries"))
+        search.performTextInput("x")
         compose.waitForIdle()
+        val countries = MotionRule(FADE_THROUGH_MILLIS, replacedArea = hasTestTag(COUNTRIES_TAG))
 
-        walk("Name", MotionRule(limits.sort, mayMove = sortButtons)) {
-            compose.choice("Name").performClick()
-        }
-        walk("Popular", MotionRule(limits.sort, mayMove = sortButtons)) {
-            compose.choice("Popular").performClick()
-        }
+        walk("No match", countries) { search.performTextInput("x") }
+        walk("A match again", countries) { search.performTextReplacement("x") }
     }
 
     // ---------------------------------------------------------------------------------------
@@ -905,7 +906,6 @@ abstract class StationsWalks {
             expand = 200,
             collapse = 284,
             homeCollapse = 200,
-            sort = 288,
             top = 304,
         )
 
@@ -921,8 +921,6 @@ abstract class StationsWalks {
      *   spring, which ends only once the spring itself does, since what leaves is there until then.
      * @property homeCollapse "Could not update" gone at once with its room over a home section, its
      *   stations moving up into it.
-     * @property sort The sort's buttons in the filters: the tick's room and Material's own change
-     *   of shape.
      * @property top The home page scrolled back to its top by the tab tapped again.
      */
     protected data class Limits(
@@ -930,7 +928,6 @@ abstract class StationsWalks {
         val expand: Long,
         val collapse: Long,
         val homeCollapse: Long,
-        val sort: Long,
         val top: Long,
     )
 
@@ -980,10 +977,6 @@ abstract class StationsWalks {
 
         /** A change with no animation: over by the first frame an animation would start on. */
         const val AT_ONCE = 0L
-
-        /** The sort's buttons in the filters, with their labels, which move as Material's do. */
-        val sortButtons =
-            hasRole(Role.RadioButton) and hasAnyDescendant(hasText("Popular") or hasText("Name"))
 
         /**
          * A window that holds the whole home page at the class's density and text size: an item
@@ -1057,7 +1050,6 @@ class StationsMotionAt420DpiTest : StationsMotionTest() {
             expand = 216,
             collapse = 300,
             homeCollapse = 216,
-            sort = 304,
             top = 304,
         )
 }
@@ -1071,7 +1063,6 @@ class StationsMotionAtLargeTextTest : StationsMotionTest() {
             expand = 200,
             collapse = 284,
             homeCollapse = 200,
-            sort = 288,
             top = 288,
         )
 }

@@ -9,7 +9,13 @@
     <string name="stations_filter_genre">Genre</string>
     <string name="stations_filter_any">Semua</string>
     <string name="stations_filter_change">Ubah</string>
-    <string name="stations_sort">Urutkan</string>
+    <string name="stations_search_languages">Telusuri bahasa</string>
+    <string name="stations_language_no_match">Tidak ada bahasa dengan nama tersebut</string>
+    <string name="stations_suggested">Disarankan</string>
+    <string name="stations_your_country">Negara Anda</string>
+    <string name="stations_your_language">Bahasa Anda</string>
+    <string name="stations_all_countries">Semua negara</string>
+    <string name="stations_most_stations_first">Menurut jumlah stasiun</string>
     <string name="stations_sort_popular">Populer</string>
     <string name="stations_sort_name">Nama</string>
 

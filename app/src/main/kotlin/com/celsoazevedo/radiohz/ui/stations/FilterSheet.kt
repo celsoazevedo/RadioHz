@@ -5,6 +5,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -35,23 +36,25 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.celsoazevedo.radiohz.R
-import com.celsoazevedo.radiohz.data.model.SearchSort
-import com.celsoazevedo.radiohz.ui.components.ChoiceButtonGroup
 import com.celsoazevedo.radiohz.ui.components.ChoiceRow
+import com.celsoazevedo.radiohz.ui.components.CountrySearch
 import com.celsoazevedo.radiohz.ui.components.GroupHeader
 import com.celsoazevedo.radiohz.ui.components.ListRow
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
+import com.celsoazevedo.radiohz.ui.components.NameMatches
+import com.celsoazevedo.radiohz.ui.components.NameSearch
 import com.celsoazevedo.radiohz.ui.components.Sheet
-import com.celsoazevedo.radiohz.ui.format.countriesByName
 import com.celsoazevedo.radiohz.ui.format.countryName
 import com.celsoazevedo.radiohz.ui.format.languageName
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
  * The filters, in a sheet over the Stations page (docs/features/stations.md, filter button): the
- * country, language and genre, each opening its choices on a page of the sheet, and the sort. A
- * choice applies at once and returns to the filters. The countries are the phone's, named in its
- * language and sorted by that name; the languages are radio-browser's, with their list states.
+ * country, language and genre, each opening its choices on a page of the sheet. A choice applies at
+ * once and returns to the filters. The countries are the phone's, named in its language and sorted
+ * by that name; the languages are radio-browser's, with their list states. Each of the two has the
+ * search bar over its choices, and its page takes the sheet's whole height, so that nothing moves
+ * when the keyboard rises.
  */
 @Composable
 fun FilterSheet(state: StationsState, model: StationsViewModel) {
@@ -86,8 +89,8 @@ private val FilterPage?.title: Int
         }
 
 /**
- * The filters themselves, under [title]: what each is set to, and the sort. They scroll when the
- * window is too short for them, as on a phone held sideways at large text sizes.
+ * The filters themselves, under [title]: what each is set to. They scroll when the window is too
+ * short for them, as on a phone held sideways at large text sizes.
  */
 @Composable
 private fun Filters(title: String, state: StationsState, model: StationsViewModel) {
@@ -119,23 +122,8 @@ private fun Filters(title: String, state: StationsState, model: StationsViewMode
         ) {
             model.openFilterPage(FilterPage.Genre)
         }
-        GroupHeader(stringResource(R.string.stations_sort))
-        ChoiceButtonGroup(
-            choices = SearchSort.entries.map { stringResource(it.label) },
-            selected = filters.sort.ordinal,
-            onSelect = { model.setSort(SearchSort.entries[it]) },
-            modifier = Modifier.padding(horizontal = Dimens.pageMargin),
-        )
     }
 }
-
-/** What each sort is called. */
-private val SearchSort.label: Int
-    get() =
-        when (this) {
-            SearchSort.Popular -> R.string.stations_sort_popular
-            SearchSort.Name -> R.string.stations_sort_name
-        }
 
 /**
  * A filter and what it is set to; a tap opens its choices to change it, which screen readers say
@@ -158,44 +146,81 @@ private fun FilterRow(name: String, value: String, onClick: () -> Unit) {
     )
 }
 
-/** The countries, under [title]: Any, then every country the phone knows, by name. */
+/**
+ * The countries, under [title]: the search bar, then, with nothing searched, Any, the stations
+ * country suggested, and every country the phone knows, by name; with text, only the countries
+ * whose names hold it ([CountrySearch]).
+ */
 @Composable
 private fun CountryChoices(title: String, state: StationsState, model: StationsViewModel) {
     val locale = LocalConfiguration.current.locales[0]
-    val named = remember(locale) { countriesByName(model.countries, locale).toMap() }
     ChoicesPage(title, model) {
-        Choices(
-            choices = named.keys.toList(),
-            selected = state.filters.country,
-            key = { it.code },
-            label = { named.getValue(it) },
-            onSelect = model::setCountry,
-        )
+        CountrySearch(model.countries, bottom = 0.dp, Modifier.fillMaxSize()) { searched, shown ->
+            Choices(
+                choices = shown,
+                selected = state.filters.country,
+                key = { it.code },
+                onSelect = model::setCountry,
+                searching = searched.isNotBlank(),
+                suggested =
+                    state.suggestedCountry?.let {
+                        Suggestion(
+                            it to countryName(it, locale),
+                            stringResource(R.string.stations_your_country),
+                            stringResource(R.string.stations_all_countries),
+                        )
+                    },
+            )
+        }
     }
 }
 
 /**
- * The languages, under [title], in their list state: Any, then radio-browser's, most stations
- * first.
+ * The languages, under [title]: the search bar, then the languages in their list state, with
+ * nothing searched Any, the app's language suggested and radio-browser's languages, most stations
+ * first; with text, only those whose names hold it.
  */
 @Composable
 private fun LanguageChoices(title: String, state: StationsState, model: StationsViewModel) {
     val locale = LocalConfiguration.current.locales[0]
     ChoicesPage(title, model) {
-        ListStateContent(
-            state = state.languages,
-            emptyText = stringResource(R.string.stations_languages_empty),
-            errorText = stringResource(R.string.stations_languages_error),
-            onRetry = model::retryLanguages,
-            modifier = Modifier.fillMaxWidth(),
-        ) { languages ->
-            Choices(
-                choices = languages,
-                selected = state.filters.language,
-                key = { it.code },
-                label = { languageName(it, locale) },
-                onSelect = model::setLanguage,
-            )
+        NameSearch(
+            stringResource(R.string.stations_search_languages),
+            Modifier.fillMaxSize(),
+        ) { query ->
+            ListStateContent(
+                state = state.languages,
+                emptyText = stringResource(R.string.stations_languages_empty),
+                errorText = stringResource(R.string.stations_languages_error),
+                onRetry = model::retryLanguages,
+                modifier = Modifier.fillMaxSize(),
+            ) { languages ->
+                val named =
+                    remember(languages, locale) { languages.map { it to languageName(it, locale) } }
+                NameMatches(
+                    named,
+                    query,
+                    stringResource(R.string.stations_language_no_match),
+                    bottom = 0.dp,
+                    Modifier.fillMaxSize(),
+                ) { searched, shown ->
+                    Choices(
+                        choices = shown,
+                        selected = state.filters.language,
+                        key = { it.code },
+                        onSelect = model::setLanguage,
+                        searching = searched.isNotBlank(),
+                        suggested =
+                            state.suggestedLanguage?.let {
+                                Suggestion(
+                                    it to languageName(it, locale),
+                                    stringResource(R.string.stations_your_language),
+                                    stringResource(R.string.stations_most_stations_first),
+                                )
+                            },
+                    )
+                }
+            }
         }
     }
 }
@@ -205,10 +230,9 @@ private fun LanguageChoices(title: String, state: StationsState, model: Stations
 private fun GenreChoices(title: String, state: StationsState, model: StationsViewModel) {
     ChoicesPage(title, model) {
         Choices(
-            choices = Genre.entries,
+            choices = Genre.entries.map { it to stringResource(it.label) },
             selected = state.filters.genre,
             key = { it.name },
-            label = { stringResource(it.label) },
             onSelect = model::setGenre,
         )
     }
@@ -229,33 +253,62 @@ private fun ChoicesPage(title: String, model: StationsViewModel, content: @Compo
 }
 
 /**
- * Any, then [choices], as one group of radio buttons with [selected] checked (Any when it is null).
- * Choosing one calls [onSelect] with it, or with null for Any.
+ * The choice a page suggests before its list, as a pair of the choice and its name, with [detail]
+ * under its name ("Your country"), and the heading of the list that follows it ("All countries").
+ */
+private class Suggestion<T>(val choice: Pair<T, String>, val detail: String, val list: String)
+
+/**
+ * Any, then [choices], each with its name, as one group of radio buttons with [selected] checked
+ * (Any when it is null). With a [suggested] choice, it follows Any under the heading "Suggested",
+ * and the choices follow under the suggestion's own heading. While [searching], the choices show
+ * alone. Choosing one calls [onSelect] with it, or with null for Any.
  */
 @Composable
 private fun <T : Any> Choices(
-    choices: List<T>,
+    choices: List<Pair<T, String>>,
     selected: T?,
     key: (T) -> Any,
-    label: @Composable (T) -> String,
     onSelect: (T?) -> Unit,
+    searching: Boolean = false,
+    suggested: Suggestion<T>? = null,
 ) {
     LazyColumn(Modifier.selectableGroup()) {
-        item(key = ANY) {
-            ChoiceRow(
-                stringResource(R.string.stations_filter_any),
-                selected == null,
-                onClick = { onSelect(null) },
-            )
+        if (!searching) {
+            item(key = ANY) {
+                ChoiceRow(
+                    stringResource(R.string.stations_filter_any),
+                    selected == null,
+                    onClick = { onSelect(null) },
+                )
+            }
+            if (suggested != null) {
+                val (choice, name) = suggested.choice
+                item(key = SUGGESTED_HEADING) {
+                    GroupHeader(stringResource(R.string.stations_suggested))
+                }
+                item(key = SUGGESTED) {
+                    ChoiceRow(
+                        name,
+                        choice == selected,
+                        onClick = { onSelect(choice) },
+                        detail = suggested.detail,
+                    )
+                }
+                item(key = LIST_HEADING) { GroupHeader(suggested.list) }
+            }
         }
-        items(choices, key = key) { choice ->
-            ChoiceRow(label(choice), choice == selected, onClick = { onSelect(choice) })
+        items(choices, key = { (choice, _) -> key(choice) }) { (choice, name) ->
+            ChoiceRow(name, choice == selected, onClick = { onSelect(choice) })
         }
     }
 }
 
-/** The key of Any in a list of choices. */
+/** The keys of Any, the suggestion and the headings in a list of choices. */
 private const val ANY = "any"
+private const val SUGGESTED_HEADING = "suggestedHeading"
+private const val SUGGESTED = "suggested"
+private const val LIST_HEADING = "listHeading"
 
 /**
  * The top of a page of the sheet: [icon], a button labelled [iconLabel], then the [title]. With a

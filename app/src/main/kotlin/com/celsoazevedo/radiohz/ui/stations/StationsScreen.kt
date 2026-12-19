@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui.stations
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -54,6 +55,7 @@ import com.celsoazevedo.radiohz.data.SECTION_LENGTH
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.data.model.ListState
+import com.celsoazevedo.radiohz.data.model.SearchSort
 import com.celsoazevedo.radiohz.ui.components.GroupItem
 import com.celsoazevedo.radiohz.ui.components.GroupPlace
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
@@ -67,6 +69,7 @@ import com.celsoazevedo.radiohz.ui.components.SearchBar
 import com.celsoazevedo.radiohz.ui.components.SectionHeader
 import com.celsoazevedo.radiohz.ui.components.Shortcut
 import com.celsoazevedo.radiohz.ui.components.ShortcutRow
+import com.celsoazevedo.radiohz.ui.components.SortLine
 import com.celsoazevedo.radiohz.ui.components.StationRowPlaceholder
 import com.celsoazevedo.radiohz.ui.components.collectAsLazyPagingItemsWhileStarted
 import com.celsoazevedo.radiohz.ui.components.rememberKeyboardUp
@@ -110,12 +113,12 @@ fun StationsScreen(model: StationsViewModel, navigator: Navigator, modifier: Mod
     val keyboardUp = rememberKeyboardUp()
     val keyboard = LocalSoftwareKeyboardController.current
     // Back with a search showing, text in the bar or a filter set, clears it and shows the page as
-    // it opens; the next Back leaves the page as usual. The sort alone shows nothing on the page,
-    // so it does not hold Back, but it goes with the rest. With the keyboard up, Back closes it and
-    // nothing else, as Android's own first Back does, and the next Back clears, also while the
-    // keyboard is still going down: Android asks the handler switched on last
-    // first, and the first letter typed switches this one on after the keyboard has risen; Escape
-    // comes here too. With a keyboard the focus stays where it is, as a search field's Escape
+    // it opens; the next Back leaves the page as usual. The sort shows only over the results, so
+    // it does not hold Back of its own, but it goes with the rest. With the keyboard up, Back
+    // closes it and nothing else, as Android's own first Back does, and the next Back clears, also
+    // while the keyboard is still going down: Android asks the handler switched on last first,
+    // and the first letter typed switches this one on after the keyboard has risen; Escape comes
+    // here too. With a keyboard the focus stays where it is, as a search field's Escape
     // leaves it: let go in keyboard mode, Android gives it back to the first thing that takes it,
     // the bar, whose focus would raise the phone's keyboard again. For that reason, on what the
     // cleared search takes away (Clear search, or what shows under the bar), the focus goes to the
@@ -406,9 +409,10 @@ private fun SectionRoom() {
 
 /**
  * The search results, a page at a time, under the filters that are set, each as a chip that clears
- * it. The chips stay as they are while the results change under them, and scroll away with the
- * results, so that at large text sizes they leave the results room; a filter set or cleared
- * replaces them in place. Each search opens at its first row, with its chips shown.
+ * it, and the sort button. The chips and the button stay as they are while the results change under
+ * them, and scroll away with the results, so that at large text sizes they leave the results room;
+ * a filter set or cleared replaces the chips in place. Each search opens at its first row, with its
+ * chips and the button shown.
  */
 @Composable
 private fun SearchResults(state: StationsState, model: StationsViewModel) {
@@ -416,23 +420,36 @@ private fun SearchResults(state: StationsState, model: StationsViewModel) {
     val locale = LocalConfiguration.current.locales[0]
     val place = rememberSaveable(state.search, saver = LazyGridState.Saver) { LazyGridState() }
     val headerScroll = rememberSaveable(state.search, saver = HeaderScroll.Saver) { HeaderScroll() }
-    val chips =
+    val header =
         @Composable {
-            FadeThroughContent(state.filters, resize = true) { filters ->
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.pageMargin),
-                ) {
-                    filters.country?.let {
-                        RemovableChip(countryName(it, locale), { model.setCountry(null) })
-                    }
-                    filters.language?.let {
-                        RemovableChip(languageName(it, locale), { model.setLanguage(null) })
-                    }
-                    filters.genre?.let {
-                        RemovableChip(stringResource(it.label), { model.setGenre(null) })
+            Column {
+                // Keyed by the filters alone: another sort replaces the stations, not the chips.
+                FadeThroughContent(
+                    state.filters,
+                    resize = true,
+                    contentKey = { Triple(it.country, it.language, it.genre) },
+                ) { filters ->
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.pageMargin),
+                    ) {
+                        filters.country?.let {
+                            RemovableChip(countryName(it, locale), { model.setCountry(null) })
+                        }
+                        filters.language?.let {
+                            RemovableChip(languageName(it, locale), { model.setLanguage(null) })
+                        }
+                        filters.genre?.let {
+                            RemovableChip(stringResource(it.label), { model.setGenre(null) })
+                        }
                     }
                 }
+                val sorts = SearchSort.entries
+                SortLine(
+                    sorts = sorts.map { stringResource(it.label) },
+                    selected = sorts.indexOf(state.filters.sort),
+                    onSort = { model.setSort(sorts[it]) },
+                )
             }
         }
     PagedStations(
@@ -440,7 +457,7 @@ private fun SearchResults(state: StationsState, model: StationsViewModel) {
         state.favouriteIds,
         state.playingStationId,
         state = place,
-        header = chips.takeIf { state.filters.anySet },
+        header = header,
         headerScroll = headerScroll,
         // A station not found can be added by hand (docs/features/stations.md, search results).
         emptyDetail = stringResource(R.string.stations_search_add_hint),
@@ -449,6 +466,15 @@ private fun SearchResults(state: StationsState, model: StationsViewModel) {
         showSource = true,
     )
 }
+
+/** The name of each sort, on the sort button over the results and in its menu. */
+private val SearchSort.label: Int
+    @StringRes
+    get() =
+        when (this) {
+            SearchSort.Popular -> R.string.stations_sort_popular
+            SearchSort.Name -> R.string.stations_sort_name
+        }
 
 /** What the page shows under the search bar. */
 internal enum class Content {

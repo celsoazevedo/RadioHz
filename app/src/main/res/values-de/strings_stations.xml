@@ -10,7 +10,13 @@
     <string name="stations_filter_genre">Genre</string>
     <string name="stations_filter_any">Alle</string>
     <string name="stations_filter_change">Ändern</string>
-    <string name="stations_sort">Sortieren</string>
+    <string name="stations_search_languages">Sprachen suchen</string>
+    <string name="stations_language_no_match">Keine Sprache mit diesem Namen</string>
+    <string name="stations_suggested">Vorgeschlagen</string>
+    <string name="stations_your_country">Ihr Land</string>
+    <string name="stations_your_language">Ihre Sprache</string>
+    <string name="stations_all_countries">Alle Länder</string>
+    <string name="stations_most_stations_first">Nach Anzahl der Sender</string>
     <string name="stations_sort_popular">Beliebt</string>
     <string name="stations_sort_name">Name</string>
 

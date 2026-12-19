@@ -9,7 +9,13 @@
     <string name="stations_filter_genre">Tür</string>
     <string name="stations_filter_any">Tümü</string>
     <string name="stations_filter_change">Değiştir</string>
-    <string name="stations_sort">Sıralama</string>
+    <string name="stations_search_languages">Dil ara</string>
+    <string name="stations_language_no_match">Bu adda bir dil yok</string>
+    <string name="stations_suggested">Önerilen</string>
+    <string name="stations_your_country">Ülkeniz</string>
+    <string name="stations_your_language">Diliniz</string>
+    <string name="stations_all_countries">Tüm ülkeler</string>
+    <string name="stations_most_stations_first">İstasyon sayısına göre</string>
     <string name="stations_sort_popular">Popüler</string>
     <string name="stations_sort_name">Ad</string>
 

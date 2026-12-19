@@ -18,11 +18,30 @@
     <!-- What a tap on a filter does, read by screen readers after the filter and what it is set
          to, as in "Country, Any, double-tap to change": it opens the filter's choices. -->
     <string name="stations_filter_change">Change</string>
-    <!-- The heading over the choice of the order of search results. -->
-    <string name="stations_sort">Sort</string>
-    <!-- Search results sorted by how often Radio Browser's users play the stations. -->
+    <!-- The placeholder in the search bar at the top of the filter's page of languages. -->
+    <string name="stations_search_languages">Search languages</string>
+    <!-- On the filter's page of languages, when no language's name holds the text searched. -->
+    <string name="stations_language_no_match">No language has that name</string>
+    <!-- The heading over the choice a filter's page offers first, before its whole list: the
+         country of the Stations page, or the language the app is shown in. -->
+    <string name="stations_suggested">Suggested</string>
+    <!-- Under the country suggested on the filter's page of countries: the country the Stations
+         page uses, from Settings › Country. -->
+    <string name="stations_your_country">Your country</string>
+    <!-- Under the language suggested on the filter's page of languages: the language the app is
+         shown in. -->
+    <string name="stations_your_language">Your language</string>
+    <!-- The heading over every country, after the country suggested, on the filter's page of
+         countries. -->
+    <string name="stations_all_countries">All countries</string>
+    <!-- The heading over every language, after the language suggested, on the filter's page of
+         languages: they are in the order of how many stations each has. -->
+    <string name="stations_most_stations_first">Most stations first</string>
+    <!-- The order of search results, on the sort button over them and in its menu: by how often
+         Radio Browser's users play the stations. -->
     <string name="stations_sort_popular">Popular</string>
-    <!-- Search results sorted by station name, A to Z. -->
+    <!-- The order of search results, on the sort button over them and in its menu: by station
+         name, A to Z. -->
     <string name="stations_sort_name">Name</string>
 
     <!-- A section and its full list: the most played stations in a country. %1$s: the country,

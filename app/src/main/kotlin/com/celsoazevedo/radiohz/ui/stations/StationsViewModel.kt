@@ -43,7 +43,8 @@ import kotlinx.serialization.json.Json
 
 /**
  * The filters of a search (docs/features/stations.md, filter button): a country, a language and a
- * genre, each optional, and the sort. Any one of the three is a search on its own; the sort is not.
+ * genre, each optional, and the sort, chosen over the results. Any one of the three is a search on
+ * its own; the sort only orders one.
  */
 @Serializable
 data class SearchFilters(
@@ -135,6 +136,16 @@ data class StationsState(
     val filterPage: FilterPage? = null,
     /** The languages, read only while their page of the filters is open; Loading otherwise. */
     val languages: ListState<List<Language>> = ListState.Loading,
+    /**
+     * The country the Country page of the filters suggests, the stations country; read only while
+     * that page is open, and null otherwise or when there is none.
+     */
+    val suggestedCountry: Country? = null,
+    /**
+     * The language the Language page of the filters suggests, the app's ([languageOf]), from
+     * [languages]; null while they do not show or have none of it.
+     */
+    val suggestedLanguage: Language? = null,
 )
 
 /**
@@ -152,7 +163,7 @@ class StationsViewModel(
     private val stations: StationRepository,
     private val references: ReferenceRepository,
     private val favourites: FavouriteRepository,
-    settings: SettingsRepository,
+    private val settings: SettingsRepository,
     player: RadioPlayer,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -264,6 +275,16 @@ class StationsViewModel(
             .distinctUntilChanged()
             .flatMapLatest { open -> if (open) references.languages else flowOf(ListState.Loading) }
 
+    /**
+     * The stations country, for the Country page of the filters to suggest: read only while that
+     * page is open.
+     */
+    private val suggestedCountry: Flow<Country?> =
+        filterPage
+            .map { it == FilterPage.Country }
+            .distinctUntilChanged()
+            .flatMapLatest { open -> if (open) settings.stationsCountry else flowOf(null) }
+
     /** The countries for the country filter: the phone's own list, so it has no list states. */
     val countries: List<Country> by lazy { references.countries() }
 
@@ -271,14 +292,24 @@ class StationsViewModel(
     private val knownCountries: Set<String> by lazy { countries.map { it.code }.toSet() }
 
     private val searchPart =
-        combine(filters, search, filterPage, languages) { filters, search, page, languages ->
-            StationsState(
-                filters = filters,
-                search = search,
-                filterPage = page,
-                languages = languages,
-            )
-        }
+        combine(filters, search, filterPage, languages, suggestedCountry) {
+                filters,
+                search,
+                page,
+                languages,
+                country ->
+                StationsState(
+                    filters = filters,
+                    search = search,
+                    filterPage = page,
+                    languages = languages,
+                    suggestedCountry = country,
+                )
+            }
+            .combine(locale) { part, locale ->
+                val shown = part.languages as? ListState.Showing
+                part.copy(suggestedLanguage = shown?.let { languageOf(locale, it.items) })
+            }
 
     val state: StateFlow<StationsState> =
         combine(home, favourites.heartIds(), player.playingStationId(), searchPart) {
@@ -328,8 +359,9 @@ class StationsViewModel(
     }
 
     /**
-     * Back with a search showing: clears the text, typed and searched, and the filters with their
-     * sort, so that the page shows its home page as it opens. The search bar empties its own text.
+     * Back with a search showing: clears the text, typed and searched, and the filters with the
+     * sort, so that the page shows its home page as it opens, and the next search is by popularity
+     * again. The search bar empties its own text.
      */
     fun clearSearch() {
         typed.value = ""
@@ -355,6 +387,7 @@ class StationsViewModel(
     /** Sets the genre filter, or clears it with null, and returns to the filters. */
     fun setGenre(genre: Genre?) = setFilter { it.copy(genre = genre) }
 
+    /** Orders the search by [sort], from the sort button over the results. */
     fun setSort(sort: SearchSort) = changeFilters { it.copy(sort = sort) }
 
     private fun setFilter(change: (SearchFilters) -> SearchFilters) {

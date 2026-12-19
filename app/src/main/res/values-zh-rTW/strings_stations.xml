@@ -9,7 +9,13 @@
     <string name="stations_filter_genre">類型</string>
     <string name="stations_filter_any">不限</string>
     <string name="stations_filter_change">變更</string>
-    <string name="stations_sort">排序</string>
+    <string name="stations_search_languages">搜尋語言</string>
+    <string name="stations_language_no_match">找不到這個名稱的語言</string>
+    <string name="stations_suggested">建議</string>
+    <string name="stations_your_country">您的國家/地區</string>
+    <string name="stations_your_language">您的語言</string>
+    <string name="stations_all_countries">所有國家/地區</string>
+    <string name="stations_most_stations_first">依電台數量排序</string>
     <string name="stations_sort_popular">熱門</string>
     <string name="stations_sort_name">名稱</string>
 

@@ -9,7 +9,13 @@
     <string name="stations_filter_genre">Género</string>
     <string name="stations_filter_any">Cualquiera</string>
     <string name="stations_filter_change">Cambiar</string>
-    <string name="stations_sort">Ordenar</string>
+    <string name="stations_search_languages">Buscar idiomas</string>
+    <string name="stations_language_no_match">Ningún idioma tiene ese nombre</string>
+    <string name="stations_suggested">Sugerido</string>
+    <string name="stations_your_country">Su país</string>
+    <string name="stations_your_language">Su idioma</string>
+    <string name="stations_all_countries">Todos los países</string>
+    <string name="stations_most_stations_first">Por número de estaciones</string>
     <string name="stations_sort_popular">Popularidad</string>
     <string name="stations_sort_name">Nombre</string>
 

@@ -9,7 +9,13 @@
     <string name="stations_filter_genre">ジャンル</string>
     <string name="stations_filter_any">指定なし</string>
     <string name="stations_filter_change">変更</string>
-    <string name="stations_sort">並べ替え</string>
+    <string name="stations_search_languages">言語を検索</string>
+    <string name="stations_language_no_match">一致する言語はありません</string>
+    <string name="stations_suggested">おすすめ</string>
+    <string name="stations_your_country">お住まいの国</string>
+    <string name="stations_your_language">ご使用の言語</string>
+    <string name="stations_all_countries">すべての国</string>
+    <string name="stations_most_stations_first">放送局の多い順</string>
     <string name="stations_sort_popular">人気順</string>
     <string name="stations_sort_name">名前順</string>
 

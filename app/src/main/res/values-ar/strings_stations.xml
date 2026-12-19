@@ -10,7 +10,13 @@
     <string name="stations_filter_genre">النوع</string>
     <string name="stations_filter_any">الكل</string>
     <string name="stations_filter_change">تغيير</string>
-    <string name="stations_sort">الترتيب</string>
+    <string name="stations_search_languages">البحث عن لغة</string>
+    <string name="stations_language_no_match">لا توجد لغة بهذا الاسم</string>
+    <string name="stations_suggested">مقترح</string>
+    <string name="stations_your_country">بلدك</string>
+    <string name="stations_your_language">لغتك</string>
+    <string name="stations_all_countries">كل البلدان</string>
+    <string name="stations_most_stations_first">حسب عدد المحطات</string>
     <string name="stations_sort_popular">الأكثر استماعًا</string>
     <string name="stations_sort_name">الاسم</string>
 

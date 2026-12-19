@@ -251,6 +251,40 @@ open class StationsAccessibilityTest {
     }
 
     @Test
+    fun theCountriesWithNoCountryOfThatName() {
+        show()
+        compose.openFilters("Country")
+        compose
+            .onNode(hasSetTextAction() and hasContentDescription("Search countries"))
+            .performTextInput("xyzzy")
+        compose.awaitText("No country has that name")
+
+        compose.assertAccessible()
+    }
+
+    @Test
+    fun theLanguagesWithTheAppsSuggested() {
+        val languages = listOf(Language("de", "german"), Language("en", "english"))
+        graph.references.languages.value = ListState.Showing(languages)
+        show()
+        compose.openFilters("Language")
+        compose.awaitText("Your language")
+
+        compose.assertAccessible()
+    }
+
+    @Test
+    fun theSortMenuOverTheResults() {
+        graph.stations.setList(search, ListState.Showing(SampleData.stations))
+        show()
+        compose.searchFor("jazz")
+        compose.awaitRow("Quiet Hours Ambient")
+        compose.sortButton("Popular").performClick()
+
+        compose.assertAccessible()
+    }
+
+    @Test
     fun theLanguages() {
         val languages = listOf(Language("pt", "portuguese"), Language("de", "german"))
         graph.references.languages.value = ListState.Showing(languages, refreshFailed = true)
