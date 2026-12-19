@@ -1,0 +1,4 @@
+- Search finds names with other words between the words you type: "BBC Scotland" finds "BBC Radio Scotland".
+- The filters' Country and Language pages have a search bar, and offer your own country or language first.
+- The sort is now a button over the search results.
+- About has a new order, with the open-source licenses under "More".
