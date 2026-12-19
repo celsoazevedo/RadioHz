@@ -87,14 +87,19 @@ internal class RadioBrowserApi(
 ) {
     private val permits = Semaphore(MAX_REQUESTS_AT_ONCE)
 
-    /** The page of [list] that starts at [offset] (docs/data.md, requests). */
-    suspend fun listPage(list: ListKey, offset: Int): Page =
+    /**
+     * The page of [list] that starts at [offset] (docs/data.md, requests), a search asked with its
+     * text as typed when [asTyped] ([hasFallback]).
+     */
+    suspend fun listPage(list: ListKey, offset: Int, asTyped: Boolean = false): Page =
         request(
             url = { base ->
                 base
                     .addPathSegments("json/stations/search")
                     .apply {
-                        listQuery(list).forEach { (name, value) -> addQueryParameter(name, value) }
+                        listQuery(list, asTyped).forEach { (name, value) ->
+                            addQueryParameter(name, value)
+                        }
                     }
                     .addQueryParameter("offset", offset.toString())
                     .addQueryParameter("limit", PAGE_SIZE.toString())

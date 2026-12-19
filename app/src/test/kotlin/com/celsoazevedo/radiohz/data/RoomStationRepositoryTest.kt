@@ -1118,6 +1118,103 @@ class RoomStationRepositoryTest {
         }
     }
 
+    /**
+     * docs/data.md, search: a search of two or more words whose first page is empty is asked once
+     * more with its text as typed, and shows that answer; its next page is asked the same way.
+     */
+    @Test
+    fun anEmptyFirstPageOfSeveralWordsIsAskedOnceMoreAsTyped() = runTest {
+        server.enqueue("[]")
+        server.enqueue(stationsJson(1..50))
+        server.enqueue(stationsJson(51..52))
+
+        lists.refresh(BBC_SCOTLAND, Trigger.Automatic)
+        lists.append(BBC_SCOTLAND)
+
+        assertEquals(
+            "/json/stations/search?name=BBC%25Scotland&hidebroken=true&order=clickcount" +
+                "&reverse=true&offset=0&limit=50",
+            server.takeRequest().target,
+        )
+        assertEquals(
+            "/json/stations/search?name=BBC%20Scotland&hidebroken=true&order=clickcount" +
+                "&reverse=true&offset=0&limit=50",
+            server.takeRequest().target,
+        )
+        assertEquals(
+            "/json/stations/search?name=BBC%20Scotland&hidebroken=true&order=clickcount" +
+                "&reverse=true&offset=50&limit=50",
+            server.takeRequest().target,
+        )
+        assertEquals(ids(1..52), stored(BBC_SCOTLAND))
+    }
+
+    /** A first page with rows, or a one-word search, is not asked again; nor are its next pages. */
+    @Test
+    fun aFirstPageWithRowsOrOfOneWordIsNotAskedAgain() = runTest {
+        server.enqueue(stationsJson(1..50))
+        server.enqueue("[]")
+        server.enqueue("[]")
+
+        lists.refresh(BBC_SCOTLAND, Trigger.Automatic)
+        lists.append(BBC_SCOTLAND)
+        lists.refresh(JAZZ, Trigger.Automatic)
+
+        assertTrue(server.takeRequest().target.contains("name=BBC%25Scotland&"))
+        assertTrue(server.takeRequest().target.contains("name=BBC%25Scotland&"))
+        assertTrue(server.takeRequest().target.contains("name=jazz&"))
+        server.assertNoMoreRequests()
+        assertEquals(ids(1..50), stored(BBC_SCOTLAND))
+        assertNotNull(dao.list(storedKey(JAZZ)))
+    }
+
+    /**
+     * A search found as typed that is refreshed and finds rows with its words joined asks its next
+     * page with them joined again.
+     */
+    @Test
+    fun aRefreshThatFindsRowsAsksTheNextPageWithTheWordsJoined() = runTest {
+        server.enqueue("[]")
+        server.enqueue(stationsJson(1..50))
+        server.enqueue(stationsJson(1..50))
+        server.enqueue("[]")
+
+        lists.refresh(BBC_SCOTLAND, Trigger.Automatic)
+        time.advance(LIST_FRESHNESS)
+        lists.refresh(BBC_SCOTLAND, Trigger.Automatic)
+        lists.append(BBC_SCOTLAND)
+
+        repeat(3) { server.takeRequest() }
+        assertTrue(server.takeRequest().target.contains("name=BBC%25Scotland&"))
+    }
+
+    /**
+     * docs/data.md, search: a saved station matches when its name holds every word of the text, in
+     * the order typed, anything between, ignoring case and accents; a `%` or `_` typed is not a
+     * wildcard.
+     */
+    @Test
+    fun aSavedStationMatchesWhenItsNameHoldsEveryWordInOrder() = runTest {
+        dao.upsert(
+            listOf(
+                stationRow(11, "Bbc Rádio Scotland").copy(source = OWN),
+                stationRow(12, "BBCScotland").copy(source = ICECAST),
+                stationRow(13, "Scotland BBC").copy(source = OWN),
+                stationRow(14, "BBC Radio 1").copy(source = OWN),
+                stationRow(15, "BBC Scotland").copy(source = OWN),
+            ),
+        )
+        server.answerEvery("[]")
+
+        val shown = repository.stations(BBC_SCOTLAND).asSnapshot().map { it.id }
+        val typed =
+            repository.stations(ListKey.Search(text = "bbc%land")).asSnapshot().map { it.id }
+
+        assertEquals((ids(11..12) + ids(15..15)).toSet(), shown.toSet())
+        assertEquals(3, shown.size)
+        assertEquals(emptyList<String>(), typed)
+    }
+
     // The Icecast directory (docs/data.md, the Icecast directory).
 
     /**
@@ -1206,8 +1303,8 @@ class RoomStationRepositoryTest {
     @Test
     fun theTextIndexIsAskedForTheStartOfEachWord() = runTest {
         database.icecastDao().insertEntries(JAZZ_ENTRIES)
-        server.enqueue("[]")
-        server.enqueue("[]")
+        // The search of several words, its fallback, and the search with no word.
+        repeat(3) { server.enqueue("[]") }
 
         PagedListReader.read(repository.stations(ListKey.Search(text = "LOUNGE, ác jaz"))) {
             states.firstWithin(
@@ -1220,7 +1317,7 @@ class RoomStationRepositoryTest {
         PagedListReader.read(repository.stations(ListKey.Search(text = "?!*"))) {
             states.firstWithin("A text with no word found something") { it == ListState.Empty }
         }
-        assertEquals(2, server.server.requestCount)
+        assertEquals(3, server.server.requestCount)
         assertEquals("\"lounge*\" \"ac*\" \"jaz*\"", textQuery("LOUNGE, ác jaz"))
         assertEquals("\"cafe*\"", textQuery("Café"))
         assertEquals("", textQuery("?!*"))
@@ -1426,6 +1523,7 @@ class RoomStationRepositoryTest {
     private companion object {
         val GB = ListKey.PopularInCountry(Country("GB"))
         val JAZZ = ListKey.Search(text = "jazz")
+        val BBC_SCOTLAND = ListKey.Search(text = "BBC Scotland")
 
         /**
          * A search for "jazz" with nothing from radio-browser: saved station 11, then the Icecast

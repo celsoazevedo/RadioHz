@@ -13,7 +13,10 @@ import androidx.paging.RemoteMediator
 import androidx.paging.map
 import androidx.room.withTransaction
 import com.celsoazevedo.radiohz.data.api.PAGE_SIZE
+import com.celsoazevedo.radiohz.data.api.Page
 import com.celsoazevedo.radiohz.data.api.RadioBrowserApi
+import com.celsoazevedo.radiohz.data.api.hasFallback
+import com.celsoazevedo.radiohz.data.api.searchWords
 import com.celsoazevedo.radiohz.data.api.storedKey
 import com.celsoazevedo.radiohz.data.db.ListEntity
 import com.celsoazevedo.radiohz.data.db.ListEntryEntity
@@ -30,6 +33,7 @@ import java.io.IOException
 import java.text.Collator
 import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -118,6 +122,13 @@ internal class StationLists(
 ) {
     private val dao = database.stationDao()
 
+    /**
+     * The keys of the searches whose stored first page came from their fallback, so that their next
+     * pages are asked the same way. Kept in memory: in a new process their next pages are asked
+     * with the words joined.
+     */
+    private val asTyped: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     fun isFresh(list: ListEntity?): Boolean =
         list != null && within(list.fetchedAt, now(), LIST_FRESHNESS)
 
@@ -137,7 +148,7 @@ internal class StationLists(
     suspend fun refresh(list: ListKey, trigger: Trigger): Outcome {
         val key = storedKey(list)
         return gate.run(key, trigger, isFresh = { isFresh(dao.list(key)) }) {
-            val page = api.listPage(list, offset = 0)
+            val page = firstPage(list, key)
             database.withTransaction {
                 val nextOffset = if (page.hasMore) PAGE_SIZE else null
                 val stored = dao.list(key)
@@ -156,6 +167,19 @@ internal class StationLists(
     }
 
     /**
+     * The first page of [list]. A search of two or more words that finds nothing is asked once more
+     * with its text as typed ([hasFallback]), and that answer is the page (docs/data.md, search).
+     */
+    private suspend fun firstPage(list: ListKey, key: String): Page {
+        val page = api.listPage(list, offset = 0)
+        if (page.rowCount > 0 || !hasFallback(list)) {
+            asTyped.remove(key)
+            return page
+        }
+        return api.listPage(list, offset = 0, asTyped = true).also { asTyped.add(key) }
+    }
+
+    /**
      * Fetches the next page of [list] and adds its stations after the stored rows, skipping any
      * already in the list. Returns whether the server may have more. Throws [IOException] when the
      * request fails. Runs in turn with refreshes of the same list, so a page is never added to a
@@ -166,7 +190,7 @@ internal class StationLists(
         return gate.exclusive(key) {
             val stored = dao.list(key) ?: return@exclusive false
             val offset = stored.nextOffset ?: return@exclusive false
-            val page = api.listPage(list, offset)
+            val page = api.listPage(list, offset, asTyped = key in asTyped)
             database.withTransaction {
                 val first = (dao.lastPosition(stored.id) ?: -1) + 1
                 database.storeFromRadioBrowser(page.stations)
@@ -381,23 +405,24 @@ internal class RoomStationRepository(
      * The IDs of the saved stations that [list] finds, in the order a search shows them, at once
      * and each time they change; null when [list] looks through neither the saved stations nor the
      * Icecast directory's list. A search by name with no filter looks through both (docs/data.md,
-     * search): a saved station matches when its name holds the text, ignoring case and accents, as
-     * radio-browser matches names, and they are sorted by name in the process's language. Neither a
-     * saved station nor an Icecast entry has a country, language or genre to match a filter.
+     * search): a saved station matches when its name holds every word of the text, in the order
+     * typed, ignoring case and accents, as radio-browser matches names, and they are sorted by name
+     * in the process's language. Neither a saved station nor an Icecast entry has a country,
+     * language or genre to match a filter.
      */
     private fun savedMatches(list: ListKey): Flow<List<String>?> {
         if (list !is ListKey.Search) return flowOf(null)
         // Only a search with no filter, which has text enough (ListKey.Search), looks through them.
         if (list.country != null || list.language != null || list.tag != null) return flowOf(null)
-        val text =
-            plainText(list.text).ifEmpty {
+        val words =
+            searchWords(list.text).map(::plainText).ifEmpty {
                 return flowOf(null)
             }
         return dao.savedStations()
             .map { saved ->
                 val names = Collator.getInstance()
                 saved
-                    .filter { text in plainText(it.name) }
+                    .filter { holdsInOrder(plainText(it.name), words) }
                     .sortedWith { a, b -> names.compare(a.name, b.name) }
                     .map { it.id }
             }
@@ -582,6 +607,17 @@ private fun <T : Any> failedRows(
             }
         }
         .flow
+
+/** Whether [name] holds each of [words], in their order, each after the end of the one before. */
+private fun holdsInOrder(name: String, words: List<String>): Boolean {
+    var from = 0
+    for (word in words) {
+        val at = name.indexOf(word, from)
+        if (at < 0) return false
+        from = at + word.length
+    }
+    return true
+}
 
 /**
  * The query of the Icecast entries' text index for a search's [text] (docs/data.md, search): each

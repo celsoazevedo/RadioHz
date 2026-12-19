@@ -91,12 +91,18 @@ class RadioBrowserApiTest {
     @Test
     fun searchValuesArePercentEncodedAsUtf8() = runTest {
         server.enqueue("[]")
+        server.enqueue("[]")
+        val search =
+            ListKey.Search(text = "são paulo & co", language = Language("pt", "portuguese"))
 
-        api.listPage(
-            ListKey.Search(text = "são paulo & co", language = Language("pt", "portuguese")),
-            offset = 0,
+        api.listPage(search, offset = 0)
+        api.listPage(search, offset = 0, asTyped = true)
+
+        assertEquals(
+            "/json/stations/search?name=s%C3%A3o%25paulo%25%26%25co&language=portuguese" +
+                "&languageExact=true&hidebroken=true&order=clickcount&reverse=true&offset=0&limit=50",
+            server.takeRequest().target,
         )
-
         assertEquals(
             "/json/stations/search?name=s%C3%A3o%20paulo%20%26%20co&language=portuguese" +
                 "&languageExact=true&hidebroken=true&order=clickcount&reverse=true&offset=0&limit=50",

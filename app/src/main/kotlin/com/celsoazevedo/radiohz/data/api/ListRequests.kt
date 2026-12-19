@@ -11,8 +11,11 @@ import java.util.Locale
  * users share the server's cache of each exact address. The offset and limit follow these.
  */
 
-/** The query parameters of [list] before `offset` and `limit`, in their fixed order. */
-internal fun listQuery(list: ListKey): List<Pair<String, String>> =
+/**
+ * The query parameters of [list] before `offset` and `limit`, in their fixed order. [asTyped] asks
+ * a search with its text as typed rather than its words joined: the fallback ([hasFallback]).
+ */
+internal fun listQuery(list: ListKey, asTyped: Boolean = false): List<Pair<String, String>> =
     when (list) {
         is ListKey.PopularInCountry -> listOf(country(list.country.code)) + popular()
         ListKey.PopularWorldwide -> popular()
@@ -22,7 +25,7 @@ internal fun listQuery(list: ListKey): List<Pair<String, String>> =
         is ListKey.Genre -> tag(list.tag) + popular()
         is ListKey.Search ->
             buildList {
-                list.text.trim().takeIf { it.isNotEmpty() }?.let { add("name" to it) }
+                searchName(list.text, asTyped)?.let { add("name" to it) }
                 list.country?.let { add(country(it.code)) }
                 list.language?.let { addAll(language(it)) }
                 list.tag?.let { addAll(tag(it)) }
@@ -33,6 +36,36 @@ internal fun listQuery(list: ListKey): List<Pair<String, String>> =
                 }
             }
     }
+
+/**
+ * The `name` sent for a search's [text], or null for none. radio-browser matches it with SQL's
+ * `LIKE` and does not escape it, so `%` stands for any run of characters (docs/data.md, search):
+ * the words joined by `%` find the names that hold each of them, in the order typed. The `%` and
+ * `_` the user typed are removed first, so that they are never wildcards. [asTyped] gives the text
+ * instead, trimmed, without them.
+ */
+private fun searchName(text: String, asTyped: Boolean): String? {
+    val words = searchWords(text)
+    if (words.isEmpty()) return null
+    return if (asTyped) text.replace(WILDCARDS, "").trim() else words.joinToString("%")
+}
+
+/** The words of a search's [text]: split on white space, without `%` and `_`. */
+internal fun searchWords(text: String): List<String> =
+    text.replace(WILDCARDS, "").split(WHITE_SPACE).filter { it.isNotEmpty() }
+
+/**
+ * Whether [list] is a search of two or more words, whose first page, when it is empty, is asked for
+ * once more with the text as typed, in case radio-browser no longer reads `%` as a wildcard.
+ */
+internal fun hasFallback(list: ListKey): Boolean =
+    list is ListKey.Search && searchWords(list.text).size > 1
+
+/** The characters radio-browser's name match reads as wildcards. */
+private val WILDCARDS = Regex("[%_]")
+
+/** A run of white space of any kind. */
+private val WHITE_SPACE = Regex("(?U)\\s+")
 
 /**
  * The list key as stored in the `lists` table: its query without offset and limit, each name and
