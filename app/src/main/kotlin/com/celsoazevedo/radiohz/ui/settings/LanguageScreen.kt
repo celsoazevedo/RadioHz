@@ -9,7 +9,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -47,14 +50,18 @@ fun LanguageScreen(navigator: Navigator) {
     val locale = LocalConfiguration.current.locales[0]
     // A choice applies by creating the activity again, so they are read once.
     val languages = remember(context) { Languages(context, locale) }
+    // Android creates the activity again only when the choice changes its configuration: not for
+    // the device's own language, nor for Automatic after it. So the page keeps the choice itself.
+    var chosen by remember(languages) { mutableStateOf(languages.chosen) }
     SubPage(
         Destination.Language,
         stringResource(R.string.settings_language),
         navigator::back,
     ) { padding ->
         val choose = { language: Locale? ->
-            if (language != languages.chosen && activity != null) {
+            if (language != chosen && activity != null) {
                 chooseLanguage(activity, language)
+                chosen = language
             }
         }
         // Under the header, so that no row scrolls up behind it; clear of the system bars at its
@@ -69,7 +76,7 @@ fun LanguageScreen(navigator: Navigator) {
                     ChoiceRow(
                         label = stringResource(R.string.language_automatic),
                         detail = stringResource(R.string.language_automatic_detail),
-                        selected = languages.chosen == null,
+                        selected = chosen == null,
                         onClick = { choose(null) },
                     )
                 }
@@ -82,7 +89,7 @@ fun LanguageScreen(navigator: Navigator) {
                     ChoiceRow(
                         label = appLanguageName(language, languages.translations),
                         labelLocale = language,
-                        selected = language == languages.chosen,
+                        selected = language == chosen,
                         onClick = { choose(language) },
                     )
                 }
