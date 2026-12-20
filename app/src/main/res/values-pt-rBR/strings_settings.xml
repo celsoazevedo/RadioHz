@@ -211,7 +211,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">O diretório principal. Sempre usado.</string>
     <string name="sources_icecast">Diretório Icecast</string>
-    <string name="sources_icecast_detail">Adiciona transmissões do diretório Icecast aos resultados da sua busca. A lista dele, de cerca de 9 MB, é baixada de tempos em tempos enquanto você usa o app. As transmissões que você toca ou adiciona aos favoritos são mantidas neste dispositivo.</string>
+    <string name="sources_icecast_detail">Adiciona transmissões do diretório Icecast aos resultados da sua busca. A lista dele, de cerca de 10MB, é baixada de tempos em tempos enquanto você usa o app. As transmissões que você toca ou adiciona aos favoritos são mantidas neste dispositivo.</string>
     <string name="sources_icecast_update">Atualizar a lista</string>
     <string name="sources_icecast_every_week">Toda semana</string>
     <string name="sources_icecast_every_2_weeks">A cada 2 semanas</string>

@@ -211,7 +211,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">فهرست اصلی. همیشه استفاده می‌شود.</string>
     <string name="sources_icecast">فهرست Icecast</string>
-    <string name="sources_icecast_detail">جریان‌های فهرست Icecast را به نتایج جستجوی شما می‌افزاید. فهرست آن، حدود ۹ مگابایت، هر از چندگاهی هنگام استفاده از برنامه بارگیری می‌شود. جریان‌هایی که پخش می‌کنید یا به علاقه‌مندی‌ها می‌افزایید روی این دستگاه حفظ می‌شوند.</string>
+    <string name="sources_icecast_detail">جریان‌های فهرست Icecast را به نتایج جستجوی شما می‌افزاید. فهرست آن، حدود ۱۰MB، هر از چندگاهی هنگام استفاده از برنامه بارگیری می‌شود. جریان‌هایی که پخش می‌کنید یا به علاقه‌مندی‌ها می‌افزایید روی این دستگاه حفظ می‌شوند.</string>
     <string name="sources_icecast_update">به‌روزرسانی فهرست</string>
     <string name="sources_icecast_every_week">هر هفته</string>
     <string name="sources_icecast_every_2_weeks">هر ۲ هفته</string>

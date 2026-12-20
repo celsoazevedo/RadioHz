@@ -212,7 +212,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">Основной каталог. Используется всегда.</string>
     <string name="sources_icecast">Каталог Icecast</string>
-    <string name="sources_icecast_detail">Добавляет в результаты поиска потоки из каталога Icecast. Его список, около 9 МБ, время от времени загружается, пока вы пользуетесь приложением. Потоки, которые вы воспроизводите или добавляете в избранное, сохраняются на этом устройстве.</string>
+    <string name="sources_icecast_detail">Добавляет в результаты поиска потоки из каталога Icecast. Его список, около 10МБ, время от времени загружается, пока вы пользуетесь приложением. Потоки, которые вы воспроизводите или добавляете в избранное, сохраняются на этом устройстве.</string>
     <string name="sources_icecast_update">Обновлять список</string>
     <string name="sources_icecast_every_week">Каждую неделю</string>
     <string name="sources_icecast_every_2_weeks">Каждые 2 недели</string>

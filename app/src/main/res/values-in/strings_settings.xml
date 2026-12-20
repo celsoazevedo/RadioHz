@@ -209,7 +209,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">Direktori utama. Selalu digunakan.</string>
     <string name="sources_icecast">Direktori Icecast</string>
-    <string name="sources_icecast_detail">Menambahkan stream dari direktori Icecast ke hasil pencarian Anda. Daftarnya, sekitar 9 MB, diunduh dari waktu ke waktu saat Anda menggunakan aplikasi. Stream yang Anda putar atau tambahkan ke favorit tetap disimpan di perangkat ini.</string>
+    <string name="sources_icecast_detail">Menambahkan stream dari direktori Icecast ke hasil pencarian Anda. Daftarnya, sekitar 10MB, diunduh dari waktu ke waktu saat Anda menggunakan aplikasi. Stream yang Anda putar atau tambahkan ke favorit tetap disimpan di perangkat ini.</string>
     <string name="sources_icecast_update">Perbarui daftar</string>
     <string name="sources_icecast_every_week">Setiap minggu</string>
     <string name="sources_icecast_every_2_weeks">Setiap 2 minggu</string>

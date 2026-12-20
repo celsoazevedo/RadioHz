@@ -20,7 +20,7 @@
     <string name="licences_intro">RadioHz is built with these open-source libraries, each under the license named with it.</string>
     <string name="licences_texts">License texts</string>
     <string name="licence_text_error">Could not read the license</string>
-    <string name="sources_icecast_detail">Adds streams from the Icecast directory to your search results. Its list, about 9 MB, is downloaded from time to time while you use the app. Streams you play or add to your favorites are kept on this device.</string>
+    <string name="sources_icecast_detail">Adds streams from the Icecast directory to your search results. Its list, around 10MB, is downloaded from time to time while you use the app. Streams you play or add to your favorites are kept on this device.</string>
     <string name="sources_delete_text">%1$s will be deleted from this device, with its favorite, its listening history and its tracks. Its recordings will stay in Music/RadioHz. This cannot be undone.</string>
     <string name="station_form_added">%1$s added to favorites. Help others find this station: add it to Radio Browser.</string>
 </resources>

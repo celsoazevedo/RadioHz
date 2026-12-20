@@ -209,7 +209,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">主要目录。始终使用。</string>
     <string name="sources_icecast">Icecast 目录</string>
-    <string name="sources_icecast_detail">将 Icecast 目录中的流媒体添加到您的搜索结果中。其列表约 9 MB，会在您使用应用期间不时下载。您播放或添加到收藏的流媒体会保留在此设备上。</string>
+    <string name="sources_icecast_detail">将 Icecast 目录中的流媒体添加到您的搜索结果中。其列表约 10MB，会在您使用应用期间不时下载。您播放或添加到收藏的流媒体会保留在此设备上。</string>
     <string name="sources_icecast_update">更新列表</string>
     <string name="sources_icecast_every_week">每周</string>
     <string name="sources_icecast_every_2_weeks">每 2 周</string>

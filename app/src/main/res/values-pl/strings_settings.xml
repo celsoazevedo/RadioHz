@@ -212,7 +212,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">Katalog główny. Zawsze używany.</string>
     <string name="sources_icecast">Katalog Icecast</string>
-    <string name="sources_icecast_detail">Dodaje strumienie z katalogu Icecast do wyników wyszukiwania. Jego lista, około 9 MB, jest co jakiś czas pobierana podczas korzystania z aplikacji. Strumienie, które odtwarzasz lub dodasz do ulubionych, są przechowywane na tym urządzeniu.</string>
+    <string name="sources_icecast_detail">Dodaje strumienie z katalogu Icecast do wyników wyszukiwania. Jego lista, około 10MB, jest co jakiś czas pobierana podczas korzystania z aplikacji. Strumienie, które odtwarzasz lub dodasz do ulubionych, są przechowywane na tym urządzeniu.</string>
     <string name="sources_icecast_update">Aktualizuj listę</string>
     <string name="sources_icecast_every_week">Co tydzień</string>
     <string name="sources_icecast_every_2_weeks">Co 2 tygodnie</string>

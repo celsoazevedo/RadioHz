@@ -212,7 +212,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">Le répertoire principal. Toujours utilisé.</string>
     <string name="sources_icecast">Répertoire Icecast</string>
-    <string name="sources_icecast_detail">Ajoute des flux du répertoire Icecast à vos résultats de recherche. Sa liste, d\'environ 9 Mo, est téléchargée de temps en temps pendant que vous utilisez l\'application. Les flux que vous lisez ou ajoutez à vos favoris sont conservés sur cet appareil.</string>
+    <string name="sources_icecast_detail">Ajoute des flux du répertoire Icecast à vos résultats de recherche. Sa liste, d\'environ 10Mo, est téléchargée de temps en temps pendant que vous utilisez l\'application. Les flux que vous lisez ou ajoutez à vos favoris sont conservés sur cet appareil.</string>
     <string name="sources_icecast_update">Mettre à jour la liste</string>
     <string name="sources_icecast_every_week">Chaque semaine</string>
     <string name="sources_icecast_every_2_weeks">Toutes les 2 semaines</string>
