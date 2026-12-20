@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.data
 import com.celsoazevedo.radiohz.data.db.FavouriteRow
 import com.celsoazevedo.radiohz.data.db.RecordingRow
 import com.celsoazevedo.radiohz.data.db.SessionRow
+import com.celsoazevedo.radiohz.data.db.StationConversionEntity
 import com.celsoazevedo.radiohz.data.db.StationEntity
 import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.db.TrackRow
@@ -12,7 +13,9 @@ import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
 import com.celsoazevedo.radiohz.data.model.Session
 import com.celsoazevedo.radiohz.data.model.Song
+import com.celsoazevedo.radiohz.data.model.SourceFormat
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.data.model.Track
 import kotlin.time.Duration.Companion.milliseconds
@@ -73,7 +76,14 @@ internal fun RecordingRow.toModel() =
         inProgress = inProgress,
         place = recordingPlace(place),
         volume = volume,
+        convertedFrom = sourceFormatOrNull(convertedFrom),
     )
+
+internal fun StationConversionEntity.toModel() =
+    StationConversion(stationId, changesFormat, changeMessages, conversionMessages)
+
+internal fun StationConversion.toEntity() =
+    StationConversionEntity(stationId, changesFormat, changeMessages, conversionMessages)
 
 /**
  * The `format` column's value for [format], the file's extension: `mp3`, `aac`, `opus`, `ogg` or
@@ -99,6 +109,25 @@ internal fun storedPlace(place: RecordingPlace): String =
         RecordingPlace.UsbDrive -> "usb"
         RecordingPlace.Folder -> "folder"
     }
+
+/**
+ * The `converted_from` column's value for [format]: `mp3`, `aac`, `aac_plus`, `vorbis`, `opus`,
+ * `flac` or `other` (docs/data.md, schema).
+ */
+internal fun storedSourceFormat(format: SourceFormat): String =
+    when (format) {
+        SourceFormat.Mp3 -> "mp3"
+        SourceFormat.Aac -> "aac"
+        SourceFormat.AacPlus -> "aac_plus"
+        SourceFormat.Vorbis -> "vorbis"
+        SourceFormat.Opus -> "opus"
+        SourceFormat.Flac -> "flac"
+        SourceFormat.Other -> "other"
+    }
+
+/** The format stored as [stored] in the `converted_from` column, or null when it is none. */
+internal fun sourceFormatOrNull(stored: String?): SourceFormat? =
+    SourceFormat.entries.firstOrNull { storedSourceFormat(it) == stored }
 
 /** The place stored as [stored], in the `place` column or the setting, or null if none is. */
 internal fun recordingPlaceOrNull(stored: String?): RecordingPlace? =

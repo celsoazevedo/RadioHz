@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.data
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.RecordingEntity
 import com.celsoazevedo.radiohz.data.db.RecordingRow
+import com.celsoazevedo.radiohz.data.db.StationConversionEntity
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
@@ -56,6 +57,7 @@ internal class RoomRecordingIndex(
                 inProgress = true,
                 place = storedPlace(place),
                 volume = volume,
+                convertedFrom = convertedFrom?.let(::storedSourceFormat),
             ),
         )
 
@@ -82,7 +84,9 @@ internal class RoomRecordingIndex(
             .firstOrNull { recordingFileName(file.startedAt, it.name, file.extension) == file.name }
             ?.id
 
-    override suspend fun conversions(): List<StationConversion> = emptyList()
+    override suspend fun conversions(): List<StationConversion> =
+        dao.conversions().map(StationConversionEntity::toModel)
 
-    override suspend fun saveConversion(conversion: StationConversion) = Unit
+    override suspend fun saveConversion(conversion: StationConversion) =
+        dao.upsertConversion(conversion.toEntity())
 }

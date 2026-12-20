@@ -672,6 +672,7 @@ data class RecordingRow(
     @ColumnInfo(name = "in_progress") val inProgress: Boolean,
     val place: String,
     val volume: String,
+    @ColumnInfo(name = "converted_from") val convertedFrom: String?,
 )
 
 /** A station's ID and name. */
@@ -733,13 +734,25 @@ interface RecordingDao {
     )
     suspend fun stationNames(): List<StationName>
 
+    /**
+     * What the recorder has learned of every station's recordings: read whole, once, as the
+     * recorder is built.
+     */
+    @Query(CONVERSIONS) suspend fun conversions(): List<StationConversionEntity>
+
+    /** Writes [conversion] in place of what was kept for its station. */
+    @Upsert suspend fun upsertConversion(conversion: StationConversionEntity)
+
     companion object {
         /** The recordings, newest first, with their stations as shown. */
         const val RECORDINGS =
             "SELECT ${StationDao.SHOWN}, r.id AS recording_id, r.started_at, r.duration_ms, " +
-                "r.size_bytes, r.format, r.uri, r.file_name, r.in_progress, r.place, r.volume " +
+                "r.size_bytes, r.format, r.uri, r.file_name, r.in_progress, r.place, r.volume, " +
+                "r.converted_from " +
                 "FROM recordings r JOIN stations s ON s.id = r.station_id ${StationDao.EDITS} " +
                 "ORDER BY r.started_at DESC, r.id DESC"
+
+        const val CONVERSIONS = "SELECT * FROM station_conversions"
     }
 }
 

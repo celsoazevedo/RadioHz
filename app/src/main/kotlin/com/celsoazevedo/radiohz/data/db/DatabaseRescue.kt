@@ -14,8 +14,10 @@ import com.celsoazevedo.radiohz.data.image.isOwnLogo
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.recordingPlaceOrNull
 import com.celsoazevedo.radiohz.data.songOf
+import com.celsoazevedo.radiohz.data.sourceFormatOrNull
 import com.celsoazevedo.radiohz.data.stationSourceOrNull
 import com.celsoazevedo.radiohz.data.storedFormat
+import com.celsoazevedo.radiohz.data.storedSourceFormat
 import com.celsoazevedo.radiohz.data.webAddress
 import java.io.File
 import java.time.Duration
@@ -104,13 +106,15 @@ internal class RecordChecks(now: Instant) {
  * Reads the user's own data out of the database kept aside at [kept] into the empty database that
  * replaced it (docs/data.md, a damaged database): the favourites in their order, the stations the
  * user added, the user's edits of stations, the listening sessions, the tracks and the recordings
- * index, with the stations they refer to. A copy of version 1, which had no edits, loses none. Each
- * table is read in the order of its rows, a batch at a time; a batch that fails is read in smaller
- * ones down to one row, and the rows of a part that cannot be read are skipped, so that damage
- * costs only the rows it touched. A copy of another version of the schema is read as far as it has
- * the tables and columns read here: the rows of a table without them all are lost, and the tables
- * and columns it has besides are left. Every value passes [checks]; a row that fails them, or whose
- * station could not be read, is lost. The kept copy is only read.
+ * index, with the stations they refer to. A copy of version 1, which had no edits, loses none, and
+ * its recordings, which had no format converted from, come back converted from none. What the
+ * recorder learned of each station's recordings is not read: it is learned again. Each table is
+ * read in the order of its rows, a batch at a time; a batch that fails is read in smaller ones down
+ * to one row, and the rows of a part that cannot be read are skipped, so that damage costs only the
+ * rows it touched. A copy of another version of the schema is read as far as it has the tables and
+ * columns read here: the rows of a table without them all are lost, and the tables and columns it
+ * has besides are left. Every value passes [checks]; a row that fails them, or whose station could
+ * not be read, is lost. The kept copy is only read.
  */
 internal class DatabaseRescue(private val kept: File, private val checks: RecordChecks) {
     private var favouritesLost = false
@@ -188,7 +192,13 @@ internal class DatabaseRescue(private val kept: File, private val checks: Record
         }
         if (badSessions) historyLost = true
         val recordings = mutableListOf<RecordingEntity>()
-        if (!from.eachRow("recordings", RECORDING, { it.recording() }) { recordings += it }) {
+        // A copy of version 1 has no format converted from, and its recordings still come back.
+        val recordingColumns =
+            if (from.knows("recordings", CONVERTED_FROM)) "$RECORDING, $CONVERTED_FROM"
+            else RECORDING
+        if (
+            !from.eachRow("recordings", recordingColumns, { it.recording() }) { recordings += it }
+        ) {
             historyLost = true
         }
         if (recordings.removeAll { !it.usable() }) historyLost = true
@@ -332,6 +342,7 @@ internal class DatabaseRescue(private val kept: File, private val checks: Record
         const val RECORDING =
             "id, station_id, started_at, duration_ms, size_bytes, format, uri, file_name, " +
                 "in_progress, place, volume"
+        const val CONVERTED_FROM = "converted_from"
         const val EDITS_TABLE = "station_edits"
         const val EDIT = "station_id, name, favicon, homepage"
 
@@ -524,6 +535,10 @@ private fun Cursor.recording() =
         inProgress = getInt(9) != 0,
         place = getString(10).orEmpty(),
         volume = getString(11).orEmpty(),
+        // A format the app does not know is none, and the recording is kept.
+        convertedFrom =
+            if (columnCount > 12) sourceFormatOrNull(getString(12))?.let(::storedSourceFormat)
+            else null,
     )
 
 private fun StationEntity.values() =
@@ -593,4 +608,5 @@ private fun RecordingEntity.values() =
         put("in_progress", inProgress)
         put("place", place)
         put("volume", volume)
+        put("converted_from", convertedFrom)
     }

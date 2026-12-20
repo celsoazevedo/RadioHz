@@ -36,6 +36,7 @@ import kotlinx.coroutines.Dispatchers
             SessionEntity::class,
             TrackEntity::class,
             RecordingEntity::class,
+            StationConversionEntity::class,
             LogoEntity::class,
             IcecastEntryEntity::class,
             IcecastSearchEntity::class,
@@ -92,9 +93,11 @@ abstract class RadioHzDatabase : RoomDatabase() {
 }
 
 /**
- * Version 2 adds the user's edits of stations (docs/data.md, station edits), `station_edits`, which
- * starts empty: every row of version 1 stays as it was. The statement is Room's own for the table,
- * from the exported schema 2.json.
+ * Version 2 adds the user's edits of stations (docs/data.md, station edits), `station_edits`; the
+ * format a converted recording was converted from, `recordings.converted_from`, null in every
+ * recording of version 1; and what the recorder learns of each station's recordings,
+ * `station_conversions`. Both tables start empty, and every row of version 1 stays as it was. The
+ * statements that create the tables are Room's own, from the exported schema 2.json.
  */
 internal val MIGRATION_1_2 =
     object : Migration(1, 2) {
@@ -104,6 +107,12 @@ internal val MIGRATION_1_2 =
                     "`name` TEXT, `favicon` TEXT, `homepage` TEXT, PRIMARY KEY(`station_id`), " +
                     "FOREIGN KEY(`station_id`) REFERENCES `stations`(`id`) " +
                     "ON UPDATE NO ACTION ON DELETE RESTRICT )",
+            )
+            db.execSQL("ALTER TABLE `recordings` ADD COLUMN `converted_from` TEXT")
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `station_conversions` (`station_id` TEXT NOT NULL, " +
+                    "`changes_format` INTEGER NOT NULL, `change_messages` INTEGER NOT NULL, " +
+                    "`conversion_messages` INTEGER NOT NULL, PRIMARY KEY(`station_id`))",
             )
         }
     }

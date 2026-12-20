@@ -105,7 +105,9 @@ data class TrackEntity(
  * `mp3`, `aac`, `opus`, `ogg` or `flac`; [uri] is the media store address, or in a chosen folder
  * the document address; [fileName] is the name Android gave the file. [place] is where it was
  * saved, `phone`, `sd_card`, `usb` or `folder`, and [volume] the storage volume it is on, by the
- * media store's name for it (docs/data.md, schema).
+ * media store's name for it. [convertedFrom] is the station's format a converted recording was
+ * converted from, `mp3`, `aac`, `aac_plus`, `vorbis`, `opus`, `flac` or `other`, and null for a
+ * copy and for a recording made before it was kept (docs/data.md, schema).
  */
 @Entity(
     tableName = "recordings",
@@ -132,6 +134,23 @@ data class RecordingEntity(
     @ColumnInfo(name = "in_progress") val inProgress: Boolean,
     val place: String,
     val volume: String,
+    @ColumnInfo(name = "converted_from") val convertedFrom: String? = null,
+)
+
+/**
+ * What the recorder has learned of the station [stationId]'s recordings (docs/data.md, schema):
+ * whether it [changesFormat] within one connection, so that its recordings are converted from the
+ * start, and how many times the user was told so ([changeMessages]) and told that a copy cannot
+ * hold its format ([conversionMessages]). Keyed by the station's ID alone, with no foreign key: it
+ * is kept forever, also once the station's row has gone, and refreshes, the sweep of unused
+ * stations and Clear cache never touch it.
+ */
+@Entity(tableName = "station_conversions")
+data class StationConversionEntity(
+    @PrimaryKey @ColumnInfo(name = "station_id") val stationId: String,
+    @ColumnInfo(name = "changes_format") val changesFormat: Boolean,
+    @ColumnInfo(name = "change_messages") val changeMessages: Int,
+    @ColumnInfo(name = "conversion_messages") val conversionMessages: Int,
 )
 
 /**

@@ -94,13 +94,16 @@ class MigrationTest {
     }
 
     /**
-     * Version 2 adds the user's edits of stations: a database of version 1 with rows in every table
-     * keeps each of them, the Icecast directory's text index still finds its entries, and the new
-     * table is there, empty, and takes an edit.
+     * Version 2 adds the user's edits of stations, the format a converted recording was converted
+     * from and what the recorder learns of each station's recordings: a database of version 1 with
+     * rows in every table keeps each of them, its recordings converted from nothing, the Icecast
+     * directory's text index still finds its entries, and the new tables are there, empty, and each
+     * takes a row. Room checks every table against the schema it expects as it opens the database.
      */
     @Test
     fun fromOneToTwoEveryRowIsKept() = runTest {
         createVersion(1)
+        val columns = mutableMapOf<String, String>()
         val before =
             SQLiteDatabase.openDatabase(
                     context.getDatabasePath(FILE_NAME).path,
@@ -109,21 +112,33 @@ class MigrationTest {
                 )
                 .use { db ->
                     VERSION_1_ROWS.forEach(db::execSQL)
-                    VERSION_1_TABLES.associateWith { db.rows(it) }
+                    VERSION_1_TABLES.associateWith { table ->
+                        db.rawQuery("SELECT * FROM $table LIMIT 0", null).use {
+                            columns[table] = it.columnNames.joinToString { name -> "`$name`" }
+                        }
+                        db.rows(table)
+                    }
                 }
         assertTrue(before.values.all { it.isNotEmpty() })
 
         RadioHzDatabase.build(context, { told += it }, FILE_NAME).run {
             val db = openHelper.writableDatabase
             assertEquals(2, db.version)
-            for (table in VERSION_1_TABLES) assertEquals(table, before[table], db.rows(table))
+            for (table in VERSION_1_TABLES) {
+                assertEquals(table, before[table], db.rows(table, columns.getValue(table)))
+            }
             db.query(
                     "SELECT rowid FROM icecast_search WHERE icecast_search MATCH '\"night*\"'",
                 )
                 .use { assertEquals(1, it.count) }
+            assertEquals(listOf(listOf<String?>(null)), db.rows("recordings", "converted_from"))
             assertEquals(emptyList<List<String?>>(), db.rows("station_edits"))
             stationDao().upsertEdit(StationEditEntity(STATION, "Mine", null, ""))
             assertEquals(StationEditEntity(STATION, "Mine", null, ""), stationDao().edit(STATION))
+            assertEquals(emptyList<List<String?>>(), db.rows("station_conversions"))
+            val conversion = StationConversionEntity(STATION, true, 1, 0)
+            recordingDao().upsertConversion(conversion)
+            assertEquals(listOf(conversion), recordingDao().conversions())
             close()
         }
 
@@ -132,8 +147,10 @@ class MigrationTest {
     }
 
     /** Every row of [table], each value as text, in the order of the rows. */
-    private fun SupportSQLiteDatabase.rows(table: String): List<List<String?>> =
-        query("SELECT * FROM $table ORDER BY rowid").use { it.rows() }
+    private fun SupportSQLiteDatabase.rows(
+        table: String,
+        columns: String = "*",
+    ): List<List<String?>> = query("SELECT $columns FROM $table ORDER BY rowid").use { it.rows() }
 
     private fun SQLiteDatabase.rows(table: String): List<List<String?>> =
         rawQuery("SELECT * FROM $table ORDER BY rowid", null).use { it.rows() }

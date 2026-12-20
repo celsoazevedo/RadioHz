@@ -3,7 +3,9 @@ package com.celsoazevedo.radiohz.data
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
+import com.celsoazevedo.radiohz.data.model.SourceFormat
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.testing.SampleData
 import java.time.Duration as JavaDuration
 import java.time.Instant
@@ -111,6 +113,50 @@ abstract class RecordingIndexContract {
         index.remove(first)
 
         assertEquals(listOf(second), index.recordings.first { it.size == 1 }.map { it.id })
+    }
+
+    @Test
+    fun aConvertedRecordingKeepsTheFormatItWasConvertedFrom() = runTest {
+        givenStored(station)
+        val copy = phoneRecording(station, earlier, URI_1, "a.mp3")
+        val converted =
+            index.add(
+                station.id,
+                later,
+                RecordingFormat.Opus,
+                RecordingPlace.Phone,
+                "external_primary",
+                URI_2,
+                "b.opus",
+                convertedFrom = SourceFormat.AacPlus,
+            )
+
+        val recordings = index.recordings.first { it.size == 2 }.associateBy { it.id }
+
+        assertEquals(null, recordings.getValue(copy).convertedFrom)
+        assertEquals(SourceFormat.AacPlus, recordings.getValue(converted).convertedFrom)
+    }
+
+    @Test
+    fun startsWithNoConversions() = runTest {
+        assertEquals(emptyList<StationConversion>(), index.conversions())
+    }
+
+    /** One record per station, each save in place of the last, every station's read at once. */
+    @Test
+    fun aConversionIsKeptPerStationInPlaceOfTheLast() = runTest {
+        val first = StationConversion(station.id, changesFormat = true, changeMessages = 1)
+        val other = StationConversion(SampleData.meadowTalk.id, conversionMessages = 1)
+        index.saveConversion(first)
+        index.saveConversion(other)
+
+        index.saveConversion(first.copy(changeMessages = 2))
+
+        assertEquals(
+            setOf(first.copy(changeMessages = 2), other),
+            index.conversions().toSet(),
+        )
+        assertEquals(2, index.conversions().size)
     }
 
     /** Adds a recording of [station] in progress on the phone, started [at]. */

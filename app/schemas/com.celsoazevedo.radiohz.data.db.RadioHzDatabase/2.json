@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "f9431b8321bdf630931cf56f2a00608a",
+    "identityHash": "ee930dd2e72282d46af66444b43d6468",
     "entities": [
       {
         "tableName": "stations",
@@ -660,7 +660,7 @@
       },
       {
         "tableName": "recordings",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `station_id` TEXT NOT NULL, `started_at` INTEGER NOT NULL, `duration_ms` INTEGER NOT NULL, `size_bytes` INTEGER NOT NULL, `format` TEXT NOT NULL, `uri` TEXT NOT NULL, `file_name` TEXT NOT NULL, `in_progress` INTEGER NOT NULL, `place` TEXT NOT NULL, `volume` TEXT NOT NULL, FOREIGN KEY(`station_id`) REFERENCES `stations`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `station_id` TEXT NOT NULL, `started_at` INTEGER NOT NULL, `duration_ms` INTEGER NOT NULL, `size_bytes` INTEGER NOT NULL, `format` TEXT NOT NULL, `uri` TEXT NOT NULL, `file_name` TEXT NOT NULL, `in_progress` INTEGER NOT NULL, `place` TEXT NOT NULL, `volume` TEXT NOT NULL, `converted_from` TEXT, FOREIGN KEY(`station_id`) REFERENCES `stations`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
         "fields": [
           {
             "fieldPath": "id",
@@ -727,6 +727,11 @@
             "columnName": "volume",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "convertedFrom",
+            "columnName": "converted_from",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -768,6 +773,42 @@
             ]
           }
         ]
+      },
+      {
+        "tableName": "station_conversions",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`station_id` TEXT NOT NULL, `changes_format` INTEGER NOT NULL, `change_messages` INTEGER NOT NULL, `conversion_messages` INTEGER NOT NULL, PRIMARY KEY(`station_id`))",
+        "fields": [
+          {
+            "fieldPath": "stationId",
+            "columnName": "station_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "changesFormat",
+            "columnName": "changes_format",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "changeMessages",
+            "columnName": "change_messages",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "conversionMessages",
+            "columnName": "conversion_messages",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "station_id"
+          ]
+        }
       },
       {
         "tableName": "logos",
@@ -925,7 +966,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f9431b8321bdf630931cf56f2a00608a')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ee930dd2e72282d46af66444b43d6468')"
     ]
   }
 }
