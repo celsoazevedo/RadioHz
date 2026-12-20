@@ -341,7 +341,7 @@ class FavouritesScreenReaderTest {
     }
 
     @Test
-    fun thePressAndHoldMenuReadsItsFourItems() {
+    fun thePressAndHoldMenuReadsItsFiveItems() {
         compose.showFavourites(graph)
         val page = heard()
 
@@ -351,6 +351,7 @@ class FavouritesScreenReaderTest {
             listOf(
                 "Select {click}",
                 "Play {click}",
+                "Edit station {click}",
                 "Reorder {click}",
                 "Remove from favourites {click}",
             ),
@@ -649,6 +650,7 @@ class FavouritesScreenReaderTest {
         hold(Key.Enter)
 
         compose.onNodeWithText("Reorder").assertExists()
+        compose.onNodeWithText("Edit station").assertExists()
         assertEquals(emptyList<Command>(), graph.player.commands)
         pressInWindow(window = 1, KeyEvent.KEYCODE_ESCAPE)
         compose.onNodeWithText("Reorder").assertDoesNotExist()
@@ -664,6 +666,7 @@ class FavouritesScreenReaderTest {
         hold(Key.DirectionCenter)
 
         compose.onNodeWithText("Reorder").assertExists()
+        compose.onNodeWithText("Edit station").assertExists()
         assertEquals(emptyList<Command>(), graph.player.commands)
         pressInWindow(window = 1, KeyEvent.KEYCODE_BACK)
         compose.onNodeWithText("Reorder").assertDoesNotExist()

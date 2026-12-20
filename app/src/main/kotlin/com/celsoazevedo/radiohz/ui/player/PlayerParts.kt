@@ -105,6 +105,7 @@ import com.celsoazevedo.radiohz.ui.format.stationDetails
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Features
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
+import com.celsoazevedo.radiohz.ui.navigation.editStationPage
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
 import com.celsoazevedo.radiohz.ui.theme.Motion
@@ -1038,11 +1039,11 @@ internal fun SongsPlayedLink(stationName: String, onClick: () -> Unit) {
 
 /**
  * The player's three-dot menu for [item], what is loaded: in a section of their own, Visit website,
- * when the station has a website the app may open, then Station details for a live station, or
- * Recording details for a saved recording, each opened with [navigator]; then the app menu's
- * sections. With nothing loaded, only the app menu's: a section left empty is not shown. Open while
- * [expanded] is true. Its button is labelled "More options for Now playing", so that it reads apart
- * from the three-dot button of the page beside the pane.
+ * when the station has a website the app may open, then Station details and Edit station for a live
+ * station, or Recording details for a saved recording, each opened with [navigator]; then the app
+ * menu's sections. With nothing loaded, only the app menu's: a section left empty is not shown.
+ * Open while [expanded] is true. Its button is labelled "More options for Now playing", so that it
+ * reads apart from the three-dot button of the page beside the pane.
  */
 @Composable
 internal fun PlayerMenu(item: PlayerItem?, expanded: MutableState<Boolean>, navigator: Navigator) {
@@ -1073,6 +1074,12 @@ internal fun PlayerMenu(item: PlayerItem?, expanded: MutableState<Boolean>, navi
                         ) {
                             close()
                             navigator.navigate(Destination.StationDetails(station.id))
+                        }
+                    },
+                    (item as? PlayerItem.LiveStation)?.let {
+                        MenuEntry(stringResource(R.string.edit_station), R.drawable.ic_edit) {
+                            close()
+                            navigator.navigate(editStationPage(station))
                         }
                     },
                     (item as? PlayerItem.SavedRecording)?.let {

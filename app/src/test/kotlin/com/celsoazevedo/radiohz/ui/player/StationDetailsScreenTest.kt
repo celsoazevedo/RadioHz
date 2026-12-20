@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.StationEdit
 import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
@@ -22,6 +24,7 @@ import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.assertAccessible
 import com.celsoazevedo.radiohz.testing.screenReaderStops
 import com.celsoazevedo.radiohz.ui.components.clipboardText
+import com.celsoazevedo.radiohz.ui.navigation.Destination
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -33,8 +36,9 @@ import org.robolectric.annotation.Config
 
 /**
  * A station's details page (docs/features/player.md, station details): its groups and fields, the
- * fields of radio-browser's record coming as it arrives, a saved station's two groups, copying,
- * View on Radio Browser and Back. The clock is at [SampleData.NOW] in UTC.
+ * fields of radio-browser's record coming as it arrives, a saved station's two groups, the fields
+ * the user edited, copying, the edit button, View on Radio Browser and Back. The clock is at
+ * [SampleData.NOW] in UTC.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
@@ -152,6 +156,156 @@ class StationDetailsScreenTest {
         compose.assertAccessible()
     }
 
+    /**
+     * A logo that is an image from the device reads so, never as its internal name, and Copy copies
+     * what is shown.
+     */
+    @Test
+    fun aLogoFromTheDeviceShowsInWords() {
+        val logo = "own-logo:" + "0".repeat(64)
+        graph.stations.put(station.copy(source = StationSource.Own, favicon = logo))
+        show()
+
+        field("Logo address", "Image from this device").assertIsDisplayed()
+        compose.onNodeWithText(logo).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Copy Logo address").performClick()
+        compose.waitForIdle()
+        assertEquals("Image from this device", clipboardText())
+    }
+
+    /**
+     * The header's edit button opens the page that edits the station: the Edit station page for one
+     * from radio-browser or the Icecast directory, the form of one the user added.
+     */
+    @Test
+    fun theEditButtonOpensThePageThatEditsTheStation() {
+        show()
+        compose.assertAccessible()
+
+        for (source in StationSource.entries) {
+            graph.stations.put(station.copy(source = source))
+            compose.waitForIdle()
+            compose.onNodeWithContentDescription("Edit station").performClick()
+        }
+
+        assertEquals(
+            StationSource.entries.map {
+                if (it == StationSource.Own) Destination.StationForm(station.id)
+                else Destination.EditStation(station.id)
+            },
+            navigator.calls,
+        )
+    }
+
+    /** The edit button comes after Back and the title, in the header. */
+    @Test
+    fun theEditButtonIsInTheHeaderAfterTheTitle() {
+        show()
+
+        val stops = compose.screenReaderStops()
+        val title = stops.indexOf("Harbour Jazz [heading]")
+        assertTrue(stops.joinToString("\n"), title > stops.indexOf("Back [button] {click}"))
+        assertEquals("Edit station [button] {click}", stops[title + 1])
+    }
+
+    /**
+     * A field the user edited says so in its name, shows the edit, and under it radio-browser's
+     * value; the page is headed by the name shown. A field not edited is as it was.
+     */
+    @Test
+    fun anEditedFieldSaysSoWithTheSourcesValueUnderIt() {
+        graph.stationEdits.put(
+            StationEdit(station.id, name = "Riverside", favicon = "own-logo:" + "0".repeat(64)),
+        )
+        show()
+
+        compose
+            .onNode(
+                hasText("Riverside") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading),
+            )
+            .assertIsDisplayed()
+        field("Name · Edited", "Riverside").assert(hasText("Radio Browser: Harbour Jazz"))
+        field("Logo address · Edited", "Image from this device")
+            .assert(hasText("Radio Browser: https://logos.example/harbour-jazz.png"))
+        field("Website", "https://stations.example/0001").assertIsDisplayed()
+        compose.onNodeWithText("Website · Edited").assertDoesNotExist()
+        compose.onNodeWithText("Name", useUnmergedTree = true).assertDoesNotExist()
+        compose.assertAccessible()
+    }
+
+    /** Each edited row reads its name, the value shown and the source's value as one item. */
+    @Test
+    fun anEditedRowReadsAsOneItemThenItsButton() {
+        graph.stationEdits.put(StationEdit(station.id, name = "Riverside"))
+        show()
+
+        val stops = compose.screenReaderStops()
+        val row = stops.indexOf("Name · Edited, Riverside, Radio Browser: Harbour Jazz")
+        assertTrue(stops.joinToString("\n"), row >= 0)
+        assertEquals("Copy Name [button] {click}", stops[row + 1])
+    }
+
+    /** Copy copies the value shown, the edit, not the source's. */
+    @Test
+    fun copyCopiesTheValueShown() {
+        graph.stationEdits.put(StationEdit(station.id, name = "Riverside"))
+        show()
+
+        compose.onNodeWithContentDescription("Copy Name").performClick()
+        compose.waitForIdle()
+
+        assertEquals("Riverside", clipboardText())
+    }
+
+    /**
+     * For a station from the Icecast directory the line under an edit names the directory; a
+     * website removed shows no value and no copy button, with the directory's under its name.
+     */
+    @Test
+    fun anIcecastStationsEditsShowTheDirectorysValues() {
+        graph.stations.put(station.copy(source = StationSource.Icecast))
+        graph.stationEdits.put(StationEdit(station.id, name = "Riverside", homepage = ""))
+        show()
+
+        field("Name · Edited", "Riverside").assert(hasText("Icecast directory: Harbour Jazz"))
+        compose
+            .onNode(hasText("Website · Edited"))
+            .assert(hasText("Icecast directory: https://stations.example/0001"))
+        compose.onNodeWithContentDescription("Copy Website").assertDoesNotExist()
+        compose.assertAccessible()
+    }
+
+    /** A source with no value for the field says it has none. */
+    @Test
+    fun aSourceWithNoValueSaysNone() {
+        val logo = "https://logos.example/meadow.png"
+        graph.stationEdits.put(StationEdit(SampleData.meadowTalk.id, favicon = logo))
+        show(SampleData.meadowTalk.id)
+
+        field("Logo address · Edited", logo).assert(hasText("Radio Browser: none"))
+    }
+
+    /** An edit that is the source's value is not marked. */
+    @Test
+    fun anEditThatIsTheSourcesValueIsNotMarked() {
+        graph.stationEdits.put(StationEdit(station.id, name = station.name))
+        show()
+
+        field("Name", "Harbour Jazz").assertIsDisplayed()
+        compose.onNodeWithText("Name · Edited").assertDoesNotExist()
+        compose.onNodeWithText("Radio Browser: Harbour Jazz").assertDoesNotExist()
+    }
+
+    /** The source's value in the line under an edit is isolated, as a name in a sentence is. */
+    @Test
+    fun theSourcesValueIsIsolated() {
+        val arabic = SampleData.rightToLeft
+        graph.stationEdits.put(StationEdit(arabic.id, name = "Radio"))
+        show(arabic.id)
+
+        field("Name · Edited", "Radio").assert(hasText("Radio Browser: \u2068${arabic.name}\u2069"))
+    }
+
     /** A field with no value is left out: Meadow Talk has no logo and no region. */
     @Test
     fun aFieldWithNoValueIsLeftOut() {
@@ -232,6 +386,20 @@ class StationDetailsScreenTest {
         show()
 
         field("Resolved address", "https://streams.example/0001/live").assertIsDisplayed()
+        compose.assertAccessible()
+    }
+
+    /** At 200% an edited field shows whole, its source's value too, and the page stays usable. */
+    @Test
+    @Config(fontScale = 2f)
+    fun atLargeTextAnEditedFieldShowsWhole() {
+        graph.stationEdits.put(
+            StationEdit(station.id, name = "Riverside", favicon = "own-logo:" + "0".repeat(64)),
+        )
+        show()
+
+        field("Logo address · Edited", "Image from this device")
+            .assert(hasText("Radio Browser: https://logos.example/harbour-jazz.png"))
         compose.assertAccessible()
     }
 }

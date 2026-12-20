@@ -7,17 +7,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.data.image.isOwnLogo
 import com.celsoazevedo.radiohz.data.model.Country
+import com.celsoazevedo.radiohz.data.model.EditedStation
 import com.celsoazevedo.radiohz.data.model.RadioBrowserDetails
-import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.ui.components.CopyButton
 import com.celsoazevedo.radiohz.ui.components.Group
@@ -30,9 +37,11 @@ import com.celsoazevedo.radiohz.ui.components.rememberWebPageOpener
 import com.celsoazevedo.radiohz.ui.format.TimeFormats
 import com.celsoazevedo.radiohz.ui.format.bitrateLabel
 import com.celsoazevedo.radiohz.ui.format.countryName
+import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
+import com.celsoazevedo.radiohz.ui.navigation.editStationPage
 import com.celsoazevedo.radiohz.ui.settings.radioBrowserStationAddress
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import java.text.NumberFormat
@@ -40,11 +49,12 @@ import java.util.Locale
 
 /**
  * A station's details (docs/features/player.md, station details), the page the player's menu opens
- * for a live station: headed by its name, first View on Radio Browser for one of radio-browser's
- * stations, then what the app knows of it in three groups, the station, its stream and, for such a
- * station, the directory's, each field a row with its name, its value and a button that copies the
- * value. A field with no value is left out. The stored fields show at once; those only
- * radio-browser's record has come in their rows as it arrives, and stay out when it does not.
+ * for a live station: headed by its name as shown, with the user's edit, and Edit station, which
+ * opens the page that edits it with [navigator]; first View on Radio Browser for one of
+ * radio-browser's stations, then what the app knows of it in three groups, the station, its stream
+ * and, for such a station, the directory's, each field a row with its name, its value and a button
+ * that copies the value. A field with no value is left out. The stored fields show at once; those
+ * only radio-browser's record has come in their rows as it arrives, and stay out when it does not.
  */
 @Composable
 fun StationDetailsScreen(
@@ -53,12 +63,18 @@ fun StationDetailsScreen(
     navigator: Navigator,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
-    val station = state.station
+    val edited = state.station
+    val station = edited?.shown
     SubPage(
         key,
         station?.name?.takeIf { it.isNotEmpty() }
             ?: stringResource(R.string.player_station_details),
         navigator::back,
+        // Once the station is read, which says which page edits it.
+        actions =
+            station?.let {
+                { EditStationButton { navigator.navigate(editStationPage(it)) } }
+            },
     ) { padding ->
         Column(
             Modifier.fillMaxSize()
@@ -66,23 +82,56 @@ fun StationDetailsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = Dimens.groupsEnd),
         ) {
-            if (station != null) Fields(station, state.details)
+            if (edited != null) Fields(edited, state.details)
         }
     }
 }
 
-/** The groups of fields of [station], with the [details] of radio-browser's record when known. */
+/** The header's Edit station, an icon button, which calls [onClick]. */
 @Composable
-private fun Fields(station: Station, details: RadioBrowserDetails?) {
+private fun EditStationButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
+        Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit_station))
+    }
+}
+
+/**
+ * The groups of fields of the [edited] station as shown, with the [details] of radio-browser's
+ * record when known. A field the user edited (the name, the logo and the website) says so, with its
+ * source's value under it.
+ */
+@Composable
+private fun Fields(edited: EditedStation, details: RadioBrowserDetails?) {
     val resources = LocalResources.current
     val locale = LocalConfiguration.current.locales[0]
     val times = rememberTimeFormats()
+    val station = edited.shown
+    val original = edited.original
     val fromRadioBrowser = station.source == StationSource.RadioBrowser
+    val ownLogo = stringResource(R.string.station_form_logo_image)
+    // An image from the device is named so, never by its internal name.
+    val logo = { favicon: String -> if (isOwnLogo(favicon)) ownLogo else favicon }
+    // The line under a field the user edited, with its [sourceValue] as the source has it; null
+    // for a field as the source has it.
+    fun edit(shown: String, sourceValue: String, shownSource: String = sourceValue) =
+        if (shown == sourceValue) {
+            null
+        } else {
+            sourcesValue(resources, station.source, shownSource, locale)
+        }
     if (fromRadioBrowser) ViewOnRadioBrowser(station.id)
     Group(heading = stringResource(R.string.station_details_station)) {
-        field(R.string.station_details_name, station.name)
-        field(R.string.station_details_logo, station.favicon)
-        field(R.string.station_details_website, station.homepage)
+        field(R.string.station_details_name, station.name, edit(station.name, original.name))
+        field(
+            R.string.station_details_logo,
+            logo(station.favicon),
+            edit(station.favicon, original.favicon, logo(original.favicon)),
+        )
+        field(
+            R.string.station_details_website,
+            station.homepage,
+            edit(station.homepage, original.homepage),
+        )
         field(R.string.station_details_tags, listed(station.tags))
         field(
             R.string.station_details_country,
@@ -156,9 +205,36 @@ private fun GroupScope.directoryFields(
     arriving(R.string.station_details_longitude, details?.longitude?.let(degrees::format))
 }
 
-/** The row of the field named [label] with its [value], unless the value is empty. */
-private fun GroupScope.field(@StringRes label: Int, value: String) {
-    if (value.isNotEmpty()) item { FieldRow(label, value) }
+/**
+ * The row of the field named [label] with its [value], unless the value is empty; with [edited],
+ * the line of its source's value under a field the user edited, also when the user's value is none.
+ */
+private fun GroupScope.field(@StringRes label: Int, value: String, edited: String? = null) {
+    if (value.isNotEmpty() || edited != null) item { FieldRow(label, value, edited) }
+}
+
+/**
+ * The line under a field the user edited: its [value] as the station's [source], radio-browser or
+ * the Icecast directory, has it ("Radio Browser: Harbour Jazz"), or that it has none. A station the
+ * user added has no edits.
+ */
+private fun sourcesValue(
+    resources: Resources,
+    source: StationSource,
+    value: String,
+    locale: Locale,
+): String {
+    val icecast = source == StationSource.Icecast
+    return if (value.isEmpty()) {
+        resources.getString(
+            if (icecast) R.string.edited_icecast_none else R.string.edited_radio_browser_none,
+        )
+    } else {
+        resources.getString(
+            if (icecast) R.string.edited_icecast_value else R.string.edited_radio_browser_value,
+            isolated(value, locale),
+        )
+    }
 }
 
 /**
@@ -172,16 +248,33 @@ private fun GroupScope.arriving(@StringRes label: Int, value: String?) {
 /**
  * A field: its name, [label], over its [value], shown whole, and at its end the copy button, which
  * puts the value on the clipboard. An address is text here, not a link: copying is its one action.
+ * A field the user edited is named so ("Name · Edited"), with [edited], its source's value, in a
+ * smaller line under its value; with no value, as a website the user removed, it has that line
+ * alone and nothing to copy.
  */
 @Composable
-private fun FieldRow(@StringRes label: Int, value: String) {
+private fun FieldRow(@StringRes label: Int, value: String, edited: String? = null) {
     val name = stringResource(label)
     ListRow(
-        headline = name,
-        supporting = value,
-        trailing = {
-            CopyButton(value, stringResource(R.string.station_details_copy, name))
-        },
+        headline =
+            if (edited == null) name else stringResource(R.string.station_details_edited, name),
+        supporting = value.ifEmpty { null },
+        trailing =
+            if (value.isEmpty()) {
+                null
+            } else {
+                { CopyButton(value, stringResource(R.string.station_details_copy, name)) }
+            },
+        below =
+            edited?.let {
+                {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
     )
 }
 

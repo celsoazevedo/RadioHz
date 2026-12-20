@@ -21,14 +21,17 @@ import org.robolectric.annotation.Config
 
 /**
  * The player's menu, open, checked in full for accessibility at both text sizes: for a live
- * station, with Station details, and for a saved recording, with Recording details.
+ * station, with Station details and Edit station, and for a saved recording, with Recording
+ * details.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
 class NowPlayingMenusTest {
     @get:Rule val compose = createComposeRule()
 
-    /** Opens the menu with Station details, or with [recording], Recording details. */
+    /**
+     * Opens the menu with Station details and Edit station, or with [recording], Recording details.
+     */
     private fun showPlayerMenu(recording: Boolean = false) {
         compose.showComponents {
             Box {
@@ -45,6 +48,11 @@ class NowPlayingMenusTest {
         compose
             .onNodeWithText(if (recording) "Recording details" else "Station details")
             .assertIsDisplayed()
+        if (recording) {
+            compose.onNodeWithText("Edit station").assertDoesNotExist()
+        } else {
+            compose.onNodeWithText("Edit station").assertIsDisplayed()
+        }
     }
 
     @Test
