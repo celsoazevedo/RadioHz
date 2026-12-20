@@ -24,9 +24,10 @@ fun formatCount(resources: Resources, @PluralsRes noun: Int, count: Int): String
 
 /**
  * A size in bytes, in decimal units as Android shows them, in the locale's narrow units as ICU
- * gives them: "80kB", "12MB", "1.2GB"; "80 kB" in German, "٥٩ ك.ب" in Arabic. Below 10 of a unit it
- * keeps one decimal, dropped when it is zero. A space comes only where the locale puts one, a
- * no-break space, so that the size never breaks across lines.
+ * gives them: "80kB", "12MB", "1.2GB"; "80kB" in German, "٥٩ك.ب" in Arabic. Below 10 of a unit it
+ * keeps one decimal, dropped when it is zero. No space comes between the number and its unit in
+ * any language, where the locale would put one, so that the size is short and never breaks across
+ * lines; a space that groups digits, as in "1 250GB" in French, stays.
  */
 fun formatSize(resources: Resources, bytes: Long): String {
     var value = bytes.toDouble().coerceAtLeast(0.0)
@@ -41,8 +42,15 @@ fun formatSize(resources: Resources, bytes: Long): String {
             maximumFractionDigits = if (unit > 0 && value < 9.95) 1 else 0
         }
     val format = MeasureFormat.getInstance(resources.locale, NARROW, number)
-    return format.format(Measure(value, SIZE_UNITS[unit])).replace(' ', '\u00A0')
+    val size = format.format(Measure(value, SIZE_UNITS[unit]))
+    return size.filterIndexed { index, char ->
+        !char.isWhitespace() || betweenDigits(size, index)
+    }
 }
+
+/** Whether the character at [index] of [text] has a digit on each side, as a grouping space has. */
+private fun betweenDigits(text: String, index: Int): Boolean =
+    text.getOrNull(index - 1)?.isDigit() == true && text.getOrNull(index + 1)?.isDigit() == true
 
 /** The units of [formatSize], from bytes to gigabytes. */
 private val SIZE_UNITS =

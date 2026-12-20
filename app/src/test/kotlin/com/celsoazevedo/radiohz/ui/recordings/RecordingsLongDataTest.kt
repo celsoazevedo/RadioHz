@@ -172,7 +172,7 @@ class RecordingsLongDataTest {
         compose.showRecordings(graph)
         graph.player.progress.value = PlayerProgress(position = 16.minutes + 42.seconds)
 
-        compose.onNodeWithText("٢٣\u00A0م.ب").assertIsDisplayed()
+        compose.onNodeWithText("٢٣م.ب").assertIsDisplayed()
         val started = string(R.string.day_and_time, string(R.string.day_today), "٤:٣٠ م")
         compose
             .onNodeWithText(
