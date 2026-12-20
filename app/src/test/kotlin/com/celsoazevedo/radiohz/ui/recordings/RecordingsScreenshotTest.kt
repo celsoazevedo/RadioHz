@@ -6,7 +6,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
+import com.celsoazevedo.radiohz.data.model.SourceFormat
 import com.celsoazevedo.radiohz.playback.PlayerProgress
 import com.celsoazevedo.radiohz.playback.RecordingStorage
 import com.celsoazevedo.radiohz.testing.Reads
@@ -33,9 +35,10 @@ import org.robolectric.annotation.Config
  * The Recordings tab's key screens (docs/testing.md, screenshots): each state on a phone in light,
  * a recording's menu among them; the list in dark, at 200% text and right to left; the inline
  * player in pure black and at 200% text; a recording's details in light, dark, at 200% text and
- * right to left. The tab is the same list at every window size, but beside the Now playing pane,
- * which is its player: that is recorded with a recording playing, at the width of the page beside
- * the pane. It is shown alone, as History shows it under its tabs. Times are 24-hour (en-GB).
+ * right to left, and a converted one's in light. The tab is the same list at every window size, but
+ * beside the Now playing pane, which is its player: that is recorded with a recording playing, at
+ * the width of the page beside the pane. It is shown alone, as History shows it under its tabs.
+ * Times are 24-hour (en-GB).
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-mdpi")
@@ -157,6 +160,20 @@ class RecordingsScreenshotTest {
     @Test @Config(fontScale = 2f) fun detailsLargeText() = captureDetails("details_200")
 
     @Test @Config(qualifiers = "+ldrtl") fun detailsRightToLeft() = captureDetails("details_rtl")
+
+    /** The MP3 one's details as a recording converted to Opus from AAC, which says so. */
+    @Test
+    fun detailsConverted() {
+        val converted =
+            SampleData.recordingLongName.copy(
+                format = RecordingFormat.Opus,
+                fileName = "recording-1001.opus",
+                convertedFrom = SourceFormat.Aac,
+            )
+        runBlocking { graph.recordingIndex.remove(converted.id) }
+        graph.recordingIndex.put(converted)
+        captureDetails("details_converted")
+    }
 
     @Test
     fun listDark() {
