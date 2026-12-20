@@ -102,3 +102,34 @@ internal data class AdtsConfig(
         }
     }
 }
+
+/**
+ * The fields of an ADTS header (ISO/IEC 13818-7) the app reads, from its first 7 bytes, each given
+ * by [byte] as a number from 0 to 255: the one reading of ADTS headers, for the station's extractor
+ * (`ChangingAdtsExtractor`) and for files the app wrote ([wholeFrames]).
+ */
+internal class AdtsHeader(byte: (Int) -> Int) {
+    /** Whether it starts with the sync word: 12 bits set, then layer 0. */
+    val sync = byte(0) == 0xFF && byte(1) and 0xF6 == 0xF0
+
+    /** The header's length: with its CRC unless protection is absent. */
+    val size = if (byte(1) and 1 == 0) SIZE_WITH_CRC else SIZE
+
+    val samplingIndex = (byte(2) shr 2) and 0xF
+    val channelConfig = ((byte(2) and 1) shl 2) or (byte(3) shr 6)
+
+    /** The frame's length, header included. */
+    val frameLength = ((byte(3) and 3) shl 11) or (byte(4) shl 3) or (byte(5) shr 5)
+
+    /** The core sample rate in hertz, or null for a sampling index outside ADTS's table. */
+    val sampleRate: Int? = AdtsConfig.SAMPLING_RATES.getOrNull(samplingIndex)
+
+    /** Whether it names a sampling frequency in ADTS's table and channels as [AdtsConfig] does. */
+    val valid = sampleRate != null && channelConfig in 1..7
+
+    companion object {
+        /** A header without a CRC, and with one. */
+        const val SIZE = 7
+        const val SIZE_WITH_CRC = 9
+    }
+}

@@ -9,11 +9,12 @@ import androidx.media3.extractor.AacUtil
 import androidx.media3.extractor.Extractor
 import androidx.media3.extractor.ExtractorInput
 import androidx.media3.extractor.ExtractorOutput
-import androidx.media3.extractor.ForwardingExtractor
 import androidx.media3.extractor.ForwardingExtractorInput
 import androidx.media3.extractor.ForwardingExtractorOutput
 import androidx.media3.extractor.PositionHolder
 import androidx.media3.extractor.TrackOutput
+import androidx.media3.extractor.ts.AdtsExtractor
+import com.celsoazevedo.radiohz.playback.recording.AdtsHeader
 
 /**
  * Media3's ADTS extractor, whose audio track gives a new format where the stream changes its
@@ -27,39 +28,56 @@ import androidx.media3.extractor.TrackOutput
  * array just before the audio, or, cut across two reads, partly at the end of the read before. So
  * the extractor's input keeps where in the stream each read began and the last bytes of the read
  * before ([Reads]).
+ *
+ * Each seek, as a station's stream is loaded again from the start, reads on with a new Media3
+ * extractor, which reads the stream as a new one, its first frame's format from that frame's own
+ * header. Media3's own would go on with the format it gave last, and would take only frames at the
+ * first rate it ever read (`AdtsReader.seek` keeps `firstFrameSampleRateIndex`), so a stream loaded
+ * again in another format would give no audio until that rate came back. Media3's factory, as
+ * [StationExtractors] makes it, gives its ADTS extractor no flags, as here.
  */
 @OptIn(UnstableApi::class)
-internal class ChangingAdtsExtractor(adts: Extractor) : ForwardingExtractor(adts) {
+internal class ChangingAdtsExtractor : Extractor {
+    private var adts: Extractor = AdtsExtractor()
     private val reads = Reads()
-    private var track: ChangingAdtsTrack? = null
+    private var output: ExtractorOutput? = null
 
-    override fun init(output: ExtractorOutput) =
-        super.init(
-            object : ForwardingExtractorOutput(output) {
-                override fun track(id: Int, type: Int): TrackOutput {
-                    val track = super.track(id, type)
-                    if (type != C.TRACK_TYPE_AUDIO) return track
-                    return ChangingAdtsTrack(track, reads).also {
-                        this@ChangingAdtsExtractor.track = it
-                    }
-                }
-            },
-        )
+    override fun sniff(input: ExtractorInput): Boolean = adts.sniff(input)
+
+    override fun init(output: ExtractorOutput) {
+        this.output = output
+        adts.init(changing(output))
+    }
 
     override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int =
-        super.read(reads.of(input), seekPosition)
+        adts.read(reads.of(input), seekPosition)
 
     override fun seek(position: Long, timeUs: Long) {
         reads.seek()
-        track?.seek()
-        super.seek(position, timeUs)
+        adts.release()
+        // Its tracks have the same IDs, so they write to the same sample queues.
+        adts = AdtsExtractor().apply { init(changing(checkNotNull(output))) }
+        adts.seek(position, timeUs)
     }
+
+    override fun release() = adts.release()
+
+    override fun getUnderlyingImplementation(): Extractor = adts.underlyingImplementation
+
+    /** [output], with each audio track the extractor makes in it a [ChangingAdtsTrack]. */
+    private fun changing(output: ExtractorOutput) =
+        object : ForwardingExtractorOutput(output) {
+            override fun track(id: Int, type: Int): TrackOutput {
+                val track = super.track(id, type)
+                return if (type == C.TRACK_TYPE_AUDIO) ChangingAdtsTrack(track, reads) else track
+            }
+        }
 }
 
 /**
  * What the extractor read last: the [array] it read into, from [offset], [size] bytes, which began
- * at [position] in the stream; and the [MAX_HEADER] bytes of the stream before them, or fewer at
- * its start ([before]).
+ * at [position] in the stream; and the [AdtsHeader.SIZE_WITH_CRC] bytes of the stream before them,
+ * or fewer at its start ([before]).
  */
 @OptIn(UnstableApi::class)
 private class Reads {
@@ -74,7 +92,7 @@ private class Reads {
     var position = 0L
         private set
 
-    private val before = ByteArray(MAX_HEADER)
+    private val before = ByteArray(AdtsHeader.SIZE_WITH_CRC)
     private var beforeSize = 0
 
     /** [input], noting each read. */
@@ -116,8 +134,8 @@ private class Reads {
     /** Moves the last bytes of the last read into [before]. */
     private fun keepTail() {
         val last = array ?: return
-        val kept = minOf(size, MAX_HEADER)
-        val old = minOf(beforeSize, MAX_HEADER - kept)
+        val kept = minOf(size, AdtsHeader.SIZE_WITH_CRC)
+        val old = minOf(beforeSize, AdtsHeader.SIZE_WITH_CRC - kept)
         System.arraycopy(before, beforeSize - old, before, 0, old)
         System.arraycopy(last, offset + size - kept, before, old, kept)
         beforeSize = old + kept
@@ -159,12 +177,6 @@ private class ChangingAdtsTrack(private val track: TrackOutput, private val read
      * null when the last frame's header was not found.
      */
     private var nextHeader: Long? = null
-
-    fun seek() {
-        frameStarts = true
-        nextHeader = null
-        shiftUs = 0
-    }
 
     // A default method of the Java interface, which delegation leaves out.
     override fun durationUs(durationUs: Long) = track.durationUs(durationUs)
@@ -208,7 +220,8 @@ private class ChangingAdtsTrack(private val track: TrackOutput, private val read
         nextHeader = start + header.frameLength
         val current = format ?: return
         if (!follows || !header.valid) return
-        val config = AacUtil.buildAudioSpecificConfig(AAC_LC, header.samplingIndex, header.channels)
+        val config =
+            AacUtil.buildAudioSpecificConfig(AAC_LC, header.samplingIndex, header.channelConfig)
         if (config.contentEquals(current.initializationData.firstOrNull())) return
         val aac = AacUtil.parseAudioSpecificConfig(config)
         val next =
@@ -227,36 +240,19 @@ private class ChangingAdtsTrack(private val track: TrackOutput, private val read
      * The header that ends at [end] in the reads' array, without a CRC (7 bytes) or with one (9),
      * or null if neither is there.
      */
-    private fun header(end: Int): Header? {
-        for (size in intArrayOf(HEADER, MAX_HEADER)) {
-            val bytes = IntArray(HEADER)
+    private fun header(end: Int): AdtsHeader? {
+        for (size in intArrayOf(AdtsHeader.SIZE, AdtsHeader.SIZE_WITH_CRC)) {
+            val bytes = IntArray(AdtsHeader.SIZE)
             for (i in bytes.indices) bytes[i] = reads.byteAt(end - size + i) ?: return null
-            val sync = bytes[0] == 0xFF && bytes[1] and 0xF6 == 0xF0
-            // Protection absent: no CRC.
-            val crc = bytes[1] and 1 == 0
-            if (sync && crc == (size == MAX_HEADER)) return Header(bytes, size)
+            val header = AdtsHeader(bytes::get)
+            if (header.sync && header.size == size) return header
         }
         return null
-    }
-
-    /** An ADTS header's fields, from its first 7 [bytes]; [size] with its CRC. */
-    private class Header(bytes: IntArray, val size: Int) {
-        val samplingIndex = (bytes[2] shr 2) and 0xF
-        val channels = ((bytes[2] and 1) shl 2) or (bytes[3] shr 6)
-        val frameLength = ((bytes[3] and 3) shl 11) or (bytes[4] shl 3) or (bytes[5] shr 5)
-        val valid = samplingIndex < SAMPLING_RATES && channels in 1..7
     }
 
     /** How long Media3 takes a frame of [format] to be (`AdtsReader.parseAdtsHeader`). */
     private fun frameUs(format: Format): Long = C.MICROS_PER_SECOND * 1024 / format.sampleRate
 }
-
-/** An ADTS header without a CRC, and with one. */
-private const val HEADER = 7
-private const val MAX_HEADER = 9
-
-/** The sampling frequencies ADTS's table holds. */
-private const val SAMPLING_RATES = 13
 
 /** AAC-LC's audio object type, which Media3 gives every ADTS stream. */
 private const val AAC_LC = 2

@@ -17,6 +17,7 @@ import androidx.media3.test.utils.robolectric.IdlingMediaCodecAdapterFactory
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Recording
+import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.PlayerRig
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.RecordingState
@@ -356,6 +357,46 @@ class HeardAlignmentTest {
     }
 
     /**
+     * Pause, reconnects and format changes: a load again from the start is not within one
+     * connection. A station's AAC changes from 44.1 kHz stereo to 48 kHz mono, and the recording
+     * goes on in its next file; then the output fails, and the stream, loaded again from the start,
+     * brings 44.1 kHz stereo again: the recording stops with a message as it is heard, and the file
+     * keeps only the mono frames.
+     */
+    @Test
+    fun anotherFormatAfterALoadAgainFromTheStartStopsTheRecording() {
+        val changeUs = (aac.size * AAC_US).toLong()
+        rig.server.answer(AAC_PATH) {
+            // As in the test above: the end reaches Media3 as the end of what it loads.
+            rig.connections.underneath = false
+            liveStream(fixture("aac-change.aac"), "audio/aac")
+        }
+        // Writes wait, so that some are left to fail once the second format is heard.
+        output.writeLimitUs = changeUs + (30 * MONO_US).toLong()
+        rig.play(rig.station(AAC_PATH))
+        rig.runUntil { output.writtenUntilUs(MONO_US) >= changeUs + 20 * MONO_US }
+        hear(frameUs(AAC_US, 20))
+        val (inProgress, _) = startRecording()
+        hear(changeUs + (10 * MONO_US).toLong())
+        rig.runUntil { rig.recordings.current.size == 2 }
+        val next = rig.recordings.current.first { it.id != inProgress.id }
+
+        output.failNextWrite = true
+        output.writeLimitUs = Long.MAX_VALUE
+        rig.runUntil { rig.server.requestsTo(AAC_PATH) == 2 }
+        rig.runUntilStatus(PlayerStatus.Playing)
+        rig.runUntil { output.writtenUntilUs(AAC_US) >= frameUs(AAC_US, 30) }
+        hear(frameUs(AAC_US, 10))
+        rig.runUntilMessage(PlayerMessage.RecordingInterrupted)
+
+        val frames = adtsFrames(real.files.bytes(checkNotNull(rig.finished(next.id)).uri))
+        assertTrue(frames.isNotEmpty())
+        assertEquals(setOf(3 to 1), frames.map { it.samplingIndex to it.channelConfig }.toSet())
+        assertEquals(RecordingState.Available, rig.recorder.state.value)
+        assertEquals(setOf(PlayerMessage.RecordingInterrupted), rig.player.messages.value)
+    }
+
+    /**
      * Pause, reconnects and format changes: AAC whose format changes within one connection, here at
      * an HLS discontinuity to AAC+, ends the file as it is heard, not as it is read: every frame
      * heard before it is in the file, and none after; the recording goes on in the next file, from
@@ -420,9 +461,9 @@ class HeardAlignmentTest {
     }
 
     /** A station's stream: its length not known, so Media3 takes it as live and cannot seek. */
-    private fun liveStream(bytes: ByteArray): MockResponse =
+    private fun liveStream(bytes: ByteArray, type: String = "audio/mpeg"): MockResponse =
         MockResponse.Builder()
-            .addHeader("Content-Type", "audio/mpeg")
+            .addHeader("Content-Type", type)
             .chunkedBody(Buffer().write(bytes), 4096)
             .build()
 
@@ -646,6 +687,7 @@ class HeardAlignmentTest {
 
     private companion object {
         const val PATH = "/live.mp3"
+        const val AAC_PATH = "/live.aac"
         const val MULTIVARIANT_PLAYLIST = "/hls/master.m3u8"
         const val LIVE_PLAYLIST = "/live/index.m3u8"
         const val PACKED_PLAYLIST = "/packed/index.m3u8"
@@ -657,9 +699,13 @@ class HeardAlignmentTest {
         const val WINDOW = 6
         const val FRAMES_PER_SEGMENT = 43
 
-        /** Samples per frame over the sample rate: an MP3 frame at 44.1 kHz, an AAC frame. */
+        /**
+         * Samples per frame over the sample rate: an MP3 frame at 44.1 kHz, an AAC frame, and one
+         * at 48 kHz.
+         */
         const val MP3_US = 1152.0 / 44_100 * 1_000_000
         const val AAC_US = 1024.0 / 44_100 * 1_000_000
+        const val MONO_US = 1024.0 / 48_000 * 1_000_000
 
         /** A position 10 ms into frame [index], in whole milliseconds as the player gives them. */
         fun frameUs(frameUs: Double, index: Int): Long =
