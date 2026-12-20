@@ -77,12 +77,13 @@ internal val ConvertedFormat.mime: String
  * FLAC ([FlacWriter]).
  *
  * The codecs are made at the first frame, on the writer's thread, never on the main or the playback
- * thread, and released at [end]. The duration counts the samples given to the encoder, at the
- * encoder's rate.
+ * thread, and released at [end]. Where the station's format changes ([source]), the decoder gives
+ * all it holds and another is made for the new format, while the encoder goes on. The duration
+ * counts the samples given to the encoder, at the encoder's rate.
  */
 @OptIn(UnstableApi::class)
 internal class ConvertingWriter(
-    private val source: Format,
+    private var source: Format,
     val target: ConvertedFormat,
     private val encoderName: String,
     val bitrateKbps: Int,
@@ -113,12 +114,25 @@ internal class ConvertingWriter(
     private var decoderEnded = false
     private var encoderEnded = false
 
+    /**
+     * The station's format from the next frame on, where it changes, until a decoder is made for
+     * it.
+     */
+    private var nextSource: Format? = null
+
+    /** Whether the decoder is ending for another format, not for the end of the recording. */
+    private var replacing = false
+
     /** Whether something moved since the last check, for finding a codec that has stalled. */
     private var lastProgressNs = System.nanoTime()
 
+    override fun source(format: Format) {
+        if (format !== source && !sameStream(source, format)) nextSource = format
+    }
+
     override fun writeFrame(frame: ByteArray, output: OutputStream): Int {
+        var written = nextSource?.let { replaceDecoder(it, output) } ?: 0
         val decoder = decoder ?: startDecoder()
-        var written = 0
         while (true) {
             val index = decoder.dequeueInputBuffer(0)
             if (index >= 0) {
@@ -149,21 +163,7 @@ internal class ConvertingWriter(
             var written = 0
             val decoder = decoder
             if (decoder != null) {
-                while (true) {
-                    val index = decoder.dequeueInputBuffer(WAIT_US)
-                    if (index >= 0) {
-                        decoder.queueInputBuffer(
-                            index,
-                            0,
-                            0,
-                            decoderInputUs,
-                            MediaCodec.BUFFER_FLAG_END_OF_STREAM,
-                        )
-                        break
-                    }
-                    written += drain(output, WAIT_US)
-                }
-                lastProgressNs = System.nanoTime()
+                written += endDecoder(decoder, output)
                 while (!decoderEnded || (encoder != null && !encoderEnded)) {
                     written +=
                         if (decoderEnded) drainEncoder(output, WAIT_US) else drain(output, WAIT_US)
@@ -189,6 +189,50 @@ internal class ConvertingWriter(
         encoder?.release()
         decoder = null
         encoder = null
+    }
+
+    /** Tells [decoder] its input has ended. Returns the bytes written to [output] meanwhile. */
+    private fun endDecoder(decoder: MediaCodec, output: OutputStream): Int {
+        var written = 0
+        while (true) {
+            val index = decoder.dequeueInputBuffer(WAIT_US)
+            if (index >= 0) {
+                decoder.queueInputBuffer(
+                    index,
+                    0,
+                    0,
+                    decoderInputUs,
+                    MediaCodec.BUFFER_FLAG_END_OF_STREAM,
+                )
+                break
+            }
+            written += drain(output, WAIT_US)
+        }
+        lastProgressNs = System.nanoTime()
+        return written
+    }
+
+    /**
+     * Passes all the decoder of the format before holds on to the encoder, and releases it, so that
+     * the next frame starts a decoder for [format]. The decoder's new output is followed as any
+     * change of it is ([follow]). Returns the bytes written to [output].
+     */
+    private fun replaceDecoder(format: Format, output: OutputStream): Int {
+        nextSource = null
+        source = format
+        val decoder = decoder ?: return 0
+        replacing = true
+        var written = endDecoder(decoder, output)
+        while (!decoderEnded) {
+            written += drain(output, WAIT_US)
+            checkNotStalled()
+        }
+        replacing = false
+        decoder.release()
+        this.decoder = null
+        decoderEnded = false
+        decodedFormat = null
+        return written
     }
 
     private fun startDecoder(): MediaCodec {
@@ -236,8 +280,12 @@ internal class ConvertingWriter(
                     }
                     if (ended) {
                         decoderEnded = true
-                        resampler?.let { written += encode(it.finish(), output, resampled = true) }
-                        written += endEncoder(output)
+                        if (!replacing) {
+                            resampler?.let {
+                                written += encode(it.finish(), output, resampled = true)
+                            }
+                            written += endEncoder(output)
+                        }
                     }
                 }
                 else -> break

@@ -17,7 +17,6 @@ import androidx.media3.test.utils.robolectric.IdlingMediaCodecAdapterFactory
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Recording
-import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.PlayerRig
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.RecordingState
@@ -357,12 +356,13 @@ class HeardAlignmentTest {
     }
 
     /**
-     * Pause, reconnects and format changes: a format that changes within one connection, here at an
-     * HLS discontinuity to AAC+, ends the recording as it is heard, not as it is read: every frame
-     * heard before it is in the file, and none after.
+     * Pause, reconnects and format changes: AAC whose format changes within one connection, here at
+     * an HLS discontinuity to AAC+, ends the file as it is heard, not as it is read: every frame
+     * heard before it is in the file, and none after; the recording goes on in the next file, from
+     * the first frame of the new format.
      */
     @Test
-    fun aFormatChangeWithinAConnectionEndsTheRecordingAsItIsHeard() {
+    fun aFormatChangeWithinAConnectionEndsTheFileAsItIsHeard() {
         val he = adtsFrames(fixture("he.aac"))
         val first = (0 until 2 * FRAMES_PER_SEGMENT).map { aac[it] }
         servePackedSegments(listOf(first.subList(0, 43), first.subList(43, 86), he.take(40)))
@@ -379,13 +379,21 @@ class HeardAlignmentTest {
         )
         assertTrue(rig.player.messages.value.isEmpty())
         hear(frameUs(AAC_US, first.size) + 100_000)
-        rig.runUntilMessage(PlayerMessage.RecordingInterrupted)
+        rig.runUntil { rig.recordings.current.size == 2 }
         val recording = checkNotNull(rig.finished(inProgress.id))
 
         assertArrayEquals(
             first.drop((firstUs / AAC_US).toInt()).join(),
             real.files.bytes(recording.uri),
         )
+        assertEquals(RecordingState.InProgress, rig.recorder.state.value)
+        assertTrue(rig.player.messages.value.isEmpty())
+        val next = rig.recordings.current.first { it.id != inProgress.id }
+        rig.player.stopRecording()
+        val nextFile = real.files.bytes(checkNotNull(rig.finished(next.id)).uri)
+        val heard = he.take(40).join()
+        assertTrue("Starts with the new format", nextFile.isNotEmpty())
+        assertArrayEquals(heard.copyOf(nextFile.size), nextFile)
     }
 
     /**

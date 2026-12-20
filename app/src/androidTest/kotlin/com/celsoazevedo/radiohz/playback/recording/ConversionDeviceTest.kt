@@ -137,6 +137,15 @@ class ConversionDeviceTest {
     /** HE-AAC v2: a mono core, which the decoder makes stereo. */
     @Test fun heAacV2ToFlac() = convert("/hev2.aac", ConvertedFormat.Flac, 44_100, 2)
 
+    /**
+     * AAC whose rate and channels change within one connection, 44.1 kHz stereo to 48 kHz mono and
+     * back, three times over: one file, the decoder set up again at each change, and the 48 kHz
+     * mono resampled and mixed to the encoder's 44.1 kHz stereo.
+     */
+    @Test
+    fun anAacFormatChangeGoesOnInOneFile() =
+        convert("/aac-change.aac", ConvertedFormat.Aac, 44_100, 2)
+
     /** Automatic: PCM, which no writer holds, is converted, here to the default, Opus. */
     @Test
     fun pcmIsConvertedUnderAutomatic() =

@@ -48,6 +48,12 @@ internal sealed class FrameWriter {
         frameCount++
     }
 
+    /**
+     * The station's frames from the next one on are in [format]. A copy has one format for its
+     * whole file; a conversion decodes them as such.
+     */
+    open fun source(format: Format) = Unit
+
     /** Writes to [output] what the format holds back from the frames written: the writer woke. */
     fun flush(output: OutputStream) {
         bytesWritten += flushFrames(output)

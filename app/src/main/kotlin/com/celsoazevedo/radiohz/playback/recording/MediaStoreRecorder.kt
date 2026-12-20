@@ -6,6 +6,7 @@ import android.os.ParcelFileDescriptor
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.audio.AudioRendererEventListener
@@ -42,6 +43,7 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.microseconds
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -124,17 +126,26 @@ internal class MediaStoreRecorder(
     readCodecs: () -> Codecs = Codecs::ofPhone,
     private val limitLength: (RecordingLimit) -> Duration? = RecordingLimit::length,
 ) : Recorder {
-    /** A recording in progress, from Record until it stops. */
+    /**
+     * A recording in progress, from Record until it stops, or one of its files: an AAC stream whose
+     * format changes within one connection goes on in a new file, from a new session that follows
+     * this one ([previous]).
+     */
     private class Session(
         val station: Station,
-        val format: Format,
+        /** The station's format, as the file has it; a conversion follows the stream's. */
+        var format: Format,
         val writer: FrameWriter,
         val startedAt: Instant,
         /** The settings as last read when Record was pressed. */
         val settings: Settings,
+        /** The connection whose frames it took last. */
+        var connection: Int,
+        /** The session of the recording's file before this one, until this one's file is made. */
+        @Volatile var previous: Session? = null,
     ) {
         /** Captured frames, waiting for the writer, which takes them all each time it wakes. */
-        val frames = Channel<ByteArray>(Channel.UNLIMITED)
+        val frames = Channel<Queued>(Channel.UNLIMITED)
 
         /**
          * Wakes the writer: once a second, and at once when it is closed, as the recording ends.
@@ -147,6 +158,28 @@ internal class MediaStoreRecorder(
 
         /** The ID of its row in the index, once made. */
         @Volatile var rowId: Long? = null
+
+        /** Where its file was made, once it is: the next file of the recording goes there too. */
+        @Volatile var target: Target? = null
+
+        /** Complete once the writer has finished with its file. */
+        val done = CompletableDeferred<Unit>()
+
+        /** The audio and bytes in every file of the recording, this one's and those before. */
+        val total: Total = previous?.total ?: Total()
+
+        /** How much of this file's audio, in microseconds, and bytes [total] counts. */
+        var countedUs = 0L
+        var countedBytes = 0L
+    }
+
+    /** A frame heard, waiting for the writer, with its format. */
+    private class Queued(val frame: ByteArray, val format: Format)
+
+    /** The audio, in microseconds, and the bytes written to a recording's files together. */
+    private class Total {
+        val durationUs = AtomicLong()
+        val bytes = AtomicLong()
     }
 
     /** The writer: one piece of disk work at a time, in the background. */
@@ -160,6 +193,12 @@ internal class MediaStoreRecorder(
 
     /** The period of the connection whose frames [ring] holds, or null. */
     private var period: Any? = null
+
+    /**
+     * Counts the connections, and the loads of a stream again from its start, whose times start
+     * again: the frames heard are all of the one counted last, since the ring drops the others.
+     */
+    private var connection = 0
 
     /**
      * The settings as last read: a recording takes its choices from them as it starts, and its
@@ -191,6 +230,7 @@ internal class MediaStoreRecorder(
                     ring.clear()
                     heardUs = C.TIME_UNSET
                     meter.newConnection()
+                    connection++
                     this@MediaStoreRecorder.period = period
                 }
 
@@ -241,6 +281,7 @@ internal class MediaStoreRecorder(
                     heardUs = C.TIME_UNSET
                     // Its times start again, as at a new connection.
                     meter.newConnection()
+                    connection++
                 }
         }
 
@@ -317,31 +358,40 @@ internal class MediaStoreRecorder(
                 if (positionUs != C.TIME_UNSET) ring.heardUntil(positionUs, heard)
                 val known = ring.oldestFormat ?: format ?: return
                 val writer = recordingWriter(known, choice, codecsIfRead()) ?: return
-                Session(station, known, writer, clock.instant(), choice).also {
+                Session(station, known, writer, clock.instant(), choice, connection).also {
                     session = it
                     showState()
                 }
             }
+        launch(started)
+    }
+
+    /** Starts the writer's work for [recording], once the file before it, if any, is finished. */
+    private fun launch(recording: Session) {
         scope.launch(io) {
             try {
-                record(started)
+                recording.previous?.done?.await()
+                record(recording)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 // The disk or the database failed. What reached the file is kept, and a row left
                 // in progress is recovered at the next start.
-                end(started, PlayerMessage.RecordingInterrupted)
+                end(recording, PlayerMessage.RecordingInterrupted)
+            } finally {
+                recording.done.complete(Unit)
             }
         }
     }
 
     override fun stop(): Unit =
         synchronized(lock) {
-            val recording = session ?: return
+            if (session == null) return
             // The last frame recorded is the one playing at Stop.
             val positionUs = playingNowUs()
             if (positionUs != C.TIME_UNSET) ring.startedBy(positionUs, heard)
-            end(recording, message = null)
+            // The frames heard may have started another file, or ended the recording.
+            session?.let { end(it, message = null) }
         }
 
     override suspend fun delete(recordingId: Long) =
@@ -443,20 +493,61 @@ internal class MediaStoreRecorder(
     }
 
     /**
-     * A frame of [frameFormat] heard while recording, queued for the writer. A recording goes on
-     * only while the stream is the same in every way that matters to the file (docs/playback.md,
-     * pause, reconnects and format changes): it stops here, as the first frame of another format is
-     * heard, before that frame reaches the file. If the writer has fallen too far behind, it stops
-     * too.
+     * A frame of [frameFormat] heard while recording, queued for the writer. A recording goes on in
+     * its file only while the stream is the same in every way that matters to the file
+     * (docs/playback.md, pause, reconnects and format changes). As the first frame of another
+     * format is heard, before that frame reaches the file: where AAC changes within one connection,
+     * a conversion goes on, and a copy goes on in a new file; otherwise the recording stops. If the
+     * writer has fallen too far behind, it stops too.
      */
     private fun queue(recording: Session, frame: ByteArray, frameFormat: Format) {
+        val sameConnection = recording.connection == connection
+        recording.connection = connection
         when {
-            !sameStream(recording.format, frameFormat) ->
+            sameStream(recording.format, frameFormat) -> enqueue(recording, frame, frameFormat)
+            !sameConnection ||
+                recording.format.sampleMimeType != MimeTypes.AUDIO_AAC ||
+                frameFormat.sampleMimeType != MimeTypes.AUDIO_AAC ->
                 end(recording, PlayerMessage.RecordingInterrupted)
-            recording.queued.addAndGet(frame.size.toLong()) > queueBytes ->
-                end(recording, PlayerMessage.RecordingInterrupted)
-            else -> recording.frames.trySend(frame)
+            recording.writer is ConvertingWriter -> {
+                recording.format = frameFormat
+                enqueue(recording, frame, frameFormat)
+            }
+            else -> nextFile(recording, frame, frameFormat)
         }
+    }
+
+    private fun enqueue(recording: Session, frame: ByteArray, frameFormat: Format) {
+        if (recording.queued.addAndGet(frame.size.toLong()) > queueBytes) {
+            end(recording, PlayerMessage.RecordingInterrupted)
+        } else {
+            recording.frames.trySend(Queued(frame, frameFormat))
+        }
+    }
+
+    /**
+     * Finishes the file of [recording], as at any end, and goes on with [frame], of [frameFormat],
+     * in a new file, made where that one was once it is finished: still one recording in progress,
+     * whose time, size and limit count both, so the screens never show it stopped in between.
+     */
+    private fun nextFile(recording: Session, frame: ByteArray, frameFormat: Format) {
+        val writer = recordingWriter(frameFormat, recording.settings, codecsIfRead())
+        if (writer == null) return end(recording, PlayerMessage.RecordingInterrupted)
+        val next =
+            Session(
+                recording.station,
+                frameFormat,
+                writer,
+                clock.instant(),
+                recording.settings,
+                connection,
+                previous = recording,
+            )
+        session = next
+        recording.frames.close()
+        recording.wake.close()
+        enqueue(next, frame, frameFormat)
+        launch(next)
     }
 
     /**
@@ -495,8 +586,13 @@ internal class MediaStoreRecorder(
         writing.incrementAndGet()
         try {
             recovery.join()
+            // The next file of a recording goes where the one before went.
+            val previous = recording.previous
+            recording.previous = null
             // Where it goes is read now, off the main thread, as the settings stand at Record.
-            make(recording, places.target(settings.firstOrNull() ?: recording.settings))
+            val target =
+                previous?.target ?: places.target(settings.firstOrNull() ?: recording.settings)
+            make(recording, target, first = previous == null)
         } finally {
             writing.decrementAndGet()
         }
@@ -504,9 +600,9 @@ internal class MediaStoreRecorder(
 
     /**
      * Makes the file of [recording] where [target] says, writes it and publishes it. A recording
-     * that goes to the phone in place of the storage chosen says so once its file is made.
+     * that goes to the phone in place of the storage chosen says so once its [first] file is made.
      */
-    private suspend fun make(recording: Session, target: Target) {
+    private suspend fun make(recording: Session, target: Target, first: Boolean) {
         val files = target.files
         val name =
             recordingFileName(
@@ -521,7 +617,7 @@ internal class MediaStoreRecorder(
         if (created == null || descriptor == null) {
             created?.let { files.delete(it.uri) }
             recording.frames.cancel()
-            return notStarted(recording)
+            return notStarted(recording, first)
         }
         val id =
             try {
@@ -540,10 +636,11 @@ internal class MediaStoreRecorder(
                 descriptor.close()
                 files.delete(created.uri)
                 recording.frames.cancel()
-                return notStarted(recording)
+                return notStarted(recording, first)
             }
         recording.rowId = id
-        target.missing?.let { send(notAvailable(it)) }
+        recording.target = target
+        if (first) target.missing?.let { send(notAvailable(it)) }
         val output = ParcelFileDescriptor.AutoCloseOutputStream(descriptor)
         val file =
             RecordingFile(
@@ -562,9 +659,14 @@ internal class MediaStoreRecorder(
         }
     }
 
-    private fun notStarted(recording: Session) {
-        if (session === recording) end(recording, PlayerMessage.RecordingNotStarted)
-        else send(PlayerMessage.RecordingNotStarted)
+    /**
+     * The file of [recording] could not be made: a recording that could not start, or, for a file
+     * after the [first], one that stops as when its file cannot be written.
+     */
+    private fun notStarted(recording: Session, first: Boolean) {
+        val message =
+            if (first) PlayerMessage.RecordingNotStarted else PlayerMessage.RecordingInterrupted
+        if (session === recording) end(recording, message) else send(message)
     }
 
     /**
@@ -595,7 +697,7 @@ internal class MediaStoreRecorder(
                 // Read at each wake, so that a limit changed while recording applies at once.
                 val limit = choice.recordingLimit
                 val length = limitLength(limit)
-                if (length != null && file.duration() >= length) {
+                if (length != null && recording.total.durationUs.get().microseconds >= length) {
                     end(recording, limit.reached)
                 }
                 if (file.keepUp(elapsedMs())) {
@@ -614,6 +716,7 @@ internal class MediaStoreRecorder(
             }
             writeQueued(recording, file)
             file.close()
+            count(recording, file)
             true
         } catch (e: CancellationException) {
             throw e
@@ -634,17 +737,33 @@ internal class MediaStoreRecorder(
     /** Writes every frame queued for [recording] to [file], and shows how much is written. */
     private fun writeQueued(recording: Session, file: RecordingFile) {
         while (true) {
-            val frame = recording.frames.tryReceive().getOrNull() ?: break
-            recording.queued.addAndGet(-frame.size.toLong())
-            file.write(frame)
+            val queued = recording.frames.tryReceive().getOrNull() ?: break
+            recording.queued.addAndGet(-queued.frame.size.toLong())
+            file.writer.source(queued.format)
+            file.write(queued.frame)
         }
-        showProgress(recording, file)
+        count(recording, file)
+        showProgress(recording)
     }
 
-    private fun showProgress(recording: Session, file: RecordingFile) =
+    /** Adds what [file] holds that [recording]'s total does not count yet. */
+    private fun count(recording: Session, file: RecordingFile) {
+        val us = file.writer.durationUs
+        val bytes = file.writer.bytesWritten
+        recording.total.durationUs.addAndGet(us - recording.countedUs)
+        recording.total.bytes.addAndGet(bytes - recording.countedBytes)
+        recording.countedUs = us
+        recording.countedBytes = bytes
+    }
+
+    private fun showProgress(recording: Session) =
         synchronized(lock) {
             if (session === recording) {
-                mutableProgress.value = RecordingProgress(file.duration(), file.writer.bytesWritten)
+                mutableProgress.value =
+                    RecordingProgress(
+                        recording.total.durationUs.get().microseconds,
+                        recording.total.bytes.get(),
+                    )
             }
         }
 
