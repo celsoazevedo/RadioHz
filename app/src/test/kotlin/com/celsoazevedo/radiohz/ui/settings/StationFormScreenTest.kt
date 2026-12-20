@@ -343,6 +343,14 @@ class StationFormScreenTest {
         compose.assertAccessible()
     }
 
+    /** A station loaded, so that the fields hold left-to-right text in a right-to-left page. */
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun aStationIsAccessibleRightToLeft() {
+        show(Destination.StationForm(withAWebLogo()))
+        compose.assertAccessible()
+    }
+
     @Test
     fun saveWithoutTheRequiredFieldsSaysWhatIsMissing() {
         show()

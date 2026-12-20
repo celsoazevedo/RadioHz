@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.testing
 
 import android.graphics.Rect
 import android.os.Build
+import android.view.View
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect as ComposeRect
 import androidx.compose.ui.platform.ViewRootForTest
@@ -26,6 +27,8 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityCheckOptions
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityChecker
 import com.github.takahirom.roborazzi.checkRoboAccessibility
+import com.github.takahirom.roborazzi.fetchImage
+import com.github.takahirom.roborazzi.provideRoborazziContext
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityViewCheckResult
 import com.google.android.apps.common.testing.accessibility.framework.ViewHierarchyElementUtils
 import com.google.android.apps.common.testing.accessibility.framework.checks.DuplicateSpeakableTextCheck
@@ -106,6 +109,7 @@ fun ComposeTestRule.assertAccessible() {
         val view = (root.root as ViewRootForTest).view
         // A window under another, as the page under a dialog, is judged whole in its own state.
         val under = index < windows.lastIndex
+        val fieldCorners = TextFieldBoxesAtItsCorner(view)
         onView(sameInstance(view))
             .inRoot(withDecorView(sameInstance(view.rootView)))
             .checkRoboAccessibility(
@@ -118,6 +122,7 @@ fun ComposeTestRule.assertAccessible() {
                                         SameTextAsNoOtherControl,
                                         TextAtAScrollingEdge,
                                         TextBoxesMissingTheText,
+                                        fieldCorners,
                                         TextUnderAWindow,
                                         underASnackbar,
                                     )
@@ -126,6 +131,7 @@ fun ComposeTestRule.assertAccessible() {
                                         SameTextAsNoOtherControl,
                                         TextAtAScrollingEdge,
                                         TextBoxesMissingTheText,
+                                        fieldCorners,
                                         underASnackbar,
                                     )
                                 },
@@ -176,6 +182,60 @@ private object TextBoxesMissingTheText : TypeSafeMatcher<AccessibilityViewCheckR
         if (result.sourceCheckClass != TextContrastCheck::class.java) return false
         val boxes = result.element?.textCharacterLocations.orEmpty()
         return boxes.isNotEmpty() && boxes.all { it.width <= 1 }
+    }
+}
+
+/**
+ * The framework's estimates of text contrast for a text field, in [view]'s window, that take for
+ * the text's colour the page showing through the field's rounded corner, where its characters'
+ * boxes are but its text is not. Compose moves the boxes of a text field's layout by the position
+ * of the node that holds the field's semantics (getBoundingBoxes in
+ * AndroidComposeViewAccessibilityDelegateCompat, Compose UI 1.13). For Material's text fields that
+ * node is the whole field, its label and icons with it, while the text is laid out and drawn in the
+ * field's inner part, after its padding and leading icon and under its label (CoreTextField in
+ * foundation 1.13: the semantics are on the decoration box). So a text laid out from its left, as
+ * the app's type lays out any left-to-right text, gets boxes from the field's own top left corner,
+ * not where it is drawn. The framework judges a text by the pixels inside its characters' boxes
+ * (TextContrastCheck, Accessibility Test Framework 4.1.1), so it judges what lies at that corner.
+ * Left to right, that is the leading icon and the label, which pass. Right to left, with
+ * left-to-right text such as a web address, the leading icon is at the other end, and the corner
+ * holds only the item's colour, which the framework takes as the background, and the page through
+ * the item's rounded corner, which it takes as the text's: 1.11 to 1 on Edit station's fields. Only
+ * that estimate is left out: on an editable element whose boxes start at its own top left corner, a
+ * foreground that is the colour of that corner's pixel in the window's capture. Any other colour
+ * the framework reads there, such as an icon's, is judged as it gives it.
+ */
+@OptIn(ExperimentalRoborazziApi::class)
+private class TextFieldBoxesAtItsCorner(private val view: View) :
+    TypeSafeMatcher<AccessibilityViewCheckResult>() {
+    /** The window as the framework sees it, captured only when a result needs it. */
+    private val capture by lazy { view.fetchImage(provideRoborazziContext().options.recordOptions) }
+
+    override fun describeTo(description: Description) {
+        description.appendText("text contrast estimated from a text field's corner, not its text")
+    }
+
+    override fun matchesSafely(result: AccessibilityViewCheckResult): Boolean {
+        val element = result.element
+        if (result.sourceCheckClass != TextContrastCheck::class.java || element == null) {
+            return false
+        }
+        val boxes = element.textCharacterLocations
+        val bounds = element.boundsInScreen
+        if (
+            element.isEditable != true ||
+                boxes.isEmpty() ||
+                boxes.minOf { it.left } != bounds.left ||
+                boxes.minOf { it.top } != bounds.top
+        ) {
+            return false
+        }
+        val metadata = result.metadata ?: return false
+        if (!metadata.containsKey(TextContrastCheck.KEY_FOREGROUND_COLOR)) return false
+        val image = capture ?: return false
+        if (bounds.left !in 0 until image.width || bounds.top !in 0 until image.height) return false
+        return metadata.getInt(TextContrastCheck.KEY_FOREGROUND_COLOR) ==
+            image.getPixel(bounds.left, bounds.top)
     }
 }
 
