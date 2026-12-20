@@ -31,6 +31,9 @@ class DamagedDatabaseDeviceTest {
     private val defaultLocale = Locale.getDefault()
     private val database = context.getDatabasePath(FILE_NAME)
     private val kept = File(context.noBackupFilesDir, "$FILE_NAME.corrupt")
+
+    /** The copy kept aside as it was when the user was told, before the rescue deleted it. */
+    private val told = File(context.cacheDir, "$FILE_NAME.told")
     private var resets = 0
 
     @Before
@@ -43,6 +46,9 @@ class DamagedDatabaseDeviceTest {
             ?.forEach {
                 it.delete()
             }
+        context.cacheDir
+            .listFiles { file -> file.name.startsWith(FILE_NAME) }
+            ?.forEach { it.delete() }
     }
 
     /**
@@ -93,7 +99,7 @@ class DamagedDatabaseDeviceTest {
     /**
      * A table's page overwritten: SQLite reports it corrupt when the table is read, rebuilding the
      * indexes does not make it whole, so the next open keeps the damaged file aside and starts an
-     * empty database, and says so once.
+     * empty database, says so once, and deletes the copy.
      */
     @Test
     fun aDatabaseDamagedBeyondRepairIsKeptAsideAndANewOneWorks() = runBlocking {
@@ -116,11 +122,12 @@ class DamagedDatabaseDeviceTest {
         assertEquals(0, resets)
 
         assertTheNewDatabaseWorks()
+        assertFalse("Deleted once rescued", kept.exists())
         // The repair's connection left it in write-ahead logging, as Room opens it: the header's
         // file format versions (bytes 18 and 19) are 2 in that mode, 1 out of it.
-        assertEquals(listOf<Byte>(2, 2), kept.readBytes().slice(18..19))
+        assertEquals(listOf<Byte>(2, 2), told.readBytes().slice(18..19))
         // The copy kept is the damaged database, its undamaged tables still readable.
-        SQLiteDatabase.openDatabase(kept.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+        SQLiteDatabase.openDatabase(told.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
             db.rawQuery("SELECT COUNT(*) FROM stations", null).use {
                 it.moveToFirst()
                 assertEquals(NAMES.size, it.getInt(0))
@@ -132,7 +139,8 @@ class DamagedDatabaseDeviceTest {
 
     /**
      * The file's header overwritten: SQLite cannot open it at all, so it is kept aside at once and
-     * Android opens an empty database in its place.
+     * Android opens an empty database in its place; the copy, from which nothing can be read, is
+     * deleted.
      */
     @Test
     fun aDatabaseThatCannotBeOpenedIsKeptAsideAndANewOneWorks() = runBlocking {
@@ -144,7 +152,8 @@ class DamagedDatabaseDeviceTest {
         val damaged = database.readBytes()
 
         assertTheNewDatabaseWorks()
-        assertTrue(damaged.contentEquals(kept.readBytes()))
+        assertFalse("Deleted once rescued", kept.exists())
+        assertTrue(damaged.contentEquals(told.readBytes()))
         open().close()
         assertEquals(1, resets)
     }
@@ -161,7 +170,25 @@ class DamagedDatabaseDeviceTest {
             assertEquals(1, resets)
         }
 
-    private fun open(): RadioHzDatabase = RadioHzDatabase.build(context, { resets++ }, FILE_NAME)
+    private fun open(): RadioHzDatabase =
+        RadioHzDatabase.build(
+            context,
+            {
+                resets++
+                saveTheCopy()
+            },
+            FILE_NAME,
+        )
+
+    /**
+     * Saves the copy kept aside, with its log, as [told]: the user is told before it is deleted.
+     */
+    private fun saveTheCopy() {
+        for (suffix in listOf("", "-wal")) {
+            val copy = File(kept.path + suffix)
+            if (copy.exists()) copy.copyTo(File(told.path + suffix), overwrite = true)
+        }
+    }
 
     private fun RadioHzDatabase.sql(sql: String, vararg args: Any) =
         openHelper.writableDatabase.execSQL(sql, args)

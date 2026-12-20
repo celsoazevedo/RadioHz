@@ -81,8 +81,8 @@ class DamagedStorageTest {
 
     /**
      * Each table damaged, as a page overwritten: the start-up work finds it, which ends that work
-     * alone and notes the damage; the next start moves the database aside, keeps it, and owes the
-     * user the message.
+     * alone and notes the damage; the next start moves the database aside, reads back what it can,
+     * deletes the copy, and owes the user the message.
      */
     @Test
     fun damageTheStartUpWorkFindsEndsOnlyThatWorkAndIsDealtWithAtTheNextStart() = runTest {
@@ -97,7 +97,7 @@ class DamagedStorageTest {
         next.awaitStartUpWork()
         assertEquals(emptyList<String>(), next.favourites.ids.first().toList())
         assertEquals(Rescued.NOTHING, next.databaseReset.owed.first())
-        assertTrue(File(context.noBackupFilesDir, "radiohz.db.corrupt").exists())
+        assertFalse(File(context.noBackupFilesDir, "radiohz.db.corrupt").exists())
         next.stopBackgroundWork()
     }
 
