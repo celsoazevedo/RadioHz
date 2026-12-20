@@ -145,6 +145,30 @@ class LanguageScreenTest {
         assertTrue(manager.applicationLocales.isEmpty)
     }
 
+    /**
+     * The device's own language, chosen, leaves the activity's configuration as it was, so Android
+     * does not create the activity again, as with Automatic after it: the page shows each choice
+     * itself, and Automatic still goes back to the device.
+     */
+    @Test
+    fun theDevicesOwnLanguageChosenThenAutomaticGoesBackToTheDevice() {
+        show()
+
+        choice("English (United Kingdom)").performClick()
+        compose.waitForIdle()
+
+        assertEquals(LocaleList.forLanguageTags("en-GB"), manager.applicationLocales)
+        choice("English (United Kingdom)").assertIsSelected()
+        choice("Automatic").assertIsNotSelected()
+
+        choice("Automatic").performClick()
+        compose.waitForIdle()
+
+        assertTrue(manager.applicationLocales.isEmpty)
+        choice("Automatic").assertIsSelected()
+        choice("English (United Kingdom)").assertIsNotSelected()
+    }
+
     @Test
     fun backReturnsToSettings() {
         show()
