@@ -123,6 +123,18 @@ fun ComposeContentTestRule.showSettingsPage(
                         page,
                         navigator,
                     )
+                is Destination.EditStation ->
+                    StationEditScreen(
+                        viewModel {
+                            StationEditViewModel(
+                                page.stationId,
+                                graph.stationEdits,
+                                graph.ownStations,
+                            )
+                        },
+                        page,
+                        navigator,
+                    )
                 Destination.Help -> HelpScreen(navigator)
                 Destination.About -> AboutScreen(navigator)
                 Destination.Licences ->

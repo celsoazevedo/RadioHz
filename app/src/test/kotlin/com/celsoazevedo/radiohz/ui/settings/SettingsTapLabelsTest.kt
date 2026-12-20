@@ -128,6 +128,13 @@ class SettingsTapLabelsTest {
 
     @Test fun onStationForm() = assertEveryRowSaysWhatATapDoes(Destination.StationForm())
 
+    @Test
+    fun onEditStation() {
+        graph.stations.put(StationEditScreenTest.RIVERSIDE)
+        graph.stationEdits.put(StationEditScreenTest.RIVERSIDE_EDIT)
+        assertEveryRowSaysWhatATapDoes(Destination.EditStation(StationEditScreenTest.RIVERSIDE.id))
+    }
+
     @Test fun onHelp() = assertEveryRowSaysWhatATapDoes(Destination.Help)
 
     @Test fun onAbout() = assertEveryRowSaysWhatATapDoes(Destination.About)
