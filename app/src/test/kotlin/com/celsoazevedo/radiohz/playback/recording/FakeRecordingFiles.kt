@@ -17,9 +17,10 @@ import java.util.concurrent.atomic.AtomicLong
  * later do where they differ from Android 10: a name that clashes gets a number when it is
  * published. With [renames], publishing gives the file a new address, as renaming a document does.
  * A test can refuse new entries ([refuseCreate]), make files read-only ([readOnly]), fail to
- * publish ([refusePublish]), hold up the writer ([openGate]), delete a file as another app would
- * ([deleteFromOutside]), plant a file left by a killed app ([putPending]), take the storage out
- * ([takeOut]), set [freeSpace] and count how often it is read ([freeSpaceReads]).
+ * publish ([refusePublish]), hold up the writer ([openGate]), fail the next opens
+ * ([opensToRefuse]), delete a file as another app would ([deleteFromOutside]), plant a file left by
+ * a killed app ([putPending]), take the storage out ([takeOut]), set [freeSpace] and count how
+ * often it is read ([freeSpaceReads]).
  */
 internal class FakeRecordingFiles(
     private val folder: File,
@@ -52,6 +53,9 @@ internal class FakeRecordingFiles(
     /** While set, opening a file waits for it, as a writer held up by slow storage would. */
     @Volatile var openGate: CountDownLatch? = null
 
+    /** How many of the next opens fail, as when a file just made cannot be opened. */
+    val opensToRefuse = AtomicInteger()
+
     /** Whether the storage is out ([takeOut]): nothing can be opened, made or found. */
     @Volatile
     var out = false
@@ -75,7 +79,7 @@ internal class FakeRecordingFiles(
 
     override fun open(uri: String): ParcelFileDescriptor? {
         openGate?.await()
-        if (out) return null
+        if (out || opensToRefuse.getAndUpdate { maxOf(it - 1, 0) } > 0) return null
         val file = fileOf(uri)?.takeIf { it.exists() } ?: return null
         val mode =
             if (readOnly) ParcelFileDescriptor.MODE_READ_ONLY

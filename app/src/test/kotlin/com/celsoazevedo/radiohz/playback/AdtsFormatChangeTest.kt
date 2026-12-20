@@ -1,14 +1,20 @@
 package com.celsoazevedo.radiohz.playback
 
 import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.DataReader
 import androidx.media3.common.Format
+import androidx.media3.common.util.ParsableByteArray
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.extractor.AacUtil
+import androidx.media3.extractor.DiscardingTrackOutput
 import androidx.media3.extractor.Extractor
+import androidx.media3.extractor.ExtractorOutput
 import androidx.media3.extractor.ForwardingExtractorInput
 import androidx.media3.extractor.PositionHolder
-import androidx.media3.extractor.ts.AdtsExtractor
+import androidx.media3.extractor.SeekMap
+import androidx.media3.extractor.TrackOutput
 import androidx.media3.test.utils.FakeExtractorInput
 import androidx.media3.test.utils.FakeExtractorOutput
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
@@ -31,7 +37,8 @@ import org.junit.runner.RunWith
 /**
  * docs/playback.md, formats: an ADTS stream whose sampling frequency or channels change within one
  * connection, as when an advert is spliced in, reaches the audio renderer with a new format at the
- * first frame of the new one, timed on at its own rate; a damaged header is no change.
+ * first frame of the new one, timed on at its own rate; a damaged header is no change. A stream
+ * loaded again from the start is read as a new one.
  */
 @OptIn(UnstableApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -92,7 +99,7 @@ class AdtsFormatChangeTest {
         val stereo = adtsFrames(fixture("lc.aac")).size
         val withCrcs = all.map { withCrc(it.bytes) }.reduce(ByteArray::plus)
         for (stream in listOf(fixture("aac-change.aac"), withCrcs)) for (most in 1..20) {
-            val extractor = ChangingAdtsExtractor(AdtsExtractor())
+            val extractor = ChangingAdtsExtractor()
             val output = FakeExtractorOutput()
             extractor.init(output)
             val data = FakeExtractorInput.Builder().setData(stream).build()
@@ -127,6 +134,141 @@ class AdtsFormatChangeTest {
         rig.runUntilStopped()
 
         assertEquals(1, formats.size)
+    }
+
+    /**
+     * A load again from the start (`ProgressiveMediaPeriod.seekToUs` on a stream that cannot seek)
+     * after the stream changed to 48 kHz mono, which brings 44.1 kHz stereo: every frame read again
+     * has the format of its own header, the first included, timed from the start at its rate.
+     */
+    @Test
+    fun theFirstFrameAfterALoadAgainHasTheFormatOfItsOwnHeader() {
+        val extractor = ChangingAdtsExtractor()
+        val samples = Samples()
+        extractor.init(samples)
+        readAll(extractor, fixture("aac-change.aac"))
+        val before = samples.formats.size
+        extractor.seek(0, 0)
+        readAll(extractor, fixture("lc.aac"))
+
+        val after = samples.formats.drop(before)
+        assertEquals(adtsFrames(fixture("lc.aac")).size, after.size)
+        assertEquals(listOf(44_100 to 2), after.distinct())
+        assertEquals(after.indices.map { it * STEREO_US }, samples.timesUs.drop(before))
+    }
+
+    /**
+     * A load again from the start while the stream is in its second format: Media3's own reader,
+     * kept, would find no frame until the first rate came back.
+     */
+    @Test
+    fun aLoadAgainDuringTheSecondFormatPlays() {
+        val extractor = ChangingAdtsExtractor()
+        val samples = Samples()
+        extractor.init(samples)
+        val stereo = fixture("lc.aac")
+        val changing = fixture("aac-change.aac")
+        val mono = changing.copyOfRange(stereo.size, changing.size)
+        readAll(extractor, changing)
+        val before = samples.formats.size
+        extractor.seek(0, 0)
+        readAll(extractor, mono)
+
+        val after = samples.formats.drop(before)
+        assertEquals(adtsFrames(mono).size, after.size)
+        assertEquals(listOf(48_000 to 1), after.distinct())
+    }
+
+    /**
+     * A known limit (docs/playback.md, formats): a change right after an ID3 tag between frames is
+     * taken at the next frame, so the first frame of the new format keeps the old one.
+     */
+    @Test
+    fun aChangeRightAfterAnId3TagIsTakenAtTheNextFrame() {
+        val extractor = ChangingAdtsExtractor()
+        val samples = Samples()
+        extractor.init(samples)
+        val stereo = fixture("lc.aac")
+        val changing = fixture("aac-change.aac")
+        val mono = changing.copyOfRange(stereo.size, changing.size)
+        // An empty ID3v2.4 tag: "ID3", version 4.0, no flags, size 0.
+        val id3 = byteArrayOf(0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0)
+        readAll(extractor, stereo + id3 + mono)
+
+        val first = adtsFrames(stereo).size
+        assertEquals(44_100 to 2, samples.formats[first])
+        assertEquals(48_000 to 1, samples.formats[first + 1])
+        assertEquals(adtsFrames(changing).size, samples.formats.size)
+    }
+
+    /**
+     * A known limit (docs/playback.md, formats): one header damaged, in place, into another valid
+     * rate, here 44.1 kHz into 48 kHz, gives a change and a change back, a frame apart.
+     */
+    @Test
+    fun oneHeaderDamagedInPlaceIntoAnotherValidRateIsTakenForAChange() {
+        val extractor = ChangingAdtsExtractor()
+        val samples = Samples()
+        extractor.init(samples)
+        val frames = adtsFrames(fixture("lc.aac")).map { it.bytes.copyOf() }
+        // Sampling frequency index 4 (44.1 kHz) to 3 (48 kHz): bits 2 to 5 of byte 2.
+        frames[20][2] = ((frames[20][2].toInt() and 0xC3) or (3 shl 2)).toByte()
+        readAll(extractor, frames.reduce(ByteArray::plus))
+
+        assertEquals(44_100 to 2, samples.formats[19])
+        assertEquals(48_000 to 2, samples.formats[20])
+        assertEquals(44_100 to 2, samples.formats[21])
+    }
+
+    /** Reads all of [data] with [extractor]. */
+    private fun readAll(extractor: Extractor, data: ByteArray) {
+        val input = FakeExtractorInput.Builder().setData(data).build()
+        while (extractor.read(input, PositionHolder()) != Extractor.RESULT_END_OF_INPUT) continue
+    }
+
+    /** Each audio sample's (rate, channels), as the format given before it says, and its time. */
+    private class Samples : ExtractorOutput {
+        private var format: Format? = null
+        val formats = mutableListOf<Pair<Int, Int>>()
+        val timesUs = mutableListOf<Long>()
+
+        override fun track(id: Int, type: Int): TrackOutput =
+            if (type != C.TRACK_TYPE_AUDIO) {
+                DiscardingTrackOutput()
+            } else {
+                object : TrackOutput {
+                    override fun format(format: Format) {
+                        this@Samples.format = format
+                    }
+
+                    override fun sampleData(
+                        input: DataReader,
+                        length: Int,
+                        allowEndOfInput: Boolean,
+                        sampleDataPart: Int,
+                    ): Int = throw UnsupportedOperationException()
+
+                    override fun sampleData(data: ParsableByteArray, length: Int, part: Int) {
+                        data.skipBytes(length)
+                    }
+
+                    override fun sampleMetadata(
+                        timeUs: Long,
+                        flags: Int,
+                        size: Int,
+                        offset: Int,
+                        cryptoData: TrackOutput.CryptoData?,
+                    ) {
+                        val format = checkNotNull(format)
+                        formats += format.sampleRate to format.channelCount
+                        timesUs += timeUs
+                    }
+                }
+            }
+
+        override fun endTracks() = Unit
+
+        override fun seekMap(seekMap: SeekMap) = Unit
     }
 
     /** Keeps what the renderer reads in the first connection the player makes. */

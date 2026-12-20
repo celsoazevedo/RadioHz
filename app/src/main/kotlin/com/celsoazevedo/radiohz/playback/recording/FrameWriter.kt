@@ -138,7 +138,7 @@ internal class Mp3Writer : FrameWriter() {
 internal class AdtsWriter(private val config: AdtsConfig) : FrameWriter() {
     override val format = RecordingFormat.Aac
 
-    private val header = ByteArray(ADTS_HEADER_SIZE)
+    private val header = ByteArray(AdtsHeader.SIZE)
 
     init {
         // Each AAC frame is 1024 samples at the core rate, also for HE-AAC, whose decoder outputs
@@ -147,7 +147,7 @@ internal class AdtsWriter(private val config: AdtsConfig) : FrameWriter() {
     }
 
     override fun writeFrame(frame: ByteArray, output: OutputStream): Int {
-        val frameLength = ADTS_HEADER_SIZE + frame.size
+        val frameLength = AdtsHeader.SIZE + frame.size
         require(frameLength <= MAX_ADTS_FRAME_LENGTH) { "AAC frame of ${frame.size} bytes" }
         header[0] = 0xFF.toByte()
         // Sync word (low 4 bits), ID 0 (MPEG-4), layer 00, protection absent 1.
@@ -217,8 +217,7 @@ private fun wholeMp3OrAdtsFrames(input: InputStream, format: RecordingFormat): W
     var sampleRate = 0
     try {
         while (true) {
-            val headerSize =
-                if (format == RecordingFormat.Mp3) MP3_HEADER_SIZE else ADTS_HEADER_SIZE
+            val headerSize = if (format == RecordingFormat.Mp3) MP3_HEADER_SIZE else AdtsHeader.SIZE
             data.readFully(frame, 0, headerSize)
             val length: Int
             val rate: Int
@@ -229,14 +228,10 @@ private fun wholeMp3OrAdtsFrames(input: InputStream, format: RecordingFormat): W
                 rate = mp3.sampleRate
                 frameSamples = mp3.samplesPerFrame
             } else {
-                val sync = frame[0] == 0xFF.toByte() && frame[1].toInt() and 0xF6 == 0xF0
-                val samplingIndex = (frame[2].toInt() shr 2) and 0xF
-                length =
-                    ((frame[3].toInt() and 3) shl 11) or
-                        ((frame[4].toInt() and 0xFF) shl 3) or
-                        ((frame[5].toInt() and 0xFF) shr 5)
-                if (!sync || samplingIndex >= AdtsConfig.SAMPLING_RATES.size) break
-                rate = AdtsConfig.SAMPLING_RATES[samplingIndex]
+                val adts = AdtsHeader { frame[it].toInt() and 0xFF }
+                if (!adts.sync) break
+                length = adts.frameLength
+                rate = adts.sampleRate ?: break
                 frameSamples = AAC_SAMPLES_PER_FRAME
             }
             if (length < headerSize || (sampleRate != 0 && rate != sampleRate)) break
@@ -262,7 +257,6 @@ private fun mp3HeaderData(frame: ByteArray): Int =
         (frame[3].toInt() and 0xFF)
 
 private const val MP3_HEADER_SIZE = 4
-private const val ADTS_HEADER_SIZE = 7
 
 /** The ADTS frame length field has 13 bits. */
 private const val MAX_ADTS_FRAME_LENGTH = (1 shl 13) - 1

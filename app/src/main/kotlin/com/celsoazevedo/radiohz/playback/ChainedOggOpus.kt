@@ -43,7 +43,7 @@ internal class StationExtractors : ExtractorsFactory {
     private fun Array<Extractor>.chained(): Array<Extractor> = apply {
         forEachIndexed { i, extractor ->
             if (extractor is OggExtractor) this[i] = ChainedOggExtractor(extractor)
-            if (extractor is AdtsExtractor) this[i] = ChangingAdtsExtractor(extractor)
+            if (extractor is AdtsExtractor) this[i] = ChangingAdtsExtractor()
         }
     }
 }
