@@ -2,21 +2,28 @@ package com.celsoazevedo.radiohz.ui.stations
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.AppGraph
 import com.celsoazevedo.radiohz.data.DataTestRig
 import com.celsoazevedo.radiohz.data.FIRST_BACK_OFF
 import com.celsoazevedo.radiohz.data.LIST_FRESHNESS
+import com.celsoazevedo.radiohz.data.RoomOwnStationRepository
+import com.celsoazevedo.radiohz.data.image.OwnLogos
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.Language
 import com.celsoazevedo.radiohz.data.model.ListState
+import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.UiDispatcherReset
@@ -59,6 +66,15 @@ class StationsFreshListsTest {
             override val stations = rig.stations
             override val references = rig.references
             override val settings = rig.settings
+            // Read from the database alone; no logo of the user's is kept here.
+            override val ownStations =
+                RoomOwnStationRepository(
+                    rig.database,
+                    OwnLogos({ error("No logo is kept") }),
+                    { rig.time.now },
+                ) {
+                    null
+                }
         }
 
     private val restoration = StateRestorationTester(compose)
@@ -274,6 +290,44 @@ class StationsFreshListsTest {
 
         // The server fails them still, so the request is tried on the second name too.
         assertRequests(2, 1, "Back online on their page, the languages were not asked for once")
+    }
+
+    /**
+     * docs/data.md, local first: the stations the user added are read from the phone alone, so
+     * offline, with nothing else saved, the home page's last section shows them, asks for nothing
+     * and never says "Could not update".
+     */
+    @Test
+    fun offlineTheUsersStationsShowFromThePhone() {
+        rig.online.value = false
+        given { ListState.Error }
+        runBlocking {
+            rig.givenStored(
+                SampleData.meadowTalk.copy(
+                    id = "0a1b2c3d-0000-4000-8000-300000000001",
+                    name = "My Station",
+                    tags = "",
+                    countryCode = "",
+                    state = "",
+                    codec = "",
+                    bitrate = 0,
+                    source = StationSource.Own,
+                ),
+            )
+        }
+        show()
+        awaitShown(ERROR)
+
+        compose
+            .onNode(
+                hasScrollToIndexAction() and
+                    hasAnyAncestor(hasTestTag(Destination.Stations.toString())),
+            )
+            .performScrollToNode(hasText("My Station"))
+
+        compose.onNode(isHeading() and hasText("Your stations")).assertExists()
+        compose.onNodeWithText("Could not update").assertDoesNotExist()
+        assertNoRequests("Offline, a list was asked for")
     }
 
     private companion object {

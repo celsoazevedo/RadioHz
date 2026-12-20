@@ -76,6 +76,7 @@ class StationsViewModelTest {
         val model =
             StationsViewModel(
                 stations,
+                graph.ownStations,
                 graph.references,
                 favourites,
                 graph.settings,

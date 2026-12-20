@@ -42,6 +42,7 @@ fun ComposeContentTestRule.showStations(
     val model =
         StationsViewModel(
             graph.stations,
+            graph.ownStations,
             graph.references,
             favourites,
             graph.settings,
@@ -81,6 +82,29 @@ fun ComposeContentTestRule.showStationList(
     ) {
         CompositionLocalProvider(LocalWindowLayout provides layout) {
             ProvideFailedLogos { StationListScreen(model, list, navigator) }
+        }
+    }
+}
+
+/**
+ * Shows Stations › Your stations as the frame would, with [graph]'s fakes, in [layout] and [style],
+ * remembering the logos that failed on it.
+ */
+fun ComposeContentTestRule.showYourStations(
+    graph: TestAppGraph,
+    navigator: Navigator = RecordingNavigator(),
+    layout: WindowLayout = WindowLayout(),
+    style: SchemeStyle = SchemeStyle.Light,
+) {
+    val model = YourStationsViewModel(graph.ownStations, graph.favourites, graph.player)
+    showComponents(
+        style = style,
+        player = graph.player,
+        logos = graph.logoStore,
+        favourites = graph.favourites,
+    ) {
+        CompositionLocalProvider(LocalWindowLayout provides layout) {
+            ProvideFailedLogos { YourStationsScreen(model, navigator) }
         }
     }
 }

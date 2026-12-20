@@ -133,6 +133,7 @@ fun tabOf(key: NavKey): Tab? =
         Destination.Stations,
         Destination.Genres,
         Destination.Countries,
+        Destination.YourStations,
         is Destination.StationList -> Tab.Stations
         Destination.Favourites -> Tab.Favourites
         is Destination.History,

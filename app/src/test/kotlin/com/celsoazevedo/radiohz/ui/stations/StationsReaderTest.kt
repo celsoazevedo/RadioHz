@@ -31,6 +31,7 @@ import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.Language
 import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.data.model.ListState
+import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.playback.FakeRadioPlayer.Command
 import com.celsoazevedo.radiohz.testing.Reads
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
@@ -282,6 +283,60 @@ class StationsReaderTest {
         // docs/design-system.md, Labels: it shows "Retry" and is labelled with what it retries,
         // read in place of the word (ListStates.kt, retryLabel).
         assertFalse("Read by its parts: ${retry.parts}", retry.parts.contains("Retry"))
+    }
+
+    /** A station the user added, as one is stored: a name and a stream, nothing more. */
+    private fun own(n: Int, name: String) =
+        SampleData.meadowTalk.copy(
+            id = "0a1b2c3d-0000-4000-8000-30000000000$n",
+            name = name,
+            tags = "",
+            countryCode = "",
+            state = "",
+            codec = "",
+            bitrate = 0,
+            source = StationSource.Own,
+        )
+
+    /** In a window that lays out the whole home page, so that the reader meets all of it. */
+    @Test
+    @Config(qualifiers = "+h2600dp")
+    fun yourStationsAreReadLastAfterNewStations() {
+        graph.withHomeSections()
+        graph.stations.put(own(1, "My Station"))
+        show()
+
+        val read = reader().also { println("Home page:\n" + it.joinToString("\n")) }
+
+        val labels = read.map { it.label }
+        assertEquals(
+            listOf("Your stations", "My Station", "Add My Station to favourites"),
+            labels.takeLast(3),
+        )
+        assertTrue(labels.indexOf("New stations") < labels.indexOf("Your stations"))
+        assertTrue(read.single { it.label == "Your stations" }.heading)
+    }
+
+    @Test
+    fun yourStationsPageHasItsTitleAsAHeadingAfterBackThenItsStationsByName() {
+        graph.stations.put(own(2, "Bravo"), own(1, "Alpha"))
+        compose.showYourStations(graph)
+        compose.awaitRow("Bravo")
+
+        val read = reader().also { println("Your stations:\n" + it.joinToString("\n")) }
+
+        assertEquals(
+            listOf(
+                "Back",
+                "Your stations",
+                "Alpha",
+                "Add Alpha to favourites",
+                "Bravo",
+                "Add Bravo to favourites",
+            ),
+            read.map { it.label },
+        )
+        assertTrue(read[1].heading)
     }
 
     @Test

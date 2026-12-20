@@ -335,6 +335,14 @@ class NavigatorTest {
         assertFalse(station.isOpenedFrom(Destination.Settings))
     }
 
+    /** Your stations is opened from Stations alone, as a full list is. */
+    @Test
+    fun yourStationsIsOpenedFromStations() {
+        assertTrue(Destination.YourStations.isOpenedFrom(Destination.Stations))
+        assertFalse(Destination.YourStations.isOpenedFrom(Destination.Genres))
+        assertFalse(Destination.YourStations.isOpenedFrom(Destination.Sources))
+    }
+
     /**
      * Only the pages above the page brought up can have been opened from it: a session opened from
      * History's first page, under the History the player opened, stays.

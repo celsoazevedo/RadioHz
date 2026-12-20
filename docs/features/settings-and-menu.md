@@ -199,7 +199,7 @@ A failed write says "Could not make the change. Please try again."
 
 ## Add a station
 
-Stations the user adds are their own, kept on the phone as saved, never updated by radio-browser and never sent to it ([data.md](../data.md#sources)).
+Stations the user adds are their own, kept on the phone as saved, never updated by radio-browser and never sent to it ([data.md](../data.md#sources)). Settings › Sources lists them to edit and delete; the Stations page lists them to play, in its last section and its Your stations page ([stations.md](stations.md#your-stations)).
 
 ### The page
 

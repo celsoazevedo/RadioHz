@@ -1,7 +1,9 @@
 package com.celsoazevedo.radiohz.ui.stations
 
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -15,6 +17,7 @@ import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.Language
 import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.data.model.ListState
+import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.UiDispatcherReset
@@ -179,6 +182,53 @@ class StationsScreenshotTest {
     }
 
     /** Stations › Genres and Stations › Countries, recorded as `genres_*` and `countries_*`. */
+    /** The home page's lists, and three stations the user added, stored in no order of names. */
+    private fun withYourStations() {
+        withSections()
+        val mine =
+            listOf("Porch Radio", "Kitchen Jazz", "Night Desk").mapIndexed { i, name ->
+                SampleData.meadowTalk.copy(
+                    id = "0a1b2c3d-0000-4000-8000-40000000000$i",
+                    name = name,
+                    tags = "",
+                    countryCode = "",
+                    state = "",
+                    codec = "",
+                    bitrate = 0,
+                    source = StationSource.Own,
+                )
+            }
+        graph.stations.put(*mine.toTypedArray())
+    }
+
+    /** The home page scrolled to its end: the stations the user added, under their header. */
+    private fun homeYourStations(name: String, style: SchemeStyle = SchemeStyle.Light) {
+        withYourStations()
+        compose.showStations(graph, style = style)
+        compose.scrollTo(hasText("Porch Radio") and hasClickAction())
+        compose.onRoot().captureRoboImage("stations/$name.png")
+    }
+
+    @Test fun homeYourStations() = homeYourStations("home_your_stations")
+
+    @Test fun homeYourStationsDark() = homeYourStations("home_your_stations_dark", SchemeStyle.Dark)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun homeYourStationsLargeText() = homeYourStations("home_your_stations_200")
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun homeYourStationsRightToLeft() = homeYourStations("home_your_stations_rtl")
+
+    @Test
+    fun yourStations() {
+        withYourStations()
+        compose.showYourStations(graph)
+        compose.awaitRow("Porch Radio")
+        compose.onRoot().captureRoboImage("stations/your_stations.png")
+    }
+
     private fun pages(state: String, style: SchemeStyle = SchemeStyle.Light) {
         compose.showGenres(style = style)
         compose.onRoot().captureRoboImage("stations/genres_$state.png")

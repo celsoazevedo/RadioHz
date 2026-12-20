@@ -517,6 +517,7 @@ class StationsWindowsTest {
         val model =
             StationsViewModel(
                 graph.stations,
+                graph.ownStations,
                 graph.references,
                 graph.favourites,
                 graph.settings,

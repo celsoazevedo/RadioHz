@@ -282,8 +282,9 @@ private fun StationsSearchBar(
 /**
  * The home page, in a [StationGrid]: the genres, then the countries, each a row of shortcuts under
  * a header that opens the page of them all ([openPage]), then the sections, each with a header that
- * opens its full list. The Stations tab tapped while it shows scrolls it to its top. A row's menu's
- * Edit station calls [onEdit].
+ * opens its full list, and last, while the user has added stations, theirs, whose header opens Your
+ * stations. The Stations tab tapped while it shows scrolls it to its top. A row's menu's Edit
+ * station calls [onEdit].
  */
 @Composable
 private fun HomePage(
@@ -300,7 +301,7 @@ private fun HomePage(
     val grid = rememberLazyGridState()
     TabReselectHandler(Tab.Stations) { Motion.scrollToTop(grid) }
     // The station of each item of the grid below, in its order: the genres, the countries, then
-    // each section's header and its stations.
+    // each section's header and its stations, and those of the user's.
     val stations =
         remember(home) {
             buildList {
@@ -309,6 +310,10 @@ private fun HomePage(
                 home.sections.forEach {
                     add(null)
                     addAll((it.state as? ListState.Showing)?.items.orEmpty())
+                }
+                if (home.yourStations.isNotEmpty()) {
+                    add(null)
+                    addAll(home.yourStations)
                 }
             }
         }
@@ -360,6 +365,23 @@ private fun HomePage(
                     onEdit,
                 )
             }
+        }
+        // Read from the phone, so it has no list states: with none, there is no section.
+        if (home.yourStations.isNotEmpty()) {
+            item(key = YOUR_STATIONS, span = fullWidth, contentType = SECTION) {
+                SectionHeader(
+                    stringResource(R.string.sources_your_stations),
+                    onClick = { openPage(Destination.YourStations) },
+                    modifier = movesInTheList(),
+                )
+            }
+            sectionStations(
+                YOUR_STATIONS,
+                home.yourStations,
+                state.favouriteIds,
+                state.playingStationId,
+                onEdit,
+            )
         }
     }
 }
@@ -524,9 +546,12 @@ private val StationsState.content: Content
             else -> Content.Home
         }
 
-/** The keys of the genres and the countries in the home page's list. */
+/**
+ * The keys of the genres, the countries and the stations the user added in the home page's list.
+ */
 private const val GENRES = "genres"
 private const val COUNTRIES = "countries"
+private const val YOUR_STATIONS = "yourStations"
 
 /** The content type of a header with its row of shortcuts in the home page's list. */
 private const val SHORTCUTS = "shortcuts"

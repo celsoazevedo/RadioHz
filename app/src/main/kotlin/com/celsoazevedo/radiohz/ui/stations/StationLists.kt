@@ -33,7 +33,6 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import com.celsoazevedo.radiohz.R
-import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.ui.components.AskForRowsOnScreen
 import com.celsoazevedo.radiohz.ui.components.COULD_NOT_LOAD_MORE
@@ -196,13 +195,14 @@ private fun stationBeside(index: Int, count: Int): Int? =
     besideIndex(index, count, LocalWindowLayout.current.stationColumns)
 
 /**
- * A home section's few stations, as items of the home page's grid, the section's group. [section]
- * keeps this section's items apart from the others', since a station can be in more than one; the
- * station with [playingStationId] is marked in each. They come and go as the home page's items do
- * ([movesInTheList]). A row's menu's Edit station calls [onEdit].
+ * A home section's few stations, or the stations the user added on their page, as items of a
+ * [StationGrid], one group. [section] keeps this section's items apart from the others', since a
+ * station can be in more than one; the station with [playingStationId] is marked in each. They come
+ * and go as the home page's items do ([movesInTheList]). A row's menu's Edit station calls
+ * [onEdit].
  */
 fun LazyGridScope.sectionStations(
-    section: ListKey,
+    section: Any,
     stations: List<Station>,
     favouriteIds: Set<String>?,
     playingStationId: String?,
