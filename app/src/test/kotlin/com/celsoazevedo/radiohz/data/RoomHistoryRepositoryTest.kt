@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.db.FavouriteEntity
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.SessionEntity
+import com.celsoazevedo.radiohz.data.db.TrackEntity
 import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.testing.PagedListReader
@@ -255,6 +256,37 @@ class RoomHistoryRepositoryTest {
         assertEquals(0, kept.songCount)
         assertTrue(kept.sentSongInfo)
     }
+
+    /**
+     * docs/data.md, the station copy: deleting sessions or tracks, selected or all, deletes the
+     * stations nothing else refers to with them, but never the station in use.
+     */
+    @Test
+    fun deletingHistoryDeletesTheStationsNothingElseNeeds() = runTest {
+        database.stationDao().upsert((3..5).map { stationRow(it) })
+        val history = history()
+        val sessions =
+            listOf(1, 4, 5).map { n ->
+                history.startSession(testStationId(n), start).id.also {
+                    history.endSession(it, at(60))
+                }
+            }
+        val tracks =
+            listOf(2, 3, 5).map {
+                dao.insertTrack(TrackEntity(0, testStationId(it), null, start, "Song", null, null))
+            }
+        inUse = testStationId(4)
+
+        history.deleteSessions(sessions)
+        assertEquals(listOf(2, 3, 4, 5), storedStations())
+        history.deleteTracks(tracks.take(1))
+        assertEquals(listOf(3, 4, 5), storedStations())
+        history.clearTracks()
+        assertEquals(listOf(4), storedStations())
+    }
+
+    private suspend fun storedStations(): List<Int> =
+        (1..5).filter { database.stationDao().stationEntity(testStationId(it)) != null }
 
     /**
      * After Delete history, Recently played no longer shows what was listened to: the favourites

@@ -118,11 +118,12 @@ class DataTestRig(recordStatements: Boolean = false) : TestRule {
     private val referenceRepository =
         RoomReferenceRepository(database, api, gate, { time.now }, scope, online)
     val references: ReferenceRepository = referenceRepository
-    val favourites: FavouriteRepository = RoomFavouriteRepository(database, api) { time.now }
+    val favourites: FavouriteRepository =
+        RoomFavouriteRepository(database, api, { stationInUse }) { time.now }
     private val historyRepository =
         RoomHistoryRepository(database, scope, { lists.deleteSearches() }) { stationInUse }
     val history: HistoryRepository = historyRepository
-    val recordings: RecordingIndex = RoomRecordingIndex(database)
+    val recordings: RecordingIndex = RoomRecordingIndex(database, { stationInUse })
     val stationEdits: StationEditRepository = RoomStationEditRepository(database)
     val settings: SettingsRepository =
         DataStoreSettingsRepository(

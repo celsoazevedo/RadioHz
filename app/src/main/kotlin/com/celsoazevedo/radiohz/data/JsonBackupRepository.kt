@@ -1144,7 +1144,7 @@ private class ImportWriter(
      */
     suspend fun deleteUnusedStations() {
         val dao = database.stationDao()
-        added.forEach { dao.deleteIfUnused(it) }
+        added.forEach { dao.deleteIfUnused(it, spare = null) }
     }
 }
 

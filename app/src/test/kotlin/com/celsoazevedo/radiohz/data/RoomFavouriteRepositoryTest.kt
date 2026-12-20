@@ -3,6 +3,9 @@ package com.celsoazevedo.radiohz.data
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.db.FavouriteEntity
 import com.celsoazevedo.radiohz.data.db.RefreshTimeEntity
+import com.celsoazevedo.radiohz.data.db.SessionEntity
+import com.celsoazevedo.radiohz.data.db.StationConversionEntity
+import com.celsoazevedo.radiohz.data.db.StationEditEntity
 import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.model.Favourite
 import com.celsoazevedo.radiohz.data.model.FavouritesSort
@@ -84,6 +87,42 @@ class RoomFavouriteRepositoryTest {
 
         assertEquals(listOf(1, 2, 3, 4), order(FavouritesSort.YourOrder))
         assertEquals(listOf(0, 1, 2, 3), positions())
+    }
+
+    /**
+     * docs/data.md, the station copy: removing a favourite deletes its station's row with it when
+     * nothing else refers to it, but never the station in use, nor one an edit or a session refers
+     * to, nor what the recorder learned of its recordings; Undo writes the row back as it was.
+     */
+    @Test
+    fun removingAFavouriteDeletesItsStationWhenNothingElseNeedsIt() = runTest {
+        var inUse: String? = null
+        val repository =
+            RoomFavouriteRepository(database, server.api(database, time), { inUse }) { time.now }
+        store(1, 2, 3, 4)
+        (1..4).forEach { repository.add(testStationId(it)) }
+        val stations = database.stationDao()
+        stations.upsertEdit(StationEditEntity(testStationId(2), "Mine", null, null))
+        database
+            .historyDao()
+            .insertSession(SessionEntity(0, testStationId(3), time.now, time.now, time.now, false))
+        inUse = testStationId(4)
+        val learned = StationConversionEntity(testStationId(1), true, 1, 0)
+        database.recordingDao().upsertConversion(learned)
+        val row = stations.stationEntity(testStationId(1))
+
+        val removed = (1..4).map { checkNotNull(repository.remove(testStationId(it))) }
+
+        assertNull(stations.stationEntity(testStationId(1)))
+        for (kept in 2..4) {
+            assertEquals(stationRow(kept), stations.stationEntity(testStationId(kept)))
+        }
+        assertEquals(listOf(learned), database.recordingDao().conversions())
+
+        repository.restore(removed.first())
+
+        assertEquals(row, stations.stationEntity(testStationId(1)))
+        assertEquals(listOf(1), order(FavouritesSort.YourOrder))
     }
 
     @Test

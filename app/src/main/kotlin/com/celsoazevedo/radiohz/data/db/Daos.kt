@@ -164,8 +164,11 @@ interface StationDao {
 
     @Query(DELETE_UNUSED_STATIONS) suspend fun deleteUnusedStations(spare: String?)
 
-    /** Deletes the station [id] if nothing refers to it, as [deleteUnusedStations] would. */
-    @Query(DELETE_STATION_IF_UNUSED) suspend fun deleteIfUnused(id: String)
+    /**
+     * Deletes the station [id] if nothing refers to it, as [deleteUnusedStations] would, sparing
+     * [spare] as it does.
+     */
+    @Query(DELETE_STATION_IF_UNUSED) suspend fun deleteIfUnused(id: String, spare: String?)
 
     companion object {
         /**
@@ -359,9 +362,12 @@ interface StationDao {
         const val DELETE_UNUSED_STATIONS =
             "DELETE FROM stations WHERE id IS NOT :spare AND $NOT_OWN AND $UNUSED"
 
-        /** Deletes the station `:id` if nothing refers to it, unless the user added it. */
+        /**
+         * Deletes the station `:id` if nothing refers to it, unless it is `:spare` or the user
+         * added it.
+         */
         const val DELETE_STATION_IF_UNUSED =
-            "DELETE FROM stations WHERE id = :id AND $NOT_OWN AND $UNUSED"
+            "DELETE FROM stations WHERE id = :id AND id IS NOT :spare AND $NOT_OWN AND $UNUSED"
     }
 }
 
@@ -763,6 +769,10 @@ interface RecordingDao {
     )
 
     @Query("DELETE FROM recordings WHERE id = :id") suspend fun delete(id: Long)
+
+    /** The station of the recording [id], or null if there is no such recording. */
+    @Query("SELECT station_id FROM recordings WHERE id = :id")
+    suspend fun stationId(id: Long): String?
 
     /** Removes the recordings of the station [stationId] from the index; their files stay. */
     @Query("DELETE FROM recordings WHERE station_id = :stationId")

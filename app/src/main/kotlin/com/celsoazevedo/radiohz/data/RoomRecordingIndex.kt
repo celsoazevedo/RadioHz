@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.data
 
+import androidx.room.withTransaction
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.RecordingEntity
 import com.celsoazevedo.radiohz.data.db.RecordingRow
@@ -20,13 +21,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /**
- * The recordings index in the database; the recorder writes it, screens read it. [replacedNote] is
- * the note, in the no-backup folder, that the index was replaced with the database since the
- * recorder last looked for the recordings it does not list; without one, as in tests of other
- * things, it never was.
+ * The recordings index in the database; the recorder writes it, screens read it. [stationInUse] is
+ * the station in use ([DataGraph.stationInUse]), whose row is never deleted with a recording's.
+ * [replacedNote] is the note, in the no-backup folder, that the index was replaced with the
+ * database since the recorder last looked for the recordings it does not list; without one, as in
+ * tests of other things, it never was.
  */
 internal class RoomRecordingIndex(
-    database: RadioHzDatabase,
+    private val database: RadioHzDatabase,
+    private val stationInUse: () -> String? = { null },
     private val replacedNote: (() -> File)? = null,
 ) : RecordingIndex {
     private val dao = database.recordingDao()
@@ -70,7 +73,11 @@ internal class RoomRecordingIndex(
         inProgress: Boolean,
     ) = dao.update(id, duration.inWholeMilliseconds, sizeBytes, uri, fileName, inProgress)
 
-    override suspend fun remove(id: Long) = dao.delete(id)
+    override suspend fun remove(id: Long) = database.withTransaction {
+        val stationId = dao.stationId(id) ?: return@withTransaction
+        dao.delete(id)
+        database.stationDao().deleteIfUnused(stationId, spare = stationInUse())
+    }
 
     override suspend fun replaced(): Boolean =
         withContext(Dispatchers.IO) { replacedNote?.invoke()?.exists() == true }
