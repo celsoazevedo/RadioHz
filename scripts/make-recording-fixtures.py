@@ -16,6 +16,9 @@ app/src/test/resources/recording/
   mp3-22k.mp3        MPEG-2 Layer III, 22.05 kHz mono, 32 kbit/s, 2 s (576 samples per frame)
   lc.aac             AAC-LC in ADTS, 44.1 kHz stereo, 96 kbit/s, 3 s
   lc64.aac           AAC-LC in ADTS, 44.1 kHz stereo, 64 kbit/s, 3 s (second HLS variant)
+  aac-change.aac     lc.aac, then AAC-LC in ADTS at 48 kHz mono, 64 kbit/s, 1 s, joined: a stream
+                     whose rate and channels change within one connection, as when an advert is
+                     spliced in
   he.aac             HE-AAC v1 in ADTS (implicit SBR: LC at the 22.05 kHz core rate), 2 s
   hev2.aac           HE-AAC v2 in ADTS (implicit SBR and PS: mono LC core), 2 s
   mp2-44k.mp2        MPEG-1 Layer II, 44.1 kHz stereo, 128 kbit/s, 2 s: a format the app cannot
@@ -73,6 +76,13 @@ def encode():
     adts = ["-f", "adts"]
     run(tone(3, 44100) + ["-ac", "2", "-c:a", "aac", "-b:a", "96k"] + adts + [path("lc.aac")])
     run(tone(3, 44100) + ["-ac", "2", "-c:a", "aac", "-b:a", "64k"] + adts + [path("lc64.aac")])
+    mono = path("mono48k.aac")
+    run(tone(1, 48000) + ["-ac", "1", "-c:a", "aac", "-b:a", "64k"] + adts + [mono])
+    with open(path("aac-change.aac"), "wb") as f:
+        for part in [path("lc.aac"), mono]:
+            with open(part, "rb") as p:
+                f.write(p.read())
+    os.remove(mono)
     # In FFmpeg's numbering, profile 4 is HE-AAC and 28 is HE-AAC v2.
     he = ["-ac", "2", "-c:a", "aac_at", "-aac_at_mode", "cbr"]
     run(tone(2, 44100) + he + ["-profile:a", "4", "-b:a", "48k"] + adts + [path("he.aac")])

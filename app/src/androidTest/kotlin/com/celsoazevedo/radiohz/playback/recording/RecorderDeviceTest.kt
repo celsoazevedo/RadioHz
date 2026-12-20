@@ -9,6 +9,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.extractor.MpegAudioUtil
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -138,6 +140,48 @@ class RecorderDeviceTest {
     @Test
     fun hlsHeAacV2WithExplicitPs() =
         recordAndDecode("/hls-hev2-fmp4/master.m3u8", RecordingFormat.Aac, hls = true)
+
+    /**
+     * Pause, reconnects and format changes: AAC whose rate and channels change within one
+     * connection, 44.1 kHz stereo to 48 kHz mono and back, three times over in one answer. The
+     * player's decoder is set up again for each format, and the sound goes out at each one's rate
+     * and channels; the recording goes on in a new file at each change, without a message, and
+     * Android's decoder plays each file at its own rate and channels, to its stored duration.
+     */
+    @OptIn(UnstableApi::class)
+    @Test
+    fun anAacFormatChangeWithinAConnectionGoesOnInANewFile() {
+        val outputs = CopyOnWriteArrayList<Pair<Int, Int>>()
+        onMain {
+            exo.addAnalyticsListener(
+                object : AnalyticsListener {
+                    override fun onAudioTrackInitialized(
+                        eventTime: AnalyticsListener.EventTime,
+                        config: AudioSink.AudioTrackConfig,
+                    ) {
+                        outputs += config.sampleRate to Integer.bitCount(config.channelConfig)
+                    }
+                },
+            )
+        }
+        startRecording("/aac-change.aac", hls = false)
+        waitFor(timeoutMs = 60_000) { onMain { exo.playbackState } == Player.STATE_ENDED }
+        Log.i(TAG, "Audio outputs: $outputs")
+        onMain { recorder.stop() }
+        waitFor { rows().size == 6 && rows().none { it.inProgress } }
+
+        assertEquals(setOf(44_100 to 2, 48_000 to 1), outputs.toSet())
+        assertTrue(messages.isEmpty())
+        val recordings = rows().sortedBy { it.id }
+        Log.i(TAG, "Files: ${recordings.map { fileName(it.id) }}")
+        assertEquals(6, recordings.mapNotNull { fileName(it.id) }.distinct().size)
+        recordings.forEachIndexed { i, recording ->
+            val decoded = decode(context, recording.uri.toUri())
+            val expected = if (i % 2 == 0) 44_100 to 2 else 48_000 to 1
+            assertEquals("File $i", expected, decoded.sampleRate to decoded.channels)
+            assertDecodesToTheStoredDuration(recording, samples = 1024)
+        }
+    }
 
     /**
      * Capture: with Android's own decoder playing, the file starts with the frame playing at Record

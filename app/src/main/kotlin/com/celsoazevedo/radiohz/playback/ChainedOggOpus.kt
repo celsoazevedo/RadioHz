@@ -17,13 +17,15 @@ import androidx.media3.extractor.ForwardingExtractor
 import androidx.media3.extractor.ForwardingExtractorOutput
 import androidx.media3.extractor.TrackOutput
 import androidx.media3.extractor.ogg.OggExtractor
+import androidx.media3.extractor.ts.AdtsExtractor
 import com.celsoazevedo.radiohz.playback.recording.OPUS_HEAD
 import com.celsoazevedo.radiohz.playback.recording.OPUS_HEAD_SIZE
 import com.celsoazevedo.radiohz.playback.recording.OPUS_TAGS_MAGIC
 
 /**
  * Media3's own extractors for a station's progressive stream, with its Ogg extractor wrapped so
- * that a chained Ogg Opus stream plays (docs/playback.md, formats).
+ * that a chained Ogg Opus stream plays, and its ADTS extractor so that an AAC stream that changes
+ * its format within one connection does ([ChangingAdtsExtractor]) (docs/playback.md, formats).
  */
 @OptIn(UnstableApi::class)
 internal class StationExtractors : ExtractorsFactory {
@@ -41,6 +43,7 @@ internal class StationExtractors : ExtractorsFactory {
     private fun Array<Extractor>.chained(): Array<Extractor> = apply {
         forEachIndexed { i, extractor ->
             if (extractor is OggExtractor) this[i] = ChainedOggExtractor(extractor)
+            if (extractor is AdtsExtractor) this[i] = ChangingAdtsExtractor(extractor)
         }
     }
 }
