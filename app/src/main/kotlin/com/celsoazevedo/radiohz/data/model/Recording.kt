@@ -60,8 +60,8 @@ enum class SourceFormat {
 data class StationConversion(
     val stationId: String,
     /**
-     * The station changed its audio format within one connection: its recordings are converted
-     * from the start.
+     * The station changed its audio format within one connection: its recordings are converted from
+     * the start.
      */
     val changesFormat: Boolean = false,
     /**

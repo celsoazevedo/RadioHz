@@ -133,8 +133,9 @@ class FakeRecordingIndex(private val stations: FakeStationRepository = FakeStati
     override suspend fun conversions(): List<StationConversion> =
         stationConversions.value.values.toList()
 
-    override suspend fun saveConversion(conversion: StationConversion) =
-        stationConversions.update { it + (conversion.stationId to conversion) }
+    override suspend fun saveConversion(conversion: StationConversion) = stationConversions.update {
+        it + (conversion.stationId to conversion)
+    }
 
     private fun List<Recording>.newestFirst() =
         sortedWith(compareByDescending<Recording> { it.startedAt }.thenByDescending { it.id })
