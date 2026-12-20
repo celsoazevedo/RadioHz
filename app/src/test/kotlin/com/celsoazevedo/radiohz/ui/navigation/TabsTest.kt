@@ -17,6 +17,8 @@ class TabsTest {
                 listOf(Destination.Stations, Destination.StationList(ListKey.PopularWorldwide)) to
                     Tab.Stations,
                 listOf(Destination.Stations, Destination.Genres) to Tab.Stations,
+                listOf(Destination.Stations, Destination.Favourites, Destination.YourStations) to
+                    Tab.Stations,
                 listOf(Destination.Stations, Destination.Countries, Destination.NowPlaying) to
                     Tab.Stations,
                 listOf(Destination.Stations, Destination.Favourites, Destination.NowPlaying) to

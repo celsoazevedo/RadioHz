@@ -87,6 +87,7 @@ class StationsInTheBackgroundTest {
         val model =
             StationsViewModel(
                 repository,
+                graph.ownStations,
                 graph.references,
                 graph.favourites,
                 graph.settings,

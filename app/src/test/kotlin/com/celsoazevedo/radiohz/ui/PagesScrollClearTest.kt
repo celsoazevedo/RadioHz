@@ -31,6 +31,7 @@ import com.celsoazevedo.radiohz.data.model.RecordingPlace
 import com.celsoazevedo.radiohz.data.model.Session
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.Song
+import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.data.model.Track
 import com.celsoazevedo.radiohz.playback.PHONE_VOLUME
 import com.celsoazevedo.radiohz.testing.PHONE_SYSTEM_BARS
@@ -84,6 +85,9 @@ class PagesScrollClearTest {
         back()
         section("Countries")
         check("Countries", onPage(Destination.Countries))
+        back()
+        section("Your stations")
+        check("Your stations", onPage(Destination.YourStations))
         back()
         // The section's header opens its full list.
         val worldwide = isHeading() and hasText("Popular worldwide")
@@ -201,6 +205,9 @@ class PagesScrollClearTest {
                 ListKey.NewStations,
             )
             .forEach { graph.stations.setList(it, ListState.Showing(stations)) }
+        val mine =
+            (1..STATIONS).map { station(500 + it, "Mine $it").copy(source = StationSource.Own) }
+        graph.stations.put(*mine.toTypedArray())
         val found = (1..STATIONS).map { station(100 + it, "Found $it") }
         graph.stations.put(*found.toTypedArray())
         graph.stations.setList(ListKey.Search(SEARCH), ListState.Showing(found))

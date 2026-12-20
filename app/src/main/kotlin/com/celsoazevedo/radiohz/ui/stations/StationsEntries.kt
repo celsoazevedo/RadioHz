@@ -13,14 +13,15 @@ import com.celsoazevedo.radiohz.ui.navigation.Navigator
 
 /**
  * Registers the Stations feature's destinations (docs/features/stations.md): the Stations page, its
- * Genres and Countries pages, and a full list. Each page is tagged with its key, which the frame's
- * tests find it by.
+ * Genres, Countries and Your stations pages, and a full list. Each page is tagged with its key,
+ * which the frame's tests find it by.
  */
 fun EntryProviderScope<NavKey>.stationsEntries(graph: AppGraph, navigator: Navigator) {
     entry<Destination.Stations> { key ->
         val model = viewModel {
             StationsViewModel(
                 graph.stations,
+                graph.ownStations,
                 graph.references,
                 graph.favourites,
                 graph.settings,
@@ -34,6 +35,12 @@ fun EntryProviderScope<NavKey>.stationsEntries(graph: AppGraph, navigator: Navig
     entry<Destination.Countries> {
         val countries = remember { graph.references.countries() }
         CountriesScreen(countries, navigator)
+    }
+    entry<Destination.YourStations> {
+        val model = viewModel {
+            YourStationsViewModel(graph.ownStations, graph.favourites, graph.player)
+        }
+        YourStationsScreen(model, navigator)
     }
     entry<Destination.StationList> { key ->
         val model = viewModel {

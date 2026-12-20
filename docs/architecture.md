@@ -111,7 +111,7 @@ A database of a version Room has no migration for, newer than the app's or older
 | Key | Argument | Entry file |
 |---|---|---|
 | `Stations` | | `ui/stations/StationsEntries.kt` |
-| `Genres`, `Countries` | | `ui/stations/StationsEntries.kt` |
+| `Genres`, `Countries`, `YourStations` | | `ui/stations/StationsEntries.kt` |
 | `StationList` | `list`: the list key of a section, a genre or a country; a search key is refused | `ui/stations/StationsEntries.kt` |
 | `Favourites` | | `ui/favourites/FavouritesEntries.kt` |
 | `History` | `tab`: Listening, Tracks or Recordings; `stationId`: the station Tracks is filtered to, from the player | `ui/history/HistoryEntries.kt` |

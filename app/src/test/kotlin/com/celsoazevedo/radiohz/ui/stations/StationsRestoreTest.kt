@@ -173,6 +173,7 @@ class StationsRestoreTest {
         if (withRig) {
             StationsViewModel(
                 rig.stations,
+                graph.ownStations,
                 rig.references,
                 rig.favourites,
                 rig.settings,
@@ -182,6 +183,7 @@ class StationsRestoreTest {
         } else {
             StationsViewModel(
                 graph.stations,
+                graph.ownStations,
                 graph.references,
                 graph.favourites,
                 graph.settings,

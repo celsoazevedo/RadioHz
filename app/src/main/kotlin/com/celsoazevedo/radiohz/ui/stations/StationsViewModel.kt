@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.celsoazevedo.radiohz.data.FavouriteRepository
+import com.celsoazevedo.radiohz.data.OwnStationRepository
 import com.celsoazevedo.radiohz.data.ReferenceRepository
+import com.celsoazevedo.radiohz.data.SECTION_LENGTH
 import com.celsoazevedo.radiohz.data.SettingsRepository
 import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.model.Country
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -73,12 +76,14 @@ data class HomeSection(val list: ListKey, val state: ListState<List<Station>>)
 /**
  * The home page: [country] is the stations country, null when neither the settings nor the phone
  * give one; [countries] are the countries of its row, in their state ([countryRow]); [sections]
- * follow ([homeSections]).
+ * follow ([homeSections]); [yourStations], the last section's, are the first [SECTION_LENGTH] of
+ * the stations the user added, by name, none when there are none and no section shows.
  */
 data class Home(
     val country: Country?,
     val countries: ListState<List<Country>>,
     val sections: List<HomeSection>,
+    val yourStations: List<Station>,
 )
 
 /** How many countries the home page's row shows after the stations country. */
@@ -150,18 +155,20 @@ data class StationsState(
 )
 
 /**
- * The Stations page (docs/features/stations.md): the home page's countries and sections, the search
- * with its filters, the hearts, and the playing marker. It asks radio-browser for nothing the data
- * rules would not (docs/data.md): a section, and the countries, are read while no search shows,
- * with the app shown, whatever page is open ([stateForPage]), and its list is fetched only when its
- * saved copy is missing or old, as it is first read, each time the page shows again and when the
- * phone comes back online while it shows ([keepListsFresh]); a full list is never read here; the
- * languages are read only while their page of the filters is open; and a search is read only once
- * it is due.
+ * The Stations page (docs/features/stations.md): the home page's countries and sections, the
+ * stations the user added, the search with its filters, the hearts, and the playing marker. It asks
+ * radio-browser for nothing the data rules would not (docs/data.md): a section, and the countries,
+ * are read while no search shows, with the app shown, whatever page is open ([stateForPage]), and
+ * its list is fetched only when its saved copy is missing or old, as it is first read, each time
+ * the page shows again and when the phone comes back online while it shows ([keepListsFresh]); a
+ * full list is never read here; the languages are read only while their page of the filters is
+ * open; and a search is read only once it is due. The stations the user added are read from the
+ * phone alone, with the home page.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class StationsViewModel(
     private val stations: StationRepository,
+    private val ownStations: OwnStationRepository,
     private val references: ReferenceRepository,
     private val favourites: FavouriteRepository,
     private val settings: SettingsRepository,
@@ -251,8 +258,20 @@ class StationsViewModel(
             .distinctUntilChanged()
 
     /**
-     * The home page, read only while no search shows, so the sections are not read while they are
-     * hidden; null during a search.
+     * The first stations the user added, by name, for the home page's last section. A read that
+     * fails leaves the section out, as having none does: the section adds to the page, which shows
+     * without it, and Settings › Sources says the stations could not be read.
+     */
+    private val yourStations: Flow<List<Station>> =
+        ownStations.stations
+            .map { it.take(SECTION_LENGTH) }
+            // A failed read. Cancellation is not caught: catch passes it on.
+            .catch { emit(emptyList()) }
+            .distinctUntilChanged()
+
+    /**
+     * The home page, read only while no search shows, so the sections and the stations the user
+     * added are not read while they are hidden; null during a search.
      */
     private val home: Flow<Home?> = homeLists.flatMapLatest { shown ->
         if (shown == null) {
@@ -264,8 +283,11 @@ class StationsViewModel(
             }
             val countries =
                 references.countriesByStations.map { countryRow(country, it, knownCountries) }
-            combine(combine(sections) { it.toList() }, countries) { sections, countries ->
-                Home(country, countries, sections)
+            combine(combine(sections) { it.toList() }, countries, yourStations) {
+                sections,
+                countries,
+                yours ->
+                Home(country, countries, sections, yours)
             }
         }
     }

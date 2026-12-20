@@ -160,6 +160,7 @@ abstract class StationsWalks {
         model =
             StationsViewModel(
                 graph.stations,
+                graph.ownStations,
                 graph.references,
                 graph.favourites,
                 settings,

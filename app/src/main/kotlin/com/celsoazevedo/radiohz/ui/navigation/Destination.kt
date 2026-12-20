@@ -35,6 +35,12 @@ sealed interface Destination : NavKey {
         }
     }
 
+    /**
+     * Stations › Your stations: every station the user added, by name, from the home page's last
+     * section.
+     */
+    @Serializable data object YourStations : Destination
+
     /** Favourites tab. */
     @Serializable data object Favourites : Destination
 
@@ -138,9 +144,9 @@ sealed interface Destination : NavKey {
  * options, Export backup and Import backup; Settings › Sources › a station's form to edit it; Add a
  * station › the form of a station to add; About › Open-source licences › a licence's text, which
  * About's Licence row also opens; History › a session's songs, and a recording's details, whichever
- * tab and station History shows; Now playing › a station's details; Stations › Genres and
- * Countries; Stations › a full list, also by way of Genres for a genre's and Countries for a
- * country's. A page any page can open, as Now playing, Settings, Add a station and Edit station,
+ * tab and station History shows; Now playing › a station's details; Stations › Genres, Countries
+ * and Your stations; Stations › a full list, also by way of Genres for a genre's and Countries for
+ * a country's. A page any page can open, as Now playing, Settings, Add a station and Edit station,
  * and the tabs' first pages, Tracks that Now playing opens among them, are opened from none. A page
  * brought up from further down the back stack comes without the pages opened from it
  * ([BackStackNavigator]).
@@ -164,7 +170,8 @@ fun Destination.isOpenedFrom(page: Destination): Boolean =
         is Destination.RecordingDetails -> page is Destination.History
         is Destination.StationDetails -> page == Destination.NowPlaying
         Destination.Genres,
-        Destination.Countries -> page == Destination.Stations
+        Destination.Countries,
+        Destination.YourStations -> page == Destination.Stations
         is Destination.StationList ->
             page == Destination.Stations ||
                 (page == Destination.Genres && list is ListKey.Genre) ||

@@ -107,6 +107,7 @@ class DestinationTest {
                 Destination.StationList(ListKey.MostVoted),
                 Destination.StationList(ListKey.NewStations),
                 Destination.StationList(ListKey.Genre("jazz")),
+                Destination.YourStations,
                 Destination.Favourites,
                 Destination.History(),
                 Destination.History(HistoryTab.Tracks, stationId = "960e57c5"),

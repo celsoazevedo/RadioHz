@@ -69,6 +69,7 @@ class StationsSearchTest {
     private fun TestScope.shown(savedState: SavedStateHandle = SavedStateHandle()) =
         StationsViewModel(
                 watched,
+                graph.ownStations,
                 graph.references,
                 graph.favourites,
                 graph.settings,
