@@ -120,19 +120,19 @@ class FormatLocalesTest {
     }
 
     /**
-     * A size keeps the locale's digits and its decimal and grouping separators, in its narrow unit,
-     * with a space only where the locale puts one, and that a no-break space: Arabic keeps its unit
-     * apart from its number, "١٫٢ م.ب", not "١٫٢م.ب".
+     * A size keeps the locale's digits and its decimal and grouping separators, a grouping space
+     * included, in its narrow unit, with no space between the number and the unit in any language:
+     * "1,2MB" in German, "١٫٢م.ب" in Arabic.
      */
     @Test
-    fun sizesKeepTheLocalesNumbersAndSpace() {
+    fun sizesKeepTheLocalesNumbersWithoutASpace() {
         // locale, 1.2 MB, 1,250 GB
         listOf(
-                Triple("pt-PT", "1,2\u00A0MB", "1\u00A0250\u00A0GB"),
+                Triple("pt-PT", "1,2MB", "1\u00A0250GB"),
                 Triple("fr-FR", "1,2Mo", "1\u202F250Go"),
-                Triple("de-DE", "1,2\u00A0MB", "1.250\u00A0GB"),
-                Triple("ar-EG", "١٫٢\u00A0م.ب", "١٬٢٥٠\u00A0غ.ب"),
-                Triple("ar", "1.2\u00A0م.ب", "1,250\u00A0غ.ب"),
+                Triple("de-DE", "1,2MB", "1.250GB"),
+                Triple("ar-EG", "١٫٢م.ب", "١٬٢٥٠غ.ب"),
+                Triple("ar", "1.2م.ب", "1,250غ.ب"),
                 Triple("ja-JP", "1.2MB", "1,250GB"),
             )
             .forEach { (tag, megabytes, gigabytes) ->
