@@ -268,13 +268,13 @@ internal constructor(
 
     /**
      * Keep history (docs/data.md, retention): deletes the sessions and tracks older than it keeps,
-     * while History is on. A storage failure leaves them for the next start.
+     * whether History is on or off. A storage failure leaves them for the next start.
      */
     private suspend fun deleteHistoryNotKept() {
         try {
-            val settings = settings.settings.first()
-            if (!settings.history) return
-            settings.keepHistory.cutoff(PhoneClock)?.let { historyRepository.deleteOlderThan(it) }
+            settings.settings.first().keepHistory.cutoff(PhoneClock)?.let {
+                historyRepository.deleteOlderThan(it)
+            }
         } catch (e: Exception) {
             // Storage failed the database or the settings: the next start tries again.
             if (!isStorageFailure(e)) throw e

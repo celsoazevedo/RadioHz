@@ -288,17 +288,17 @@ class DataGraphTest {
         }
     }
 
-    /** docs/data.md, history: while History is off, Keep history deletes nothing. */
+    /** docs/data.md, retention: Keep history deletes what is older while History is off too. */
     @Test
-    fun keepHistoryDeletesNothingWhileHistoryIsOff() = runBlocking {
+    fun keepHistoryDeletesWhatIsOlderWhileHistoryIsOff() = runBlocking {
         graph.stopBackgroundWork()
-        val (old, recent) = givenHistory(KeepFor.OneMonth, history = false)
+        val (_, recent) = givenHistory(KeepFor.OneMonth, history = false)
 
         val started = DataGraph(context)
         started.awaitStartUpWork()
 
-        assertEquals(listOf(old, recent).sorted(), started.history.endedSessionIds().sorted())
-        assertEquals(2, started.history.trackIds(null).size)
+        assertEquals(listOf(recent), started.history.endedSessionIds())
+        assertEquals(1, started.history.trackIds(null).size)
         started.stopBackgroundWork()
     }
 
