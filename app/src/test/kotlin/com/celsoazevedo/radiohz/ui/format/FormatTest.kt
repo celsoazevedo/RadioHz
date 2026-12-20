@@ -240,57 +240,41 @@ class FormatTest {
         assertEquals("0\u00A0secs", formatDuration(resources(uk), (-2).hours))
     }
 
-    @Test
-    fun sizesInDecimalUnits() {
-        // bytes, UK, German
-        val table =
-            listOf(
-                Triple(0L, "0 B", "0 B"),
-                Triple(999L, "999 B", "999 B"),
-                Triple(1_000L, "1 kB", "1 kB"),
-                Triple(12_300_000L, "12.3 MB", "12,3 MB"),
-                Triple(46_340_000L, "46.3 MB", "46,3 MB"),
-                Triple(99_960_000L, "100 MB", "100 MB"),
-                Triple(232_000_000L, "232 MB", "232 MB"),
-                Triple(999_600_000L, "1 GB", "1 GB"),
-                Triple(41_000_000_000L, "41 GB", "41 GB"),
-                Triple(1_250_000_000_000L, "1,250 GB", "1.250 GB"),
-            )
-        table.forEach { (bytes, inUk, inGerman) ->
-            assertEquals("$bytes", inUk, formatSize(resources(uk), bytes))
-            assertEquals("$bytes", inGerman, formatSize(resources(german), bytes))
-        }
-    }
-
     /**
-     * A recording's row: one decimal only below 10 of a unit, in the locale's narrow units, with a
-     * space only where the locale puts one, a no-break space, so that the size never breaks across
-     * lines (docs/features/recordings.md, what it shows): none in English, one in German and in
-     * Arabic, whose unit would otherwise touch its number.
+     * Sizes in decimal units, one decimal only below 10 of a unit, in the locale's narrow units,
+     * with a space only where the locale puts one, a no-break space, so that the size never breaks
+     * across lines (docs/text.md, text in the app): none in English, one in German and in Arabic,
+     * whose unit would otherwise touch its number.
      */
     @Test
-    fun compactSizesKeepADecimalOnlyBelowTenAndTheLocalesSpace() {
+    fun sizesKeepADecimalOnlyBelowTenAndTheLocalesSpace() {
         // bytes, UK, German
         val table =
             listOf(
+                Triple(0L, "0B", "0\u00A0B"),
                 Triple(999L, "999B", "999\u00A0B"),
+                Triple(1_000L, "1kB", "1\u00A0kB"),
                 Triple(80_000L, "80kB", "80\u00A0kB"),
                 Triple(1_200_000L, "1.2MB", "1,2\u00A0MB"),
                 Triple(9_940_000L, "9.9MB", "9,9\u00A0MB"),
                 Triple(9_960_000L, "10MB", "10\u00A0MB"),
                 Triple(12_300_000L, "12MB", "12\u00A0MB"),
                 Triple(23_160_000L, "23MB", "23\u00A0MB"),
+                Triple(99_960_000L, "100MB", "100\u00A0MB"),
                 Triple(232_000_000L, "232MB", "232\u00A0MB"),
+                Triple(999_600_000L, "1GB", "1\u00A0GB"),
                 Triple(1_200_000_000L, "1.2GB", "1,2\u00A0GB"),
+                Triple(41_000_000_000L, "41GB", "41\u00A0GB"),
+                Triple(1_250_000_000_000L, "1,250GB", "1.250\u00A0GB"),
             )
         table.forEach { (bytes, inUk, inGerman) ->
-            assertEquals("$bytes", inUk, formatSize(resources(uk), bytes, compact = true))
-            assertEquals("$bytes", inGerman, formatSize(resources(german), bytes, compact = true))
+            assertEquals("$bytes", inUk, formatSize(resources(uk), bytes))
+            assertEquals("$bytes", inGerman, formatSize(resources(german), bytes))
         }
         val arabic = resources(Locale.forLanguageTag("ar-EG"))
-        assertEquals("\u0665\u0669\u00A0\u0643.\u0628", formatSize(arabic, 59_000, compact = true))
+        assertEquals("\u0665\u0669\u00A0\u0643.\u0628", formatSize(arabic, 59_000))
         listOf("ar-EG", "fa-IR", "iw-IL", "ja-JP", "ru-RU", "fr-FR").forEach { tag ->
-            val size = formatSize(resources(Locale.forLanguageTag(tag)), 59_000, compact = true)
+            val size = formatSize(resources(Locale.forLanguageTag(tag)), 59_000)
             assertEquals(tag, false, size.contains(' '))
         }
     }

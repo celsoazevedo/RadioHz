@@ -740,7 +740,7 @@ internal fun RecordingMenu(
 
 /**
  * "Today, 18:32 · 32:10 · 23MB": when the recording started, in [formats], its stored length and
- * its size, compact, with no space that could break the line inside it.
+ * its size, with no space that could break the line inside it.
  */
 @Composable
 private fun Recording.whenAndLength(formats: TimeFormats): String =
@@ -748,7 +748,7 @@ private fun Recording.whenAndLength(formats: TimeFormats): String =
         R.string.recordings_when_length_size,
         formats.dayAndTime(startedAt),
         formatClock(duration, LocalConfiguration.current.locales[0]),
-        formatSize(LocalResources.current, sizeBytes, compact = true),
+        formatSize(LocalResources.current, sizeBytes),
     )
 
 /**

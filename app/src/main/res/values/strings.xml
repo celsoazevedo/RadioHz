@@ -219,12 +219,6 @@
     <!-- A span of time still going on, for example "21:00 - now". %1$s: the start. -->
     <string name="time_range_now">%1$s - now</string>
 
-    <!-- Sizes in decimal units. %1$s: the number, for example "12.3". -->
-    <string name="size_bytes">%1$s B</string>
-    <string name="size_kilobytes">%1$s kB</string>
-    <string name="size_megabytes">%1$s MB</string>
-    <string name="size_gigabytes">%1$s GB</string>
-
     <!-- A stream's bit rate. %1$s: kilobits per second, for example "128". -->
     <string name="bitrate">%1$s kbps</string>
     <!-- A stream's format and bit rate on one line, as the player shows them. %1$s: the format,
@@ -250,7 +244,7 @@
          "2 hrs, 45 mins". -->
     <string name="files_and_duration">%1$s · %2$s</string>
     <!-- Under the recordings' folder. %1$s: the free space on the storage recordings go to, for
-         example "41 GB". -->
+         example "41GB". -->
     <string name="free_space">%1$s free</string>
     <!-- Under the recordings' folder, in place of its free space, when the SD card, USB drive or
          folder recordings are saved to is not there now; also under the place chosen in Settings

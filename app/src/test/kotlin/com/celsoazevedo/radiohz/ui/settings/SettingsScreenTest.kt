@@ -126,7 +126,7 @@ class SettingsScreenTest {
         compose.onNodeWithText("App data").performScrollTo().assert(isHeading())
         compose.onNodeWithText("Storage").assertDoesNotExist()
         item("Clear cache").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("12.3 MB used").assertIsDisplayed()
+        compose.onNodeWithText("12MB used").assertIsDisplayed()
         item("Export backup").performScrollTo().assertIsDisplayed()
         item("Import backup").performScrollTo().assertIsDisplayed()
         compose.assertAccessible()
@@ -403,10 +403,10 @@ class SettingsScreenTest {
 
         compose
             .onNodeWithText(
-                "Cache cleared: 12.3 MB before, 1.2 MB now. Logos of favourites are kept.",
+                "Cache cleared: 12MB before, 1.2MB now. Logos of favourites are kept.",
             )
             .assertIsDisplayed()
-        compose.onNodeWithText("1.2 MB used").assertIsDisplayed()
+        compose.onNodeWithText("1.2MB used").assertIsDisplayed()
         assertEquals(1, graph.cache.clears)
     }
 
@@ -420,7 +420,7 @@ class SettingsScreenTest {
 
         compose
             .onNodeWithText(
-                "Cache cleared: 12.3 MB before, 1.2 MB now. Logos of favourites are kept. " +
+                "Cache cleared: 12MB before, 1.2MB now. Logos of favourites are kept. " +
                     "The Icecast directory's list will be downloaded again.",
             )
             .assertIsDisplayed()
@@ -481,7 +481,7 @@ class SettingsScreenTest {
         graph.logoStore.usedBytes.value = 15_000_000
         compose.waitForIdle()
 
-        compose.onNodeWithText("15 MB used").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("15MB used").performScrollTo().assertIsDisplayed()
     }
 
     /**
@@ -508,7 +508,7 @@ class SettingsScreenTest {
         item("Import backup").performScrollTo()
         item("Clear cache").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("1.2 MB used").assertIsDisplayed()
+        compose.onNodeWithText("1.2MB used").assertIsDisplayed()
         assertEquals(1, graph.cache.clears)
         assertEquals(emptyList<Any>(), graph.player.commands)
     }

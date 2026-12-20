@@ -128,11 +128,6 @@
     <string name="time_range">%1$s - %2$s</string>
     <string name="time_range_now">%1$s - الآن</string>
 
-    <string name="size_bytes">%1$s بايت</string>
-    <string name="size_kilobytes">%1$s كيلوبايت</string>
-    <string name="size_megabytes">%1$s ميغابايت</string>
-    <string name="size_gigabytes">%1$s غيغابايت</string>
-
     <string name="bitrate">%1$s kbps</string>
     <string name="format_and_bitrate">%1$s %2$s</string>
 

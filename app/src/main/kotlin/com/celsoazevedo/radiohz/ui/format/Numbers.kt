@@ -6,7 +6,6 @@ import android.icu.text.MeasureFormat.FormatWidth.NARROW
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import androidx.annotation.PluralsRes
-import com.celsoazevedo.radiohz.R
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.time.Duration
@@ -24,40 +23,29 @@ fun formatCount(resources: Resources, @PluralsRes noun: Int, count: Int): String
     )
 
 /**
- * A size in bytes, in decimal units as Android shows them: "512 B", "12.3 MB", "232 MB", "41 GB".
- * Below 100 of a unit it keeps one decimal, dropped when it is zero. [compact], for a recording's
- * row, keeps one decimal only below 10 of a unit and writes the size in the locale's narrow units,
- * as ICU gives them, with a space only where the locale puts one, a no-break space, so that the
- * size never breaks across lines: "80kB", "12MB", "1.2GB"; "٥٩ ك.ب" in Arabic.
+ * A size in bytes, in decimal units as Android shows them, in the locale's narrow units as ICU
+ * gives them: "80kB", "12MB", "1.2GB"; "80 kB" in German, "٥٩ ك.ب" in Arabic. Below 10 of a unit it
+ * keeps one decimal, dropped when it is zero. A space comes only where the locale puts one, a
+ * no-break space, so that the size never breaks across lines.
  */
-fun formatSize(resources: Resources, bytes: Long, compact: Boolean = false): String {
-    val units = listOf(R.string.size_bytes, R.string.size_kilobytes, R.string.size_megabytes)
+fun formatSize(resources: Resources, bytes: Long): String {
     var value = bytes.toDouble().coerceAtLeast(0.0)
     var unit = 0
     // Moves up while the rounded number would read 1,000 or more.
-    while (unit < units.size && value >= 999.5) {
+    while (unit < SIZE_UNITS.lastIndex && value >= 999.5) {
         value /= 1000
         unit++
     }
-    val decimals = if (unit > 0 && value < if (compact) 9.95 else 99.95) 1 else 0
-    if (compact) {
-        val number =
-            android.icu.text.NumberFormat.getNumberInstance(resources.locale).apply {
-                maximumFractionDigits = decimals
-            }
-        val format = MeasureFormat.getInstance(resources.locale, NARROW, number)
-        return format.format(Measure(value, COMPACT_UNITS[unit])).replace(' ', '\u00A0')
-    }
     val number =
-        NumberFormat.getNumberInstance(resources.locale).apply { maximumFractionDigits = decimals }
-    return resources.getString(
-        units.getOrElse(unit) { R.string.size_gigabytes },
-        number.format(value),
-    )
+        android.icu.text.NumberFormat.getNumberInstance(resources.locale).apply {
+            maximumFractionDigits = if (unit > 0 && value < 9.95) 1 else 0
+        }
+    val format = MeasureFormat.getInstance(resources.locale, NARROW, number)
+    return format.format(Measure(value, SIZE_UNITS[unit])).replace(' ', '\u00A0')
 }
 
-/** The units of [formatSize]'s compact form, from bytes to gigabytes. */
-private val COMPACT_UNITS =
+/** The units of [formatSize], from bytes to gigabytes. */
+private val SIZE_UNITS =
     listOf(MeasureUnit.BYTE, MeasureUnit.KILOBYTE, MeasureUnit.MEGABYTE, MeasureUnit.GIGABYTE)
 
 /**

@@ -101,8 +101,8 @@ class RecordingsLongDataTest {
         compose.showRecordings(graph)
 
         // 5,000 recordings of 187.2 MB and 13 hours, and the one in progress, 12.3 MB and 12:48.
-        compose.onNodeWithText("936,012 GB").assertDoesNotExist()
-        compose.onNodeWithText("936 GB").assertIsDisplayed()
+        compose.onNodeWithText("936,012GB").assertDoesNotExist()
+        compose.onNodeWithText("936GB").assertIsDisplayed()
         compose.onNodeWithText("5,001 files · 65,000\u00A0hrs, 12\u00A0mins").assertIsDisplayed()
     }
 
@@ -172,7 +172,7 @@ class RecordingsLongDataTest {
         compose.showRecordings(graph)
         graph.player.progress.value = PlayerProgress(position = 16.minutes + 42.seconds)
 
-        compose.onNodeWithText("٢٣٫٢", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("٢٣\u00A0م.ب").assertIsDisplayed()
         val started = string(R.string.day_and_time, string(R.string.day_today), "٤:٣٠ م")
         compose
             .onNodeWithText(

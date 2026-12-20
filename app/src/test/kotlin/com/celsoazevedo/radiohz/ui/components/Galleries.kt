@@ -184,7 +184,7 @@ fun PlayerGallery() {
         PlayingLine(playing = true, modifier = line)
         PlayingLine(playing = false, modifier = line)
         RecordingLabel(
-            text = "Recording · 12:48 · 12.3 MB",
+            text = "Recording · 12:48 · 12MB",
             modifier = line,
         )
         TotalCard(

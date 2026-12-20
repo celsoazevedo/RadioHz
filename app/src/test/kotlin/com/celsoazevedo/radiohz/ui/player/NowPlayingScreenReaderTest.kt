@@ -181,9 +181,7 @@ class NowPlayingScreenReaderTest {
             SampleData.recordingProgress.copy(sleepTimerLeft = 29.minutes + 59.seconds),
         )
 
-        compose
-            .onNodeWithText("Recording · 12:48 · 12.3 MB")
-            .assert(!hasAnyAncestor(politeLiveRegion))
+        compose.onNodeWithText("Recording · 12:48 · 12MB").assert(!hasAnyAncestor(politeLiveRegion))
         compose
             .onNodeWithContentDescription("Sleep timer: 29:59 left")
             .assert(!hasAnyAncestor(politeLiveRegion) and !politeLiveRegion)

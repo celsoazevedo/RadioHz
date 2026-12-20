@@ -91,7 +91,7 @@
     <string name="recording_details_title">Recording details</string>
     <!-- Labels on the details page, each over its value. "Station": the station's name.
          "Recorded": when it started, for example "Today, 18:32". "Length": for example "32:10".
-         "Size": for example "23.2 MB". "Status": "Finished", or "In progress" while it is being
+         "Size": for example "23MB". "Status": "Finished", or "In progress" while it is being
          made. -->
     <string name="recording_details_station">Station</string>
     <string name="recording_details_recorded">Recorded</string>
