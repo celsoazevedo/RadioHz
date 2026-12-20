@@ -20,7 +20,9 @@ fun EntryProviderScope<NavKey>.playerEntries(graph: AppGraph, navigator: Navigat
         NowPlayingScreen(model, navigator)
     }
     entry<Destination.StationDetails> { key ->
-        val model = viewModel { StationDetailsViewModel(key.stationId, graph.stations) }
+        val model = viewModel {
+            StationDetailsViewModel(key.stationId, graph.stations, graph.stationEdits)
+        }
         StationDetailsScreen(key, model, navigator)
     }
 }

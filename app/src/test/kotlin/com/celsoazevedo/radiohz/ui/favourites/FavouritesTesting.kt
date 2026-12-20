@@ -14,6 +14,7 @@ import com.celsoazevedo.radiohz.data.FavouriteRepository
 import com.celsoazevedo.radiohz.data.model.Favourite
 import com.celsoazevedo.radiohz.data.model.FavouritesSort
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.ui.components.AppMenuActions
@@ -23,6 +24,7 @@ import com.celsoazevedo.radiohz.ui.components.WindowLayout
 import com.celsoazevedo.radiohz.ui.components.showComponents
 import com.celsoazevedo.radiohz.ui.navigation.LocalSelectTab
 import com.celsoazevedo.radiohz.ui.navigation.LocalTabReselections
+import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.navigation.Tab
 import com.celsoazevedo.radiohz.ui.theme.SchemeStyle
 import java.time.Duration
@@ -34,7 +36,8 @@ import kotlinx.coroutines.flow.emptyFlow
  * Shows the Favourites page as its entry does, over [graph]'s fakes, framed as the app frame would
  * frame it, in [layout]. [favourites] replaces the graph's favourites, for a test that counts or
  * fails writes; [selectTab] is given each tab the page chooses, as the frame's choice is; and
- * [reselections] sends the tabs tapped while their first page shows, as the frame does.
+ * [reselections] sends the tabs tapped while their first page shows, as the frame does. The page
+ * opens pages, as Edit station, with [navigator].
  */
 fun ComposeContentTestRule.showFavourites(
     graph: TestAppGraph,
@@ -45,6 +48,7 @@ fun ComposeContentTestRule.showFavourites(
     favourites: FavouriteRepository = graph.favourites,
     selectTab: (Tab) -> Unit = {},
     reselections: Flow<Tab> = emptyFlow(),
+    navigator: Navigator = RecordingNavigator(),
 ) {
     showComponents(style, graph.logoStore, menu, snackbars, graph.player, favourites) {
         CompositionLocalProvider(
@@ -53,7 +57,7 @@ fun ComposeContentTestRule.showFavourites(
             LocalTabReselections provides reselections,
         ) {
             val model = viewModel { FavouritesViewModel(favourites, graph.settings, graph.player) }
-            FavouritesScreen(model)
+            FavouritesScreen(model, navigator)
         }
     }
 }

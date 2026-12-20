@@ -19,6 +19,6 @@ fun EntryProviderScope<NavKey>.favouritesEntries(graph: AppGraph, navigator: Nav
                 createSavedStateHandle(),
             )
         }
-        FavouritesScreen(model)
+        FavouritesScreen(model, navigator)
     }
 }

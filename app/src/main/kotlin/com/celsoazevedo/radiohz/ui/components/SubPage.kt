@@ -33,22 +33,23 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
  * A page opened from another, such as one the app menu opens, one of Settings' pages, a full list
- * or a session's songs: the back button and [title] over the [content], which gets the padding that
- * keeps it clear of the header and the system bars. Tagged with its [destination], as every page
- * is, for the frame's tests.
+ * or a session's songs: the back button, [title] and the page's [actions] over the [content], which
+ * gets the padding that keeps it clear of the header and the system bars. Tagged with its
+ * [destination], as every page is, for the frame's tests.
  */
 @Composable
 fun SubPage(
     destination: Destination,
     title: String,
     onBack: () -> Unit,
+    actions: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     // Transparent, so the frame's background shows.
     Scaffold(
         modifier = Modifier.testTag(destination.toString()),
         containerColor = Color.Transparent,
-        topBar = { SubPageHeader(title, onBack) },
+        topBar = { SubPageHeader(title, onBack, actions = actions) },
         content = content,
     )
 }

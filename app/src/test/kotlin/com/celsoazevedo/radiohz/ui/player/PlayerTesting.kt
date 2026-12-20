@@ -74,7 +74,8 @@ fun ComposeContentTestRule.showNowPlaying(
 
 /**
  * Shows the details page of the station with [stationId], as its entry does, from [graph]'s fakes:
- * their stored station and, by [FakeStationRepository.details], radio-browser's record.
+ * their stored station, with its edit in [TestAppGraph.stationEdits], and, by
+ * [FakeStationRepository.details], radio-browser's record.
  */
 fun ComposeContentTestRule.showStationDetails(
     graph: TestAppGraph,
@@ -83,7 +84,9 @@ fun ComposeContentTestRule.showStationDetails(
     style: SchemeStyle = SchemeStyle.Light,
 ) {
     showComponents(style = style, logos = graph.logoStore, player = graph.player) {
-        val model = viewModel { StationDetailsViewModel(stationId, graph.stations) }
+        val model = viewModel {
+            StationDetailsViewModel(stationId, graph.stations, graph.stationEdits)
+        }
         StationDetailsScreen(Destination.StationDetails(stationId), model, navigator)
     }
 }

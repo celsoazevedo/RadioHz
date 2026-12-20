@@ -656,6 +656,7 @@ class NowPlayingScreenTest {
         openMenu("More options for Now playing")
         text("Visit website").assertDoesNotExist()
         text("Station details").assertDoesNotExist()
+        text("Edit station").assertDoesNotExist()
         text("Recording details").assertDoesNotExist()
         text("Settings").assertIsDisplayed()
         compose.assertAccessible()
@@ -986,22 +987,24 @@ class NowPlayingScreenTest {
     }
 
     /**
-     * Visit website, then Station details, in the player's own section, then the app menu's; no
-     * View on Radio Browser, which Station details holds, no Share station, and no Recording
-     * details for a live station.
+     * Visit website, then Station details, then Edit station, in the player's own section, then the
+     * app menu's; no View on Radio Browser, which Station details holds, no Share station, and no
+     * Recording details for a live station.
      */
     @Test
-    fun theMenuHasVisitWebsiteThenStationDetailsAndNoShareStation() {
+    fun theMenuHasVisitWebsiteThenStationDetailsThenEditStationAndNoShareStation() {
         show()
 
         openMenu("More options for Now playing")
 
         val website = text("Visit website").fetchSemanticsNode().boundsInRoot
         val details = text("Station details").fetchSemanticsNode().boundsInRoot
+        val edit = text("Edit station").fetchSemanticsNode().boundsInRoot
         val addStation = text("Add a station").fetchSemanticsNode().boundsInRoot
         assertTrue("after Visit website", details.top >= website.bottom)
+        assertTrue("Edit station after Station details", edit.top >= details.bottom)
         text("View on Radio Browser").assertDoesNotExist()
-        assertTrue("before the app menu", addStation.top >= details.bottom)
+        assertTrue("before the app menu", addStation.top >= edit.bottom)
         text("Share station").assertDoesNotExist()
         text("Recording details").assertDoesNotExist()
     }
@@ -1032,8 +1035,39 @@ class NowPlayingScreenTest {
     }
 
     /**
+     * Edit station opens the station's own form for one the user added, and the Edit station page
+     * for one from radio-browser or the Icecast directory.
+     */
+    @Test
+    fun editStationOpensTheFormOrTheEditPageBySource() {
+        show()
+        for (source in StationSource.entries) {
+            val station = SampleData.harbourJazz.copy(source = source)
+            graph.player.state.value =
+                SampleData.playing.copy(item = PlayerItem.LiveStation(station))
+            compose.waitForIdle()
+
+            openMenu("More options for Now playing")
+            text("Edit station").performClick()
+            compose.waitForIdle()
+
+            text("Edit station").assertDoesNotExist()
+        }
+
+        val id = SampleData.harbourJazz.id
+        assertEquals(
+            StationSource.entries.map {
+                if (it == StationSource.Own) Destination.StationForm(id)
+                else Destination.EditStation(id)
+            },
+            navigator.calls,
+        )
+    }
+
+    /**
      * While a saved recording is loaded the menu holds Recording details in place of Station
-     * details, after the station's items, and it opens the recording's details.
+     * details, after the station's items, and it opens the recording's details. A recording is not
+     * edited: Edit station is not there.
      */
     @Test
     fun aSavedRecordingsMenuHasRecordingDetailsInPlaceOfStationDetails() {
@@ -1042,6 +1076,7 @@ class NowPlayingScreenTest {
         openMenu("More options for Now playing")
 
         text("Station details").assertDoesNotExist()
+        text("Edit station").assertDoesNotExist()
         val website = text("Visit website").fetchSemanticsNode().boundsInRoot
         val details = text("Recording details").fetchSemanticsNode().boundsInRoot
         val addStation = text("Add a station").fetchSemanticsNode().boundsInRoot

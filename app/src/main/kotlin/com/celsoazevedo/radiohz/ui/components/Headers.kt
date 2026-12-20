@@ -222,12 +222,18 @@ private const val LONGEST_WORD_TRIES = 4
 
 /**
  * The header of a page opened from another one (Settings and its pages, a session's songs): a back
- * button and the title, marked as a heading. Use it as the page Scaffold's top bar. The title
- * stands at the start, beside the back button, whatever its own direction: a left-to-right licence
- * name in a right-to-left page too.
+ * button and the title, marked as a heading, then the page's [actions], icon buttons, at its end,
+ * as Station details' Edit station. Use it as the page Scaffold's top bar. The title stands at the
+ * start, beside the back button, whatever its own direction: a left-to-right licence name in a
+ * right-to-left page too.
  */
 @Composable
-fun SubPageHeader(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun SubPageHeader(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    actions: (@Composable () -> Unit)? = null,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
@@ -235,7 +241,12 @@ fun SubPageHeader(title: String, onBack: () -> Unit, modifier: Modifier = Modifi
                 .fillMaxWidth()
                 .windowInsetsPadding(HeaderInsets)
                 .heightIn(min = 56.dp)
-                .padding(start = Dimens.iconButtonEnd, end = Dimens.pageMargin),
+                // An icon button at the end keeps its icon where the page's margin ends, as the
+                // back button does at the start.
+                .padding(
+                    start = Dimens.iconButtonEnd,
+                    end = if (actions != null) Dimens.iconButtonEnd else Dimens.pageMargin,
+                ),
     ) {
         IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
             Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.back))
@@ -249,6 +260,7 @@ fun SubPageHeader(title: String, onBack: () -> Unit, modifier: Modifier = Modifi
             modifier =
                 Modifier.weight(1f).wrapContentWidth(Alignment.Start).semantics { heading() },
         )
+        actions?.invoke()
     }
 }
 
