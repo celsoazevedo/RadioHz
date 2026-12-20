@@ -210,7 +210,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">मुख्य डायरेक्टरी। हमेशा उपयोग में।</string>
     <string name="sources_icecast">Icecast डायरेक्टरी</string>
-    <string name="sources_icecast_detail">आपकी खोज के नतीजों में Icecast डायरेक्टरी की स्ट्रीम जोड़ता है। इसकी सूची, लगभग 9 MB, ऐप के उपयोग के दौरान समय-समय पर डाउनलोड की जाती है। आपकी चलाई या पसंदीदा में जोड़ी गई स्ट्रीम इस डिवाइस पर रखी जाती हैं।</string>
+    <string name="sources_icecast_detail">आपकी खोज के नतीजों में Icecast डायरेक्टरी की स्ट्रीम जोड़ता है। इसकी सूची, लगभग 10MB, ऐप के उपयोग के दौरान समय-समय पर डाउनलोड की जाती है। आपकी चलाई या पसंदीदा में जोड़ी गई स्ट्रीम इस डिवाइस पर रखी जाती हैं।</string>
     <string name="sources_icecast_update">सूची अपडेट करें</string>
     <string name="sources_icecast_every_week">हर हफ़्ते</string>
     <string name="sources_icecast_every_2_weeks">हर 2 हफ़्ते</string>

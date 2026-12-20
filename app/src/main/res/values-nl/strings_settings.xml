@@ -210,7 +210,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">De hoofddirectory. Altijd in gebruik.</string>
     <string name="sources_icecast">Icecast-directory</string>
-    <string name="sources_icecast_detail">Voegt streams uit de Icecast-directory toe aan uw zoekresultaten. De lijst, ongeveer 9 MB, wordt van tijd tot tijd gedownload terwijl u de app gebruikt. Streams die u afspeelt of aan uw favorieten toevoegt, blijven op dit apparaat bewaard.</string>
+    <string name="sources_icecast_detail">Voegt streams uit de Icecast-directory toe aan uw zoekresultaten. De lijst, ongeveer 10MB, wordt van tijd tot tijd gedownload terwijl u de app gebruikt. Streams die u afspeelt of aan uw favorieten toevoegt, blijven op dit apparaat bewaard.</string>
     <string name="sources_icecast_update">De lijst bijwerken</string>
     <string name="sources_icecast_every_week">Elke week</string>
     <string name="sources_icecast_every_2_weeks">Elke 2 weken</string>

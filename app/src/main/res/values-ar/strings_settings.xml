@@ -215,7 +215,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">الدليل الرئيسي. مستخدم دائمًا.</string>
     <string name="sources_icecast">دليل Icecast</string>
-    <string name="sources_icecast_detail">يضيف البثوث من دليل Icecast إلى نتائج بحثك. تُنزَّل قائمته، نحو ٩ ميغابايت، من حين لآخر أثناء استخدامك التطبيق. تُحفظ على هذا الجهاز البثوث التي تشغّلها أو تضيفها إلى المفضلة.</string>
+    <string name="sources_icecast_detail">يضيف البثوث من دليل Icecast إلى نتائج بحثك. تُنزَّل قائمته، نحو ١٠م.ب، من حين لآخر أثناء استخدامك التطبيق. تُحفظ على هذا الجهاز البثوث التي تشغّلها أو تضيفها إلى المفضلة.</string>
     <string name="sources_icecast_update">تحديث القائمة</string>
     <string name="sources_icecast_every_week">كل أسبوع</string>
     <string name="sources_icecast_every_2_weeks">كل أسبوعين</string>

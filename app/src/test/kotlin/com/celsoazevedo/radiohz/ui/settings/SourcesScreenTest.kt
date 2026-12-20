@@ -416,8 +416,8 @@ class SourcesScreenTest {
 
     private companion object {
         const val ICECAST_DETAIL =
-            "Adds streams from the Icecast directory to your search results. Its list, about 9 " +
-                "MB, is downloaded from time to time while you use the app. Streams you play or " +
+            "Adds streams from the Icecast directory to your search results. Its list, around " +
+                "10MB, is downloaded from time to time while you use the app. Streams you play or " +
                 "add to your favourites are kept on this device."
 
         /** The Update button, by its name, which it keeps while an update runs. */

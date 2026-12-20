@@ -209,7 +209,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">主要目錄。一律使用。</string>
     <string name="sources_icecast">Icecast 目錄</string>
-    <string name="sources_icecast_detail">將 Icecast 目錄的串流加入您的搜尋結果。其清單約 9 MB，會在您使用應用程式時不定期下載。您播放或加入我的最愛的串流會保留在此裝置。</string>
+    <string name="sources_icecast_detail">將 Icecast 目錄的串流加入您的搜尋結果。其清單約 10MB，會在您使用應用程式時不定期下載。您播放或加入我的最愛的串流會保留在此裝置。</string>
     <string name="sources_icecast_update">更新清單</string>
     <string name="sources_icecast_every_week">每週</string>
     <string name="sources_icecast_every_2_weeks">每 2 週</string>

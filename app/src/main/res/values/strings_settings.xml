@@ -456,9 +456,9 @@
          to search results. In About, the link to its website. "Icecast" is a name and is not
          translated. -->
     <string name="sources_icecast">Icecast directory</string>
-    <!-- Under the Icecast directory's switch. "Icecast" is a name and is not translated. "9 MB":
-         nine megabytes, the size of the list. -->
-    <string name="sources_icecast_detail">Adds streams from the Icecast directory to your search results. Its list, about 9 MB, is downloaded from time to time while you use the app. Streams you play or add to your favourites are kept on this device.</string>
+    <!-- Under the Icecast directory's switch. "Icecast" is a name and is not translated. "10MB":
+         ten megabytes, the size of the list, rounded up as it grows. -->
+    <string name="sources_icecast_detail">Adds streams from the Icecast directory to your search results. Its list, around 10MB, is downloaded from time to time while you use the app. Streams you play or add to your favourites are kept on this device.</string>
     <!-- How often the Icecast directory's list is downloaded again. Under it, the choice made, for
          example "Every week". Also the title of the window that offers the choices. -->
     <string name="sources_icecast_update">Update the list</string>

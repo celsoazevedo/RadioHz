@@ -211,7 +211,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">Das Hauptverzeichnis. Wird immer verwendet.</string>
     <string name="sources_icecast">Icecast-Verzeichnis</string>
-    <string name="sources_icecast_detail">Fügt Ihren Suchergebnissen Streams aus dem Icecast-Verzeichnis hinzu. Seine Liste, etwa 9 MB, wird von Zeit zu Zeit heruntergeladen, während Sie die App verwenden. Streams, die Sie abspielen oder zu Ihren Favoriten hinzufügen, bleiben auf diesem Gerät erhalten.</string>
+    <string name="sources_icecast_detail">Fügt Ihren Suchergebnissen Streams aus dem Icecast-Verzeichnis hinzu. Seine Liste, etwa 10MB, wird von Zeit zu Zeit heruntergeladen, während Sie die App verwenden. Streams, die Sie abspielen oder zu Ihren Favoriten hinzufügen, bleiben auf diesem Gerät erhalten.</string>
     <string name="sources_icecast_update">Liste aktualisieren</string>
     <string name="sources_icecast_every_week">Jede Woche</string>
     <string name="sources_icecast_every_2_weeks">Alle 2 Wochen</string>

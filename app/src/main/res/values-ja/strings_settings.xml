@@ -209,7 +209,7 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">メインのディレクトリです。常に使用されます。</string>
     <string name="sources_icecast">Icecastディレクトリ</string>
-    <string name="sources_icecast_detail">Icecastディレクトリのストリームを検索結果に追加します。約9 MBのリストが、アプリの使用中に随時ダウンロードされます。再生またはお気に入りに追加したストリームは、このデバイスに保持されます。</string>
+    <string name="sources_icecast_detail">Icecastディレクトリのストリームを検索結果に追加します。約10MBのリストが、アプリの使用中に随時ダウンロードされます。再生またはお気に入りに追加したストリームは、このデバイスに保持されます。</string>
     <string name="sources_icecast_update">リストを更新</string>
     <string name="sources_icecast_every_week">毎週</string>
     <string name="sources_icecast_every_2_weeks">2週間ごと</string>
