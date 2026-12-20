@@ -3,32 +3,3 @@
 # that every translation holds, or that the English no longer has. The list only shrinks: a new
 # string is added to it only on purpose, to leave it for the translation pass, which empties it.
 # It is empty for a release (docs/text.md, Translation).
-backup_type_station_edits
-backup_type_station_edits_detail
-edit_station
-edited_icecast_none
-edited_icecast_value
-edited_radio_browser_none
-edited_radio_browser_value
-message_converted_to_aac
-message_converted_to_flac
-message_converted_to_opus
-message_format_changes_converted
-recording_details_converted_from
-recording_details_converted_from_other
-settings_history_note
-settings_recording_note
-station_details_edited
-station_edit_from_icecast
-station_edit_from_radio_browser
-station_edit_logo_none_icecast
-station_edit_logo_none_radio_browser
-station_edit_removed
-station_edit_use_icecast_details
-station_edit_use_icecast_logo
-station_edit_use_icecast_name
-station_edit_use_icecast_website
-station_edit_use_radio_browser_details
-station_edit_use_radio_browser_logo
-station_edit_use_radio_browser_name
-station_edit_use_radio_browser_website

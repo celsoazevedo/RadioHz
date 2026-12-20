@@ -28,6 +28,11 @@
     <string name="favourite_added">%1$s ditambahkan ke favorit</string>
     <string name="favourite_removed">%1$s dihapus dari favorit</string>
     <string name="undo">Urungkan</string>
+    <string name="edit_station">Edit stasiun</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: tidak ada</string>
+    <string name="edited_icecast_value">Direktori Icecast: %1$s</string>
+    <string name="edited_icecast_none">Direktori Icecast: tidak ada</string>
     <string name="remove_favourite_title">Hapus dari favorit?</string>
     <string name="remove_favourite_text">%1$s akan dihapus dari favorit Anda.</string>
     <string name="remove">Hapus</string>
@@ -130,6 +135,10 @@
     <string name="message_sd_card_not_available">Kartu SD tidak tersedia, sehingga rekaman ini disimpan di Music/RadioHz pada perangkat ini.</string>
     <string name="message_usb_drive_not_available">Drive USB tidak tersedia, sehingga rekaman ini disimpan di Music/RadioHz pada perangkat ini.</string>
     <string name="message_folder_not_available">Folder yang dipilih tidak tersedia, sehingga rekaman ini disimpan di Music/RadioHz pada perangkat ini.</string>
+    <string name="message_format_changes_converted">Stasiun ini mengubah format audionya, sehingga rekamannya dikonversi.</string>
+    <string name="message_converted_to_opus">Format audio stasiun ini tidak dapat disimpan apa adanya, sehingga rekamannya dikonversi ke Opus.</string>
+    <string name="message_converted_to_aac">Format audio stasiun ini tidak dapat disimpan apa adanya, sehingga rekamannya dikonversi ke AAC.</string>
+    <string name="message_converted_to_flac">Format audio stasiun ini tidak dapat disimpan apa adanya, sehingga rekamannya dikonversi ke FLAC.</string>
     <string name="message_data_lost_some_history">Sebagian riwayat Anda tidak dapat dibaca dan hilang. Favorit Anda tetap tersimpan.</string>
     <string name="message_data_lost_history">Riwayat Anda tidak dapat dibaca dan hilang. Favorit Anda tetap tersimpan.</string>
     <string name="message_data_lost_some_favourites">Sebagian favorit Anda tidak dapat dibaca dan hilang. Riwayat Anda tetap tersimpan.</string>

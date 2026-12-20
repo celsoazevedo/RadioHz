@@ -81,5 +81,6 @@
     <string name="station_details_longitude">Longitude</string>
     <string name="station_details_yes">Sim</string>
     <string name="station_details_no">Não</string>
+    <string name="station_details_edited">%1$s · Editado</string>
     <string name="station_details_copy">Copiar %1$s</string>
 </resources>

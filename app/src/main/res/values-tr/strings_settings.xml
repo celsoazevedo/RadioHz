@@ -32,8 +32,10 @@
     <string name="start_page_automatic">Otomatik</string>
     <string name="start_page_automatic_detail">Varsa Favoriler, yoksa İstasyonlar</string>
     <string name="settings_history">Geçmiş</string>
+    <string name="settings_history_note">Kaydedilen geçmişiniz, Geçmişi sakla ayarında seçilen süre boyunca saklanır. Silmek için Geçmişi sil seçeneğini kullanın.</string>
     <string name="settings_keep_history">Geçmişi sakla</string>
     <string name="settings_recording">Kayıt</string>
+    <string name="settings_recording_note">Kayıtlarınız, Kayıtları sakla ayarında seçilen süre boyunca saklanır. Silmek için Kayıtları sil seçeneğini kullanın.</string>
     <string name="settings_recording_options">Kayıt seçenekleri</string>
     <string name="settings_continue_after_pause">Duraklatmadan sonra devam et</string>
     <string name="settings_continue_after_pause_note">Duraklatmadan veya uzun süreli ağ kesintisinden sonra aynı dosyaya kaydetmeyi sürdürür. Kapalıyken kayıt sona erer.</string>
@@ -69,6 +71,8 @@
     <string name="backup_export_what">Yedeklenecekler</string>
     <string name="backup_type_favourites">Favoriler</string>
     <string name="backup_type_own_stations">Eklediğiniz istasyonlar</string>
+    <string name="backup_type_station_edits">İstasyon düzenlemeleri</string>
+    <string name="backup_type_station_edits_detail">Değiştirdiğiniz adlar, logolar ve web siteleri</string>
     <string name="backup_type_history">Dinleme geçmişi</string>
     <string name="backup_type_tracks">Parçalar</string>
     <string name="backup_type_settings">Ayarlar</string>
@@ -265,4 +269,18 @@
     <string name="station_form_added">%1$s favorilere eklendi. Başkalarının bu istasyonu bulmasına yardımcı olun: Radio Browser\'a ekleyin.</string>
     <string name="station_form_open_radio_browser">Radio Browser\'ı aç</string>
     <string name="station_form_changed">Değişiklikler kaydedildi</string>
+
+    <string name="station_edit_from_radio_browser">Radio Browser\'dan. Değişiklikleriniz yalnızca bu cihazda kalır; Radio Browser\'daki girdi değiştirilmez.</string>
+    <string name="station_edit_from_icecast">Icecast dizininden. Değişiklikleriniz yalnızca bu cihazda kalır; dizindeki girdi değiştirilmez.</string>
+    <string name="station_edit_logo_none_radio_browser">Radio Browser\'da bu istasyon için logo yok.</string>
+    <string name="station_edit_logo_none_icecast">Icecast dizininde bu istasyon için logo yok.</string>
+    <string name="station_edit_use_radio_browser_name">Radio Browser\'ın adını kullan</string>
+    <string name="station_edit_use_radio_browser_logo">Radio Browser\'ın logosunu kullan</string>
+    <string name="station_edit_use_radio_browser_website">Radio Browser\'ın web sitesini kullan</string>
+    <string name="station_edit_use_icecast_name">Dizinin adını kullan</string>
+    <string name="station_edit_use_icecast_logo">Dizinin logosunu kullan</string>
+    <string name="station_edit_use_icecast_website">Dizinin web sitesini kullan</string>
+    <string name="station_edit_use_radio_browser_details">Radio Browser\'ın ayrıntılarını kullan</string>
+    <string name="station_edit_use_icecast_details">Dizinin ayrıntılarını kullan</string>
+    <string name="station_edit_removed">Değişiklikleriniz kaldırıldı</string>
 </resources>

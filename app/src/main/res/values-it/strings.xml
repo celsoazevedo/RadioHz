@@ -29,6 +29,11 @@
     <string name="favourite_added">%1$s aggiunta ai preferiti</string>
     <string name="favourite_removed">%1$s rimossa dai preferiti</string>
     <string name="undo">Annulla</string>
+    <string name="edit_station">Modifica stazione</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: nessun valore</string>
+    <string name="edited_icecast_value">Directory Icecast: %1$s</string>
+    <string name="edited_icecast_none">Directory Icecast: nessun valore</string>
     <string name="remove_favourite_title">Rimuovere dai preferiti?</string>
     <string name="remove_favourite_text">%1$s verrà rimossa dai preferiti.</string>
     <string name="remove">Rimuovi</string>
@@ -141,6 +146,10 @@
     <string name="message_sd_card_not_available">La scheda SD non è disponibile, quindi questa registrazione è salvata in Music/RadioHz su questo dispositivo.</string>
     <string name="message_usb_drive_not_available">L\'unità USB non è disponibile, quindi questa registrazione è salvata in Music/RadioHz su questo dispositivo.</string>
     <string name="message_folder_not_available">La cartella scelta non è disponibile, quindi questa registrazione è salvata in Music/RadioHz su questo dispositivo.</string>
+    <string name="message_format_changes_converted">Questa stazione cambia formato audio, quindi le sue registrazioni vengono convertite.</string>
+    <string name="message_converted_to_opus">Il formato audio di questa stazione non può essere salvato così com\'è, quindi le sue registrazioni vengono convertite in Opus.</string>
+    <string name="message_converted_to_aac">Il formato audio di questa stazione non può essere salvato così com\'è, quindi le sue registrazioni vengono convertite in AAC.</string>
+    <string name="message_converted_to_flac">Il formato audio di questa stazione non può essere salvato così com\'è, quindi le sue registrazioni vengono convertite in FLAC.</string>
     <string name="message_data_lost_some_history">Una parte della cronologia non ha potuto essere letta ed è andata persa. I preferiti sono stati conservati.</string>
     <string name="message_data_lost_history">La cronologia non ha potuto essere letta ed è andata persa. I preferiti sono stati conservati.</string>
     <string name="message_data_lost_some_favourites">Alcuni preferiti non hanno potuto essere letti e sono andati persi. La cronologia è stata conservata.</string>

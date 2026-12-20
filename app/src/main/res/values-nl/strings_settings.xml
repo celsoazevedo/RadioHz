@@ -32,8 +32,10 @@
     <string name="start_page_automatic">Automatisch</string>
     <string name="start_page_automatic_detail">Favorieten als u die hebt, anders Zenders</string>
     <string name="settings_history">Geschiedenis</string>
+    <string name="settings_history_note">Uw opgeslagen geschiedenis wordt bewaard gedurende de periode die bij Geschiedenis bewaren is gekozen. Gebruik Geschiedenis verwijderen om deze te verwijderen.</string>
     <string name="settings_keep_history">Geschiedenis bewaren</string>
     <string name="settings_recording">Opnemen</string>
+    <string name="settings_recording_note">Uw opnamen worden bewaard gedurende de periode die bij Opnamen bewaren is gekozen. Gebruik Opnamen verwijderen om ze te verwijderen.</string>
     <string name="settings_recording_options">Opname-opties</string>
     <string name="settings_continue_after_pause">Doorgaan na een pauze</string>
     <string name="settings_continue_after_pause_note">Blijft opnemen in hetzelfde bestand na een pauze of een lange netwerkonderbreking. Als dit uit staat, eindigt de opname.</string>
@@ -69,6 +71,8 @@
     <string name="backup_export_what">Wat u wilt back-uppen</string>
     <string name="backup_type_favourites">Favorieten</string>
     <string name="backup_type_own_stations">Zenders die u hebt toegevoegd</string>
+    <string name="backup_type_station_edits">Zenderwijzigingen</string>
+    <string name="backup_type_station_edits_detail">Namen, logo\'s en websites die u hebt gewijzigd</string>
     <string name="backup_type_history">Luistergeschiedenis</string>
     <string name="backup_type_tracks">Nummers</string>
     <string name="backup_type_settings">Instellingen</string>
@@ -265,4 +269,18 @@
     <string name="station_form_added">%1$s toegevoegd aan favorieten. Help anderen deze zender te vinden: voeg hem toe aan Radio Browser.</string>
     <string name="station_form_open_radio_browser">Radio Browser openen</string>
     <string name="station_form_changed">Wijzigingen opgeslagen</string>
+
+    <string name="station_edit_from_radio_browser">Van Radio Browser. Uw wijzigingen blijven op dit apparaat; het item van Radio Browser wordt niet gewijzigd.</string>
+    <string name="station_edit_from_icecast">Van de Icecast directory. Uw wijzigingen blijven op dit apparaat; het item van de directory wordt niet gewijzigd.</string>
+    <string name="station_edit_logo_none_radio_browser">Radio Browser heeft er geen voor deze zender.</string>
+    <string name="station_edit_logo_none_icecast">De Icecast directory heeft er geen voor deze zender.</string>
+    <string name="station_edit_use_radio_browser_name">Naam van Radio Browser gebruiken</string>
+    <string name="station_edit_use_radio_browser_logo">Logo van Radio Browser gebruiken</string>
+    <string name="station_edit_use_radio_browser_website">Website van Radio Browser gebruiken</string>
+    <string name="station_edit_use_icecast_name">Naam van de directory gebruiken</string>
+    <string name="station_edit_use_icecast_logo">Logo van de directory gebruiken</string>
+    <string name="station_edit_use_icecast_website">Website van de directory gebruiken</string>
+    <string name="station_edit_use_radio_browser_details">Gegevens van Radio Browser gebruiken</string>
+    <string name="station_edit_use_icecast_details">Gegevens van de directory gebruiken</string>
+    <string name="station_edit_removed">Uw wijzigingen zijn verwijderd</string>
 </resources>

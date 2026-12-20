@@ -11,4 +11,12 @@
     <string name="delete_history_confirm_title">Supprimer définitivement?</string>
     <string name="no_song_info">Aucune info sur la chanson</string>
     <string name="no_browser">Cet appareil ne dispose d\'aucune application pour ouvrir des pages Web</string>
+    <!-- No space before the semicolon, as in Quebec typography. -->
+    <string name="message_format_changes_converted">Cette station change de format audio; ses enregistrements sont donc convertis.</string>
+    <!-- No space before the semicolon. -->
+    <string name="message_converted_to_opus">Le format audio de cette station ne peut pas être sauvegardé tel quel; ses enregistrements sont donc convertis en Opus.</string>
+    <!-- No space before the semicolon. -->
+    <string name="message_converted_to_aac">Le format audio de cette station ne peut pas être sauvegardé tel quel; ses enregistrements sont donc convertis en AAC.</string>
+    <!-- No space before the semicolon. -->
+    <string name="message_converted_to_flac">Le format audio de cette station ne peut pas être sauvegardé tel quel; ses enregistrements sont donc convertis en FLAC.</string>
 </resources>

@@ -46,6 +46,8 @@
     <string name="recording_details_in_progress">録音中</string>
     <string name="recording_details_audio">音声</string>
     <string name="recording_details_format">形式</string>
+    <string name="recording_details_converted_from">変換元: %1$s</string>
+    <string name="recording_details_converted_from_other">別の形式から変換</string>
     <string name="recording_details_bitrate">平均ビットレート</string>
     <string name="recording_details_sample_rate">サンプリングレート</string>
     <string name="recording_details_kilohertz">%1$s kHz</string>

@@ -50,6 +50,8 @@
     <string name="recording_details_in_progress">Läuft</string>
     <string name="recording_details_audio">Audio</string>
     <string name="recording_details_format">Format</string>
+    <string name="recording_details_converted_from">Umgewandelt aus %1$s</string>
+    <string name="recording_details_converted_from_other">Aus einem anderen Format umgewandelt</string>
     <string name="recording_details_bitrate">Durchschnittliche Bitrate</string>
     <string name="recording_details_sample_rate">Abtastrate</string>
     <string name="recording_details_kilohertz">%1$s kHz</string>

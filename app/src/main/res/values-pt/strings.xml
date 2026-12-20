@@ -28,6 +28,11 @@
     <string name="favourite_added">%1$s adicionada aos favoritos</string>
     <string name="favourite_removed">%1$s removida dos favoritos</string>
     <string name="undo">Anular</string>
+    <string name="edit_station">Editar estação</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: nenhum</string>
+    <string name="edited_icecast_value">Diretório Icecast: %1$s</string>
+    <string name="edited_icecast_none">Diretório Icecast: nenhum</string>
     <string name="remove_favourite_title">Remover dos favoritos?</string>
     <string name="remove_favourite_text">%1$s será removida dos seus favoritos.</string>
     <string name="remove">Remover</string>
@@ -140,6 +145,10 @@
     <string name="message_sd_card_not_available">O cartão SD não está disponível, por isso esta gravação foi guardada em Music/RadioHz neste dispositivo.</string>
     <string name="message_usb_drive_not_available">A unidade USB não está disponível, por isso esta gravação foi guardada em Music/RadioHz neste dispositivo.</string>
     <string name="message_folder_not_available">A pasta escolhida não está disponível, por isso esta gravação foi guardada em Music/RadioHz neste dispositivo.</string>
+    <string name="message_format_changes_converted">Esta estação altera o seu formato de áudio, pelo que as respetivas gravações são convertidas.</string>
+    <string name="message_converted_to_opus">O formato de áudio desta estação não pode ser guardado como está, pelo que as respetivas gravações são convertidas para Opus.</string>
+    <string name="message_converted_to_aac">O formato de áudio desta estação não pode ser guardado como está, pelo que as respetivas gravações são convertidas para AAC.</string>
+    <string name="message_converted_to_flac">O formato de áudio desta estação não pode ser guardado como está, pelo que as respetivas gravações são convertidas para FLAC.</string>
     <string name="message_data_lost_some_history">Parte do seu histórico não pôde ser lida e perdeu-se. Os seus favoritos foram mantidos.</string>
     <string name="message_data_lost_history">O seu histórico não pôde ser lido e perdeu-se. Os seus favoritos foram mantidos.</string>
     <string name="message_data_lost_some_favourites">Alguns dos seus favoritos não puderam ser lidos e perderam-se. O seu histórico foi mantido.</string>

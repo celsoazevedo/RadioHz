@@ -34,8 +34,10 @@
     <string name="start_page_automatic">Automatica</string>
     <string name="start_page_automatic_detail">Preferiti se ce ne sono, altrimenti Stazioni</string>
     <string name="settings_history">Cronologia</string>
+    <string name="settings_history_note">La cronologia salvata viene conservata per il periodo scelto in Conserva la cronologia. Per eliminarla, usi Elimina cronologia.</string>
     <string name="settings_keep_history">Conserva la cronologia</string>
     <string name="settings_recording">Registrazione</string>
+    <string name="settings_recording_note">Le sue registrazioni vengono conservate per il periodo scelto in Conserva le registrazioni. Per eliminarle, usi Elimina registrazioni.</string>
     <string name="settings_recording_options">Opzioni di registrazione</string>
     <string name="settings_continue_after_pause">Continua dopo una pausa</string>
     <string name="settings_continue_after_pause_note">Continua a registrare nello stesso file dopo una pausa o una lunga assenza di rete. Se disattivata, la registrazione termina.</string>
@@ -71,6 +73,8 @@
     <string name="backup_export_what">Cosa includere nel backup</string>
     <string name="backup_type_favourites">Preferiti</string>
     <string name="backup_type_own_stations">Stazioni aggiunte da Lei</string>
+    <string name="backup_type_station_edits">Modifiche alle stazioni</string>
+    <string name="backup_type_station_edits_detail">Nomi, loghi e siti web che ha modificato</string>
     <string name="backup_type_history">Cronologia degli ascolti</string>
     <string name="backup_type_tracks">Brani</string>
     <string name="backup_type_settings">Impostazioni</string>
@@ -268,4 +272,18 @@
     <string name="station_form_added">%1$s aggiunta ai preferiti. Aiuti gli altri a trovare questa stazione: la aggiunga a Radio Browser.</string>
     <string name="station_form_open_radio_browser">Apri Radio Browser</string>
     <string name="station_form_changed">Modifiche salvate</string>
+
+    <string name="station_edit_from_radio_browser">Da Radio Browser. Le modifiche restano su questo dispositivo; la voce di Radio Browser non viene modificata.</string>
+    <string name="station_edit_from_icecast">Dalla directory Icecast. Le modifiche restano su questo dispositivo; la voce della directory non viene modificata.</string>
+    <string name="station_edit_logo_none_radio_browser">Radio Browser non ne ha uno per questa stazione.</string>
+    <string name="station_edit_logo_none_icecast">La directory Icecast non ne ha uno per questa stazione.</string>
+    <string name="station_edit_use_radio_browser_name">Usa il nome di Radio Browser</string>
+    <string name="station_edit_use_radio_browser_logo">Usa il logo di Radio Browser</string>
+    <string name="station_edit_use_radio_browser_website">Usa il sito web di Radio Browser</string>
+    <string name="station_edit_use_icecast_name">Usa il nome della directory</string>
+    <string name="station_edit_use_icecast_logo">Usa il logo della directory</string>
+    <string name="station_edit_use_icecast_website">Usa il sito web della directory</string>
+    <string name="station_edit_use_radio_browser_details">Usa i dettagli di Radio Browser</string>
+    <string name="station_edit_use_icecast_details">Usa i dettagli della directory</string>
+    <string name="station_edit_removed">Le sue modifiche sono state rimosse</string>
 </resources>

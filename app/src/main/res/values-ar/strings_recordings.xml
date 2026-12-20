@@ -62,6 +62,8 @@
     <string name="recording_details_in_progress">قيد التنفيذ</string>
     <string name="recording_details_audio">الصوت</string>
     <string name="recording_details_format">الصيغة</string>
+    <string name="recording_details_converted_from">حُوِّل من %1$s</string>
+    <string name="recording_details_converted_from_other">حُوِّل من صيغة أخرى</string>
     <string name="recording_details_bitrate">متوسط معدل البت</string>
     <string name="recording_details_sample_rate">معدل العينة</string>
     <string name="recording_details_kilohertz">%1$s كيلوهرتز</string>

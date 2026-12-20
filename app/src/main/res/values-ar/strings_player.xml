@@ -85,5 +85,6 @@
     <string name="station_details_longitude">خط الطول</string>
     <string name="station_details_yes">نعم</string>
     <string name="station_details_no">لا</string>
+    <string name="station_details_edited">%1$s · معدَّل</string>
     <string name="station_details_copy">نسخ %1$s</string>
 </resources>

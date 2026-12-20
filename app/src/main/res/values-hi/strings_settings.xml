@@ -32,8 +32,10 @@
     <string name="start_page_automatic">अपने-आप</string>
     <string name="start_page_automatic_detail">पसंदीदा हों तो पसंदीदा, नहीं तो स्टेशन</string>
     <string name="settings_history">इतिहास</string>
+    <string name="settings_history_note">आपका सेव किया गया इतिहास \"इतिहास रखें\" में चुने गए समय तक रखा जाता है। इसे मिटाने के लिए \"इतिहास मिटाएं\" का उपयोग करें।</string>
     <string name="settings_keep_history">इतिहास रखें</string>
     <string name="settings_recording">रिकॉर्डिंग</string>
+    <string name="settings_recording_note">आपकी रिकॉर्डिंग \"रिकॉर्डिंग रखें\" में चुने गए समय तक रखी जाती हैं। इन्हें मिटाने के लिए \"रिकॉर्डिंग मिटाएं\" का उपयोग करें।</string>
     <string name="settings_recording_options">रिकॉर्डिंग विकल्प</string>
     <string name="settings_continue_after_pause">रुकने के बाद जारी रखें</string>
     <string name="settings_continue_after_pause_note">रुकने या नेटवर्क के लंबे समय तक न रहने के बाद भी उसी फ़ाइल में रिकॉर्डिंग जारी रखता है। बंद होने पर रिकॉर्डिंग खत्म हो जाती है।</string>
@@ -69,6 +71,8 @@
     <string name="backup_export_what">किसका बैकअप लेना है</string>
     <string name="backup_type_favourites">पसंदीदा</string>
     <string name="backup_type_own_stations">आपके जोड़े हुए स्टेशन</string>
+    <string name="backup_type_station_edits">स्टेशन संपादन</string>
+    <string name="backup_type_station_edits_detail">आपके द्वारा बदले गए नाम, लोगो और वेबसाइट</string>
     <string name="backup_type_history">सुनने का इतिहास</string>
     <string name="backup_type_tracks">ट्रैक</string>
     <string name="backup_type_settings">सेटिंग</string>
@@ -265,4 +269,18 @@
     <string name="station_form_added">%1$s पसंदीदा में जोड़ा गया। दूसरों को यह स्टेशन ढूंढने में मदद करें: इसे Radio Browser में जोड़ें।</string>
     <string name="station_form_open_radio_browser">Radio Browser खोलें</string>
     <string name="station_form_changed">बदलाव सेव हो गए</string>
+
+    <string name="station_edit_from_radio_browser">Radio Browser से। आपके बदलाव इसी डिवाइस पर रहते हैं; Radio Browser की प्रविष्टि नहीं बदली जाती।</string>
+    <string name="station_edit_from_icecast">Icecast डायरेक्टरी से। आपके बदलाव इसी डिवाइस पर रहते हैं; डायरेक्टरी की प्रविष्टि नहीं बदली जाती।</string>
+    <string name="station_edit_logo_none_radio_browser">Radio Browser में इस स्टेशन के लिए कोई लोगो नहीं है।</string>
+    <string name="station_edit_logo_none_icecast">Icecast डायरेक्टरी में इस स्टेशन के लिए कोई लोगो नहीं है।</string>
+    <string name="station_edit_use_radio_browser_name">Radio Browser का नाम उपयोग करें</string>
+    <string name="station_edit_use_radio_browser_logo">Radio Browser का लोगो उपयोग करें</string>
+    <string name="station_edit_use_radio_browser_website">Radio Browser की वेबसाइट उपयोग करें</string>
+    <string name="station_edit_use_icecast_name">डायरेक्टरी का नाम उपयोग करें</string>
+    <string name="station_edit_use_icecast_logo">डायरेक्टरी का लोगो उपयोग करें</string>
+    <string name="station_edit_use_icecast_website">डायरेक्टरी की वेबसाइट उपयोग करें</string>
+    <string name="station_edit_use_radio_browser_details">Radio Browser का विवरण उपयोग करें</string>
+    <string name="station_edit_use_icecast_details">डायरेक्टरी का विवरण उपयोग करें</string>
+    <string name="station_edit_removed">आपके बदलाव हटा दिए गए</string>
 </resources>

@@ -56,6 +56,8 @@
     <string name="recording_details_in_progress">Триває</string>
     <string name="recording_details_audio">Аудіо</string>
     <string name="recording_details_format">Формат</string>
+    <string name="recording_details_converted_from">Перетворено з %1$s</string>
+    <string name="recording_details_converted_from_other">Перетворено з іншого формату</string>
     <string name="recording_details_bitrate">Середній бітрейт</string>
     <string name="recording_details_sample_rate">Частота дискретизації</string>
     <string name="recording_details_kilohertz">%1$s кГц</string>

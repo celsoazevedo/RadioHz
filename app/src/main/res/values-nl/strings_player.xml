@@ -80,5 +80,6 @@
     <string name="station_details_longitude">Lengtegraad</string>
     <string name="station_details_yes">Ja</string>
     <string name="station_details_no">Nee</string>
+    <string name="station_details_edited">%1$s · Bewerkt</string>
     <string name="station_details_copy">%1$s kopiëren</string>
 </resources>

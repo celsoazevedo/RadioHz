@@ -28,6 +28,11 @@
     <string name="favourite_added">%1$s पसंदीदा में जोड़ा गया</string>
     <string name="favourite_removed">%1$s पसंदीदा से हटाया गया</string>
     <string name="undo">पूर्ववत करें</string>
+    <string name="edit_station">स्टेशन संपादित करें</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: कोई नहीं</string>
+    <string name="edited_icecast_value">Icecast डायरेक्टरी: %1$s</string>
+    <string name="edited_icecast_none">Icecast डायरेक्टरी: कोई नहीं</string>
     <string name="remove_favourite_title">पसंदीदा से हटाएं?</string>
     <string name="remove_favourite_text">%1$s आपके पसंदीदा से हटा दिया जाएगा।</string>
     <string name="remove">हटाएं</string>
@@ -135,6 +140,10 @@
     <string name="message_sd_card_not_available">SD कार्ड उपलब्ध नहीं है, इसलिए यह रिकॉर्डिंग इस डिवाइस में Music/RadioHz में सेव की गई है।</string>
     <string name="message_usb_drive_not_available">USB ड्राइव उपलब्ध नहीं है, इसलिए यह रिकॉर्डिंग इस डिवाइस में Music/RadioHz में सेव की गई है।</string>
     <string name="message_folder_not_available">चुना गया फ़ोल्डर उपलब्ध नहीं है, इसलिए यह रिकॉर्डिंग इस डिवाइस में Music/RadioHz में सेव की गई है।</string>
+    <string name="message_format_changes_converted">यह स्टेशन अपना ऑडियो फ़ॉर्मैट बदलता है, इसलिए इसकी रिकॉर्डिंग दूसरे फ़ॉर्मैट में बदली जाती हैं।</string>
+    <string name="message_converted_to_opus">इस स्टेशन का ऑडियो फ़ॉर्मैट जैसा है वैसा सेव नहीं किया जा सकता, इसलिए इसकी रिकॉर्डिंग Opus में बदली जाती हैं।</string>
+    <string name="message_converted_to_aac">इस स्टेशन का ऑडियो फ़ॉर्मैट जैसा है वैसा सेव नहीं किया जा सकता, इसलिए इसकी रिकॉर्डिंग AAC में बदली जाती हैं।</string>
+    <string name="message_converted_to_flac">इस स्टेशन का ऑडियो फ़ॉर्मैट जैसा है वैसा सेव नहीं किया जा सकता, इसलिए इसकी रिकॉर्डिंग FLAC में बदली जाती हैं।</string>
     <string name="message_data_lost_some_history">आपके इतिहास का कुछ हिस्सा पढ़ा नहीं जा सका और खो गया। आपके पसंदीदा सुरक्षित रखे गए।</string>
     <string name="message_data_lost_history">आपका इतिहास पढ़ा नहीं जा सका और खो गया। आपके पसंदीदा सुरक्षित रखे गए।</string>
     <string name="message_data_lost_some_favourites">आपके कुछ पसंदीदा पढ़े नहीं जा सके और खो गए। आपका इतिहास सुरक्षित रखा गया।</string>

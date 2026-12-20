@@ -28,6 +28,11 @@
     <string name="favourite_added">Станция %1$s добавлена в избранное</string>
     <string name="favourite_removed">Станция %1$s удалена из избранного</string>
     <string name="undo">Отменить</string>
+    <string name="edit_station">Изменить станцию</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: нет</string>
+    <string name="edited_icecast_value">Каталог Icecast: %1$s</string>
+    <string name="edited_icecast_none">Каталог Icecast: нет</string>
     <string name="remove_favourite_title">Удалить из избранного?</string>
     <string name="remove_favourite_text">Станция %1$s будет удалена из избранного.</string>
     <string name="remove">Удалить</string>
@@ -145,6 +150,10 @@
     <string name="message_sd_card_not_available">SD-карта недоступна, поэтому эта запись сохранена в Music/RadioHz на этом устройстве.</string>
     <string name="message_usb_drive_not_available">USB-накопитель недоступен, поэтому эта запись сохранена в Music/RadioHz на этом устройстве.</string>
     <string name="message_folder_not_available">Выбранная папка недоступна, поэтому эта запись сохранена в Music/RadioHz на этом устройстве.</string>
+    <string name="message_format_changes_converted">Эта станция меняет аудиоформат, поэтому ее записи преобразуются.</string>
+    <string name="message_converted_to_opus">Аудиоформат этой станции нельзя сохранить как есть, поэтому ее записи преобразуются в Opus.</string>
+    <string name="message_converted_to_aac">Аудиоформат этой станции нельзя сохранить как есть, поэтому ее записи преобразуются в AAC.</string>
+    <string name="message_converted_to_flac">Аудиоформат этой станции нельзя сохранить как есть, поэтому ее записи преобразуются в FLAC.</string>
     <string name="message_data_lost_some_history">Часть вашей истории не удалось прочитать, и она потеряна. Избранное сохранено.</string>
     <string name="message_data_lost_history">Вашу историю не удалось прочитать, и она потеряна. Избранное сохранено.</string>
     <string name="message_data_lost_some_favourites">Часть вашего избранного не удалось прочитать, и она потеряна. История сохранена.</string>

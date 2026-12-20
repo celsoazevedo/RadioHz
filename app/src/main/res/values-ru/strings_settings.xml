@@ -32,8 +32,10 @@
     <string name="start_page_automatic">Автоматически</string>
     <string name="start_page_automatic_detail">Избранное, если оно есть, иначе Станции</string>
     <string name="settings_history">История</string>
+    <string name="settings_history_note">Ваша сохраненная история хранится в течение срока, выбранного в параметре \"Хранить историю\". Чтобы удалить ее, используйте \"Удалить историю\".</string>
     <string name="settings_keep_history">Хранить историю</string>
     <string name="settings_recording">Запись</string>
+    <string name="settings_recording_note">Ваши записи хранятся в течение срока, выбранного в параметре \"Хранить записи\". Чтобы удалить их, используйте \"Удалить записи\".</string>
     <string name="settings_recording_options">Параметры записи</string>
     <string name="settings_continue_after_pause">Продолжать после паузы</string>
     <string name="settings_continue_after_pause_note">Продолжает запись в тот же файл после паузы или долгой потери сети. Если выключено, запись завершается.</string>
@@ -69,6 +71,8 @@
     <string name="backup_export_what">Что сохранить в копию</string>
     <string name="backup_type_favourites">Избранное</string>
     <string name="backup_type_own_stations">Добавленные вами станции</string>
+    <string name="backup_type_station_edits">Изменения станций</string>
+    <string name="backup_type_station_edits_detail">Названия, логотипы и сайты, которые вы изменили</string>
     <string name="backup_type_history">История прослушивания</string>
     <string name="backup_type_tracks">Треки</string>
     <string name="backup_type_settings">Настройки</string>
@@ -267,4 +271,18 @@
     <string name="station_form_added">Станция %1$s добавлена в избранное. Помогите другим найти ее: добавьте ее в Radio Browser.</string>
     <string name="station_form_open_radio_browser">Открыть Radio Browser</string>
     <string name="station_form_changed">Изменения сохранены</string>
+
+    <string name="station_edit_from_radio_browser">Из Radio Browser. Ваши изменения остаются на этом устройстве; запись в Radio Browser не меняется.</string>
+    <string name="station_edit_from_icecast">Из каталога Icecast. Ваши изменения остаются на этом устройстве; запись в каталоге не меняется.</string>
+    <string name="station_edit_logo_none_radio_browser">В Radio Browser нет логотипа этой станции.</string>
+    <string name="station_edit_logo_none_icecast">В каталоге Icecast нет логотипа этой станции.</string>
+    <string name="station_edit_use_radio_browser_name">Использовать название из Radio Browser</string>
+    <string name="station_edit_use_radio_browser_logo">Использовать логотип из Radio Browser</string>
+    <string name="station_edit_use_radio_browser_website">Использовать сайт из Radio Browser</string>
+    <string name="station_edit_use_icecast_name">Использовать название из каталога</string>
+    <string name="station_edit_use_icecast_logo">Использовать логотип из каталога</string>
+    <string name="station_edit_use_icecast_website">Использовать сайт из каталога</string>
+    <string name="station_edit_use_radio_browser_details">Использовать сведения из Radio Browser</string>
+    <string name="station_edit_use_icecast_details">Использовать сведения из каталога</string>
+    <string name="station_edit_removed">Ваши изменения удалены</string>
 </resources>

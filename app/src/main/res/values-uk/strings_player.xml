@@ -82,5 +82,6 @@
     <string name="station_details_longitude">Довгота</string>
     <string name="station_details_yes">Так</string>
     <string name="station_details_no">Ні</string>
+    <string name="station_details_edited">%1$s · Змінено</string>
     <string name="station_details_copy">Копіювати: %1$s</string>
 </resources>

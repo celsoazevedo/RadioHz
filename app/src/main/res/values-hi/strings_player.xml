@@ -80,5 +80,6 @@
     <string name="station_details_longitude">देशांतर</string>
     <string name="station_details_yes">हां</string>
     <string name="station_details_no">नहीं</string>
+    <string name="station_details_edited">%1$s · संपादित</string>
     <string name="station_details_copy">%1$s कॉपी करें</string>
 </resources>

@@ -29,6 +29,11 @@
     <string name="favourite_added">%1$s נוספה למועדפים</string>
     <string name="favourite_removed">%1$s הוסרה מהמועדפים</string>
     <string name="undo">ביטול</string>
+    <string name="edit_station">עריכת תחנה</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: אין</string>
+    <string name="edited_icecast_value">ספריית Icecast: %1$s</string>
+    <string name="edited_icecast_none">ספריית Icecast: אין</string>
     <string name="remove_favourite_title">להסיר מהמועדפים?</string>
     <string name="remove_favourite_text">%1$s תוסר מהמועדפים שלך.</string>
     <string name="remove">הסרה</string>
@@ -141,6 +146,10 @@
     <string name="message_sd_card_not_available">כרטיס ה-SD אינו זמין, ולכן ההקלטה הזו נשמרת ב-Music/RadioHz במכשיר הזה.</string>
     <string name="message_usb_drive_not_available">כונן ה-USB אינו זמין, ולכן ההקלטה הזו נשמרת ב-Music/RadioHz במכשיר הזה.</string>
     <string name="message_folder_not_available">התיקייה שנבחרה אינה זמינה, ולכן ההקלטה הזו נשמרת ב-Music/RadioHz במכשיר הזה.</string>
+    <string name="message_format_changes_converted">התחנה הזו משנה את פורמט האודיו שלה, ולכן ההקלטות שלה מומרות.</string>
+    <string name="message_converted_to_opus">לא ניתן לשמור את פורמט האודיו של התחנה הזו כמות שהוא, ולכן ההקלטות שלה מומרות ל-Opus.</string>
+    <string name="message_converted_to_aac">לא ניתן לשמור את פורמט האודיו של התחנה הזו כמות שהוא, ולכן ההקלטות שלה מומרות ל-AAC.</string>
+    <string name="message_converted_to_flac">לא ניתן לשמור את פורמט האודיו של התחנה הזו כמות שהוא, ולכן ההקלטות שלה מומרות ל-FLAC.</string>
     <string name="message_data_lost_some_history">חלק מההיסטוריה שלך לא ניתן לקריאה ואבד. המועדפים שלך נשמרו.</string>
     <string name="message_data_lost_history">ההיסטוריה שלך לא ניתנה לקריאה ואבדה. המועדפים שלך נשמרו.</string>
     <string name="message_data_lost_some_favourites">חלק מהמועדפים שלך לא ניתנו לקריאה ואבדו. ההיסטוריה שלך נשמרה.</string>

@@ -50,6 +50,8 @@
     <string name="recording_details_in_progress">जारी है</string>
     <string name="recording_details_audio">ऑडियो</string>
     <string name="recording_details_format">फ़ॉर्मैट</string>
+    <string name="recording_details_converted_from">%1$s से बदली गई</string>
+    <string name="recording_details_converted_from_other">किसी दूसरे फ़ॉर्मैट से बदली गई</string>
     <string name="recording_details_bitrate">औसत बिटरेट</string>
     <string name="recording_details_sample_rate">सैंपल रेट</string>
     <string name="recording_details_kilohertz">%1$s kHz</string>
