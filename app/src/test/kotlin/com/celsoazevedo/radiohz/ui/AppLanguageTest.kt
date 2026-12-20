@@ -89,6 +89,33 @@ class AppLanguageTest {
     }
 
     /**
+     * From Android 13 the file that kept the choice before it, left by a phone updated to 13 or
+     * later, is never read, so the app's start deletes it (docs/data.md, what is stored).
+     */
+    @Test
+    fun theFileThatKeptTheLanguageBeforeAndroid13IsDeletedFromIt() {
+        val file = File(app.noBackupFilesDir, LANGUAGE_FILE)
+        file.writeText("ar-XB")
+
+        app.followChosenLanguage()
+
+        assertFalse(file.exists())
+    }
+
+    /** Before Android 13 the start keeps the file, which holds the choice. */
+    @Test
+    @Config(sdk = [31])
+    fun theFileThatKeepsTheLanguageStaysBeforeAndroid13() {
+        val file = File(app.noBackupFilesDir, LANGUAGE_FILE)
+        file.writeText("ar-XB")
+
+        app.followChosenLanguage()
+
+        assertTrue(file.exists())
+        file.delete()
+    }
+
+    /**
      * From Android 13 the choice is Android's per-app language, which Android keeps, and applies by
      * creating the activity again in it, as the layout direction tests show for any list of
      * languages the activity is given.

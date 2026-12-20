@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import com.celsoazevedo.radiohz.ui.chosenLocales
+import com.celsoazevedo.radiohz.ui.forgetLanguageKeptBeforeAndroid13
 
 /**
  * The application object, created once per process before any other component. It is open only for
@@ -38,10 +39,12 @@ open class RadioHzApplication : Application() {
     /**
      * Takes the language chosen in Settings › Language before Android 13 (ui/AppLanguage.kt), at
      * start and each time it is chosen. Resources made with a configuration of their own keep its
-     * languages through the device's own changes, such as of the text size or dark theme.
+     * languages through the device's own changes, such as of the text size or dark theme. From
+     * Android 13 it deletes the file that kept the choice before it.
      */
     fun followChosenLanguage() {
         val base = baseContext
+        forgetLanguageKeptBeforeAndroid13(base)
         chosenResources =
             chosenLocales(base, base.resources)?.let {
                 base.createConfigurationContext(Configuration().apply { setLocales(it) }).resources
