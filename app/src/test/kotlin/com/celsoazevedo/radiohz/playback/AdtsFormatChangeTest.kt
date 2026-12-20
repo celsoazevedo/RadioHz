@@ -180,25 +180,68 @@ class AdtsFormatChangeTest {
     }
 
     /**
-     * A known limit (docs/playback.md, formats): a change right after an ID3 tag between frames is
-     * taken at the next frame, so the first frame of the new format keeps the old one.
+     * A change right after whole ID3 tags between frames, as Media3's reader skips them, is taken
+     * at once: one empty tag, one with contents, and two in a row, read whole and 1 to 20 bytes at
+     * a time, so that a tag or the header after it is cut across reads.
      */
     @Test
-    fun aChangeRightAfterAnId3TagIsTakenAtTheNextFrame() {
-        val extractor = ChangingAdtsExtractor()
-        val samples = Samples()
-        extractor.init(samples)
+    fun aChangeRightAfterId3TagsIsTakenAtOnce() {
         val stereo = fixture("lc.aac")
         val changing = fixture("aac-change.aac")
         val mono = changing.copyOfRange(stereo.size, changing.size)
-        // An empty ID3v2.4 tag: "ID3", version 4.0, no flags, size 0.
-        val id3 = byteArrayOf(0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0)
-        readAll(extractor, stereo + id3 + mono)
-
         val first = adtsFrames(stereo).size
-        assertEquals(44_100 to 2, samples.formats[first])
-        assertEquals(48_000 to 1, samples.formats[first + 1])
-        assertEquals(adtsFrames(changing).size, samples.formats.size)
+        for (tags in listOf(id3(), id3(contents = 300), id3(contents = 20) + id3())) {
+            for (most in listOf(Int.MAX_VALUE) + (1..20)) {
+                val samples = Samples()
+                val extractor = ChangingAdtsExtractor().apply { init(samples) }
+                readAll(extractor, stereo + tags + mono, most)
+
+                assertEquals("Reads of $most", 44_100 to 2, samples.formats[first - 1])
+                assertEquals("Reads of $most", 48_000 to 1, samples.formats[first])
+                assertEquals(first + adtsFrames(mono).size, samples.formats.size)
+            }
+        }
+    }
+
+    /**
+     * A known limit (docs/playback.md, formats): a change after more than whole ID3 tags, here a
+     * byte after the tag, or a tag's footer, which Media3's reader does not count in the tag, is
+     * taken at the next frame, so the first frame of the new format keeps the old one.
+     */
+    @Test
+    fun aChangeAfterMoreThanAnId3TagIsTakenAtTheNextFrame() {
+        val stereo = fixture("lc.aac")
+        val changing = fixture("aac-change.aac")
+        val mono = changing.copyOfRange(stereo.size, changing.size)
+        val first = adtsFrames(stereo).size
+        for (gap in listOf(id3() + byteArrayOf(0), id3(contents = 20, footer = true))) {
+            val samples = Samples()
+            val extractor = ChangingAdtsExtractor().apply { init(samples) }
+            readAll(extractor, stereo + gap + mono)
+
+            assertEquals(44_100 to 2, samples.formats[first])
+            assertEquals(48_000 to 1, samples.formats[first + 1])
+            assertEquals(first + adtsFrames(mono).size, samples.formats.size)
+        }
+    }
+
+    /**
+     * A known limit (docs/playback.md, formats): a change right after a frame whose length is
+     * wrong, here a byte short, is taken at the next frame.
+     */
+    @Test
+    fun aChangeRightAfterAFrameOfTheWrongLengthIsTakenAtTheNextFrame() {
+        val stereo = adtsFrames(fixture("lc.aac")).map { it.bytes.copyOf() }
+        val all = fixture("aac-change.aac")
+        val mono = all.copyOfRange(stereo.sumOf { it.size }, all.size)
+        stereo.last().let { it.setLength(it.size - 1) }
+        val samples = Samples()
+        val extractor = ChangingAdtsExtractor().apply { init(samples) }
+        readAll(extractor, stereo.reduce(ByteArray::plus) + mono)
+
+        assertEquals(44_100 to 2, samples.formats[stereo.size])
+        assertEquals(48_000 to 1, samples.formats[stereo.size + 1])
+        assertEquals(stereo.size + adtsFrames(mono).size, samples.formats.size)
     }
 
     /**
@@ -220,9 +263,14 @@ class AdtsFormatChangeTest {
         assertEquals(44_100 to 2, samples.formats[21])
     }
 
-    /** Reads all of [data] with [extractor]. */
-    private fun readAll(extractor: Extractor, data: ByteArray) {
-        val input = FakeExtractorInput.Builder().setData(data).build()
+    /** Reads all of [data] with [extractor], at most [most] bytes at a time. */
+    private fun readAll(extractor: Extractor, data: ByteArray, most: Int = Int.MAX_VALUE) {
+        val whole = FakeExtractorInput.Builder().setData(data).build()
+        val input =
+            object : ForwardingExtractorInput(whole) {
+                override fun read(buffer: ByteArray, offset: Int, length: Int) =
+                    super.read(buffer, offset, minOf(length, most))
+            }
         while (extractor.read(input, PositionHolder()) != Extractor.RESULT_END_OF_INPUT) continue
     }
 
@@ -304,12 +352,30 @@ class AdtsFormatChangeTest {
  */
 private fun withCrc(frame: ByteArray): ByteArray {
     val header = frame.copyOf(7)
-    val length = frame.size + 2
     header[1] = (header[1].toInt() and 0xFE).toByte()
-    header[3] = ((header[3].toInt() and 0xFC) or (length shr 11)).toByte()
-    header[4] = (length shr 3).toByte()
-    header[5] = ((header[5].toInt() and 0x1F) or ((length and 7) shl 5)).toByte()
+    header.setLength(frame.size + 2)
     return header + byteArrayOf(0x12, 0x34) + frame.copyOfRange(7, frame.size)
+}
+
+/** Sets the frame length in the ADTS header at the start of this array to [length]. */
+private fun ByteArray.setLength(length: Int) {
+    this[3] = ((this[3].toInt() and 0xFC) or (length shr 11)).toByte()
+    this[4] = (length shr 3).toByte()
+    this[5] = ((this[5].toInt() and 0x1F) or ((length and 7) shl 5)).toByte()
+}
+
+/**
+ * An ID3v2.4 tag: "ID3", version 4.0, its flags, the size of [contents] bytes after its header as
+ * four bytes of seven bits, the contents, and, with a [footer], the footer its flags name.
+ */
+private fun id3(contents: Int = 0, footer: Boolean = false): ByteArray {
+    val flags = if (footer) 0x10 else 0
+    val size = (3 downTo 0).map { (contents shr (7 * it)) and 0x7F }
+    val header = byteArrayOf(0x49, 0x44, 0x33, 4, 0, flags.toByte()) + size.map { it.toByte() }
+    val end =
+        if (footer) byteArrayOf(0x33, 0x44, 0x49, 4, 0, flags.toByte()) + size.map { it.toByte() }
+        else byteArrayOf()
+    return header + ByteArray(contents) { 0x20 } + end
 }
 
 /** A frame's length at 44.1 kHz and at 48 kHz, as Media3 counts it. */
