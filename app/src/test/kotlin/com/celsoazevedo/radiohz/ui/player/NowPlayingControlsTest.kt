@@ -116,7 +116,7 @@ class NowPlayingControlsTest {
                 hasContentDescription("Sleep timer"),
                 hasContentDescription("Pause"),
                 hasContentDescription("Stop recording"),
-                hasText("Recording · 12:48 · 12.3 MB"),
+                hasText("Recording · 12:48 · 12MB"),
             )
             .forEach { compose.onNode(it.inPlayer()).performScrollTo().assertIsDisplayed() }
     }
@@ -195,7 +195,7 @@ class NowPlayingControlsTest {
                 hasContentDescription("Pause") or hasContentDescription("Play"),
                 hasContentDescription("Record") or hasContentDescription("Stop recording"),
             )
-        val line = hasText("Recording · 12:48 · 12.3 MB")
+        val line = hasText("Recording · 12:48 · 12MB")
         val shown = compose.onAllNodes(line.inPlayer()).fetchSemanticsNodes().isNotEmpty()
         return (controls + if (shown) listOf(line) else emptyList()).map(::bounds)
     }

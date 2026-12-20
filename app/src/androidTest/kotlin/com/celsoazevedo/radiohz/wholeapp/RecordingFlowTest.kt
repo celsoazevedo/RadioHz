@@ -644,7 +644,7 @@ class RecordingFlowTest {
             R.string.recordings_when_length_size,
             app.timeFormats().dayAndTime(recording.startedAt),
             clock(recording.duration),
-            formatSize(app.application.resources, recording.sizeBytes, compact = true),
+            formatSize(app.application.resources, recording.sizeBytes),
         )
 
     private fun clock(duration: Duration) =

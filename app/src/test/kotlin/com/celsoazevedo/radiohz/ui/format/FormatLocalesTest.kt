@@ -119,42 +119,26 @@ class FormatLocalesTest {
             }
     }
 
+    /**
+     * A size keeps the locale's digits and its decimal and grouping separators, in its narrow unit,
+     * with a space only where the locale puts one, and that a no-break space: Arabic keeps its unit
+     * apart from its number, "١٫٢ م.ب", not "١٫٢م.ب".
+     */
     @Test
-    fun sizesUseTheLocalesDecimalAndGroupingSeparators() {
-        // locale, 12.3 MB, 1,250 GB
+    fun sizesKeepTheLocalesNumbersAndSpace() {
+        // locale, 1.2 MB, 1,250 GB
         listOf(
-                Triple("pt-PT", "12,3 MB", "1 250 GB"),
-                Triple("fr-FR", "12,3 Mo", "1 250 Go"),
-                Triple("de-DE", "12,3 MB", "1.250 GB"),
-                Triple("ar-EG", "١٢٫٣ ميغابايت", "١٬٢٥٠ غيغابايت"),
-                Triple("ar", "12.3 ميغابايت", "1,250 غيغابايت"),
-                Triple("ja-JP", "12.3 MB", "1,250 GB"),
+                Triple("pt-PT", "1,2\u00A0MB", "1\u00A0250\u00A0GB"),
+                Triple("fr-FR", "1,2Mo", "1\u202F250Go"),
+                Triple("de-DE", "1,2\u00A0MB", "1.250\u00A0GB"),
+                Triple("ar-EG", "١٫٢\u00A0م.ب", "١٬٢٥٠\u00A0غ.ب"),
+                Triple("ar", "1.2\u00A0م.ب", "1,250\u00A0غ.ب"),
+                Triple("ja-JP", "1.2MB", "1,250GB"),
             )
             .forEach { (tag, megabytes, gigabytes) ->
                 val resources = resources(Locale.forLanguageTag(tag))
-                assertEquals(tag, megabytes, normalize(formatSize(resources, 12_300_000)))
-                assertEquals(tag, gigabytes, normalize(formatSize(resources, 1_250_000_000_000)))
-            }
-    }
-
-    /**
-     * A compact size keeps the locale's digits and decimal separator, in its narrow unit, with a
-     * space only where the locale puts one, and that a no-break space: Arabic keeps its unit apart
-     * from its number, "١٫٢ م.ب", not "١٫٢ميغابايت".
-     */
-    @Test
-    fun compactSizesKeepTheLocalesNumbersAndSpace() {
-        // locale, 1.2 MB, 23 MB
-        listOf(
-                Triple("pt-PT", "1,2\u00A0MB", "23\u00A0MB"),
-                Triple("fr-FR", "1,2Mo", "23Mo"),
-                Triple("ar-EG", "١٫٢\u00A0م.ب", "٢٣\u00A0م.ب"),
-                Triple("ja-JP", "1.2MB", "23MB"),
-            )
-            .forEach { (tag, small, large) ->
-                val resources = resources(Locale.forLanguageTag(tag))
-                assertEquals(tag, small, formatSize(resources, 1_200_000, compact = true))
-                assertEquals(tag, large, formatSize(resources, 23_160_000, compact = true))
+                assertEquals(tag, megabytes, formatSize(resources, 1_200_000))
+                assertEquals(tag, gigabytes, formatSize(resources, 1_250_000_000_000))
             }
     }
 
@@ -163,14 +147,14 @@ class FormatLocalesTest {
         val resources = resources(Locale.UK)
         // bytes, size
         listOf(
-                999_499L to "999 kB",
-                999_500L to "1 MB",
-                999_950L to "1 MB",
-                99_949L to "99.9 kB",
-                99_950L to "100 kB",
-                999_499_999L to "999 MB",
-                999_500_000L to "1 GB",
-                -5L to "0 B",
+                999_499L to "999kB",
+                999_500L to "1MB",
+                999_950L to "1MB",
+                9_949L to "9.9kB",
+                9_950L to "10kB",
+                999_499_999L to "999MB",
+                999_500_000L to "1GB",
+                -5L to "0B",
             )
             .forEach { (bytes, size) -> assertEquals("$bytes", size, formatSize(resources, bytes)) }
     }

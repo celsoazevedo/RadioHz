@@ -196,10 +196,10 @@ class RecordingsScreenTest {
     fun theListShowsTheTotalTheRecordingInProgressThenTheSavedOnes() {
         show()
 
-        text("226 MB").assertIsDisplayed()
+        text("226MB").assertIsDisplayed()
         text("3 files · 2\u00A0hrs, 58\u00A0mins").assertIsDisplayed()
         text("Music/RadioHz").assertIsDisplayed()
-        text("41 GB free").assertIsDisplayed()
+        text("41GB free").assertIsDisplayed()
         text("Recording · 12:48").assertIsDisplayed()
         label("Stop recording").assertIsDisplayed()
         text("Saved").assertIsDisplayed()
@@ -272,8 +272,8 @@ class RecordingsScreenTest {
         val stops = compose.screenReaderStops()
         assertEquals(
             listOf(
-                "226 MB, 3 files · 2\u00A0hrs, 58\u00A0mins",
-                "Music/RadioHz, 41 GB free [button] {click: Open the folder}",
+                "226MB, 3 files · 2\u00A0hrs, 58\u00A0mins",
+                "Music/RadioHz, 41GB free [button] {click: Open the folder}",
             ),
             stops.take(2),
         )
@@ -368,6 +368,20 @@ class RecordingsScreenTest {
         text("2 files · 2\u00A0hrs, 45\u00A0mins").assertIsDisplayed()
     }
 
+    /**
+     * One recording alone: the total writes its size as its row does, in one form, without a space
+     * (docs/text.md, text in the app).
+     */
+    @Test
+    fun theTotalWritesASizeAsTheRowDoes() {
+        val graph = TestAppGraph()
+        graph.recordingIndex.put(aac)
+        compose.showRecordings(graph)
+
+        text(aacLine).assertIsDisplayed()
+        text("23MB").assertIsDisplayed()
+    }
+
     @Test
     fun theRecordingInProgressAndTheTotalCountOnceASecond() {
         show()
@@ -376,7 +390,7 @@ class RecordingsScreenTest {
             PlayerProgress(recorded = 14.minutes, recordedBytes = 14_000_000)
 
         text("Recording · 14:00").assertIsDisplayed()
-        text("228 MB").assertIsDisplayed()
+        text("228MB").assertIsDisplayed()
         text("3 files · 2\u00A0hrs, 59\u00A0mins").assertIsDisplayed()
     }
 

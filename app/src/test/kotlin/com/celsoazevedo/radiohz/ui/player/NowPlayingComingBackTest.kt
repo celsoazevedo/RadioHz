@@ -279,7 +279,7 @@ class NowPlayingComingBackTest {
 
     private fun showsRecording() {
         label("Stop recording").assertIsDisplayed()
-        text("Recording · 12:48 · 12.3 MB").assertIsDisplayed()
+        text("Recording · 12:48 · 12MB").assertIsDisplayed()
     }
 
     private fun showsSavedRecording() {

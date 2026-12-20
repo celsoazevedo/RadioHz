@@ -86,7 +86,7 @@ val componentCases: List<Case> =
         Case("list row, long text, with press and hold") {
             ListRow(
                 SampleData.longName.name,
-                supporting = "Today, 16:30 · 2:13:02 · 191 MB · " + SampleData.longName.name,
+                supporting = "Today, 16:30 · 2:13:02 · 191MB · " + SampleData.longName.name,
                 leading = { StationLogo(SampleData.longName, Modifier.size(Dimens.listRowLogo)) },
                 onClick = {},
                 onLongClick = {},
@@ -156,7 +156,7 @@ val componentCases: List<Case> =
         },
         Case("playing line, moving") { PlayingLine(playing = true) },
         Case("playing line, still") { PlayingLine(playing = false) },
-        Case("recording label") { RecordingLabel("Recording · 12:48 · 12.3 MB") },
+        Case("recording label") { RecordingLabel("Recording · 12:48 · 12MB") },
         Case("recording label, contained") {
             RecordingLabel("12:48", contained = true, contentDescription = "Recording · 12:48")
         },

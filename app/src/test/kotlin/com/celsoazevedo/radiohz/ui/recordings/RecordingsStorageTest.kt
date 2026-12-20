@@ -58,7 +58,7 @@ class RecordingsStorageTest {
         show(onSdCard(available = true))
 
         text("SD card · Music/RadioHz").assertIsDisplayed()
-        text("7 GB free").assertIsDisplayed()
+        text("7GB free").assertIsDisplayed()
         text("Yesterday, 18:30 · 45:00 · 43MB").assertIsDisplayed()
         text("SD card · Music/RadioHz").performClick()
         compose.waitForIdle()
@@ -101,7 +101,7 @@ class RecordingsStorageTest {
         )
 
         text("Radio").assertIsDisplayed()
-        text("3 GB free").assertIsDisplayed()
+        text("3GB free").assertIsDisplayed()
     }
 
     @Test

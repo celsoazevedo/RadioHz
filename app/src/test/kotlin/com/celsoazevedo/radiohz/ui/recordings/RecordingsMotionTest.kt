@@ -207,7 +207,7 @@ open class RecordingsMotionTest {
                 )
         }
         compose.onNodeWithText("Recording · 12:49").fetchSemanticsNode()
-        compose.onNodeWithText("227 MB").fetchSemanticsNode()
+        compose.onNodeWithText("227MB").fetchSemanticsNode()
     }
 
     /**
@@ -335,7 +335,7 @@ open class RecordingsMotionTest {
         }
         compose.onNodeWithText(aacLine).assertDoesNotExist()
         compose.onNodeWithText("2 files · 2\u00A0hrs, 25\u00A0mins").fetchSemanticsNode()
-        compose.onNodeWithText("42 GB free").fetchSemanticsNode()
+        compose.onNodeWithText("42GB free").fetchSemanticsNode()
     }
 
     /**

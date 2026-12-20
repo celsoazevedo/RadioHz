@@ -302,7 +302,7 @@ class NowPlayingScreenTest {
 
         label("Stop recording").assertIsDisplayed()
         label("Record").assertDoesNotExist()
-        text("Recording · 12:48 · 12.3 MB").assertIsDisplayed()
+        text("Recording · 12:48 · 12MB").assertIsDisplayed()
         compose.assertAccessible()
     }
 
@@ -313,7 +313,7 @@ class NowPlayingScreenTest {
         graph.player.progress.value =
             PlayerProgress(recorded = 12.minutes + 49.seconds, recordedBytes = 12_316_000)
 
-        text("Recording · 12:49 · 12.3 MB").assertIsDisplayed()
+        text("Recording · 12:49 · 12MB").assertIsDisplayed()
     }
 
     @Test
@@ -640,7 +640,7 @@ class NowPlayingScreenTest {
         label("Close player").assertDoesNotExist()
         text("Harbour Jazz").assertIsDisplayed()
         label("Stop recording").assertIsDisplayed()
-        text("Recording · 12:48 · 12.3 MB").assertIsDisplayed()
+        text("Recording · 12:48 · 12MB").assertIsDisplayed()
         compose.assertAccessible()
     }
 
@@ -933,7 +933,7 @@ class NowPlayingScreenTest {
         show(SampleData.recording.copy(status = PlayerStatus.Error), SampleData.recordingProgress)
 
         label("Play").assertIsDisplayed()
-        text("Recording · 12:48 · 12.3 MB").assertIsDisplayed()
+        text("Recording · 12:48 · 12MB").assertIsDisplayed()
         compose.assertAccessible()
     }
 
@@ -952,7 +952,7 @@ class NowPlayingScreenTest {
         listOf("Sleep timer: 1:29:59 left", "Pause", "Stop recording").forEach {
             label(it).performScrollTo().assertIsDisplayed()
         }
-        text("Recording · 12:48 · 12.3 MB").performScrollTo().assertIsDisplayed()
+        text("Recording · 12:48 · 12MB").performScrollTo().assertIsDisplayed()
     }
 
     /** The bounds of the node with [text], or with [text] as its label, in dp. */
@@ -1218,7 +1218,7 @@ class NowPlayingScreenTest {
                 "Stop recording",
                 "Pause",
                 "Sleep timer",
-                "Recording · 12:48 · 12.3 MB",
+                "Recording · 12:48 · 12MB",
             )
         val positions = order.map { wanted -> stops.indexOfFirst { it.startsWith(wanted) } }
         assertTrue("$order in $stops", positions.none { it < 0 })

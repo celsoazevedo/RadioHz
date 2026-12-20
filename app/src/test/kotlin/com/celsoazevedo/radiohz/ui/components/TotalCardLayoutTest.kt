@@ -32,7 +32,7 @@ class TotalCardLayoutTest {
         }
     }
 
-    private fun total(): Rect = compose.onNode(hasText("214 MB")).fetchSemanticsNode().boundsInRoot
+    private fun total(): Rect = compose.onNode(hasText("214MB")).fetchSemanticsNode().boundsInRoot
 
     private fun folder(): Rect =
         compose.onNode(hasText("Music/RadioHz")).fetchSemanticsNode().boundsInRoot

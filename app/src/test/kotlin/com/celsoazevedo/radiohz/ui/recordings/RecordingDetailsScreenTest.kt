@@ -88,7 +88,7 @@ class RecordingDetailsScreenTest {
         row("Station", recording.station.name).assertIsDisplayed()
         row("Recorded", "Thu 3 Dec, 18:30").assertIsDisplayed()
         row("Length", "2:13:02").assertIsDisplayed()
-        row("Size", "191 MB").assertIsDisplayed()
+        row("Size", "191MB").assertIsDisplayed()
         row("Status", "Finished").assertIsDisplayed()
         row("Format", "MP3").assertIsDisplayed()
         row("Average bitrate", "191 kbps").assertIsDisplayed()
@@ -109,7 +109,7 @@ class RecordingDetailsScreenTest {
         val audio = stops.indexOf("Audio [heading]")
         val file = stops.indexOf("File [heading]")
         assertTrue(stops.joinToString("\n"), audio in 0 until file)
-        assertTrue(stops.indexOf("Size, 191 MB") in 0 until audio)
+        assertTrue(stops.indexOf("Size, 191MB") in 0 until audio)
         assertTrue(stops.indexOf("Format, MP3") in audio until file)
         assertTrue(stops.indexOf("File name, recording-1001.mp3") > file)
     }

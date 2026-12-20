@@ -68,7 +68,7 @@ class ComponentReadingTest(private val case: Case) {
                 "list row, selected" to listOf("FIP, 18:20 - 19:05 · 7 songs [selected] {click}"),
                 "list row, long text, with press and hold" to
                     listOf(
-                        "$LONG_NAME, Today, 16:30 · 2:13:02 · 191 MB · $LONG_NAME " +
+                        "$LONG_NAME, Today, 16:30 · 2:13:02 · 191MB · $LONG_NAME " +
                             "{click, long click: Open the menu}",
                     ),
                 "list row with a copy button" to
@@ -123,7 +123,7 @@ class ComponentReadingTest(private val case: Case) {
                     ),
                 "playing line, moving" to emptyList(),
                 "playing line, still" to emptyList(),
-                "recording label" to listOf("Recording · 12:48 · 12.3 MB"),
+                "recording label" to listOf("Recording · 12:48 · 12MB"),
                 "recording label, contained" to listOf("Recording · 12:48"),
                 "filled play or pause button, play, the player's pill" to
                     listOf("Play [button] {click}"),
@@ -135,12 +135,12 @@ class ComponentReadingTest(private val case: Case) {
                     ),
                 "total card" to
                     listOf(
-                        "232 MB, 5 files · 2\u00A0hrs",
-                        "Music/RadioHz, 41 GB free [button] {click: Open the folder}",
+                        "232MB, 5 files · 2\u00A0hrs",
+                        "Music/RadioHz, 41GB free [button] {click: Open the folder}",
                     ),
                 "total card, free space not known" to
                     listOf(
-                        "12.3 MB, 1 file · 12\u00A0mins",
+                        "12MB, 1 file · 12\u00A0mins",
                         "Music/RadioHz [button] {click: Open the folder}",
                     ),
                 "page header" to listOf("Favourites [heading]", "More options [button] {click}"),

@@ -971,12 +971,12 @@ class ComponentsTest {
         }
 
         compose
-            .onNode(hasText("232 MB"))
+            .onNode(hasText("232MB"))
             .assert(hasText("5 files · 2\u00A0hrs, 45\u00A0mins"))
             .assert(hasClickAction().not())
         compose
             .onNode(hasText("Music/RadioHz"))
-            .assert(hasText("41 GB free"))
+            .assert(hasText("41GB free"))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .assert(
                 SemanticsMatcher("says a tap opens the folder") {

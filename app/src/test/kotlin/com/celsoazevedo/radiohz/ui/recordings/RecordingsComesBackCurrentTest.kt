@@ -107,8 +107,8 @@ class RecordingsComesBackCurrentTest {
         /** The frames of a change of tab, and some to spare: 800 ms. */
         const val MOVE_FRAMES = 50
 
-        val OLD_SPACE = hasText("41 GB free")
-        val NEW_SPACE = hasText("40 GB free")
+        val OLD_SPACE = hasText("41GB free")
+        val NEW_SPACE = hasText("40GB free")
         val IN_PROGRESS = hasText("Recording · 12:48")
         val LOADING = hasContentDescription("Loading")
 

@@ -139,7 +139,7 @@
          device, apart from recordings. -->
     <string name="settings_app_data">App data</string>
     <string name="settings_clear_cache">Clear cache</string>
-    <!-- Under Clear cache: the space the cache uses. %1$s: a size, for example "12.3 MB". -->
+    <!-- Under Clear cache: the space the cache uses. %1$s: a size, for example "12MB". -->
     <string name="settings_cache_used">%1$s used</string>
     <!-- An item of Settings, opening the page of that name, and that page's title; also the
          button at the foot of the Export backup page that writes the backup. -->
@@ -271,8 +271,8 @@
     <string name="settings_import_confirm">Import</string>
 
     <!-- Messages shown once, at the bottom of the screen. -->
-    <!-- After Clear cache. %1$s: the space the cache used before, for example "12.3 MB".
-         %2$s: the space it uses now, for example "1.2 MB", the logos of favourites. -->
+    <!-- After Clear cache. %1$s: the space the cache used before, for example "12MB".
+         %2$s: the space it uses now, for example "1.2MB", the logos of favourites. -->
     <string name="settings_cache_cleared">Cache cleared: %1$s before, %2$s now. Logos of favourites are kept.</string>
     <!-- After Clear cache, when it also deleted the Icecast directory's list, which the app
          downloads again later. %1$s and %2$s as in settings_cache_cleared. -->
@@ -303,7 +303,7 @@
          licence's full text, as in "Licence, MIT, double-tap to read". -->
     <string name="settings_read">Read</string>
     <!-- What a tap on Clear cache does, read by screen readers after the item, as in "Clear
-         cache, 12.3 MB used, double-tap to clear". -->
+         cache, 12MB used, double-tap to clear". -->
     <string name="settings_clear_action">Clear</string>
 
     <!-- Settings › Appearance. The heading over the themes. -->

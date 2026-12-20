@@ -136,7 +136,7 @@
          one the device cannot decode; the Record button is disabled. -->
     <string name="player_cannot_record">This station\'s format cannot be recorded</string>
     <!-- Under the controls while recording. %1$s: the audio recorded so far, for example
-         "12:48". %2$s: the size of the file so far, for example "12.3 MB". -->
+         "12:48". %2$s: the size of the file so far, for example "12MB". -->
     <string name="player_recording_time_size">Recording · %1$s · %2$s</string>
 
     <!-- A station's details, the page the player's menu "Station details" opens, headed by the
