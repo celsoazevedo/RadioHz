@@ -62,4 +62,13 @@ class WebAddressTest {
         assertNull(webAddressOrNull(spaces))
         assertNull(webAddressOrNull("https://example.org/" + "a".repeat(1_000_000)))
     }
+
+    /** What the app stores: the canonical form, or empty for none, never null. */
+    @Test
+    fun webAddressIsTheCanonicalFormOrEmpty() {
+        assertEquals("https://example.org/Logo.png", webAddress("  HTTPS://Example.ORG/Logo.png  "))
+        for (raw in listOf(null, "", "example.org/stream", "file:///sdcard/x.mp3")) {
+            assertEquals("$raw", "", webAddress(raw))
+        }
+    }
 }

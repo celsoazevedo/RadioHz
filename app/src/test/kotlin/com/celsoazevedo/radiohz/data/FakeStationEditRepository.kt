@@ -6,7 +6,7 @@ import com.celsoazevedo.radiohz.data.model.StationEdit
 import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.data.validation.TextCap
 import com.celsoazevedo.radiohz.data.validation.cleanText
-import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
+import com.celsoazevedo.radiohz.data.validation.webAddress
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -40,8 +40,8 @@ class FakeStationEditRepository(
         val original = stored.storedOrNull(stationId) ?: return
         if (original.source == StationSource.Own) return
         val cleanName = cleanText(name, TextCap.StationName)
-        val favicon = if (isOwnLogo(logo)) logo else address(logo)
-        val homepage = address(website)
+        val favicon = if (isOwnLogo(logo)) logo else webAddress(logo)
+        val homepage = webAddress(website)
         val edit =
             StationEdit(
                 stationId,
@@ -65,6 +65,4 @@ class FakeStationEditRepository(
         if (station.source == StationSource.Own || edit == StationEdit(edit.stationId)) return
         put(edit)
     }
-
-    private fun address(raw: String) = webAddressOrNull(raw)?.toString().orEmpty()
 }

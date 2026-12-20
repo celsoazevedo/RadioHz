@@ -11,7 +11,7 @@ import com.celsoazevedo.radiohz.data.image.ownLogo
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.validation.TextCap
 import com.celsoazevedo.radiohz.data.validation.cleanText
-import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
+import com.celsoazevedo.radiohz.data.validation.webAddress
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +36,7 @@ internal class RoomOwnStationRepository(
         stationDao.ownStations().map { rows -> rows.map(StationEntity::toModel) }
 
     override suspend fun sameAddress(streamAddress: String, except: String?): List<Station> {
-        val address = address(streamAddress)
+        val address = webAddress(streamAddress)
         if (address.isEmpty()) return emptyList()
         return stationDao.ownOrFavouriteAt(address, except).map(StationEntity::toModel)
     }
@@ -100,10 +100,10 @@ internal class RoomOwnStationRepository(
         StationEntity(
             id = id,
             name = cleanText(name, TextCap.StationName),
-            url = address(streamAddress),
+            url = webAddress(streamAddress),
             urlResolved = "",
-            homepage = address(website),
-            favicon = if (isOwnLogo(logo)) logo else address(logo),
+            homepage = webAddress(website),
+            favicon = if (isOwnLogo(logo)) logo else webAddress(logo),
             tags = "",
             countryCode = "",
             state = "",
@@ -112,6 +112,4 @@ internal class RoomOwnStationRepository(
             hls = false,
             source = StoredSource.OWN,
         )
-
-    private fun address(raw: String): String = webAddressOrNull(raw)?.toString().orEmpty()
 }

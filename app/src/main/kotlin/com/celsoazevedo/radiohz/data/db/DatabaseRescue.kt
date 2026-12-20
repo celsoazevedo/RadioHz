@@ -16,7 +16,7 @@ import com.celsoazevedo.radiohz.data.recordingPlaceOrNull
 import com.celsoazevedo.radiohz.data.songOf
 import com.celsoazevedo.radiohz.data.stationSourceOrNull
 import com.celsoazevedo.radiohz.data.storedFormat
-import com.celsoazevedo.radiohz.data.webAddress
+import com.celsoazevedo.radiohz.data.validation.webAddress
 import java.io.File
 import java.time.Duration
 import java.time.Instant

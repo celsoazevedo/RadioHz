@@ -21,3 +21,8 @@ fun webAddressOrNull(raw: String?): HttpUrl? {
     val url = raw.trim().toHttpUrlOrNull() ?: return null
     return url.takeIf { it.host.isNotEmpty() && it.toString().length <= MAX_ADDRESS_LENGTH }
 }
+
+/**
+ * [raw] as a web address in its canonical form, as the app stores it, or empty when it is not one.
+ */
+fun webAddress(raw: String?): String = webAddressOrNull(raw)?.toString().orEmpty()

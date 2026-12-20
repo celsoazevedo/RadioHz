@@ -8,7 +8,7 @@ import com.celsoazevedo.radiohz.data.model.RadioBrowserDetails
 import com.celsoazevedo.radiohz.data.validation.TextCap
 import com.celsoazevedo.radiohz.data.validation.cleanText
 import com.celsoazevedo.radiohz.data.validation.stationIdOrNull
-import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
+import com.celsoazevedo.radiohz.data.validation.webAddress
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.format.DateTimeParseException
@@ -46,16 +46,16 @@ internal data class ApiStation(
  */
 internal fun ApiStation.toEntity(): StationEntity? {
     val id = stationIdOrNull(stationuuid) ?: return null
-    val url = address(url)
-    val urlResolved = address(urlResolved)
+    val url = webAddress(url)
+    val urlResolved = webAddress(urlResolved)
     if (url.isEmpty() && urlResolved.isEmpty()) return null
     return StationEntity(
         id = id,
         name = cleanText(name, TextCap.StationName),
         url = url,
         urlResolved = urlResolved,
-        homepage = address(homepage),
-        favicon = address(favicon),
+        homepage = webAddress(homepage),
+        favicon = webAddress(favicon),
         tags = cleanText(tags?.lowercase(Locale.ROOT), TextCap.Tags),
         countryCode = countryCodeOrEmpty(countrycode),
         state = cleanText(state, TextCap.State),
@@ -185,8 +185,6 @@ internal fun List<ApiCountry>.toEntities(): List<CountryEntity> = map {
  */
 internal fun countryCodeOrEmpty(raw: String?): String =
     raw?.trim()?.takeIf { COUNTRY_CODE.matches(it) }?.uppercase(Locale.ROOT).orEmpty()
-
-private fun address(raw: String?): String = webAddressOrNull(raw)?.toString().orEmpty()
 
 private val COUNTRY_CODE = Regex("[A-Za-z]{2}")
 
