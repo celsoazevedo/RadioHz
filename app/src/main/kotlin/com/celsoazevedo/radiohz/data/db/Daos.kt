@@ -788,6 +788,13 @@ interface RecordingDao {
     /** Writes [conversion] in place of what was kept for its station. */
     @Upsert suspend fun upsertConversion(conversion: StationConversionEntity)
 
+    /**
+     * Deletes what was kept of the station with [stationId]'s converted recordings: only for a
+     * station the user added, deleted, whose ID never comes back.
+     */
+    @Query("DELETE FROM station_conversions WHERE station_id = :stationId")
+    suspend fun deleteConversion(stationId: String)
+
     companion object {
         /** The recordings, newest first, with their stations as shown. */
         const val RECORDINGS =

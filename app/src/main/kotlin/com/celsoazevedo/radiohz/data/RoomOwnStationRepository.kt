@@ -81,7 +81,9 @@ internal class RoomOwnStationRepository(
         val history = database.historyDao()
         history.deleteStationTracks(id)
         history.deleteStationSessions(id)
-        database.recordingDao().deleteStationRecordings(id)
+        val recordings = database.recordingDao()
+        recordings.deleteStationRecordings(id)
+        recordings.deleteConversion(id)
         stationDao.deleteOwn(id)
         true
     }
