@@ -126,6 +126,7 @@ class DestinationTest {
                 Destination.AddStation,
                 Destination.StationForm(),
                 Destination.StationForm("960e57c5-0601-11e8-ae97-52543be04c81"),
+                Destination.EditStation("960e57c5-0601-11e8-ae97-52543be04c81"),
                 Destination.Help,
                 Destination.About,
                 Destination.Licences,

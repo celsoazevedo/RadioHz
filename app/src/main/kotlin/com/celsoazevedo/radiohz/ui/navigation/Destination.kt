@@ -110,6 +110,13 @@ sealed interface Destination : NavKey {
      */
     @Serializable data class StationForm(val stationId: String? = null) : Destination
 
+    /**
+     * Edit station: the user's own name, logo and website for the station from radio-browser or
+     * the Icecast directory with [stationId], kept on this device, from Now playing's menu, Station
+     * details and a favourite's menu. A station the user added opens its [StationForm] instead.
+     */
+    @Serializable data class EditStation(val stationId: String) : Destination
+
     /** Help. */
     @Serializable data object Help : Destination
 
@@ -133,9 +140,10 @@ sealed interface Destination : NavKey {
  * About's Licence row also opens; History › a session's songs, and a recording's details, whichever
  * tab and station History shows; Now playing › a station's details; Stations › Genres and
  * Countries; Stations › a full list, also by way of Genres for a genre's and Countries for a
- * country's. A page any page can open, as Now playing, Settings and Add a station, and the tabs'
- * first pages, Tracks that Now playing opens among them, are opened from none. A page brought up
- * from further down the back stack comes without the pages opened from it ([BackStackNavigator]).
+ * country's. A page any page can open, as Now playing, Settings, Add a station and Edit station,
+ * and the tabs' first pages, Tracks that Now playing opens among them, are opened from none. A page
+ * brought up from further down the back stack comes without the pages opened from it
+ * ([BackStackNavigator]).
  */
 fun Destination.isOpenedFrom(page: Destination): Boolean =
     when (this) {
@@ -167,6 +175,7 @@ fun Destination.isOpenedFrom(page: Destination): Boolean =
         Destination.NowPlaying,
         Destination.Settings,
         Destination.AddStation,
+        is Destination.EditStation,
         Destination.Help,
         Destination.About -> false
     }

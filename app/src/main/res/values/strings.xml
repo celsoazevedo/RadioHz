@@ -53,6 +53,23 @@
     <!-- The snackbar button that takes back the change just made: it removes the station just
          added, or puts the favourite just removed back where it was. -->
     <string name="undo">Undo</string>
+    <!-- Opens the page that changes a station's name, logo and website on this device: an item of
+         Now playing's menu and of a favourite's press-and-hold menu, and the button in the title
+         row of Station details, read by screen readers. Also that page's title. -->
+    <string name="edit_station">Edit station</string>
+    <!-- Under a field the user changed, on the Edit station page and in Station details: the value
+         the station's directory has. "Radio Browser" is the name of the directory and is not
+         translated. %1$s: that value, for example "Riverside FM 96.4". -->
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <!-- As edited_radio_browser_value, when the directory has no value for the field. "Radio
+         Browser" is the name of the directory and is not translated. -->
+    <string name="edited_radio_browser_none">Radio Browser: none</string>
+    <!-- As edited_radio_browser_value, for a station from the Icecast directory. "Icecast" is a
+         name and is not translated. %1$s: that value, for example "nightowl_128_mp3". -->
+    <string name="edited_icecast_value">Icecast directory: %1$s</string>
+    <!-- As edited_icecast_value, when the directory has no value for the field. "Icecast" is a
+         name and is not translated. -->
+    <string name="edited_icecast_none">Icecast directory: none</string>
     <!-- Asked before a favourite is removed, by its heart or its menu. -->
     <string name="remove_favourite_title">Remove from favourites?</string>
     <!-- The text of the question above. %1$s: the station name, for example "Harbour Jazz". -->

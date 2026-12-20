@@ -170,6 +170,9 @@
          pages. -->
     <string name="backup_type_favourites">Favourites</string>
     <string name="backup_type_own_stations">Stations you added</string>
+    <string name="backup_type_station_edits">Station edits</string>
+    <!-- Under "Station edits" on the backup pages: what that type holds. -->
+    <string name="backup_type_station_edits_detail">Names, logos and websites you changed</string>
     <string name="backup_type_history">Listening history</string>
     <string name="backup_type_tracks">Tracks</string>
     <string name="backup_type_settings">Settings</string>
@@ -582,4 +585,37 @@
     <string name="station_form_open_radio_browser">Open Radio Browser</string>
     <!-- After a station the user added is changed. -->
     <string name="station_form_changed">Changes saved</string>
+
+    <!-- The Edit station page of a station from a directory: the station form without its stream
+         address, whose changes stay on this device. Its title is edit_station. -->
+    <!-- The first line of the page, for a station from Radio Browser. "Radio Browser" is the name
+         of the directory and is not translated. -->
+    <string name="station_edit_from_radio_browser">From Radio Browser. Your changes stay on this device; Radio Browser\'s entry is not changed.</string>
+    <!-- The first line of the page, for a station from the Icecast directory. "Icecast" is a name
+         and is not translated. -->
+    <string name="station_edit_from_icecast">From the Icecast directory. Your changes stay on this device; the directory\'s entry is not changed.</string>
+    <!-- Under "Logo", while the logo is as the directory has it and it has none. "Radio Browser"
+         is the name of the directory and is not translated. -->
+    <string name="station_edit_logo_none_radio_browser">Radio Browser has none for this station.</string>
+    <!-- As station_edit_logo_none_radio_browser, for a station from the Icecast directory.
+         "Icecast" is a name and is not translated. -->
+    <string name="station_edit_logo_none_icecast">The Icecast directory has none for this station.</string>
+    <!-- The button at the end of a field the user changed, read by screen readers: it puts the
+         directory's value back. "Radio Browser" is the name of the directory and is not
+         translated. -->
+    <string name="station_edit_use_radio_browser_name">Use Radio Browser\'s name</string>
+    <string name="station_edit_use_radio_browser_logo">Use Radio Browser\'s logo</string>
+    <string name="station_edit_use_radio_browser_website">Use Radio Browser\'s website</string>
+    <!-- As above, for a station from the Icecast directory. -->
+    <string name="station_edit_use_icecast_name">Use the directory\'s name</string>
+    <string name="station_edit_use_icecast_logo">Use the directory\'s logo</string>
+    <string name="station_edit_use_icecast_website">Use the directory\'s website</string>
+    <!-- Under Save, while anything is changed: removes every change at once, and saves. "Radio
+         Browser" is the name of the directory and is not translated. -->
+    <string name="station_edit_use_radio_browser_details">Use Radio Browser\'s details</string>
+    <!-- As station_edit_use_radio_browser_details, for a station from the Icecast directory. -->
+    <string name="station_edit_use_icecast_details">Use the directory\'s details</string>
+    <!-- Shown in a snackbar after the button above, with an Undo button that puts the changes
+         back. -->
+    <string name="station_edit_removed">Your changes were removed</string>
 </resources>

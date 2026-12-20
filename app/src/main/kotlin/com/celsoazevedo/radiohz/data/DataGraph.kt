@@ -187,6 +187,9 @@ internal constructor(
     }
 
     /** The whole index, for the recorder; screens get it as a [RecordingRepository]. */
+    /** The user's edits of stations from radio-browser and the Icecast directory. */
+    val stationEdits: StationEditRepository by lazy { RoomStationEditRepository(database) }
+
     val recordings: RecordingIndex by lazy {
         RoomRecordingIndex(database) {
             File(

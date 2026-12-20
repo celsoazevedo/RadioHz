@@ -206,6 +206,9 @@
     <string name="station_details_yes">Yes</string>
     <!-- The answer of a field that is yes or no, such as "HLS". -->
     <string name="station_details_no">No</string>
+    <!-- The name of a field the user changed on the Edit station page, over the value they gave
+         it, with the directory's value under it. %1$s: the field's name, for example "Name". -->
+    <string name="station_details_edited">%1$s · Edited</string>
     <!-- The button at the end of each field, read by screen readers: copies the field's value.
          %1$s: the field's name, for example "Stream address". -->
     <string name="station_details_copy">Copy %1$s</string>

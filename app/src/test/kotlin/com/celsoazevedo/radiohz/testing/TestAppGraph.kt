@@ -11,6 +11,7 @@ import com.celsoazevedo.radiohz.data.FakeOwnStationRepository
 import com.celsoazevedo.radiohz.data.FakeRecordingIndex
 import com.celsoazevedo.radiohz.data.FakeReferenceRepository
 import com.celsoazevedo.radiohz.data.FakeSettingsRepository
+import com.celsoazevedo.radiohz.data.FakeStationEditRepository
 import com.celsoazevedo.radiohz.data.FakeStationRepository
 import com.celsoazevedo.radiohz.data.RecordingRepository
 import com.celsoazevedo.radiohz.data.image.FakeLogoStore
@@ -52,6 +53,7 @@ class TestAppGraph(
     override val ownStations: FakeOwnStationRepository =
         FakeOwnStationRepository(stations, favourites),
     override val icecast: FakeIcecastRepository = FakeIcecastRepository(settings),
+    override val stationEdits: FakeStationEditRepository = FakeStationEditRepository(stations),
     /** Whether each stream address plays, as the check before saving a station finds it. */
     val playable: MutableMap<String, Boolean> = mutableMapOf(),
 ) : AppGraph {
