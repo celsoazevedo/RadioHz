@@ -122,10 +122,12 @@ private fun Fields(edited: EditedStation, details: RadioBrowserDetails?) {
     if (fromRadioBrowser) ViewOnRadioBrowser(station.id)
     Group(heading = stringResource(R.string.station_details_station)) {
         field(R.string.station_details_name, station.name, edit(station.name, original.name))
+        // An image from the device has nothing to copy but those words.
         field(
             R.string.station_details_logo,
             logo(station.favicon),
             edit(station.favicon, original.favicon, logo(original.favicon)),
+            copied = !isOwnLogo(station.favicon),
         )
         field(
             R.string.station_details_website,
@@ -207,10 +209,16 @@ private fun GroupScope.directoryFields(
 
 /**
  * The row of the field named [label] with its [value], unless the value is empty; with [edited],
- * the line of its source's value under a field the user edited, also when the user's value is none.
+ * the line of its source's value under a field the user edited, also when the user's value is none;
+ * with its copy button unless not [copied].
  */
-private fun GroupScope.field(@StringRes label: Int, value: String, edited: String? = null) {
-    if (value.isNotEmpty() || edited != null) item { FieldRow(label, value, edited) }
+private fun GroupScope.field(
+    @StringRes label: Int,
+    value: String,
+    edited: String? = null,
+    copied: Boolean = true,
+) {
+    if (value.isNotEmpty() || edited != null) item { FieldRow(label, value, edited, copied) }
 }
 
 /**
@@ -222,21 +230,26 @@ private fun GroupScope.arriving(@StringRes label: Int, value: String?) {
 }
 
 /**
- * A field: its name, [label], over its [value], shown whole, and at its end the copy button, which
- * puts the value on the clipboard. An address is text here, not a link: copying is its one action.
- * A field the user edited is named so ("Name · Edited"), with [edited], its source's value, in a
- * smaller line under its value; with no value, as a website the user removed, it has that line
- * alone and nothing to copy.
+ * A field: its name, [label], over its [value], shown whole, and at its end, if [copied], the copy
+ * button, which puts the value on the clipboard. An address is text here, not a link: copying is
+ * its one action. A field the user edited is named so ("Name · Edited"), with [edited], its
+ * source's value, in a smaller line under its value; with no value, as a website the user removed,
+ * it has that line alone and nothing to copy.
  */
 @Composable
-private fun FieldRow(@StringRes label: Int, value: String, edited: String? = null) {
+private fun FieldRow(
+    @StringRes label: Int,
+    value: String,
+    edited: String? = null,
+    copied: Boolean = true,
+) {
     val name = stringResource(label)
     ListRow(
         headline =
             if (edited == null) name else stringResource(R.string.station_details_edited, name),
         supporting = value.ifEmpty { null },
         trailing =
-            if (value.isEmpty()) {
+            if (value.isEmpty() || !copied) {
                 null
             } else {
                 { CopyButton(value, stringResource(R.string.station_details_copy, name)) }

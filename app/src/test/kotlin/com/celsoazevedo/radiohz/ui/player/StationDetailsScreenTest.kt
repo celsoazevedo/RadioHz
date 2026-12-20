@@ -157,20 +157,30 @@ class StationDetailsScreenTest {
     }
 
     /**
-     * A logo that is an image from the device reads so, never as its internal name, and Copy copies
-     * what is shown.
+     * A logo that is an image from the device reads so, never as its internal name, with no copy
+     * button, which would copy only those words.
      */
     @Test
-    fun aLogoFromTheDeviceShowsInWords() {
+    fun aLogoFromTheDeviceShowsInWordsWithNothingToCopy() {
         val logo = "own-logo:" + "0".repeat(64)
         graph.stations.put(station.copy(source = StationSource.Own, favicon = logo))
         show()
 
         field("Logo address", "Image from this device").assertIsDisplayed()
         compose.onNodeWithText(logo).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Copy Logo address").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Copy Name").assertExists()
+    }
+
+    /** A logo's web address is copied as the other fields are. */
+    @Test
+    fun aLogosAddressIsCopied() {
+        show()
+
         compose.onNodeWithContentDescription("Copy Logo address").performClick()
         compose.waitForIdle()
-        assertEquals("Image from this device", clipboardText())
+
+        assertEquals("https://logos.example/harbour-jazz.png", clipboardText())
     }
 
     /**
