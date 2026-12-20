@@ -133,6 +133,7 @@ internal class ConvertingWriter(
     override fun writeFrame(frame: ByteArray, output: OutputStream): Int {
         var written = nextSource?.let { replaceDecoder(it, output) } ?: 0
         val decoder = decoder ?: startDecoder()
+        lastProgressNs = System.nanoTime()
         while (true) {
             val index = decoder.dequeueInputBuffer(0)
             if (index >= 0) {
@@ -146,6 +147,7 @@ internal class ConvertingWriter(
                 break
             }
             written += drain(output, WAIT_US)
+            checkNotStalled()
         }
         return written + drain(output, 0)
     }
@@ -194,6 +196,7 @@ internal class ConvertingWriter(
     /** Tells [decoder] its input has ended. Returns the bytes written to [output] meanwhile. */
     private fun endDecoder(decoder: MediaCodec, output: OutputStream): Int {
         var written = 0
+        lastProgressNs = System.nanoTime()
         while (true) {
             val index = decoder.dequeueInputBuffer(WAIT_US)
             if (index >= 0) {
@@ -207,6 +210,7 @@ internal class ConvertingWriter(
                 break
             }
             written += drain(output, WAIT_US)
+            checkNotStalled()
         }
         lastProgressNs = System.nanoTime()
         return written
@@ -222,17 +226,21 @@ internal class ConvertingWriter(
         source = format
         val decoder = decoder ?: return 0
         replacing = true
-        var written = endDecoder(decoder, output)
-        while (!decoderEnded) {
-            written += drain(output, WAIT_US)
-            checkNotStalled()
+        // Released even when it stalls, so that it is not ended again as the file closes.
+        try {
+            var written = endDecoder(decoder, output)
+            while (!decoderEnded) {
+                written += drain(output, WAIT_US)
+                checkNotStalled()
+            }
+            return written
+        } finally {
+            replacing = false
+            decoder.release()
+            this.decoder = null
+            decoderEnded = false
+            decodedFormat = null
         }
-        replacing = false
-        decoder.release()
-        this.decoder = null
-        decoderEnded = false
-        decodedFormat = null
-        return written
     }
 
     private fun startDecoder(): MediaCodec {
