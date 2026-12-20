@@ -37,8 +37,8 @@ import com.celsoazevedo.radiohz.ui.components.rememberWebPageOpener
 import com.celsoazevedo.radiohz.ui.format.TimeFormats
 import com.celsoazevedo.radiohz.ui.format.bitrateLabel
 import com.celsoazevedo.radiohz.ui.format.countryName
-import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
+import com.celsoazevedo.radiohz.ui.format.sourcesValue
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.navigation.editStationPage
@@ -211,30 +211,6 @@ private fun GroupScope.directoryFields(
  */
 private fun GroupScope.field(@StringRes label: Int, value: String, edited: String? = null) {
     if (value.isNotEmpty() || edited != null) item { FieldRow(label, value, edited) }
-}
-
-/**
- * The line under a field the user edited: its [value] as the station's [source], radio-browser or
- * the Icecast directory, has it ("Radio Browser: Harbour Jazz"), or that it has none. A station the
- * user added has no edits.
- */
-private fun sourcesValue(
-    resources: Resources,
-    source: StationSource,
-    value: String,
-    locale: Locale,
-): String {
-    val icecast = source == StationSource.Icecast
-    return if (value.isEmpty()) {
-        resources.getString(
-            if (icecast) R.string.edited_icecast_none else R.string.edited_radio_browser_none,
-        )
-    } else {
-        resources.getString(
-            if (icecast) R.string.edited_icecast_value else R.string.edited_radio_browser_value,
-            isolated(value, locale),
-        )
-    }
 }
 
 /**

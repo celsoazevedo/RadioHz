@@ -65,6 +65,30 @@ fun placeAndTags(station: Station, locale: Locale): String {
 }
 
 /**
+ * The line under a field the user edited: its [value] as the station's [source], radio-browser or
+ * the Icecast directory, has it ("Radio Browser: Harbour Jazz"), or that it has none, on the Edit
+ * station page and in Station details. A station the user added has no edits.
+ */
+fun sourcesValue(
+    resources: Resources,
+    source: StationSource,
+    value: String,
+    locale: Locale,
+): String {
+    val icecast = source == StationSource.Icecast
+    return if (value.isEmpty()) {
+        resources.getString(
+            if (icecast) R.string.edited_icecast_none else R.string.edited_radio_browser_none,
+        )
+    } else {
+        resources.getString(
+            if (icecast) R.string.edited_icecast_value else R.string.edited_radio_browser_value,
+            isolated(value, locale),
+        )
+    }
+}
+
+/**
  * The label of where a saved station came from, "Your station" or "Icecast", for its row in the
  * search results; null for radio-browser's stations, which show none (docs/features/stations.md,
  * station row).

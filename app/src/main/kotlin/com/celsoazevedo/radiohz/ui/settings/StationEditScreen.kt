@@ -11,6 +11,8 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -23,7 +25,7 @@ import com.celsoazevedo.radiohz.ui.components.Group
 import com.celsoazevedo.radiohz.ui.components.LocalSnackbarHostState
 import com.celsoazevedo.radiohz.ui.components.PageButton
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
-import com.celsoazevedo.radiohz.ui.format.isolated
+import com.celsoazevedo.radiohz.ui.format.sourcesValue
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 
@@ -65,7 +67,8 @@ fun StationEditScreen(
                 NameField(
                     value = state.name,
                     onValueChange = model::setName,
-                    supporting = sourceLine(words, original.name).takeIf { state.nameDiffers },
+                    supporting =
+                        sourceLine(original.source, original.name).takeIf { state.nameDiffers },
                     trailing =
                         if (state.nameDiffers) {
                             { ResetButton(words.useName, model::useSourceName) }
@@ -78,7 +81,9 @@ fun StationEditScreen(
                     onValueChange = model::setWebsite,
                     wrong = state.websiteWrong,
                     supporting =
-                        sourceLine(words, original.homepage).takeIf { state.websiteDiffers },
+                        sourceLine(original.source, original.homepage).takeIf {
+                            state.websiteDiffers
+                        },
                     trailing =
                         if (state.websiteDiffers) {
                             { ResetButton(words.useWebsite, model::useSourceWebsite) }
@@ -119,13 +124,17 @@ fun StationEditScreen(
 }
 
 /**
- * The line under a field that differs from the source's: "Radio Browser: Riverside FM", or "Radio
- * Browser: none" when the source has no [value].
+ * The line under a field that differs from the source's ([sourcesValue]): "Radio Browser: Riverside
+ * FM", or "Radio Browser: none" when the source has no [value].
  */
 @Composable
-private fun sourceLine(words: SourceWords, value: String): String =
-    if (value.isEmpty()) stringResource(words.none)
-    else stringResource(words.value, isolated(value))
+private fun sourceLine(source: StationSource, value: String): String =
+    sourcesValue(
+        LocalResources.current,
+        source,
+        value,
+        LocalConfiguration.current.locales[0],
+    )
 
 /**
  * The reset button at the end of a field or the logo's card that differs from the source's: an icon
@@ -167,8 +176,6 @@ private fun RemovedMessage(edit: StationEdit, model: StationEditViewModel) {
 /** The page's words that name the station's source: Radio Browser, or the Icecast directory. */
 private enum class SourceWords(
     @get:StringRes val from: Int,
-    @get:StringRes val value: Int,
-    @get:StringRes val none: Int,
     @get:StringRes val logoNone: Int,
     @get:StringRes val useName: Int,
     @get:StringRes val useLogo: Int,
@@ -177,8 +184,6 @@ private enum class SourceWords(
 ) {
     RadioBrowser(
         R.string.station_edit_from_radio_browser,
-        R.string.edited_radio_browser_value,
-        R.string.edited_radio_browser_none,
         R.string.station_edit_logo_none_radio_browser,
         R.string.station_edit_use_radio_browser_name,
         R.string.station_edit_use_radio_browser_logo,
@@ -187,8 +192,6 @@ private enum class SourceWords(
     ),
     Icecast(
         R.string.station_edit_from_icecast,
-        R.string.edited_icecast_value,
-        R.string.edited_icecast_none,
         R.string.station_edit_logo_none_icecast,
         R.string.station_edit_use_icecast_name,
         R.string.station_edit_use_icecast_logo,
