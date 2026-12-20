@@ -116,6 +116,7 @@ class PlaybackGraph(
                 exo = exo,
                 clock = Clock.DEFAULT,
                 stations = data.stations,
+                stationEdits = data.stationEdits,
                 recordings = data.recordings,
                 listening =
                     ListeningHistory(

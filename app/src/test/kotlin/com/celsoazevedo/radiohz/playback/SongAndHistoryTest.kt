@@ -5,6 +5,7 @@ import androidx.media3.common.Player
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Song
+import com.celsoazevedo.radiohz.data.model.StationEdit
 import com.celsoazevedo.radiohz.testing.SampleData
 import mockwebserver3.MockResponse
 import org.junit.After
@@ -335,6 +336,33 @@ class SongAndHistoryTest {
         )
         rig.runUntil { "end" in rig.historyWrites }
         assertEquals(listOf("start", "track Bill Evans - Peace Piece", "end"), rig.historyWrites)
+    }
+
+    /**
+     * docs/data.md, station edits: the stream sends its source's name and website, so those are the
+     * station's own part of the song information, not the user's name and website for it.
+     */
+    @Test
+    fun theStationsOwnPartIsItsSourcesAfterAnEdit() {
+        rig.stations.put(station.copy(homepage = "https://harbourjazz.example/"))
+        rig.stationEdits.put(
+            StationEdit(station.id, name = "My Jazz", homepage = "https://my-jazz.example/"),
+        )
+        val titles =
+            listOf("Harbour Jazz - Miles Davis - So What", "Peace Piece - harbourjazz.example")
+        serve(withIcy(live, titles))
+
+        player.playStation(station.id)
+
+        rig.runUntil { player.state.value.song is SongState.Known }
+        val first = player.state.value.song
+        assertEquals(
+            SongState.Known(Song("Miles Davis - So What", "Miles Davis", "So What")),
+            first,
+        )
+        rig.runUntil { player.state.value.song != first }
+        assertEquals(SongState.Known(Song("Peace Piece", null, null)), player.state.value.song)
+        assertEquals("My Jazz", (player.state.value.item as PlayerItem.LiveStation).station.name)
     }
 
     /** Play reports: none on reconnects. */
