@@ -33,10 +33,8 @@
     <string name="start_page_automatic">تلقائي</string>
     <string name="start_page_automatic_detail">المفضلة إن وُجدت، وإلا المحطات</string>
     <string name="settings_history">السجل</string>
-    <string name="settings_history_note">يتم الاحتفاظ بسجلك المحفوظ. لحذفه، استخدم حذف السجل.</string>
     <string name="settings_keep_history">الاحتفاظ بالسجل</string>
     <string name="settings_recording">التسجيل</string>
-    <string name="settings_recording_note">يتم الاحتفاظ بتسجيلاتك. لحذفها، استخدم حذف التسجيلات.</string>
     <string name="settings_recording_options">خيارات التسجيل</string>
     <string name="settings_continue_after_pause">المتابعة بعد الإيقاف المؤقت</string>
     <string name="settings_continue_after_pause_note">يواصل التسجيل في الملف نفسه بعد إيقاف مؤقت أو انقطاع طويل للشبكة. عند إيقافه، ينتهي التسجيل بدلًا من ذلك.</string>

@@ -33,10 +33,8 @@
     <string name="start_page_automatic">Automatique</string>
     <string name="start_page_automatic_detail">Favoris si vous en avez, sinon Stations</string>
     <string name="settings_history">Historique</string>
-    <string name="settings_history_note">Votre historique sauvegardé est conservé. Pour le supprimer, utilisez Supprimer l\'historique.</string>
     <string name="settings_keep_history">Conserver l\'historique</string>
     <string name="settings_recording">Enregistrement</string>
-    <string name="settings_recording_note">Vos enregistrements sont conservés. Pour les supprimer, utilisez Supprimer les enregistrements.</string>
     <string name="settings_recording_options">Options d\'enregistrement</string>
     <string name="settings_continue_after_pause">Continuer après une pause</string>
     <string name="settings_continue_after_pause_note">Continue d\'enregistrer dans le même fichier après une pause ou une longue perte de réseau. Si cette option est désactivée, l\'enregistrement se termine.</string>

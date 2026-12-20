@@ -32,10 +32,8 @@
     <string name="start_page_automatic">Автоматически</string>
     <string name="start_page_automatic_detail">Избранное, если оно есть, иначе Станции</string>
     <string name="settings_history">История</string>
-    <string name="settings_history_note">Сохраненная история остается. Чтобы удалить ее, используйте пункт \"Удалить историю\".</string>
     <string name="settings_keep_history">Хранить историю</string>
     <string name="settings_recording">Запись</string>
-    <string name="settings_recording_note">Сохраненные записи остаются. Чтобы удалить их, используйте пункт \"Удалить записи\".</string>
     <string name="settings_recording_options">Параметры записи</string>
     <string name="settings_continue_after_pause">Продолжать после паузы</string>
     <string name="settings_continue_after_pause_note">Продолжает запись в тот же файл после паузы или долгой потери сети. Если выключено, запись завершается.</string>

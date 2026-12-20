@@ -33,10 +33,8 @@
     <string name="start_page_automatic">خودکار</string>
     <string name="start_page_automatic_detail">اگر علاقه‌مندی دارید علاقه‌مندی‌ها، وگرنه ایستگاه‌ها</string>
     <string name="settings_history">سابقه</string>
-    <string name="settings_history_note">سابقه ذخیره‌شده شما حفظ می‌شود. برای حذف آن از حذف سابقه استفاده کنید.</string>
     <string name="settings_keep_history">نگهداری سابقه</string>
     <string name="settings_recording">ضبط</string>
-    <string name="settings_recording_note">ضبط‌های شما حفظ می‌شوند. برای حذف آن‌ها از حذف ضبط‌ها استفاده کنید.</string>
     <string name="settings_recording_options">گزینه‌های ضبط</string>
     <string name="settings_continue_after_pause">ادامه پس از مکث</string>
     <string name="settings_continue_after_pause_note">پس از مکث یا قطع طولانی شبکه، ضبط در همان فایل ادامه می‌یابد. اگر خاموش باشد، ضبط پایان می‌یابد.</string>

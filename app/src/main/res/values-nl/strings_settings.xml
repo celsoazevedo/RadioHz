@@ -32,10 +32,8 @@
     <string name="start_page_automatic">Automatisch</string>
     <string name="start_page_automatic_detail">Favorieten als u die hebt, anders Zenders</string>
     <string name="settings_history">Geschiedenis</string>
-    <string name="settings_history_note">Uw opgeslagen geschiedenis blijft bewaard. Gebruik Geschiedenis verwijderen om die te verwijderen.</string>
     <string name="settings_keep_history">Geschiedenis bewaren</string>
     <string name="settings_recording">Opnemen</string>
-    <string name="settings_recording_note">Uw opnamen blijven bewaard. Gebruik Opnamen verwijderen om ze te verwijderen.</string>
     <string name="settings_recording_options">Opname-opties</string>
     <string name="settings_continue_after_pause">Doorgaan na een pauze</string>
     <string name="settings_continue_after_pause_note">Blijft opnemen in hetzelfde bestand na een pauze of een lange netwerkonderbreking. Als dit uit staat, eindigt de opname.</string>

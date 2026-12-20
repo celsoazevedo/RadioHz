@@ -32,10 +32,8 @@
     <string name="start_page_automatic">अपने-आप</string>
     <string name="start_page_automatic_detail">पसंदीदा हों तो पसंदीदा, नहीं तो स्टेशन</string>
     <string name="settings_history">इतिहास</string>
-    <string name="settings_history_note">आपका सेव किया हुआ इतिहास रखा गया है। उसे मिटाने के लिए इतिहास मिटाएं का उपयोग करें।</string>
     <string name="settings_keep_history">इतिहास रखें</string>
     <string name="settings_recording">रिकॉर्डिंग</string>
-    <string name="settings_recording_note">आपकी रिकॉर्डिंग रखी गई हैं। उन्हें मिटाने के लिए रिकॉर्डिंग मिटाएं का उपयोग करें।</string>
     <string name="settings_recording_options">रिकॉर्डिंग विकल्प</string>
     <string name="settings_continue_after_pause">रुकने के बाद जारी रखें</string>
     <string name="settings_continue_after_pause_note">रुकने या नेटवर्क के लंबे समय तक न रहने के बाद भी उसी फ़ाइल में रिकॉर्डिंग जारी रखता है। बंद होने पर रिकॉर्डिंग खत्म हो जाती है।</string>

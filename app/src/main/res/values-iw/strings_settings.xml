@@ -33,10 +33,8 @@
     <string name="start_page_automatic">אוטומטי</string>
     <string name="start_page_automatic_detail">מועדפים אם יש לך, אחרת תחנות</string>
     <string name="settings_history">היסטוריה</string>
-    <string name="settings_history_note">ההיסטוריה השמורה שלך נשמרת. כדי למחוק אותה, יש להשתמש באפשרות מחיקת היסטוריה.</string>
     <string name="settings_keep_history">שמירת היסטוריה</string>
     <string name="settings_recording">הקלטה</string>
-    <string name="settings_recording_note">ההקלטות שלך נשמרות. כדי למחוק אותן, יש להשתמש באפשרות מחיקת הקלטות.</string>
     <string name="settings_recording_options">אפשרויות הקלטה</string>
     <string name="settings_continue_after_pause">המשך הקלטה לאחר השהיה</string>
     <string name="settings_continue_after_pause_note">ממשיך להקליט לאותו קובץ לאחר השהיה או לאחר אובדן רשת ממושך. כשהאפשרות כבויה, ההקלטה מסתיימת.</string>
