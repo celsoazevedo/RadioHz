@@ -288,6 +288,10 @@
     <string name="message_sd_card_not_available">The SD card is not available, so this recording is saved in Music/RadioHz on this device.</string>
     <string name="message_usb_drive_not_available">The USB drive is not available, so this recording is saved in Music/RadioHz on this device.</string>
     <string name="message_folder_not_available">The chosen folder is not available, so this recording is saved in Music/RadioHz on this device.</string>
+    <string name="message_format_changes_converted">This station changes its audio format, so its recordings are converted.</string>
+    <string name="message_converted_to_opus">This station\'s audio format cannot be saved as it is, so its recordings are converted to Opus.</string>
+    <string name="message_converted_to_aac">This station\'s audio format cannot be saved as it is, so its recordings are converted to AAC.</string>
+    <string name="message_converted_to_flac">This station\'s audio format cannot be saved as it is, so its recordings are converted to FLAC.</string>
     <!-- Shown once in a snackbar after the app's stored data was found damaged beyond repair,
          replaced by an empty store, and what could be read of it copied back: each says what
          could not be read and what was kept. "Favourites" counts the stations the user added.

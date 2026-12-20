@@ -985,6 +985,10 @@ private val PlayerMessage.text: Int
             PlayerMessage.SdCardNotAvailable -> R.string.message_sd_card_not_available
             PlayerMessage.UsbDriveNotAvailable -> R.string.message_usb_drive_not_available
             PlayerMessage.FolderNotAvailable -> R.string.message_folder_not_available
+            PlayerMessage.FormatChangesConverted -> R.string.message_format_changes_converted
+            PlayerMessage.ConvertedToOpus -> R.string.message_converted_to_opus
+            PlayerMessage.ConvertedToAac -> R.string.message_converted_to_aac
+            PlayerMessage.ConvertedToFlac -> R.string.message_converted_to_flac
             PlayerMessage.SettingsReset -> R.string.message_settings_reset
         }
 

@@ -49,5 +49,9 @@ internal val PlayerMessage.key: String
             PlayerMessage.SdCardNotAvailable -> "sd_card_not_available"
             PlayerMessage.UsbDriveNotAvailable -> "usb_drive_not_available"
             PlayerMessage.FolderNotAvailable -> "folder_not_available"
+            PlayerMessage.FormatChangesConverted -> "format_changes_converted"
+            PlayerMessage.ConvertedToOpus -> "converted_to_opus"
+            PlayerMessage.ConvertedToAac -> "converted_to_aac"
+            PlayerMessage.ConvertedToFlac -> "converted_to_flac"
             PlayerMessage.SettingsReset -> SETTINGS_RESET_MESSAGE
         }

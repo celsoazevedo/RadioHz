@@ -6,6 +6,8 @@ import com.celsoazevedo.radiohz.data.db.RecordingRow
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
+import com.celsoazevedo.radiohz.data.model.SourceFormat
+import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.data.validation.RecordingFileName
 import com.celsoazevedo.radiohz.data.validation.recordingFileName
 import java.io.File
@@ -39,6 +41,7 @@ internal class RoomRecordingIndex(
         volume: String,
         uri: String,
         fileName: String,
+        convertedFrom: SourceFormat?,
     ): Long =
         dao.insert(
             RecordingEntity(
@@ -78,4 +81,8 @@ internal class RoomRecordingIndex(
         dao.stationNames()
             .firstOrNull { recordingFileName(file.startedAt, it.name, file.extension) == file.name }
             ?.id
+
+    override suspend fun conversions(): List<StationConversion> = emptyList()
+
+    override suspend fun saveConversion(conversion: StationConversion) = Unit
 }

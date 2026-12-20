@@ -31,6 +31,49 @@ data class Recording(
      * the phone's own, otherwise the volume's ID in lower case, such as `1a2b-3c4d`.
      */
     val volume: String,
+    /**
+     * The station's format a converted recording was converted from, or null for a copy and for a
+     * recording made before the app kept it (docs/playback.md, conversion).
+     */
+    val convertedFrom: SourceFormat? = null,
+)
+
+/**
+ * The format of the station's audio a recording was converted from, by the names the app gives
+ * formats; [Other] for one it has no name for, as PCM or AMR.
+ */
+enum class SourceFormat {
+    Mp3,
+    Aac,
+    /** HE-AAC v1 or v2, where the stream says it is. */
+    AacPlus,
+    Vorbis,
+    Opus,
+    Flac,
+    Other,
+}
+
+/**
+ * What the recorder has learned of the station [stationId]'s recordings, kept forever, by its ID
+ * alone, also once the station's row has gone (docs/data.md, station conversions).
+ */
+data class StationConversion(
+    val stationId: String,
+    /**
+     * The station changed its audio format within one connection: its recordings are converted
+     * from the start.
+     */
+    val changesFormat: Boolean = false,
+    /**
+     * How many times the user was told that its recordings are converted because it changes its
+     * format: twice at most.
+     */
+    val changeMessages: Int = 0,
+    /**
+     * How many times the user was told that its recordings are converted because a copy cannot hold
+     * its format: once at most.
+     */
+    val conversionMessages: Int = 0,
 )
 
 /** The file format of a recording, with the MIME type the file is saved and shared with. */
