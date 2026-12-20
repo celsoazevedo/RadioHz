@@ -24,6 +24,7 @@ import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.Language
 import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.data.model.ListState
+import com.celsoazevedo.radiohz.data.model.SearchSort
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.testing.DamagedTables
@@ -880,6 +881,76 @@ class RoomStationRepositoryTest {
         assertEquals(listOf(1, 5), kept)
     }
 
+    /**
+     * docs/data.md, numbers: each search the user makes is a list of its own, its text in its key.
+     * One not opened for a day is deleted at start-up with the stations nothing needs; the other
+     * lists stay for 30 days.
+     */
+    @Test
+    fun aSearchNotOpenedForADayIsDeletedAndOtherListsStay() = runTest {
+        server.enqueue(stationsJson(1..50))
+        server.enqueue(stationsJson(51..100))
+        server.enqueue(stationsJson(101..150))
+        server.enqueue(stationsJson(151..200))
+        lists.refresh(GB, Trigger.Automatic)
+        for (text in listOf("jaz", "jazz", "jazz fm")) {
+            lists.refresh(ListKey.Search(text = text), Trigger.Automatic)
+        }
+        assertEquals(4, count("lists"))
+
+        time.advance(Duration.ofDays(1))
+        lists.pruneOldLists()
+        assertEquals(4, count("lists"))
+
+        time.advance(Duration.ofMillis(1))
+        lists.pruneOldLists()
+        assertEquals(listOf(storedKey(GB)), keys())
+        assertEquals(50, count("stations"))
+    }
+
+    /**
+     * Delete history deletes every list only a search asks for, with the stations nothing needs. A
+     * search with one filter, sorted by popularity, asks what that filter's own list asks, and
+     * shares that list, which stays.
+     */
+    @Test
+    fun deletingTheSearchesDeletesTheListsOnlyASearchAsksFor() = runTest {
+        val portuguese = Language("pt", "portuguese")
+        val pt = Country("PT")
+        val others =
+            listOf(
+                GB,
+                ListKey.PopularWorldwide,
+                ListKey.PopularInLanguage(portuguese),
+                ListKey.MostVoted,
+                ListKey.NewStations,
+                ListKey.Genre("jazz"),
+                ListKey.Search(country = Country("FR")),
+                ListKey.Search(language = Language("de", "german")),
+                ListKey.Search(tag = "rock"),
+            )
+        val searches =
+            listOf(
+                JAZZ,
+                BBC_SCOTLAND,
+                ListKey.Search(text = "fado", country = pt, sort = SearchSort.Name),
+                ListKey.Search(country = pt, sort = SearchSort.Name),
+                ListKey.Search(country = pt, language = portuguese),
+                ListKey.Search(country = pt, tag = "fado"),
+                ListKey.Search(language = portuguese, tag = "fado"),
+            )
+        others.forEachIndexed { n, list -> saveList(list, stations(n..n), fetchedAt = time.now) }
+        searches.forEachIndexed { n, list ->
+            saveList(list, stations(20 + n..20 + n), fetchedAt = time.now)
+        }
+
+        lists.deleteSearches()
+
+        assertEquals(others.map(::storedKey).sorted(), keys().sorted())
+        val kept = (0..30).filter { dao.stationEntity(testStationId(it)) != null }
+        assertEquals(others.indices.toList(), kept)
+    }
+
     // One station and play reports.
 
     @Test
@@ -1185,6 +1256,25 @@ class RoomStationRepositoryTest {
         lists.append(BBC_SCOTLAND)
 
         repeat(3) { server.takeRequest() }
+        assertTrue(server.takeRequest().target.contains("name=BBC%25Scotland&"))
+    }
+
+    /**
+     * Deleting the searches forgets which were found as typed, the keys of searches held in memory:
+     * a page stored for the same search afterwards is asked with the words joined.
+     */
+    @Test
+    fun deletingTheSearchesForgetsThoseFoundAsTyped() = runTest {
+        server.enqueue("[]")
+        server.enqueue(stationsJson(1..50))
+        server.enqueue("[]")
+        lists.refresh(BBC_SCOTLAND, Trigger.Automatic)
+
+        lists.deleteSearches()
+        saveList(BBC_SCOTLAND, stations(1..50), fetchedAt = time.now, nextOffset = 50)
+        lists.append(BBC_SCOTLAND)
+
+        repeat(2) { server.takeRequest() }
         assertTrue(server.takeRequest().target.contains("name=BBC%25Scotland&"))
     }
 
@@ -1500,6 +1590,18 @@ class RoomStationRepositoryTest {
     }
 
     private fun stations(numbers: IntRange) = numbers.map { stationRow(it) }
+
+    private fun count(table: String): Int =
+        database.openHelper.readableDatabase.query("SELECT COUNT(*) FROM $table").use {
+            it.moveToFirst()
+            it.getInt(0)
+        }
+
+    /** The keys of the stored lists. */
+    private fun keys(): List<String> =
+        database.openHelper.readableDatabase.query("SELECT `key` FROM lists").use {
+            buildList { while (it.moveToNext()) add(it.getString(0)) }
+        }
 
     private fun ids(numbers: IntRange) = numbers.map(::testStationId)
 

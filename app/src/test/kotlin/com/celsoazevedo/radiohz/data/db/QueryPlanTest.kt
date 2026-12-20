@@ -103,6 +103,16 @@ class QueryPlanTest {
         )
     }
 
+    /**
+     * The lists only a search asks for are found by reading every list's key: a table of one row
+     * per list kept, read whole only at start-up and by Delete history.
+     */
+    @Test
+    fun theSearchesAreFoundByReadingTheListsAlone() {
+        val searches = "DELETE FROM lists WHERE ${StationDao.SEARCHES}"
+        assertPlan(searches, uses = emptyList(), scans = setOf("lists"))
+    }
+
     /** Whether a station is in a cached list, before its next page is fetched, by their index. */
     @Test
     fun aStationIsFoundInACachedListByTheirIndex() {

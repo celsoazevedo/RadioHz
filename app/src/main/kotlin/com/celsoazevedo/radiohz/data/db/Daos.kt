@@ -153,7 +153,14 @@ interface StationDao {
     @Query("DELETE FROM lists WHERE opened_at < :since OR opened_at > :at")
     suspend fun deleteListsNotOpened(since: Instant, at: Instant)
 
+    /** As [deleteListsNotOpened], for the lists only a search asks for ([SEARCHES]). */
+    @Query("DELETE FROM lists WHERE $SEARCHES AND (opened_at < :since OR opened_at > :at)")
+    suspend fun deleteSearchesNotOpened(since: Instant, at: Instant)
+
     @Query("DELETE FROM lists") suspend fun deleteLists()
+
+    /** Deletes the lists only a search asks for ([SEARCHES]). */
+    @Query("DELETE FROM lists WHERE $SEARCHES") suspend fun deleteSearches()
 
     @Query(DELETE_UNUSED_STATIONS) suspend fun deleteUnusedStations(spare: String?)
 
@@ -161,6 +168,18 @@ interface StationDao {
     @Query(DELETE_STATION_IF_UNUSED) suspend fun deleteIfUnused(id: String)
 
     companion object {
+        /**
+         * The lists only a search asks for, by their key (`storedKey`, whose fixed order of names
+         * this reads): one with a name, which comes first; with the sort by name; or with two or
+         * more filters, which shows as a language or a genre after another name, since a filter's
+         * own list starts with it. A search with one filter, sorted by popularity, asks what that
+         * filter's own list asks, and shares it. Names and values are encoded, so no value holds
+         * the `&` or `=` looked for.
+         */
+        const val SEARCHES =
+            "(`key` LIKE 'name=%' OR `key` LIKE '%&order=name&%' " +
+                "OR `key` LIKE '%&language=%' OR `key` LIKE '%&tag=%')"
+
         /**
          * The user's edits joined to the stations `s`, each found by its key; a station not edited
          * has none (docs/data.md, station edits). Every read of a station for display joins them

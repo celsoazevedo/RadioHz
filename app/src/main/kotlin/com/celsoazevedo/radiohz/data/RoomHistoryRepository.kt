@@ -62,6 +62,8 @@ internal fun onePageAtATime(size: Int) =
  * waits for that first, so a session the player starts in this process is never mistaken for one
  * left over.
  *
+ * @param deleteSearches Deletes the stored searches ([StationLists.deleteSearches]), which
+ *   [clearSessions] does with the sessions; tests of history alone leave it out.
  * @param stationInUse The station in use ([DataGraph.stationInUse]): the one the player has loaded
  *   or, from before its row is read, one chosen. A write for a session that no longer exists starts
  *   a new session on it.
@@ -69,6 +71,7 @@ internal fun onePageAtATime(size: Int) =
 internal class RoomHistoryRepository(
     private val database: RadioHzDatabase,
     scope: CoroutineScope,
+    private val deleteSearches: suspend () -> Unit = {},
     private val stationInUse: () -> String?,
 ) : HistoryRepository {
     private val dao = database.historyDao()
@@ -101,6 +104,7 @@ internal class RoomHistoryRepository(
             dao.deleteEndedSessions()
             database.favouriteDao().keepPlayedAtOfSessionsLeft()
         }
+        deleteSearches()
     }
 
     override suspend fun clearTracks() = dao.deleteTracks()

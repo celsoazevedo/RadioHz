@@ -146,7 +146,8 @@ internal constructor(
     private val stationLists by lazy { StationLists(database, api, gate, now) { stationInUse } }
 
     /** Built at once: building it starts ending the sessions a killed app left in progress. */
-    private val historyRepository = RoomHistoryRepository(database, scope) { stationInUse }
+    private val historyRepository =
+        RoomHistoryRepository(database, scope, { stationLists.deleteSearches() }) { stationInUse }
 
     /** Where export and import make their temporary files: a folder of their own in the cache. */
     private val transferFolder = { File(context.cacheDir, "backup_transfer") }
