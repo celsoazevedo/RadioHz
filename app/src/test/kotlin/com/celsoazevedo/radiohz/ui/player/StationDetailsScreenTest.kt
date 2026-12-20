@@ -80,8 +80,12 @@ class StationDetailsScreenTest {
         compose.assertAccessible()
     }
 
-    /** The groups are headed Station, Stream and Radio Browser, in that order, as headings. */
+    /**
+     * The groups are headed Station, Stream and Radio Browser, in that order, as headings. On a
+     * window tall enough for every row, as a row scrolled out of sight is read by where it is clipped.
+     */
     @Test
+    @Config(qualifiers = "+h1400dp")
     fun theFieldsAreInThreeGroups() {
         show()
 
@@ -187,6 +191,16 @@ class StationDetailsScreenTest {
         val row = stops.indexOf("Stream address, https://streams.example/0001")
         assertTrue(stops.joinToString("\n"), row >= 0)
         assertEquals("Copy Stream address [button] {click}", stops[row + 1])
+    }
+
+    /** View on Radio Browser comes first on the page, above the Station group. */
+    @Test
+    fun viewOnRadioBrowserComesBeforeTheFields() {
+        show()
+
+        val link = compose.onNodeWithText("View on Radio Browser").fetchSemanticsNode()
+        val station = compose.onNodeWithText("Station").fetchSemanticsNode()
+        assertTrue(link.positionInRoot.y < station.positionInRoot.y)
     }
 
     @Test
