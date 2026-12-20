@@ -359,6 +359,29 @@ class QueryPlanTest {
         )
     }
 
+    /**
+     * Deleting sessions: each favourite's last-played time takes its station's latest session left
+     * from their index. Delete history reads every favourite, a set the user made by hand; Keep
+     * history finds those before its cutoff, and a selection those of its stations, by index.
+     */
+    @Test
+    fun aLastPlayedTimeIsTakenFromTheLatestSessionLeftByIndex() {
+        val sessions = "index_sessions_station_id_started_at"
+        val all = FavouriteDao.PLAYED_AT_LEFT
+        assertPlan(all, uses = listOf(sessions), scans = setOf("favourites"))
+        assertPlan(
+            "${FavouriteDao.PLAYED_AT_LEFT} WHERE played_at < ?",
+            1_000_000L,
+            uses = listOf("index_favourites_played_at", sessions),
+        )
+        assertPlan(
+            "${FavouriteDao.PLAYED_AT_LEFT} WHERE station_id IN (?, ?)",
+            "00000000-0000-4000-8000-000000000007",
+            "00000000-0000-4000-8000-000000000008",
+            uses = listOf(sessions),
+        )
+    }
+
     // History.
 
     @Test

@@ -97,7 +97,10 @@ internal class RoomHistoryRepository(
 
     override suspend fun clearSessions() {
         leftoversEnded.join()
-        dao.deleteEndedSessions()
+        database.withTransaction {
+            dao.deleteEndedSessions()
+            database.favouriteDao().keepPlayedAtOfSessionsLeft()
+        }
     }
 
     override suspend fun clearTracks() = dao.deleteTracks()
@@ -113,7 +116,12 @@ internal class RoomHistoryRepository(
     override suspend fun deleteSessions(ids: Collection<Long>) {
         leftoversEnded.join()
         database.withTransaction {
+            val stations =
+                ids.chunked(IDS_PER_STATEMENT).flatMap { dao.endedSessionStations(it) }.distinct()
             ids.chunked(IDS_PER_STATEMENT).forEach { dao.deleteEndedSessions(it) }
+            stations.chunked(IDS_PER_STATEMENT).forEach {
+                database.favouriteDao().keepPlayedAtOfSessionsLeft(it)
+            }
         }
     }
 
@@ -127,6 +135,7 @@ internal class RoomHistoryRepository(
         database.withTransaction {
             dao.deleteTracksBefore(cutoff)
             dao.deleteSessionsEndedBefore(cutoff)
+            database.favouriteDao().keepPlayedAtOfSessionsLeft(cutoff)
         }
     }
 

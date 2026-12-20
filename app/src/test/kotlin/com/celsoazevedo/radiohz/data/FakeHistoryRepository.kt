@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.data
 
 import androidx.paging.PagingData
+import com.celsoazevedo.radiohz.data.model.Favourite
 import com.celsoazevedo.radiohz.data.model.Session
 import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.data.model.Station
@@ -19,7 +20,8 @@ import kotlinx.coroutines.flow.map
  * player's writes: continuing within 5 minutes, dropping sessions under 30 seconds, ignoring blank
  * and repeated songs, never counting a negative gap as inside a window, and starting a new session
  * for a write whose session no longer exists. Sessions are of stations stored in [stations];
- * [startSession] sets a favourite's last-played time in [favourites].
+ * [startSession] sets a favourite's last-played time in [favourites], and deleting sessions brings
+ * it in step with the sessions left.
  *
  * A test fills it with [put], or drives it through the player's writes with times it chooses, and
  * shows Loading or Error through [reads].
@@ -151,6 +153,7 @@ class FakeHistoryRepository(
                         },
                 )
         }
+        followSessionsLeft { true }
     }
 
     override suspend fun clearTracks() {
@@ -164,18 +167,21 @@ class FakeHistoryRepository(
         rows.value.tracks.filter { stationId == null || it.station.id == stationId }.map { it.id }
 
     override suspend fun deleteSessions(ids: Collection<Long>) {
-        synchronized(lock) {
-            val gone = rows.value.sessions.filter { it.endedAt != null && it.id in ids }
-            val goneIds = gone.map { it.id }.toSet()
-            rows.value =
-                Rows(
-                    sessions = rows.value.sessions - gone.toSet(),
-                    tracks =
-                        rows.value.tracks.map {
-                            if (it.sessionId in goneIds) it.copy(sessionId = null) else it
-                        },
-                )
-        }
+        val stationsOfGone =
+            synchronized(lock) {
+                val gone = rows.value.sessions.filter { it.endedAt != null && it.id in ids }
+                val goneIds = gone.map { it.id }.toSet()
+                rows.value =
+                    Rows(
+                        sessions = rows.value.sessions - gone.toSet(),
+                        tracks =
+                            rows.value.tracks.map {
+                                if (it.sessionId in goneIds) it.copy(sessionId = null) else it
+                            },
+                    )
+                gone.map { it.station.id }.toSet()
+            }
+        followSessionsLeft { it.station.id in stationsOfGone }
     }
 
     override suspend fun deleteTracks(ids: Collection<Long>) {
@@ -194,6 +200,25 @@ class FakeHistoryRepository(
                     sessions = rows.value.sessions - gone,
                     tracks = rows.value.tracks.filter { it.playedAt >= cutoff },
                 )
+        }
+        followSessionsLeft { it.playedAt?.let { played -> played < cutoff } == true }
+    }
+
+    /**
+     * Gives each favourite [affected] picks the start of its station's latest session left, never
+     * later than the time it had, or none (HistoryRepository.clearSessions).
+     */
+    private fun followSessionsLeft(affected: (Favourite) -> Boolean) {
+        val favourites = favourites ?: return
+        val sessions = rows.value.sessions
+        favourites.current.filter(affected).forEach { favourite ->
+            val station = favourite.station.id
+            val latest = sessions.filter { it.station.id == station }.maxOfOrNull { it.startedAt }
+            val played = favourite.playedAt
+            favourites.markPlayed(
+                favourite.station.id,
+                if (played == null || latest == null) null else minOf(played, latest),
+            )
         }
     }
 
