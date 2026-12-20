@@ -565,6 +565,21 @@ class FileLogoStoreTest {
         assertTrue(store.fileFor(planted("favourite")).exists())
     }
 
+    /**
+     * A favourite's logo is the one shown: with the user's edit of it, the edited logo is kept
+     * outside the limit and through clearing, and the source's, no longer shown, is not.
+     */
+    @Test
+    fun aFavouritesEditedLogoIsTheOneKept() = runTest {
+        plant("source", megabytes = 1, usedAt = time)
+        plant("edited", megabytes = 1, usedAt = time)
+        favourite(planted("source"), editedLogo = planted("edited"))
+
+        store.clear()
+
+        assertEquals(listOf(planted("edited")), dao.stored().map { it.url })
+    }
+
     @Test
     fun usedBytesIsTheSumOfTheStoredLogos() = runTest {
         server.enqueue(image(TestImages.png(64, 64)))
@@ -731,8 +746,11 @@ class FileLogoStoreTest {
         dao.upsert(LogoEntity(address, megabytes * 1024 * 1024, usedAt, failedAt = null))
     }
 
-    /** Makes the logo at [address] a favourite's: a station with that logo, and its favourite. */
-    private fun favourite(address: String) {
+    /**
+     * Makes the logo at [address] a favourite's: a station with that logo, and its favourite. With
+     * [editedLogo], the user has given the station that logo in its place.
+     */
+    private fun favourite(address: String, editedLogo: String? = null) {
         val id = "00000000-0000-0000-0000-00000000000${address.length % 10}"
         database.openHelper.writableDatabase.run {
             execSQL(
@@ -746,6 +764,12 @@ class FileLogoStoreTest {
                     "VALUES (?, 0, 0, NULL)",
                 arrayOf(id),
             )
+            if (editedLogo != null) {
+                execSQL(
+                    "INSERT INTO station_edits (station_id, favicon) VALUES (?, ?)",
+                    arrayOf(id, editedLogo),
+                )
+            }
         }
     }
 
