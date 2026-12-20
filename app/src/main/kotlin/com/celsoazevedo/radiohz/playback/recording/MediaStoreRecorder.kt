@@ -959,7 +959,8 @@ internal class MediaStoreRecorder(
      * back to it, in progress, when a station stored has the name in the file's, so that the
      * recovery that follows makes it whole, publishes it and stores its length. One still in
      * progress whose station is not stored is made whole and published all the same, so that
-     * Android does not delete it after 7 days, and is not listed.
+     * Android does not delete it after 7 days, and is not listed; or deleted, as [repair] deletes
+     * one, if it holds no whole frame.
      */
     private suspend fun lookForFiles() {
         val listed = index.recordings.first().mapTo(HashSet()) { it.uri }
@@ -983,9 +984,7 @@ internal class MediaStoreRecorder(
                         found.name,
                     )
                 } else if (found.pending) {
-                    trim(found.uri, format, found.files)
-                        ?.takeIf { it.bytes > 0 }
-                        ?.let { found.files.publish(found.uri) }
+                    publishWhole(found.uri, trim(found.uri, format, found.files), found.files)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -1012,11 +1011,8 @@ internal class MediaStoreRecorder(
     ) {
         val whole = trim(uri, format, files)
         if (whole == null && leaveIfGone) return
-        val published = whole?.takeIf { it.bytes > 0 }?.let { files.publish(uri) }
-        if (whole == null || published == null) {
-            files.delete(uri)
-            return index.remove(id)
-        }
+        val published = publishWhole(uri, whole, files)
+        if (whole == null || published == null) return index.remove(id)
         index.update(
             id,
             whole.durationUs.microseconds,
@@ -1025,6 +1021,17 @@ internal class MediaStoreRecorder(
             published.name,
             false,
         )
+    }
+
+    /**
+     * Publishes the file at [uri] in [files], trimmed to [whole], its whole frames, and returns its
+     * address and name; or deletes it, and returns null, if it could not be opened, holds no whole
+     * frame or is gone. A file there that cannot be published throws, and stays.
+     */
+    private fun publishWhole(uri: String, whole: WholeFrames?, files: RecordingFiles): StoredFile? {
+        val published = whole?.takeIf { it.bytes > 0 }?.let { files.publish(uri) }
+        if (published == null) files.delete(uri)
+        return published
     }
 
     /**
