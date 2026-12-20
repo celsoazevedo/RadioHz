@@ -21,7 +21,9 @@ import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
+import com.celsoazevedo.radiohz.data.model.SourceFormat
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.data.toEntity
 import com.celsoazevedo.radiohz.playback.PHONE_VOLUME
 import com.celsoazevedo.radiohz.playback.PlayerMessage
@@ -145,12 +147,14 @@ class RecorderDeviceTest {
      * Pause, reconnects and format changes: AAC whose rate and channels change within one
      * connection, 44.1 kHz stereo to 48 kHz mono and back, three times over in one answer. The
      * player's decoder is set up again for each format, and the sound goes out at each one's rate
-     * and channels; the recording goes on in a new file at each change, without a message, and
-     * Android's decoder plays each file at its own rate and channels, to its stored duration.
+     * and channels. The copy ends at the first change, and the recording goes on converted to Opus,
+     * the default, in one file through every later change, with a message; the station is
+     * remembered. Android's decoder plays each file at its own format, the copy to its stored
+     * duration, the conversion, which follows its first frame's mono, to about its own.
      */
     @OptIn(UnstableApi::class)
     @Test
-    fun anAacFormatChangeWithinAConnectionGoesOnInANewFile() {
+    fun anAacFormatChangeWithinAConnectionGoesOnConverted() {
         val outputs = CopyOnWriteArrayList<Pair<Int, Int>>()
         onMain {
             exo.addAnalyticsListener(
@@ -168,19 +172,34 @@ class RecorderDeviceTest {
         waitFor(timeoutMs = 60_000) { onMain { exo.playbackState } == Player.STATE_ENDED }
         Log.i(TAG, "Audio outputs: $outputs")
         onMain { recorder.stop() }
-        waitFor { rows().size == 6 && rows().none { it.inProgress } }
+        waitFor { rows().size == 2 && rows().none { it.inProgress } }
 
         assertEquals(setOf(44_100 to 2, 48_000 to 1), outputs.toSet())
-        assertTrue(messages.isEmpty())
-        val recordings = rows().sortedBy { it.id }
-        Log.i(TAG, "Files: ${recordings.map { fileName(it.id) }}")
-        assertEquals(6, recordings.mapNotNull { fileName(it.id) }.distinct().size)
-        recordings.forEachIndexed { i, recording ->
-            val decoded = decode(context, recording.uri.toUri())
-            val expected = if (i % 2 == 0) 44_100 to 2 else 48_000 to 1
-            assertEquals("File $i", expected, decoded.sampleRate to decoded.channels)
-            assertDecodesToTheStoredDuration(recording, samples = 1024)
-        }
+        assertEquals(listOf(PlayerMessage.FormatChangesConverted), messages.toList())
+        assertEquals(
+            listOf(StationConversion(station.id, changesFormat = true, changeMessages = 1)),
+            runBlocking { index.conversions() },
+        )
+        val (copied, converted) = rows().sortedBy { it.id }
+        Log.i(TAG, "Files: ${fileName(copied.id)}, ${fileName(converted.id)}")
+        assertEquals(RecordingFormat.Aac to null, copied.format to copied.convertedFrom)
+        assertEquals(
+            RecordingFormat.Opus to SourceFormat.Aac,
+            converted.format to converted.convertedFrom,
+        )
+        val copy = decode(context, copied.uri.toUri())
+        assertEquals(44_100 to 2, copy.sampleRate to copy.channels)
+        assertDecodesToTheStoredDuration(copied, samples = 1024)
+        val conversion = decode(context, converted.uri.toUri())
+        Log.i(TAG, "Converted: stored ${converted.duration}, decoded ${conversion.durationUs} us")
+        assertEquals(48_000 to 1, conversion.sampleRate to conversion.channels)
+        // Opus takes its pre-skip off; its last packet is padded.
+        val storedUs = converted.duration.inWholeMicroseconds
+        assertTrue(
+            "Decoded ${conversion.durationUs} us, stored $storedUs us",
+            conversion.durationUs in storedUs - 20_000..storedUs + 4 * 20_000,
+        )
+        assertTrue("Over a second: $storedUs us", storedUs > 1_000_000)
     }
 
     /**

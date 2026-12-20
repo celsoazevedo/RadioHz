@@ -35,10 +35,11 @@ import org.junit.runner.RunWith
  * docs/playback.md, recording and ending a recording, with broken audio from a station's server:
  * each case is recorded across a reconnect, copied as Automatic copies it, and converted, and
  * neither fails the app. A copy holds only whole frames, as Media3's readers found them, so that it
- * plays, and ends with Stop; the only message a broken stream may bring is `RecordingInterrupted`.
- * A conversion here has Robolectric's codecs, which give nothing, so it leaves no file and no row,
- * as a recording that stops before any audio reaches it. What the phone's own codecs make of broken
- * audio is for the emulator (`HostileStreamsDeviceTest`).
+ * plays, and ends with Stop; the only messages a broken stream may bring are
+ * `RecordingInterrupted`, and `FormatChangesConverted` where AAC changes its format within a
+ * connection. A conversion here has Robolectric's codecs, which give nothing, so it leaves no file
+ * and no row, as a recording that stops before any audio reaches it. What the phone's own codecs
+ * make of broken audio is for the emulator (`HostileStreamsDeviceTest`).
  */
 @RunWith(AndroidJUnit4::class)
 class HostileRecordingTest {
@@ -164,8 +165,9 @@ class HostileRecordingTest {
     /**
      * Plays [stream] as [type] until it can be recorded, records it through the end of its first
      * connection and of the second, then stops, and returns the finished recording's row, if any.
-     * The only message a broken stream may bring is `RecordingInterrupted`, where its format
-     * changed.
+     * The only messages a broken stream may bring are `RecordingInterrupted`, where its format
+     * changed, and `FormatChangesConverted`, where AAC changed its format within the connection and
+     * the recording went on converted.
      */
     private fun record(stream: ByteArray, type: String): Recording? {
         rig.server.answer(PATH, audio(stream, type))
@@ -179,7 +181,10 @@ class HostileRecordingTest {
         assertEquals(RecordingState.Available, rig.player.state.value.recording)
         assertTrue(
             "${rig.player.messages.value}",
-            rig.player.messages.value.all { it == PlayerMessage.RecordingInterrupted },
+            rig.player.messages.value.all {
+                it == PlayerMessage.RecordingInterrupted ||
+                    it == PlayerMessage.FormatChangesConverted
+            },
         )
         if (recording == null) {
             assertEquals(emptyList<Any>(), rig.recordings.current)

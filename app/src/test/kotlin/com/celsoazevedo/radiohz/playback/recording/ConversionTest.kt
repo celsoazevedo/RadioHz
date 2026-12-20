@@ -8,6 +8,8 @@ import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.RecordingConversion
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.Settings
+import com.celsoazevedo.radiohz.data.model.SourceFormat
+import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.PlayerRig
 import com.celsoazevedo.radiohz.playback.RecordingState
@@ -69,6 +71,65 @@ class ConversionTest {
         assertEquals(ConvertedFormat.Opus, converted.target)
         assertEquals(RecordingFormat.Opus, converted.format)
         assertEquals(96, converted.bitrateKbps)
+    }
+
+    /**
+     * A station remembered for changing its format is converted from the start, as Always convert
+     * would, where the phone can decode it; otherwise copied.
+     */
+    @Test
+    fun aStationThatChangesItsFormatIsConverted() {
+        assertTrue(recordingWriter(mp3, Settings(), phone, convert = true) is ConvertingWriter)
+        assertTrue(recordingWriter(mp3, Settings(), Codecs(emptySet(), all), true) is Mp3Writer)
+    }
+
+    /**
+     * A station whose format a copy cannot hold: the user is told once, as its first recording
+     * starts, with the converted format named, and the row says what it was converted from.
+     */
+    @Test
+    fun aStationThatMustBeConvertedIsToldOnce() {
+        val rig = rig(phone)
+        rig.server.answer("/live.mp2", audio(fixture("mp2-44k.mp2"), "audio/mpeg"))
+        val station = rig.station("/live.mp2")
+        rig.play(station, RecordingState.Available)
+
+        val first = rig.startRecording()
+
+        assertEquals(SourceFormat.Other, first.convertedFrom)
+        rig.runUntilMessage(PlayerMessage.ConvertedToOpus)
+        assertEquals(
+            StationConversion(station.id, conversionMessages = 1),
+            rig.recordings.stationConversions.value[station.id],
+        )
+        // The codecs here are not real, so the conversion stops the recording.
+        rig.runUntilMessage(PlayerMessage.RecordingInterrupted)
+        for (message in rig.player.messages.value) rig.player.messageShown(message)
+        rig.runUntil { rig.player.messages.value.isEmpty() }
+
+        val second = rig.startRecording()
+        rig.stopRecording(second.id)
+        assertTrue(PlayerMessage.ConvertedToOpus !in rig.player.messages.value)
+        assertEquals(
+            StationConversion(station.id, conversionMessages = 1),
+            rig.recordings.stationConversions.value[station.id],
+        )
+    }
+
+    /** With Always convert, the conversion is the user's choice, and nothing is said. */
+    @Test
+    fun alwaysConvertSaysNothingOfAStationThatMustBeConverted() {
+        settings.value = Settings(recordingConversion = RecordingConversion.AlwaysConvert)
+        val rig = rig(phone)
+        rig.server.answer("/live.mp2", audio(fixture("mp2-44k.mp2"), "audio/mpeg"))
+        val station = rig.station("/live.mp2")
+        rig.play(station, RecordingState.Available)
+
+        rig.startRecording()
+        rig.runUntilMessage(PlayerMessage.RecordingInterrupted)
+
+        assertEquals(setOf(PlayerMessage.RecordingInterrupted), rig.player.messages.value)
+        assertNull(rig.recordings.stationConversions.value[station.id])
     }
 
     @Test
@@ -157,9 +218,11 @@ class ConversionTest {
         rig.runUntil { true }
 
         assertEquals(RecordingFormat.Mp3, first.format)
+        assertNull(first.convertedFrom)
         rig.stopRecording(first.id)
         val second = rig.startRecording()
         assertEquals(RecordingFormat.Opus, second.format)
+        assertEquals(SourceFormat.Mp3, second.convertedFrom)
     }
 
     /** Android 10's FLAC encoder may give several frames at once: each is taken apart. */

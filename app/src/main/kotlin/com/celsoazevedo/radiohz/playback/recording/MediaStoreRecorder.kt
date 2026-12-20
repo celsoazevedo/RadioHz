@@ -16,6 +16,7 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
 import androidx.media3.exoplayer.source.MediaSource
 import com.celsoazevedo.radiohz.data.PhoneClock
 import com.celsoazevedo.radiohz.data.RecordingIndex
+import com.celsoazevedo.radiohz.data.isStorageFailure
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.KeepFor
 import com.celsoazevedo.radiohz.data.model.RecordingConversion
@@ -23,7 +24,9 @@ import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingLimit
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
 import com.celsoazevedo.radiohz.data.model.Settings
+import com.celsoazevedo.radiohz.data.model.SourceFormat
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.data.notKept
 import com.celsoazevedo.radiohz.data.readAgainAfterStorageFailures
 import com.celsoazevedo.radiohz.data.storedFormat
@@ -32,6 +35,8 @@ import com.celsoazevedo.radiohz.data.validation.recordingFileNameOrNull
 import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.RecordingStorage
+import com.celsoazevedo.radiohz.playback.StreamCodec
+import com.celsoazevedo.radiohz.playback.streamFormatOf
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
@@ -58,6 +63,8 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -144,6 +151,9 @@ internal class MediaStoreRecorder(
         /** The session of the recording's file before this one, until this one's file is made. */
         @Volatile var previous: Session? = null,
     ) {
+        /** The station's format its file is converted from, or null for a copy. */
+        val convertedFrom = if (writer is ConvertingWriter) sourceFormatOf(format) else null
+
         /** Whether a later file of the recording has taken over from this one; under the lock. */
         var followed = false
 
@@ -217,6 +227,16 @@ internal class MediaStoreRecorder(
 
     /** What the phone's codecs offer, read once, in the background, when a station first plays. */
     private val phoneCodecs = lazy(readCodecs)
+
+    /**
+     * What the recorder has learned of each station's recordings, by station ID: read once, in the
+     * background, as the recorder is built, then kept here and written through ([learn]). Null
+     * until read.
+     */
+    private var learned: MutableMap<String, StationConversion>? = null
+
+    /** Writes what is learned one station's record at a time, the newest last. */
+    private val learning = Mutex()
 
     /** The bitrate of the frames read, for a stream that declares none. */
     private val meter = BitrateMeter()
@@ -314,6 +334,22 @@ internal class MediaStoreRecorder(
 
     init {
         scope.launch { settings.readAgainAfterStorageFailures().collect { choice = it } }
+        scope.launch(Dispatchers.IO) {
+            val read =
+                try {
+                    index.conversions()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Learned again, as each station changes its format.
+                    if (!isStorageFailure(e)) throw e
+                    emptyList()
+                }
+            synchronized(lock) {
+                learned = read.associateByTo(HashMap()) { it.stationId }
+                showState()
+            }
+        }
     }
 
     /**
@@ -352,21 +388,75 @@ internal class MediaStoreRecorder(
         }
 
     override fun start(station: Station) {
+        var message: PlayerMessage? = null
         val started =
             synchronized(lock) {
                 if (session != null || format == null) return
+                val learnt = learntOf(station)
                 // The frames heard before Record are not recorded; the first frame recorded is the
                 // one playing at it.
                 val positionUs = playingNowUs()
                 if (positionUs != C.TIME_UNSET) ring.heardUntil(positionUs, heard)
                 val known = ring.oldestFormat ?: format ?: return
-                val writer = recordingWriter(known, choice, codecsIfRead()) ?: return
+                val writer =
+                    recordingWriter(known, choice, codecsIfRead(), learnt.changesFormat) ?: return
+                message = toldAtStart(learnt, known, writer, choice)
                 Session(station, known, writer, clock.instant(), choice, connection).also {
                     session = it
                     showState()
                 }
             }
+        message?.let(send)
         launch(started)
+    }
+
+    /**
+     * What the user is told as a recording of [format] by [writer] starts, with [settings], of the
+     * station [learnt] is of: that its recordings are converted for a reason of the station's own,
+     * at most twice for its changes of format and once for a format a copy cannot hold, never while
+     * Settings says Always convert, the user's own choice; or null. Under the lock.
+     */
+    private fun toldAtStart(
+        learnt: StationConversion,
+        format: Format,
+        writer: FrameWriter,
+        settings: Settings,
+    ): PlayerMessage? {
+        if (writer !is ConvertingWriter) return null
+        if (settings.recordingConversion != RecordingConversion.Automatic) return null
+        return when {
+            // A copy could hold it: it is converted because the station changes its format.
+            FrameWriter.forFormat(format) != null -> toldOfChanges(learnt)
+            learnt.conversionMessages >= 1 -> null
+            else -> {
+                learn(learnt.copy(conversionMessages = learnt.conversionMessages + 1))
+                writer.target.told
+            }
+        }
+    }
+
+    /**
+     * That the station [learnt] is of changes its format, so its recordings are converted, if the
+     * user has been told so less than twice; or null. Under the lock.
+     */
+    private fun toldOfChanges(learnt: StationConversion): PlayerMessage? {
+        if (learnt.changeMessages >= 2) return null
+        learn(learnt.copy(changeMessages = learnt.changeMessages + 1))
+        return PlayerMessage.FormatChangesConverted
+    }
+
+    /**
+     * Keeps [learnt] for its station, here at once and in the index in the background, in the order
+     * learned. Under the lock.
+     */
+    private fun learn(learnt: StationConversion) {
+        learned?.set(learnt.stationId, learnt)
+        scope.launch(Dispatchers.IO) {
+            learning.withLock {
+                val newest = synchronized(lock) { learned?.get(learnt.stationId) } ?: learnt
+                index.saveConversion(newest)
+            }
+        }
     }
 
     /** Starts the writer's work for [recording], once the file before it, if any, is finished. */
@@ -500,8 +590,9 @@ internal class MediaStoreRecorder(
      * its file only while the stream is the same in every way that matters to the file
      * (docs/playback.md, pause, reconnects and format changes). As the first frame of another
      * format is heard, before that frame reaches the file: where AAC changes within one connection,
-     * a conversion goes on, and a copy goes on in a new file; otherwise the recording stops. If the
-     * writer has fallen too far behind, it stops too.
+     * the station is remembered as one that changes its format, a conversion goes on, and a copy
+     * goes on converted in a new file; otherwise the recording stops. If the writer has fallen too
+     * far behind, it stops too.
      */
     private fun queue(recording: Session, frame: ByteArray, frameFormat: Format) {
         val sameConnection = recording.connection == connection
@@ -513,11 +604,25 @@ internal class MediaStoreRecorder(
                 frameFormat.sampleMimeType != MimeTypes.AUDIO_AAC ->
                 end(recording, PlayerMessage.RecordingInterrupted)
             recording.writer is ConvertingWriter -> {
+                changesFormat(recording.station)
                 recording.format = frameFormat
                 enqueue(recording, frame, frameFormat)
             }
-            else -> nextFile(recording, frame, frameFormat)
+            else -> {
+                changesFormat(recording.station)
+                nextFile(recording, frame, frameFormat)
+            }
         }
+    }
+
+    /** What was learned of [station]'s recordings, or nothing yet. Under the lock. */
+    private fun learntOf(station: Station) =
+        learned?.get(station.id) ?: StationConversion(station.id)
+
+    /** Remembers [station] as one that changes its format, if it is not yet. Under the lock. */
+    private fun changesFormat(station: Station) {
+        val learnt = learntOf(station)
+        if (!learnt.changesFormat) learn(learnt.copy(changesFormat = true))
     }
 
     private fun enqueue(recording: Session, frame: ByteArray, frameFormat: Format) {
@@ -529,13 +634,16 @@ internal class MediaStoreRecorder(
     }
 
     /**
-     * Finishes the file of [recording], as at any end, and goes on with [frame], of [frameFormat],
-     * in a new file, made where that one was once it is finished: still one recording in progress,
-     * whose time, size and limit count both, so the screens never show it stopped in between.
+     * Finishes the copy of [recording], as at any end, and goes on with [frame], of [frameFormat],
+     * in a new file, made where that one was once it is finished: converted, as the settings at
+     * Record choose, where the phone can decode it, otherwise copied; still one recording in
+     * progress, whose time, size and limit count both, so the screens never show it stopped in
+     * between. The user is told of the conversion, twice at most for the station. Under the lock.
      */
     private fun nextFile(recording: Session, frame: ByteArray, frameFormat: Format) {
-        val writer = recordingWriter(frameFormat, recording.settings, codecsIfRead())
+        val writer = recordingWriter(frameFormat, recording.settings, codecsIfRead(), true)
         if (writer == null) return end(recording, PlayerMessage.RecordingInterrupted)
+        if (writer is ConvertingWriter) toldOfChanges(learntOf(recording.station))?.let(send)
         val next =
             Session(
                 recording.station,
@@ -577,6 +685,8 @@ internal class MediaStoreRecorder(
             when {
                 session != null -> RecordingState.InProgress
                 known == null -> RecordingState.NotKnownYet
+                // Until what was learned of stations is read, every format waits.
+                learned == null -> RecordingState.NotKnownYet
                 FrameWriter.forFormat(known) != null -> RecordingState.Available
                 // Until the codecs are read, a format only conversion can record waits.
                 codecsIfRead() == null -> RecordingState.NotKnownYet
@@ -635,6 +745,7 @@ internal class MediaStoreRecorder(
                     target.volume,
                     created.uri,
                     created.name,
+                    recording.convertedFrom,
                 )
             } catch (e: CancellationException) {
                 throw e
@@ -968,14 +1079,22 @@ internal fun sameStream(recorded: Format, next: Format): Boolean =
 
 /**
  * The writer for a recording of [format], with the choices of [settings] (docs/playback.md,
- * conversion): a copy where the file can hold the station's audio and the settings say Automatic;
- * otherwise a conversion, to the converted format chosen, or the first the phone can encode of
- * Opus, AAC and FLAC, where [codecs] can decode the station's; otherwise a copy if there can be
- * one; otherwise null: it cannot be recorded. Null [codecs] are not read yet.
+ * conversion): a copy where the file can hold the station's audio, the settings say Automatic and
+ * the station is not to be converted ([convert]), as one that changes its format; otherwise a
+ * conversion, to the converted format chosen, or the first the phone can encode of Opus, AAC and
+ * FLAC, where [codecs] can decode the station's; otherwise a copy if there can be one; otherwise
+ * null: it cannot be recorded. Null [codecs] are not read yet.
  */
-internal fun recordingWriter(format: Format, settings: Settings, codecs: Codecs?): FrameWriter? {
+internal fun recordingWriter(
+    format: Format,
+    settings: Settings,
+    codecs: Codecs?,
+    convert: Boolean = false,
+): FrameWriter? {
     val copy = FrameWriter.forFormat(format)
-    if (copy != null && settings.recordingConversion == RecordingConversion.Automatic) return copy
+    if (copy != null && !convert && settings.recordingConversion == RecordingConversion.Automatic) {
+        return copy
+    }
     val convert = codecs?.takeIf { it.canConvert(format) } ?: return copy
     val target = settings.convertedFormat.orFallback(convert.encoders.keys) ?: return copy
     return ConvertingWriter(
@@ -985,3 +1104,26 @@ internal fun recordingWriter(format: Format, settings: Settings, codecs: Codecs?
         settings.bitrateOf(target),
     )
 }
+
+/**
+ * The station's [format], by the names the app gives formats, for a recording converted from it.
+ */
+internal fun sourceFormatOf(format: Format): SourceFormat =
+    when (streamFormatOf(format).codec) {
+        StreamCodec.Mp3 -> SourceFormat.Mp3
+        StreamCodec.Aac -> SourceFormat.Aac
+        StreamCodec.AacPlus -> SourceFormat.AacPlus
+        StreamCodec.Vorbis -> SourceFormat.Vorbis
+        StreamCodec.Opus -> SourceFormat.Opus
+        StreamCodec.Flac -> SourceFormat.Flac
+        null -> SourceFormat.Other
+    }
+
+/** The message that says a station's recordings are converted to [this], as a copy cannot be. */
+private val ConvertedFormat.told: PlayerMessage
+    get() =
+        when (this) {
+            ConvertedFormat.Opus -> PlayerMessage.ConvertedToOpus
+            ConvertedFormat.Aac -> PlayerMessage.ConvertedToAac
+            ConvertedFormat.Flac -> PlayerMessage.ConvertedToFlac
+        }

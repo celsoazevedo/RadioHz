@@ -9,9 +9,15 @@ import androidx.media3.extractor.AacUtil
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
+import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.RecordingConversion
+import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingLimit
 import com.celsoazevedo.radiohz.data.model.Settings
+import com.celsoazevedo.radiohz.data.model.SourceFormat
+import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.model.StationConversion
+import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.PlayerRig
 import com.celsoazevedo.radiohz.playback.RecordingState
@@ -19,6 +25,7 @@ import com.celsoazevedo.radiohz.playback.audio
 import com.celsoazevedo.radiohz.playback.damagedAdtsHeaders
 import com.celsoazevedo.radiohz.playback.fixture
 import com.celsoazevedo.radiohz.playback.repeated
+import com.celsoazevedo.radiohz.testing.SampleData
 import java.nio.ByteBuffer
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -39,10 +46,13 @@ import org.robolectric.shadows.ShadowMediaCodec
 
 /**
  * docs/playback.md, pause, reconnects and format changes: an AAC stream whose format changes within
- * one connection, as when an advert is spliced in. A copy goes on in a new file from the first
- * frame of the new format, without a message, as one recording in progress whose time, size and
- * limit cover both files; a conversion goes on in the same file; damaged headers change nothing.
- * Only the file in progress is spoken of.
+ * one connection, as when an advert is spliced in. A copy ends at the first frame of the new
+ * format, and the recording goes on converted in one new file, as one recording in progress; the
+ * station is remembered, its later recordings are converted from the start, and the user is told
+ * twice at most. Where the phone cannot decode the new format, a copy goes on in a new file at each
+ * change, without a message, as one recording in progress whose time, size and limit cover every
+ * file. A conversion goes on in the same file; damaged headers change nothing. Only the file in
+ * progress is spoken of.
  */
 @RunWith(AndroidJUnit4::class)
 class FormatChangeWithinAConnectionTest {
@@ -50,11 +60,13 @@ class FormatChangeWithinAConnectionTest {
     val codecs: ShadowMediaCodecConfig = ShadowMediaCodecConfig.withAllDefaultSupportedCodecs()
 
     private val settings = MutableStateFlow(Settings())
-    private val phone =
-        Codecs(
-            setOf(MimeTypes.AUDIO_AAC),
-            ConvertedFormat.entries.associateWith { "c2.android.${it.name}.encoder" },
-        )
+    private val encoders = ConvertedFormat.entries.associateWith { "c2.android.${it.name}.encoder" }
+
+    /** A phone that converts AAC. */
+    private val phone = Codecs(setOf(MimeTypes.AUDIO_AAC), encoders)
+
+    /** A phone with no AAC decoder to convert with: a copy goes on copied. */
+    private val noAacDecoder = Codecs(emptySet(), encoders)
 
     private var real: RealRecorder? = null
     private var rig: PlayerRig<MediaStoreRecorder>? = null
@@ -70,24 +82,198 @@ class FormatChangeWithinAConnectionTest {
         real?.close()
     }
 
+    /**
+     * The rig, on a phone with [codecs], whose recordings index holds [learned] as the recorder is
+     * built, as after a restart.
+     */
     private fun rig(
         queueBytes: Long = QUEUE_BYTES,
         limitLength: (RecordingLimit) -> Duration? = RecordingLimit::length,
+        codecs: Codecs = noAacDecoder,
+        learned: List<StationConversion> = emptyList(),
     ) =
         RealRecorder(
                 flushEveryMs = 10,
                 settings = settings,
-                codecs = phone,
+                codecs = codecs,
                 limitLength = limitLength,
                 queueBytes = queueBytes,
             )
             .let { real ->
                 this.real = real
-                PlayerRig(real::make).also { rig = it }
+                PlayerRig { context, clock, index, send, scope ->
+                    index.stationConversions.value = learned.associateBy { it.stationId }
+                    real.make(context, clock, index, send, scope)
+                }
+                    .also { rig = it }
             }
 
+    /**
+     * The first change in a copy ends its file and goes on converted, to the converted format
+     * chosen, in one new file through every later change; the station is remembered, and the user
+     * told.
+     */
     @Test
-    fun aCopyGoesOnInANewFileAsOneRecording() {
+    fun aCopyGoesOnConvertedFromTheFirstChange() {
+        val rig = rig(codecs = phone)
+        val real = checkNotNull(real)
+        runBlocking { rig.recorder.convertedFormats() }
+        rig.server.answer(PATH, audio(changing + stereo + changing))
+        val station = rig.station(PATH)
+        rig.play(station)
+        val first = rig.startRecording()
+
+        rig.runUntilStopped(PATH, requests = 1)
+        rig.runUntil { rig.recordings.current.size == 2 }
+        rig.runUntilTheWriterWakes(real)
+        val copied = checkNotNull(rig.finished(first.id))
+        val converted = rig.recordings.current.single { it.id != first.id }
+
+        assertArrayEquals(stereo, real.files.bytes(copied.uri))
+        assertEquals(null, copied.convertedFrom)
+        assertEquals(RecordingFormat.Opus, converted.format)
+        assertEquals(SourceFormat.Aac, converted.convertedFrom)
+        assertTrue(converted.fileName.endsWith(".opus"))
+        // Every later change goes on in the same file.
+        assertEquals(2, rig.recordings.current.size)
+        assertEquals(RecordingState.InProgress, rig.recorder.state.value)
+        assertEquals(setOf(PlayerMessage.FormatChangesConverted), rig.player.messages.value)
+        assertEquals(
+            StationConversion(station.id, changesFormat = true, changeMessages = 1),
+            rig.recordings.stationConversions.value[station.id],
+        )
+        rig.stopRecording(converted.id)
+    }
+
+    /**
+     * A station remembered for its changes is converted from the start of each later recording; the
+     * user is told once more, as the next recording starts, and never again.
+     */
+    @Test
+    fun laterRecordingsOfTheStationAreConvertedFromTheStart() {
+        val rig = rig(codecs = phone)
+        runBlocking { rig.recorder.convertedFormats() }
+        rig.server.answer(PATH, audio(changing))
+        val station = rig.station(PATH)
+        rig.play(station)
+        rig.startRecording()
+        rig.runUntilStopped(PATH, requests = 1)
+        rig.runUntilMessage(PlayerMessage.FormatChangesConverted)
+        rig.player.stopRecording()
+        rig.runUntilRecording(RecordingState.Available)
+        rig.messageShown(PlayerMessage.FormatChangesConverted)
+
+        val second = rig.recordAgain(station)
+        assertEquals(RecordingFormat.Opus, second.format)
+        assertEquals(SourceFormat.Aac, second.convertedFrom)
+        rig.runUntilMessage(PlayerMessage.FormatChangesConverted)
+        rig.stopRecording(second.id)
+        rig.messageShown(PlayerMessage.FormatChangesConverted)
+
+        val third = rig.recordAgain(station)
+        assertEquals(RecordingFormat.Opus, third.format)
+        rig.stopRecording(third.id)
+        assertEquals(emptySet<PlayerMessage>(), rig.player.messages.value)
+        assertEquals(
+            StationConversion(station.id, changesFormat = true, changeMessages = 2),
+            rig.recordings.stationConversions.value[station.id],
+        )
+    }
+
+    /** What was learned of a station, and how often the user was told, outlives the process. */
+    @Test
+    fun whatIsLearnedIsKeptAcrossARestart() {
+        val id = SampleData.harbourJazz.id
+        val rig =
+            rig(
+                codecs = phone,
+                learned = listOf(StationConversion(id, changesFormat = true, changeMessages = 1)),
+            )
+        runBlocking { rig.recorder.convertedFormats() }
+        rig.server.answer(PATH, audio(stereo))
+        rig.play(rig.station(PATH))
+
+        val recording = rig.startRecording()
+
+        assertEquals(RecordingFormat.Opus, recording.format)
+        rig.runUntilMessage(PlayerMessage.FormatChangesConverted)
+        rig.stopRecording(recording.id)
+        assertEquals(
+            StationConversion(id, changesFormat = true, changeMessages = 2),
+            rig.recordings.stationConversions.value[id],
+        )
+    }
+
+    /** Told twice already, before the restart: never again. */
+    @Test
+    fun toldTwiceIsNeverToldAgain() {
+        val id = SampleData.harbourJazz.id
+        val rig =
+            rig(
+                codecs = phone,
+                learned = listOf(StationConversion(id, changesFormat = true, changeMessages = 2)),
+            )
+        runBlocking { rig.recorder.convertedFormats() }
+        rig.server.answer(PATH, audio(stereo))
+        rig.play(rig.station(PATH))
+
+        val recording = rig.startRecording()
+
+        assertEquals(RecordingFormat.Opus, recording.format)
+        rig.stopRecording(recording.id)
+        assertEquals(emptySet<PlayerMessage>(), rig.player.messages.value)
+    }
+
+    /**
+     * With Always convert, the conversion is the user's choice: the station is remembered, and
+     * nothing is said.
+     */
+    @Test
+    fun alwaysConvertRemembersTheStationAndSaysNothing() {
+        settings.value = Settings(recordingConversion = RecordingConversion.AlwaysConvert)
+        val rig = rig(codecs = phone)
+        val real = checkNotNull(real)
+        runBlocking { rig.recorder.convertedFormats() }
+        rig.server.answer(PATH, audio(changing))
+        val station = rig.station(PATH)
+        rig.play(station)
+        val row = rig.startRecording()
+
+        rig.runUntilStopped(PATH, requests = 1)
+        rig.runUntilTheWriterWakes(real)
+        rig.runUntil { rig.recordings.stationConversions.value[station.id] != null }
+
+        assertEquals(listOf(row.id), rig.recordings.current.map { it.id })
+        assertEquals(SourceFormat.Aac, row.convertedFrom)
+        assertEquals(
+            StationConversion(station.id, changesFormat = true),
+            rig.recordings.stationConversions.value[station.id],
+        )
+        rig.stopRecording(row.id)
+        assertEquals(emptySet<PlayerMessage>(), rig.player.messages.value)
+    }
+
+    /**
+     * Plays another station, then [recorded] again, which now sends [stereo] alone, and records it:
+     * the recording's row.
+     */
+    private fun PlayerRig<MediaStoreRecorder>.recordAgain(recorded: Station): Recording {
+        server.answer(OTHER, audio(stereo))
+        play(station(OTHER, id = "other", name = "Other"))
+        server.answer(PATH, audio(stereo))
+        play(station(PATH))
+        check((player.state.value.item as? PlayerItem.LiveStation)?.station?.id == recorded.id)
+        return startRecording()
+    }
+
+    /** The screens have shown [message], and the player has forgotten it. */
+    private fun PlayerRig<MediaStoreRecorder>.messageShown(message: PlayerMessage) {
+        player.messageShown(message)
+        runUntil { message !in player.messages.value }
+    }
+
+    @Test
+    fun withoutADecoderACopyGoesOnInANewFileAsOneRecording() {
         val rig = rig()
         val real = checkNotNull(real)
         val states = CopyOnWriteArrayList<RecordingState>()
@@ -132,7 +318,8 @@ class FormatChangeWithinAConnectionTest {
     @Test
     fun theLimitCoversEveryFile() {
         settings.value = Settings(recordingLimit = RecordingLimit.SixHours)
-        val rig = rig { if (it == RecordingLimit.SixHours) 3_500.milliseconds else null }
+        val rig =
+            rig(limitLength = { if (it == RecordingLimit.SixHours) 3_500.milliseconds else null })
         rig.server.answer(PATH, audio(changing))
         rig.play(rig.station(PATH))
         val first = rig.startRecording()
@@ -155,7 +342,7 @@ class FormatChangeWithinAConnectionTest {
     fun aConversionGoesOnInTheSameFile() {
         settings.value = Settings(recordingConversion = RecordingConversion.AlwaysConvert)
         val configured = watchAacDecoders()
-        val rig = rig()
+        val rig = rig(codecs = phone)
         val real = checkNotNull(real)
         runBlocking { rig.recorder.convertedFormats() }
         rig.server.answer(PATH, audio(changing))
@@ -380,5 +567,6 @@ class FormatChangeWithinAConnectionTest {
 
     private companion object {
         const val PATH = "/live"
+        const val OTHER = "/other"
     }
 }

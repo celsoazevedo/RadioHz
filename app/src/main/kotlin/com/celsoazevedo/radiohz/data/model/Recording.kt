@@ -55,7 +55,7 @@ enum class SourceFormat {
 
 /**
  * What the recorder has learned of the station [stationId]'s recordings, kept forever, by its ID
- * alone, also once the station's row has gone (docs/data.md, station conversions).
+ * alone, also once the station's row has gone (docs/data.md, schema).
  */
 data class StationConversion(
     val stationId: String,
