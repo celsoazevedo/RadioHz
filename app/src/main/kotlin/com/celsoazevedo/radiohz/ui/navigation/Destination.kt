@@ -111,8 +111,8 @@ sealed interface Destination : NavKey {
     @Serializable data class StationForm(val stationId: String? = null) : Destination
 
     /**
-     * Edit station: the user's own name, logo and website for the station from radio-browser or
-     * the Icecast directory with [stationId], kept on this device, from Now playing's menu, Station
+     * Edit station: the user's own name, logo and website for the station from radio-browser or the
+     * Icecast directory with [stationId], kept on this device, from Now playing's menu, Station
      * details and a favourite's menu. A station the user added opens its [StationForm] instead.
      */
     @Serializable data class EditStation(val stationId: String) : Destination
