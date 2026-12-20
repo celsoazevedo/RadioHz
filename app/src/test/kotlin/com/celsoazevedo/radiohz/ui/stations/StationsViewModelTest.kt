@@ -10,12 +10,14 @@ import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.SearchSort
 import com.celsoazevedo.radiohz.data.model.Settings
+import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.playback.PlayerState
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.testing.PagedListReader
 import com.celsoazevedo.radiohz.testing.Reads
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
+import java.io.IOException
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -719,5 +721,49 @@ class StationsViewModelTest {
         model.search("radio")
         runCurrent()
         assertEquals(ListKey.Search("radio"), model.state.value.search)
+    }
+
+    /**
+     * docs/data.md, the Icecast directory, copies: Edit station on an entry of the Icecast
+     * directory copies it into the stations, then opens its page; any other station opens at once,
+     * with nothing copied.
+     */
+    @Test
+    fun editCopiesAnIcecastEntryBeforeOpeningItsPage() = runTest {
+        val entry =
+            SampleData.nowherePop.copy(
+                id = "0a1b2c3d-0000-4000-8000-100000000092",
+                name = "Jazz Stream",
+                source = StationSource.Icecast,
+            )
+        graph.stations.putIcecastEntries(entry)
+        val model = shown()
+        val opened = mutableListOf<Boolean>()
+
+        model.edit(SampleData.meadowTalk) { opened += true }
+        assertEquals(listOf(true), opened)
+
+        model.edit(entry) { opened += graph.stations.storedOrNull(entry.id) != null }
+        assertEquals(listOf(true), opened)
+        runCurrent()
+        assertEquals(listOf(true, true), opened)
+        assertEquals(entry, graph.stations.storedOrNull(entry.id))
+    }
+
+    /** A copy that fails opens the page all the same, which says it could not read the station. */
+    @Test
+    fun editOpensThePageEvenWhenTheCopyFails() = runTest {
+        val failing =
+            object : StationRepository by graph.stations {
+                override suspend fun copyIcecastEntry(stationId: String) =
+                    throw IOException("Disk full")
+            }
+        val model = shown(stations = failing)
+        var opened = 0
+
+        model.edit(SampleData.nowherePop.copy(source = StationSource.Icecast)) { opened++ }
+        runCurrent()
+
+        assertEquals(1, opened)
     }
 }

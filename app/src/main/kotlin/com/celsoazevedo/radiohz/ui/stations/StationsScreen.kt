@@ -56,6 +56,7 @@ import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.SearchSort
+import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.ui.components.GroupItem
 import com.celsoazevedo.radiohz.ui.components.GroupPlace
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
@@ -83,6 +84,7 @@ import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.navigation.PageBackHandler
 import com.celsoazevedo.radiohz.ui.navigation.Tab
 import com.celsoazevedo.radiohz.ui.navigation.TabReselectHandler
+import com.celsoazevedo.radiohz.ui.navigation.editStationPage
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
 import com.celsoazevedo.radiohz.ui.theme.Motion
@@ -102,6 +104,10 @@ fun StationsScreen(model: StationsViewModel, navigator: Navigator, modifier: Mod
     LaunchedEffect(model, locale) { model.showIn(locale) }
     val state by model.state.collectAsStateWithLifecycle()
     val open = { list: ListKey -> navigator.navigate(Destination.StationList(list)) }
+    // A row's menu's Edit station, on the home page and in the search results alike.
+    val edit = { station: Station ->
+        model.edit(station) { navigator.navigate(editStationPage(station)) }
+    }
     val text = rememberTextFieldState()
     // How many times Back has cleared a search. Each time the home page is a new one, shown from
     // its top as the page opens; the number is kept with the page, so that after the process ends
@@ -203,8 +209,15 @@ fun StationsScreen(model: StationsViewModel, navigator: Navigator, modifier: Mod
             when (shown.content) {
                 Content.Loading -> LoadingState()
                 Content.Home ->
-                    HomePage(checkNotNull(shown.home), shown, model, open, navigator::navigate)
-                Content.Results -> SearchResults(shown, model)
+                    HomePage(
+                        checkNotNull(shown.home),
+                        shown,
+                        model,
+                        open,
+                        navigator::navigate,
+                        edit,
+                    )
+                Content.Results -> SearchResults(shown, model, edit)
             }
         }
     }
@@ -269,7 +282,8 @@ private fun StationsSearchBar(
 /**
  * The home page, in a [StationGrid]: the genres, then the countries, each a row of shortcuts under
  * a header that opens the page of them all ([openPage]), then the sections, each with a header that
- * opens its full list. The Stations tab tapped while it shows scrolls it to its top.
+ * opens its full list. The Stations tab tapped while it shows scrolls it to its top. A row's menu's
+ * Edit station calls [onEdit].
  */
 @Composable
 private fun HomePage(
@@ -278,6 +292,7 @@ private fun HomePage(
     model: StationsViewModel,
     open: (ListKey) -> Unit,
     openPage: (Destination) -> Unit,
+    onEdit: (Station) -> Unit,
 ) {
     // Inside the Scaffold's padding, not given it as content padding: the list is clipped at its
     // own bounds, so its rows never show under the header, the status bar or what is below the
@@ -342,6 +357,7 @@ private fun HomePage(
                     it.items,
                     state.favouriteIds,
                     state.playingStationId,
+                    onEdit,
                 )
             }
         }
@@ -412,10 +428,14 @@ private fun SectionRoom() {
  * it, and the sort button. The chips and the button stay as they are while the results change under
  * them, and scroll away with the results, so that at large text sizes they leave the results room;
  * a filter set or cleared replaces the chips in place. Each search opens at its first row, with its
- * chips and the button shown.
+ * chips and the button shown. A row's menu's Edit station calls [onEdit].
  */
 @Composable
-private fun SearchResults(state: StationsState, model: StationsViewModel) {
+private fun SearchResults(
+    state: StationsState,
+    model: StationsViewModel,
+    onEdit: (Station) -> Unit,
+) {
     val items = model.results.collectAsLazyPagingItemsWhileStarted()
     val locale = LocalConfiguration.current.locales[0]
     val place = rememberSaveable(state.search, saver = LazyGridState.Saver) { LazyGridState() }
@@ -456,6 +476,7 @@ private fun SearchResults(state: StationsState, model: StationsViewModel) {
         items,
         state.favouriteIds,
         state.playingStationId,
+        onEdit,
         state = place,
         header = header,
         headerScroll = headerScroll,

@@ -15,6 +15,7 @@ import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.SearchSort
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.ui.components.heartIds
 import com.celsoazevedo.radiohz.ui.components.launchWrite
@@ -411,6 +412,20 @@ class StationsViewModel(
 
     /** Retry on the languages. A failure needs no message: their own state shows it. */
     fun retryLanguages() = launchWrite(onFailure = {}) { references.retryLanguages() }
+
+    /**
+     * Edit station, from a row's menu: calls [open], which opens the page that edits [station],
+     * after copying it into the stations when it is an entry of the Icecast directory, as playing
+     * it does (docs/data.md, the Icecast directory). A copy that fails opens the page all the same,
+     * which then says it could not read the station, as for any station the device cannot read.
+     */
+    fun edit(station: Station, open: () -> Unit) {
+        if (station.source != StationSource.Icecast) return open()
+        launchWrite(onFailure = { open() }) {
+            stations.copyIcecastEntry(station.id)
+            open()
+        }
+    }
 
     companion object {
         /** How long the search bar waits after the last key before it searches. */

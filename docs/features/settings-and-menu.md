@@ -251,7 +251,7 @@ A save that fails says "Could not make the change. Please try again." and the fo
 
 ## Edit station
 
-A station from Radio Browser or the Icecast directory can be given its own name, logo and website on this device. The edit is kept apart from the station as its source has it, and never sent: Radio Browser and the directory are not changed or told ([data.md](../data.md)). Now playing's menu, a station's press-and-hold menu and Station details' edit button open this page for such a station; for a station the user added, they open its form, Stream address included ([The form](#the-form)). It opens over the page shown, as a page opened from it, and Back returns there.
+A station from Radio Browser or the Icecast directory can be given its own name, logo and website on this device. The edit is kept apart from the station as its source has it, and never sent: Radio Browser and the directory are not changed or told ([data.md](../data.md)). Now playing's menu, a station's press-and-hold menu, in Favourites and on the Stations page, and Station details' edit button open this page for such a station; for a station the user added, they open its form, Stream address included ([The form](#the-form)). It opens over the page shown, as a page opened from it, and Back returns there.
 
 ### The page
 
