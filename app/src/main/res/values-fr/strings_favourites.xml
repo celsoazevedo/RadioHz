@@ -20,7 +20,6 @@
     <string name="favourites_find_stations">Trouver des stations</string>
     <string name="favourites_error">Impossible de lire vos favoris</string>
 
-    <string name="favourites_open_menu">Ouvrir le menu</string>
     <string name="favourites_reorder">Réorganiser</string>
     <string name="favourites_done">Terminé</string>
     <string name="favourites_move_up">Déplacer vers le haut</string>

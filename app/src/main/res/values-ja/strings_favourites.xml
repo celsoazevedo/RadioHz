@@ -17,7 +17,6 @@
     <string name="favourites_find_stations">放送局を探す</string>
     <string name="favourites_error">お気に入りを読み込めませんでした</string>
 
-    <string name="favourites_open_menu">メニューを開く</string>
     <string name="favourites_reorder">順序を変更</string>
     <string name="favourites_done">完了</string>
     <string name="favourites_move_up">上に移動</string>

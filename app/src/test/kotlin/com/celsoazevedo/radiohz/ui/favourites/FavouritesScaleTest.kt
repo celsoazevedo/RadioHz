@@ -564,7 +564,7 @@ private class CountingResources(
     private val onOpenMenuLabel: () -> Unit,
 ) : Resources(base.assets, base.displayMetrics, base.configuration) {
     override fun getString(id: Int): String {
-        if (id == R.string.favourites_open_menu) onOpenMenuLabel()
+        if (id == R.string.open_menu) onOpenMenuLabel()
         return base.getString(id)
     }
 

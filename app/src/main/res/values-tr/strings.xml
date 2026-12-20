@@ -19,6 +19,7 @@
     <string name="cancel">İptal</string>
     <string name="play">Oynat</string>
     <string name="pause">Duraklat</string>
+    <string name="open_menu">Menüyü açmak</string>
 
     <string name="add_to_favourites">Favorilere ekle</string>
     <string name="remove_from_favourites">Favorilerden kaldır</string>

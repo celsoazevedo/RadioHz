@@ -750,7 +750,7 @@ abstract class StationsWalks {
         val source = HeldSource(placeholderRows)
         compose.showComponents(logos = graph.logoStore) {
             val pages = remember { Pager(HELD_PAGES, initialKey = HELD_FROM) { source }.flow }
-            PagedStations(pages.collectAsLazyPagingItems(), emptySet(), null)
+            PagedStations(pages.collectAsLazyPagingItems(), emptySet(), null, onEdit = {})
         }
         compose.waitUntilAtLeastOneExists(hasText("Station ${HELD_FROM + 1}"), WAIT)
         compose.onNode(hasText("Station $HELD_FROM")).assertDoesNotExist()

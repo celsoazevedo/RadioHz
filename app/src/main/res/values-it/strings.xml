@@ -20,6 +20,7 @@
     <string name="cancel">Annulla</string>
     <string name="play">Riproduci</string>
     <string name="pause">Pausa</string>
+    <string name="open_menu">Aprire il menu</string>
 
     <string name="add_to_favourites">Aggiungi ai preferiti</string>
     <string name="remove_from_favourites">Rimuovi dai preferiti</string>

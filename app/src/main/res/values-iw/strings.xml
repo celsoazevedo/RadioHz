@@ -20,6 +20,7 @@
     <string name="cancel">ביטול</string>
     <string name="play">הפעלה</string>
     <string name="pause">השהיה</string>
+    <string name="open_menu">פתיחת התפריט</string>
 
     <string name="add_to_favourites">הוספה למועדפים</string>
     <string name="remove_from_favourites">הסרה מהמועדפים</string>

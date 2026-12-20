@@ -16,8 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -38,10 +40,12 @@ import com.celsoazevedo.radiohz.ui.components.COULD_NOT_LOAD_MORE
 import com.celsoazevedo.radiohz.ui.components.CouldNotLoadMore
 import com.celsoazevedo.radiohz.ui.components.GroupItem
 import com.celsoazevedo.radiohz.ui.components.GroupPlace
+import com.celsoazevedo.radiohz.ui.components.ItemMenu
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
 import com.celsoazevedo.radiohz.ui.components.LocalFavouriteActions
 import com.celsoazevedo.radiohz.ui.components.LocalPlayerActions
 import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
+import com.celsoazevedo.radiohz.ui.components.MenuEntry
 import com.celsoazevedo.radiohz.ui.components.PrefetchLogos
 import com.celsoazevedo.radiohz.ui.components.StationRow
 import com.celsoazevedo.radiohz.ui.components.StationRowPlaceholder
@@ -49,6 +53,8 @@ import com.celsoazevedo.radiohz.ui.components.besideIndex
 import com.celsoazevedo.radiohz.ui.components.couldNotLoadMore
 import com.celsoazevedo.radiohz.ui.components.listState
 import com.celsoazevedo.radiohz.ui.components.loaded
+import com.celsoazevedo.radiohz.ui.components.menuPlace
+import com.celsoazevedo.radiohz.ui.components.rememberMenuPlace
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.movesInTheList
 import kotlin.math.roundToInt
@@ -60,27 +66,91 @@ import kotlin.math.roundToInt
  * actions, each with Undo; it is hidden while [favouriteIds] are not known. While [playing], the
  * row marks the playing station, as Favourites' rows do. [showSource] shows where a saved station
  * came from, as only the search results do.
+ *
+ * Press and hold, right-click, the keyboard's menu key and screen readers' "Open menu" open its
+ * menu, as a favourite's opens (docs/features/stations.md, actions): Play; Edit station, which
+ * calls [onEdit]; and Add to favourites or Remove from favourites, as the heart does, while the
+ * heart shows. Remove from favourites is in a section of its own, in the error colour, as in
+ * Favourites.
  */
 @Composable
 private fun StationsPageRow(
     station: Station,
     favouriteIds: Set<String>?,
     playing: Boolean,
+    onEdit: (Station) -> Unit,
     showSource: Boolean = false,
     beside: Station? = null,
 ) {
     val actions = LocalPlayerActions.current
     val favourites = LocalFavouriteActions.current
     val isFavourite = favouriteIds?.let { station.id in it }
-    StationRow(
-        station = station,
-        isFavourite = isFavourite,
-        onClick = { actions.playStation(station.id) },
-        onFavouriteClick = { isFavourite?.let { favourites.toggle(station.id, station.name, it) } },
-        playing = playing,
-        showSource = showSource,
-        beside = beside,
-    )
+    val play = { actions.playStation(station.id) }
+    val toggleFavourite: () -> Unit = {
+        isFavourite?.let { favourites.toggle(station.id, station.name, it) }
+    }
+    var menuOpen by rememberSaveable { mutableStateOf(false) }
+    val menuPlace = rememberMenuPlace()
+    Box(Modifier.menuPlace(menuPlace, onOpen = { menuOpen = true })) {
+        StationRow(
+            station = station,
+            isFavourite = isFavourite,
+            onClick = play,
+            onFavouriteClick = toggleFavourite,
+            playing = playing,
+            onLongClick = {
+                menuPlace.takePress()
+                menuOpen = true
+            },
+            onLongClickLabel = stringResource(R.string.open_menu),
+            showSource = showSource,
+            beside = beside,
+        )
+        fun entry(text: String, icon: Int, destructive: Boolean = false, action: () -> Unit) =
+            MenuEntry(text, icon, destructive = destructive) {
+                menuOpen = false
+                action()
+            }
+        ItemMenu(
+            expanded = menuOpen,
+            onDismissRequest = { menuOpen = false },
+            place = menuPlace,
+            sections =
+                listOf(
+                    listOfNotNull(
+                        entry(
+                            stringResource(R.string.play),
+                            R.drawable.ic_play_circle,
+                            action = play,
+                        ),
+                        entry(stringResource(R.string.edit_station), R.drawable.ic_edit) {
+                            onEdit(station)
+                        },
+                        if (isFavourite == false) {
+                            entry(
+                                stringResource(R.string.add_to_favourites),
+                                R.drawable.ic_favorite,
+                                action = toggleFavourite,
+                            )
+                        } else {
+                            null
+                        },
+                    ),
+                    listOfNotNull(
+                        if (isFavourite == true) {
+                            entry(
+                                stringResource(R.string.remove_from_favourites),
+                                R.drawable.ic_heart_broken,
+                                destructive = true,
+                                action = toggleFavourite,
+                            )
+                        } else {
+                            null
+                        },
+                    ),
+                ),
+        )
+    }
 }
 
 /**
@@ -129,13 +199,14 @@ private fun stationBeside(index: Int, count: Int): Int? =
  * A home section's few stations, as items of the home page's grid, the section's group. [section]
  * keeps this section's items apart from the others', since a station can be in more than one; the
  * station with [playingStationId] is marked in each. They come and go as the home page's items do
- * ([movesInTheList]).
+ * ([movesInTheList]). A row's menu's Edit station calls [onEdit].
  */
 fun LazyGridScope.sectionStations(
     section: ListKey,
     stations: List<Station>,
     favouriteIds: Set<String>?,
     playingStationId: String?,
+    onEdit: (Station) -> Unit,
 ) {
     itemsIndexed(
         stations,
@@ -148,6 +219,7 @@ fun LazyGridScope.sectionStations(
                 station,
                 favouriteIds,
                 playing = station.id == playingStationId,
+                onEdit = onEdit,
                 beside = beside,
             )
         }
@@ -164,13 +236,14 @@ fun LazyGridScope.sectionStations(
  * shows under "No stations found". [showSource] is set for the search results, the one list whose
  * saved stations show where they came from. The station with [playingStationId] is marked; each row
  * is given only whether it is that station, so a new playing station recomposes only the rows it
- * changes.
+ * changes. A row's menu's Edit station calls [onEdit].
  */
 @Composable
 fun PagedStations(
     items: LazyPagingItems<Station>,
     favouriteIds: Set<String>?,
     playingStationId: String?,
+    onEdit: (Station) -> Unit,
     modifier: Modifier = Modifier,
     state: LazyGridState = rememberLazyGridState(),
     header: (@Composable () -> Unit)? = null,
@@ -210,6 +283,7 @@ fun PagedStations(
                                 station,
                                 favouriteIds,
                                 playing = station.id == playingStationId,
+                                onEdit = onEdit,
                                 showSource = showSource,
                                 beside = beside,
                             )

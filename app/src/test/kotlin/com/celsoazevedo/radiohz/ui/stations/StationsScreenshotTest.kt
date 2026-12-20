@@ -3,10 +3,13 @@ package com.celsoazevedo.radiohz.ui.stations
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.Language
@@ -230,6 +233,30 @@ class StationsScreenshotTest {
         compose.awaitRow("Quiet Hours Ambient")
         compose.onRoot().captureRoboImage("stations/list.png")
     }
+
+    /**
+     * A full list's row's press-and-hold menu, opened beside the finger: Play, Edit station, then
+     * Remove from favourites in a section of its own, as Harbour Jazz is a favourite.
+     */
+    private fun fullListMenu(name: String, style: SchemeStyle = SchemeStyle.Light) {
+        graph.favourites.put(SampleData.favourites)
+        graph.stations.setList(jazz, ListState.Showing(SampleData.stations))
+        compose.showStationList(graph, jazz, style = style)
+        compose.awaitRow("Harbour Jazz")
+        compose.row("Harbour Jazz").performTouchInput { longClick() }
+        compose.onNodeWithText("Remove from favourites").assertExists()
+        screen(name)
+    }
+
+    @Test fun fullListMenu() = fullListMenu("list_menu")
+
+    @Test fun fullListMenuDark() = fullListMenu("list_menu_dark", SchemeStyle.Dark)
+
+    @Test @Config(fontScale = 2f) fun fullListMenuLargeText() = fullListMenu("list_menu_200")
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun fullListMenuRightToLeft() = fullListMenu("list_menu_rtl")
 
     private fun fullListCouldNotLoadMore(name: String, layout: WindowLayout = WindowLayout()) {
         graph.favourites.put(SampleData.favourites)

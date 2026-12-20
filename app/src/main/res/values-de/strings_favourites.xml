@@ -19,7 +19,6 @@
     <string name="favourites_find_stations">Sender finden</string>
     <string name="favourites_error">Ihre Favoriten konnten nicht gelesen werden</string>
 
-    <string name="favourites_open_menu">Menü öffnen</string>
     <string name="favourites_reorder">Neu anordnen</string>
     <string name="favourites_done">Fertig</string>
     <string name="favourites_move_up">Nach oben verschieben</string>

@@ -19,6 +19,7 @@
     <string name="cancel">रद्द करें</string>
     <string name="play">चलाएं</string>
     <string name="pause">रोकें</string>
+    <string name="open_menu">मेन्यू खोलें</string>
 
     <string name="add_to_favourites">पसंदीदा में जोड़ें</string>
     <string name="remove_from_favourites">पसंदीदा से हटाएं</string>

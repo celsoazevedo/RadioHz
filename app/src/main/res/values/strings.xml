@@ -33,8 +33,12 @@
     <!-- Button, and the label of the button that starts playback. -->
     <string name="play">Play</string>
     <string name="pause">Pause</string>
+    <!-- What pressing and holding a station's row or tile does, in Favourites and on the Stations
+         page, read by screen readers: it opens the station's menu, with Play and Edit station. -->
+    <string name="open_menu">Open menu</string>
 
-    <!-- The heart button on a station shown alone, as in the player. -->
+    <!-- The heart button on a station shown alone, as in the player, and the items of a station's
+         press-and-hold menu that do the same. -->
     <string name="add_to_favourites">Add to favourites</string>
     <string name="remove_from_favourites">Remove from favourites</string>
     <!-- The heart button on a station row or tile, read by screen readers, which name the
@@ -54,7 +58,7 @@
          added, or puts the favourite just removed back where it was. -->
     <string name="undo">Undo</string>
     <!-- Opens the page that changes a station's name, logo and website on this device: an item of
-         Now playing's menu and of a favourite's press-and-hold menu, and the button in the title
+         Now playing's menu and of a station's press-and-hold menu, and the button in the title
          row of Station details, read by screen readers. Also that page's title. -->
     <string name="edit_station">Edit station</string>
     <!-- Under a field the user changed, on the Edit station page and in Station details: the value

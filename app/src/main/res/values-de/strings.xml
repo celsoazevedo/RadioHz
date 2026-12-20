@@ -20,6 +20,7 @@
     <string name="cancel">Abbrechen</string>
     <string name="play">Abspielen</string>
     <string name="pause">Pause</string>
+    <string name="open_menu">Menü öffnen</string>
 
     <string name="add_to_favourites">Zu Favoriten hinzufügen</string>
     <string name="remove_from_favourites">Favorit entfernen</string>

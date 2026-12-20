@@ -19,6 +19,7 @@
     <string name="cancel">Annuleren</string>
     <string name="play">Afspelen</string>
     <string name="pause">Pauzeren</string>
+    <string name="open_menu">Menu openen</string>
 
     <string name="add_to_favourites">Toevoegen aan favorieten</string>
     <string name="remove_from_favourites">Verwijderen uit favorieten</string>

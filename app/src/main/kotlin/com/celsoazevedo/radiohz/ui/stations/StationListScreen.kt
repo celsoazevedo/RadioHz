@@ -10,6 +10,7 @@ import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.components.collectAsLazyPagingItemsWhileStarted
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
+import com.celsoazevedo.radiohz.ui.navigation.editStationPage
 
 /**
  * A section's or chip's full list (docs/features/stations.md): its title with Back, then its
@@ -28,6 +29,8 @@ fun StationListScreen(
             items = items,
             favouriteIds = state.favouriteIds,
             playingStationId = state.playingStationId,
+            // A full list holds no entry of the Icecast directory, to copy first.
+            onEdit = { navigator.navigate(editStationPage(it)) },
             modifier = Modifier.padding(contentPadding),
         )
     }

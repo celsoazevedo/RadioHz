@@ -910,7 +910,7 @@ class StationsWindowsTest {
                 rowsAfterPlaceholders(listOf(SampleData.harbourJazz), before = 3)
             }
                 .collectAsLazyPagingItems()
-            Box(Modifier.testTag("list")) { PagedStations(items, emptySet(), null) }
+            Box(Modifier.testTag("list")) { PagedStations(items, emptySet(), null, onEdit = {}) }
         }
         compose.waitUntilAtLeastOneExists(
             hasClickAction() and hasText(SampleData.harbourJazz.name),
