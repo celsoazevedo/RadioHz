@@ -86,6 +86,17 @@ fun EntryProviderScope<NavKey>.settingsEntries(graph: AppGraph, navigator: Navig
         }
         StationFormScreen(model, key, navigator)
     }
+    entry<Destination.EditStation> { key ->
+        val model = viewModel {
+            StationEditViewModel(
+                key.stationId,
+                graph.stationEdits,
+                graph.ownStations,
+                createSavedStateHandle(),
+            )
+        }
+        StationEditScreen(model, key, navigator)
+    }
     entry<Destination.Help> { HelpScreen(navigator) }
     entry<Destination.About> { AboutScreen(navigator) }
     entry<Destination.Licences> {

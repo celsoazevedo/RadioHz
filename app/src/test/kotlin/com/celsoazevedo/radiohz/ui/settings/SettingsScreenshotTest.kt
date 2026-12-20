@@ -27,6 +27,7 @@ import com.celsoazevedo.radiohz.data.model.IcecastStatus
 import com.celsoazevedo.radiohz.data.model.Mode
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
 import com.celsoazevedo.radiohz.data.model.Settings
+import com.celsoazevedo.radiohz.data.model.StationEdit
 import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.playback.RecordingStorage
 import com.celsoazevedo.radiohz.testing.SampleData
@@ -83,6 +84,10 @@ class SettingsScreenshotTest {
             ),
         )
     }
+
+    /** Riverside's name edited, and an image from the device as its logo, as the design's. */
+    private val riversideImage =
+        StationEditScreenTest.RIVERSIDE_EDIT.copy(favicon = "own-logo:" + "0".repeat(64))
 
     private fun capture(name: String) {
         compose.waitForIdle()
@@ -911,6 +916,70 @@ class SettingsScreenshotTest {
             .performScrollTo()
             .performClick()
         captureScreen("station_form_from_the_web_dark")
+    }
+
+    /** Edit station for a station from Radio Browser with no logo, nothing edited. */
+    @Test fun editStation() = showEditStation("edit_station")
+
+    @Test fun editStationDark() = showEditStation("edit_station_dark", style = SchemeStyle.Dark)
+
+    @Test @Config(fontScale = 2f) fun editStationLargeText() = showEditStation("edit_station_200")
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun editStationRightToLeft() = showEditStation("edit_station_rtl")
+
+    /**
+     * Its name edited, and an image from the device as its logo: the source's line and the reset
+     * buttons, and Use Radio Browser's details.
+     */
+    @Test fun editStationEdited() = showEditStation("edit_station_edited", riversideImage)
+
+    @Test
+    fun editStationEditedDark() =
+        showEditStation("edit_station_edited_dark", riversideImage, SchemeStyle.Dark)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun editStationEditedLargeText() = showEditStation("edit_station_edited_200", riversideImage)
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun editStationEditedRightToLeft() = showEditStation("edit_station_edited_rtl", riversideImage)
+
+    /** A station from the Icecast directory, every field edited, as the design's last phone. */
+    @Test
+    fun editStationIcecast() =
+        showEditStation("edit_station_icecast", StationEditScreenTest.NIGHT_OWL_EDIT)
+
+    @Test
+    fun editStationIcecastDark() =
+        showEditStation(
+            "edit_station_icecast_dark",
+            StationEditScreenTest.NIGHT_OWL_EDIT,
+            SchemeStyle.Dark,
+        )
+
+    @Test
+    @Config(fontScale = 2f)
+    fun editStationIcecastLargeText() =
+        showEditStation("edit_station_icecast_200", StationEditScreenTest.NIGHT_OWL_EDIT)
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun editStationIcecastRightToLeft() =
+        showEditStation("edit_station_icecast_rtl", StationEditScreenTest.NIGHT_OWL_EDIT)
+
+    /** Edit station for the station [edit] edits, Riverside without one, captured as [name]. */
+    private fun showEditStation(
+        name: String,
+        edit: StationEdit? = null,
+        style: SchemeStyle = SchemeStyle.Light,
+    ) {
+        graph.stations.put(StationEditScreenTest.RIVERSIDE, StationEditScreenTest.NIGHT_OWL)
+        edit?.let(graph.stationEdits::put)
+        show(Destination.EditStation(edit?.stationId ?: StationEditScreenTest.RIVERSIDE.id), style)
+        capture(name)
     }
 
     @Test
