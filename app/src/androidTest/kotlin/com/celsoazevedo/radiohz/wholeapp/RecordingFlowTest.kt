@@ -38,8 +38,10 @@ import com.celsoazevedo.radiohz.testing.catchActivities
 import com.celsoazevedo.radiohz.testing.chooseHistoryTab
 import com.celsoazevedo.radiohz.testing.closeNowPlaying
 import com.celsoazevedo.radiohz.testing.execSql
+import com.celsoazevedo.radiohz.testing.fixture
 import com.celsoazevedo.radiohz.testing.hasPane
 import com.celsoazevedo.radiohz.testing.inPlayer
+import com.celsoazevedo.radiohz.testing.liveStream
 import com.celsoazevedo.radiohz.testing.openHistory
 import com.celsoazevedo.radiohz.testing.openNowPlaying
 import com.celsoazevedo.radiohz.testing.openPopularWorldwide
@@ -154,6 +156,37 @@ class RecordingFlowTest {
                 formatDuration(resources, recording.duration),
             ),
         )
+    }
+
+    /**
+     * A station whose AAC changes its format within the connection (docs/playback.md, conversion,
+     * and messages): its recording goes on converted, to Opus, from the change, and the frame says
+     * so in a long message whose Settings opens Settings › Recording options.
+     */
+    @Test
+    fun aStationThatChangesItsFormatSaysItsRecordingsAreConverted() {
+        val station = app.givenStation(1, "Changing FM")
+        val changing = fixture("aac-change.aac")
+        app.streams.answer("/station-1.aac") {
+            liveStream(it, changing, WholeApp.LC_BYTES_PER_SECOND)
+        }
+        app.openApp()
+        app.play(station)
+        app.waitFor("Record available") {
+            app.player.state.value.recording == RecordingState.Available
+        }
+        app.onMain { app.player.startRecording() }
+
+        compose.waitForText(app.string(R.string.message_format_changes_converted), millis = 30_000)
+        compose
+            .onNode(hasText(app.string(R.string.menu_settings)) and hasClickAction())
+            .performClick()
+        compose.showsPage(Destination.RecordingOptions)
+        app.waitFor("the converted file") {
+            app.rows("SELECT format, converted_from FROM recordings WHERE in_progress = 1") ==
+                listOf(listOf("opus", "aac"))
+        }
+        app.onMain { app.player.stopRecording() }
     }
 
     /**

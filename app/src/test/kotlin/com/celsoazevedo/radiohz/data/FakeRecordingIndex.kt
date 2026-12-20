@@ -3,6 +3,8 @@ package com.celsoazevedo.radiohz.data
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
+import com.celsoazevedo.radiohz.data.model.SourceFormat
+import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.data.validation.RecordingFileName
 import com.celsoazevedo.radiohz.data.validation.recordingFileName
 import com.celsoazevedo.radiohz.testing.Reads
@@ -55,6 +57,7 @@ class FakeRecordingIndex(private val stations: FakeStationRepository = FakeStati
         volume: String,
         uri: String,
         fileName: String,
+        convertedFrom: SourceFormat?,
     ): Long {
         val station =
             checkNotNull(stations.storedOrNull(stationId)) {
@@ -75,6 +78,7 @@ class FakeRecordingIndex(private val stations: FakeStationRepository = FakeStati
                     inProgress = true,
                     place = place,
                     volume = volume,
+                    convertedFrom = convertedFrom,
                 )
         }
         return id
@@ -122,6 +126,16 @@ class FakeRecordingIndex(private val stations: FakeStationRepository = FakeStati
             .first()
             .firstOrNull { recordingFileName(file.startedAt, it.name, file.extension) == file.name }
             ?.id
+
+    /** What the recorder has learned of each station's recordings, by station ID. */
+    val stationConversions = MutableStateFlow<Map<String, StationConversion>>(emptyMap())
+
+    override suspend fun conversions(): List<StationConversion> =
+        stationConversions.value.values.toList()
+
+    override suspend fun saveConversion(conversion: StationConversion) = stationConversions.update {
+        it + (conversion.stationId to conversion)
+    }
 
     private fun List<Recording>.newestFirst() =
         sortedWith(compareByDescending<Recording> { it.startedAt }.thenByDescending { it.id })

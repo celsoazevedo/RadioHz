@@ -3,6 +3,8 @@ package com.celsoazevedo.radiohz.data
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
+import com.celsoazevedo.radiohz.data.model.SourceFormat
+import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.data.validation.RecordingFileName
 import java.time.Instant
 import kotlin.time.Duration
@@ -21,7 +23,8 @@ interface RecordingRepository {
 interface RecordingIndex : RecordingRepository {
     /**
      * Adds the recording in progress, once its file exists, saved in [place] on the storage
-     * [volume] (docs/data.md, schema). Returns its ID.
+     * [volume] (docs/data.md, schema), converted from [convertedFrom], or null for a copy. Returns
+     * its ID.
      */
     suspend fun add(
         stationId: String,
@@ -31,6 +34,7 @@ interface RecordingIndex : RecordingRepository {
         volume: String,
         uri: String,
         fileName: String,
+        convertedFrom: SourceFormat? = null,
     ): Long
 
     /**
@@ -61,4 +65,10 @@ interface RecordingIndex : RecordingRepository {
 
     /** The ID of a stored station whose name gives the recording [file] its name, or null. */
     suspend fun stationOf(file: RecordingFileName): String?
+
+    /** What the recorder has learned of each station's recordings (docs/data.md, schema). */
+    suspend fun conversions(): List<StationConversion>
+
+    /** Keeps [conversion] for its station, in place of what was kept for it. */
+    suspend fun saveConversion(conversion: StationConversion)
 }

@@ -106,14 +106,19 @@ class DatabaseRescueTest {
     }
 
     /**
-     * A copy of version 1, which had no edits of stations, kept aside for damage in a cache before
-     * it was migrated, loses nothing for the table it does not have, and nothing is said.
+     * A copy of version 1, kept aside for damage in a cache before it was migrated, had no edits of
+     * stations, no record of the stations whose recordings are converted, and no format converted
+     * from: it loses nothing for them, its recordings come back as converted from nothing, and
+     * nothing is said.
      */
     @Test
-    fun aCopyOfVersionOneLosesNothingForItsMissingEdits() = runTest {
+    fun aCopyOfVersionOneLosesNothingForWhatVersionTwoAdded() = runTest {
         filled(favourites = 5, listEntries = 3_000)
         rawDatabase {
+            execSQL(recording(1, null))
             execSQL("DROP TABLE station_edits")
+            execSQL("DROP TABLE station_conversions")
+            execSQL("ALTER TABLE recordings DROP COLUMN converted_from")
             version = 1
         }
         damageLeaf("list_entries")
@@ -122,9 +127,34 @@ class DatabaseRescueTest {
             assertEquals(5, favouriteDao().idsInYourOrder().size)
             assertEquals(200, count("tracks"))
             assertEquals(0, count("station_edits"))
+            assertEquals(listOf(1L to null), convertedFrom())
             close()
         }
         assertTrue("Kept aside", File(context.noBackupFilesDir, "$FILE.corrupt").exists())
+        assertEquals(emptyList<Rescued>(), told)
+    }
+
+    /**
+     * A recording comes back with the format it was converted from, one the app does not know as
+     * none, and the recording kept. What was learned of each station's recordings is not read back:
+     * it is learned again.
+     */
+    @Test
+    fun aRecordingComesBackWithTheFormatItWasConvertedFrom() = runTest {
+        filled(favourites = 5, listEntries = 3_000)
+        rawDatabase {
+            execSQL(recording(1, "aac_plus"))
+            execSQL(recording(2, null))
+            execSQL(recording(3, "alac"))
+            execSQL("INSERT INTO station_conversions VALUES (?, 1, 2, 0)", arrayOf(testId(1)))
+        }
+        damageLeaf("list_entries")
+
+        open().run {
+            assertEquals(listOf(1L to "aac_plus", 2L to null, 3L to null), convertedFrom())
+            assertEquals(0, count("station_conversions"))
+            close()
+        }
         assertEquals(emptyList<Rescued>(), told)
     }
 
@@ -358,6 +388,25 @@ class DatabaseRescueTest {
         }
 
     private fun String.number() = substringAfterLast('-').toInt()
+
+    /** Each recording's ID with the format it was converted from, as stored. */
+    private fun RadioHzDatabase.convertedFrom(): List<Pair<Long, String?>> =
+        openHelper.writableDatabase
+            .query("SELECT id, converted_from FROM recordings ORDER BY id")
+            .use {
+                buildList {
+                    while (it.moveToNext()) add(it.getLong(0) to it.getString(1))
+                }
+            }
+
+    /**
+     * A statement that adds a recording [id] of the first favourite, converted from [from], or a
+     * copy.
+     */
+    private fun recording(id: Long, from: String?) =
+        "INSERT INTO recordings VALUES ($id, '${testId(1)}', ${now.toEpochMilli()}, 60000, " +
+            "1000000, 'opus', 'content://media/$id', '$id.opus', 0, 'phone', " +
+            "'external_primary', ${from?.let { "'$it'" } ?: "NULL"})"
 
     /**
      * The app's database, closed, with [favourites] favourites, the first of them a station the

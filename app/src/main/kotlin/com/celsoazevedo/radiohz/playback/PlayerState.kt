@@ -199,6 +199,22 @@ enum class PlayerMessage {
     FolderNotAvailable,
 
     /**
+     * The station changed its audio format within one connection, so its recordings are converted,
+     * this one from the change and every later one from the start; told twice at most for each
+     * station (docs/playback.md, pause, reconnects and format changes).
+     */
+    FormatChangesConverted,
+
+    /**
+     * A copy cannot hold the station's audio format, so its recordings are converted to Opus, AAC
+     * or FLAC, the converted format named, each a message of its own; told once for each station,
+     * and never while Settings says Always convert (docs/playback.md, conversion).
+     */
+    ConvertedToOpus,
+    ConvertedToAac,
+    ConvertedToFlac,
+
+    /**
      * The settings were found damaged, as a device transfer can leave them, and replaced by the
      * defaults (docs/data.md, damage to each store). The settings store sends it, not the player;
      * it is kept and shown with the player's messages.

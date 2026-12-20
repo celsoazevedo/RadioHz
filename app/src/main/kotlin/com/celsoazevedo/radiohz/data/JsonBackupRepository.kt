@@ -125,6 +125,8 @@ internal object BackupCoverage {
             "refresh_times" to "When caches were filled, which a new device has not done",
             "refresh_failures" to "Failed updates of a cache, which a new device has not had",
             "recordings" to "Recordings and their index are never in a backup",
+            "station_conversions" to
+                "What the recorder learned of each station's recordings: learned again",
             "logos" to "Images are never in a backup",
             "icecast_entries" to "The Icecast directory's list: downloaded again when it is on",
             "icecast_search" to "The text index of the Icecast directory's list",

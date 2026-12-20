@@ -70,7 +70,7 @@ class QueryPlanTest {
             "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 100) " +
                 "INSERT INTO recordings SELECT i, printf('00000000-0000-4000-8000-%012d', i), " +
                 "i * 1000, 60000, 1000000, 'mp3', 'content://media/' || i, i || '.mp3', 0, " +
-                "'phone', 'external_primary' FROM n",
+                "'phone', 'external_primary', NULL FROM n",
         )
         // The Icecast directory's list, as many entries with a stream address as it has.
         db.execSQL(
@@ -427,6 +427,20 @@ class QueryPlanTest {
     @Test
     fun recordingsAreReadNewestFirstByTheirIndex() {
         assertPlan(RecordingDao.RECORDINGS, uses = listOf("index_recordings_started_at"))
+    }
+
+    /**
+     * What is learned of each station's recordings is read whole, once, as the recorder is built: a
+     * row for each station whose format changed or which was told of, never more than the stations
+     * recorded.
+     */
+    @Test
+    fun theConversionsAreReadWholeOnlyTheirTable() {
+        assertPlan(
+            RecordingDao.CONVERSIONS,
+            uses = emptyList(),
+            scans = setOf("station_conversions"),
+        )
     }
 
     @Test

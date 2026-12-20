@@ -189,7 +189,7 @@ class SchemaTest {
                 "INSERT INTO sessions VALUES (1, 'a', 0, NULL, 0, 0)",
                 "INSERT INTO tracks VALUES (1, 'a', NULL, 0, 'Song', NULL, NULL)",
                 "INSERT INTO recordings VALUES (1, 'a', 0, 0, 0, 'mp3', 'content://media/1', " +
-                    "'a.mp3', 0, 'phone', 'external_primary')",
+                    "'a.mp3', 0, 'phone', 'external_primary', NULL)",
                 "INSERT INTO list_entries VALUES (1, 0, 'a')",
             )
         insertStation("a")
@@ -353,7 +353,7 @@ class SchemaTest {
         val HASHES =
             mapOf(
                 1 to "5a43c3feeb2307a9b0406b59a4fb59d0",
-                2 to "f9431b8321bdf630931cf56f2a00608a",
+                2 to "ee930dd2e72282d46af66444b43d6468",
             )
 
         const val PAGE = "LIMIT 50 OFFSET 0"

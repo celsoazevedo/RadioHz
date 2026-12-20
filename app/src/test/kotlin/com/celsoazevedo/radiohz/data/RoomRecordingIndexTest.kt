@@ -4,6 +4,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
+import com.celsoazevedo.radiohz.data.model.SourceFormat
+import com.celsoazevedo.radiohz.data.model.StationConversion
 import java.time.Instant
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -92,6 +94,64 @@ class RoomRecordingIndexTest {
 
         assertEquals(RecordingFormat.Mp3, index.recordings.first().single().format)
         assertEquals(0.seconds, index.recordings.first().single().duration)
+    }
+
+    /**
+     * The format a recording was converted from is stored as text, never as a name in the code, and
+     * a value the app does not know reads as none.
+     */
+    @Test
+    fun theFormatConvertedFromIsStoredAsText() = runTest {
+        database.stationDao().upsert(listOf(stationRow(1)))
+        for (format in SourceFormat.entries) {
+            index.add(
+                testStationId(1),
+                start,
+                RecordingFormat.Opus,
+                RecordingPlace.Phone,
+                "external_primary",
+                URI,
+                "a.opus",
+                convertedFrom = format,
+            )
+        }
+        val stored =
+            database.openHelper.readableDatabase
+                .query("SELECT converted_from FROM recordings ORDER BY id")
+                .use { buildList { while (it.moveToNext()) add(it.getString(0)) } }
+
+        assertEquals(listOf("mp3", "aac", "aac_plus", "vorbis", "opus", "flac", "other"), stored)
+        assertEquals(
+            SourceFormat.entries,
+            index.recordings.first().sortedBy { it.id }.map { it.convertedFrom },
+        )
+
+        database.openHelper.writableDatabase.execSQL(
+            "UPDATE recordings SET converted_from = 'alac'",
+        )
+
+        assertEquals(
+            List(SourceFormat.entries.size) { null },
+            index.recordings.first().map { it.convertedFrom },
+        )
+    }
+
+    /**
+     * What is learned of a station's recordings is kept by its ID alone: for a station with no row,
+     * and when the sweep that Clear cache and pruning run deletes the station's row.
+     */
+    @Test
+    fun aConversionIsKeptWithoutItsStationsRow() = runTest {
+        database.stationDao().upsert(listOf(stationRow(1)))
+        val swept = StationConversion(testStationId(1), changesFormat = true, changeMessages = 2)
+        val never = StationConversion(testStationId(2), conversionMessages = 1)
+        index.saveConversion(swept)
+        index.saveConversion(never)
+
+        database.stationDao().deleteUnusedStations(null)
+
+        assertEquals(null, database.stationDao().stationEntity(testStationId(1)))
+        assertEquals(setOf(swept, never), index.conversions().toSet())
     }
 
     private companion object {

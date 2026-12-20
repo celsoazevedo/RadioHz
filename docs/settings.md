@@ -84,7 +84,7 @@ The settings store also keeps the player's messages that no screen has shown yet
 
 | Key | Type | Values |
 |---|---|---|
-| `pending_messages` | String set | `low_space`, `recording_not_started`, `recording_lost`, `recording_interrupted`, `stopped_after_6_hours`, `stopped_after_12_hours`, `stopped_after_24_hours`, `stopped_after_48_hours`, `sd_card_not_available`, `usb_drive_not_available`, `folder_not_available`, and `settings_reset`, which the store itself writes into the defaults that replace a damaged file ([data.md](data.md#damage-to-each-store)); absent when none is pending |
+| `pending_messages` | String set | `low_space`, `recording_not_started`, `recording_lost`, `recording_interrupted`, `stopped_after_6_hours`, `stopped_after_12_hours`, `stopped_after_24_hours`, `stopped_after_48_hours`, `sd_card_not_available`, `usb_drive_not_available`, `folder_not_available`, `format_changes_converted`, `converted_to_opus`, `converted_to_aac`, `converted_to_flac`, and `settings_reset`, which the store itself writes into the defaults that replace a damaged file ([data.md](data.md#damage-to-each-store)); absent when none is pending |
 
 ## Rules
 
