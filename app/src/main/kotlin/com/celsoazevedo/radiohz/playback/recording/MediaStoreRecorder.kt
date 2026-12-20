@@ -144,6 +144,9 @@ internal class MediaStoreRecorder(
         /** The session of the recording's file before this one, until this one's file is made. */
         @Volatile var previous: Session? = null,
     ) {
+        /** Whether a later file of the recording has taken over from this one; under the lock. */
+        var followed = false
+
         /** Captured frames, waiting for the writer, which takes them all each time it wakes. */
         val frames = Channel<Queued>(Channel.UNLIMITED)
 
@@ -544,6 +547,7 @@ internal class MediaStoreRecorder(
                 previous = recording,
             )
         session = next
+        recording.followed = true
         recording.frames.close()
         recording.wake.close()
         enqueue(next, frame, frameFormat)
@@ -586,13 +590,12 @@ internal class MediaStoreRecorder(
         writing.incrementAndGet()
         try {
             recovery.join()
-            // The next file of a recording goes where the one before went.
-            val previous = recording.previous
+            // The next file of a recording goes where the one before went, if that one was made.
+            val made = recording.previous?.target
             recording.previous = null
             // Where it goes is read now, off the main thread, as the settings stand at Record.
-            val target =
-                previous?.target ?: places.target(settings.firstOrNull() ?: recording.settings)
-            make(recording, target, first = previous == null)
+            val target = made ?: places.target(settings.firstOrNull() ?: recording.settings)
+            make(recording, target, first = made == null)
         } finally {
             writing.decrementAndGet()
         }
@@ -600,7 +603,8 @@ internal class MediaStoreRecorder(
 
     /**
      * Makes the file of [recording] where [target] says, writes it and publishes it. A recording
-     * that goes to the phone in place of the storage chosen says so once its [first] file is made.
+     * that goes to the phone in place of the storage chosen says so once its [first] file is made:
+     * the first of its files to be made, as one before may not have been.
      */
     private suspend fun make(recording: Session, target: Target, first: Boolean) {
         val files = target.files
@@ -610,9 +614,11 @@ internal class MediaStoreRecorder(
                 recording.station.name,
                 storedFormat(recording.writer.format),
             )
-        val created =
-            if (files.freeSpaceBytes() < MIN_FREE_BYTES) null
-            else files.create(name, recording.writer.format.mimeType)
+        if (files.freeSpaceBytes() < MIN_FREE_BYTES) {
+            recording.frames.cancel()
+            return notStarted(recording, first, PlayerMessage.LowSpace)
+        }
+        val created = files.create(name, recording.writer.format.mimeType)
         val descriptor = created?.let { files.open(it.uri) }
         if (created == null || descriptor == null) {
             created?.let { files.delete(it.uri) }
@@ -661,12 +667,21 @@ internal class MediaStoreRecorder(
 
     /**
      * The file of [recording] could not be made: a recording that could not start, or, for a file
-     * after the [first], one that stops as when its file cannot be written.
+     * after the [first] made, one that stops with [stopped]: [PlayerMessage.LowSpace] for want of
+     * space, otherwise as when its file cannot be written. Once a later file of the recording has
+     * taken over from it, nothing is said: the recording goes on there.
      */
-    private fun notStarted(recording: Session, first: Boolean) {
-        val message =
-            if (first) PlayerMessage.RecordingNotStarted else PlayerMessage.RecordingInterrupted
-        if (session === recording) end(recording, message) else send(message)
+    private fun notStarted(
+        recording: Session,
+        first: Boolean,
+        stopped: PlayerMessage = PlayerMessage.RecordingInterrupted,
+    ) {
+        val message = if (first) PlayerMessage.RecordingNotStarted else stopped
+        synchronized(lock) {
+            if (session === recording) return end(recording, message)
+            if (recording.followed) return
+        }
+        send(message)
     }
 
     /**
