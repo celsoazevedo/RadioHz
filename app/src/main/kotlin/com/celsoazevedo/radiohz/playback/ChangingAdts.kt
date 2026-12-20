@@ -11,6 +11,7 @@ import androidx.media3.extractor.ExtractorInput
 import androidx.media3.extractor.ExtractorOutput
 import androidx.media3.extractor.ForwardingExtractorInput
 import androidx.media3.extractor.ForwardingExtractorOutput
+import androidx.media3.extractor.ForwardingTrackOutput
 import androidx.media3.extractor.PositionHolder
 import androidx.media3.extractor.TrackOutput
 import androidx.media3.extractor.ts.AdtsExtractor
@@ -64,12 +65,22 @@ internal class ChangingAdtsExtractor : Extractor {
 
     override fun getUnderlyingImplementation(): Extractor = adts.underlyingImplementation
 
-    /** [output], with each audio track the extractor makes in it a [ChangingAdtsTrack]. */
+    /**
+     * [output], with the extractor's audio track in it a [ChangingAdtsTrack], told of each ID3 tag
+     * its reader puts on its metadata track, which it makes after the audio track
+     * (`AdtsReader.createTracks`).
+     */
     private fun changing(output: ExtractorOutput) =
         object : ForwardingExtractorOutput(output) {
+            private var audio: ChangingAdtsTrack? = null
+
             override fun track(id: Int, type: Int): TrackOutput {
                 val track = super.track(id, type)
-                return if (type == C.TRACK_TYPE_AUDIO) ChangingAdtsTrack(track, reads) else track
+                return when (type) {
+                    C.TRACK_TYPE_AUDIO -> ChangingAdtsTrack(track, reads).also { audio = it }
+                    C.TRACK_TYPE_METADATA -> audio?.tags(track) ?: track
+                    else -> track
+                }
             }
         }
 }
@@ -153,9 +164,11 @@ private class Reads {
  * A damaged header is no change. Media3 takes a header for a frame wherever it finds a sync word
  * after the frame before, checking neither its fields nor its CRC once it has found the first frame
  * (`AdtsReader.findNextSample`), so after a frame whose length is wrong it may take bytes of audio
- * for one. So only a header that starts where the frame before it ends, by that frame's length, and
- * names a sampling frequency in ADTS's table and a channel configuration of 1 to 7, changes the
- * format.
+ * for one. So only a header that starts where the frame before it ends, by that frame's length, or
+ * where ID3 tags that start there end, and names a sampling frequency in ADTS's table and a channel
+ * configuration of 1 to 7, changes the format. Media3's reader skips such a tag by the size in its
+ * header and 10 bytes for the header, without a footer (`AdtsReader.parseId3Header`), and puts it
+ * on its metadata track as one sample of that size ([tags]).
  */
 @OptIn(UnstableApi::class)
 private class ChangingAdtsTrack(private val track: TrackOutput, private val reads: Reads) :
@@ -173,8 +186,8 @@ private class ChangingAdtsTrack(private val track: TrackOutput, private val read
     private var frameStarts = true
 
     /**
-     * Where in the stream the next frame's header starts if the last frame's length is right, or
-     * null when the last frame's header was not found.
+     * Where in the stream the next frame's header starts if the last frame's length is right and
+     * nothing but whole ID3 tags follows it, or null when the last frame's header was not found.
      */
     private var nextHeader: Long? = null
 
@@ -207,6 +220,24 @@ private class ChangingAdtsTrack(private val track: TrackOutput, private val read
         format?.let { shiftUs += frameUs(it) - media3FrameUs }
         frameStarts = true
     }
+
+    /**
+     * The reader's metadata [track], where it puts each ID3 tag it skips, whole, as one sample: a
+     * frame's header right after tags that start where the frame before ends follows it.
+     */
+    fun tags(track: TrackOutput): TrackOutput =
+        object : ForwardingTrackOutput(track) {
+            override fun sampleMetadata(
+                timeUs: Long,
+                flags: Int,
+                size: Int,
+                offset: Int,
+                cryptoData: TrackOutput.CryptoData?,
+            ) {
+                super.sampleMetadata(timeUs, flags, size, offset, cryptoData)
+                nextHeader = nextHeader?.plus(size)
+            }
+        }
 
     /** A frame's audio starts at [data]'s position: reads its header, before it. */
     private fun frameStarts(data: ParsableByteArray) {
