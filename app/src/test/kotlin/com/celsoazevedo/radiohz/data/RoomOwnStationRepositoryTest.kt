@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.data
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.db.RecordingEntity
 import com.celsoazevedo.radiohz.data.db.SessionEntity
+import com.celsoazevedo.radiohz.data.db.StationConversionEntity
 import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.db.TrackEntity
 import com.celsoazevedo.radiohz.data.image.OwnLogos
@@ -158,6 +159,23 @@ class RoomOwnStationRepositoryTest {
             repository.sameAddress("https://a.example/live", except = own).map { it.name },
         )
         assertEquals(emptyList<Any>(), repository.sameAddress("not an address"))
+    }
+
+    /**
+     * A deleted station of the user's takes its record of converted recordings with it, as its ID
+     * never comes back; a directory station's record is kept, as that station may come back.
+     */
+    @Test
+    fun deletingAStationRemovesItsRecordOfConvertedRecordings() = runTest {
+        database.stationDao().upsert(listOf(stationRow(1)))
+        val id = repository.add("Own", "https://a.example/live", "", "")
+        val recordings = database.recordingDao()
+        recordings.upsertConversion(StationConversionEntity(id, true, 1, 0))
+        recordings.upsertConversion(StationConversionEntity(testStationId(1), true, 2, 0))
+
+        assertTrue(repository.delete(id))
+
+        assertEquals(listOf(testStationId(1)), recordings.conversions().map { it.stationId })
     }
 
     @Test
