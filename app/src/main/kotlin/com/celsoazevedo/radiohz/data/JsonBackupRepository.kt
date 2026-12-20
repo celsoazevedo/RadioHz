@@ -49,9 +49,10 @@ import okio.source
 /**
  * The backup format this version writes, and the newest it reads. Version 2 gave each station its
  * source; a station of version 1 is radio-browser's. Version 3 gave the header the types the file
- * holds ([BackupType]); a file of an older version holds them all.
+ * holds ([BackupType]); a file of an older version holds every type it had. Version 4 added the
+ * user's edits of stations ([BackupType.StationEdits]), which no older file holds.
  */
-internal const val BACKUP_VERSION = 3
+internal const val BACKUP_VERSION = 4
 
 /**
  * The cap on one record of a backup file, enforced while reading: 1 MB, room for a station the user
@@ -80,6 +81,7 @@ private val STORED_TYPES =
     mapOf(
         BackupType.Favourites to "favourites",
         BackupType.OwnStations to "own_stations",
+        BackupType.StationEdits to "station_edits",
         BackupType.History to "history",
         BackupType.Tracks to "tracks",
         BackupType.Settings to "settings",
@@ -148,8 +150,9 @@ internal object BackupCoverage {
 
 /**
  * One record of the backup file. The file is one JSON array of records: the header first, then the
- * settings, the stations, the favourites, the sessions and the tracks, so that a record comes after
- * the station and session it refers to. Times are milliseconds since the epoch (UTC).
+ * settings, the stations, the user's edits of stations, the favourites, the sessions and the
+ * tracks, so that a record comes after the station and session it refers to. Times are milliseconds
+ * since the epoch (UTC).
  */
 @Serializable
 internal sealed interface BackupRecord {
@@ -175,6 +178,21 @@ internal sealed interface BackupRecord {
     data class Station(
         val station: ApiStation,
         val source: String? = null,
+        val logo: String? = null,
+    ) : BackupRecord
+
+    /**
+     * The user's edit of the station with [stationId] (docs/data.md, station edits): each of
+     * [name], [favicon] and [homepage] only when edited, an empty [homepage] for none. A logo that
+     * is an image from the phone is the image itself, [logo], WebP in Base64, and no [favicon].
+     */
+    @Serializable
+    @SerialName("station_edit")
+    data class StationEdit(
+        @SerialName("station_id") val stationId: String,
+        val name: String? = null,
+        val favicon: String? = null,
+        val homepage: String? = null,
         val logo: String? = null,
     ) : BackupRecord
 
@@ -240,6 +258,7 @@ internal class JsonBackupRepository(
         return mapOf(
             BackupType.Favourites to counts.favourites,
             BackupType.OwnStations to counts.ownStations,
+            BackupType.StationEdits to counts.stationEdits,
             BackupType.History to counts.sessions,
             BackupType.Tracks to counts.tracks,
         )
@@ -291,8 +310,9 @@ internal class JsonBackupRepository(
     /**
      * Writes the records of [types] to [writer], with [stored] as the settings, history in one
      * transaction, with its progress: the records written of those counted in that transaction. The
-     * stations written are those the records written refer to, and the stations the user added when
-     * [types] holds them. A track keeps its session only when the listening history goes too.
+     * stations written are those the records written refer to, as their sources have them, and the
+     * stations the user added when [types] holds them. A track keeps its session only when the
+     * listening history goes too.
      */
     private suspend fun writeRecords(
         writer: Writer,
@@ -310,6 +330,7 @@ internal class JsonBackupRepository(
         val favourites = BackupType.Favourites in types
         val history = BackupType.History in types
         val tracks = BackupType.Tracks in types
+        val edits = BackupType.StationEdits in types
         write(
             BackupRecord.Header(
                 BACKUP_VERSION,
@@ -322,12 +343,15 @@ internal class JsonBackupRepository(
             val counts = dao.counts()
             records =
                 written +
-                    dao.stationCount(own, favourites, history, tracks) +
+                    dao.stationCount(own, favourites, history, tracks, edits) +
+                    (if (edits) counts.stationEdits else 0) +
                     (if (favourites) counts.favourites else 0) +
                     (if (history) counts.sessions else 0) +
                     (if (tracks) counts.tracks else 0)
             forEachRow(
-                { after, limit -> dao.stations(after, limit, own, favourites, history, tracks) },
+                { after, limit ->
+                    dao.stations(after, limit, own, favourites, history, tracks, edits)
+                },
                 { it.id },
                 "",
             ) {
@@ -343,6 +367,22 @@ internal class JsonBackupRepository(
                     isOwnLogo(it.favicon) ->
                         write(BackupRecord.Station(station.copy(favicon = ""), it.source))
                     else -> write(BackupRecord.Station(station, it.source))
+                }
+            }
+            if (edits) {
+                forEachRow(dao::stationEdits, { it.stationId }, "") {
+                    // A logo from the phone goes as the image itself, as a station's does.
+                    val logo = it.favicon?.let { favicon -> ownLogos.read(favicon) }
+                    val favicon = it.favicon?.takeUnless(::isOwnLogo)
+                    write(
+                        BackupRecord.StationEdit(
+                            it.stationId,
+                            it.name,
+                            favicon,
+                            it.homepage,
+                            logo?.let(Base64.getEncoder()::encodeToString),
+                        ),
+                    )
                 }
             }
             if (favourites) {
@@ -505,6 +545,7 @@ internal class JsonBackupRepository(
                             BackupType.OwnStations.takeIf {
                                 sourceOf(record, header.version) == StoredSource.OWN
                             }
+                        is BackupRecord.StationEdit -> BackupType.StationEdits
                         is BackupRecord.Favourite -> BackupType.Favourites
                         is BackupRecord.Session -> BackupType.History
                         is BackupRecord.Track -> BackupType.Tracks
@@ -690,11 +731,14 @@ internal class JsonBackupRepository(
     }
 }
 
-/** The types the file with [header] holds: those it lists, or, with no list, every type. */
+/**
+ * The types the file with [header] holds: those it lists, or, with no list, as in versions 1 and 2,
+ * every type but the user's edits of stations, which came in version 4.
+ */
 private fun typesOf(header: BackupRecord.Header): Set<BackupType> =
     header.types
         ?.mapNotNull { stored -> STORED_TYPES.entries.firstOrNull { it.value == stored }?.key }
-        ?.toSet() ?: BackupType.entries.toSet()
+        ?.toSet() ?: (BackupType.entries.toSet() - BackupType.StationEdits)
 
 /**
  * The source of a station [record] of a file of [version]: radio-browser's for version 1, which had
@@ -784,19 +828,19 @@ private const val BATCH = 500
 
 /**
  * Writes imported records of [types], inside the import's transaction, and keeps the file's
- * [settings]. Favourites, history and tracks of the file take the place of the phone's; the
- * stations the user added are added to the phone's. A record of a type not imported is passed over.
- * Every station ID, address and text goes through the same checks as data from the network; a
- * record that fails them, refers to a station or session not imported before it, is dated before
- * the epoch or more than a day after the import ([RecordChecks], as the rescue of a damaged
- * database checks), is a session that ends or was last heard before it started, is a session whose
- * ID an imported one has, is a station whose source is not one the app knows, or is a station the
- * user added whose ID is not of the form the app gives those, is refused alone. A station the user
- * added comes as one of theirs when they are imported; otherwise the phone's own row of it stands
- * for it, and with none it comes only once an imported record refers to it. A track keeps the
- * session it names only when it was heard on that session's station within its time. A station of a
- * file of [version] 1 is radio-browser's; from version 2 a station without its source makes the
- * file not a backup. More settings records than their cap make the file too large.
+ * [settings]. Favourites, history, tracks and the user's edits of stations of the file take the
+ * place of the phone's; the stations the user added are added to the phone's. A record of a type
+ * not imported is passed over. Every station ID, address and text goes through the same checks as
+ * data from the network; a record that fails them, refers to a station or session not imported
+ * before it, is dated before the epoch or more than a day after the import ([RecordChecks], as the
+ * rescue of a damaged database checks), is a session that ends or was last heard before it started,
+ * is a session whose ID an imported one has, is a station whose source is not one the app knows, or
+ * is a station the user added whose ID is not of the form the app gives those, is refused alone. A
+ * station the user added comes as one of theirs when they are imported; otherwise the phone's own
+ * row of it stands for it, and with none it comes only once an imported record refers to it. A
+ * track keeps the session it names only when it was heard on that session's station within its
+ * time. A station of a file of [version] 1 is radio-browser's; from version 2 a station without its
+ * source makes the file not a backup. More settings records than their cap make the file too large.
  *
  * Rows are written [BATCH] at a time: a database call for each of 100,000 tracks took most of a
  * minute on a phone. What waits is written whenever a record of another kind comes, which may refer
@@ -819,6 +863,9 @@ private class ImportWriter(
 
     /** Those of [stations] the phone did not have, which this import added. */
     private val added = mutableListOf<String>()
+
+    /** The stations whose edits this import wrote, by ID. */
+    private val edited = HashSet<String>()
 
     /** Each session imported, by its ID in the file. */
     private val sessions = HashMap<Long, ImportedSession>()
@@ -870,14 +917,15 @@ private class ImportWriter(
     }
 
     /**
-     * Deletes the logos this import kept that no station the user added names: those of
-     * [unreferred], or all after a failure, whose transaction kept none of the file's stations. One
-     * that cannot be deleted, or a database that cannot be read, leaves them for the next start.
+     * Deletes the logos this import kept that no station the user added and no edit names: those of
+     * [unreferred] and of edits refused, or all after a failure, whose transaction kept none of the
+     * file's stations. One that cannot be deleted, or a database that cannot be read, leaves them
+     * for the next start.
      */
     suspend fun removeLogos() {
         if (storedLogos.isEmpty()) return
         try {
-            val used = database.stationDao().ownFavicons().toSet()
+            val used = database.stationDao().keptFavicons().toSet()
             ownLogos.delete(storedLogos.filterNot { it in used })
         } catch (_: Exception) {
             // Removed at the next start, with every logo no station names.
@@ -885,14 +933,15 @@ private class ImportWriter(
     }
 
     /**
-     * Deletes the phone's records of the types imported that the file's replace: tracks, sessions
-     * and favourites. Sessions deleted while the tracks stay leave those tracks without a session,
-     * as the database's link from a track to its session clears.
+     * Deletes the phone's records of the types imported that the file's replace: tracks, sessions,
+     * favourites and the user's edits of stations. Sessions deleted while the tracks stay leave
+     * those tracks without a session, as the database's link from a track to its session clears.
      */
     suspend fun deleteReplaced() {
         if (BackupType.Tracks in types) database.historyDao().deleteTracks()
         if (BackupType.History in types) database.historyDao().deleteSessions()
         if (BackupType.Favourites in types) dao.deleteFavourites()
+        if (BackupType.StationEdits in types) dao.deleteStationEdits()
     }
 
     suspend fun write(record: BackupRecord) {
@@ -927,6 +976,10 @@ private class ImportWriter(
                 }
                 waitingStations += station
                 stations[station.id] = station.id
+            }
+            is BackupRecord.StationEdit -> {
+                editStation(record)
+                return
             }
             is BackupRecord.Favourite -> {
                 if (BackupType.Favourites !in types) return
@@ -998,6 +1051,25 @@ private class ImportWriter(
     }
 
     /**
+     * Writes [record], the user's edit of a station imported before it, as one made on the phone is
+     * ([editOf]), when the edits are imported: an edit of a station the user added, of a station
+     * not imported, or of one edited before in the file, is refused alone. Its logo from the phone
+     * is checked and kept as a station's is ([ownLogo]); one refused leaves the station's logo as
+     * its source has it. Edits are few, made by hand, so each is written as it comes.
+     */
+    private suspend fun editStation(record: BackupRecord.StationEdit) {
+        if (BackupType.StationEdits !in types) return
+        val id = stations[record.stationId] ?: return
+        if (id in edited) return
+        val station = stationRow(id)
+        if (station.source == StoredSource.OWN) return
+        val favicon = record.logo?.let { ownLogo(it) } ?: record.favicon?.let(::webAddress)
+        val edit = editOf(station, record.name, favicon, record.homepage) ?: return
+        dao.insertStationEdit(edit)
+        edited += id
+    }
+
+    /**
      * Writes the rows waiting, stations first, then favourites, sessions and tracks, so that each
      * comes after what it refers to.
      */
@@ -1040,10 +1112,10 @@ private class ImportWriter(
     }
 
     /**
-     * The phone's row of the station with [id], which an imported station record has given or the
-     * phone had already: a track's song is built for the station as History shows it. The last row
-     * read is kept, since a file's tracks come in the order they were heard, mostly several in a
-     * row from one station.
+     * The phone's row of the station with [id], as its source has it, which an imported station
+     * record has given or the phone had already: a track's song is built for the station as its
+     * stream names it, and an edit compared with it. The last row read is kept, since a file's
+     * tracks come in the order they were heard, mostly several in a row from one station.
      */
     private suspend fun stationRow(id: String): StationEntity =
         lastStation?.takeIf { it.id == id }

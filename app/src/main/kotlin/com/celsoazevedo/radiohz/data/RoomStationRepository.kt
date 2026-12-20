@@ -21,6 +21,7 @@ import com.celsoazevedo.radiohz.data.api.storedKey
 import com.celsoazevedo.radiohz.data.db.ListEntity
 import com.celsoazevedo.radiohz.data.db.ListEntryEntity
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
+import com.celsoazevedo.radiohz.data.db.StationDao
 import com.celsoazevedo.radiohz.data.db.StationEntity
 import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.model.ListKey
@@ -402,13 +403,15 @@ internal class RoomStationRepository(
     }
 
     /**
-     * The IDs of the saved stations that [list] finds, in the order a search shows them, at once
-     * and each time they change; null when [list] looks through neither the saved stations nor the
-     * Icecast directory's list. A search by name with no filter looks through both (docs/data.md,
-     * search): a saved station matches when its name holds every word of the text, in the order
-     * typed, ignoring case and accents, as radio-browser matches names, and they are sorted by name
-     * in the process's language. Neither a saved station nor an Icecast entry has a country,
-     * language or genre to match a filter.
+     * The IDs of the stations on the phone that [list] finds, in the order a search shows them, at
+     * once and each time they change; null when [list] looks through neither the stations on the
+     * phone nor the Icecast directory's list. A search by name with no filter looks through both
+     * (docs/data.md, search). The stations on the phone are the saved ones and those of
+     * radio-browser's the user gave a name ([StationDao.SEARCHED_STATIONS]): one matches when its
+     * source's name or the user's holds every word of the text, in the order typed, ignoring case
+     * and accents, as radio-browser matches names, and they are sorted by the name shown in the
+     * process's language. Neither a saved station nor an Icecast entry has a country, language or
+     * genre to match a filter.
      */
     private fun savedMatches(list: ListKey): Flow<List<String>?> {
         if (list !is ListKey.Search) return flowOf(null)
@@ -418,12 +421,18 @@ internal class RoomStationRepository(
             searchWords(list.text).map(::plainText).ifEmpty {
                 return flowOf(null)
             }
-        return dao.savedStations()
-            .map { saved ->
+        return dao.searchedStations()
+            .map { stations ->
                 val names = Collator.getInstance()
-                saved
-                    .filter { holdsInOrder(plainText(it.name), words) }
-                    .sortedWith { a, b -> names.compare(a.name, b.name) }
+                stations
+                    .filter { station ->
+                        listOfNotNull(station.name, station.editedName).any {
+                            holdsInOrder(plainText(it), words)
+                        }
+                    }
+                    .sortedWith { a, b ->
+                        names.compare(a.editedName ?: a.name, b.editedName ?: b.name)
+                    }
                     .map { it.id }
             }
             .distinctUntilChanged()

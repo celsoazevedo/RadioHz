@@ -81,8 +81,9 @@ internal class PageTransfers(
 
 /**
  * One type a backup can hold, as a checkbox row with its tonal icon: its name, and [count], how
- * many records of it there are, when it has one (all but Settings); ticked as [ticked] says, and
- * [onTick] called with its new state. Not [enabled] while a transfer runs.
+ * many records of it there are, when it has one (all but Settings); the user's edits of stations
+ * say what they hold instead. Ticked as [ticked] says, and [onTick] called with its new state. Not
+ * [enabled] while a transfer runs.
  */
 @Composable
 internal fun BackupTypeRow(
@@ -97,7 +98,12 @@ internal fun BackupTypeRow(
         label = stringResource(type.label),
         checked = ticked,
         onCheckedChange = onTick,
-        description = type.counted?.let { noun -> count?.let { formatCount(resources, noun, it) } },
+        description =
+            if (type == BackupType.StationEdits) {
+                stringResource(R.string.backup_type_station_edits_detail)
+            } else {
+                type.counted?.let { noun -> count?.let { formatCount(resources, noun, it) } }
+            },
         enabled = enabled,
         icon = type.icon,
     )
@@ -129,6 +135,7 @@ private val BackupType.label: Int
         when (this) {
             BackupType.Favourites -> R.string.backup_type_favourites
             BackupType.OwnStations -> R.string.backup_type_own_stations
+            BackupType.StationEdits -> R.string.backup_type_station_edits
             BackupType.History -> R.string.backup_type_history
             BackupType.Tracks -> R.string.backup_type_tracks
             BackupType.Settings -> R.string.backup_type_settings
@@ -141,12 +148,16 @@ private val BackupType.icon: Int
         when (this) {
             BackupType.Favourites -> R.drawable.ic_favorite
             BackupType.OwnStations -> R.drawable.ic_radio
+            BackupType.StationEdits -> R.drawable.ic_edit
             BackupType.History -> R.drawable.ic_history
             BackupType.Tracks -> R.drawable.ic_queue_music
             BackupType.Settings -> R.drawable.ic_settings
         }
 
-/** What a count of each type counts, or null for Settings, which has none. */
+/**
+ * What a count of each type counts, or null for Settings, which has none, and for the user's edits
+ * of stations, whose row says what they are instead.
+ */
 @get:PluralsRes
 private val BackupType.counted: Int?
     get() =
@@ -155,6 +166,7 @@ private val BackupType.counted: Int?
             BackupType.OwnStations -> R.plurals.favourites_stations
             BackupType.History -> R.plurals.backup_history_items
             BackupType.Tracks -> R.plurals.history_songs
+            BackupType.StationEdits,
             BackupType.Settings -> null
         }
 

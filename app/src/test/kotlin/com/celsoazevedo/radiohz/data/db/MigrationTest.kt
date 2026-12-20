@@ -1,8 +1,10 @@
 package com.celsoazevedo.radiohz.data.db
 
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.rules.SourceTree
@@ -16,6 +18,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,6 +94,55 @@ class MigrationTest {
     }
 
     /**
+     * Version 2 adds the user's edits of stations: a database of version 1 with rows in every table
+     * keeps each of them, the Icecast directory's text index still finds its entries, and the new
+     * table is there, empty, and takes an edit.
+     */
+    @Test
+    fun fromOneToTwoEveryRowIsKept() = runTest {
+        createVersion(1)
+        val before =
+            SQLiteDatabase.openDatabase(
+                    context.getDatabasePath(FILE_NAME).path,
+                    null,
+                    SQLiteDatabase.OPEN_READWRITE,
+                )
+                .use { db ->
+                    VERSION_1_ROWS.forEach(db::execSQL)
+                    VERSION_1_TABLES.associateWith { db.rows(it) }
+                }
+        assertTrue(before.values.all { it.isNotEmpty() })
+
+        RadioHzDatabase.build(context, { told += it }, FILE_NAME).run {
+            val db = openHelper.writableDatabase
+            assertEquals(2, db.version)
+            for (table in VERSION_1_TABLES) assertEquals(table, before[table], db.rows(table))
+            db.query(
+                    "SELECT rowid FROM icecast_search WHERE icecast_search MATCH '\"night*\"'",
+                )
+                .use { assertEquals(1, it.count) }
+            assertEquals(emptyList<List<String?>>(), db.rows("station_edits"))
+            stationDao().upsertEdit(StationEditEntity(STATION, "Mine", null, ""))
+            assertEquals(StationEditEntity(STATION, "Mine", null, ""), stationDao().edit(STATION))
+            close()
+        }
+
+        assertEquals(emptyList<Rescued>(), told)
+        assertFalse(File(context.noBackupFilesDir, "$FILE_NAME.corrupt").exists())
+    }
+
+    /** Every row of [table], each value as text, in the order of the rows. */
+    private fun SupportSQLiteDatabase.rows(table: String): List<List<String?>> =
+        query("SELECT * FROM $table ORDER BY rowid").use { it.rows() }
+
+    private fun SQLiteDatabase.rows(table: String): List<List<String?>> =
+        rawQuery("SELECT * FROM $table ORDER BY rowid", null).use { it.rows() }
+
+    private fun Cursor.rows(): List<List<String?>> = buildList {
+        while (moveToNext()) add((0 until columnCount).map { getString(it) })
+    }
+
+    /**
      * Creates the database file of [version] from its exported schema, as Room would have created
      * it at that version: its tables, indexes, text index triggers and Room's record of the schema.
      */
@@ -119,6 +171,64 @@ class MigrationTest {
 
     private companion object {
         const val FILE_NAME = "migration-test.db"
+
+        const val STATION = "00000000-0000-4000-8000-000000000001"
+        const val ICECAST = "00000000-0000-3000-8000-000000000002"
+        const val OWN = "00000000-0000-4000-8000-000000000003"
+
+        /**
+         * The tables of version 1 that hold rows of their own; the text index reads its table's.
+         */
+        val VERSION_1_TABLES =
+            listOf(
+                "stations",
+                "lists",
+                "list_entries",
+                "languages",
+                "countries",
+                "servers",
+                "refresh_times",
+                "refresh_failures",
+                "favourites",
+                "sessions",
+                "tracks",
+                "recordings",
+                "logos",
+                "icecast_entries",
+            )
+
+        /** A row or more in each table of version 1, as the app writes them. */
+        val VERSION_1_ROWS =
+            listOf(
+                "INSERT INTO stations VALUES ('$STATION', 'Harbour Jazz', " +
+                    "'https://a.example/live', 'https://a.example/live.mp3', " +
+                    "'https://a.example/', 'https://a.example/logo.png', 'jazz', 'GB', " +
+                    "'Bristol', 'MP3', 128, 0, 'radio_browser')",
+                "INSERT INTO stations VALUES ('$ICECAST', 'Night Owl', " +
+                    "'https://owl.example/live', '', '', '', 'talk', '', '', 'MP3', 64, 0, " +
+                    "'icecast')",
+                "INSERT INTO stations VALUES ('$OWN', 'Mine', 'https://mine.example/live', " +
+                    "'', '', 'own-logo:${"a".repeat(64)}', '', '', '', '', 0, 0, 'own')",
+                "INSERT INTO lists VALUES (1, 'popular', 1000, 2000, 50)",
+                "INSERT INTO list_entries VALUES (1, 0, '$STATION')",
+                "INSERT INTO languages VALUES ('pt', 'portuguese')",
+                "INSERT INTO countries VALUES ('PT')",
+                "INSERT INTO servers VALUES ('de1.api.radio-browser.info')",
+                "INSERT INTO refresh_times VALUES ('languages', 3000)",
+                "INSERT INTO refresh_failures VALUES ('icecast', 2, 4000)",
+                "INSERT INTO favourites VALUES ('$STATION', 0, 5000, NULL)",
+                "INSERT INTO favourites VALUES ('$OWN', 1, 6000, 7000)",
+                "INSERT INTO sessions VALUES (1, '$ICECAST', 8000, 9000, 9000, 1)",
+                "INSERT INTO sessions VALUES (2, '$STATION', 10000, NULL, 11000, 0)",
+                "INSERT INTO tracks VALUES (1, '$ICECAST', 1, 8500, 'Artist - Title', " +
+                    "'Artist', 'Title')",
+                "INSERT INTO tracks VALUES (2, '$STATION', NULL, 10500, 'Song', NULL, NULL)",
+                "INSERT INTO recordings VALUES (1, '$STATION', 10000, 60000, 1000000, 'mp3', " +
+                    "'content://media/1', 'a.mp3', 0, 'phone', 'external_primary')",
+                "INSERT INTO logos VALUES ('https://a.example/logo.png', 15000, 12000, NULL)",
+                "INSERT INTO icecast_entries VALUES (0, '$ICECAST', 'Night Owl', " +
+                    "'https://owl.example/live', 'talk', 'MP3', 64)",
+            )
 
         val SCHEMAS = File(SourceTree.root, "app/schemas/${RadioHzDatabase::class.java.name}")
     }

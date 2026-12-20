@@ -76,7 +76,7 @@ These are frozen. Changing one needs the owner's approval ([CONTRIBUTING.md](../
 | The two HTTP clients other layers get: logos and streams | `data/HttpClientFactory.kt` | |
 | The player's interface to the UI: its state, its progress and its messages | `playback/RadioPlayer.kt`, `playback/PlayerState.kt` | `PlayerStateTest` |
 | The check of a stream address before a station the user adds is saved | `playback/StreamCheck.kt` (the interface) | |
-| The database schema: entities, version 1, DAO getters, and the migrations | `data/db/`, `data/image/LogoEntity.kt`; exported to `app/schemas/` | `SchemaTest`, `MigrationTest` |
+| The database schema: entities, version 2, DAO getters, and the migrations | `data/db/`, `data/image/LogoEntity.kt`; exported to `app/schemas/` | `SchemaTest`, `MigrationTest` |
 | Navigation keys | `ui/navigation/Destination.kt` | `DestinationTest` |
 | How screens navigate | `ui/navigation/Navigator.kt` (the interface) | |
 | One entry file per feature, and the two composables the frame and History call: `NowPlayingPane`, `RecordingsTab` | `ui/<feature>/<Feature>Entries.kt` | `DestinationTest` |
@@ -97,7 +97,7 @@ A database of a version Room has no migration for, newer than the app's or older
 
 | Part | File | Builds |
 |---|---|---|
-| Data | `data/DataGraph.kt` | The database, the HTTP client factory, every repository (the stations the user adds among them, with their logos from the phone, and the Icecast directory's list), and whether the database was reset (`databaseReset`, [data.md](data.md#a-damaged-database)); it creates the logo part. It holds the station in use by the player (`stationInUse`, [data.md](data.md#the-station-copy)), and starts the network start-up work from `onAppOpened()` |
+| Data | `data/DataGraph.kt` | The database, the HTTP client factory, every repository (the stations the user adds among them, with their logos from the phone, the user's edits of stations, and the Icecast directory's list), and whether the database was reset (`databaseReset`, [data.md](data.md#a-damaged-database)); it creates the logo part. It holds the station in use by the player (`stationInUse`, [data.md](data.md#the-station-copy)), and starts the network start-up work from `onAppOpened()` |
 | Logos | `data/image/LogoGraph.kt` | The logo store |
 | Playback | `playback/PlaybackGraph.kt` | The player; the playback service reaches it through the Application. The check of a stream address (`streamCheck`), apart from the player. `RadioHzGraph` gives it the station's details line from `ui.format` (`stationDetails`), which the media session shows before a song is known ([playback.md](playback.md#notification-and-lock-screen)) |
 

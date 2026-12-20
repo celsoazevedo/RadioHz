@@ -133,3 +133,31 @@ data class RecordingEntity(
     val place: String,
     val volume: String,
 )
+
+/**
+ * The user's edit of a station from radio-browser or the Icecast directory (docs/data.md, station
+ * edits): its own [name], logo ([favicon]) and [homepage], each null where the source's stands. It
+ * is kept on this device and never sent. A refresh, the favourites re-check and an update of the
+ * Icecast directory's list write `stations` only, so they never change it, and a field not edited
+ * follows the source. Every read of a station for display puts each field edited in place of the
+ * source's (StationDao.SHOWN). It refers to its station with a foreign key that forbids deleting
+ * the station while it is edited, and the sweep of unused stations spares an edited one.
+ */
+@Entity(
+    tableName = "station_edits",
+    foreignKeys =
+        [
+            ForeignKey(
+                entity = StationEntity::class,
+                parentColumns = ["id"],
+                childColumns = ["station_id"],
+                onDelete = ForeignKey.RESTRICT,
+            ),
+        ],
+)
+data class StationEditEntity(
+    @PrimaryKey @ColumnInfo(name = "station_id") val stationId: String,
+    val name: String?,
+    val favicon: String?,
+    val homepage: String?,
+)

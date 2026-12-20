@@ -61,7 +61,8 @@ class FakeStationEditRepository(
     }
 
     override suspend fun restore(edit: StationEdit) {
-        if (stored.storedOrNull(edit.stationId) == null) return
+        val station = stored.storedOrNull(edit.stationId) ?: return
+        if (station.source == StationSource.Own || edit == StationEdit(edit.stationId)) return
         put(edit)
     }
 

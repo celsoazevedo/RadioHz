@@ -9,6 +9,7 @@ import com.celsoazevedo.radiohz.data.db.FavouriteEntity
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.RecordingEntity
 import com.celsoazevedo.radiohz.data.db.SessionEntity
+import com.celsoazevedo.radiohz.data.db.StationEditEntity
 import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.db.TrackEntity
 import com.celsoazevedo.radiohz.data.image.MAX_OWN_LOGO_BYTES
@@ -144,7 +145,10 @@ class JsonBackupRepositoryTest {
      */
     @Test
     fun aBackupOfTheFirstReleaseImportsWhole() = runTest {
-        val expected = inMemoryDatabase().run { fill(this).let { snapshot(this) }.also { close() } }
+        val expected =
+            inMemoryDatabase().run {
+                fill(this, edits = false).let { snapshot(this) }.also { close() }
+            }
         val file = checkNotNull(javaClass.getResourceAsStream(FIRST_RELEASE_BACKUP)).readBytes()
 
         assertEquals(ImportResult.Imported, backup.import { ByteArrayInputStream(file) })
@@ -621,11 +625,11 @@ class JsonBackupRepositoryTest {
         )
         database
             .stationDao()
-            .upsert(listOf(stationRow(3).copy(source = StoredSource.OWN, favicon = unusedLogoName)))
+            .upsert(listOf(stationRow(4).copy(source = StoredSource.OWN, favicon = unusedLogoName)))
         val file = export()
         replaceEverything()
         database.stationDao().deleteOwn(testStationId(2))
-        database.stationDao().deleteOwn(testStationId(3))
+        database.stationDao().deleteOwn(testStationId(4))
         ownLogos.delete(listOf(logoName, unusedLogoName))
 
         val first = backup.read(null) { ByteArrayInputStream(file) } as ReadResult.Read
@@ -642,7 +646,7 @@ class JsonBackupRepositoryTest {
             ),
         )
         assertArrayEquals(logo, ownLogos.read(logoName))
-        assertEquals(0, count("stations WHERE id = '${testStationId(3)}'"))
+        assertEquals(0, count("stations WHERE id = '${testStationId(4)}'"))
         assertNull(ownLogos.read(unusedLogoName))
 
         replaceEverything()
@@ -655,7 +659,7 @@ class JsonBackupRepositoryTest {
             rows("SELECT station_id FROM tracks ORDER BY played_at"),
         )
         assertEquals(1, count("stations WHERE id = '${testStationId(2)}' AND source = 'own'"))
-        assertEquals(0, count("stations WHERE id = '${testStationId(3)}'"))
+        assertEquals(0, count("stations WHERE id = '${testStationId(4)}'"))
     }
 
     /**
@@ -1442,6 +1446,179 @@ class JsonBackupRepositoryTest {
         assertArrayEquals(used, ownLogos.read(usedName))
     }
 
+    // The user's edits of stations.
+
+    /**
+     * Each edit goes after the stations, with its station as a reference even when nothing else
+     * refers to it, each field only when edited, and a logo from the phone as the image itself;
+     * imported on a phone that never saw the station, it comes back whole, logo included.
+     */
+    @Test
+    fun anEditGoesWithItsStationAndItsLogoAndImportsOntoAnEmptyPhone() = runTest {
+        fill(database)
+        val webp = TestImages.webp(24, 24)
+        val logo = ownLogos.store(webp)
+        database.stationDao().upsertEdit(StationEditEntity(testStationId(1), "Mine", logo, ""))
+        val file =
+            ByteArrayOutputStream()
+                .also { backup.export(setOf(BackupType.StationEdits)) { it } }
+                .toByteArray()
+
+        val records = Json.parseToJsonElement(file.decodeToString()).jsonArray.map { it.jsonObject }
+        assertEquals(
+            listOf("radiohz_backup", "station", "station", "station_edit", "station_edit"),
+            records.map { it.getValue("type").jsonPrimitive.content },
+        )
+        assertEquals(
+            listOf("station_edits"),
+            records[0].getValue("types").jsonArray.map { it.jsonPrimitive.content },
+        )
+        val first = records[3]
+        assertEquals(testStationId(1), first["station_id"]?.jsonPrimitive?.content)
+        assertEquals("Mine", first["name"]?.jsonPrimitive?.content)
+        assertEquals("", first["homepage"]?.jsonPrimitive?.content)
+        assertFalse(first.containsKey("favicon"))
+        assertEquals(
+            Base64.getEncoder().encodeToString(webp),
+            first["logo"]?.jsonPrimitive?.content,
+        )
+        assertEquals(setOf("type", "station_id", "favicon", "homepage"), records[4].keys)
+
+        val elsewhere = inMemoryDatabase()
+        val theirLogos = OwnLogos({ File(folder.root, "their_logos") })
+        val theirs =
+            JsonBackupRepository(
+                elsewhere,
+                settings,
+                {},
+                { File(folder.root, "theirs") },
+                theirLogos,
+            ) {
+                T0
+            }
+        try {
+            assertEquals(ImportResult.Imported, theirs.import { ByteArrayInputStream(file) })
+
+            val dao = elsewhere.stationDao()
+            assertEquals(
+                StationEditEntity(testStationId(1), "Mine", logo, ""),
+                dao.edit(testStationId(1)),
+            )
+            assertArrayEquals(webp, theirLogos.read(logo))
+            assertEquals(
+                StationEditEntity(
+                    testStationId(3),
+                    null,
+                    "https://three.example/logo.png",
+                    "https://three.example/",
+                ),
+                dao.edit(testStationId(3)),
+            )
+            assertEquals(StoredSource.ICECAST, dao.stationEntity(testStationId(3))?.source)
+            assertEquals("Mine", dao.station(testStationId(1)).first()?.name)
+            assertEquals("Station 1", dao.stationEntity(testStationId(1))?.name)
+        } finally {
+            elsewhere.close()
+        }
+    }
+
+    /**
+     * Edits ticked take the place of the phone's; not ticked, the phone's stay, and the stations
+     * only the file's edits refer to are not kept.
+     */
+    @Test
+    fun editsImportedReplaceThePhonesAndEditsNotTickedStay() = runTest {
+        fill(database)
+        val file = export()
+        val phones = StationEditEntity(testStationId(1), "The phone's", null, null)
+        database.backupDao().deleteStationEdits()
+        database.stationDao().upsertEdit(phones)
+        database.stationDao().deleteIfUnused(testStationId(3))
+        assertEquals(0, count("stations WHERE id = '${testStationId(3)}'"))
+
+        val untouched = backup.read(null) { ByteArrayInputStream(file) } as ReadResult.Read
+        assertEquals(2, untouched.file.holds[BackupType.StationEdits])
+        backup.import(untouched.file, BackupType.entries.toSet() - BackupType.StationEdits)
+        assertEquals(listOf(testStationId(1)), rows("SELECT station_id FROM station_edits"))
+        assertEquals(phones, database.stationDao().edit(testStationId(1)))
+        assertEquals(0, count("stations WHERE id = '${testStationId(3)}'"))
+
+        val replaced = backup.read(null) { ByteArrayInputStream(file) } as ReadResult.Read
+        backup.import(replaced.file, setOf(BackupType.StationEdits))
+        assertEquals(
+            StationEditEntity(testStationId(1), "Mine", null, ""),
+            database.stationDao().edit(testStationId(1)),
+        )
+        assertEquals(2, count("station_edits"))
+    }
+
+    /**
+     * An edit is checked as data from the network, as the user's are when saved: of a station the
+     * user added, of a station not in the file, or of one edited before in the file, it is refused
+     * alone; a field the station has the same, an address that is not one and a logo that is not an
+     * image are dropped, and an edit left with nothing is none.
+     */
+    @Test
+    fun anEditIsCheckedAndRefusedAlone() = runTest {
+        val svg = Base64.getEncoder().encodeToString("<svg/>".toByteArray())
+        fun edit(n: Int, fields: String) =
+            """{"type":"station_edit","station_id":"${testStationId(n)}"$fields}"""
+        val file =
+            ByteArrayInputStream(
+                (listOf(
+                        """{"type":"radiohz_backup","version":4,"types":["station_edits"]}""",
+                        station(1, StoredSource.RADIO_BROWSER),
+                        station(2, StoredSource.RADIO_BROWSER),
+                        station(3, StoredSource.RADIO_BROWSER),
+                        ownStation(4, ""),
+                        edit(
+                            1,
+                            ""","name":"  My\u202e one ","favicon":"javascript:alert(1)","homepage":"HTTPS://ONE.example"""",
+                        ),
+                        edit(1, ""","name":"Twice""""),
+                        edit(2, ""","name":"Station 2","logo":"$svg""""),
+                        edit(3, ""","favicon":"own-logo:${"a".repeat(64)}","homepage":"""""),
+                        edit(4, ""","name":"Mine""""),
+                        edit(5, ""","name":"Nowhere""""),
+                    )
+                    .joinToString(",", "[", "]")
+                    .toByteArray()),
+            )
+
+        assertEquals(ImportResult.Imported, backup.import { file })
+
+        assertEquals(
+            listOf("${testStationId(1)}|My one|null|https://one.example/"),
+            rows(
+                "SELECT station_id || '|' || name || '|' || ifnull(favicon, 'null') || '|' || homepage FROM station_edits",
+            ),
+        )
+        // Only station 1, which its edit refers to, is kept: the stations the user added are not
+        // imported, and an edit refers to none of theirs.
+        assertEquals(listOf(testStationId(1)), rows("SELECT id FROM stations ORDER BY id"))
+    }
+
+    /**
+     * A file of version 3 or older holds no edits, so an import of every type it holds leaves the
+     * phone's edits as they are.
+     */
+    @Test
+    fun anOlderFileLeavesThePhonesEdits() = runTest {
+        fill(database)
+        val older =
+            fileOfVersion(
+                2,
+                station(1, StoredSource.RADIO_BROWSER),
+                """{"type":"favourite","station_id":"${testStationId(1)}","position":0,"added_at":1}""",
+            )
+
+        val read = backup.read(null) { older } as ReadResult.Read
+        assertFalse(BackupType.StationEdits in read.file.holds)
+        backup.import(read.file, BackupType.entries.toSet())
+
+        assertEquals(2, count("station_edits"))
+    }
+
     /** A logo that is not Base64, or not an image, is dropped; the station is kept. */
     @Test
     fun aLogoThatIsNotAnImageIsDroppedAndItsStationKept() = runTest {
@@ -1504,7 +1681,8 @@ class JsonBackupRepositoryTest {
         val counts = database.backupDao().counts()
         assertEquals(
             (records - 2).toLong(),
-            database.backupDao().stationCount(true, true, true, true) +
+            database.backupDao().stationCount(true, true, true, true, true) +
+                counts.stationEdits +
                 counts.favourites +
                 counts.sessions +
                 counts.tracks,
@@ -1760,10 +1938,12 @@ class JsonBackupRepositoryTest {
             "SELECT started_at || '|' || ended_at || '|' || last_heard_at FROM sessions"
 
         /**
-         * Two stations, two favourites, two sessions, two tracks and a recording. The two rows of
-         * each table a backup holds differ in every column, as [BackupCoverageTest] needs.
+         * Two stations, two favourites, two sessions, two tracks and a recording; with [edits], a
+         * third station, an Icecast copy, and the user's edits of it and of station 1, which the
+         * first release did not have. The two rows of each table a backup holds differ in every
+         * column, as [BackupCoverageTest] needs.
          */
-        suspend fun fill(database: RadioHzDatabase) {
+        suspend fun fill(database: RadioHzDatabase, edits: Boolean = true) {
             database
                 .stationDao()
                 .upsert(
@@ -1840,16 +2020,33 @@ class JsonBackupRepositoryTest {
                         "external_primary",
                     ),
                 )
+            if (!edits) return
+            database
+                .stationDao()
+                .upsert(listOf(stationRow(3, "Night Owl").copy(source = StoredSource.ICECAST)))
+            database.stationDao().upsertEdit(StationEditEntity(testStationId(1), "Mine", null, ""))
+            database
+                .stationDao()
+                .upsertEdit(
+                    StationEditEntity(
+                        testStationId(3),
+                        null,
+                        "https://three.example/logo.png",
+                        "https://three.example/",
+                    ),
+                )
         }
 
         /**
-         * Everything a backup holds, as text: stations, favourites, sessions without their IDs, and
-         * tracks with the start of their session in place of its ID.
+         * Everything a backup holds, as text: stations, the user's edits of them, favourites,
+         * sessions without their IDs, and tracks with the start of their session in place of its
+         * ID.
          */
         fun snapshot(database: RadioHzDatabase): String {
             val queries =
                 listOf(
                     "SELECT * FROM stations ORDER BY id",
+                    "SELECT * FROM station_edits ORDER BY station_id",
                     "SELECT * FROM favourites ORDER BY position",
                     "SELECT station_id, started_at, ended_at, last_heard_at, sent_song_info FROM sessions ORDER BY started_at",
                     "SELECT t.station_id, se.started_at, t.played_at, t.text, t.artist, t.title FROM tracks t LEFT JOIN sessions se ON se.id = t.session_id ORDER BY t.played_at",

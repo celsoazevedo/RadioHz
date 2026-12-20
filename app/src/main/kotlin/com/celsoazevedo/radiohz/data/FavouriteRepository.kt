@@ -35,7 +35,9 @@ interface FavouriteRepository {
 
     /**
      * Puts a removed favourite back at its old place, with its old times (Undo). If Clear cache
-     * deleted the station's row meanwhile, the row is written back from [Favourite.station] first.
+     * deleted the station's row meanwhile, the row is written back from [Favourite.station] first,
+     * as its source had it: never with the user's edit of it, which [Favourite.station] shows
+     * (docs/data.md, station edits).
      */
     suspend fun restore(favourite: Favourite)
 
