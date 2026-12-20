@@ -59,9 +59,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -332,6 +336,33 @@ internal class MediaStoreRecorder(
 
     private val recovery = scope.launch(io, CoroutineStart.LAZY) { recoverAll() }
 
+    /** Counts the recordings deleted, so that [folderRelease] looks again after each. */
+    private val deleted = MutableStateFlow(0)
+
+    /**
+     * Gives up the lasting permission to each chosen folder that the settings do not save to and no
+     * recording in the index is in (docs/playback.md, where files go): once the start-up recovery,
+     * which may list recordings again, has ended, then each time the folder saved to changes, as
+     * when the place moves away from it, and after each recording deleted.
+     */
+    private val folderRelease =
+        scope.launch(io, CoroutineStart.LAZY) {
+            recovery.join()
+            combine(
+                    settings
+                        .readAgainAfterStorageFailures()
+                        .map {
+                            if (it.recordingPlace == RecordingPlace.Folder) it.recordingFolder
+                            else null
+                        }
+                        .distinctUntilChanged(),
+                    deleted,
+                ) { folder, _ ->
+                    folder
+                }
+                .collect { releaseFoldersBut(it) }
+        }
+
     init {
         scope.launch { settings.readAgainAfterStorageFailures().collect { choice = it } }
         scope.launch(Dispatchers.IO) {
@@ -358,9 +389,12 @@ internal class MediaStoreRecorder(
      * last whole frame and published, or dropped if their file is gone (docs/playback.md, recovery
      * and missing files). It never fails: what it cannot recover is left for the next start.
      * Everything else the writer does waits for it, so a recording started in this process is never
-     * taken for one left over.
+     * taken for one left over. Then the folders no longer needed are given up ([folderRelease]).
      */
-    fun recover(): Job = recovery.also { it.start() }
+    fun recover(): Job = recovery.also {
+        it.start()
+        folderRelease.start()
+    }
 
     override fun audioRenderer(
         eventHandler: Handler,
@@ -498,6 +532,7 @@ internal class MediaStoreRecorder(
                 places.filesOf(recording.uri).delete(recording.uri)
             }
             index.remove(recordingId)
+            deleted.update { it + 1 }
         }
 
     /**
@@ -538,9 +573,16 @@ internal class MediaStoreRecorder(
         withContext(io) {
             if (!places.takeFolder(tree)) return@withContext false
             // The folders recordings are in stay reachable; any other chosen before is let go.
-            places.releaseFolders(index.recordings.first().map { it.uri } + tree)
+            releaseFoldersBut(tree)
             true
         }
+
+    /**
+     * Gives up the lasting permission to each chosen folder but [kept], if any, and those the
+     * recordings in the index are in.
+     */
+    private suspend fun releaseFoldersBut(kept: String?) =
+        places.releaseFolders(index.recordings.first().map { it.uri } + listOfNotNull(kept))
 
     override suspend fun convertedFormats(): List<ConvertedFormat> =
         withContext(Dispatchers.IO) {
