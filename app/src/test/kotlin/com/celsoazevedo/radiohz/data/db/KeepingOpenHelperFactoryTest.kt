@@ -55,6 +55,24 @@ class KeepingOpenHelperFactoryTest {
         assertEquals(0, resets)
     }
 
+    /**
+     * What a process that ended between writing a note and renaming it into place left, the note's
+     * temporary file, is removed before the database opens; the notes and other files stay.
+     */
+    @Test
+    fun theTemporaryFilesOfNotesAProcessLeftAreRemovedBeforeTheOpen() {
+        createNames("Radio")
+        for (name in listOf("radiohz.db.damaged.tmp", "radiohz.db.reset.tmp", "radiohz.db.reset")) {
+            File(folder, name).writeText("left")
+        }
+        File(folder, "logos").mkdir()
+
+        damage().beforeOpen()
+
+        assertEquals(listOf("logos", "radiohz.db.reset"), folder.list()!!.sorted())
+        assertEquals(listOf("Radio"), names())
+    }
+
     @Test
     fun damageFoundWhileOpenIsCheckedAtTheNextOpenAndAWholeDatabaseKept() {
         createNames("Radio", "Ράδιο")

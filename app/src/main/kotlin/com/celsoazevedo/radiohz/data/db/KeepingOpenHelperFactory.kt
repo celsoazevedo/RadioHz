@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteFullException
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import com.celsoazevedo.radiohz.data.TEMPORARY
 import com.celsoazevedo.radiohz.data.writeWhole
 import java.io.File
 import java.io.IOException
@@ -235,13 +236,15 @@ internal class DamagedDatabase(
     }
 
     /**
-     * Before the database is opened: checks and repairs it as a note asks, or moves it aside. Only
+     * Before the database is opened: removes the temporary files of notes a process left
+     * ([removeTemporaryNotes]), then checks and repairs it as a note asks, or moves it aside. Only
      * a note that says exactly so moves it aside without a check; an empty or unreadable one, as a
      * full disk or a loss of power can leave, asks for the check. A check that cannot run, for any
      * reason but damage, as a full disk, an I/O error or a file that cannot be opened at that
      * moment, moves nothing: the note stays for the next open, and the failure goes on to this one.
      */
     fun beforeOpen() {
+        removeTemporaryNotes()
         val note = note
         if (!note.exists()) return
         val asked =
@@ -251,6 +254,19 @@ internal class DamagedDatabase(
                 REPAIR
             }
         if (asked != RESET && repair()) note.delete() else reset()
+    }
+
+    /**
+     * Removes the temporary files a process that ended while writing a note left ([writeWhole]):
+     * those of every note named after the database in [folder], as this one's and the reset's
+     * (`DatabaseReset`). Notes are written only while the database opens or is open, so none is
+     * being written before it opens.
+     */
+    private fun removeTemporaryNotes() {
+        val prefix = file().name + "."
+        folder()
+            .listFiles { it.name.startsWith(prefix) && it.name.endsWith(TEMPORARY) }
+            ?.forEach { it.delete() }
     }
 
     /**
