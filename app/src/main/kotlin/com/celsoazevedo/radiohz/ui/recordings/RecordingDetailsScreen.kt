@@ -32,6 +32,7 @@ import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
+import com.celsoazevedo.radiohz.data.model.SourceFormat
 import com.celsoazevedo.radiohz.playback.recording.RECORDINGS_FOLDER
 import com.celsoazevedo.radiohz.ui.components.ConfirmDialog
 import com.celsoazevedo.radiohz.ui.components.ErrorState
@@ -47,6 +48,7 @@ import com.celsoazevedo.radiohz.ui.format.TimeFormats
 import com.celsoazevedo.radiohz.ui.format.bitrateLabel
 import com.celsoazevedo.radiohz.ui.format.formatClock
 import com.celsoazevedo.radiohz.ui.format.formatSize
+import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
@@ -59,11 +61,11 @@ import kotlinx.coroutines.launch
 /**
  * A recording's details (docs/features/recordings.md, a recording's details), opened from its menu
  * in Recordings: in groups, the station with its logo, when it was recorded, its length, size and
- * status; under "Audio", its format, average bitrate, and the sample rate and channels its file
- * gives; under "File", its file name and where it is saved, and when that storage is not there,
- * which storage is missing. At the end, Delete, not offered for a recording in progress, asks as
- * Recordings' Delete does, then deletes it and returns to Recordings, saying "Recording deleted".
- * The page closes too when the recording goes otherwise.
+ * status; under "Audio", its format, with what it was converted from if it was, average bitrate,
+ * and the sample rate and channels its file gives; under "File", its file name and where it is
+ * saved, and when that storage is not there, which storage is missing. At the end, Delete, not
+ * offered for a recording in progress, asks as Recordings' Delete does, then deletes it and returns
+ * to Recordings, saying "Recording deleted". The page closes too when the recording goes otherwise.
  */
 @Composable
 internal fun RecordingDetailsScreen(
@@ -145,6 +147,7 @@ private fun Details(
             else R.string.recording_details_finished,
         )
     val format = stringResource(recording.format.label)
+    val convertedFrom = recording.convertedFrom?.let { convertedFromLabel(it) }
     val bitrate = averageKbps(recording)?.let { bitrateLabel(resources, it) }
     // Read from the file, they may come once the page shows: their rows then open their room, and
     // keep their text as they close it.
@@ -193,7 +196,12 @@ private fun Details(
             value(R.string.recording_details_status, status)
         }
         Group(heading = stringResource(R.string.recording_details_audio)) {
-            value(R.string.recording_details_format, format)
+            value(
+                R.string.recording_details_format,
+                format,
+                // What a converted recording was converted from.
+                below = convertedFrom?.let { { LineBelow(it) } },
+            )
             if (bitrate != null) value(R.string.recording_details_bitrate, bitrate)
             value(
                 R.string.recording_details_sample_rate,
@@ -214,11 +222,7 @@ private fun Details(
                         enter = Motion.expandUnder,
                         exit = Motion.collapseUnder,
                     ) {
-                        Text(
-                            lastMissing,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        LineBelow(lastMissing)
                     }
                 },
             )
@@ -272,6 +276,36 @@ private val RecordingFormat.label: Int
             RecordingFormat.Vorbis -> R.string.format_vorbis
             RecordingFormat.Flac -> R.string.format_flac
         }
+
+/** A line under a row's value that says more of it, in the style of the value. */
+@Composable
+private fun LineBelow(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/**
+ * What a converted recording was converted from: "Converted from AAC", by the names the Format row
+ * gives formats, or "Converted from another format" for one the app has no name for.
+ */
+@Composable
+private fun convertedFromLabel(source: SourceFormat): String {
+    val name =
+        when (source) {
+            SourceFormat.Mp3 -> R.string.format_mp3
+            SourceFormat.Aac -> R.string.format_aac
+            SourceFormat.AacPlus -> R.string.format_aac_plus
+            SourceFormat.Vorbis -> R.string.format_vorbis
+            SourceFormat.Opus -> R.string.format_opus
+            SourceFormat.Flac -> R.string.format_flac
+            SourceFormat.Other ->
+                return stringResource(R.string.recording_details_converted_from_other)
+        }
+    return stringResource(R.string.recording_details_converted_from, isolated(stringResource(name)))
+}
 
 /**
  * Where the recording is saved: "On this device · Music/RadioHz", "SD card · Music/RadioHz", "USB

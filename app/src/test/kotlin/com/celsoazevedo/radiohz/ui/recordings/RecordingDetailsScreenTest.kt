@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.ui.recordings
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
@@ -14,7 +15,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
+import com.celsoazevedo.radiohz.data.model.SourceFormat
 import com.celsoazevedo.radiohz.playback.FakeRadioPlayer.Command
 import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.testing.Reads
@@ -149,6 +152,49 @@ class RecordingDetailsScreenTest {
         compose.onNode(hasText("SD card not available") and hasText("Saved in")).assertIsDisplayed()
         compose.onNodeWithText("Sample rate").assertDoesNotExist()
         compose.assertAccessible()
+    }
+
+    /** [SampleData.recordingLongName] as a recording converted to Opus from [source]. */
+    private fun showConverted(source: SourceFormat) {
+        val converted =
+            SampleData.recordingLongName.copy(
+                format = RecordingFormat.Opus,
+                fileName = "recording-1001.opus",
+                convertedFrom = source,
+            )
+        runBlocking { graph.recordingIndex.remove(converted.id) }
+        graph.recordingIndex.put(converted)
+        show(converted.id)
+    }
+
+    /**
+     * Under the format, what a converted recording was converted from, by the name the player gives
+     * that format, read with the row.
+     */
+    @Test
+    fun aConvertedRecordingSaysWhatItWasConvertedFrom() {
+        showConverted(SourceFormat.AacPlus)
+
+        row("Format", "Opus").assert(hasText("Converted from AAC+")).assertIsDisplayed()
+        val stops = compose.screenReaderStops()
+        assertTrue(stops.joinToString("\n"), "Format, Opus, Converted from AAC+" in stops)
+        compose.assertAccessible()
+    }
+
+    @Test
+    fun oneConvertedFromAFormatWithNoNameSaysAnother() {
+        showConverted(SourceFormat.Other)
+
+        row("Format", "Opus").assert(hasText("Converted from another format")).assertIsDisplayed()
+    }
+
+    /** A copy, and one made before the app kept it, say nothing of a conversion. */
+    @Test
+    fun aCopySaysNothingOfAConversion() {
+        show()
+
+        row("Format", "MP3").assertIsDisplayed()
+        compose.onNodeWithText("Converted", substring = true).assertDoesNotExist()
     }
 
     /** One left in progress has no Delete: Stop comes first. */

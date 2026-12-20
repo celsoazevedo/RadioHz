@@ -17,6 +17,9 @@
     <!-- App menu item: opens a window with two ways to add a station, searching the directory or
          entering its address. Also the title of that window and of the page with the form. -->
     <string name="menu_add_station">Add a station</string>
+    <!-- App menu item that opens Settings, and the title of that page. Also the action of the
+         messages saying that a station's recordings are converted, which opens Settings ›
+         Recording options. -->
     <string name="menu_settings">Settings</string>
     <string name="menu_help">Help</string>
     <string name="menu_about">About</string>
@@ -288,7 +291,15 @@
     <string name="message_sd_card_not_available">The SD card is not available, so this recording is saved in Music/RadioHz on this device.</string>
     <string name="message_usb_drive_not_available">The USB drive is not available, so this recording is saved in Music/RadioHz on this device.</string>
     <string name="message_folder_not_available">The chosen folder is not available, so this recording is saved in Music/RadioHz on this device.</string>
+    <!-- When a station changed its audio format during a recording: the recording goes on
+         converted to the format chosen in Settings › Recording options, and so does every later
+         recording of the station. Shown then, and once more at the station's next recording. Its
+         action, Settings, opens Recording options. -->
     <string name="message_format_changes_converted">This station changes its audio format, so its recordings are converted.</string>
+    <!-- At the first recording of a station whose audio format cannot be saved as it comes,
+         so that it is converted: one for each format it can be converted to, as chosen in
+         Settings › Recording options. Opus, AAC and FLAC are names of audio formats, and are not
+         translated. Its action, Settings, opens Recording options. -->
     <string name="message_converted_to_opus">This station\'s audio format cannot be saved as it is, so its recordings are converted to Opus.</string>
     <string name="message_converted_to_aac">This station\'s audio format cannot be saved as it is, so its recordings are converted to AAC.</string>
     <string name="message_converted_to_flac">This station\'s audio format cannot be saved as it is, so its recordings are converted to FLAC.</string>

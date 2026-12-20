@@ -20,6 +20,7 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -257,8 +258,10 @@ val LocalSnackbarRoom = staticCompositionLocalOf<SnackbarRoom?> { null }
 /**
  * Shows each message [owed] gives in [snackbars], as its [text], one at a time, for the snackbar's
  * long duration, while the app is on screen, and calls [onShown] with it once its snackbar has
- * gone. One cut short because the app left the screen shows again next time. The frame's messages
- * that outlast a page: the player's, the database's replacement and the backup transfers' outcomes.
+ * gone, whether its action was taken or not. A message with an [actionLabel] shows that action,
+ * which calls [onAction] with it. One cut short because the app left the screen shows again next
+ * time. The frame's messages that outlast a page: the player's, the database's replacement and the
+ * backup transfers' outcomes.
  */
 @Composable
 fun <T : Any> OwedMessages(
@@ -266,16 +269,24 @@ fun <T : Any> OwedMessages(
     snackbars: SnackbarHostState,
     text: (T) -> Int,
     onShown: suspend (T) -> Unit,
+    actionLabel: (T) -> Int? = { null },
+    onAction: (T) -> Unit = {},
 ) {
     val resources = LocalResources.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // The latest, as whether a message has an action may change while the app is shown.
+    val label by rememberUpdatedState(actionLabel)
+    val act by rememberUpdatedState(onAction)
     LaunchedEffect(owed, snackbars, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             owed.filterNotNull().collect { message ->
-                snackbars.showSnackbar(
-                    resources.getString(text(message)),
-                    duration = SnackbarDuration.Long,
-                )
+                val result =
+                    snackbars.showSnackbar(
+                        resources.getString(text(message)),
+                        actionLabel = label(message)?.let(resources::getString),
+                        duration = SnackbarDuration.Long,
+                    )
+                if (result == SnackbarResult.ActionPerformed) act(message)
                 onShown(message)
             }
         }
