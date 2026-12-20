@@ -173,40 +173,44 @@ class StationEditViewModel(
     /**
      * Save: an address that is not usable as the website says so; otherwise the fields are stored
      * as the station's edit, and the page closes. Does nothing until the station is read, or while
-     * a Save is under way.
+     * a Save or Use Radio Browser's details is under way.
      */
     fun save() {
         val form = editState(fields.texts.value, fields.image.value, station.value, local.value)
         val original = form.original
         if (!form.loaded || original == null || form.step != FormStep.Editing) return
-        if (local.value.saving) return
+        if (local.value.writing) return
         if (!usableAddress(form.website)) {
             local.update { it.copy(websiteWrong = true) }
             return
         }
-        local.update { it.copy(saving = true) }
+        local.update { it.copy(writing = true) }
         write {
             stationEdits.save(stationId, form.name, form.image ?: form.logoAddress, form.website)
             val name = cleanText(form.name, TextCap.StationName).ifEmpty { original.name }
-            local.update { it.copy(saving = false, step = FormStep.Saved(name, added = false)) }
+            local.update { it.copy(writing = false, step = FormStep.Saved(name, added = false)) }
         }
     }
 
     /**
      * Use Radio Browser's details: removes every edit of the station at once, and puts the source's
-     * values in the fields; the page stays open, and its message offers Undo.
+     * values in the fields; the page stays open, and its message offers Undo. Does nothing while a
+     * Save or another use is under way. A use that finds no edit, as a second tap does once the
+     * first has removed it but before the page hides the button, keeps the first's Undo.
      */
     fun useSourceDetails() {
         val original = station.value?.original ?: return
-        if (!fields.loaded) return
+        if (!fields.loaded || local.value.writing) return
         val before = Fields(fields.texts.value, fields.image.value)
+        local.update { it.copy(writing = true) }
         write {
             val removed = stationEdits.reset(stationId)
             fields.fill(original.name, "", original.favicon, original.homepage)
             local.update {
                 it.copy(
+                    writing = false,
                     websiteWrong = false,
-                    removed = removed?.let { edit -> Removed(edit, before) },
+                    removed = removed?.let { edit -> Removed(edit, before) } ?: it.removed,
                 )
             }
         }
@@ -269,7 +273,7 @@ class StationEditViewModel(
 
     /** Runs a write; a failure says so, and the page stays as it was. */
     private fun write(block: suspend () -> Unit) =
-        launchWrite({ message -> local.update { it.copy(saving = false, message = message) } }) {
+        launchWrite({ message -> local.update { it.copy(writing = false, message = message) } }) {
             block()
         }
 
@@ -303,7 +307,8 @@ class StationEditViewModel(
     private data class Local(
         val unread: Boolean = false,
         val websiteWrong: Boolean = false,
-        val saving: Boolean = false,
+        /** Whether a Save or Use Radio Browser's details is under way. */
+        val writing: Boolean = false,
         val step: FormStep = FormStep.Editing,
         val message: Int? = null,
         val removed: Removed? = null,
