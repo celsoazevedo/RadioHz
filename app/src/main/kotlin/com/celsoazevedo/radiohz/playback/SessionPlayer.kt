@@ -140,7 +140,7 @@ internal class SessionPlayer(
                 .setTitle(station.name)
                 .setStation(station.name)
                 .setArtist(secondLine(state, item))
-                .setArtworkUri(artworkUri(station.id))
+                .setArtworkUri(artworkUri(station))
                 .setIsPlayable(true)
                 .setIsBrowsable(false)
                 .setMediaType(

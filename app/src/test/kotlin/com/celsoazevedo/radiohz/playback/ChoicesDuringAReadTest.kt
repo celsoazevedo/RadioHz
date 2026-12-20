@@ -256,7 +256,8 @@ class ChoicesDuringAReadTest {
         assertEquals(second, item())
         assertTrue("Chosen again during the read, it was loaded paused", player.wantsToPlay.value)
         rig.runUntilStatus(PlayerStatus.Playing)
-        assertEquals("Read twice", 1, rig.dataEvents.count { it == "read ${second.id}" })
+        // Once to load it, and once as the player follows its row for the user's edits.
+        assertEquals("Read twice", 2, rig.dataEvents.count { it == "read ${second.id}" })
     }
 
     /** Exit and the session's Stop drop the read: nothing is loaded once it would have ended. */

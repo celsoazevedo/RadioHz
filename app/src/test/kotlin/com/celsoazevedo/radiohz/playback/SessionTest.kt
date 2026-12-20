@@ -107,7 +107,7 @@ class SessionTest {
         val metadata = sessionPlayer.mediaMetadata
         assertEquals(station.name, metadata.title)
         assertEquals("Miles Davis - So What", metadata.artist)
-        assertEquals(artworkUri(station.id), metadata.artworkUri)
+        assertEquals(artworkUri(station), metadata.artworkUri)
         assertNull("Artwork never comes from the stream", metadata.artworkData)
         assertEquals(station.id, sessionPlayer.currentMediaItem?.mediaId)
         assertEquals(Player.STATE_READY, sessionPlayer.playbackState)
@@ -631,7 +631,7 @@ class SessionTest {
         assertNull(shown.localConfiguration)
         assertNull(shown.requestMetadata.mediaUri)
         assertNull(controller.mediaMetadata.artworkData)
-        assertEquals(artworkUri(station.id), controller.mediaMetadata.artworkUri)
+        assertEquals(artworkUri(station), controller.mediaMetadata.artworkUri)
         assertTrue(controller.sessionExtras.isEmpty)
 
         controller.setPlaybackSpeed(2f)
@@ -805,12 +805,44 @@ class SessionTest {
         assertEquals(listOf(R.drawable.ic_stop_recording), actions.icons)
     }
 
+    /**
+     * An edit of the station loaded (docs/data.md, station edits) shows at once, while it plays:
+     * the player's station, the session's title, and the artwork address, which changes with the
+     * logo so that the notification loads the new one. The stream it plays from stays as read.
+     */
+    @Test
+    fun anEditOfTheStationPlayingShowsAtOnce() {
+        val station = rig.station("/live.aac")
+        rig.server.answer("/live.aac", audio(live))
+        player.playStation(station.id)
+        rig.runUntilStatus(PlayerStatus.Playing)
+        val artworkBefore = sessionPlayer.mediaMetadata.artworkUri
+
+        rig.stations.put(
+            station.copy(
+                name = "Riverside",
+                favicon = "https://logos.example/riverside.png",
+                homepage = "https://riverside.example/",
+                urlResolved = "https://elsewhere.example/live",
+            ),
+        )
+        rig.runUntil { sessionPlayer.mediaMetadata.title == "Riverside" }
+
+        val shown = (player.state.value.item as PlayerItem.LiveStation).station
+        assertEquals("Riverside", shown.name)
+        assertEquals("https://logos.example/riverside.png", shown.favicon)
+        assertEquals("https://riverside.example/", shown.homepage)
+        assertEquals("The stream is as read", station.urlResolved, shown.urlResolved)
+        assertTrue(artworkBefore != sessionPlayer.mediaMetadata.artworkUri)
+        assertEquals(PlayerStatus.Playing, player.state.value.status)
+    }
+
     /** Notification: the image is the station's logo from the logo store's image loader. */
     @Test
     fun theArtworkIsTheStationsStoredLogo() {
         val station = rig.station("/live.aac")
 
-        val bitmap = await(artwork.loadBitmap(artworkUri(station.id)))
+        val bitmap = await(artwork.loadBitmap(artworkUri(station)))
 
         assertEquals(FakeLogoStore.LOGO_COLOUR, bitmap.getPixel(0, 0))
         assertEquals(listOf(station), logos.requested)
@@ -825,7 +857,7 @@ class SessionTest {
             MediaMetadata.Builder()
                 .setArtworkData(png, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
                 .build()
-        val both = fromStream.buildUpon().setArtworkUri(artworkUri(station.id)).build()
+        val both = fromStream.buildUpon().setArtworkUri(artworkUri(station)).build()
 
         assertNull(artwork.loadBitmapFromMetadata(fromStream))
         assertEquals(
@@ -837,7 +869,7 @@ class SessionTest {
         listOf(
                 android.net.Uri.parse("https://logos.example/a.png"),
                 android.net.Uri.parse("radiohz://artwork/not-a-station"),
-                artworkUri("0a1b2c3d-0000-4000-8000-00000000dead"),
+                artworkUri(station.copy(id = "0a1b2c3d-0000-4000-8000-00000000dead")),
             )
             .forEach { uri ->
                 assertThrows(ExecutionException::class.java) {

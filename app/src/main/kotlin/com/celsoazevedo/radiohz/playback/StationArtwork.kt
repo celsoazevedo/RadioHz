@@ -13,6 +13,7 @@ import coil3.request.SuccessResult
 import coil3.toBitmap
 import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.image.artwork
+import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.validation.stationIdOrNull
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -57,9 +58,18 @@ internal class StationArtwork(
         Futures.immediateFailedFuture(IOException("Artwork comes only from the logo store"))
 }
 
-/** The artwork address of the station with [stationId]: `radiohz://artwork/<id>`. */
-internal fun artworkUri(stationId: String): Uri =
-    Uri.Builder().scheme(ARTWORK_SCHEME).authority(ARTWORK_AUTHORITY).appendPath(stationId).build()
+/**
+ * The artwork address of [station]: `radiohz://artwork/<id>?logo=<n>`, where `n` changes with its
+ * logo, so that Media3, which keeps the last bitmap by its address, loads a logo the user changed.
+ * The logo's own address is not in it: other apps read the session's metadata.
+ */
+internal fun artworkUri(station: Station): Uri =
+    Uri.Builder()
+        .scheme(ARTWORK_SCHEME)
+        .authority(ARTWORK_AUTHORITY)
+        .appendPath(station.id)
+        .appendQueryParameter(LOGO_PARAMETER, Integer.toHexString(station.favicon.hashCode()))
+        .build()
 
 private fun stationIdOf(uri: Uri): String? =
     if (uri.scheme == ARTWORK_SCHEME && uri.authority == ARTWORK_AUTHORITY) {
@@ -70,3 +80,4 @@ private fun stationIdOf(uri: Uri): String? =
 
 private const val ARTWORK_SCHEME = "radiohz"
 private const val ARTWORK_AUTHORITY = "artwork"
+private const val LOGO_PARAMETER = "logo"
