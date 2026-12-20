@@ -40,7 +40,8 @@ class DatabaseVersionTest {
     /**
      * A database a newer build left, as after installing an older build over it or a device
      * transfer to a phone with an older one: Room refuses it as it opens it, with no migration
-     * down, and it is kept aside and read back, its new column and table left behind.
+     * down, and it is kept aside and read back, the user's edits of stations among it, its new
+     * column and table left behind.
      */
     @Test
     fun aDatabaseOfANewerVersionIsKeptAsideAndReadBack() = runTest {
@@ -48,6 +49,8 @@ class DatabaseVersionTest {
             stationDao().upsert(listOf(station()))
             favouriteDao().insert(FavouriteEntity(STATION, 0, Instant.EPOCH, null))
             backupDao().insertSessions(listOf(SessionEntity(1, STATION, AT, AT, AT, false)))
+            stationDao()
+                .upsertEdit(StationEditEntity(STATION, "Mine", null, "https://mine.example/"))
             close()
         }
         SQLiteDatabase.openDatabase(
@@ -64,11 +67,15 @@ class DatabaseVersionTest {
 
         RadioHzDatabase.build(context, { told += it }, FILE_NAME).run {
             assertEquals(listOf(STATION), favouriteDao().idsInYourOrder())
-            assertEquals(1, openHelper.writableDatabase.version)
+            assertEquals(2, openHelper.writableDatabase.version)
             openHelper.writableDatabase.query("SELECT COUNT(*) FROM sessions").use {
                 it.moveToFirst()
                 assertEquals(1, it.getInt(0))
             }
+            assertEquals(
+                StationEditEntity(STATION, "Mine", null, "https://mine.example/"),
+                stationDao().edit(STATION),
+            )
             close()
         }
 
@@ -145,7 +152,7 @@ class DatabaseVersionTest {
     private companion object {
         const val FILE_NAME = "database-version-test.db"
         const val STATION = "00000000-0000-4000-8000-000000000001"
-        const val NEWER = 2
+        const val NEWER = 3
         val AT: Instant = Instant.parse("2026-01-01T10:00:00Z")
     }
 }

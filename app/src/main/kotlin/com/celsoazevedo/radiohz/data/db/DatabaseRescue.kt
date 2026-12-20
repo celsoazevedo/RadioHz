@@ -9,20 +9,22 @@ import android.database.sqlite.SQLiteReadOnlyDatabaseException
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.celsoazevedo.radiohz.data.api.toApiStation
 import com.celsoazevedo.radiohz.data.api.toEntity
+import com.celsoazevedo.radiohz.data.editOf
 import com.celsoazevedo.radiohz.data.image.isOwnLogo
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.recordingPlaceOrNull
 import com.celsoazevedo.radiohz.data.songOf
 import com.celsoazevedo.radiohz.data.stationSourceOrNull
 import com.celsoazevedo.radiohz.data.storedFormat
+import com.celsoazevedo.radiohz.data.webAddress
 import java.io.File
 import java.time.Duration
 import java.time.Instant
 
 /**
  * What came back of the user's data when the database was kept aside and replaced (docs/data.md, a
- * damaged database): of the [favourites], with the stations the user added, and of the [history],
- * its listening sessions, tracks and recordings index.
+ * damaged database): of the [favourites], with the stations the user added and the user's edits of
+ * stations, and of the [history], its listening sessions, tracks and recordings index.
  */
 data class Rescued(val favourites: Kept, val history: Kept) {
     /** Whether all came back, so that the user need not be told. */
@@ -81,6 +83,18 @@ internal class RecordChecks(now: Instant) {
         )
     }
 
+    /**
+     * [edit] of [station], a station that passed [station]'s checks, after the checks of an edit as
+     * the user saves one (docs/data.md, station edits), or null when it is refused: an edit of a
+     * station the user added, or one that keeps nothing of its own. A logo from the phone keeps its
+     * name, as a station's does.
+     */
+    fun edit(edit: StationEditEntity, station: StationEntity): StationEditEntity? {
+        if (station.source == StoredSource.OWN) return null
+        val favicon = edit.favicon?.let { if (isOwnLogo(it)) it else webAddress(it) }
+        return editOf(station, edit.name, favicon, edit.homepage)
+    }
+
     private companion object {
         val LATEST_AFTER_NOW: Duration = Duration.ofDays(1)
     }
@@ -89,13 +103,14 @@ internal class RecordChecks(now: Instant) {
 /**
  * Reads the user's own data out of the database kept aside at [kept] into the empty database that
  * replaced it (docs/data.md, a damaged database): the favourites in their order, the stations the
- * user added, the listening sessions, the tracks and the recordings index, with the stations they
- * refer to. Each table is read in the order of its rows, a batch at a time; a batch that fails is
- * read in smaller ones down to one row, and the rows of a part that cannot be read are skipped, so
- * that damage costs only the rows it touched. A copy of another version of the schema is read as
- * far as it has the tables and columns read here: the rows of a table without them all are lost,
- * and the tables and columns it has besides are left. Every value passes [checks]; a row that fails
- * them, or whose station could not be read, is lost. The kept copy is only read.
+ * user added, the user's edits of stations, the listening sessions, the tracks and the recordings
+ * index, with the stations they refer to. A copy of version 1, which had no edits, loses none. Each
+ * table is read in the order of its rows, a batch at a time; a batch that fails is read in smaller
+ * ones down to one row, and the rows of a part that cannot be read are skipped, so that damage
+ * costs only the rows it touched. A copy of another version of the schema is read as far as it has
+ * the tables and columns read here: the rows of a table without them all are lost, and the tables
+ * and columns it has besides are left. Every value passes [checks]; a row that fails them, or whose
+ * station could not be read, is lost. The kept copy is only read.
  */
 internal class DatabaseRescue(private val kept: File, private val checks: RecordChecks) {
     private var favouritesLost = false
@@ -177,6 +192,13 @@ internal class DatabaseRescue(private val kept: File, private val checks: Record
             historyLost = true
         }
         if (recordings.removeAll { !it.usable() }) historyLost = true
+        val edits = mutableListOf<StationEditEntity>()
+        if (
+            from.hasTable(EDITS_TABLE) &&
+                !from.eachRow(EDITS_TABLE, EDIT, { it.edit() }) { edits += it }
+        ) {
+            favouritesLost = true
+        }
         // The stations the tracks name, read first on their own: the tracks themselves, perhaps
         // hundreds of thousands, are read only as they are written.
         val needed = HashSet<String>()
@@ -186,6 +208,7 @@ internal class DatabaseRescue(private val kept: File, private val checks: Record
         favourites.mapTo(needed) { it.stationId }
         sessions.mapTo(needed) { it.stationId }
         recordings.mapTo(needed) { it.stationId }
+        edits.mapTo(needed) { it.stationId }
         // A station that cannot be read costs the rows that refer to it, counted as they are
         // written; the other stations are the caches', not the user's.
         val stations = HashMap<String, StationEntity>()
@@ -223,6 +246,15 @@ internal class DatabaseRescue(private val kept: File, private val checks: Record
                 }
                 into.insert("recordings", recording.values())
                 historyRead++
+            }
+            for (edit in edits) {
+                val checked = stations[edit.stationId]?.let { checks.edit(edit, it) }
+                if (checked == null) {
+                    favouritesLost = true
+                    continue
+                }
+                into.insert(EDITS_TABLE, checked.values())
+                favouritesRead++
             }
             val tracksWhole =
                 from.eachRow("tracks", TRACK, { it.track(stations, sessionIds) }) { track ->
@@ -300,6 +332,8 @@ internal class DatabaseRescue(private val kept: File, private val checks: Record
         const val RECORDING =
             "id, station_id, started_at, duration_ms, size_bytes, format, uri, file_name, " +
                 "in_progress, place, volume"
+        const val EDITS_TABLE = "station_edits"
+        const val EDIT = "station_id, name, favicon, homepage"
 
         val Instant.millis: Long
             get() = toEpochMilli()
@@ -401,6 +435,17 @@ internal class DatabaseRescue(private val kept: File, private val checks: Record
             return columns.split(", ").all { it in present }
         }
 
+        /**
+         * Whether the copy has [table], as one of a version before the table's has not: it then had
+         * no rows of it to lose.
+         */
+        fun SQLiteDatabase.hasTable(table: String): Boolean =
+            rawQuery(
+                    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                    arrayOf(table),
+                )
+                .use { it.count > 0 }
+
         /** Whether [table] is there and has no row, so that none of its rows is lost. */
         fun SQLiteDatabase.empty(table: String): Boolean =
             try {
@@ -438,6 +483,14 @@ private fun Cursor.station() =
         bitrate = getInt(11),
         hls = getInt(12) != 0,
         source = getString(13).orEmpty(),
+    )
+
+private fun Cursor.edit() =
+    StationEditEntity(
+        stationId = getString(1),
+        name = getString(2),
+        favicon = getString(3),
+        homepage = getString(4),
     )
 
 private fun Cursor.favourite() =
@@ -488,6 +541,14 @@ private fun StationEntity.values() =
         put("bitrate", bitrate)
         put("hls", hls)
         put("source", source)
+    }
+
+private fun StationEditEntity.values() =
+    ContentValues().apply {
+        put("station_id", stationId)
+        put("name", name)
+        put("favicon", favicon)
+        put("homepage", homepage)
     }
 
 private fun FavouriteEntity.values() =

@@ -74,6 +74,14 @@ class RoomFavouriteRepositoryContractTest : FavouriteRepositoryContract() {
 }
 
 @RunWith(AndroidJUnit4::class)
+class RoomStationEditRepositoryContractTest : StationEditRepositoryContract() {
+    @get:Rule val rig = DataTestRig()
+    override val repository = rig.stationEdits
+
+    override suspend fun givenStored(vararg stations: Station) = rig.givenStored(*stations)
+}
+
+@RunWith(AndroidJUnit4::class)
 class RoomHistoryRepositoryContractTest : HistoryRepositoryContract() {
     @get:Rule val rig = DataTestRig().apply { stationInUse = SampleData.harbourJazz.id }
     override val history = rig.history

@@ -4,13 +4,15 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Query
 import androidx.room.Upsert
+import com.celsoazevedo.radiohz.data.db.StationDao
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 
 /**
  * The logo store's records. A favourite's logo is one whose address is the `favicon` of a station
- * that has a favourite; the eviction and clearing queries leave those out. The SQL of each query
- * that is not a look-up by key is a constant, so the query-plan test runs exactly what runs here.
+ * that has a favourite, as shown, with the user's edit of it; the eviction and clearing queries
+ * leave those out. The SQL of each query that is not a look-up by key is a constant, so the
+ * query-plan test runs exactly what runs here.
  */
 @Dao
 interface LogoDao {
@@ -47,10 +49,10 @@ interface LogoDao {
     @Query(DELETE_PAST_FAILURES) suspend fun deletePastFailures(before: Instant, now: Instant)
 
     companion object {
-        /** The addresses of favourites' logos. */
+        /** The addresses of favourites' logos as shown, the user's where they edited it. */
         private const val FAVOURITE_LOGOS =
-            "SELECT stations.favicon FROM favourites " +
-                "JOIN stations ON stations.id = favourites.station_id"
+            "SELECT ${StationDao.SHOWN_FAVICON} FROM favourites f " +
+                "JOIN stations s ON s.id = f.station_id ${StationDao.EDITS}"
 
         const val USED_BYTES = "SELECT COALESCE(SUM(bytes), 0) FROM logos"
 

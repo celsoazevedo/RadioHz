@@ -7,11 +7,13 @@ import com.celsoazevedo.radiohz.data.db.FavouriteEntity
 import com.celsoazevedo.radiohz.data.db.FavouriteRow
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.RefreshTimeEntity
+import com.celsoazevedo.radiohz.data.db.StationEntity
 import com.celsoazevedo.radiohz.data.model.Favourite
 import com.celsoazevedo.radiohz.data.model.FavouritesSort
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -29,6 +31,13 @@ internal class RoomFavouriteRepository(
 ) : FavouriteRepository {
     private val dao = database.favouriteDao()
 
+    /**
+     * The rows of the stations of the favourites removed in this process, as their sources have
+     * them, by ID. The favourite [remove] returns shows its station with the user's edit, which
+     * Undo must never write into the station's own row ([restore]).
+     */
+    private val removedRows = ConcurrentHashMap<String, StationEntity>()
+
     override fun favourites(sort: FavouritesSort): Flow<List<Favourite>> =
         rows(sort).map { rows -> rows.map(FavouriteRow::toModel) }
 
@@ -44,6 +53,7 @@ internal class RoomFavouriteRepository(
 
     override suspend fun remove(stationId: String): Favourite? = database.withTransaction {
         val removed = dao.favourite(stationId) ?: return@withTransaction null
+        database.stationDao().stationEntity(stationId)?.let { removedRows[stationId] = it }
         dao.delete(stationId)
         dao.shift(from = removed.position + 1, by = -1)
         removed.toModel()
@@ -51,8 +61,10 @@ internal class RoomFavouriteRepository(
 
     override suspend fun restore(favourite: Favourite) = database.withTransaction {
         val id = favourite.station.id
-        // Clear cache may have deleted the station's row since it was removed.
-        database.stationDao().insertIfAbsent(favourite.station.toEntity())
+        // Clear cache may have deleted the station's row since it was removed, once the user's
+        // edit of it, which spares it, was gone too: the row goes back as its source had it.
+        val row = removedRows.remove(id) ?: favourite.station.toEntity()
+        database.stationDao().insertIfAbsent(row)
         if (dao.favourite(id) != null) return@withTransaction
         val position = favourite.position.coerceIn(0, dao.count())
         dao.shift(from = position, by = 1)

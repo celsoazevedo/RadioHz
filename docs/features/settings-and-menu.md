@@ -270,19 +270,20 @@ The list is read from the phone: while it is read, and when there are no station
 
 ## Settings › Export backup
 
-A page with a back button and the title "Export backup": under the heading "What to back up", a group of the types a backup can hold, each a checkbox row with its icon in a tonal circle, its name and, under it, how many there are on the device, all ticked as the page opens:
+A page with a back button and the title "Export backup": under the heading "What to back up", a group of the types a backup can hold, each a checkbox row with its icon in a tonal circle, its name and, under it, how many there are on the device, or for Station edits what they are, all ticked as the page opens:
 
 | Type | Icon | Count |
 |---|---|---|
 | Favourites | `ic_favorite` | "12 stations" |
 | Stations you added | `ic_radio` | "3 stations" |
+| Station edits | `ic_edit` | None: "Names, logos and websites you changed" in its place, the user's own names, logos and websites of stations from Radio Browser and the Icecast directory ([data.md](../data.md#station-edits)) |
 | Listening history | `ic_history` | "340 items", as History › Listening counts them |
 | Tracks | `ic_queue_music` | "1,200 songs" |
 | Settings | `ic_settings` | None |
 
 Then **Export backup**, the page's main button at its foot, Material's filled button the whole width less a group's margins, as the station form's Save; unavailable while nothing is ticked. It opens the system file picker to save the backup, suggesting `RadioHz_Backup_YYYYMMDD-HHMM.json`; the backup, holding only the types ticked ([data.md](../data.md#export)), is written to the file chosen, and the app says "Backup saved". A picker closed without a file does nothing, and a device with no file picker says so ("This device has no app for choosing files"). While a transfer runs, what it does and how far it has gone, "Exporting · 45%", over a determinate linear progress indicator, take the button's place, as the station form's "Trying the address" takes Save's, and the rows cannot be changed; with animations removed, the indicator shows the share without moving. The page opened again while an export runs shows it so. The rows ticked are kept through a rotation.
 
-TalkBack reads each row as one checkbox: its name, its count and whether it is ticked.
+TalkBack reads each row as one checkbox: its name, its count (Station edits' line) and whether it is ticked.
 
 ## Settings › Import backup
 
@@ -290,7 +291,7 @@ A page with a back button and the title "Import backup", from the top:
 
 1. "Choose a backup file made with RadioHz, on this device or another.", in the page's note style.
 2. **Choose a file**, Material's tonal button with the folder icon (`ic_folder`), the whole width less a group's margins. It opens the system file picker, showing every file, since some providers do not report a JSON file as JSON. A picker closed without a file does nothing, and a device with no file picker says so. While the file is copied and read through, "Reading the file · 45%" ("Reading the file" alone while the share is not known), over the progress indicator, takes its place ([data.md](../data.md#import)). A file refused, as not a backup, too large, from a newer version, unreadable or too big for the free space, shows nothing more: the snackbar says why, and nothing changes. Once a file is chosen, the button reads **Choose another file**; the file chosen next replaces the first, which is forgotten.
-3. Once the file is read, what follows opens its room under the button: under the file's name as a group heading ("Backup file" when its provider gives none), each type the file holds as a checkbox row with its icon and its count, as on Export backup, all ticked; a type the file does not hold is not shown. Then **Import**, the page's main button at its foot, unavailable while nothing is ticked.
+3. Once the file is read, what follows opens its room under the button: under the file's name as a group heading ("Backup file" when its provider gives none), each type the file holds as a checkbox row with its icon and its count, or Station edits' line, as on Export backup, all ticked; a type the file does not hold is not shown, as Station edits in a backup made before they came. Then **Import**, the page's main button at its foot, unavailable while nothing is ticked.
 
 Import asks first, "Import this backup?", in words that say what the types ticked do, with Cancel and Import:
 
@@ -300,7 +301,7 @@ Import asks first, "Import this backup?", in words that say what the types ticke
 | Stations you added alone | Stations you added that are in the backup will be added to yours. Recordings will not be changed, and playback will continue. |
 | Stations you added and others | Stations you added that are in the backup will be added to yours, and everything else you ticked will be replaced by what is in the backup. This cannot be undone. Recordings will not be changed, and playback will continue. |
 
-Import then imports the types ticked ([data.md](../data.md#import)): favourites, listening history, tracks and settings take the place of the device's, the stations the user added are added to theirs, and the others stay as they were, except that a station the user added that a favourite, session or track imported refers to comes with it, so that nothing ticked is dropped. Recordings are never touched, Keep recordings is never made shorter, and playback goes on. While it runs, "Importing · 45%", over the progress indicator, takes Import's place, and the rows and Choose another file cannot be changed; once it ends, the page shows as before a file was chosen, and the snackbar says how it went ([Backup transfers](#backup-transfers)). The import runs to its end if the page is left. The file read and the question are kept through a rotation; after Android ends the process the file read has gone, and is chosen again.
+Import then imports the types ticked ([data.md](../data.md#import)): favourites, station edits, listening history, tracks and settings take the place of the device's, the stations the user added are added to theirs, and the others stay as they were, except that a station the user added that a favourite, session or track imported refers to comes with it, so that nothing ticked is dropped. Recordings are never touched, Keep recordings is never made shorter, and playback goes on. While it runs, "Importing · 45%", over the progress indicator, takes Import's place, and the rows and Choose another file cannot be changed; once it ends, the page shows as before a file was chosen, and the snackbar says how it went ([Backup transfers](#backup-transfers)). The import runs to its end if the page is left. The file read and the question are kept through a rotation; after Android ends the process the file read has gone, and is chosen again.
 
 TalkBack reads the line, then Choose a file, then the file's name, a heading, then each row as one checkbox, its name, its count and whether it is ticked, then Import.
 

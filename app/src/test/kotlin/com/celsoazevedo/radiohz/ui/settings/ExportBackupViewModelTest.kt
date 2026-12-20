@@ -97,7 +97,12 @@ class ExportBackupViewModelTest {
         runCurrent()
 
         assertEquals(
-            setOf(BackupType.Favourites, BackupType.OwnStations, BackupType.Settings),
+            setOf(
+                BackupType.Favourites,
+                BackupType.OwnStations,
+                BackupType.StationEdits,
+                BackupType.Settings,
+            ),
             graph.backup.lastTypes,
         )
         assertTrue(documents.files.getValue(BACKUP).isNotEmpty())

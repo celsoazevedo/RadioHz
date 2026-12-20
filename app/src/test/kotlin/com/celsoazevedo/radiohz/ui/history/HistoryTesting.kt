@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.lifecycle.SavedStateHandle
 import com.celsoazevedo.radiohz.data.HistoryRepository
 import com.celsoazevedo.radiohz.data.StationRepository
+import com.celsoazevedo.radiohz.data.db.StationDao
 import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.data.model.Track
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
@@ -59,8 +60,8 @@ fun hasTabPages(): SemanticsMatcher =
  * condition on `t.session_id` too, so a session's songs are told by the value compared.
  */
 object HistoryQueries {
-    const val SESSIONS = "SELECT s.*, se.id AS session_id"
-    const val TRACKS = "t.station_id ORDER BY t.played_at"
+    const val SESSIONS = "se.id AS session_id"
+    const val TRACKS = "${StationDao.EDITS} ORDER BY t.played_at"
     const val SESSION_TRACKS = "WHERE t.session_id = ?"
 }
 

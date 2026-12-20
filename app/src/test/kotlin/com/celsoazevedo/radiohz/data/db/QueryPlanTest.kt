@@ -15,12 +15,12 @@ import org.junit.runner.RunWith
 /**
  * docs/quality.md, performance, and docs/testing.md, scale: every query a screen reads, every query
  * that runs over a whole table, and the look-ups the player's history writes make, as the DAOs run
- * them, over 100,000 tracks, 10,000 sessions, 5,000 favourites, 10,000 stations, 10,000 logos and
- * 13,100 Icecast entries. Each must use its index and read one page or a bounded set, or say which
- * table it reads whole and when; checked by query plan, not by stopwatch. Paged queries are run the
- * way Room's paging source runs them: wrapped in `LIMIT` and `OFFSET` for a page, and in `COUNT(*)`
- * for the size, which it reads again on the first load after every change to a table the query
- * reads (LimitOffsetPagingSource.kt, RoomPagingUtil.kt).
+ * them, over 100,000 tracks, 10,000 sessions, 5,000 favourites, 10,000 stations, 200 of them edited
+ * by the user, 10,000 logos and 13,100 Icecast entries. Each must use its index and read one page
+ * or a bounded set, or say which table it reads whole and when; checked by query plan, not by
+ * stopwatch. Paged queries are run the way Room's paging source runs them: wrapped in `LIMIT` and
+ * `OFFSET` for a page, and in `COUNT(*)` for the size, which it reads again on the first load after
+ * every change to a table the query reads (LimitOffsetPagingSource.kt, RoomPagingUtil.kt).
  */
 @RunWith(AndroidJUnit4::class)
 class QueryPlanTest {
@@ -36,6 +36,13 @@ class QueryPlanTest {
                 "'https://logo.example/' || i, '', '', '', '', 0, 0, " +
                 "CASE i % 100 WHEN 0 THEN 'own' WHEN 1 THEN 'icecast' " +
                 "ELSE 'radio_browser' END FROM n",
+        )
+        // Every 50th station edited, many more than a user edits by hand.
+        db.execSQL(
+            "WITH RECURSIVE n(i) AS (SELECT 50 UNION ALL SELECT i + 50 FROM n " +
+                "WHERE i < $STATIONS) " +
+                "INSERT INTO station_edits SELECT printf('00000000-0000-4000-8000-%012d', i), " +
+                "'Mine ' || i, NULL, NULL FROM n",
         )
         db.execSQL(
             "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $FAVOURITES)" +
@@ -107,10 +114,53 @@ class QueryPlanTest {
         )
     }
 
-    /** The saved stations a search looks through are found through their index. */
+    /**
+     * The stations a search looks through on the phone: the saved ones through the index on their
+     * source, each edit by its key; and the stations the user gave a name, from the edits, read
+     * whole, a bounded set made by hand, each station by its key.
+     */
     @Test
-    fun savedStationsAreReadThroughTheirIndex() {
-        assertPlan(StationDao.SAVED_STATIONS, uses = listOf("index_stations_source"))
+    fun theStationsASearchLooksThroughAreTheSavedByIndexAndTheEdited() {
+        assertPlan(
+            StationDao.SEARCHED_STATIONS,
+            uses =
+                listOf(
+                    "index_stations_source",
+                    "sqlite_autoindex_station_edits_1",
+                    "sqlite_autoindex_stations_1",
+                ),
+            scans = setOf("ed"),
+        )
+    }
+
+    /** A station as shown, and as its source has it with its edit, is one look-up of each key. */
+    @Test
+    fun aStationIsReadWithItsEditByTheirKeys() {
+        val station = "00000000-0000-4000-8000-000000000050"
+        for (sql in
+            listOf(
+                "SELECT ${StationDao.SHOWN} FROM stations s ${StationDao.EDITS} WHERE s.id = ?",
+                StationDao.EDITED_STATION,
+            )) {
+            assertPlan(
+                sql,
+                station,
+                uses = listOf("sqlite_autoindex_stations_1", "sqlite_autoindex_station_edits_1"),
+            )
+        }
+    }
+
+    /**
+     * The logos from the phone in use, read at start-up and after an import: the stations the user
+     * added through the index on their source, and the edits whole, a bounded set.
+     */
+    @Test
+    fun theLogosInUseAreTheUsersStationsByIndexAndTheEdits() {
+        assertPlan(
+            StationDao.KEPT_FAVICONS,
+            uses = listOf("index_stations_source"),
+            scans = setOf("station_edits"),
+        )
     }
 
     /** The stations the user added are found through the index on their source. */
@@ -164,6 +214,7 @@ class QueryPlanTest {
                     "SCAN icecast_search VIRTUAL TABLE",
                     "SEARCH i USING INTEGER PRIMARY KEY",
                     "INDEX index_icecast_entries_url",
+                    "INDEX sqlite_autoindex_station_edits_1",
                 )
                 .forEach {
                     assertTrue("Expected $it.\n$report", plan.any { line -> line.contains(it) })
@@ -222,6 +273,7 @@ class QueryPlanTest {
             uses =
                 listOf(
                     "index_list_entries_station_id",
+                    "sqlite_autoindex_station_edits_1",
                     "sqlite_autoindex_favourites_1",
                     "index_sessions_station_id_started_at",
                     "index_tracks_station_id_played_at",
@@ -241,6 +293,7 @@ class QueryPlanTest {
                 listOf(
                     "sqlite_autoindex_stations_1",
                     "index_list_entries_station_id",
+                    "sqlite_autoindex_station_edits_1",
                     "sqlite_autoindex_favourites_1",
                     "index_sessions_station_id_started_at",
                     "index_tracks_station_id_played_at",
@@ -378,11 +431,12 @@ class QueryPlanTest {
 
     @Test
     fun backupReadsStationsInPagesByKeyAndChecksEachByIndex() {
-        // After, then whether stations the user added, favourites, history and tracks go, then the
-        // page's size: SQLite numbers the parameters as they first come.
+        // After, then whether stations the user added, favourites, history, tracks and edits go,
+        // then the page's size: SQLite numbers the parameters as they first come.
         assertPlan(
             BackupDao.STATIONS_TO_BACK_UP,
             "",
+            1,
             1,
             1,
             1,
@@ -394,7 +448,19 @@ class QueryPlanTest {
                     "sqlite_autoindex_favourites_1",
                     "index_sessions_station_id_started_at",
                     "index_tracks_station_id_played_at",
+                    "sqlite_autoindex_station_edits_1",
                 ),
+        )
+    }
+
+    /** The user's edits in pages by their key. */
+    @Test
+    fun backupReadsTheEditsInPagesByKey() {
+        assertPlan(
+            BackupDao.STATION_EDITS_TO_BACK_UP,
+            "",
+            500,
+            uses = listOf("sqlite_autoindex_station_edits_1"),
         )
     }
 
@@ -411,18 +477,20 @@ class QueryPlanTest {
             1,
             1,
             1,
+            1,
             uses =
                 listOf(
                     "sqlite_autoindex_favourites_1",
                     "index_sessions_station_id_started_at",
                     "index_tracks_station_id_played_at",
+                    "sqlite_autoindex_station_edits_1",
                 ),
             scans = setOf("stations"),
         )
         assertPlan(
             BackupDao.COUNTS,
             uses = listOf("index_stations_source"),
-            scans = setOf("favourites", "sessions", "tracks"),
+            scans = setOf("favourites", "sessions", "tracks", "station_edits"),
         )
     }
 

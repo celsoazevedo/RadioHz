@@ -52,6 +52,7 @@ class ExportBackupScreenTest {
                 mapOf(
                     BackupType.Favourites to 12,
                     BackupType.OwnStations to 1,
+                    BackupType.StationEdits to 2,
                     BackupType.History to 340,
                     BackupType.Tracks to 1_200,
                 )
@@ -88,7 +89,10 @@ class ExportBackupScreenTest {
         compose.waitForIdle()
     }
 
-    /** Each type a backup can hold, read as a ticked checkbox with its count, under a heading. */
+    /**
+     * Each type a backup can hold, read as a ticked checkbox with its count, under a heading; the
+     * user's edits of stations say what they hold instead.
+     */
     @Test
     fun showsEachTypeTickedWithItsCount() {
         show()
@@ -98,6 +102,7 @@ class ExportBackupScreenTest {
             listOf(
                 "Favourites" to "12 stations",
                 "Stations you added" to "1 station",
+                "Station edits" to "Names, logos and websites you changed",
                 "Listening history" to "340 items",
                 "Tracks" to "1,200 songs",
             )) {
@@ -136,9 +141,14 @@ class ExportBackupScreenTest {
                     ToggleableState.Off,
                 ),
             )
-        listOf("Favourites", "Stations you added", "Listening history", "Settings").forEach {
-            row(it).performScrollTo().performClick()
-        }
+        listOf(
+                "Favourites",
+                "Stations you added",
+                "Station edits",
+                "Listening history",
+                "Settings",
+            )
+            .forEach { row(it).performScrollTo().performClick() }
 
         button().performScrollTo().assertIsNotEnabled()
     }

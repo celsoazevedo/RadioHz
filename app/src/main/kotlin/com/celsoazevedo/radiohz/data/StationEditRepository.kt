@@ -28,9 +28,13 @@ interface StationEditRepository {
      */
     suspend fun save(stationId: String, name: String, logo: String, website: String)
 
-    /** Removes every edit of the station with [stationId] and returns it, for Undo; null if none. */
+    /**
+     * Removes every edit of the station with [stationId] and returns it, for Undo; null if none.
+     */
     suspend fun reset(stationId: String): StationEdit?
 
-    /** Puts back [edit], which [reset] removed (Undo). Does nothing if its station is not stored. */
+    /**
+     * Puts back [edit], which [reset] removed (Undo). Does nothing if its station is not stored.
+     */
     suspend fun restore(edit: StationEdit)
 }

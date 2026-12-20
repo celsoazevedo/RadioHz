@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -47,7 +48,7 @@ class DatabaseRescueTest {
             assertEquals((1..50).map(::testId), favouriteDao().idsInYourOrder())
             assertEquals(20, count("sessions"))
             assertEquals(200, count("tracks"))
-            assertEquals(listOf(OWN_LOGO), stationDao().ownFavicons())
+            assertEquals(listOf(OWN_LOGO), stationDao().keptFavicons())
             close()
         }
 
@@ -67,6 +68,83 @@ class DatabaseRescueTest {
 
         assertTrue("Most came back: ${back.size}", back.size in 2_000 until 3_000)
         assertEquals("In their order", back.sortedBy { it.number() }, back)
+        assertEquals(listOf(Rescued(Kept.Some, Kept.All)), told)
+    }
+
+    /**
+     * The user's edits of stations come back with the stations they edit, those of a cached list
+     * among them, which nothing else of the user's refers to.
+     */
+    @Test
+    fun theUsersEditsComeBackWithTheirStations() = runTest {
+        filled(favourites = 5, listEntries = 3_000)
+        rawDatabase {
+            execSQL(
+                "INSERT INTO station_edits VALUES (?, 'Mine', ?, 'https://mine.example/')",
+                arrayOf(testId(2_000), OWN_LOGO),
+            )
+            execSQL(
+                "INSERT INTO station_edits VALUES (?, NULL, NULL, 'https://mine.example/')",
+                arrayOf(testId(3)),
+            )
+        }
+        damageLeaf("list_entries")
+
+        open().run {
+            assertEquals(
+                StationEditEntity(testId(2_000), "Mine", OWN_LOGO, "https://mine.example/"),
+                stationDao().edit(testId(2_000)),
+            )
+            assertEquals(
+                StationEditEntity(testId(3), null, null, "https://mine.example/"),
+                stationDao().edit(testId(3)),
+            )
+            assertNotNull(stationDao().stationEntity(testId(2_000)))
+            close()
+        }
+        assertEquals(emptyList<Rescued>(), told)
+    }
+
+    /**
+     * A copy of version 1, which had no edits of stations, kept aside for damage in a cache before
+     * it was migrated, loses nothing for the table it does not have, and nothing is said.
+     */
+    @Test
+    fun aCopyOfVersionOneLosesNothingForItsMissingEdits() = runTest {
+        filled(favourites = 5, listEntries = 3_000)
+        rawDatabase {
+            execSQL("DROP TABLE station_edits")
+            version = 1
+        }
+        damageLeaf("list_entries")
+
+        open().run {
+            assertEquals(5, favouriteDao().idsInYourOrder().size)
+            assertEquals(200, count("tracks"))
+            assertEquals(0, count("station_edits"))
+            close()
+        }
+        assertTrue("Kept aside", File(context.noBackupFilesDir, "$FILE.corrupt").exists())
+        assertEquals(emptyList<Rescued>(), told)
+    }
+
+    /**
+     * An edit of a station the user added, which no build makes, fails the checks: it is lost, and
+     * the user told so with the favourites.
+     */
+    @Test
+    fun anEditOfAStationTheUserAddedIsLost() = runTest {
+        filled(favourites = 5, listEntries = 3_000)
+        rawDatabase {
+            execSQL("INSERT INTO station_edits VALUES (?, 'Mine', NULL, NULL)", arrayOf(testId(1)))
+        }
+        damageLeaf("list_entries")
+
+        open().run {
+            assertEquals(null, stationDao().edit(testId(1)))
+            assertEquals(5, favouriteDao().idsInYourOrder().size)
+            close()
+        }
         assertEquals(listOf(Rescued(Kept.Some, Kept.All)), told)
     }
 
@@ -210,7 +288,7 @@ class DatabaseRescueTest {
             execSQL("ALTER TABLE tracks RENAME COLUMN text TO song")
             execSQL("CREATE TABLE playlists (id INTEGER PRIMARY KEY, name TEXT)")
             execSQL("UPDATE room_master_table SET identity_hash = 'a newer schema'")
-            version = 2
+            version = 3
         }
 
         val started = System.nanoTime()
@@ -234,7 +312,7 @@ class DatabaseRescueTest {
         rawDatabase {
             execSQL("ALTER TABLE recordings DROP COLUMN volume")
             execSQL("UPDATE room_master_table SET identity_hash = 'a newer schema'")
-            version = 2
+            version = 3
         }
 
         open().run {

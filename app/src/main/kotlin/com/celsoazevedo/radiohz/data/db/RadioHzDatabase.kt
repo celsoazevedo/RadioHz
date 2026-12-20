@@ -6,20 +6,21 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.celsoazevedo.radiohz.data.StorageFailures
 import com.celsoazevedo.radiohz.data.image.LogoDao
 import com.celsoazevedo.radiohz.data.image.LogoEntity
 import kotlinx.coroutines.Dispatchers
 
 /**
- * The app's database: every table version 0.1 uses (docs/data.md, schema). The exported schema is
- * in app/schemas and is checked by SchemaTest. A schema change needs the owner's approval, a new
+ * The app's database: every table the app uses (docs/data.md, schema). The exported schema is in
+ * app/schemas and is checked by SchemaTest. A schema change needs the owner's approval, a new
  * version and a migration that keeps every row, with its test (docs/architecture.md, schema
  * changes). A database Room has no migration for is kept aside, not emptied
  * ([KeepingOpenHelperFactory]).
  */
 @Database(
-    version = 1,
+    version = 2,
     entities =
         [
             StationEntity::class,
@@ -31,6 +32,7 @@ import kotlinx.coroutines.Dispatchers
             RefreshTimeEntity::class,
             RefreshFailureEntity::class,
             FavouriteEntity::class,
+            StationEditEntity::class,
             SessionEntity::class,
             TrackEntity::class,
             RecordingEntity::class,
@@ -65,7 +67,7 @@ abstract class RadioHzDatabase : RoomDatabase() {
          * One migration for each step from a version to the next, each keeping every row, each with
          * its test in MigrationTest (docs/architecture.md, schema changes).
          */
-        internal val MIGRATIONS: List<Migration> = emptyList()
+        internal val MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2)
 
         /**
          * Builds the database in the file [name] as the app opens it: kept aside when SQLite finds
@@ -88,3 +90,20 @@ abstract class RadioHzDatabase : RoomDatabase() {
                 .build()
     }
 }
+
+/**
+ * Version 2 adds the user's edits of stations (docs/data.md, station edits), `station_edits`, which
+ * starts empty: every row of version 1 stays as it was. The statement is Room's own for the table,
+ * from the exported schema 2.json.
+ */
+internal val MIGRATION_1_2 =
+    object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `station_edits` (`station_id` TEXT NOT NULL, " +
+                    "`name` TEXT, `favicon` TEXT, `homepage` TEXT, PRIMARY KEY(`station_id`), " +
+                    "FOREIGN KEY(`station_id`) REFERENCES `stations`(`id`) " +
+                    "ON UPDATE NO ACTION ON DELETE RESTRICT )",
+            )
+        }
+    }
