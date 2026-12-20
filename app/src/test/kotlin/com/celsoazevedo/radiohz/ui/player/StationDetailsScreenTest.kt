@@ -82,7 +82,8 @@ class StationDetailsScreenTest {
 
     /**
      * The groups are headed Station, Stream and Radio Browser, in that order, as headings. On a
-     * window tall enough for every row, as a row scrolled out of sight is read by where it is clipped.
+     * window tall enough for every row, as a row scrolled out of sight is read by where it is
+     * clipped.
      */
     @Test
     @Config(qualifiers = "+h1400dp")

@@ -25,8 +25,8 @@ fun formatCount(resources: Resources, @PluralsRes noun: Int, count: Int): String
 /**
  * A size in bytes, in decimal units as Android shows them, in the locale's narrow units as ICU
  * gives them: "80kB", "12MB", "1.2GB"; "80kB" in German, "٥٩ك.ب" in Arabic. Below 10 of a unit it
- * keeps one decimal, dropped when it is zero. No space comes between the number and its unit in
- * any language, where the locale would put one, so that the size is short and never breaks across
+ * keeps one decimal, dropped when it is zero. No space comes between the number and its unit in any
+ * language, where the locale would put one, so that the size is short and never breaks across
  * lines; a space that groups digits, as in "1 250GB" in French, stays.
  */
 fun formatSize(resources: Resources, bytes: Long): String {
