@@ -81,6 +81,6 @@
     <string name="station_details_longitude">طول جغرافیایی</string>
     <string name="station_details_yes">بله</string>
     <string name="station_details_no">خیر</string>
-    <string name="station_details_edited">%1$s · ویرایش‌شده</string>
+    <string name="station_details_edited">%1$s • ویرایش‌شده</string>
     <string name="station_details_copy">کپی %1$s</string>
 </resources>
