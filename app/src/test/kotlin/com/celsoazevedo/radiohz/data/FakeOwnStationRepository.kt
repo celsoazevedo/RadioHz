@@ -8,7 +8,7 @@ import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.data.validation.TextCap
 import com.celsoazevedo.radiohz.data.validation.cleanText
-import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
+import com.celsoazevedo.radiohz.data.validation.webAddress
 import java.io.IOException
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
@@ -46,7 +46,7 @@ class FakeOwnStationRepository(
             }
 
     override suspend fun sameAddress(streamAddress: String, except: String?): List<Station> {
-        val address = address(streamAddress)
+        val address = webAddress(streamAddress)
         if (address.isEmpty()) return emptyList()
         return (stations.first() + favourites.current.map { it.station })
             .distinctBy { it.id }
@@ -101,10 +101,10 @@ class FakeOwnStationRepository(
         Station(
             id = id,
             name = cleanText(name, TextCap.StationName),
-            url = address(streamAddress),
+            url = webAddress(streamAddress),
             urlResolved = "",
-            homepage = address(website),
-            favicon = if (isOwnLogo(logo)) logo else address(logo),
+            homepage = webAddress(website),
+            favicon = if (isOwnLogo(logo)) logo else webAddress(logo),
             tags = "",
             countryCode = "",
             state = "",
@@ -113,6 +113,4 @@ class FakeOwnStationRepository(
             hls = false,
             source = StationSource.Own,
         )
-
-    private fun address(raw: String) = webAddressOrNull(raw)?.toString().orEmpty()
 }

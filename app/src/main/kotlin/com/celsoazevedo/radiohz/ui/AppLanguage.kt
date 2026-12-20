@@ -133,6 +133,14 @@ private fun LocaleList.firstOrNull(): Locale? = if (isEmpty) null else get(0)
 private fun languageFile(context: Context) =
     AtomicFile(File(context.noBackupFilesDir, LANGUAGE_FILE))
 
+/**
+ * From Android 13, deletes the file that kept the language before it, which a phone updated to 13
+ * or later leaves: Android's per-app language takes its place, and the file is never read again.
+ */
+internal fun forgetLanguageKeptBeforeAndroid13(context: Context) {
+    if (Build.VERSION.SDK_INT >= 33) languageFile(context).delete()
+}
+
 /** The language kept before Android 13, or null while none is, or it cannot be read. */
 private fun storedLanguage(context: Context): Locale? =
     try {

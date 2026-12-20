@@ -146,7 +146,8 @@ internal constructor(
     private val stationLists by lazy { StationLists(database, api, gate, now) { stationInUse } }
 
     /** Built at once: building it starts ending the sessions a killed app left in progress. */
-    private val historyRepository = RoomHistoryRepository(database, scope) { stationInUse }
+    private val historyRepository =
+        RoomHistoryRepository(database, scope, { stationLists.deleteSearches() }) { stationInUse }
 
     /** Where export and import make their temporary files: a folder of their own in the cache. */
     private val transferFolder = { File(context.cacheDir, "backup_transfer") }
@@ -254,30 +255,26 @@ internal constructor(
                 stationLists.pruneOldLists()
             },
             scope.launch { removeTransferLeftovers(transferFolder()) },
-            scope.launch { keepOnlyUsedOwnLogos(context) },
+            scope.launch { keepOnlyUsedOwnLogos() },
         )
 
     /**
      * Removes the logos from the phone that no station the user added and no edit of the user's
-     * uses, read after the database is open, and so after any rescue of it (docs/data.md, a damaged
-     * database). While a database kept aside is there, none is removed: a station or an edit the
-     * rescue could not read back may still name one, for a recovery by hand or by a later version.
+     * uses, read after the database is open, and so after any rescue of it, which the open makes
+     * before it returns (docs/data.md, a damaged database).
      */
-    private suspend fun keepOnlyUsedOwnLogos(context: Context) {
-        val used = database.stationDao().keptFavicons()
-        val kept = File(context.noBackupFilesDir, RadioHzDatabase.FILE_NAME + DamagedDatabase.KEPT)
-        if (!kept.exists()) ownLogos.keepOnly(used)
-    }
+    private suspend fun keepOnlyUsedOwnLogos() =
+        ownLogos.keepOnly(database.stationDao().keptFavicons())
 
     /**
      * Keep history (docs/data.md, retention): deletes the sessions and tracks older than it keeps,
-     * while History is on. A storage failure leaves them for the next start.
+     * whether History is on or off. A storage failure leaves them for the next start.
      */
     private suspend fun deleteHistoryNotKept() {
         try {
-            val settings = settings.settings.first()
-            if (!settings.history) return
-            settings.keepHistory.cutoff(PhoneClock)?.let { historyRepository.deleteOlderThan(it) }
+            settings.settings.first().keepHistory.cutoff(PhoneClock)?.let {
+                historyRepository.deleteOlderThan(it)
+            }
         } catch (e: Exception) {
             // Storage failed the database or the settings: the next start tries again.
             if (!isStorageFailure(e)) throw e

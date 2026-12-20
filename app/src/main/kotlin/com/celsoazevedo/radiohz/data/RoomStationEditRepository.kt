@@ -11,7 +11,7 @@ import com.celsoazevedo.radiohz.data.model.EditedStation
 import com.celsoazevedo.radiohz.data.model.StationEdit
 import com.celsoazevedo.radiohz.data.validation.TextCap
 import com.celsoazevedo.radiohz.data.validation.cleanText
-import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
+import com.celsoazevedo.radiohz.data.validation.webAddress
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -74,9 +74,6 @@ internal fun editOf(
         )
     return edit.takeUnless { it.name == null && it.favicon == null && it.homepage == null }
 }
-
-/** [raw] as a web address in its canonical form, or empty when it is not one. */
-internal fun webAddress(raw: String): String = webAddressOrNull(raw)?.toString().orEmpty()
 
 private fun StationEditEntity.toModel() = StationEdit(stationId, name, favicon, homepage)
 

@@ -44,8 +44,11 @@ class FakeFavouriteRepository(
         ordered.value = favourites.renumbered()
     }
 
-    /** Sets the last-played time of [stationId], if it is a favourite (HistoryRepository does). */
-    fun markPlayed(stationId: String, at: Instant) {
+    /**
+     * Sets the last-played time of [stationId], or none, if it is a favourite (HistoryRepository
+     * does).
+     */
+    fun markPlayed(stationId: String, at: Instant?) {
         ordered.update { list ->
             list.map { if (it.station.id == stationId) it.copy(playedAt = at) else it }
         }

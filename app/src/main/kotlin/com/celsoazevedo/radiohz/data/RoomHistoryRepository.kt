@@ -62,6 +62,8 @@ internal fun onePageAtATime(size: Int) =
  * waits for that first, so a session the player starts in this process is never mistaken for one
  * left over.
  *
+ * @param deleteSearches Deletes the stored searches ([StationLists.deleteSearches]), which
+ *   [clearSessions] does with the sessions; tests of history alone leave it out.
  * @param stationInUse The station in use ([DataGraph.stationInUse]): the one the player has loaded
  *   or, from before its row is read, one chosen. A write for a session that no longer exists starts
  *   a new session on it.
@@ -69,6 +71,7 @@ internal fun onePageAtATime(size: Int) =
 internal class RoomHistoryRepository(
     private val database: RadioHzDatabase,
     scope: CoroutineScope,
+    private val deleteSearches: suspend () -> Unit = {},
     private val stationInUse: () -> String?,
 ) : HistoryRepository {
     private val dao = database.historyDao()
@@ -97,7 +100,11 @@ internal class RoomHistoryRepository(
 
     override suspend fun clearSessions() {
         leftoversEnded.join()
-        dao.deleteEndedSessions()
+        database.withTransaction {
+            dao.deleteEndedSessions()
+            database.favouriteDao().keepPlayedAtOfSessionsLeft()
+        }
+        deleteSearches()
     }
 
     override suspend fun clearTracks() = dao.deleteTracks()
@@ -113,7 +120,12 @@ internal class RoomHistoryRepository(
     override suspend fun deleteSessions(ids: Collection<Long>) {
         leftoversEnded.join()
         database.withTransaction {
+            val stations =
+                ids.chunked(IDS_PER_STATEMENT).flatMap { dao.endedSessionStations(it) }.distinct()
             ids.chunked(IDS_PER_STATEMENT).forEach { dao.deleteEndedSessions(it) }
+            stations.chunked(IDS_PER_STATEMENT).forEach {
+                database.favouriteDao().keepPlayedAtOfSessionsLeft(it)
+            }
         }
     }
 
@@ -127,6 +139,7 @@ internal class RoomHistoryRepository(
         database.withTransaction {
             dao.deleteTracksBefore(cutoff)
             dao.deleteSessionsEndedBefore(cutoff)
+            database.favouriteDao().keepPlayedAtOfSessionsLeft(cutoff)
         }
     }
 

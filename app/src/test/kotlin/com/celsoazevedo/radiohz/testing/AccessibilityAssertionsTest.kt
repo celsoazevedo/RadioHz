@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -29,6 +30,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
@@ -55,6 +59,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.LayoutDirection
@@ -534,6 +539,35 @@ class AccessibilityAssertionsTest {
         assertTrue(error.message, error.message!!.contains("contrast ratio"))
     }
 
+    /**
+     * A text field right to left, with left-to-right text, on an item with rounded corners, as Edit
+     * station's: Compose gives its characters' boxes at the field's top left corner, where the
+     * framework reads the page through the item's corner as the text's colour, 1.11 to 1.
+     */
+    @Test
+    @Config(qualifiers = "w411dp-xhdpi")
+    fun passesARightToLeftFieldWhoseCharacterBoxesAreAtItsCorner() {
+        show { FieldOnAnItem() }
+
+        compose.assertAccessible()
+    }
+
+    /**
+     * The same field with a faint icon at its start, where the boxes are, fails: only the page's
+     * colour at the corner is left out, and anything else drawn there is judged.
+     */
+    @Test
+    @Config(qualifiers = "w411dp-xhdpi")
+    fun failsAFaintIconAtARightToLeftFieldsCorner() {
+        show { FieldOnAnItem(trailingIcon = FAINT) }
+
+        val error =
+            assertThrows(AccessibilityViewCheckException::class.java) {
+                compose.assertAccessible()
+            }
+        assertTrue(error.message, error.message!!.contains("contrast ratio"))
+    }
+
     @Test
     @Config(fontScale = 2f)
     fun failsOnTextClippedAtMaxLinesWithoutAnEllipsis() {
@@ -703,6 +737,54 @@ class AccessibilityAssertionsTest {
         }
     }
 
+    /**
+     * A text field in a right-to-left layout holding a web address, left to right, on an item with
+     * rounded corners on a page of another colour, the scheme's surfaceContainer on its background,
+     * as Edit station's fields are; with a [trailingIcon] colour, an icon at the field's start.
+     */
+    @Composable
+    private fun FieldOnAnItem(trailingIcon: Color? = null) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Surface(color = PAGE) {
+                Box(
+                    Modifier.padding(12.dp).clip(RoundedCornerShape(16.dp)).background(ITEM),
+                ) {
+                    TextField(
+                        value = ADDRESS,
+                        onValueChange = {},
+                        label = { Text(LABEL) },
+                        leadingIcon = {
+                            Icon(painterResource(R.drawable.ic_share), contentDescription = null)
+                        },
+                        trailingIcon =
+                            trailingIcon?.let {
+                                {
+                                    Icon(
+                                        painterResource(R.drawable.ic_share),
+                                        contentDescription = null,
+                                        tint = it,
+                                    )
+                                }
+                            },
+                        // Its direction from its first letter, as the app's type takes it.
+                        textStyle =
+                            MaterialTheme.typography.bodyLarge.copy(
+                                textDirection = TextDirection.Content,
+                            ),
+                        singleLine = true,
+                        colors =
+                            TextFieldDefaults.colors(
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedContainerColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent,
+                            ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+
     /** Shows [content] in a theme, as every screen is, so that text has a font size. */
     private fun show(content: @Composable () -> Unit) {
         compose.setContent { MaterialTheme(content = content) }
@@ -720,6 +802,15 @@ class AccessibilityAssertionsTest {
             "\u200F\u202ELicences\u202C\u200F \u200F\u202Efor\u202C\u200F " +
                 "\u200F\u202Ewhat\u202C\u200F \u200F\u202Ewe\u202C\u200F " +
                 "\u200F\u202Euse\u202C\u200F"
+
+        const val ADDRESS = "https://jazz.example/live"
+        const val LABEL = "Stream address"
+
+        /** The light Blue scheme's background, the page. */
+        val PAGE = Color(0xFFF8F9FF)
+
+        /** The light Blue scheme's surfaceContainer, an item of a group. */
+        val ITEM = Color(0xFFE9EEFA)
 
         /** A grey with too little contrast for text on Material's light surface: about 2.5 to 1. */
         val FAINT = Color(0xFF9E9E9E)

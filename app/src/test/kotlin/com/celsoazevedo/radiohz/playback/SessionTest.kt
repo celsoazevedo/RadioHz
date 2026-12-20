@@ -25,6 +25,7 @@ import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.StorageFailures
 import com.celsoazevedo.radiohz.data.image.FakeLogoStore
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.model.StationEdit
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.ui.format.stationDetails
 import com.google.common.collect.ImmutableList
@@ -808,7 +809,8 @@ class SessionTest {
     /**
      * An edit of the station loaded (docs/data.md, station edits) shows at once, while it plays:
      * the player's station, the session's title, and the artwork address, which changes with the
-     * logo so that the notification loads the new one. The stream it plays from stays as read.
+     * logo so that the notification loads the new one. A change of its row shows too, but the
+     * stream it plays from stays as read.
      */
     @Test
     fun anEditOfTheStationPlayingShowsAtOnce() {
@@ -819,11 +821,14 @@ class SessionTest {
         val artworkBefore = sessionPlayer.mediaMetadata.artworkUri
 
         rig.stations.put(
-            station.copy(
+            station.copy(codec = "AAC", urlResolved = "https://elsewhere.example/live"),
+        )
+        rig.stationEdits.put(
+            StationEdit(
+                station.id,
                 name = "Riverside",
                 favicon = "https://logos.example/riverside.png",
                 homepage = "https://riverside.example/",
-                urlResolved = "https://elsewhere.example/live",
             ),
         )
         rig.runUntil { sessionPlayer.mediaMetadata.title == "Riverside" }
@@ -832,6 +837,7 @@ class SessionTest {
         assertEquals("Riverside", shown.name)
         assertEquals("https://logos.example/riverside.png", shown.favicon)
         assertEquals("https://riverside.example/", shown.homepage)
+        assertEquals("AAC", shown.codec)
         assertEquals("The stream is as read", station.urlResolved, shown.urlResolved)
         assertTrue(artworkBefore != sessionPlayer.mediaMetadata.artworkUri)
         assertEquals(PlayerStatus.Playing, player.state.value.status)

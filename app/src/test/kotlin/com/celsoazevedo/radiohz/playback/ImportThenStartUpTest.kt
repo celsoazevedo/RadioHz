@@ -56,6 +56,7 @@ class ImportThenStartUpTest {
             private set
 
         override fun createGraph(): RadioHzGraph {
+            StoredMedia.install(OLD)
             database = Room.inMemoryDatabaseBuilder(this, RadioHzDatabase::class.java).build()
             runBlocking {
                 val station = stationRow(1)

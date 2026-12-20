@@ -23,7 +23,8 @@ import org.junit.runner.RunWith
  * docs/data.md, a damaged database: what the rescue reads back from a database kept aside, through
  * the app's own open, with pages of its file damaged as they are on a device: damage only in a
  * cache keeps everything and says nothing; damage in the user's tables costs only the rows of the
- * pages it touched, and the user is told what came back.
+ * pages it touched, and the user is told what came back. Once the rescue has committed, whatever
+ * came back, the copy and its note are deleted.
  */
 @RunWith(AndroidJUnit4::class)
 class DatabaseRescueTest {
@@ -52,8 +53,75 @@ class DatabaseRescueTest {
             close()
         }
 
-        assertTrue("Kept aside", File(context.noBackupFilesDir, "$FILE.corrupt").exists())
         assertEquals(emptyList<Rescued>(), told)
+        assertOnlyTheRecordingsNoteLeft()
+    }
+
+    /**
+     * Once rescued, the copy is deleted with its log and its note, so that history the user deletes
+     * afterwards is kept nowhere; only the note for the recorder stays, for its own look.
+     */
+    @Test
+    fun theCopyIsDeletedOnceTheRescueHasCommitted() = runTest {
+        filled(favourites = 50, listEntries = 3_000)
+        damageLeaf("list_entries")
+
+        open().run {
+            assertEquals(20, count("sessions"))
+            historyDao().deleteSessions()
+            historyDao().deleteTracks()
+            close()
+        }
+
+        assertOnlyTheRecordingsNoteLeft()
+    }
+
+    /**
+     * A process that ends after the rescue committed and before its copy was deleted rescues again
+     * at the next open: the rows copied before are left as they are, and the copy goes then.
+     */
+    @Test
+    fun aRescueEndedBeforeItsCopyWentIsMadeAgainAndTheCopyDeleted() = runTest {
+        filled(favourites = 3_000, listEntries = 10)
+        File(context.noBackupFilesDir, "$FILE.damaged").delete()
+        val kept = File(context.noBackupFilesDir, "$FILE.corrupt")
+        val saved = File(context.cacheDir, "$FILE.saved")
+        assertTrue(file.renameTo(kept))
+        kept.copyTo(saved, overwrite = true)
+        val database = open()
+        val db = database.openHelper.writableDatabase
+        val note = File(context.noBackupFilesDir, "$FILE.rescue").apply { createNewFile() }
+        rescue(db)
+        assertFalse(kept.exists())
+
+        // As the process left them, ended before the copy was deleted.
+        assertTrue(saved.renameTo(kept))
+        note.createNewFile()
+        rescue(db)
+
+        assertEquals(3_000, database.count("favourites"))
+        assertEquals(20, database.count("sessions"))
+        assertEquals(200, database.count("tracks"))
+        assertEquals(emptyList<Rescued>(), told)
+        database.close()
+        assertOnlyTheRecordingsNoteLeft()
+    }
+
+    /**
+     * A process that ends once the copy was deleted, before its note was: the rescue was made and
+     * told, so the next open deletes the note and says nothing.
+     */
+    @Test
+    fun aRescueNoteWhoseCopyIsGoneIsDeletedAndSaysNothing() = runTest {
+        val database = open()
+        val db = database.openHelper.writableDatabase
+        File(context.noBackupFilesDir, "$FILE.rescue").createNewFile()
+
+        rescue(db)
+
+        assertEquals(emptyList<Rescued>(), told)
+        assertTrue(context.noBackupFilesDir.list()!!.none { it.startsWith(FILE) })
+        database.close()
     }
 
     @Test
@@ -69,6 +137,7 @@ class DatabaseRescueTest {
         assertTrue("Most came back: ${back.size}", back.size in 2_000 until 3_000)
         assertEquals("In their order", back.sortedBy { it.number() }, back)
         assertEquals(listOf(Rescued(Kept.Some, Kept.All)), told)
+        assertOnlyTheRecordingsNoteLeft()
     }
 
     /**
@@ -130,8 +199,8 @@ class DatabaseRescueTest {
             assertEquals(listOf(1L to null), convertedFrom())
             close()
         }
-        assertTrue("Kept aside", File(context.noBackupFilesDir, "$FILE.corrupt").exists())
         assertEquals(emptyList<Rescued>(), told)
+        assertOnlyTheRecordingsNoteLeft()
     }
 
     /**
@@ -189,6 +258,7 @@ class DatabaseRescueTest {
         }
 
         assertEquals(listOf(Rescued.NOTHING), told)
+        assertOnlyTheRecordingsNoteLeft()
     }
 
     /** Every value is checked as a backup's: a row that fails the checks is lost. */
@@ -252,17 +322,18 @@ class DatabaseRescueTest {
         rescue(db)
 
         assertTrue("The rescue still owed", note.exists())
+        assertTrue("The copy kept for it", File(context.noBackupFilesDir, "$FILE.corrupt").exists())
         assertEquals(emptyList<Rescued>(), told)
         assertEquals(0, database.count("favourites"))
 
         db.maxPages(Int.MAX_VALUE.toLong())
         rescue(db)
 
-        assertFalse(note.exists())
         assertEquals(3_000, database.count("favourites"))
         assertEquals(200, database.count("tracks"))
         assertEquals(emptyList<Rescued>(), told)
         database.close()
+        assertOnlyTheRecordingsNoteLeft()
     }
 
     /**
@@ -332,6 +403,7 @@ class DatabaseRescueTest {
 
         assertEquals(listOf(Rescued(Kept.All, Kept.Some)), told)
         assertTrue("Not searched row by row: $took ms", took < 5_000)
+        assertOnlyTheRecordingsNoteLeft()
     }
 
     /** A table a newer version changed that has no rows loses none, and nothing is said. */
@@ -351,8 +423,8 @@ class DatabaseRescueTest {
             close()
         }
 
-        assertTrue("Kept aside", File(context.noBackupFilesDir, "$FILE.corrupt").exists())
         assertEquals(emptyList<Rescued>(), told)
+        assertOnlyTheRecordingsNoteLeft()
     }
 
     private fun open() = RadioHzDatabase.build(context, { told += it }, FILE)
@@ -360,6 +432,16 @@ class DatabaseRescueTest {
     /** The rescue owed, as the next open makes it, in a new process. */
     private fun rescue(db: SupportSQLiteDatabase) =
         DamagedDatabase({ file }, { context.noBackupFilesDir }, { told += it }).afterOpen(db)
+
+    /**
+     * The copy, its log and the rescue's note were deleted, and the note for the recorder, which
+     * its own look deletes, is all that is left of the reset.
+     */
+    private fun assertOnlyTheRecordingsNoteLeft() =
+        assertEquals(
+            listOf("$FILE.recordings"),
+            context.noBackupFilesDir.list()!!.filter { it.startsWith(FILE) },
+        )
 
     private fun SupportSQLiteDatabase.pages(): Long =
         query("PRAGMA page_count").use {

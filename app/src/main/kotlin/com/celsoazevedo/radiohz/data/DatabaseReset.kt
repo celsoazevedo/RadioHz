@@ -31,7 +31,9 @@ interface DatabaseReset {
 /**
  * The [DatabaseReset] the app uses: a reset is kept as the file [file], in the no-backup folder,
  * which holds what came back, so that a reset in a process the playback service started is told the
- * next time the app is on screen, and no transfer carries it to another phone.
+ * next time the app is on screen, and no transfer carries it to another phone. The temporary file a
+ * process that ended while writing it left is removed before the database next opens, with those of
+ * the database's other notes (`DamagedDatabase.beforeOpen`).
  */
 internal class StoredDatabaseReset(private val file: () -> File) : DatabaseReset {
     /** The app's: `no_backup/radiohz.db.reset`, found when first read, not on this thread. */

@@ -272,7 +272,7 @@ The fields, the logo chosen, and From the web's window with what is typed in it,
 ### Save and going back
 
 - **Save** checks the website: one that is not an `http` or `https` web address shows "Enter an address that starts with http:// or https://." under it, in the error colour, in place of the source's line, until the text changes; nothing is saved. An empty website, and an empty name, need no message. Otherwise the fields are stored as the station's edit: the name cleaned and capped as any station's, the addresses in their canonical form, and each field that is the source's, or an empty name, kept as the source has it, so that it follows the source's updates. The page closes and the frame says "Changes saved", as after a station the user added is changed.
-- **Use Radio Browser's details** removes every edit of the station at once, saved straight away, puts the source's values in the fields, and leaves the page open; the button goes. The snackbar says "Your changes were removed" with Undo, for the snackbar's long duration: Undo puts the edit back, and the fields as they were. Leaving the page ends the message.
+- **Use Radio Browser's details** removes every edit of the station at once, saved straight away, puts the source's values in the fields, and leaves the page open; the button goes. The snackbar says "Your changes were removed" with Undo, for the snackbar's long duration: Undo puts the edit back, and the fields as they were. Leaving the page ends the message. A second tap before the button goes removes nothing more and keeps that Undo.
 
 A save, a removal or an Undo that fails says "Could not make the change. Please try again." and the page stays as it was.
 

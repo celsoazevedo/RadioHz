@@ -356,6 +356,21 @@ class StationEditScreenTest {
         compose.assertAccessible()
     }
 
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun isAccessibleRightToLeft() {
+        show()
+        compose.assertAccessible()
+    }
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun anEditedStationIsAccessibleRightToLeft() {
+        edited()
+        show()
+        compose.assertAccessible()
+    }
+
     /** After Android ended the app in the background, or a rotation, the fields come back. */
     @Test
     fun theFieldsComeBack() {

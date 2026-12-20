@@ -6,8 +6,10 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.api.storedKey
 import com.celsoazevedo.radiohz.data.db.CountryEntity
 import com.celsoazevedo.radiohz.data.db.LanguageEntity
+import com.celsoazevedo.radiohz.data.db.ListEntity
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.RefreshTimeEntity
 import com.celsoazevedo.radiohz.data.db.SessionEntity
@@ -16,6 +18,7 @@ import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.db.TrackEntity
 import com.celsoazevedo.radiohz.data.image.OWN_LOGOS_FOLDER
 import com.celsoazevedo.radiohz.data.model.KeepFor
+import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.testing.testHttpClientFactory
 import java.io.File
@@ -105,6 +108,43 @@ class DataGraphTest {
             assertEquals(emptyList<CountryEntity>(), dao.countries().first())
             assertNull(dao.refreshTime("languages"))
             assertNull(dao.refreshTime("countries"))
+        } finally {
+            graph.stopBackgroundWork()
+            database.close()
+        }
+    }
+
+    /**
+     * docs/data.md, history: the graph's Delete history of listening history deletes the stored
+     * searches, their text with them, and leaves the other lists.
+     */
+    @Test
+    fun deletingListeningHistoryDeletesTheStoredSearches() = runBlocking {
+        // One settings store per file at a time: the class's graph reads it at start-up.
+        graph.stopBackgroundWork()
+        val database = Room.inMemoryDatabaseBuilder(context, RadioHzDatabase::class.java).build()
+        val graph =
+            DataGraph(
+                context,
+                database,
+                testHttpClientFactory(),
+                { it.apiClient() },
+                discoveryDns(emptyList()),
+                443,
+            )
+        try {
+            graph.awaitStartUpWork()
+            val dao = database.stationDao()
+            val search = storedKey(ListKey.Search(text = "jazz"))
+            val section = storedKey(ListKey.PopularWorldwide)
+            for (key in listOf(search, section)) {
+                dao.insertList(ListEntity(0, key, Instant.now(), Instant.now(), null))
+            }
+
+            graph.history.clearSessions()
+
+            assertNull(dao.list(search))
+            assertNotNull(dao.list(section))
         } finally {
             graph.stopBackgroundWork()
             database.close()
@@ -248,17 +288,17 @@ class DataGraphTest {
         }
     }
 
-    /** docs/data.md, history: while History is off, Keep history deletes nothing. */
+    /** docs/data.md, retention: Keep history deletes what is older while History is off too. */
     @Test
-    fun keepHistoryDeletesNothingWhileHistoryIsOff() = runBlocking {
+    fun keepHistoryDeletesWhatIsOlderWhileHistoryIsOff() = runBlocking {
         graph.stopBackgroundWork()
-        val (old, recent) = givenHistory(KeepFor.OneMonth, history = false)
+        val (_, recent) = givenHistory(KeepFor.OneMonth, history = false)
 
         val started = DataGraph(context)
         started.awaitStartUpWork()
 
-        assertEquals(listOf(old, recent).sorted(), started.history.endedSessionIds().sorted())
-        assertEquals(2, started.history.trackIds(null).size)
+        assertEquals(listOf(recent), started.history.endedSessionIds())
+        assertEquals(1, started.history.trackIds(null).size)
         started.stopBackgroundWork()
     }
 

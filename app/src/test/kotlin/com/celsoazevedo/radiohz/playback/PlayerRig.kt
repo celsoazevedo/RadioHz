@@ -19,10 +19,11 @@ import com.celsoazevedo.radiohz.data.FakeFavouriteRepository
 import com.celsoazevedo.radiohz.data.FakeHistoryRepository
 import com.celsoazevedo.radiohz.data.FakeRecordingIndex
 import com.celsoazevedo.radiohz.data.FakeSettingsRepository
+import com.celsoazevedo.radiohz.data.FakeStationEditRepository
 import com.celsoazevedo.radiohz.data.FakeStationRepository
 import com.celsoazevedo.radiohz.data.HistoryRepository
 import com.celsoazevedo.radiohz.data.RecordingRepository
-import com.celsoazevedo.radiohz.data.StationRepository
+import com.celsoazevedo.radiohz.data.StationEditRepository
 import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.playback.recording.FakeRecorder
@@ -126,6 +127,10 @@ internal class PlayerRig<R : Recorder>(makeRecorder: MakeRecorder<R>) {
     val mediaClock = FakeClock(/* isAutoAdvancing= */ true)
 
     val stations = FakeStationRepository()
+
+    /** The user's edits of [stations], over which the player reads the station to play. */
+    val stationEdits = FakeStationEditRepository(stations)
+
     val favourites = FakeFavouriteRepository(stations)
     val history = FakeHistoryRepository(stations, favourites)
 
@@ -219,14 +224,15 @@ internal class PlayerRig<R : Recorder>(makeRecorder: MakeRecorder<R>) {
     @Volatile var rowsUnreadable = false
 
     /**
-     * The stations, read as the app's database reads them: the row comes later, on a later turn of
-     * the main looper, so that whatever the player is asked in between finds it still reading.
+     * The stations with their edits, read as the app's database reads them: the row comes later, on
+     * a later turn of the main looper, so that whatever the player is asked in between finds it
+     * still reading.
      */
-    private val watchedStations =
-        object : StationRepository by stations {
-            override fun station(id: String) =
-                stations.station(id).onStart {
-                    dataEvents += "read $id"
+    private val watchedStationEdits =
+        object : StationEditRepository by stationEdits {
+            override fun station(stationId: String) =
+                stationEdits.station(stationId).onStart {
+                    dataEvents += "read $stationId"
                     readsHeld?.await()
                     yield()
                     if (rowsUnreadable) throw SQLiteDatabaseCorruptException()
@@ -249,7 +255,8 @@ internal class PlayerRig<R : Recorder>(makeRecorder: MakeRecorder<R>) {
         ExoRadioPlayer(
             exo = exo,
             clock = timers,
-            stations = watchedStations,
+            stations = stations,
+            stationEdits = watchedStationEdits,
             recordings = watchedRecordings,
             listening =
                 ListeningHistory(

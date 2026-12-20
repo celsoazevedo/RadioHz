@@ -320,6 +320,63 @@ abstract class HistoryRepositoryContract {
         assertEquals(0, history.session(jazzSession).first()?.songCount)
     }
 
+    /**
+     * Delete history's listening history (docs/data.md, history): no favourite keeps a last-played
+     * time but the station whose session is in progress, from that session's start.
+     */
+    @Test
+    fun clearSessionsLeavesOnlyTheLastPlayedTimeOfTheSessionInProgress() = runTest {
+        arrange()
+        favourites.add(talk.id)
+        listen(jazz, from = 0, to = 60)
+        history.startSession(talk.id, at(100))
+
+        history.clearSessions()
+
+        assertEquals(mapOf(jazz.id to null, talk.id to at(100)), playedAt())
+    }
+
+    /**
+     * Keep history (docs/data.md, retention): a last-played time before the cutoff goes, unless a
+     * session left started then; a later one stays.
+     */
+    @Test
+    fun deleteOlderThanClearsTheLastPlayedTimesBeforeTheCutoff() = runTest {
+        arrange()
+        favourites.add(talk.id)
+        listen(jazz, from = 0, to = 600)
+        listen(talk, from = 2_000, to = 2_600)
+
+        history.deleteOlderThan(at(1_000))
+
+        assertEquals(mapOf(jazz.id to null, talk.id to at(2_000)), playedAt())
+
+        history.deleteOlderThan(at(2_300))
+
+        assertEquals(mapOf(jazz.id to null, talk.id to at(2_000)), playedAt())
+    }
+
+    /**
+     * Deleting selected sessions (docs/data.md, history): a favourite with a session deleted takes
+     * the start of its latest session left, or none; the others keep theirs.
+     */
+    @Test
+    fun deleteSessionsTakesTheLastPlayedTimeFromTheLatestSessionLeft() = runTest {
+        arrange()
+        favourites.add(talk.id)
+        listen(jazz, from = 0, to = 60)
+        val later = listen(jazz, from = 1_000, to = 1_060)
+        val talkSession = listen(talk, from = 2_000, to = 2_060)
+
+        history.deleteSessions(listOf(later))
+
+        assertEquals(mapOf(jazz.id to at(0), talk.id to at(2_000)), playedAt())
+
+        history.deleteSessions(listOf(talkSession))
+
+        assertEquals(mapOf(jazz.id to at(0), talk.id to null), playedAt())
+    }
+
     /** More IDs than SQLite takes in one statement on Android 10. */
     @Test
     fun deletesTakeManyIds() = runTest {
@@ -494,6 +551,12 @@ abstract class HistoryRepositoryContract {
         history.endSession(session, at(to))
         return session
     }
+
+    /** Each favourite's last-played time, by station. */
+    private suspend fun playedAt(): Map<String, Instant?> =
+        favourites.favourites(FavouritesSort.YourOrder).first().associate {
+            it.station.id to it.playedAt
+        }
 
     private fun song(text: String): Song {
         val parts = text.split(" - ", limit = 2)

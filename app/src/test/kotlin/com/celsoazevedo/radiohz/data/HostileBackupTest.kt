@@ -26,6 +26,7 @@ import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.Theme
 import com.celsoazevedo.radiohz.data.validation.TextCap
 import com.celsoazevedo.radiohz.data.validation.cleanText
+import com.celsoazevedo.radiohz.data.validation.webAddress
 import com.celsoazevedo.radiohz.testing.backgroundWorkScope
 import com.celsoazevedo.radiohz.testing.stopAndJoin
 import java.io.ByteArrayInputStream

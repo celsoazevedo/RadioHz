@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteFullException
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import com.celsoazevedo.radiohz.data.TEMPORARY
 import com.celsoazevedo.radiohz.data.writeWhole
 import java.io.File
 import java.io.IOException
@@ -22,7 +23,8 @@ import java.time.Instant
  * for, and changes nothing else about opening: it wraps the framework's helper, which calls
  * [DamagedDatabase.found] where the default handler would have run. When a database had to be
  * replaced by an empty one, what can be read of the user's data is copied back from the copy kept
- * aside ([DatabaseRescue]), and [onReset] is called with what came back when something did not.
+ * aside ([DatabaseRescue]), which is then deleted, and [onReset] is called with what came back when
+ * something did not.
  */
 class KeepingOpenHelperFactory(private val onReset: (Rescued) -> Unit) :
     SupportSQLiteOpenHelper.Factory {
@@ -162,10 +164,10 @@ private class KeepingCallback(
 
 /**
  * What is done with the database [file] when SQLite finds it damaged (docs/data.md, a damaged
- * database). Its notes and the damaged copy it keeps are in [folder], the no-backup folder, which
- * neither device transfer nor backup copies, so no copy or note reaches another phone. [onReset] is
- * called when the database was moved aside and replaced by an empty one, with what came back of the
- * user's data, when not all of it did.
+ * database). Its notes and the damaged copy it keeps until the rescue are in [folder], the
+ * no-backup folder, which neither device transfer nor backup copies, so no copy or note reaches
+ * another phone. [onReset] is called when the database was moved aside and replaced by an empty
+ * one, with what came back of the user's data, when not all of it did.
  */
 internal class DamagedDatabase(
     private val file: () -> File,
@@ -179,7 +181,10 @@ internal class DamagedDatabase(
      */
     @Volatile private var repaired = false
 
-    /** Whether a damaged database was kept in this process: a later one does not replace it. */
+    /**
+     * Whether a damaged database was kept in this process: a later one, as the empty database that
+     * replaced it damaged again, does not replace it.
+     */
     @Volatile private var kept = false
 
     /** The note that damage was found while the database was open: what the next open does. */
@@ -231,13 +236,15 @@ internal class DamagedDatabase(
     }
 
     /**
-     * Before the database is opened: checks and repairs it as a note asks, or moves it aside. Only
+     * Before the database is opened: removes the temporary files of notes a process left
+     * ([removeTemporaryNotes]), then checks and repairs it as a note asks, or moves it aside. Only
      * a note that says exactly so moves it aside without a check; an empty or unreadable one, as a
      * full disk or a loss of power can leave, asks for the check. A check that cannot run, for any
      * reason but damage, as a full disk, an I/O error or a file that cannot be opened at that
      * moment, moves nothing: the note stays for the next open, and the failure goes on to this one.
      */
     fun beforeOpen() {
+        removeTemporaryNotes()
         val note = note
         if (!note.exists()) return
         val asked =
@@ -247,6 +254,19 @@ internal class DamagedDatabase(
                 REPAIR
             }
         if (asked != RESET && repair()) note.delete() else reset()
+    }
+
+    /**
+     * Removes the temporary files a process that ended while writing a note left ([writeWhole]):
+     * those of every note named after the database in [folder], as this one's and the reset's
+     * (`DatabaseReset`). Notes are written only while the database opens or is open, so none is
+     * being written before it opens.
+     */
+    private fun removeTemporaryNotes() {
+        val prefix = file().name + "."
+        folder()
+            .listFiles { it.name.startsWith(prefix) && it.name.endsWith(TEMPORARY) }
+            ?.forEach { it.delete() }
     }
 
     /**
@@ -307,11 +327,12 @@ internal class DamagedDatabase(
      * where it was, to be dealt with at the next open, never an empty database with the damaged
      * one's log; and the files it had moved, a copy without its main file, are kept for it then. A
      * file that cannot be moved is deleted, so that an empty database can take its place. The copy
-     * is kept for recovery by hand or by a later version; the app never reads it.
+     * is kept only for the rescue, noted before the note of damage goes, so that a process ended
+     * between the two still makes it; a copy with no rescue owed, which nothing would ever read, is
+     * deleted, and the user told nothing came back.
      */
     private fun reset() {
         val file = file()
-        val copy = { suffix: String -> File(folder(), file.name + KEPT + suffix) }
         File(file.path + SHM).delete()
         val keep = !kept && file.exists()
         if (keep) {
@@ -325,8 +346,10 @@ internal class DamagedDatabase(
             if (damaged.exists() && !(keep && damaged.renameTo(copy(suffix)))) damaged.delete()
         }
         kept = kept || keep
+        val owed = copy("").exists() && (rescue.exists() || keep && noted(rescue))
         note.delete()
-        if (keep && copy("").exists() && noted(rescue)) return
+        if (owed) return
+        deleteCopy()
         onReset(Rescued.NOTHING)
     }
 
@@ -336,26 +359,40 @@ internal class DamagedDatabase(
      * ([DatabaseRescue]), as one transaction, and notes that the recordings the app made are to be
      * looked for (docs/playback.md, recovery and missing files). A copy that a full disk keeps from
      * being written is tried again at the next open; any other failure gives up, so that the app
-     * still starts, and the user is told nothing came back. The note is kept until the copy is
-     * done, so that a process ended part-way copies again at the next open, where the rows copied
-     * before are left as they are.
+     * still starts, and the user is told nothing came back. Once the copy is done, whatever came
+     * back, the user is told, and then the copy and the note are deleted: nothing else reads the
+     * copy. A process ended before the copy is deleted copies again at the next open, where the
+     * rows copied before are left as they are; one ended after has only the note left to delete.
      */
     fun afterOpen(db: SupportSQLiteDatabase) {
         val rescue = rescue
         if (!rescue.exists()) return
-        val rescued =
-            try {
-                DatabaseRescue(File(folder(), file().name + KEPT), RecordChecks(now())).into(db)
-            } catch (_: SQLiteFullException) {
-                return
-            } catch (_: Exception) {
-                Rescued.NOTHING
-            }
-        // The index of the copy's log that reading it made, which SQLite builds again.
-        File(folder(), file().name + KEPT + SHM).delete()
-        noted(File(folder(), file().name + LOOK_FOR_RECORDINGS))
+        val aside = copy("")
+        if (aside.exists()) {
+            val rescued =
+                try {
+                    DatabaseRescue(aside, RecordChecks(now())).into(db)
+                } catch (_: SQLiteFullException) {
+                    return
+                } catch (_: Exception) {
+                    Rescued.NOTHING
+                }
+            noted(File(folder(), file().name + LOOK_FOR_RECORDINGS))
+            if (!rescued.whole) onReset(rescued)
+        }
+        deleteCopy()
         rescue.delete()
-        if (!rescued.whole) onReset(rescued)
+    }
+
+    /** The copy kept aside, `<name>.corrupt`, or the file SQLite keeps beside it with [suffix]. */
+    private fun copy(suffix: String) = File(folder(), file().name + KEPT + suffix)
+
+    /**
+     * Deletes the copy kept aside, its main file last, which says the copy is there; with its
+     * `-shm`, the index of its log that reading it made.
+     */
+    private fun deleteCopy() {
+        for (suffix in SIDES + SHM + "") copy(suffix).delete()
     }
 
     /** Makes the empty note [file]; returns whether it is there. */

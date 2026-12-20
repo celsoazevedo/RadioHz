@@ -55,6 +55,24 @@ class KeepingOpenHelperFactoryTest {
         assertEquals(0, resets)
     }
 
+    /**
+     * What a process that ended between writing a note and renaming it into place left, the note's
+     * temporary file, is removed before the database opens; the notes and other files stay.
+     */
+    @Test
+    fun theTemporaryFilesOfNotesAProcessLeftAreRemovedBeforeTheOpen() {
+        createNames("Radio")
+        for (name in listOf("radiohz.db.damaged.tmp", "radiohz.db.reset.tmp", "radiohz.db.reset")) {
+            File(folder, name).writeText("left")
+        }
+        File(folder, "logos").mkdir()
+
+        damage().beforeOpen()
+
+        assertEquals(listOf("logos", "radiohz.db.reset"), folder.list()!!.sorted())
+        assertEquals(listOf("Radio"), names())
+    }
+
     @Test
     fun damageFoundWhileOpenIsCheckedAtTheNextOpenAndAWholeDatabaseKept() {
         createNames("Radio", "Ράδιο")
@@ -130,13 +148,14 @@ class KeepingOpenHelperFactoryTest {
     }
 
     /**
-     * With no database to keep, the copy kept before is not replaced, and a log without its
-     * database is deleted, so that no empty database is ever opened with it.
+     * With no database to keep, the copy kept before, its rescue still owed, is not replaced, and a
+     * log without its database is deleted, so that no empty database is ever opened with it.
      */
     @Test
     fun withNoDatabaseToKeepTheCopyKeptBeforeStaysAndALeftLogIsDeleted() {
         kept.writeText("kept before")
         File(kept.path + "-wal").writeText("its log")
+        File(folder, "radiohz.db.rescue").createNewFile()
         File(file.path + "-wal").writeText("a log left")
 
         damage().found(open = false)
@@ -144,6 +163,22 @@ class KeepingOpenHelperFactoryTest {
         assertFalse(File(file.path + "-wal").exists())
         assertEquals("kept before", kept.readText())
         assertEquals("its log", File(kept.path + "-wal").readText())
+        assertEquals("Told after its rescue", 0, resets)
+    }
+
+    /**
+     * A copy no rescue is owed for, which nothing in the app would ever read, is deleted with its
+     * log when a reset finds it, and the user told that nothing came back.
+     */
+    @Test
+    fun aCopyNoRescueIsOwedForIsDeleted() {
+        kept.writeText("kept before")
+        File(kept.path + "-wal").writeText("its log")
+
+        damage().found(open = false)
+
+        assertTrue(folder.list()!!.isEmpty())
+        assertEquals(1, resets)
     }
 
     /**
@@ -198,6 +233,39 @@ class KeepingOpenHelperFactoryTest {
         assertFalse(file.exists())
         assertEquals("not a database", kept.readText())
         assertEquals("its log", File(kept.path + "-wal").readText())
+    }
+
+    /**
+     * The rescue is noted before the note of damage goes, so that a process that ends between the
+     * two still rescues the copy at the next open, never leaves it with nothing to read it.
+     */
+    @Test
+    fun theRescueIsNotedBeforeTheNoteOfDamageGoes() {
+        file.writeText("not a database")
+        val damaged = File(folder, "radiohz.db.damaged")
+        val dying =
+            DamagedDatabase(
+                { file },
+                {
+                    // The process ends once the database is moved and its note of damage gone.
+                    if (kept.exists() && !damaged.exists()) error("The process ended")
+                    folder
+                },
+                { resets++ },
+            )
+
+        try {
+            dying.found(open = false)
+        } catch (_: IllegalStateException) {
+            // The process ended there.
+        }
+        damage().beforeOpen()
+
+        assertEquals(
+            listOf("radiohz.db.corrupt", "radiohz.db.rescue"),
+            folder.list()!!.sorted(),
+        )
+        assertEquals("Told after the rescue", 0, resets)
     }
 
     @Test
@@ -281,8 +349,8 @@ class KeepingOpenHelperFactoryTest {
         assertFalse(file.exists())
         assertEquals("the user's", kept.readText())
         assertEquals(
-            "The second, with nothing kept, told at once; the first after its rescue",
-            1,
+            "Neither told yet: the first's rescue tells what came back of the user's data",
+            0,
             resets,
         )
     }
@@ -321,7 +389,7 @@ class KeepingOpenHelperFactoryTest {
         }
 
         assertEquals(1, resets)
-        assertTrue(File(context.noBackupFilesDir, "$ROOM_FILE.corrupt").exists())
+        assertNothingLeftButTheRecordingsNote()
     }
 
     /**
@@ -364,8 +432,7 @@ class KeepingOpenHelperFactoryTest {
         }
 
         assertEquals("None of the user's data was lost", 0, resets)
-        assertTrue(File(context.noBackupFilesDir, "$ROOM_FILE.corrupt").exists())
-        assertFalse(File(context.noBackupFilesDir, "$ROOM_FILE.damaged").exists())
+        assertNothingLeftButTheRecordingsNote()
     }
 
     /**
@@ -390,8 +457,7 @@ class KeepingOpenHelperFactoryTest {
         }
 
         assertEquals("None of the user's data was lost", 0, resets)
-        assertTrue(File(context.noBackupFilesDir, "$ROOM_FILE.corrupt").exists())
-        assertFalse(File(context.noBackupFilesDir, "$ROOM_FILE.damaged").exists())
+        assertNothingLeftButTheRecordingsNote()
     }
 
     /**
@@ -504,6 +570,13 @@ class KeepingOpenHelperFactoryTest {
         assertEquals(0, resets)
         assertTrue(context.noBackupFilesDir.list()!!.none { it.startsWith(ROOM_FILE) })
     }
+
+    /** The copy kept aside, once rescued, is deleted with its notes, but the recorder's. */
+    private fun assertNothingLeftButTheRecordingsNote() =
+        assertEquals(
+            listOf("$ROOM_FILE.recordings"),
+            context.noBackupFilesDir.list()!!.filter { it.startsWith(ROOM_FILE) },
+        )
 
     private fun roomDatabase() = RadioHzDatabase.build(context, { resets++ }, ROOM_FILE)
 

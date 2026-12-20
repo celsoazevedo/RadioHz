@@ -18,6 +18,7 @@ import com.celsoazevedo.radiohz.data.image.ownLogoFromBackup
 import com.celsoazevedo.radiohz.data.validation.FILE_NAME_TIME
 import com.celsoazevedo.radiohz.data.validation.TooLargeException
 import com.celsoazevedo.radiohz.data.validation.isOwnStationId
+import com.celsoazevedo.radiohz.data.validation.webAddress
 import java.io.File
 import java.io.IOException
 import java.io.InputStream

@@ -287,6 +287,30 @@ class StationEditViewModelTest {
         assertEquals(image, state.image)
     }
 
+    /** A double tap on Use Radio Browser's details removes the edit once, and keeps its Undo. */
+    @Test
+    fun aSecondUseOfTheSourcesDetailsKeepsTheFirstsUndo() = runTest {
+        val stored = StationEdit(riverside.id, name = "Riverside", homepage = "")
+        graph.stationEdits.put(stored)
+        val model = page()
+
+        model.useSourceDetails()
+        model.useSourceDetails()
+        runCurrent()
+
+        assertNull(edit())
+        assertEquals(stored, model.state.value.removed)
+
+        // A tap after the first has finished, before the page hides the button, finds no edit.
+        model.useSourceDetails()
+        runCurrent()
+
+        assertEquals(stored, model.state.value.removed)
+        model.undo(stored)
+        runCurrent()
+        assertEquals(stored, edit())
+    }
+
     @Test
     fun anImageThatCannotBeUsedSaysSo() = runTest {
         graph.ownStations.logoFails = true

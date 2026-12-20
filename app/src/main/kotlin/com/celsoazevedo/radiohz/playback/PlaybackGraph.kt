@@ -71,25 +71,33 @@ class PlaybackGraph(
     private val recovery = mediaStoreRecorder.recover()
 
     /**
-     * Keep recordings (docs/data.md, retention): at start-up, while Recording is on, the saved
-     * recordings older than it keeps are deleted with their files, through the recorder's delete,
-     * after the recovery, never the recording in progress. A failure leaves them for the next
-     * start.
+     * At start-up, after the recovery, whether Recording is on or off: the rows of recordings whose
+     * file has gone from storage that is there are dropped (docs/playback.md, recovery and missing
+     * files), then Keep recordings (docs/data.md, retention) deletes the saved recordings older
+     * than it keeps with their files, through the recorder's delete, never the recording in
+     * progress. Each failure leaves its work for the next start, and the other still runs.
      */
     private val retention = background.launch {
+        untilNextStart { mediaStoreRecorder.removeMissing() }
+        untilNextStart {
+            mediaStoreRecorder.deleteNotKept(data.settings.settings.first().keepRecordings)
+        }
+    }
+
+    /** Runs [work], leaving it for the next start when the index, a file or the settings fail. */
+    private suspend fun untilNextStart(work: suspend () -> Unit) {
         try {
-            val settings = data.settings.settings.first()
-            if (settings.recording) mediaStoreRecorder.deleteNotKept(settings.keepRecordings)
+            work()
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            // The index, a file or the settings could not be read: the next start tries again.
+            // Nothing to tell: the next start tries again.
         }
     }
 
     /**
-     * Returns once the start-up work on recordings has ended: their recovery, and deleting those
-     * Keep recordings no longer keeps. For tests only
+     * Returns once the start-up work on recordings has ended: their recovery, dropping the rows of
+     * those whose file has gone, and deleting those Keep recordings no longer keeps. For tests only
      * ([com.celsoazevedo.radiohz.RadioHzGraph.awaitStartUpWork]).
      */
     internal suspend fun awaitStartUpWork() {
@@ -116,6 +124,7 @@ class PlaybackGraph(
                 exo = exo,
                 clock = Clock.DEFAULT,
                 stations = data.stations,
+                stationEdits = data.stationEdits,
                 recordings = data.recordings,
                 listening =
                     ListeningHistory(

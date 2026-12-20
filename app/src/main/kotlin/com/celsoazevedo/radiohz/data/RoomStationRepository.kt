@@ -64,6 +64,12 @@ internal val LIST_FRESHNESS: Duration = Duration.ofHours(24)
 internal val LIST_KEPT_UNOPENED: Duration = Duration.ofDays(30)
 
 /**
+ * The lists only a search asks for, not opened for this long, are deleted at start-up: their keys
+ * hold the text searched, and after [LIST_FRESHNESS] one opened is fetched again anyway.
+ */
+internal val SEARCH_KEPT_UNOPENED: Duration = Duration.ofDays(1)
+
+/**
  * How old a list's opened time may be before showing the list writes it again. The time only
  * decides deletion after [LIST_KEPT_UNOPENED], so to the day is enough: a list shown today is never
  * taken as opened more than a day before it was, while returning to Stations, which shows five
@@ -215,13 +221,27 @@ internal class StationLists(
     }
 
     /**
-     * Deletes lists not opened for [LIST_KEPT_UNOPENED], then the stations nothing needs. A list
-     * opened at a time ahead of the clock is outside that window too (docs/data.md, times).
+     * Deletes lists not opened for [LIST_KEPT_UNOPENED], and those only a search asks for not
+     * opened for [SEARCH_KEPT_UNOPENED], then the stations nothing needs. A list opened at a time
+     * ahead of the clock is outside that window too (docs/data.md, times).
      */
     suspend fun pruneOldLists() = database.withTransaction {
         val now = now()
         dao.deleteListsNotOpened(since = now - LIST_KEPT_UNOPENED, at = now)
+        dao.deleteSearchesNotOpened(since = now - SEARCH_KEPT_UNOPENED, at = now)
         dao.deleteUnusedStations(stationInUse())
+    }
+
+    /**
+     * Deletes the lists only a search asks for, then the stations nothing needs, and forgets the
+     * keys of searches held in memory: Delete history (docs/data.md, history).
+     */
+    suspend fun deleteSearches() {
+        database.withTransaction {
+            dao.deleteSearches()
+            dao.deleteUnusedStations(stationInUse())
+        }
+        asTyped.clear()
     }
 
     /** Deletes every cached list, then the stations nothing needs. */

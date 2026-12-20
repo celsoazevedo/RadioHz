@@ -12,15 +12,14 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
  * A database of a version Room has no migration for, newer than the app's or older, is never
- * emptied: it is kept aside, its data read back, and the user told what was lost (docs/data.md,
- * schema; docs/architecture.md, schema changes).
+ * emptied: it is kept aside, its data read back, the user told what was lost, and the copy then
+ * deleted (docs/data.md, schema; docs/architecture.md, schema changes).
  */
 @RunWith(AndroidJUnit4::class)
 class DatabaseVersionTest {
@@ -80,7 +79,7 @@ class DatabaseVersionTest {
         }
 
         assertEquals("Everything came back", emptyList<Rescued>(), told)
-        assertEquals(NEWER, versionOf(kept))
+        assertFalse("Deleted once read back", kept.exists())
         assertFalse(File(context.noBackupFilesDir, "$FILE_NAME.damaged").exists())
         assertFalse(File(context.noBackupFilesDir, "$FILE_NAME.rescue").exists())
     }
@@ -95,11 +94,12 @@ class DatabaseVersionTest {
             it.execSQL("CREATE TABLE names (name TEXT)")
             it.version = 1
         }
-        var created = false
+        var keptVersion: Int? = null
         val room =
             object : SupportSQLiteOpenHelper.Callback(2) {
+                // Created once the database is moved aside, before the rescue deletes the copy.
                 override fun onCreate(db: SupportSQLiteDatabase) {
-                    created = true
+                    keptVersion = versionOf(kept)
                 }
 
                 override fun onUpgrade(
@@ -124,8 +124,8 @@ class DatabaseVersionTest {
         assertEquals(2, helper.writableDatabase.version)
         helper.close()
 
-        assertTrue("An empty database in its place", created)
-        assertEquals(1, versionOf(kept))
+        assertEquals("Kept aside, an empty database in its place", 1, keptVersion)
+        assertFalse("Deleted once read back", kept.exists())
     }
 
     private fun versionOf(file: File): Int =

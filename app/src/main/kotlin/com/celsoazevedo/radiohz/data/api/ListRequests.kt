@@ -8,7 +8,8 @@ import java.util.Locale
 
 /*
  * The station search query behind each list (docs/data.md, requests), in the fixed order that lets
- * users share the server's cache of each exact address. The offset and limit follow these.
+ * users share the server's cache of each exact address. The offset and limit follow these. The
+ * lists only a search asks for are found by this order in their keys (StationDao.SEARCHES).
  */
 
 /**

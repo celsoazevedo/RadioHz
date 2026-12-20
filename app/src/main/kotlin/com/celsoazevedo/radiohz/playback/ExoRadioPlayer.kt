@@ -14,9 +14,11 @@ import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.celsoazevedo.radiohz.data.RecordingRepository
+import com.celsoazevedo.radiohz.data.StationEditRepository
 import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.isStorageFailure
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
+import com.celsoazevedo.radiohz.data.model.EditedStation
 import com.celsoazevedo.radiohz.data.model.KeepTrying
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.Station
@@ -139,6 +141,9 @@ internal fun StreamFormat.withMeasuredBitrate(listed: Int, measured: Int): Strea
  * between the station's addresses until one gives sound. After Keep trying for without sound
  * ([keepTrying]) it stops with an error and refreshes the station's data once.
  *
+ * @param stationEdits reads the station to play as its source has it, with the user's edit: the
+ *   station shows as edited, while its song information is read with its source's name and website,
+ *   which its stream sends (docs/data.md, station edits).
  * @param continueAfterPause Settings' Continue after a pause: off, the user's pause ends a
  *   recording; on, it holds it (docs/playback.md, ending a recording).
  * @param keepTrying Settings' Keep trying for.
@@ -152,6 +157,7 @@ internal class ExoRadioPlayer(
     private val exo: ExoPlayer,
     private val clock: Clock,
     private val stations: StationRepository,
+    private val stationEdits: StationEditRepository,
     private val recordings: RecordingRepository,
     private val listening: ListeningHistory,
     private val recorder: Recorder,
@@ -171,7 +177,8 @@ internal class ExoRadioPlayer(
         val item: PlayerItem
     }
 
-    private class Live(val station: Station) : Loaded {
+    private class Live(val edited: EditedStation) : Loaded {
+        val station = edited.shown
         override val item = PlayerItem.LiveStation(station)
     }
 
@@ -359,7 +366,7 @@ internal class ExoRadioPlayer(
         scope.launch {
             followed.collectLatest { id ->
                 if (id == null) return@collectLatest
-                stations
+                stationEdits
                     .station(id)
                     .catch { e ->
                         // A row that cannot be read leaves the station as it was loaded.
@@ -594,7 +601,7 @@ internal class ExoRadioPlayer(
                 try {
                     // An Icecast entry a search shows is played from its copy (docs/data.md).
                     stations.copyIcecastEntry(stationId)
-                    stations.station(stationId).first() ?: return@read stop()
+                    stationEdits.station(stationId).first() ?: return@read stop()
                 } catch (e: SQLException) {
                     if (!isStorageFailure(e)) throw e
                     return@read unreadable(stationId)
@@ -602,7 +609,7 @@ internal class ExoRadioPlayer(
             // Play reads the station loaded again: its recording goes on.
             if ((loaded as? Live)?.station?.id == stationId) loaded = Live(station)
             else replaceWith(Live(station))
-            addresses = streamCandidates(station)
+            addresses = streamCandidates(station.original)
             address = 0
             waitMs = FIRST_WAIT_MS
             startedByUser = true
@@ -622,19 +629,22 @@ internal class ExoRadioPlayer(
         if ((loaded as? Live)?.station?.id != stationId) {
             replaceWith(
                 Live(
-                    Station(
-                        id = stationId,
-                        name = "",
-                        url = "",
-                        urlResolved = "",
-                        homepage = "",
-                        favicon = "",
-                        tags = "",
-                        countryCode = "",
-                        state = "",
-                        codec = "",
-                        bitrate = 0,
-                        hls = false,
+                    EditedStation(
+                        Station(
+                            id = stationId,
+                            name = "",
+                            url = "",
+                            urlResolved = "",
+                            homepage = "",
+                            favicon = "",
+                            tags = "",
+                            countryCode = "",
+                            state = "",
+                            codec = "",
+                            bitrate = 0,
+                            hls = false,
+                        ),
+                        edit = null,
                     ),
                 ),
             )
@@ -955,12 +965,13 @@ internal class ExoRadioPlayer(
 
     /** Song information [text] that came into the stream at [timeUs]. */
     private fun onSongText(text: String, timeUs: Long) {
-        val station = (loaded as? Live)?.station ?: return
+        // The stream sends its source's name and website, never the user's (docs/data.md).
+        val source = (loaded as? Live)?.edited?.original ?: return
         if (text.isEmpty()) {
             // Empty song information says the station sends none, until it sends some.
             return onNoSongInfo()
         }
-        val next = songOf(text, station.name, station.homepage) ?: return onNoSongInfo()
+        val next = songOf(text, source.name, source.homepage) ?: return onNoSongInfo()
         if ((song as? SongState.Known)?.song == next) return
         song = SongState.Known(next)
         songTimeUs = timeUs
@@ -984,22 +995,26 @@ internal class ExoRadioPlayer(
     }
 
     /**
-     * The row of the live station loaded, read again as it changes: the user's edit of its name,
-     * logo or website shows at once, on Now playing, the mini player and the media session
-     * (docs/data.md, station edits). The rest stays as read when it was loaded, its stream
-     * addresses among them, which a play reads again.
+     * The row of the live station loaded and its edit, read again as either changes: the user's
+     * edit of its name, logo or website shows at once, on Now playing, the mini player and the
+     * media session (docs/data.md, station edits). Its stream addresses, and whether they are HLS,
+     * stay as read when it was loaded: they are what it plays from, which a play reads again.
      */
-    private fun onStationRead(station: Station) {
+    private fun onStationRead(read: EditedStation) {
         val live = loaded as? Live ?: return
-        if (live.station.id != station.id) return
-        val shown =
-            live.station.copy(
-                name = station.name,
-                favicon = station.favicon,
-                homepage = station.homepage,
+        val loadedRow = live.edited.original
+        if (loadedRow.id != read.original.id) return
+        val next =
+            read.copy(
+                original =
+                    read.original.copy(
+                        url = loadedRow.url,
+                        urlResolved = loadedRow.urlResolved,
+                        hls = loadedRow.hls,
+                    ),
             )
-        if (shown == live.station) return
-        loaded = Live(shown)
+        if (next == live.edited) return
+        loaded = Live(next)
         publish()
     }
 

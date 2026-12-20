@@ -256,6 +256,27 @@ class RoomHistoryRepositoryTest {
         assertTrue(kept.sentSongInfo)
     }
 
+    /**
+     * After Delete history, Recently played no longer shows what was listened to: the favourites
+     * keep no last-played time, so they are in "Your order" (docs/data.md, history).
+     */
+    @Test
+    fun deletingListeningHistoryLeavesRecentlyPlayedInYourOrder() = runTest {
+        val favourites = database.favouriteDao()
+        favourites.insert(FavouriteEntity(ONE, 0, Instant.EPOCH, null))
+        favourites.insert(FavouriteEntity(TWO, 1, Instant.EPOCH, null))
+        val history = history()
+        val session = history.startSession(TWO, start).id
+        history.endSession(session, at(600))
+        assertEquals(listOf(TWO, ONE), favourites.idsRecentlyPlayed())
+
+        history.clearSessions()
+        history.clearTracks()
+
+        assertNull(favourites.favourite(TWO)?.playedAt)
+        assertEquals(listOf(ONE, TWO), favourites.idsRecentlyPlayed())
+    }
+
     // The player's writes after an import or Clear listening history.
 
     @Test
