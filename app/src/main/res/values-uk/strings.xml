@@ -19,6 +19,7 @@
     <string name="cancel">Скасувати</string>
     <string name="play">Відтворити</string>
     <string name="pause">Призупинити</string>
+    <string name="open_menu">Відкрити меню</string>
 
     <string name="add_to_favourites">Додати до обраного</string>
     <string name="remove_from_favourites">Вилучити з обраного</string>

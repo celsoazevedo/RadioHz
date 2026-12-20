@@ -23,7 +23,6 @@
     <string name="favourites_find_stations">البحث عن محطات</string>
     <string name="favourites_error">تعذرت قراءة المحطات المفضلة</string>
 
-    <string name="favourites_open_menu">فتح القائمة</string>
     <string name="favourites_reorder">إعادة الترتيب</string>
     <string name="favourites_done">تم</string>
     <string name="favourites_move_up">نقل لأعلى</string>

@@ -18,7 +18,6 @@
     <string name="favourites_find_stations">स्टेशन खोजें</string>
     <string name="favourites_error">आपके पसंदीदा स्टेशन लोड नहीं हो सके</string>
 
-    <string name="favourites_open_menu">मेन्यू खोलें</string>
     <string name="favourites_reorder">क्रम बदलें</string>
     <string name="favourites_done">हो गया</string>
     <string name="favourites_move_up">ऊपर ले जाएं</string>

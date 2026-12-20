@@ -611,7 +611,7 @@ private fun LazyGridItemScope.FavouriteItem(
             true -> stringResource(R.string.deselect)
             false -> stringResource(R.string.select)
         }
-    val holdLabel = if (ticked != null) tapLabel else stringResource(R.string.favourites_open_menu)
+    val holdLabel = if (ticked != null) tapLabel else stringResource(R.string.open_menu)
     val moveUp = stringResource(R.string.favourites_move_up)
     val moveDown = stringResource(R.string.favourites_move_down)
     val focus = remember { FocusRequester() }

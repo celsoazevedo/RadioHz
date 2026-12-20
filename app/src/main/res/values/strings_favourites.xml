@@ -40,9 +40,6 @@
          Retry button. -->
     <string name="favourites_error">Could not read your favourites</string>
 
-    <!-- What pressing and holding a favourite does, read by screen readers: it opens a menu with
-         Play, Remove from favourites and Reorder. -->
-    <string name="favourites_open_menu">Open menu</string>
     <!-- Menu item that lets the user change the order of the favourites by dragging them. -->
     <string name="favourites_reorder">Reorder</string>
     <!-- The button that ends reordering and returns to the normal page. -->

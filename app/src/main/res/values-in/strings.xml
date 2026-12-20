@@ -19,6 +19,7 @@
     <string name="cancel">Batal</string>
     <string name="play">Putar</string>
     <string name="pause">Jeda</string>
+    <string name="open_menu">Buka menu</string>
 
     <string name="add_to_favourites">Tambahkan ke favorit</string>
     <string name="remove_from_favourites">Hapus dari favorit</string>

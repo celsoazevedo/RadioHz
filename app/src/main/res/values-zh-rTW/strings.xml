@@ -19,6 +19,7 @@
     <string name="cancel">取消</string>
     <string name="play">播放</string>
     <string name="pause">暫停</string>
+    <string name="open_menu">開啟選單</string>
 
     <string name="add_to_favourites">加入我的最愛</string>
     <string name="remove_from_favourites">從我的最愛移除</string>

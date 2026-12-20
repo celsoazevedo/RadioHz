@@ -19,6 +19,7 @@
     <string name="cancel">キャンセル</string>
     <string name="play">再生</string>
     <string name="pause">一時停止</string>
+    <string name="open_menu">メニューを開く</string>
 
     <string name="add_to_favourites">お気に入りに追加</string>
     <string name="remove_from_favourites">お気に入りから削除</string>

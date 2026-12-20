@@ -17,7 +17,6 @@
     <string name="favourites_find_stations">尋找電台</string>
     <string name="favourites_error">無法讀取我的最愛</string>
 
-    <string name="favourites_open_menu">開啟選單</string>
     <string name="favourites_reorder">重新排序</string>
     <string name="favourites_done">完成</string>
     <string name="favourites_move_up">上移</string>

@@ -20,6 +20,7 @@
     <string name="cancel">لغو</string>
     <string name="play">پخش</string>
     <string name="pause">مکث</string>
+    <string name="open_menu">باز کردن منو</string>
 
     <string name="add_to_favourites">افزودن به علاقه‌مندی‌ها</string>
     <string name="remove_from_favourites">حذف از علاقه‌مندی‌ها</string>
