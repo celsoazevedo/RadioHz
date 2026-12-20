@@ -103,7 +103,11 @@ class ExoRadioPlayerTest {
         player.playStation(station.id)
         rig.runUntilStatus(PlayerStatus.Playing)
 
-        assertEquals(listOf("inUse ${station.id}", "read ${station.id}"), rig.dataEvents)
+        // Read once to load it, then again as the player follows its row for the user's edits.
+        assertEquals(
+            listOf("inUse ${station.id}", "read ${station.id}", "read ${station.id}"),
+            rig.dataEvents,
+        )
     }
 
     @Test
@@ -248,7 +252,7 @@ class ExoRadioPlayerTest {
                 player.state.value.item == PlayerItem.LiveStation(second)
         }
 
-        assertEquals("inUse ${second.id}", rig.dataEvents[2])
+        assertEquals("inUse ${second.id}", rig.dataEvents.first { it.endsWith(second.id) })
     }
 
     /** Stream addresses: the resolved URL first, then the plain URL. */

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.data.model.StationEdit
 import com.celsoazevedo.radiohz.playback.PlayerProgress
 import com.celsoazevedo.radiohz.playback.PlayerState
 import com.celsoazevedo.radiohz.playback.PlayerStatus
@@ -196,6 +197,36 @@ class NowPlayingScreenshotTest {
     @Test
     @Config(qualifiers = "+ldrtl")
     fun stationDetailsRightToLeft() = captureStationDetails("station_details_rtl")
+
+    /**
+     * A station's details, with radio-browser's record, after the user gave it a name and a logo
+     * from the device, in [style]: each says it is edited, with radio-browser's value under it.
+     */
+    private fun captureEditedStationDetails(name: String, style: SchemeStyle = SchemeStyle.Light) {
+        graph.stationEdits.put(
+            StationEdit(
+                SampleData.harbourJazz.id,
+                name = "Harbour Jazz Bristol",
+                favicon = "own-logo:" + "0".repeat(64),
+            ),
+        )
+        captureStationDetails(name, style)
+    }
+
+    @Test fun editedStationDetails() = captureEditedStationDetails("station_details_edited")
+
+    @Test
+    fun editedStationDetailsDark() =
+        captureEditedStationDetails("station_details_edited_dark", SchemeStyle.Dark)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun editedStationDetailsLargeText() = captureEditedStationDetails("station_details_edited_200")
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun editedStationDetailsRightToLeft() =
+        captureEditedStationDetails("station_details_edited_rtl")
 
     /**
      * Opens the sleep timer's sheet over the page, with the player in [state] and [progress], does

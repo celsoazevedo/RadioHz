@@ -347,12 +347,13 @@ class SchemaTest {
         /**
          * The version and its hash change only with the owner's approval; see schemaHasNotChanged.
          */
-        const val VERSION = 1
+        const val VERSION = 2
 
         /** Each version's schema hash: a version is never given another. */
         val HASHES =
             mapOf(
                 1 to "5a43c3feeb2307a9b0406b59a4fb59d0",
+                2 to "f9431b8321bdf630931cf56f2a00608a",
             )
 
         const val PAGE = "LIMIT 50 OFFSET 0"

@@ -122,6 +122,7 @@ class DataTestRig(recordStatements: Boolean = false) : TestRule {
     private val historyRepository = RoomHistoryRepository(database, scope) { stationInUse }
     val history: HistoryRepository = historyRepository
     val recordings: RecordingIndex = RoomRecordingIndex(database)
+    val stationEdits: StationEditRepository = RoomStationEditRepository(database)
     val settings: SettingsRepository =
         DataStoreSettingsRepository(
             PreferenceDataStoreFactory.create(scope = scope) {

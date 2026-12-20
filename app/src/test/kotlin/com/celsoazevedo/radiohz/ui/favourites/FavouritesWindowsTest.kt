@@ -37,6 +37,7 @@ import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.testing.PHONE_SYSTEM_BARS
 import com.celsoazevedo.radiohz.testing.Reads
+import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.SystemBars
 import com.celsoazevedo.radiohz.testing.TestAppGraph
@@ -398,7 +399,7 @@ class FavouritesWindowsTest(private val shown: Shown) {
                         val model = viewModel {
                             FavouritesViewModel(graph.favourites, graph.settings, graph.player)
                         }
-                        FavouritesScreen(model)
+                        FavouritesScreen(model, RecordingNavigator())
                     }
                 }
             }

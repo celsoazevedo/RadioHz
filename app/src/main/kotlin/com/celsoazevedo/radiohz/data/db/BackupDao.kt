@@ -14,9 +14,9 @@ import androidx.room.Query
 @Dao
 interface BackupDao {
     /**
-     * The stations to back up, after [after] by ID: every station the user added, with [own]; and
-     * those the favourites refer to, with [favourites], the sessions, with [history], and the
-     * tracks, with [tracks].
+     * The stations to back up, as their sources have them, after [after] by ID: every station the
+     * user added, with [own]; and those the favourites refer to, with [favourites], the sessions,
+     * with [history], the tracks, with [tracks], and the user's edits, with [edits].
      */
     @Query(STATIONS_TO_BACK_UP)
     suspend fun stations(
@@ -26,6 +26,7 @@ interface BackupDao {
         favourites: Boolean,
         history: Boolean,
         tracks: Boolean,
+        edits: Boolean,
     ): List<StationEntity>
 
     /** How many stations a backup of the same choices as [stations] holds. */
@@ -35,6 +36,7 @@ interface BackupDao {
         favourites: Boolean,
         history: Boolean,
         tracks: Boolean,
+        edits: Boolean,
     ): Long
 
     /** How many records of each type with a count the phone has. */
@@ -50,7 +52,13 @@ interface BackupDao {
     @Query("SELECT * FROM tracks WHERE id > :after ORDER BY id LIMIT :limit")
     suspend fun tracks(after: Long, limit: Int): List<TrackEntity>
 
+    /** The user's edits of stations after the station [after], by its ID. */
+    @Query(STATION_EDITS_TO_BACK_UP)
+    suspend fun stationEdits(after: String, limit: Int): List<StationEditEntity>
+
     @Query("DELETE FROM favourites") suspend fun deleteFavourites()
+
+    @Query("DELETE FROM station_edits") suspend fun deleteStationEdits()
 
     /**
      * Adds each of [stations] whose ID no row has; an existing row is left as it is. Gives each new
@@ -68,21 +76,30 @@ interface BackupDao {
 
     @Insert suspend fun insertTracks(tracks: List<TrackEntity>)
 
+    /** Adds [edit]; one for a station that has one already is skipped. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertStationEdit(edit: StationEditEntity)
+
     companion object {
         const val FAVOURITES_TO_BACK_UP =
             "SELECT * FROM favourites WHERE (position, station_id) > (:position, :stationId) " +
                 "ORDER BY position, station_id LIMIT :limit"
 
+        const val STATION_EDITS_TO_BACK_UP =
+            "SELECT * FROM station_edits WHERE station_id > :after ORDER BY station_id LIMIT :limit"
+
         /**
-         * A station a backup holds: one the user added, with `:own`, or one a favourite, a session
-         * or a track names, with `:favourites`, `:history` or `:tracks`.
+         * A station a backup holds: one the user added, with `:own`, or one a favourite, a session,
+         * a track or an edit names, with `:favourites`, `:history`, `:tracks` or `:edits`.
          */
         private const val BACKED_UP =
             "((:own AND source = '${StoredSource.OWN}') " +
                 "OR (:favourites AND " +
                 "EXISTS (SELECT 1 FROM favourites WHERE station_id = stations.id)) " +
                 "OR (:history AND EXISTS (SELECT 1 FROM sessions WHERE station_id = stations.id)) " +
-                "OR (:tracks AND EXISTS (SELECT 1 FROM tracks WHERE station_id = stations.id)))"
+                "OR (:tracks AND EXISTS (SELECT 1 FROM tracks WHERE station_id = stations.id)) " +
+                "OR (:edits AND " +
+                "EXISTS (SELECT 1 FROM station_edits WHERE station_id = stations.id)))"
 
         const val STATIONS_TO_BACK_UP =
             "SELECT * FROM stations WHERE id > :after AND $BACKED_UP ORDER BY id LIMIT :limit"
@@ -93,17 +110,20 @@ interface BackupDao {
             "SELECT (SELECT COUNT(*) FROM stations WHERE source = '${StoredSource.OWN}') " +
                 "AS own_stations, (SELECT COUNT(*) FROM favourites) AS favourites, " +
                 "(SELECT COUNT(*) FROM sessions) AS sessions, " +
-                "(SELECT COUNT(*) FROM tracks) AS tracks"
+                "(SELECT COUNT(*) FROM tracks) AS tracks, " +
+                "(SELECT COUNT(*) FROM station_edits) AS station_edits"
     }
 }
 
 /**
  * How many records of each type with a count the phone has: the stations the user added
- * ([ownStations]), the [favourites], the [sessions] and the [tracks].
+ * ([ownStations]), the [favourites], the [sessions], the [tracks] and the user's edits of stations
+ * ([stationEdits]).
  */
 data class BackupCounts(
     @ColumnInfo(name = "own_stations") val ownStations: Int,
     val favourites: Int,
     val sessions: Int,
     val tracks: Int,
+    @ColumnInfo(name = "station_edits") val stationEdits: Int,
 )

@@ -48,6 +48,7 @@ import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.playback.FakeRadioPlayer.Command
 import com.celsoazevedo.radiohz.playback.PlayerItem
+import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.answerRemoveQuestion
@@ -111,7 +112,7 @@ class FavouritesScaleTest {
                     val model = viewModel {
                         FavouritesViewModel(favourites, graph.settings, graph.player)
                     }
-                    FavouritesScreen(model)
+                    FavouritesScreen(model, RecordingNavigator())
                 }
             }
         }

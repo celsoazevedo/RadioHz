@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -213,6 +214,9 @@ internal class ExoRadioPlayer(
 
     private var loaded: Loaded? = null
 
+    /** The live station loaded, by its ID, whose row the player follows ([onStationRead]). */
+    private val followed = MutableStateFlow<String?>(null)
+
     /**
      * Reading the row of what is to play, which then replaces what is loaded. Until it is read,
      * what is loaded stays as it is (docs/playback.md, the player interface).
@@ -352,6 +356,18 @@ internal class ExoRadioPlayer(
         scope.launch { continueAfterPause.collect(::onContinueAfterPause) }
         scope.launch { recorder.state.collect { publish() } }
         scope.launch { recorder.measuredBitrate.collect { publish() } }
+        scope.launch {
+            followed.collectLatest { id ->
+                if (id == null) return@collectLatest
+                stations
+                    .station(id)
+                    .catch { e ->
+                        // A row that cannot be read leaves the station as it was loaded.
+                        if (!isStorageFailure(e)) throw e
+                    }
+                    .collect { it?.let(::onStationRead) }
+            }
+        }
         // Immediate, so that progress is brought up to date as a collector subscribes, before the
         // main thread does anything else: a screen that opens shows the current values at once.
         scope.launch(Dispatchers.Main.immediate) {
@@ -967,9 +983,30 @@ internal class ExoRadioPlayer(
         streamFormat = streamFormatOf(group.getTrackFormat(track))
     }
 
+    /**
+     * The row of the live station loaded, read again as it changes: the user's edit of its name,
+     * logo or website shows at once, on Now playing, the mini player and the media session
+     * (docs/data.md, station edits). The rest stays as read when it was loaded, its stream
+     * addresses among them, which a play reads again.
+     */
+    private fun onStationRead(station: Station) {
+        val live = loaded as? Live ?: return
+        if (live.station.id != station.id) return
+        val shown =
+            live.station.copy(
+                name = station.name,
+                favicon = station.favicon,
+                homepage = station.homepage,
+            )
+        if (shown == live.station) return
+        loaded = Live(shown)
+        publish()
+    }
+
     /** Works out the state from what is loaded and what Media3 reports, and shows it. */
     private fun publish() {
         if (replacing) return
+        followed.value = (loaded as? Live)?.station?.id
         // An end that passed while the phone slept, and Android's timers with it, comes first, in
         // the state the player was in, so that Play after it does not stop at once.
         if (sleepSet && sleepCounting && sleepLeftMs() == 0L) endSleep()

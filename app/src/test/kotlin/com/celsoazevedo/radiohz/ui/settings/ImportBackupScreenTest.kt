@@ -164,6 +164,25 @@ class ImportBackupScreenTest {
         compose.assertAccessible()
     }
 
+    /** The user's edits of stations, in a file that holds them, say what they hold. */
+    @Test
+    fun theEditsOfStationsSayWhatTheyHold() {
+        documents.files[BACKUP] = exported(setOf(BackupType.StationEdits))
+        show()
+
+        choose(BACKUP)
+
+        clickable("Station edits")
+            .assert(hasText("Names, logos and websites you changed"))
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.ToggleableState,
+                    ToggleableState.On,
+                ),
+            )
+        importButton().performScrollTo().assertIsEnabled()
+    }
+
     @Test
     fun isAccessibleInDarkWithAFileChosen() {
         documents.files[BACKUP] = exported()
@@ -249,7 +268,7 @@ class ImportBackupScreenTest {
         compose.onNodeWithText("Cancel").performClick()
 
         clickable("Stations you added").performScrollTo().performClick()
-        listOf("Favourites", "Listening history", "Tracks", "Settings").forEach {
+        listOf("Favourites", "Station edits", "Listening history", "Tracks", "Settings").forEach {
             clickable(it).performScrollTo().performClick()
         }
         importButton().performScrollTo().performClick()

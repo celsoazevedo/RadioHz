@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -31,6 +33,7 @@ import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -392,6 +395,47 @@ class ComponentsTest {
         compose.onNodeWithText("Appearance").assert(isHeading())
         compose.onNodeWithContentDescription("Back").performClick()
         assertEquals(listOf("back"), calls)
+    }
+
+    /**
+     * A sub-page's actions come after its title, at the header's end, an icon button there as far
+     * in from the end as Back is from the start.
+     */
+    @Test
+    fun subPageHeaderEndsWithItsActions() {
+        compose.showComponents {
+            SubPageHeader(
+                "Riverside",
+                onBack = {},
+                actions = {
+                    IconButton(onClick = { calls += "edit" }) {
+                        Icon(painterResource(R.drawable.ic_edit), "Edit station")
+                    }
+                },
+            )
+        }
+
+        val root = compose.onRoot().getBoundsInRoot()
+        val back = compose.onNodeWithContentDescription("Back").getBoundsInRoot()
+        val edit = compose.onNodeWithContentDescription("Edit station").getBoundsInRoot()
+        val title = compose.onNodeWithText("Riverside").getBoundsInRoot()
+        assertEquals((back.left - root.left).value, (root.right - edit.right).value, 0.5f)
+        assertTrue(edit.left >= title.right)
+        compose.onNodeWithContentDescription("Edit station").performClick()
+        assertEquals(listOf("edit"), calls)
+    }
+
+    /** A row with no second line still shows what is given to show under it. */
+    @Test
+    fun listRowShowsWhatIsBelowWithoutASecondLine() {
+        compose.showComponents {
+            ListRow("Website · Edited", below = { Text("Radio Browser: https://fip.example") })
+        }
+
+        compose
+            .onNode(hasText("Website · Edited"))
+            .assert(hasText("Radio Browser: https://fip.example"))
+            .assertIsDisplayed()
     }
 
     @Test

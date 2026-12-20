@@ -55,6 +55,7 @@ import com.celsoazevedo.radiohz.data.model.Theme
 import com.celsoazevedo.radiohz.playback.FakeRadioPlayer.Command
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.testing.Reads
+import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.answerRemoveQuestion
@@ -68,6 +69,7 @@ import com.celsoazevedo.radiohz.ui.components.RecordedMenuActions
 import com.celsoazevedo.radiohz.ui.components.WidthClass
 import com.celsoazevedo.radiohz.ui.components.WindowLayout
 import com.celsoazevedo.radiohz.ui.format.isolated
+import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Tab
 import com.celsoazevedo.radiohz.ui.theme.ContrastLevel
 import com.celsoazevedo.radiohz.ui.theme.SchemeStyle
@@ -411,6 +413,64 @@ class FavouritesScreenTest {
         compose.onNodeWithText("Reorder").assertDoesNotExist()
     }
 
+    /** Play, then Edit station, then Reorder, in the press-and-hold menu of [station]'s row. */
+    private fun assertEditStationAfterPlay(station: Station) {
+        row(station).performTouchInput { longClick() }
+        val play = compose.onNodeWithText("Play").fetchSemanticsNode().boundsInRoot
+        val edit = compose.onNodeWithText("Edit station").fetchSemanticsNode().boundsInRoot
+        val reorder = compose.onNodeWithText("Reorder").fetchSemanticsNode().boundsInRoot
+        assertTrue("after Play", edit.top >= play.bottom)
+        assertTrue("before Reorder", reorder.top >= edit.bottom)
+    }
+
+    /**
+     * The menu's Edit station, right after Play, opens the Edit station page for a station from
+     * radio-browser or the Icecast directory, and the form of one the user added, and closes.
+     */
+    @Test
+    fun theMenusEditStationComesAfterPlayAndOpensThePageThatEditsTheStation() {
+        val navigator = RecordingNavigator()
+        val sources = mapOf(nowhere.id to StationSource.Icecast, longName.id to StationSource.Own)
+        graph.favourites.put(
+            SampleData.favourites.map {
+                val source = sources[it.station.id] ?: return@map it
+                it.copy(station = it.station.copy(source = source))
+            },
+        )
+        compose.showFavourites(graph, navigator = navigator)
+
+        for (station in listOf(harbour, nowhere, longName)) {
+            assertEditStationAfterPlay(station)
+            compose.onNodeWithText("Edit station").performClick()
+            compose.waitForIdle()
+            compose.onNodeWithText("Edit station").assertDoesNotExist()
+        }
+
+        assertEquals(
+            listOf(
+                Destination.EditStation(harbour.id),
+                Destination.EditStation(nowhere.id),
+                Destination.StationForm(longName.id),
+            ),
+            navigator.calls,
+        )
+        assertEquals(emptyList<Command>(), graph.player.commands)
+    }
+
+    /** The grid's menu is the same: Edit station after Play, opening the page that edits it. */
+    @Test
+    fun theGridsMenuHasEditStationAfterPlay() {
+        val navigator = RecordingNavigator()
+        graph.settings.settings.value = Settings(favouritesView = FavouritesView.Grid)
+        compose.showFavourites(graph, navigator = navigator)
+
+        assertEditStationAfterPlay(nowhere)
+        compose.assertAccessible()
+        compose.onNodeWithText("Edit station").performClick()
+
+        assertEquals(listOf(Destination.EditStation(nowhere.id)), navigator.calls)
+    }
+
     @Test
     fun theMenuRemovesWithUndo() {
         showGrid()
@@ -433,6 +493,7 @@ class FavouritesScreenTest {
         row(harbour).assert(longClickLabelled("Open menu"))
         row(harbour).performSemanticsAction(SemanticsActions.OnLongClick)
         compose.onNodeWithText("Reorder").assertIsDisplayed()
+        compose.onNodeWithText("Edit station").assertIsDisplayed()
     }
 
     @Test
@@ -442,6 +503,7 @@ class FavouritesScreenTest {
         row(harbour).performMouseInput { rightClick() }
 
         compose.onNodeWithText("Play").assertIsDisplayed()
+        compose.onNodeWithText("Edit station").assertIsDisplayed()
         compose.onNodeWithText("Remove from favourites").assertIsDisplayed()
         compose.onNodeWithText("Reorder").assertIsDisplayed()
         assertEquals(emptyList<Command>(), graph.player.commands)

@@ -186,6 +186,9 @@ internal constructor(
         RoomOwnStationRepository(database, ownLogos, now, stationInUse = { stationInUse })
     }
 
+    /** The user's edits of stations from radio-browser and the Icecast directory. */
+    val stationEdits: StationEditRepository by lazy { RoomStationEditRepository(database) }
+
     /** The whole index, for the recorder; screens get it as a [RecordingRepository]. */
     val recordings: RecordingIndex by lazy {
         RoomRecordingIndex(database) {
@@ -255,13 +258,13 @@ internal constructor(
         )
 
     /**
-     * Removes the logos from the phone that no station the user added uses, read after the database
-     * is open, and so after any rescue of it (docs/data.md, a damaged database). While a database
-     * kept aside is there, none is removed: a station the rescue could not read back may still name
-     * one, for a recovery by hand or by a later version.
+     * Removes the logos from the phone that no station the user added and no edit of the user's
+     * uses, read after the database is open, and so after any rescue of it (docs/data.md, a damaged
+     * database). While a database kept aside is there, none is removed: a station or an edit the
+     * rescue could not read back may still name one, for a recovery by hand or by a later version.
      */
     private suspend fun keepOnlyUsedOwnLogos(context: Context) {
-        val used = database.stationDao().ownFavicons()
+        val used = database.stationDao().keptFavicons()
         val kept = File(context.noBackupFilesDir, RadioHzDatabase.FILE_NAME + DamagedDatabase.KEPT)
         if (!kept.exists()) ownLogos.keepOnly(used)
     }

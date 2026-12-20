@@ -32,10 +32,29 @@ interface StationDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIfAbsent(station: StationEntity): Long
 
-    @Query("SELECT * FROM stations WHERE id = :id") fun station(id: String): Flow<StationEntity?>
+    /** The station [id] as shown, with the user's edit ([SHOWN]). */
+    @Query("SELECT $SHOWN FROM stations s $EDITS WHERE s.id = :id")
+    fun station(id: String): Flow<StationEntity?>
 
+    /**
+     * The station [id] as its source has it, without the user's edit: for what the source's values
+     * decide, and for writes.
+     */
     @Query("SELECT * FROM stations WHERE id = :id")
     suspend fun stationEntity(id: String): StationEntity?
+
+    /** The station [id] as its source has it, with the user's edit of it, at once and on change. */
+    @Query(EDITED_STATION) fun editedStation(id: String): Flow<EditedStationRow?>
+
+    /** The user's edit of the station [stationId], or null. */
+    @Query("SELECT * FROM station_edits WHERE station_id = :stationId")
+    suspend fun edit(stationId: String): StationEditEntity?
+
+    /** Writes [edit] in place of any edit of its station. */
+    @Upsert suspend fun upsertEdit(edit: StationEditEntity)
+
+    @Query("DELETE FROM station_edits WHERE station_id = :stationId")
+    suspend fun deleteEdit(stationId: String)
 
     /** Those of [ids] whose stored station is saved, not radio-browser's. */
     @Query(
@@ -44,15 +63,20 @@ interface StationDao {
     )
     suspend fun savedAmong(ids: List<String>): List<String>
 
-    /** Every saved station: those the user added and the Icecast copies. */
-    @Query(SAVED_STATIONS) fun savedStations(): Flow<List<StationEntity>>
+    /**
+     * The stations a search looks through on the phone, each with its source's name and the user's
+     * ([SEARCHED_STATIONS]).
+     */
+    @Query(SEARCHED_STATIONS) fun searchedStations(): Flow<List<SearchedStation>>
 
     /** The stations the user added, by name ([OWN_STATIONS]). */
     @Query(OWN_STATIONS) fun ownStations(): Flow<List<StationEntity>>
 
-    /** The `favicon` of every station the user added, for the logos they keep. */
-    @Query("SELECT favicon FROM stations WHERE source = '${StoredSource.OWN}'")
-    suspend fun ownFavicons(): List<String>
+    /**
+     * The `favicon` of every station the user added and of every edit that has one, for the logos
+     * from the phone they keep ([KEPT_FAVICONS]).
+     */
+    @Query(KEPT_FAVICONS) suspend fun keptFavicons(): List<String>
 
     /**
      * The stations the user added and the favourites, other than [except], that play from [address]
@@ -137,9 +161,42 @@ interface StationDao {
     @Query(DELETE_STATION_IF_UNUSED) suspend fun deleteIfUnused(id: String)
 
     companion object {
-        /** A cached list's stations in order. */
+        /**
+         * The user's edits joined to the stations `s`, each found by its key; a station not edited
+         * has none (docs/data.md, station edits). Every read of a station for display joins them
+         * and reads [SHOWN], so that the edits are applied in this one place.
+         */
+        const val EDITS = "LEFT JOIN station_edits ed ON ed.station_id = s.id"
+
+        /** The name of the station `s` as shown: the user's, with [EDITS], else its source's. */
+        const val SHOWN_NAME = "COALESCE(ed.name, s.name)"
+
+        /** The logo of the station `s` as shown: the user's, with [EDITS], else its source's. */
+        const val SHOWN_FAVICON = "COALESCE(ed.favicon, s.favicon)"
+
+        /**
+         * Every column of the station `s` as shown, with [EDITS]: each field the user edited in
+         * place of the source's, under the column's own name, so that it reads as a row of
+         * `stations`. A COALESCE has no collation of its own, so a sort by the name says UNICODE,
+         * as the column's is ([FavouriteDao.BY_NAME_FROM]).
+         */
+        const val SHOWN =
+            "s.id, $SHOWN_NAME AS name, s.url, s.url_resolved, " +
+                "COALESCE(ed.homepage, s.homepage) AS homepage, $SHOWN_FAVICON AS favicon, " +
+                "s.tags, s.country_code, s.state, s.codec, s.bitrate, s.hls, s.source"
+
+        /**
+         * The station `:id` as its source has it, with the columns of the user's edit of it,
+         * prefixed `edit_`, all null when it has none.
+         */
+        const val EDITED_STATION =
+            "SELECT s.*, ed.station_id AS edit_station_id, ed.name AS edit_name, " +
+                "ed.favicon AS edit_favicon, ed.homepage AS edit_homepage " +
+                "FROM stations s $EDITS WHERE s.id = :id"
+
+        /** A cached list's stations in order, as shown. */
         const val LIST_STATIONS =
-            "SELECT s.* FROM list_entries e JOIN stations s ON s.id = e.station_id " +
+            "SELECT $SHOWN FROM list_entries e JOIN stations s ON s.id = e.station_id $EDITS " +
                 "WHERE e.list_id = (SELECT id FROM lists WHERE `key` = :key) ORDER BY e.position"
 
         /** Whether the list `:key` has a row of the station `:id`, found by their index. */
@@ -147,10 +204,27 @@ interface StationDao {
             "SELECT EXISTS (SELECT 1 FROM list_entries WHERE list_id = (SELECT id FROM lists " +
                 "WHERE `key` = :key) AND station_id = :id)"
 
-        /** Every saved station, found through the index on `source`. */
-        const val SAVED_STATIONS =
-            "SELECT * FROM stations " +
-                "WHERE source IN ('${StoredSource.OWN}', '${StoredSource.ICECAST}')"
+        /**
+         * The stations a search looks through on the phone (docs/data.md, search), each with its
+         * source's name and the user's, or null: every saved station, found through the index on
+         * `source`, and every station of radio-browser's the user gave a name, read from the edits,
+         * a bounded set the user made by hand, each station found by its key.
+         */
+        const val SEARCHED_STATIONS =
+            "SELECT s.id, s.name, ed.name AS edited_name FROM stations s $EDITS " +
+                "WHERE s.source IN ('${StoredSource.OWN}', '${StoredSource.ICECAST}') " +
+                "UNION ALL " +
+                "SELECT s.id, s.name, ed.name FROM station_edits ed " +
+                "CROSS JOIN stations s ON s.id = ed.station_id " +
+                "WHERE ed.name IS NOT NULL AND s.source = '${StoredSource.RADIO_BROWSER}'"
+
+        /**
+         * The `favicon` of every station the user added and of every edit that has one: the names
+         * of the logos from the phone in use, which the start-up clean-up and an import keep.
+         */
+        const val KEPT_FAVICONS =
+            "SELECT favicon FROM stations WHERE source = '${StoredSource.OWN}' " +
+                "UNION ALL SELECT favicon FROM station_edits WHERE favicon IS NOT NULL"
 
         /** The stations the user added, sorted by name, found through the index on `source`. */
         const val OWN_STATIONS =
@@ -158,17 +232,19 @@ interface StationDao {
 
         /**
          * The stations the user added and the favourites, other than `:except`, that play from
-         * `:address`, as their `url` or `url_resolved`, by name: a bounded set, the first found
-         * through the index on `source`, the others by key from every favourite (CROSS JOIN keeps
-         * that order, so the stations are never read whole).
+         * `:address`, as their `url` or `url_resolved`, as shown, by the name shown: a bounded set,
+         * the first found through the index on `source`, the others by key from every favourite
+         * (CROSS JOIN keeps that order, so the stations are never read whole).
          */
         const val OWN_OR_FAVOURITE_AT =
-            "SELECT * FROM stations WHERE source = '${StoredSource.OWN}' AND id IS NOT :except " +
-                "AND (url = :address OR url_resolved = :address) " +
+            "SELECT $SHOWN FROM stations s $EDITS " +
+                "WHERE s.source = '${StoredSource.OWN}' AND s.id IS NOT :except " +
+                "AND (s.url = :address OR s.url_resolved = :address) " +
                 "UNION " +
-                "SELECT s.* FROM favourites f CROSS JOIN stations s ON s.id = f.station_id " +
+                "SELECT $SHOWN FROM favourites f CROSS JOIN stations s ON s.id = f.station_id " +
+                "$EDITS " +
                 "WHERE s.id IS NOT :except AND (s.url = :address OR s.url_resolved = :address) " +
-                "ORDER BY name"
+                "ORDER BY name COLLATE UNICODE"
 
         /**
          * The stations `s` and `m` can be heard at the same stream address: an address of one,
@@ -200,22 +276,25 @@ interface StationDao {
          * after both, in the order of its position, by name. SQLite merges the parts in order,
          * reading the list through its key; only the saved stations and the Icecast entries that
          * match, bounded sets, are sorted. The entries a shown station plays from are found once,
-         * each by the index on their address.
+         * each by the index on their address. Every row reads as shown ([SHOWN]): an Icecast entry
+         * whose copy the user edited, with that edit, each edit found by its key.
          */
         const val SEARCH_STATIONS =
-            "SELECT s.*, instr(:order, s.id) - length(:order) - 1 AS place " +
-                "FROM stations s WHERE s.id IN (:saved) " +
+            "SELECT $SHOWN, instr(:order, s.id) - length(:order) - 1 AS place " +
+                "FROM stations s $EDITS WHERE s.id IN (:saved) " +
                 "UNION ALL " +
-                "SELECT s.*, e.position AS place " +
-                "FROM list_entries e JOIN stations s ON s.id = e.station_id " +
+                "SELECT $SHOWN, e.position AS place " +
+                "FROM list_entries e JOIN stations s ON s.id = e.station_id $EDITS " +
                 "WHERE e.list_id = $SEARCH_LIST " +
                 "AND s.id NOT IN (:saved) " +
                 "AND NOT EXISTS (SELECT 1 FROM stations m WHERE m.id IN (:saved) " +
                 "AND ($SAME_STREAM)) " +
                 "UNION ALL " +
-                "SELECT i.id, i.name, i.url, '', '', '', i.tags, '', '', i.codec, i.bitrate, 0, " +
+                "SELECT i.id, COALESCE(ed.name, i.name), i.url, '', COALESCE(ed.homepage, ''), " +
+                "COALESCE(ed.favicon, ''), i.tags, '', '', i.codec, i.bitrate, 0, " +
                 "'${StoredSource.ICECAST}', $ICECAST_PLACES + i.position AS place " +
                 "FROM icecast_search JOIN icecast_entries i ON i.position = icecast_search.rowid " +
+                "LEFT JOIN station_edits ed ON ed.station_id = i.id " +
                 "WHERE icecast_search MATCH :words " +
                 "AND IFNULL((SELECT next_offset IS NULL FROM lists WHERE `key` = :key), " +
                 ":firstPageFailed) " +
@@ -239,11 +318,12 @@ interface StationDao {
                 "'${StoredSource.ICECAST}' FROM icecast_entries WHERE id = :id"
 
         /**
-         * No list row, favourite, session, track or recording refers to the station. Each check is
-         * a look-up in an index on `station_id`.
+         * No list row, favourite, session, track, recording or edit of the user's refers to the
+         * station. Each check is a look-up in an index on `station_id`.
          */
         private const val UNUSED =
             "NOT EXISTS (SELECT 1 FROM list_entries WHERE station_id = stations.id) " +
+                "AND NOT EXISTS (SELECT 1 FROM station_edits WHERE station_id = stations.id) " +
                 "AND NOT EXISTS (SELECT 1 FROM favourites WHERE station_id = stations.id) " +
                 "AND NOT EXISTS (SELECT 1 FROM sessions WHERE station_id = stations.id) " +
                 "AND NOT EXISTS (SELECT 1 FROM tracks WHERE station_id = stations.id) " +
@@ -253,9 +333,9 @@ interface StationDao {
         private const val NOT_OWN = "source != '${StoredSource.OWN}'"
 
         /**
-         * Deletes every station that no list row, favourite, session, track or recording refers to,
-         * except [spare], the station the player has loaded (docs/data.md, the station copy), and
-         * the stations the user added.
+         * Deletes every station that no list row, favourite, session, track, recording or edit
+         * refers to, except [spare], the station the player has loaded (docs/data.md, the station
+         * copy), and the stations the user added.
          */
         const val DELETE_UNUSED_STATIONS =
             "DELETE FROM stations WHERE id IS NOT :spare AND $NOT_OWN AND $UNUSED"
@@ -391,9 +471,10 @@ interface FavouriteDao {
             "SELECT f.station_id FROM favourites f CROSS JOIN stations s ON s.id = f.station_id " +
                 "WHERE s.source = '${StoredSource.RADIO_BROWSER}' ORDER BY f.position"
 
+        /** The favourites with their stations as shown. */
         const val FAVOURITE_ROWS =
-            "SELECT s.*, f.position, f.added_at, f.played_at " +
-                "FROM favourites f JOIN stations s ON s.id = f.station_id"
+            "SELECT ${StationDao.SHOWN}, f.position, f.added_at, f.played_at " +
+                "FROM favourites f JOIN stations s ON s.id = f.station_id ${StationDao.EDITS}"
 
         const val FAVOURITES_IN_YOUR_ORDER = "$FAVOURITE_ROWS ORDER BY f.position"
 
@@ -403,16 +484,18 @@ interface FavouriteDao {
          */
 
         /**
-         * Reads every favourite, looks its station up by key, and sorts them all by the station's
-         * name in its UNICODE collation. No index can hold that order, which follows the language
-         * (StationEntity); the favourites are a bounded set. CROSS JOIN keeps the favourites as the
-         * outer table, which SQLite would otherwise choose by guesswork.
+         * Reads every favourite, looks its station and the user's edit of it up by key, and sorts
+         * them all by the name shown in the UNICODE collation, the name column's, which the
+         * COALESCE of the edited name would otherwise lose. No index can hold that order, which
+         * follows the language (StationEntity); the favourites are a bounded set. CROSS JOIN keeps
+         * the favourites as the outer table, which SQLite would otherwise choose by guesswork.
          */
         const val BY_NAME_FROM =
-            "favourites f CROSS JOIN stations s ON s.id = f.station_id ORDER BY s.name, f.position"
+            "favourites f CROSS JOIN stations s ON s.id = f.station_id ${StationDao.EDITS} " +
+                "ORDER BY ${StationDao.SHOWN_NAME} COLLATE UNICODE, f.position"
 
         const val FAVOURITES_BY_NAME =
-            "SELECT s.*, f.position, f.added_at, f.played_at FROM $BY_NAME_FROM"
+            "SELECT ${StationDao.SHOWN}, f.position, f.added_at, f.played_at FROM $BY_NAME_FROM"
 
         /** Never played comes last: SQLite sorts null below every time. */
         const val RECENTLY_PLAYED_ORDER = "ORDER BY f.played_at DESC, f.position"
@@ -540,17 +623,21 @@ interface HistoryDao {
     suspend fun endSessionsInProgressAtLastHeard()
 
     companion object {
+        /** The sessions with their stations as shown. */
         const val SESSION_ROWS =
-            "SELECT s.*, se.id AS session_id, se.started_at, se.ended_at, se.sent_song_info, " +
+            "SELECT ${StationDao.SHOWN}, se.id AS session_id, se.started_at, se.ended_at, " +
+                "se.sent_song_info, " +
                 "(SELECT COUNT(*) FROM tracks t WHERE t.session_id = se.id) AS song_count " +
-                "FROM sessions se JOIN stations s ON s.id = se.station_id"
+                "FROM sessions se JOIN stations s ON s.id = se.station_id ${StationDao.EDITS}"
 
         /** Newest first; the ID breaks ties, so pages never overlap. */
         const val SESSIONS = "$SESSION_ROWS ORDER BY se.started_at DESC, se.id DESC"
 
+        /** The tracks with their stations' names as shown. */
         const val TRACK_ROWS =
-            "SELECT t.id, t.played_at, t.text, t.artist, t.title, s.name AS station_name " +
-                "FROM tracks t JOIN stations s ON s.id = t.station_id"
+            "SELECT t.id, t.played_at, t.text, t.artist, t.title, " +
+                "${StationDao.SHOWN_NAME} AS station_name " +
+                "FROM tracks t JOIN stations s ON s.id = t.station_id ${StationDao.EDITS}"
 
         const val NEWEST_TRACKS_FIRST = "ORDER BY t.played_at DESC, t.id DESC"
 
@@ -590,6 +677,25 @@ data class RecordingRow(
 /** A station's ID and name. */
 data class StationName(val id: String, val name: String)
 
+/**
+ * A station as its source has it, with the user's [edit] of it, or null when it has none
+ * ([StationDao.EDITED_STATION]).
+ */
+data class EditedStationRow(
+    @Embedded val station: StationEntity,
+    @Embedded(prefix = "edit_") val edit: StationEditEntity?,
+)
+
+/**
+ * A station a search looks through on the phone: its [id], its source's [name] and the name the
+ * user gave it, or null ([StationDao.SEARCHED_STATIONS]).
+ */
+data class SearchedStation(
+    val id: String,
+    val name: String,
+    @ColumnInfo(name = "edited_name") val editedName: String?,
+)
+
 /** The recordings index. */
 @Dao
 interface RecordingDao {
@@ -617,16 +723,22 @@ interface RecordingDao {
     suspend fun deleteStationRecordings(stationId: String)
 
     /**
-     * Every stored station's ID and name, for the stations of recordings found again after the
-     * index was replaced; read only then, when few are stored.
+     * Every stored station's ID with its source's name and, after them, with the name the user gave
+     * it, which a recording made since is named by: for the stations of recordings found again
+     * after the index was replaced; read only then, when few are stored.
      */
-    @Query("SELECT id, name FROM stations") suspend fun stationNames(): List<StationName>
+    @Query(
+        "SELECT id, name FROM stations " +
+            "UNION ALL SELECT station_id, name FROM station_edits WHERE name IS NOT NULL",
+    )
+    suspend fun stationNames(): List<StationName>
 
     companion object {
+        /** The recordings, newest first, with their stations as shown. */
         const val RECORDINGS =
-            "SELECT s.*, r.id AS recording_id, r.started_at, r.duration_ms, r.size_bytes, " +
-                "r.format, r.uri, r.file_name, r.in_progress, r.place, r.volume " +
-                "FROM recordings r JOIN stations s ON s.id = r.station_id " +
+            "SELECT ${StationDao.SHOWN}, r.id AS recording_id, r.started_at, r.duration_ms, " +
+                "r.size_bytes, r.format, r.uri, r.file_name, r.in_progress, r.place, r.volume " +
+                "FROM recordings r JOIN stations s ON s.id = r.station_id ${StationDao.EDITS} " +
                 "ORDER BY r.started_at DESC, r.id DESC"
     }
 }

@@ -11,7 +11,10 @@ import com.celsoazevedo.radiohz.data.db.LanguageEntity
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.RefreshTimeEntity
 import com.celsoazevedo.radiohz.data.db.SessionEntity
+import com.celsoazevedo.radiohz.data.db.StationEditEntity
+import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.db.TrackEntity
+import com.celsoazevedo.radiohz.data.image.OWN_LOGOS_FOLDER
 import com.celsoazevedo.radiohz.data.model.KeepFor
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.testing.testHttpClientFactory
@@ -30,6 +33,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -64,6 +68,7 @@ class DataGraphTest {
                 graph.settings,
                 graph.backup,
                 graph.cache,
+                graph.stationEdits,
             )
             .forEach(::assertNotNull)
     }
@@ -103,6 +108,55 @@ class DataGraphTest {
         } finally {
             graph.stopBackgroundWork()
             database.close()
+        }
+    }
+
+    /**
+     * docs/data.md, logos of stations the user added: at start the logos from the phone that no
+     * station the user added and no edit of the user's names are removed; those an edit names stay.
+     */
+    @Test
+    fun theLogosFromThePhoneThatEditsNameAreKeptAtStart() = runBlocking {
+        // One settings store per file at a time: the class's graph reads it at start-up.
+        graph.stopBackgroundWork()
+        val logos = File(context.filesDir, OWN_LOGOS_FOLDER).apply { mkdirs() }
+        val (mine, edited, unused) =
+            listOf("a", "b", "c").map { File(logos, it.repeat(64) + ".webp") }
+        listOf(mine, edited, unused).forEach { it.writeText("an image") }
+        val database = Room.inMemoryDatabaseBuilder(context, RadioHzDatabase::class.java).build()
+        database
+            .stationDao()
+            .upsert(
+                listOf(
+                    stationRow(1)
+                        .copy(source = StoredSource.OWN, favicon = "own-logo:" + "a".repeat(64)),
+                    stationRow(2),
+                ),
+            )
+        database
+            .stationDao()
+            .upsertEdit(
+                StationEditEntity(testStationId(2), null, "own-logo:" + "b".repeat(64), null),
+            )
+        val graph =
+            DataGraph(
+                context,
+                database,
+                testHttpClientFactory(),
+                { it.apiClient() },
+                discoveryDns(emptyList()),
+                443,
+            )
+        try {
+            graph.awaitStartUpWork()
+
+            assertTrue(mine.exists())
+            assertTrue(edited.exists())
+            assertFalse(unused.exists())
+        } finally {
+            graph.stopBackgroundWork()
+            database.close()
+            logos.deleteRecursively()
         }
     }
 

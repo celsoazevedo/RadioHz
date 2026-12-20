@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.OwnStationRepository
-import com.celsoazevedo.radiohz.data.image.isOwnLogo
 import com.celsoazevedo.radiohz.data.isStorageFailure
 import com.celsoazevedo.radiohz.data.validation.TextCap
 import com.celsoazevedo.radiohz.data.validation.cleanText
@@ -78,21 +77,21 @@ class StationFormViewModel(
     private val stationId: String?,
     private val ownStations: OwnStationRepository,
     private val streamCheck: StreamCheck,
-    private val savedState: SavedStateHandle = SavedStateHandle(),
+    savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
-    private val fields = savedState.getStateFlow(FIELDS, emptyList<String>())
-    private val image = savedState.getStateFlow<String?>(IMAGE, null)
+    private val fields = StationFields(savedState)
     private val local = MutableStateFlow(Local())
 
     val state: StateFlow<StationFormState> =
-        combine(fields, image, local, ::formState).stateForPage(viewModelScope, StationFormState())
+        combine(fields.texts, fields.image, local, ::formState)
+            .stateForPage(viewModelScope, StationFormState())
 
     /** The form as it is now, read at once, for Save: [state] follows a moment later. */
     private val current: StationFormState
-        get() = formState(fields.value, image.value, local.value)
+        get() = formState(fields.texts.value, fields.image.value, local.value)
 
     init {
-        if (fields.value.size != FIELD_COUNT) load()
+        if (!fields.loaded) load()
     }
 
     /** Retry, after the station could not be read: reads it again. */
@@ -101,20 +100,17 @@ class StationFormViewModel(
         load()
     }
 
-    fun setName(text: String) = setField(NAME, text)
+    fun setName(text: String) = setField(StationFields.NAME, text)
 
-    fun setStreamAddress(text: String) = setField(STREAM, text)
+    fun setStreamAddress(text: String) = setField(StationFields.STREAM, text)
 
     /**
      * Makes the web address [address], checked by From the web's window, the logo, in place of an
      * image from the device.
      */
-    fun useLogoAddress(address: String) {
-        savedState[IMAGE] = null
-        setField(LOGO, address)
-    }
+    fun useLogoAddress(address: String) = edited(fields.setLogo(address))
 
-    fun setWebsite(text: String) = setField(WEBSITE, text)
+    fun setWebsite(text: String) = setField(StationFields.WEBSITE, text)
 
     /**
      * Makes the image from the device at [source] the logo, in place of a web address; one that
@@ -122,23 +118,13 @@ class StationFormViewModel(
      */
     fun useImage(source: ImageDecoder.Source) {
         viewModelScope.launch {
-            try {
-                savedState[IMAGE] = ownStations.keepLogo(source)
-                setField(LOGO, "")
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                // IOException, or an image Android refuses to decode.
-                local.value = local.value.copy(message = R.string.station_form_image_failed)
-            }
+            if (fields.useImage(ownStations, source)) edited(true)
+            else local.value = local.value.copy(message = R.string.station_form_image_failed)
         }
     }
 
     /** Removes the logo, whichever it is: an image from the device or a web address. */
-    fun removeLogo() {
-        savedState[IMAGE] = null
-        setField(LOGO, "")
-    }
+    fun removeLogo() = edited(fields.setLogo(""))
 
     /** The phone has no app to choose an image with. */
     fun noPicker() {
@@ -155,7 +141,7 @@ class StationFormViewModel(
         val wrong = buildSet {
             if (cleanText(form.name, TextCap.StationName).isEmpty()) add(FormField.Name)
             if (webAddressOrNull(form.streamAddress) == null) add(FormField.StreamAddress)
-            if (!usable(form.website)) add(FormField.Website)
+            if (!usableAddress(form.website)) add(FormField.Website)
         }
         local.value = local.value.copy(wrong = wrong)
         if (wrong.isNotEmpty()) return
@@ -217,22 +203,21 @@ class StationFormViewModel(
                 local.value = local.value.copy(unread = true)
                 return@launch
             }
-        val favicon = station?.favicon.orEmpty()
-        savedState[IMAGE] = favicon.takeIf(::isOwnLogo)
-        savedState[FIELDS] =
-            listOf(
-                station?.name.orEmpty(),
-                station?.url.orEmpty(),
-                favicon.takeUnless(::isOwnLogo).orEmpty(),
-                station?.homepage.orEmpty(),
-            )
+        fields.fill(
+            station?.name.orEmpty(),
+            station?.url.orEmpty(),
+            station?.favicon.orEmpty(),
+            station?.homepage.orEmpty(),
+        )
     }
 
-    private fun setField(index: Int, text: String) {
-        val current = fields.value
-        if (current.size != FIELD_COUNT) return
-        savedState[FIELDS] = current.toMutableList().apply { set(index, text) }
-        if (local.value.wrong.isNotEmpty()) local.value = local.value.copy(wrong = emptySet())
+    private fun setField(index: Int, text: String) = edited(fields.set(index, text))
+
+    /** A field [changed]: the errors of the last Save go. */
+    private fun edited(changed: Boolean) {
+        if (changed && local.value.wrong.isNotEmpty()) {
+            local.value = local.value.copy(wrong = emptySet())
+        }
     }
 
     private fun step(step: FormStep) {
@@ -247,15 +232,15 @@ class StationFormViewModel(
             block()
         }
 
-    private fun formState(fields: List<String>, image: String?, local: Local) =
+    private fun formState(texts: List<String>, image: String?, local: Local) =
         StationFormState(
-            loaded = fields.size == FIELD_COUNT,
+            loaded = texts.isNotEmpty(),
             unread = local.unread,
-            name = fields.getOrElse(NAME) { "" },
-            streamAddress = fields.getOrElse(STREAM) { "" },
-            logoAddress = fields.getOrElse(LOGO) { "" },
+            name = texts.getOrElse(StationFields.NAME) { "" },
+            streamAddress = texts.getOrElse(StationFields.STREAM) { "" },
+            logoAddress = texts.getOrElse(StationFields.LOGO) { "" },
             image = image,
-            website = fields.getOrElse(WEBSITE) { "" },
+            website = texts.getOrElse(StationFields.WEBSITE) { "" },
             wrong = local.wrong,
             step = local.step,
             message = local.message,
@@ -267,18 +252,7 @@ class StationFormViewModel(
         val step: FormStep = FormStep.Editing,
         val message: Int? = null,
     )
-
-    private companion object {
-        /** The key of the fields in the saved state: name, stream address, logo, website. */
-        const val FIELDS = "station_form_fields"
-        const val IMAGE = "station_form_image"
-        const val NAME = 0
-        const val STREAM = 1
-        const val LOGO = 2
-        const val WEBSITE = 3
-        const val FIELD_COUNT = 4
-
-        /** An optional address: empty, or one the address check accepts. */
-        fun usable(text: String) = text.isBlank() || webAddressOrNull(text) != null
-    }
 }
+
+/** An optional address: empty, or one the address check accepts. */
+internal fun usableAddress(text: String) = text.isBlank() || webAddressOrNull(text) != null

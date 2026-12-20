@@ -13,8 +13,10 @@ import com.celsoazevedo.radiohz.data.db.ListEntryEntity
 import com.celsoazevedo.radiohz.data.db.RefreshTimeEntity
 import com.celsoazevedo.radiohz.data.db.ServerEntity
 import com.celsoazevedo.radiohz.data.db.StationEntity
+import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.image.LogoEntity
 import com.celsoazevedo.radiohz.data.image.OwnLogos
+import com.celsoazevedo.radiohz.data.image.isOwnLogo
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.CountryChoice
 import com.celsoazevedo.radiohz.data.model.FavouritesSort
@@ -630,6 +632,7 @@ class HostileBackupTest {
                 "radiohz_backup" to sortedSetOf("type", "types", "version"),
                 "settings" to sortedSetOf("type", "settings"),
                 "station" to sortedSetOf("type", "station", "source"),
+                "station_edit" to sortedSetOf("type", "station_id", "name", "favicon", "homepage"),
                 "favourite" to
                     sortedSetOf("type", "station_id", "position", "added_at", "played_at"),
                 "session" to
@@ -647,7 +650,15 @@ class HostileBackupTest {
             fields,
         )
         assertEquals(
-            listOf("radiohz_backup", "settings", "station", "favourite", "session", "track"),
+            listOf(
+                "radiohz_backup",
+                "settings",
+                "station",
+                "station_edit",
+                "favourite",
+                "session",
+                "track",
+            ),
             records.map { it.getValue("type").jsonPrimitive.content }.distinct(),
         )
         assertEquals(
@@ -697,9 +708,9 @@ class HostileBackupTest {
             ),
             records.nested("station").flatMap { it.keys }.toSortedSet(),
         )
-        // Only the stations that favourites, sessions and tracks refer to.
+        // Only the stations that favourites, sessions, tracks and edits refer to.
         assertEquals(
-            listOf(testStationId(1), testStationId(2)),
+            listOf(testStationId(1), testStationId(2), testStationId(3)),
             records.nested("station").map { it.getValue("stationuuid").jsonPrimitive.content },
         )
         for (absent in
@@ -743,6 +754,15 @@ class HostileBackupTest {
         for (row in rows("SELECT text FROM tracks")) {
             assertTrue(where, row.isNotEmpty())
             assertEquals(where, cleanText(row, TextCap.Song), row)
+        }
+        for (edit in database.backupDao().stationEdits("", Int.MAX_VALUE)) {
+            val station = database.stationDao().stationEntity(edit.stationId)
+            assertTrue(where, station != null && station.source != StoredSource.OWN)
+            edit.name?.let { assertEquals(where, cleanText(it, TextCap.StationName), it) }
+            assertTrue(where, edit.name != "")
+            edit.favicon?.let { assertTrue(where, isOwnLogo(it) || webAddress(it) == it) }
+            assertTrue(where, edit.favicon != "")
+            edit.homepage?.let { assertEquals(where, webAddress(it), it) }
         }
     }
 

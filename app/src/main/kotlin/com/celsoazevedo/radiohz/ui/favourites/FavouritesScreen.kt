@@ -89,9 +89,11 @@ import com.celsoazevedo.radiohz.ui.components.withoutBottom
 import com.celsoazevedo.radiohz.ui.format.formatCount
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.LocalSelectTab
+import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.navigation.PageBackHandler
 import com.celsoazevedo.radiohz.ui.navigation.Tab
 import com.celsoazevedo.radiohz.ui.navigation.TabReselectHandler
+import com.celsoazevedo.radiohz.ui.navigation.editStationPage
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
@@ -105,10 +107,10 @@ import java.text.NumberFormat
  * of their states, with Find stations under the empty state's message, which chooses the Stations
  * tab as the bar does ([LocalSelectTab]). In reorder mode each favourite has a drag handle, and
  * Done or Back finishes. The Favourites tab tapped while the page shows scrolls the favourites to
- * their top.
+ * their top. A favourite's Edit station opens its page with [navigator].
  */
 @Composable
-fun FavouritesScreen(model: FavouritesViewModel) {
+fun FavouritesScreen(model: FavouritesViewModel, navigator: Navigator) {
     val state by model.state.collectAsStateWithLifecycle()
     val selectTab = LocalSelectTab.current
     val findStations = remember(selectTab) { { selectTab(Tab.Stations) } }
@@ -241,6 +243,7 @@ fun FavouritesScreen(model: FavouritesViewModel) {
                                 columns,
                                 bottom,
                                 model,
+                                navigator,
                             )
                         }
                     }
@@ -305,9 +308,9 @@ private val GRID_TOP = 4.dp
 /**
  * The favourites [items] in [view], in [columns]: a list of station rows (in two columns from
  * medium width), one group in each column, or a grid of tiles (as many across as [tilesAcross]
- * gives), keyed by station, only those on screen composed. The page keeps its own copy of [items],
- * which a drag reorders as it goes; it is replaced whenever the favourites change, as when the drop
- * has been saved.
+ * gives), keyed by station, only those on screen composed, each opening its Edit station with
+ * [navigator]. The page keeps its own copy of [items], which a drag reorders as it goes; it is
+ * replaced whenever the favourites change, as when the drop has been saved.
  */
 @Composable
 private fun Favourites(
@@ -318,6 +321,7 @@ private fun Favourites(
     columns: Int,
     bottom: Dp,
     model: FavouritesViewModel,
+    navigator: Navigator,
 ) {
     val asGrid = view == FavouritesView.Grid
     // The last move by a key or an action, where the favourite moved is hidden while it moves. Not
@@ -455,6 +459,7 @@ private fun Favourites(
                 takeFocus = focusOn == id,
                 onFocusTaken = { focusOn = null },
                 model = model,
+                navigator = navigator,
                 lifted = reordering.isLifted(id),
                 drawnOffset = { reordering.offsetOf(id) },
                 moves =
@@ -538,21 +543,22 @@ private data class Moves(val up: (() -> Unit)?, val down: (() -> Unit)?, val pla
 
 /**
  * One favourite: a station row or a tile. A tap plays it, through the player actions that ask first
- * while recording; press and hold or right-click opens its menu (Select, Play, Remove from
- * favourites, Reorder) where it was pressed, and the keyboard's menu key at its start. While
- * [ticked] is not null, the page is selecting: it shows its tick, and a tap, or press and hold,
- * selects it or leaves it out. Removing it, by its heart or its menu, calls [onRemove] with whether
- * it had keyboard focus; with [takeFocus] it takes the focus, then calls [onFocusTaken]. With
- * [moves], in reorder mode, it shows the drag [handle] and offers Move up and Move down to screen
- * readers, with its place as its state; then it is for moving alone: a tap does nothing, its menu
- * does not open, and the whole of it, its handle included, drags at once, by [drag]. While
- * [lifted], dragged or settling into its place after the drop, it is drawn above the others at
- * [drawnOffset], on the page's colour, which hides what it passes over. At [index] among [columns],
- * it is hidden while it moves to another row, or while it makes a move that [stepped] says a key or
- * an action made ([hiddenWhileMoving]). In the list it is an item of its column's group at [place];
- * dragged, it keeps the corners of the place it would be dropped in, which change as it passes the
- * others, so that it shows where it will land and the drop changes nothing in its look. In two
- * columns its row is as tall as a row can be, as every row of the list is.
+ * while recording; press and hold or right-click opens its menu (Select, Play, Edit station, which
+ * opens its page with [navigator], Reorder, Remove from favourites) where it was pressed, and the
+ * keyboard's menu key at its start. While [ticked] is not null, the page is selecting: it shows its
+ * tick, and a tap, or press and hold, selects it or leaves it out. Removing it, by its heart or its
+ * menu, calls [onRemove] with whether it had keyboard focus; with [takeFocus] it takes the focus,
+ * then calls [onFocusTaken]. With [moves], in reorder mode, it shows the drag [handle] and offers
+ * Move up and Move down to screen readers, with its place as its state; then it is for moving
+ * alone: a tap does nothing, its menu does not open, and the whole of it, its handle included,
+ * drags at once, by [drag]. While [lifted], dragged or settling into its place after the drop, it
+ * is drawn above the others at [drawnOffset], on the page's colour, which hides what it passes
+ * over. At [index] among [columns], it is hidden while it moves to another row, or while it makes a
+ * move that [stepped] says a key or an action made ([hiddenWhileMoving]). In the list it is an item
+ * of its column's group at [place]; dragged, it keeps the corners of the place it would be dropped
+ * in, which change as it passes the others, so that it shows where it will land and the drop
+ * changes nothing in its look. In two columns its row is as tall as a row can be, as every row of
+ * the list is.
  */
 @Composable
 private fun LazyGridItemScope.FavouriteItem(
@@ -570,6 +576,7 @@ private fun LazyGridItemScope.FavouriteItem(
     takeFocus: Boolean,
     onFocusTaken: () -> Unit,
     model: FavouritesViewModel,
+    navigator: Navigator,
     lifted: Boolean,
     drawnOffset: () -> Offset,
     moves: Moves?,
@@ -728,6 +735,10 @@ private fun LazyGridItemScope.FavouriteItem(
                         MenuEntry(stringResource(R.string.play), R.drawable.ic_play_circle) {
                             onMenu(false)
                             play()
+                        },
+                        MenuEntry(stringResource(R.string.edit_station), R.drawable.ic_edit) {
+                            onMenu(false)
+                            navigator.navigate(editStationPage(station))
                         },
                         MenuEntry(
                             stringResource(R.string.favourites_reorder),

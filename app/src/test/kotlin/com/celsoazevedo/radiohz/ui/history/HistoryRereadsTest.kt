@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.DataTestRig
 import com.celsoazevedo.radiohz.data.FakeStationRepository
 import com.celsoazevedo.radiohz.data.db.SessionEntity
+import com.celsoazevedo.radiohz.data.db.StationDao
 import com.celsoazevedo.radiohz.data.db.TrackEntity
 import com.celsoazevedo.radiohz.data.model.Session
 import com.celsoazevedo.radiohz.data.model.Track
@@ -233,7 +234,7 @@ class HistoryRereadsTest {
         val TWO = testStationId(2)
 
         /** How the sessions' and the tracks' queries begin (HistoryDao). */
-        const val SESSIONS = "SELECT s.*, se.id AS session_id"
+        const val SESSIONS = "SELECT ${StationDao.SHOWN}, se.id AS session_id"
         const val TRACKS = "SELECT t.id, t.played_at"
     }
 }

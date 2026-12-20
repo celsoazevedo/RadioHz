@@ -1,6 +1,8 @@
 package com.celsoazevedo.radiohz.ui.player
 
-import com.celsoazevedo.radiohz.data.StationRepository
+import com.celsoazevedo.radiohz.data.StationEditRepository
+import com.celsoazevedo.radiohz.data.model.EditedStation
+import com.celsoazevedo.radiohz.data.model.StationEdit
 import com.celsoazevedo.radiohz.testing.ReadFailure
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
@@ -23,12 +25,16 @@ import org.junit.Test
 
 /**
  * A station's details page's logic (docs/features/player.md, station details), against the app
- * graph's fakes: the stored station as it changes, and radio-browser's record asked for once.
+ * graph's fakes: the stored station with the user's edit as either changes, and radio-browser's
+ * record asked for once.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class StationDetailsViewModelTest {
     private val graph = TestAppGraph().withSampleData()
     private val station = SampleData.harbourJazz
+
+    /** The station as stored, with no edit. */
+    private val asStored = EditedStation(station, null)
 
     @Before
     fun setUp() {
@@ -42,10 +48,10 @@ class StationDetailsViewModelTest {
 
     /** A view model whose state is collected as the page does, until the test ends. */
     private fun TestScope.model(
-        stations: StationRepository = graph.stations,
+        edits: StationEditRepository = graph.stationEdits,
         id: String = station.id,
     ): StationDetailsViewModel {
-        val model = StationDetailsViewModel(id, stations)
+        val model = StationDetailsViewModel(id, graph.stations, edits)
         backgroundScope.launch { model.state.collect {} }
         return model
     }
@@ -58,13 +64,13 @@ class StationDetailsViewModelTest {
         val model = model()
         runCurrent()
 
-        assertEquals(StationDetailsState(station, details = null), model.state.value)
+        assertEquals(StationDetailsState(asStored, details = null), model.state.value)
 
         arrive.complete(Unit)
         runCurrent()
 
         assertEquals(
-            StationDetailsState(station, SampleData.harbourJazzDetails),
+            StationDetailsState(asStored, SampleData.harbourJazzDetails),
             model.state.value,
         )
     }
@@ -82,9 +88,22 @@ class StationDetailsViewModelTest {
 
         assertEquals(listOf(station.id), graph.stations.askedDetails)
         assertEquals(
-            StationDetailsState(renamed, SampleData.harbourJazzDetails),
+            StationDetailsState(EditedStation(renamed, null), SampleData.harbourJazzDetails),
             model.state.value,
         )
+    }
+
+    /** The station comes with the user's edit, and follows it as it changes. */
+    @Test
+    fun theStationComesWithItsEdit() = runTest {
+        val model = model()
+        runCurrent()
+
+        val edit = StationEdit(station.id, name = "Riverside")
+        graph.stationEdits.put(edit)
+        runCurrent()
+
+        assertEquals(StationDetailsState(EditedStation(station, edit)), model.state.value)
     }
 
     /** No record, as for a saved station or when the request fails: the stored fields alone. */
@@ -93,7 +112,7 @@ class StationDetailsViewModelTest {
         val model = model()
         runCurrent()
 
-        assertEquals(StationDetailsState(station, details = null), model.state.value)
+        assertEquals(StationDetailsState(asStored, details = null), model.state.value)
     }
 
     @Test
@@ -111,8 +130,8 @@ class StationDetailsViewModelTest {
     fun aFailureOfEitherLeavesTheOther() = runTest {
         graph.stations.details[station.id] = SampleData.harbourJazzDetails
         val unreadable =
-            object : StationRepository by graph.stations {
-                override fun station(id: String) = flow<Nothing> { throw ReadFailure() }
+            object : StationEditRepository by graph.stationEdits {
+                override fun station(stationId: String) = flow<Nothing> { throw ReadFailure() }
             }
         val withoutRow = model(unreadable)
         runCurrent()
@@ -128,6 +147,6 @@ class StationDetailsViewModelTest {
         val withoutRecord = model()
         runCurrent()
 
-        assertEquals(StationDetailsState(station, details = null), withoutRecord.state.value)
+        assertEquals(StationDetailsState(asStored, details = null), withoutRecord.state.value)
     }
 }

@@ -12,6 +12,7 @@ import com.celsoazevedo.radiohz.data.OwnStationRepository
 import com.celsoazevedo.radiohz.data.RecordingRepository
 import com.celsoazevedo.radiohz.data.ReferenceRepository
 import com.celsoazevedo.radiohz.data.SettingsRepository
+import com.celsoazevedo.radiohz.data.StationEditRepository
 import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.image.LogoRepository
 import com.celsoazevedo.radiohz.playback.PlaybackGraph
@@ -30,6 +31,9 @@ interface AppGraph {
 
     /** The stations the user adds. */
     val ownStations: OwnStationRepository
+
+    /** The user's edits of stations from radio-browser and the Icecast directory. */
+    val stationEdits: StationEditRepository
     val references: ReferenceRepository
     val favourites: FavouriteRepository
     val history: HistoryRepository
@@ -72,6 +76,9 @@ class RadioHzGraph internal constructor(context: Context, private val data: Data
 
     override val ownStations
         get() = data.ownStations
+
+    override val stationEdits
+        get() = data.stationEdits
 
     override val references
         get() = data.references

@@ -90,13 +90,14 @@ import kotlinx.coroutines.launch
  * following smoothly when it takes more lines or fewer, and the line opens its room as it comes and
  * closes it as it goes (docs/design-system.md, motion); a new value with the same [supportingKey],
  * as a share done that goes up, replaces the last in place at once. [below] is drawn under the
- * second line, in its room, with it. With [ticked], not null while its list's items are being
- * selected, the row shows a [SelectionTick] in place of [trailing], each cross-fading into the
- * other, is highlighted while ticked, and tells screen readers whether it is selected. In a
- * [GroupItem], a highlight fills the item, and the [accent] row, the session in progress, is
- * highlighted in the playing colour (docs/design-system.md, the grouped list). With
- * [headlineLocale] the first line is marked as text in that language, for its letters and for
- * screen readers, which read it in that language's voice: a language named in itself.
+ * second line, in its room, with it, or under the first when there is no second. With [ticked], not
+ * null while its list's items are being selected, the row shows a [SelectionTick] in place of
+ * [trailing], each cross-fading into the other, is highlighted while ticked, and tells screen
+ * readers whether it is selected. In a [GroupItem], a highlight fills the item, and the [accent]
+ * row, the session in progress, is highlighted in the playing colour (docs/design-system.md, the
+ * grouped list). With [headlineLocale] the first line is marked as text in that language, for its
+ * letters and for screen readers, which read it in that language's voice: a language named in
+ * itself.
  */
 @Composable
 fun ListRow(
@@ -173,8 +174,8 @@ fun ListRow(
                     }
                 }
             }
-        } else if (supporting != null) {
-            Supporting(supporting, accent, textColour, maxLines = lines)
+        } else {
+            if (supporting != null) Supporting(supporting, accent, textColour, maxLines = lines)
             below?.invoke()
         }
     }
