@@ -254,20 +254,16 @@ internal constructor(
                 stationLists.pruneOldLists()
             },
             scope.launch { removeTransferLeftovers(transferFolder()) },
-            scope.launch { keepOnlyUsedOwnLogos(context) },
+            scope.launch { keepOnlyUsedOwnLogos() },
         )
 
     /**
      * Removes the logos from the phone that no station the user added and no edit of the user's
-     * uses, read after the database is open, and so after any rescue of it (docs/data.md, a damaged
-     * database). While a database kept aside is there, none is removed: a station or an edit the
-     * rescue could not read back may still name one, for a recovery by hand or by a later version.
+     * uses, read after the database is open, and so after any rescue of it, which the open makes
+     * before it returns (docs/data.md, a damaged database).
      */
-    private suspend fun keepOnlyUsedOwnLogos(context: Context) {
-        val used = database.stationDao().keptFavicons()
-        val kept = File(context.noBackupFilesDir, RadioHzDatabase.FILE_NAME + DamagedDatabase.KEPT)
-        if (!kept.exists()) ownLogos.keepOnly(used)
-    }
+    private suspend fun keepOnlyUsedOwnLogos() =
+        ownLogos.keepOnly(database.stationDao().keptFavicons())
 
     /**
      * Keep history (docs/data.md, retention): deletes the sessions and tracks older than it keeps,

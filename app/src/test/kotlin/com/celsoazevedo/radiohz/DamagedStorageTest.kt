@@ -20,6 +20,7 @@ import com.celsoazevedo.radiohz.data.db.FavouriteEntity
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.Rescued
 import com.celsoazevedo.radiohz.data.db.SessionEntity
+import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.image.OWN_LOGOS_FOLDER
 import com.celsoazevedo.radiohz.data.isStorageFailure
 import com.celsoazevedo.radiohz.data.model.Settings
@@ -341,33 +342,44 @@ class DamagedStorageTest {
     }
 
     /**
-     * A reset never costs the logos from the device of the stations the user added: while the
-     * database kept aside is there, none is removed, even when the rescue could read nothing back.
+     * docs/data.md, logos of stations the user added: after a reset, the start-up pass removes the
+     * logos from the device that no station names only once the rescue has read the user's stations
+     * back: the logo of a station the rescue brought back stays, and one nothing names goes.
      */
     @Test
-    fun aResetKeepsTheLogosOfTheStationsTheUserAdded() = runTest {
+    fun aResetKeepsTheLogosOfTheStationsTheRescueBroughtBack() = runTest {
         val logos = File(context.filesDir, OWN_LOGOS_FOLDER).apply { mkdirs() }
-        val logo = File(logos, "a".repeat(64) + ".webp").apply { writeText("an image") }
-        givenADatabaseWithAFavouriteAndASessionInProgress()
-        RandomAccessFile(databaseFile, "rw").use { it.write(ByteArray(100) { 0x5A }) }
+        val (used, unused) =
+            listOf("a", "b").map {
+                File(logos, it.repeat(64) + ".webp").apply { writeText("an image") }
+            }
+        givenADatabaseWithAFavouriteAndASessionInProgress(logo = "own-logo:" + "a".repeat(64))
+        // As damage found while the database was open leaves it, to be moved aside at the start.
+        File(context.noBackupFilesDir, "radiohz.db.damaged").writeText("reset")
 
         val graph = DataGraph(context)
         graph.awaitStartUpWork()
         graph.stopBackgroundWork()
 
-        assertTrue(File(context.noBackupFilesDir, "radiohz.db.corrupt").exists())
-        assertTrue(logo.exists())
+        assertTrue("The rescued station's logo", used.exists())
+        assertFalse("A logo no station names", unused.exists())
         logos.deleteRecursively()
     }
 
     /**
      * The app's database with a favourite and a session in progress, as a killed app leaves it,
-     * closed. Returns the first page of each table and index, but Room's own table and Android's,
-     * and the size of a page.
+     * closed; the favourite a station the user added with [logo] when one is given. Returns the
+     * first page of each table and index, but Room's own table and Android's, and the size of a
+     * page.
      */
-    private suspend fun givenADatabaseWithAFavouriteAndASessionInProgress(): Pair<List<Long>, Int> {
+    private suspend fun givenADatabaseWithAFavouriteAndASessionInProgress(
+        logo: String? = null,
+    ): Pair<List<Long>, Int> {
         val database = RadioHzDatabase.build(context, {})
-        val station = stationRow(1)
+        val station =
+            stationRow(1).let {
+                if (logo == null) it else it.copy(source = StoredSource.OWN, favicon = logo)
+            }
         database.stationDao().upsert(listOf(station))
         database.favouriteDao().insert(FavouriteEntity(station.id, 0, Instant.EPOCH, null))
         val started = Instant.now().minusSeconds(3_600)
