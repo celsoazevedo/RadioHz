@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui
 
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +60,7 @@ import com.celsoazevedo.radiohz.ui.theme.themeColorScheme
 import java.io.IOException
 import kotlin.math.abs
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -66,6 +68,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -442,6 +445,96 @@ class RadioHzAppTest {
         assertEquals(setOf(PlayerMessage.RecordingLost), graph.player.messages.value)
     }
 
+    /** The player's messages that say a station's recordings are converted. */
+    private val conversionMessages =
+        listOf(
+            PlayerMessage.FormatChangesConverted,
+            PlayerMessage.ConvertedToOpus,
+            PlayerMessage.ConvertedToAac,
+            PlayerMessage.ConvertedToFlac,
+        )
+
+    /** The action of the message showing, in the snackbar. */
+    private fun messageAction(label: String) =
+        compose.onNode(hasText(label) and hasClickAction() and hasAnyAncestor(snackbar()))
+
+    private fun snackbar() = SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)
+
+    /** The messages that a station's recordings are converted offer Settings; others none. */
+    @Test
+    fun onlyTheConversionMessagesHaveSettingsAsTheirAction() {
+        show()
+        PlayerMessage.entries.forEach { message ->
+            graph.player.send(message)
+            compose.waitForIdle()
+            val action = messageAction("Settings")
+            if (message in conversionMessages) action.assertIsDisplayed()
+            else action.assertDoesNotExist()
+            compose.mainClock.advanceTimeBy(15_000)
+            compose.waitForIdle()
+            assertEquals(emptySet<PlayerMessage>(), graph.player.messages.value)
+        }
+    }
+
+    /**
+     * Settings opens Settings › Recording options, over Settings, which Back then shows, and the
+     * message is marked shown.
+     */
+    @Test
+    fun aConversionMessagesSettingsOpensRecordingOptionsOverSettings() {
+        show()
+        tab("Favourites").performClick()
+
+        graph.player.send(PlayerMessage.FormatChangesConverted)
+        messageAction("Settings").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithTag(Destination.RecordingOptions.toString()).assertIsDisplayed()
+        compose.onNodeWithText("changes its audio format", substring = true).assertDoesNotExist()
+        assertEquals(emptySet<PlayerMessage>(), graph.player.messages.value)
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.onNodeWithTag(Destination.Settings.toString()).assertIsDisplayed()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.onNodeWithTag(Destination.Favourites.toString()).assertIsDisplayed()
+    }
+
+    /**
+     * A conversion message is long, 6 seconds, and has an action, so Android's Time to take action
+     * lengthens it by its time for what has controls, not that for what has none.
+     */
+    @Test
+    fun timeToTakeActionLengthensAConversionMessageAsOneWithAnAction() {
+        val accessibility = compose.activity.getSystemService(AccessibilityManager::class.java)
+        shadowOf(accessibility).setInteractiveUiTimeout(9_000)
+        shadowOf(accessibility).setNonInteractiveUiTimeout(8_000)
+        show()
+        compose.mainClock.autoAdvance = false
+
+        graph.player.send(PlayerMessage.ConvertedToOpus)
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(8_500)
+        compose.onNodeWithText("converted to Opus", substring = true).assertIsDisplayed()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+
+        compose.onNodeWithText("converted to Opus", substring = true).assertDoesNotExist()
+        assertEquals(emptySet<PlayerMessage>(), graph.player.messages.value)
+    }
+
+    /** While Recording is off, Recording options is not there, so the message has no action. */
+    @Test
+    fun withRecordingOffAConversionMessageHasNoAction() {
+        graph.settings.settings.update { it.copy(recording = false) }
+        show()
+
+        graph.player.send(PlayerMessage.FormatChangesConverted)
+
+        compose.onNodeWithText("changes its audio format", substring = true).assertIsDisplayed()
+        messageAction("Settings").assertDoesNotExist()
+    }
+
     /**
      * docs/data.md, a damaged database: the reset is told once, with what came back, by whether the
      * favourites and the history came back whole, in part or not at all.
@@ -703,6 +796,17 @@ class RadioHzAppTest {
                 PlayerMessage.FolderNotAvailable to
                     "The chosen folder is not available, so this recording is saved in " +
                         "Music/RadioHz on this device.",
+                PlayerMessage.FormatChangesConverted to
+                    "This station changes its audio format, so its recordings are converted.",
+                PlayerMessage.ConvertedToOpus to
+                    "This station's audio format cannot be saved as it is, so its recordings " +
+                        "are converted to Opus.",
+                PlayerMessage.ConvertedToAac to
+                    "This station's audio format cannot be saved as it is, so its recordings " +
+                        "are converted to AAC.",
+                PlayerMessage.ConvertedToFlac to
+                    "This station's audio format cannot be saved as it is, so its recordings " +
+                        "are converted to FLAC.",
                 PlayerMessage.SettingsReset to "Your settings could not be read and were reset.",
             )
         assertEquals(PlayerMessage.entries.toSet(), texts.keys)

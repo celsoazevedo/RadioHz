@@ -346,7 +346,12 @@ private fun Frame(graph: AppGraph, features: Features, startTab: Tab) {
     LaunchedEffect(pane, playerStacked) {
         if (pane && playerStacked) backStack.removeAll { it == Destination.NowPlaying }
     }
-    PlayerMessages(graph.player, snackbars)
+    // Recording options opens over Settings, the one page it is opened from, so that Back from it
+    // shows Settings, as when it is opened there, and the navigator finds it above Settings.
+    PlayerMessages(graph.player, snackbars, recording = features.recording) {
+        navigator.navigate(Destination.Settings)
+        navigator.navigate(Destination.RecordingOptions)
+    }
     TransferMessages(graph.backup, snackbars)
     DatabaseResetMessage(graph.databaseReset, snackbars)
     // While the window is on screen the pages under the one shown keep their state current, so
@@ -897,12 +902,26 @@ private data class MiniPlayerState(
 /**
  * Shows the player's messages in snackbars, one at a time, while the app is on screen, and marks
  * each shown once its snackbar has gone (docs/playback.md, messages). One cut short because the app
- * left the screen shows again next time.
+ * left the screen shows again next time. Those saying that a station's recordings are converted
+ * have Settings as their action, which calls [openRecordingOptions], while [recording] is on, as
+ * Recording options is only there then.
  */
 @Composable
-private fun PlayerMessages(player: RadioPlayer, snackbars: SnackbarHostState) {
+private fun PlayerMessages(
+    player: RadioPlayer,
+    snackbars: SnackbarHostState,
+    recording: Boolean,
+    openRecordingOptions: () -> Unit,
+) {
     val messages = viewModel { PlayerMessagesViewModel(player) }
-    OwedMessages(messages.message, snackbars, PlayerMessage::text, messages::messageShown)
+    OwedMessages(
+        messages.message,
+        snackbars,
+        PlayerMessage::text,
+        messages::messageShown,
+        actionLabel = { if (recording && it.toldOfConversion) R.string.menu_settings else null },
+        onAction = { openRecordingOptions() },
+    )
 }
 
 /**
@@ -944,7 +963,7 @@ internal class PlayerMessagesViewModel(private val player: RadioPlayer) : ViewMo
  */
 @Composable
 private fun DatabaseResetMessage(reset: DatabaseReset, snackbars: SnackbarHostState) {
-    OwedMessages(reset.owed, snackbars, Rescued::message) { reset.shown() }
+    OwedMessages(reset.owed, snackbars, Rescued::message, onShown = { reset.shown() })
 }
 
 /** What the reset's message says: what could not be read, and what was kept. */
@@ -990,6 +1009,17 @@ private val PlayerMessage.text: Int
             PlayerMessage.ConvertedToAac -> R.string.message_converted_to_aac
             PlayerMessage.ConvertedToFlac -> R.string.message_converted_to_flac
             PlayerMessage.SettingsReset -> R.string.message_settings_reset
+        }
+
+/** Whether a player message says that a station's recordings are converted. */
+private val PlayerMessage.toldOfConversion: Boolean
+    get() =
+        when (this) {
+            PlayerMessage.FormatChangesConverted,
+            PlayerMessage.ConvertedToOpus,
+            PlayerMessage.ConvertedToAac,
+            PlayerMessage.ConvertedToFlac -> true
+            else -> false
         }
 
 /**
