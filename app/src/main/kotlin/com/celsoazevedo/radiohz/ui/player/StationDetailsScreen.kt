@@ -40,10 +40,10 @@ import java.util.Locale
 
 /**
  * A station's details (docs/features/player.md, station details), the page the player's menu opens
- * for a live station: headed by its name, what the app knows of it in three groups, the station,
- * its stream and, for one of radio-browser's stations, the directory's, each field a row with its
- * name, its value and a button that copies the value; then View on Radio Browser for such a
- * station. A field with no value is left out. The stored fields show at once; those only
+ * for a live station: headed by its name, first View on Radio Browser for one of radio-browser's
+ * stations, then what the app knows of it in three groups, the station, its stream and, for such a
+ * station, the directory's, each field a row with its name, its value and a button that copies the
+ * value. A field with no value is left out. The stored fields show at once; those only
  * radio-browser's record has come in their rows as it arrives, and stay out when it does not.
  */
 @Composable
@@ -78,6 +78,7 @@ private fun Fields(station: Station, details: RadioBrowserDetails?) {
     val locale = LocalConfiguration.current.locales[0]
     val times = rememberTimeFormats()
     val fromRadioBrowser = station.source == StationSource.RadioBrowser
+    if (fromRadioBrowser) ViewOnRadioBrowser(station.id)
     Group(heading = stringResource(R.string.station_details_station)) {
         field(R.string.station_details_name, station.name)
         field(R.string.station_details_logo, station.favicon)
@@ -104,7 +105,6 @@ private fun Fields(station: Station, details: RadioBrowserDetails?) {
             field(R.string.station_details_id, station.id)
             directoryFields(details, resources, locale, times)
         }
-        ViewOnRadioBrowser(station.id)
     }
 }
 
