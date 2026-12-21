@@ -232,7 +232,16 @@ class RecordingPlacesDeviceTest {
                 )
             }
 
-            runBlocking { MediaStoreRecorder(context, places, index, {}, this).recover().join() }
+            // The recorder's scope outlives the recovery: it also gives up folders no longer
+            // needed.
+            val work = recorderScope()
+            try {
+                runBlocking {
+                    MediaStoreRecorder(context, places, index, {}, work).recover().join()
+                }
+            } finally {
+                work.stopAndJoin()
+            }
 
             val recovered = runBlocking { index.recordings.first() }.single { it.id == id }
             made += target.files to recovered.uri

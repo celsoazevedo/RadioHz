@@ -293,13 +293,14 @@ class RecorderDeviceTest {
             )
         }
 
+        // The recorder's scope outlives the recovery: it also gives up folders no longer needed.
         runBlocking {
             MediaStoreRecorder(
                     context,
                     PhoneRecordingPlaces(context),
                     index,
                     { messages += it },
-                    this,
+                    scope,
                 )
                 .recover()
                 .join()

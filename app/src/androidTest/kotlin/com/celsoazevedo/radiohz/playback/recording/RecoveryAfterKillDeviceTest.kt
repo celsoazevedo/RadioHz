@@ -108,9 +108,11 @@ class RecoveryAfterKillDeviceTest {
         assertEquals("1", mediaStoreColumn(context, uri, MediaStore.Audio.Media.IS_PENDING))
         val onDisk = checkNotNull(files.open(left.uri)).use { it.statSize }
 
+        // The recorder's scope outlives the recovery: it also gives up folders no longer needed.
+        val work = recorderScope()
         try {
             runBlocking {
-                MediaStoreRecorder(context, PhoneRecordingPlaces(context), index, {}, this)
+                MediaStoreRecorder(context, PhoneRecordingPlaces(context), index, {}, work)
                     .recover()
                     .join()
             }
@@ -133,6 +135,7 @@ class RecoveryAfterKillDeviceTest {
                 )
             }
         } finally {
+            work.stopAndJoin()
             files.delete(left.uri)
             database.close()
             context.deleteDatabase(DATABASE)
