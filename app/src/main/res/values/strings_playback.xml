@@ -13,4 +13,8 @@
          station plays before its song is known, when neither the station's place nor its format
          and bitrate are known. -->
     <string name="playback_live_radio">Live radio</string>
+    <!-- The notification's buttons while the alarm rings: Snooze rings it again in 10 minutes,
+         Stop ends the ringing. -->
+    <string name="playback_alarm_snooze">Snooze</string>
+    <string name="playback_alarm_stop">Stop</string>
 </resources>

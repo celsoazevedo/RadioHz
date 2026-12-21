@@ -8,6 +8,7 @@ import com.celsoazevedo.radiohz.data.api.ServerDns
 import com.celsoazevedo.radiohz.data.api.ServerList
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.StationEntity
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.BufferBeforePlaying
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.Country
@@ -34,6 +35,7 @@ import java.io.OutputStream
 import java.lang.management.ManagementFactory
 import java.net.InetAddress
 import java.net.UnknownHostException
+import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
 import java.util.Locale
@@ -209,6 +211,15 @@ val EVERY_SETTING_CHANGED =
         bufferBeforePlaying = BufferBeforePlaying.Longer,
         keepTrying = KeepTrying.UntilStopped,
         sleepTimerMinutes = 50,
+        alarm =
+            Alarm(
+                on = true,
+                stationId = testStationId(1),
+                hour = 6,
+                minute = 30,
+                days = setOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY),
+                snoozedUntil = 1_797_000_000_000,
+            ),
     )
 
 /** One station in radio-browser's JSON, with the fields the app stores. */

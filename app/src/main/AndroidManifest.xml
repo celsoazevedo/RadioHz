@@ -13,6 +13,11 @@
     <!-- The playback service runs in the foreground while playing, as a media playback service. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- The alarm rings on time, even with the phone in Doze; the user grants it in Android's
+         Alarms & reminders. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- The alarm is set again once the phone has started. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Cloud backup is off and device-to-device transfer copies settings and the database only:
          backup_rules (Android 10-11) includes them for transfers alone, and data_extraction_rules
@@ -52,6 +57,23 @@
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>
         </service>
+
+        <!-- The alarm's ring, and the broadcasts after which the alarm is set again. Not exported:
+             Android's own broadcasts reach it all the same, and no other app can ring the alarm. -->
+        <receiver
+            android:name=".AlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.celsoazevedo.radiohz.RING_ALARM" />
+            </intent-filter>
+        </receiver>
 
         <!-- EmojiCompat's start-up initializer would look for a downloadable emoji font. Without it
              no emoji font is fetched and the app shows the system's emoji. The provider comes from

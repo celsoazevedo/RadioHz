@@ -541,6 +541,23 @@ internal class ExoRadioPlayer(
         publish()
     }
 
+    /**
+     * While the alarm rings ([ringing]), the sound plays on the alarm stream, and the alarm holds
+     * audio focus itself, since Media3 handles it only for media: headphones unplugged do not pause
+     * it. Otherwise the sound is media again, with Media3's focus handling (docs/playback.md, the
+     * alarm).
+     */
+    fun ringOnAlarmStream(ringing: Boolean) {
+        exo.setAudioAttributes(if (ringing) ALARM_AUDIO else MEDIA_AUDIO, !ringing)
+        exo.setHandleAudioBecomingNoisy(!ringing)
+        exo.volume = 1f
+    }
+
+    /** Silences the sound while the alarm has lost audio focus for a while, as to a call. */
+    fun muteForFocusLoss(muted: Boolean) {
+        exo.volume = if (muted) 0f else 1f
+    }
+
     override fun exit() {
         stop()
         closeScreens()

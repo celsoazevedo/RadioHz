@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
 @OptIn(UnstableApi::class)
 internal class SessionCallback(
     private val player: ExoRadioPlayer,
+    private val alarm: AlarmRinger,
     private val stations: StationRepository,
     private val scope: CoroutineScope,
 ) : MediaSession.Callback {
@@ -57,6 +58,8 @@ internal class SessionCallback(
                 MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
                     .add(STOP_RECORDING)
                     .add(CLOSE)
+                    .add(SNOOZE)
+                    .add(STOP_ALARM)
                     .build(),
             )
         }
@@ -69,7 +72,7 @@ internal class SessionCallback(
         customCommand: SessionCommand,
         args: Bundle,
     ): ListenableFuture<SessionResult> {
-        if (customCommand != STOP_RECORDING && customCommand != CLOSE) {
+        if (customCommand !in NOTIFICATION_COMMANDS) {
             return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
         }
         // Media3 gives the notification's commands to any controller whose package name is the
@@ -79,7 +82,7 @@ internal class SessionCallback(
         if (Build.VERSION.SDK_INT < 33) {
             return Futures.immediateFuture(SessionResult(SessionError.ERROR_PERMISSION_DENIED))
         }
-        player.carryOut(customCommand)
+        carryOut(customCommand, player, alarm)
         return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
     }
 
@@ -142,9 +145,26 @@ internal val STOP_RECORDING =
 /** The notification's Close, which does what Exit does. */
 internal val CLOSE = SessionCommand("com.celsoazevedo.radiohz.CLOSE", Bundle.EMPTY)
 
-/** Does what the notification's [STOP_RECORDING] or [CLOSE] says. */
-private fun ExoRadioPlayer.carryOut(command: SessionCommand) =
-    if (command == STOP_RECORDING) stopRecording() else exit()
+/** While the alarm rings, the notification's Snooze, which rings it again in 10 minutes. */
+internal val SNOOZE = SessionCommand("com.celsoazevedo.radiohz.SNOOZE", Bundle.EMPTY)
+
+/** While the alarm rings, the notification's Stop, which ends the ringing. */
+internal val STOP_ALARM = SessionCommand("com.celsoazevedo.radiohz.STOP_ALARM", Bundle.EMPTY)
+
+/** The notification's own buttons, which carry [NOTIFICATION_TOKEN]. */
+private val NOTIFICATION_COMMANDS = listOf(STOP_RECORDING, CLOSE, SNOOZE, STOP_ALARM)
+
+/** Does what the notification's [command] says. */
+private fun carryOut(command: SessionCommand, player: ExoRadioPlayer, alarm: AlarmRinger) =
+    when (command) {
+        STOP_RECORDING -> player.stopRecording()
+        SNOOZE -> alarm.stop(snooze = true)
+        STOP_ALARM -> alarm.stop(snooze = false)
+        else -> {
+            alarm.stop(snooze = false, pause = false)
+            player.exit()
+        }
+    }
 
 /**
  * Made once per process and known only to it: the notification's own Stop recording and Close carry
@@ -169,6 +189,7 @@ private const val TOKEN_KEY = "com.celsoazevedo.radiohz.TOKEN"
 internal class NotificationProvider(
     private val context: Context,
     private val player: ExoRadioPlayer,
+    private val alarm: AlarmRinger,
 ) : MediaNotification.Provider {
     /**
      * Media3's notification, whose text is the session's second line, which is never empty
@@ -201,9 +222,8 @@ internal class NotificationProvider(
         action: String,
         extras: Bundle,
     ): Boolean {
-        val command =
-            listOf(STOP_RECORDING, CLOSE).find { it.customAction == action } ?: return false
-        if (extras.getString(TOKEN_KEY) == NOTIFICATION_TOKEN) player.carryOut(command)
+        val command = NOTIFICATION_COMMANDS.find { it.customAction == action } ?: return false
+        if (extras.getString(TOKEN_KEY) == NOTIFICATION_TOKEN) carryOut(command, player, alarm)
         return true
     }
 
@@ -218,7 +238,7 @@ internal class NotificationProvider(
             customCommandButton: CommandButton,
         ): NotificationCompat.Action {
             val command = customCommandButton.sessionCommand
-            if (command == null || (command != STOP_RECORDING && command != CLOSE)) {
+            if (command == null || command !in NOTIFICATION_COMMANDS) {
                 return actions.createCustomActionFromCustomCommandButton(
                     mediaSession,
                     customCommandButton,
@@ -238,24 +258,47 @@ internal class NotificationProvider(
     }
 }
 
-/** The notification's own buttons: Stop recording while [recording], and Close. */
+/**
+ * The notification's own buttons: Stop recording while [recording], and Close; while the alarm is
+ * [ringing], Snooze and Stop in their place.
+ */
 @OptIn(UnstableApi::class)
-internal fun notificationButtons(context: Context, recording: Boolean): List<CommandButton> =
-    listOfNotNull(
-        if (recording) {
+internal fun notificationButtons(
+    context: Context,
+    recording: Boolean,
+    ringing: Boolean = false,
+): List<CommandButton> =
+    if (ringing) {
+        listOf(
             CommandButton.Builder(CommandButton.ICON_UNDEFINED)
-                .setCustomIconResId(R.drawable.ic_stop_recording)
-                .setDisplayName(context.getString(R.string.stop_recording))
-                .setSessionCommand(STOP_RECORDING)
+                .setCustomIconResId(R.drawable.ic_snooze)
+                .setDisplayName(context.getString(R.string.playback_alarm_snooze))
+                .setSessionCommand(SNOOZE)
                 .setSlots(CommandButton.SLOT_BACK)
-                .build()
-        } else {
-            null
-        },
-        CommandButton.Builder(CommandButton.ICON_UNDEFINED)
-            .setCustomIconResId(R.drawable.ic_close)
-            .setDisplayName(context.getString(R.string.playback_close))
-            .setSessionCommand(CLOSE)
-            .setSlots(CommandButton.SLOT_FORWARD)
-            .build(),
-    )
+                .build(),
+            CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+                .setCustomIconResId(R.drawable.ic_alarm_off)
+                .setDisplayName(context.getString(R.string.playback_alarm_stop))
+                .setSessionCommand(STOP_ALARM)
+                .setSlots(CommandButton.SLOT_FORWARD)
+                .build(),
+        )
+    } else
+        listOfNotNull(
+            if (recording) {
+                CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+                    .setCustomIconResId(R.drawable.ic_stop_recording)
+                    .setDisplayName(context.getString(R.string.stop_recording))
+                    .setSessionCommand(STOP_RECORDING)
+                    .setSlots(CommandButton.SLOT_BACK)
+                    .build()
+            } else {
+                null
+            },
+            CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+                .setCustomIconResId(R.drawable.ic_close)
+                .setDisplayName(context.getString(R.string.playback_close))
+                .setSessionCommand(CLOSE)
+                .setSlots(CommandButton.SLOT_FORWARD)
+                .build(),
+        )

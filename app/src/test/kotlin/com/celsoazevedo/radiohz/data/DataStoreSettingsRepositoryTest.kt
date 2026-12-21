@@ -155,6 +155,9 @@ class DataStoreSettingsRepositoryTest {
                 "buffer_before_playing" to "longer",
                 "keep_trying" to "10_minutes",
                 "sleep_timer_minutes" to 50,
+                "alarm_on" to false,
+                "alarm_time" to 420,
+                "alarm_days" to 0,
             ),
             store.data.first().asMap().mapKeys { it.key.name },
         )

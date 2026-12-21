@@ -63,6 +63,7 @@ import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.SLEEP_TIMER_MINUTES
 import com.celsoazevedo.radiohz.playback.LONGEST_SLEEP_TIMER
 import com.celsoazevedo.radiohz.playback.PlayerItem
+import com.celsoazevedo.radiohz.playback.nextTimeOfDay
 import com.celsoazevedo.radiohz.ui.components.ChoiceButtonGroup
 import com.celsoazevedo.radiohz.ui.components.ChoiceTiles
 import com.celsoazevedo.radiohz.ui.components.Group
@@ -108,11 +109,10 @@ internal enum class SleepTimerWay {
  * [now]'s time zone, so that a night the clocks change is counted as it is; at most
  * [LONGEST_SLEEP_TIMER] (docs/playback.md, sleep timer).
  */
-internal fun sleepTimerUntil(now: ZonedDateTime, time: LocalTime): Duration {
-    val today = now.with(time)
-    val at = if (today.isAfter(now)) today else now.plusDays(1).with(time)
-    return java.time.Duration.between(now, at).toKotlinDuration().coerceAtMost(LONGEST_SLEEP_TIMER)
-}
+internal fun sleepTimerUntil(now: ZonedDateTime, time: LocalTime): Duration =
+    java.time.Duration.between(now, nextTimeOfDay(now, time))
+        .toKotlinDuration()
+        .coerceAtMost(LONGEST_SLEEP_TIMER)
 
 /**
  * The sleep timer's sheet over Now playing while [open] is true, for what [state] has loaded: a
@@ -394,7 +394,7 @@ private fun Setting(
  * narrow for "a.m." and "p.m.", and PM too small a target (Material 3 1.5.0, `TimeInputImpl`).
  */
 @Composable
-private fun CentredTimeInput(state: TimePickerState) {
+internal fun CentredTimeInput(state: TimePickerState) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         if (state.is24hour) {
             TimeInput(state)
@@ -656,7 +656,7 @@ private fun TimeLeft(left: Duration) {
  * [label] when given.
  */
 @Composable
-private fun MainButton(
+internal fun MainButton(
     label: String,
     onClick: () -> Unit,
     @DrawableRes icon: Int? = null,

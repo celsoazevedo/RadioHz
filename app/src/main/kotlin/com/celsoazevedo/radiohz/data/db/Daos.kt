@@ -162,13 +162,14 @@ interface StationDao {
     /** Deletes the lists only a search asks for ([SEARCHES]). */
     @Query("DELETE FROM lists WHERE $SEARCHES") suspend fun deleteSearches()
 
-    @Query(DELETE_UNUSED_STATIONS) suspend fun deleteUnusedStations(spare: String?)
+    @Query(DELETE_UNUSED_STATIONS) suspend fun deleteUnusedStations(spare: String?, alarm: String?)
 
     /**
      * Deletes the station [id] if nothing refers to it, as [deleteUnusedStations] would, sparing
-     * [spare] as it does.
+     * [spare] and [alarm] as it does.
      */
-    @Query(DELETE_STATION_IF_UNUSED) suspend fun deleteIfUnused(id: String, spare: String?)
+    @Query(DELETE_STATION_IF_UNUSED)
+    suspend fun deleteIfUnused(id: String, spare: String?, alarm: String?)
 
     companion object {
         /**
@@ -357,17 +358,18 @@ interface StationDao {
         /**
          * Deletes every station that no list row, favourite, session, track, recording or edit
          * refers to, except [spare], the station the player has loaded (docs/data.md, the station
-         * copy), and the stations the user added.
+         * copy), `:alarm`, the alarm's station, and the stations the user added.
          */
         const val DELETE_UNUSED_STATIONS =
-            "DELETE FROM stations WHERE id IS NOT :spare AND $NOT_OWN AND $UNUSED"
+            "DELETE FROM stations WHERE id IS NOT :spare AND id IS NOT :alarm AND $NOT_OWN AND $UNUSED"
 
         /**
-         * Deletes the station `:id` if nothing refers to it, unless it is `:spare` or the user
-         * added it.
+         * Deletes the station `:id` if nothing refers to it, unless it is `:spare` or `:alarm` or
+         * the user added it.
          */
         const val DELETE_STATION_IF_UNUSED =
-            "DELETE FROM stations WHERE id = :id AND id IS NOT :spare AND $NOT_OWN AND $UNUSED"
+            "DELETE FROM stations WHERE id = :id AND id IS NOT :spare AND id IS NOT :alarm " +
+                "AND $NOT_OWN AND $UNUSED"
     }
 }
 

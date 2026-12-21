@@ -689,6 +689,9 @@ class HostileBackupTest {
                 "buffer_before_playing",
                 "keep_trying",
                 "sleep_timer_minutes",
+                "alarm_on",
+                "alarm_time",
+                "alarm_days",
             ),
             records.nested("settings").flatMap { it.keys }.toSortedSet(),
         )

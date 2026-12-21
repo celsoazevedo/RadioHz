@@ -212,4 +212,21 @@
     <!-- The button at the end of each field, read by screen readers: copies the field's value.
          %1$s: the field's name, for example "Stream address". -->
     <string name="station_details_copy">Copy %1$s</string>
+    <!-- The alarm (docs/features/alarm.md). The item in Now playing's menu, and the title of its
+         sheet. -->
+    <string name="player_alarm">Alarm</string>
+    <!-- The menu item while the alarm is on. %1$s: the time it rings, for example "06:30". -->
+    <string name="player_alarm_at">Alarm: %1$s</string>
+    <!-- In the alarm's sheet with no day chosen. %1$s: when it rings, for example "Tue 22 Dec,
+         06:30"; %2$s: the station's name. -->
+    <string name="player_alarm_once">Rings once: %1$s. Plays %2$s.</string>
+    <!-- In the alarm's sheet with days chosen. %1$s: when it rings next, for example "Tue 22 Dec,
+         06:30"; %2$s: the station's name. -->
+    <string name="player_alarm_repeats">Rings next: %1$s. Plays %2$s.</string>
+    <!-- In the alarm's sheet while Android's Alarms & reminders permission is not granted. -->
+    <string name="player_alarm_permission">To ring on time, the alarm needs Android\'s Alarms &amp; reminders permission.</string>
+    <!-- Opens Android's Alarms & reminders setting for the app. -->
+    <string name="player_alarm_allow">Allow</string>
+    <string name="player_alarm_set">Set alarm</string>
+    <string name="player_alarm_turn_off">Turn off alarm</string>
 </resources>

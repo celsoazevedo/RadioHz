@@ -92,11 +92,6 @@ internal fun buildExoPlayer(
             },
         )
     }
-    val audio =
-        AudioAttributes.Builder()
-            .setUsage(C.USAGE_MEDIA)
-            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-            .build()
     val offload =
         AudioOffloadPreferences.Builder()
             .setAudioOffloadMode(AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_ENABLED)
@@ -110,12 +105,32 @@ internal fun buildExoPlayer(
         .setTrackSelector(tracks)
         .setLoadControl(loadControl)
         .setLooper(Looper.getMainLooper())
-        .setAudioAttributes(audio, /* handleAudioFocus= */ true)
+        .setAudioAttributes(MEDIA_AUDIO, /* handleAudioFocus= */ true)
         .setHandleAudioBecomingNoisy(true)
         .setWakeMode(C.WAKE_MODE_NETWORK)
         .apply(configure)
         .build()
 }
+
+/** How the player's sound is played, except while the alarm rings. */
+@OptIn(UnstableApi::class)
+internal val MEDIA_AUDIO: AudioAttributes =
+    AudioAttributes.Builder()
+        .setUsage(C.USAGE_MEDIA)
+        .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+        .build()
+
+/**
+ * How the player's sound is played while the alarm rings: on Android's alarm stream, at the alarm
+ * volume, which Do Not Disturb lets through, and which Android 17 lets play from the background
+ * with the exact alarm permission (docs/playback.md, the alarm).
+ */
+@OptIn(UnstableApi::class)
+internal val ALARM_AUDIO: AudioAttributes =
+    AudioAttributes.Builder()
+        .setUsage(C.USAGE_ALARM)
+        .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+        .build()
 
 /**
  * Media3's own track selector, except that it lets the audio be offloaded beside song information

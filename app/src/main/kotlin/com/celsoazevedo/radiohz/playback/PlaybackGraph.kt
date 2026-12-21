@@ -21,7 +21,9 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.job
@@ -196,7 +198,53 @@ class PlaybackGraph(
         SessionPlayer(context, radioPlayer, scope, stationDetails)
     }
 
-    internal val sessionCallback by lazy { SessionCallback(radioPlayer, data.stations, scope) }
+    internal val sessionCallback by lazy {
+        SessionCallback(radioPlayer, alarmRinger, data.stations, scope)
+    }
+
+    private val alarmScheduler = AlarmScheduler(context)
+
+    /** Rings the alarm, through the player. */
+    internal val alarmRinger by lazy {
+        AlarmRinger(context, radioPlayer, data.settings, ::scheduleAlarm, scope)
+    }
+
+    /**
+     * Sets Android's alarm clock again for the alarm as stored: after the phone starts, the time or
+     * time zone changes, the app is updated or the exact alarm permission is granted, and after a
+     * ring. Each change of the alarm, an import's among them, sets it too ([followAlarm]).
+     */
+    internal fun scheduleAlarm() {
+        scope.launch { alarmScheduler.schedule(data.settings.settings.first().alarm) }
+    }
+
+    /**
+     * At each start of the process and each change of the alarm, sets Android's alarm clock for it
+     * and tells the data layer which station it plays, which the sweep of unused stations spares.
+     * An alarm whose station has gone, as when the user deleted a station they added, is turned
+     * off.
+     */
+    private val followAlarm = scope.launch {
+        val alarms =
+            data.settings.settings
+                .map { it.alarm }
+                .distinctUntilChanged()
+                .readAgainAfterStorageFailures()
+        launch {
+            alarms.collect {
+                data.alarmStation = it.stationId?.takeIf { _ -> it.on }
+                alarmScheduler.schedule(it)
+            }
+        }
+        alarms
+            .map { it.stationId?.takeIf { _ -> it.on } }
+            .distinctUntilChanged()
+            .collectLatest { id ->
+                if (id == null) return@collectLatest
+                data.stations.station(id).filter { it == null }.first()
+                data.settings.update { it.copy(alarm = it.alarm.copy(on = false)) }
+            }
+    }
 
     internal val artwork by lazy {
         StationArtwork(context, data.stations, data.logos.imageLoader, scope)

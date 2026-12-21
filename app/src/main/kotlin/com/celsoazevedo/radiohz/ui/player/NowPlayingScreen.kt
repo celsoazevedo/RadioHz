@@ -95,6 +95,7 @@ fun NowPlayingScreen(
     val state by model.state.collectAsStateWithLifecycle()
     val sleepTimerOpen = rememberSaveable { mutableStateOf(false) }
     val menuOpen = rememberSaveable { mutableStateOf(false) }
+    val alarmOpen = rememberSaveable { mutableStateOf(false) }
     // A pane title, as a Material sheet has, so that screen readers announce the page as it opens.
     val title = stringResource(R.string.player_now_playing)
     val controlsPlaced = rememberControlsPlaced()
@@ -128,6 +129,7 @@ fun NowPlayingScreen(
                         announceSong = true,
                         sleepTimerOpen,
                         menuOpen,
+                        alarmOpen,
                         LocalFeatures.current,
                     ) {
                         openTracks(navigator, item)
@@ -145,6 +147,7 @@ fun NowPlayingScreen(
     // Above the layouts, as the sleep timer's open state, so that its choices stay as they are
     // when the window changes from one layout to another.
     SleepTimerSheetWhenOpen(state, model, sleepTimerOpen)
+    AlarmSheetWhenOpen(state, model, alarmOpen)
 }
 
 /**
@@ -157,6 +160,7 @@ fun NowPlayingPaneContent(model: NowPlayingViewModel, navigator: Navigator) {
     val state by model.state.collectAsStateWithLifecycle()
     val sleepTimerOpen = rememberSaveable { mutableStateOf(false) }
     val menuOpen = rememberSaveable { mutableStateOf(false) }
+    val alarmOpen = rememberSaveable { mutableStateOf(false) }
     val current = state ?: return
     Column(Modifier.fillMaxSize().testTag(NOW_PLAYING_TAG)) {
         Row(
@@ -172,7 +176,12 @@ fun NowPlayingPaneContent(model: NowPlayingViewModel, navigator: Navigator) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
-            PlayerMenu(current.item, menuOpen, navigator)
+            PlayerMenu(
+                current.item,
+                menuOpen,
+                navigator,
+                AlarmEntry(current.alarm) { alarmOpen.value = true },
+            )
         }
         ForWhatIsLoaded(current, Modifier.fillMaxSize()) { shown ->
             val item = shown.item
@@ -187,6 +196,7 @@ fun NowPlayingPaneContent(model: NowPlayingViewModel, navigator: Navigator) {
                         announceSong = false,
                         sleepTimerOpen,
                         menuOpen,
+                        alarmOpen,
                         LocalFeatures.current,
                     ) {
                         openTracks(navigator, item)
@@ -205,6 +215,7 @@ fun NowPlayingPaneContent(model: NowPlayingViewModel, navigator: Navigator) {
         }
     }
     SleepTimerSheetWhenOpen(current, model, sleepTimerOpen)
+    AlarmSheetWhenOpen(current, model, alarmOpen)
 }
 
 /**
@@ -271,7 +282,7 @@ private fun NothingPlaying(modifier: Modifier) {
 
 /**
  * The top bar of the page, at least [height] tall: the close button, which goes back with
- * [navigator], and the player's menu for [item], open while [menuOpen] is true.
+ * [navigator], and the player's menu for [item], open while [menuOpen] is true, with [alarm].
  */
 @Composable
 private fun TopBar(
@@ -279,6 +290,7 @@ private fun TopBar(
     menuOpen: MutableState<Boolean>,
     navigator: Navigator,
     height: Dp = 56.dp,
+    alarm: AlarmEntry? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -291,7 +303,7 @@ private fun TopBar(
             )
         }
         Spacer(Modifier.weight(1f))
-        PlayerMenu(item, menuOpen, navigator)
+        PlayerMenu(item, menuOpen, navigator, alarm)
     }
 }
 
@@ -326,7 +338,7 @@ private fun ColumnPlayer(parts: PlayerParts, navigator: Navigator, wide: Boolean
                 Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
             ) {
                 CompositionLocalProvider(LocalContentColor provides colours.onPrimaryContainer) {
-                    TopBar(parts.item, parts.menuOpen, navigator)
+                    TopBar(parts.item, parts.menuOpen, navigator, alarm = parts.alarmEntry)
                 }
             }
         },
@@ -363,7 +375,13 @@ private fun TwoColumnPlayer(parts: PlayerParts, navigator: Navigator, modifier: 
                 Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                 // As low as its buttons, to leave the short window's height to the rest.
                 top = {
-                    TopBar(parts.item, parts.menuOpen, navigator, height = 48.dp)
+                    TopBar(
+                        parts.item,
+                        parts.menuOpen,
+                        navigator,
+                        height = 48.dp,
+                        alarm = parts.alarmEntry,
+                    )
                 },
             ) {
                 Column(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 16.dp)) {
@@ -485,7 +503,7 @@ private fun TabletopPlayer(parts: PlayerParts, navigator: Navigator, modifier: M
     val wide = LocalWindowLayout.current.width != WidthClass.Compact
     Column(modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            TopBar(parts.item, parts.menuOpen, navigator)
+            TopBar(parts.item, parts.menuOpen, navigator, alarm = parts.alarmEntry)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier =

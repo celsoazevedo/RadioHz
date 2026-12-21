@@ -66,7 +66,8 @@ class SessionTest {
         SessionPlayer(rig.context, player, rig.scope) { station, stream ->
             stationDetails(rig.context.resources, station, stream)
         }
-    private val callback = SessionCallback(player, rig.stations, rig.scope)
+    private val alarm = AlarmRinger(rig.context, player, rig.settings, {}, rig.scope)
+    private val callback = SessionCallback(player, alarm, rig.stations, rig.scope)
     private val logos = FakeLogoStore()
     private val artwork = StationArtwork(rig.context, rig.stations, logos.imageLoader, rig.scope)
     private val session =
@@ -505,7 +506,7 @@ class SessionTest {
         rig.server.answer("/live.aac", audio(live))
         player.playStation(station.id)
         rig.runUntilStatus(PlayerStatus.Playing)
-        val provider = NotificationProvider(rig.context, player)
+        val provider = NotificationProvider(rig.context, player, alarm)
 
         val notification =
             provider.createNotification(session, ImmutableList.of(), RecordedActions()) {}
@@ -602,7 +603,7 @@ class SessionTest {
                     throw SQLiteDatabaseCorruptException()
                 }
             }
-        val callback = SessionCallback(player, unreadable, rig.scope + StorageFailures)
+        val callback = SessionCallback(player, alarm, unreadable, rig.scope + StorageFailures)
         val app = controller("com.android.systemui", trusted = true)
 
         assertThrows(ExecutionException::class.java) {
@@ -733,7 +734,7 @@ class SessionTest {
      */
     @Test
     fun theNotificationCarriesOutItsOwnButtonsAndRefusesThemWithoutTheToken() {
-        val provider = NotificationProvider(rig.context, player)
+        val provider = NotificationProvider(rig.context, player, alarm)
         val actions = RecordedActions()
         val buttons = ImmutableList.copyOf(notificationButtons(rig.context, recording = true))
         provider.createNotification(session, buttons, actions) {}
@@ -796,7 +797,7 @@ class SessionTest {
     @Test
     fun stopRecordingShowsItsOwnIconInTheNotificationAndTheSession() {
         val stopRecording = notificationButtons(rig.context, recording = true)[0]
-        val provider = NotificationProvider(rig.context, player)
+        val provider = NotificationProvider(rig.context, player, alarm)
         val actions = RecordedActions()
 
         provider.createNotification(session, ImmutableList.of(stopRecording), actions) {}

@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
@@ -74,6 +75,7 @@ import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.SongState
+import com.celsoazevedo.radiohz.playback.nextRing
 import com.celsoazevedo.radiohz.playback.station
 import com.celsoazevedo.radiohz.ui.components.FavouriteButton
 import com.celsoazevedo.radiohz.ui.components.FilledPlayPauseButton
@@ -96,6 +98,7 @@ import com.celsoazevedo.radiohz.ui.components.itemClickable
 import com.celsoazevedo.radiohz.ui.components.offersPause
 import com.celsoazevedo.radiohz.ui.components.rememberWebPageOpener
 import com.celsoazevedo.radiohz.ui.components.retryNamed
+import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.format.formatClock
 import com.celsoazevedo.radiohz.ui.format.formatSize
 import com.celsoazevedo.radiohz.ui.format.isolated
@@ -117,9 +120,9 @@ import kotlinx.coroutines.flow.Flow
  * commands, and [onOpenTracks], which opens History › Tracks for the station, offered only while
  * History is on, and Record only while Recording is on, as [features] say. With [announceSong], as
  * on the page, screen readers announce each new song; not in the pane, beside the page the user is
- * in. [sleepTimerOpen] and [menuOpen] say whether the sleep timer's sheet and the three-dot menu
- * are open, kept above the layouts so that they stay open when the window changes from one to
- * another.
+ * in. [sleepTimerOpen], [menuOpen] and [alarmOpen] say whether the sleep timer's sheet, the
+ * three-dot menu and the alarm's sheet are open, kept above the layouts so that they stay open when
+ * the window changes from one to another.
  */
 internal class PlayerParts(
     val item: PlayerItem,
@@ -128,6 +131,7 @@ internal class PlayerParts(
     val announceSong: Boolean,
     val sleepTimerOpen: MutableState<Boolean>,
     val menuOpen: MutableState<Boolean>,
+    val alarmOpen: MutableState<Boolean>,
     val features: Features,
     private val openTracks: () -> Unit,
 ) {
@@ -141,7 +145,15 @@ internal class PlayerParts(
 
     /** The recording, when a saved recording is loaded. */
     val savedRecording: Recording? = (item as? PlayerItem.SavedRecording)?.recording
+
+    /** The menu's Alarm, which opens the alarm's sheet. */
+    val alarmEntry = AlarmEntry(state.alarm) { alarmOpen.value = true }
 }
+
+/**
+ * The menu's Alarm for a live station: the [alarm] as stored, and [open], which opens its sheet.
+ */
+internal class AlarmEntry(val alarm: Alarm, val open: () -> Unit)
 
 /** The test tag of the song's room in Now playing, in which one song replaces another. */
 internal const val PLAYER_SONG_TAG = "player_song"
@@ -1039,14 +1051,22 @@ internal fun SongsPlayedLink(stationName: String, onClick: () -> Unit) {
 
 /**
  * The player's three-dot menu for [item], what is loaded: in a section of their own, Visit website,
- * when the station has a website the app may open, then Station details and Edit station for a live
- * station, or Recording details for a saved recording, each opened with [navigator]; then the app
- * menu's sections. With nothing loaded, only the app menu's: a section left empty is not shown.
- * Open while [expanded] is true. Its button is labelled "More options for Now playing", so that it
- * reads apart from the three-dot button of the page beside the pane.
+ * when the station has a website the app may open, then Station details, Alarm, which [alarm] opens
+ * and which reads "Alarm: 06:30" while the alarm is on, and Edit station for a live station, or
+ * Recording details for a saved recording, each opened with [navigator]; then the app menu's
+ * sections. With nothing loaded, only the app menu's: a section left empty is not shown. Open while
+ * [expanded] is true. Its button is labelled "More options for Now playing", so that it reads apart
+ * from the three-dot button of the page beside the pane.
  */
 @Composable
-internal fun PlayerMenu(item: PlayerItem?, expanded: MutableState<Boolean>, navigator: Navigator) {
+internal fun PlayerMenu(
+    item: PlayerItem?,
+    expanded: MutableState<Boolean>,
+    navigator: Navigator,
+    alarm: AlarmEntry? = null,
+) {
+    val formats = rememberTimeFormats()
+    val clock = LocalClock.current
     val openPage = rememberWebPageOpener()
     MoreOptionsButton(
         contentDescription = stringResource(R.string.player_more_options),
@@ -1076,6 +1096,22 @@ internal fun PlayerMenu(item: PlayerItem?, expanded: MutableState<Boolean>, navi
                             navigator.navigate(Destination.StationDetails(station.id))
                         }
                     },
+                    alarm
+                        ?.takeIf { item is PlayerItem.LiveStation }
+                        ?.let { entry ->
+                            val set = entry.alarm
+                            val text =
+                                if (set.on) {
+                                    val at = set.nextRing(clock.instant(), clock.zone)
+                                    stringResource(R.string.player_alarm_at, formats.time(at))
+                                } else {
+                                    stringResource(R.string.player_alarm)
+                                }
+                            MenuEntry(text, R.drawable.ic_alarm) {
+                                close()
+                                entry.open()
+                            }
+                        },
                     (item as? PlayerItem.LiveStation)?.let {
                         MenuEntry(stringResource(R.string.edit_station), R.drawable.ic_edit) {
                             close()
