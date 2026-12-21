@@ -198,7 +198,9 @@ class SettingsScreenTest {
         show()
 
         compose
-            .onNodeWithText("Your recordings are kept for the time chosen in Keep recordings. To delete them, use Delete recordings.")
+            .onNodeWithText(
+                "Your recordings are kept for the time chosen in Keep recordings. To delete them, use Delete recordings.",
+            )
             .performScrollTo()
             .assertIsDisplayed()
         item("Recording options")

@@ -235,7 +235,8 @@ fun SettingsScreen(
                         icon = R.drawable.ic_fiber_manual_record_filled,
                     )
                 }
-                // Shown whatever the switch, since Keep recordings applies while Recording is off too.
+                // Shown whatever the switch, since Keep recordings applies while Recording is off
+                // too.
                 item {
                     OptionRow(
                         R.string.settings_recording_options,

@@ -81,14 +81,18 @@ class SettingsSwitchesTest {
         compose.onNode(hasText("History") and isHeading()).assertIsDisplayed()
         switch("History").assertIsOn()
         compose
-            .onNodeWithText("Your saved history is kept for the time chosen in Keep history. To delete it, use Delete history.")
+            .onNodeWithText(
+                "Your saved history is kept for the time chosen in Keep history. To delete it, use Delete history.",
+            )
             .assertIsDisplayed()
         item("Keep history").assertIsDisplayed()
         compose.onNodeWithText("3 months").assertIsDisplayed()
         compose.onNode(hasText("Recording") and isHeading()).performScrollTo().assertIsDisplayed()
         switch("Recording").performScrollTo().assertIsOn()
         compose
-            .onNodeWithText("Your recordings are kept for the time chosen in Keep recordings. To delete them, use Delete recordings.")
+            .onNodeWithText(
+                "Your recordings are kept for the time chosen in Keep recordings. To delete them, use Delete recordings.",
+            )
             .assertIsDisplayed()
         item("Recording options").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Forever · On this device · Automatic").assertIsDisplayed()
