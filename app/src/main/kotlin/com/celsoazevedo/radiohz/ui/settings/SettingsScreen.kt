@@ -204,7 +204,8 @@ fun SettingsScreen(
                         icon = R.drawable.ic_history,
                     )
                 }
-                item(visible = settings.history) {
+                // Shown whatever the switch, since Keep history applies while History is off too.
+                item {
                     OptionRow(
                         R.string.settings_keep_history,
                         stringResource(settings.keepHistory.label),
@@ -234,7 +235,8 @@ fun SettingsScreen(
                         icon = R.drawable.ic_fiber_manual_record_filled,
                     )
                 }
-                item(visible = settings.recording) {
+                // Shown whatever the switch, since Keep recordings applies while Recording is off too.
+                item {
                     OptionRow(
                         R.string.settings_recording_options,
                         recordingOptionsSummary(settings, recordingOffers),
