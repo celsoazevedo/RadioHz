@@ -55,6 +55,8 @@
     <string name="recording_details_in_progress">Em andamento</string>
     <string name="recording_details_audio">Áudio</string>
     <string name="recording_details_format">Formato</string>
+    <string name="recording_details_converted_from">Convertida de %1$s</string>
+    <string name="recording_details_converted_from_other">Convertida de outro formato</string>
     <string name="recording_details_bitrate">Taxa de bits média</string>
     <string name="recording_details_sample_rate">Taxa de amostragem</string>
     <string name="recording_details_kilohertz">%1$s kHz</string>

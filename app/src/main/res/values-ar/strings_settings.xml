@@ -33,10 +33,10 @@
     <string name="start_page_automatic">تلقائي</string>
     <string name="start_page_automatic_detail">المفضلة إن وُجدت، وإلا المحطات</string>
     <string name="settings_history">السجل</string>
-    <string name="settings_history_note">يتم الاحتفاظ بسجلك المحفوظ. لحذفه، استخدم حذف السجل.</string>
+    <string name="settings_history_note">يُحتفظ بالسجل المحفوظ لديك للمدة المحددة في الاحتفاظ بالسجل. لحذفه، استخدم حذف السجل.</string>
     <string name="settings_keep_history">الاحتفاظ بالسجل</string>
     <string name="settings_recording">التسجيل</string>
-    <string name="settings_recording_note">يتم الاحتفاظ بتسجيلاتك. لحذفها، استخدم حذف التسجيلات.</string>
+    <string name="settings_recording_note">يُحتفظ بتسجيلاتك للمدة المحددة في الاحتفاظ بالتسجيلات. لحذفها، استخدم حذف التسجيلات.</string>
     <string name="settings_recording_options">خيارات التسجيل</string>
     <string name="settings_continue_after_pause">المتابعة بعد الإيقاف المؤقت</string>
     <string name="settings_continue_after_pause_note">يواصل التسجيل في الملف نفسه بعد إيقاف مؤقت أو انقطاع طويل للشبكة. عند إيقافه، ينتهي التسجيل بدلًا من ذلك.</string>
@@ -72,6 +72,8 @@
     <string name="backup_export_what">ما يتم نسخه احتياطيًا</string>
     <string name="backup_type_favourites">المفضلة</string>
     <string name="backup_type_own_stations">المحطات التي أضفتها</string>
+    <string name="backup_type_station_edits">تعديلات المحطات</string>
+    <string name="backup_type_station_edits_detail">الأسماء والشعارات والمواقع التي غيّرتها</string>
     <string name="backup_type_history">سجل الاستماع</string>
     <string name="backup_type_tracks">الأغاني</string>
     <string name="backup_type_settings">الإعدادات</string>
@@ -272,4 +274,18 @@
     <string name="station_form_added">تمت إضافة %1$s إلى المفضلة. ساعد الآخرين على العثور على هذه المحطة: أضفها إلى Radio Browser.</string>
     <string name="station_form_open_radio_browser">فتح Radio Browser</string>
     <string name="station_form_changed">تم حفظ التغييرات</string>
+
+    <string name="station_edit_from_radio_browser">من Radio Browser. تبقى تغييراتك على هذا الجهاز، ولا يتغير إدخال Radio Browser.</string>
+    <string name="station_edit_from_icecast">من دليل Icecast. تبقى تغييراتك على هذا الجهاز، ولا يتغير إدخال الدليل.</string>
+    <string name="station_edit_logo_none_radio_browser">لا يوجد شعار لهذه المحطة في Radio Browser.</string>
+    <string name="station_edit_logo_none_icecast">لا يوجد شعار لهذه المحطة في دليل Icecast.</string>
+    <string name="station_edit_use_radio_browser_name">استخدام اسم Radio Browser</string>
+    <string name="station_edit_use_radio_browser_logo">استخدام شعار Radio Browser</string>
+    <string name="station_edit_use_radio_browser_website">استخدام موقع Radio Browser</string>
+    <string name="station_edit_use_icecast_name">استخدام اسم الدليل</string>
+    <string name="station_edit_use_icecast_logo">استخدام شعار الدليل</string>
+    <string name="station_edit_use_icecast_website">استخدام موقع الدليل</string>
+    <string name="station_edit_use_radio_browser_details">استخدام تفاصيل Radio Browser</string>
+    <string name="station_edit_use_icecast_details">استخدام تفاصيل الدليل</string>
+    <string name="station_edit_removed">تمت إزالة تغييراتك</string>
 </resources>

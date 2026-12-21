@@ -29,6 +29,11 @@
     <string name="favourite_added">%1$s zu Favoriten hinzugefügt</string>
     <string name="favourite_removed">%1$s aus Favoriten entfernt</string>
     <string name="undo">Rückgängig</string>
+    <string name="edit_station">Sender bearbeiten</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: keine Angabe</string>
+    <string name="edited_icecast_value">Icecast-Verzeichnis: %1$s</string>
+    <string name="edited_icecast_none">Icecast-Verzeichnis: keine Angabe</string>
     <string name="remove_favourite_title">Aus Favoriten entfernen?</string>
     <string name="remove_favourite_text">%1$s wird aus Ihren Favoriten entfernt.</string>
     <string name="remove">Entfernen</string>
@@ -136,6 +141,10 @@
     <string name="message_sd_card_not_available">Die SD-Karte ist nicht verfügbar, daher wird diese Aufnahme auf diesem Gerät in Music/RadioHz gespeichert.</string>
     <string name="message_usb_drive_not_available">Der USB-Datenträger ist nicht verfügbar, daher wird diese Aufnahme auf diesem Gerät in Music/RadioHz gespeichert.</string>
     <string name="message_folder_not_available">Der gewählte Ordner ist nicht verfügbar, daher wird diese Aufnahme auf diesem Gerät in Music/RadioHz gespeichert.</string>
+    <string name="message_format_changes_converted">Dieser Sender ändert sein Audioformat, daher werden seine Aufnahmen umgewandelt.</string>
+    <string name="message_converted_to_opus">Das Audioformat dieses Senders kann nicht unverändert gespeichert werden, daher werden seine Aufnahmen in Opus umgewandelt.</string>
+    <string name="message_converted_to_aac">Das Audioformat dieses Senders kann nicht unverändert gespeichert werden, daher werden seine Aufnahmen in AAC umgewandelt.</string>
+    <string name="message_converted_to_flac">Das Audioformat dieses Senders kann nicht unverändert gespeichert werden, daher werden seine Aufnahmen in FLAC umgewandelt.</string>
     <string name="message_data_lost_some_history">Ein Teil Ihres Verlaufs konnte nicht gelesen werden und ging verloren. Ihre Favoriten wurden erhalten.</string>
     <string name="message_data_lost_history">Ihr Verlauf konnte nicht gelesen werden und ging verloren. Ihre Favoriten wurden erhalten.</string>
     <string name="message_data_lost_some_favourites">Ein Teil Ihrer Favoriten konnte nicht gelesen werden und ging verloren. Ihr Verlauf wurde erhalten.</string>

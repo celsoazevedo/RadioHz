@@ -33,10 +33,10 @@
     <string name="start_page_automatic">خودکار</string>
     <string name="start_page_automatic_detail">اگر علاقه‌مندی دارید علاقه‌مندی‌ها، وگرنه ایستگاه‌ها</string>
     <string name="settings_history">سابقه</string>
-    <string name="settings_history_note">سابقه ذخیره‌شده شما حفظ می‌شود. برای حذف آن از حذف سابقه استفاده کنید.</string>
+    <string name="settings_history_note">سابقه ذخیره‌شده شما به مدتی که در نگهداری سابقه انتخاب کرده‌اید نگه داشته می‌شود. برای حذف آن، از حذف سابقه استفاده کنید.</string>
     <string name="settings_keep_history">نگهداری سابقه</string>
     <string name="settings_recording">ضبط</string>
-    <string name="settings_recording_note">ضبط‌های شما حفظ می‌شوند. برای حذف آن‌ها از حذف ضبط‌ها استفاده کنید.</string>
+    <string name="settings_recording_note">ضبط‌های شما به مدتی که در نگهداری ضبط‌ها انتخاب کرده‌اید نگه داشته می‌شوند. برای حذف آن‌ها، از حذف ضبط‌ها استفاده کنید.</string>
     <string name="settings_recording_options">گزینه‌های ضبط</string>
     <string name="settings_continue_after_pause">ادامه پس از مکث</string>
     <string name="settings_continue_after_pause_note">پس از مکث یا قطع طولانی شبکه، ضبط در همان فایل ادامه می‌یابد. اگر خاموش باشد، ضبط پایان می‌یابد.</string>
@@ -72,6 +72,8 @@
     <string name="backup_export_what">موارد پشتیبان‌گیری</string>
     <string name="backup_type_favourites">علاقه‌مندی‌ها</string>
     <string name="backup_type_own_stations">ایستگاه‌هایی که افزوده‌اید</string>
+    <string name="backup_type_station_edits">ویرایش‌های ایستگاه</string>
+    <string name="backup_type_station_edits_detail">نام‌ها، لوگوها و وب‌سایت‌هایی که تغییر داده‌اید</string>
     <string name="backup_type_history">سابقه شنیدن</string>
     <string name="backup_type_tracks">آهنگ‌ها</string>
     <string name="backup_type_settings">تنظیمات</string>
@@ -268,4 +270,18 @@
     <string name="station_form_added">%1$s به علاقه‌مندی‌ها افزوده شد. به دیگران کمک کنید این ایستگاه را پیدا کنند: آن را به Radio Browser بیفزایید.</string>
     <string name="station_form_open_radio_browser">باز کردن Radio Browser</string>
     <string name="station_form_changed">تغییرات ذخیره شد</string>
+
+    <string name="station_edit_from_radio_browser">از Radio Browser. تغییرات شما روی این دستگاه می‌مانند و ورودی Radio Browser تغییر نمی‌کند.</string>
+    <string name="station_edit_from_icecast">از فهرست Icecast. تغییرات شما روی این دستگاه می‌مانند و ورودی فهرست تغییر نمی‌کند.</string>
+    <string name="station_edit_logo_none_radio_browser">Radio Browser برای این ایستگاه لوگویی ندارد.</string>
+    <string name="station_edit_logo_none_icecast">فهرست Icecast برای این ایستگاه لوگویی ندارد.</string>
+    <string name="station_edit_use_radio_browser_name">استفاده از نام Radio Browser</string>
+    <string name="station_edit_use_radio_browser_logo">استفاده از لوگوی Radio Browser</string>
+    <string name="station_edit_use_radio_browser_website">استفاده از وب‌سایت Radio Browser</string>
+    <string name="station_edit_use_icecast_name">استفاده از نام فهرست</string>
+    <string name="station_edit_use_icecast_logo">استفاده از لوگوی فهرست</string>
+    <string name="station_edit_use_icecast_website">استفاده از وب‌سایت فهرست</string>
+    <string name="station_edit_use_radio_browser_details">استفاده از جزئیات Radio Browser</string>
+    <string name="station_edit_use_icecast_details">استفاده از جزئیات فهرست</string>
+    <string name="station_edit_removed">تغییرات شما حذف شدند</string>
 </resources>

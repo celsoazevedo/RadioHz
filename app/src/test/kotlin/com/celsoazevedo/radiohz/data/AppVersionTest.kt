@@ -15,12 +15,12 @@ class AppVersionTest {
 
     @Test
     fun theVersionNameComesFromTheBuild() {
-        assertEquals("0.2.0", appVersionName(context))
+        assertEquals("0.3.0", appVersionName(context))
     }
 
     @Test
     @Config(sdk = [29])
     fun theVersionNameIsReadTheSameBeforeAndroid13() {
-        assertEquals("0.2.0", appVersionName(context))
+        assertEquals("0.3.0", appVersionName(context))
     }
 }

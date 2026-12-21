@@ -27,6 +27,7 @@ internal val RECHECK_INTERVAL: Duration = Duration.ofDays(1)
 internal class RoomFavouriteRepository(
     private val database: RadioHzDatabase,
     private val api: RadioBrowserApi,
+    private val stationInUse: () -> String? = { null },
     private val now: () -> Instant,
 ) : FavouriteRepository {
     private val dao = database.favouriteDao()
@@ -53,16 +54,19 @@ internal class RoomFavouriteRepository(
 
     override suspend fun remove(stationId: String): Favourite? = database.withTransaction {
         val removed = dao.favourite(stationId) ?: return@withTransaction null
-        database.stationDao().stationEntity(stationId)?.let { removedRows[stationId] = it }
+        val stations = database.stationDao()
+        stations.stationEntity(stationId)?.let { removedRows[stationId] = it }
         dao.delete(stationId)
         dao.shift(from = removed.position + 1, by = -1)
+        stations.deleteIfUnused(stationId, spare = stationInUse())
         removed.toModel()
     }
 
     override suspend fun restore(favourite: Favourite) = database.withTransaction {
         val id = favourite.station.id
-        // Clear cache may have deleted the station's row since it was removed, once the user's
-        // edit of it, which spares it, was gone too: the row goes back as its source had it.
+        // Removing it deleted the station's row if nothing else needed it, and Clear cache may
+        // have since, once the user's edit of it, which spares it, was gone too: the row goes back
+        // as its source had it.
         val row = removedRows.remove(id) ?: favourite.station.toEntity()
         database.stationDao().insertIfAbsent(row)
         if (dao.favourite(id) != null) return@withTransaction

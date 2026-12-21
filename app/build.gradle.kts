@@ -25,8 +25,8 @@ android {
         applicationId = "com.celsoazevedo.radiohz"
         minSdk = 29
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         // Starts the whole app against local servers (docs/testing.md, whole-app emulator tests).
         testInstrumentationRunner = "com.celsoazevedo.radiohz.testing.RadioHzTestRunner"
         // The orchestrator clears the app's data after each test: database, settings, files.
@@ -88,9 +88,6 @@ android {
     // warnings are reported in app/build/reports/lint-results-debug.html.
     lint {
         abortOnError = true
-        // Strings listed in untranslated.txt wait for the translation pass; until it empties the
-        // list, a missing translation is a warning (TranslationRuleTest).
-        warning += "MissingTranslation"
     }
 
     testOptions {

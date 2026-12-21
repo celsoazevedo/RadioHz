@@ -32,10 +32,10 @@
     <string name="start_page_automatic">Автоматично</string>
     <string name="start_page_automatic_detail">Обране, якщо воно є, інакше Станції</string>
     <string name="settings_history">Історія</string>
-    <string name="settings_history_note">Вашу збережену історію збережено. Щоб видалити її, скористайтеся пунктом Видалити історію.</string>
+    <string name="settings_history_note">Ваша збережена історія зберігається стільки, скільки вибрано в пункті \"Зберігати історію\". Щоб видалити її, скористайтеся пунктом \"Видалити історію\".</string>
     <string name="settings_keep_history">Зберігати історію</string>
     <string name="settings_recording">Запис</string>
-    <string name="settings_recording_note">Ваші записи збережено. Щоб видалити їх, скористайтеся пунктом Видалити записи.</string>
+    <string name="settings_recording_note">Ваші записи зберігаються стільки, скільки вибрано в пункті \"Зберігати записи\". Щоб видалити їх, скористайтеся пунктом \"Видалити записи\".</string>
     <string name="settings_recording_options">Параметри запису</string>
     <string name="settings_continue_after_pause">Продовжувати після паузи</string>
     <string name="settings_continue_after_pause_note">Записує в той самий файл після паузи або тривалої втрати мережі. Коли вимкнено, запис натомість завершується.</string>
@@ -71,6 +71,8 @@
     <string name="backup_export_what">Що включити в резервну копію</string>
     <string name="backup_type_favourites">Обране</string>
     <string name="backup_type_own_stations">Додані вами станції</string>
+    <string name="backup_type_station_edits">Зміни станцій</string>
+    <string name="backup_type_station_edits_detail">Назви, логотипи та вебсайти, які ви змінили</string>
     <string name="backup_type_history">Історія прослуховування</string>
     <string name="backup_type_tracks">Треки</string>
     <string name="backup_type_settings">Налаштування</string>
@@ -269,4 +271,18 @@
     <string name="station_form_added">%1$s додано до обраного. Допоможіть іншим знайти цю станцію: додайте її до Radio Browser.</string>
     <string name="station_form_open_radio_browser">Відкрити Radio Browser</string>
     <string name="station_form_changed">Зміни збережено</string>
+
+    <string name="station_edit_from_radio_browser">З Radio Browser. Ваші зміни залишаються на цьому пристрої; запис у Radio Browser не змінюється.</string>
+    <string name="station_edit_from_icecast">З каталогу Icecast. Ваші зміни залишаються на цьому пристрої; запис у каталозі не змінюється.</string>
+    <string name="station_edit_logo_none_radio_browser">У Radio Browser немає логотипа цієї станції.</string>
+    <string name="station_edit_logo_none_icecast">У каталозі Icecast немає логотипа цієї станції.</string>
+    <string name="station_edit_use_radio_browser_name">Використати назву з Radio Browser</string>
+    <string name="station_edit_use_radio_browser_logo">Використати логотип з Radio Browser</string>
+    <string name="station_edit_use_radio_browser_website">Використати вебсайт з Radio Browser</string>
+    <string name="station_edit_use_icecast_name">Використати назву з каталогу</string>
+    <string name="station_edit_use_icecast_logo">Використати логотип з каталогу</string>
+    <string name="station_edit_use_icecast_website">Використати вебсайт з каталогу</string>
+    <string name="station_edit_use_radio_browser_details">Використати відомості з Radio Browser</string>
+    <string name="station_edit_use_icecast_details">Використати відомості з каталогу</string>
+    <string name="station_edit_removed">Ваші зміни вилучено</string>
 </resources>

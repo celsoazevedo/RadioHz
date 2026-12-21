@@ -293,12 +293,13 @@ class QueryPlanTest {
         )
     }
 
-    /** Import's sweep of one station it added reads no table whole. */
+    /** The sweep of one station, as a favourite or a recording goes, reads no table whole. */
     @Test
     fun deletingOneStationIfUnusedLooksItUpByIndex() {
         assertPlan(
             StationDao.DELETE_STATION_IF_UNUSED,
             "00000000-0000-4000-8000-000000000001",
+            "00000000-0000-4000-8000-000000000002",
             uses =
                 listOf(
                     "sqlite_autoindex_stations_1",

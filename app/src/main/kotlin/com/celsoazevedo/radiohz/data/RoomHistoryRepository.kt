@@ -107,7 +107,10 @@ internal class RoomHistoryRepository(
         deleteSearches()
     }
 
-    override suspend fun clearTracks() = dao.deleteTracks()
+    override suspend fun clearTracks() = database.withTransaction {
+        dao.deleteTracks()
+        deleteUnusedStations()
+    }
 
     override suspend fun endedSessionIds(): List<Long> {
         leftoversEnded.join()
@@ -126,11 +129,13 @@ internal class RoomHistoryRepository(
             stations.chunked(IDS_PER_STATEMENT).forEach {
                 database.favouriteDao().keepPlayedAtOfSessionsLeft(it)
             }
+            deleteUnusedStations()
         }
     }
 
     override suspend fun deleteTracks(ids: Collection<Long>) = database.withTransaction {
         ids.chunked(IDS_PER_STATEMENT).forEach { dao.deleteTracks(it) }
+        deleteUnusedStations()
     }
 
     override suspend fun deleteOlderThan(cutoff: Instant) {
@@ -216,6 +221,13 @@ internal class RoomHistoryRepository(
         dao.deleteShortSessionsInProgress(SHORTEST_SESSION.toMillis())
         dao.endSessionsInProgressAtLastHeard()
     }
+
+    /**
+     * Deletes the stations nothing refers to any more, but the station in use (docs/data.md, the
+     * station copy).
+     */
+    private suspend fun deleteUnusedStations() =
+        database.stationDao().deleteUnusedStations(stationInUse())
 
     private suspend fun newSession(stationId: String, at: Instant): Long =
         dao.insertSession(SessionEntity(0, stationId, at, null, at, sentSongInfo = false))

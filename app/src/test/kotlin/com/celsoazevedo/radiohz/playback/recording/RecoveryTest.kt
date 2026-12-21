@@ -222,6 +222,25 @@ class RecoveryTest {
         assertFalse("Looked for once", rig.recordings.replaced)
     }
 
+    /**
+     * After the index was replaced: a file still in progress whose station is not stored and which
+     * holds no whole frame is deleted, as recovery deletes such a file it lists, in the media store
+     * and in a chosen folder alike.
+     */
+    @Test
+    fun afterTheIndexWasReplacedAStrayFileWithNoWholeFrameIsDeleted() {
+        val folder = real.places.add(RecordingPlace.Folder, PHONE_VOLUME)
+        val name = recordingFileName(LocalDateTime.of(2026, 12, 6, 21, 14), "Not stored", "aac")
+        val strays =
+            listOf(real.files, folder).map { it to it.putPending(name, lc.copyOf(6), "audio/aac") }
+        rig.recordings.replaced = true
+
+        recover()
+
+        for ((files, stray) in strays) assertFalse(files.exists(stray))
+        assertTrue(rig.recordings.current.isEmpty())
+    }
+
     /** Without the index replaced, files it does not list are not looked for. */
     @Test
     fun withoutTheIndexReplacedNothingIsLookedFor() {

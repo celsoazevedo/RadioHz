@@ -28,6 +28,11 @@
     <string name="favourite_added">%1$s favorilere eklendi</string>
     <string name="favourite_removed">%1$s favorilerden kaldırıldı</string>
     <string name="undo">Geri al</string>
+    <string name="edit_station">İstasyonu düzenle</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: yok</string>
+    <string name="edited_icecast_value">Icecast dizini: %1$s</string>
+    <string name="edited_icecast_none">Icecast dizini: yok</string>
     <string name="remove_favourite_title">Favorilerden kaldırılsın mı?</string>
     <string name="remove_favourite_text">%1$s favorilerinizden kaldırılacak.</string>
     <string name="remove">Kaldır</string>
@@ -135,6 +140,10 @@
     <string name="message_sd_card_not_available">SD kart kullanılamıyor, bu nedenle bu kayıt bu cihazda Music/RadioHz klasörüne kaydedildi.</string>
     <string name="message_usb_drive_not_available">USB sürücü kullanılamıyor, bu nedenle bu kayıt bu cihazda Music/RadioHz klasörüne kaydedildi.</string>
     <string name="message_folder_not_available">Seçilen klasör kullanılamıyor, bu nedenle bu kayıt bu cihazda Music/RadioHz klasörüne kaydedildi.</string>
+    <string name="message_format_changes_converted">Bu istasyon ses biçimini değiştirdi, bu nedenle kayıtları dönüştürülür.</string>
+    <string name="message_converted_to_opus">Bu istasyonun ses biçimi olduğu gibi kaydedilemez, bu nedenle kayıtları Opus\'a dönüştürülür.</string>
+    <string name="message_converted_to_aac">Bu istasyonun ses biçimi olduğu gibi kaydedilemez, bu nedenle kayıtları AAC\'ye dönüştürülür.</string>
+    <string name="message_converted_to_flac">Bu istasyonun ses biçimi olduğu gibi kaydedilemez, bu nedenle kayıtları FLAC\'a dönüştürülür.</string>
     <string name="message_data_lost_some_history">Geçmişinizin bir kısmı okunamadı ve kayboldu. Favorileriniz korundu.</string>
     <string name="message_data_lost_history">Geçmişiniz okunamadı ve kayboldu. Favorileriniz korundu.</string>
     <string name="message_data_lost_some_favourites">Favorilerinizin bir kısmı okunamadı ve kayboldu. Geçmişiniz korundu.</string>

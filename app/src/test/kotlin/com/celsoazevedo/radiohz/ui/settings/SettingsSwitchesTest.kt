@@ -81,14 +81,18 @@ class SettingsSwitchesTest {
         compose.onNode(hasText("History") and isHeading()).assertIsDisplayed()
         switch("History").assertIsOn()
         compose
-            .onNodeWithText("Your saved history is kept. To delete it, use Delete history.")
+            .onNodeWithText(
+                "Your saved history is kept for the time chosen in Keep history. To delete it, use Delete history.",
+            )
             .assertIsDisplayed()
         item("Keep history").assertIsDisplayed()
         compose.onNodeWithText("3 months").assertIsDisplayed()
         compose.onNode(hasText("Recording") and isHeading()).performScrollTo().assertIsDisplayed()
         switch("Recording").performScrollTo().assertIsOn()
         compose
-            .onNodeWithText("Your recordings are kept. To delete them, use Delete recordings.")
+            .onNodeWithText(
+                "Your recordings are kept for the time chosen in Keep recordings. To delete them, use Delete recordings.",
+            )
             .assertIsDisplayed()
         item("Recording options").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Forever · On this device · Automatic").assertIsDisplayed()
@@ -110,7 +114,7 @@ class SettingsSwitchesTest {
     }
 
     @Test
-    fun historyOffHidesKeepHistoryAndKeepsWhatIsSaved() {
+    fun historyOffKeepsKeepHistoryAndWhatIsSaved() {
         val ended = runBlocking { graph.history.endedSessionIds() }
         show()
 
@@ -119,34 +123,26 @@ class SettingsSwitchesTest {
 
         assertFalse(settings.history)
         switch("History").assertIsOff()
-        compose.onAllNodesWithText("Keep history").assertCountEquals(0)
+        item("Keep history").assertIsDisplayed()
         item("Delete history").assertIsDisplayed()
         assertEquals(ended, runBlocking { graph.history.endedSessionIds() })
-
-        switch("History").performClick()
-        compose.waitForIdle()
-        item("Keep history").assertIsDisplayed()
     }
 
     /**
-     * Recording off: Recording options goes with the switch, and comes back as it was; Delete
-     * recordings stays, since recordings are kept.
+     * Recording off: Recording options stays, since Keep recordings still applies, and so does
+     * Delete recordings, since recordings are kept.
      */
     @Test
-    fun recordingOffHidesRecordingOptionsAndKeepsTheRecordings() {
+    fun recordingOffKeepsRecordingOptionsAndTheRecordings() {
         show()
 
         switch("Recording").performScrollTo().performClick()
         compose.waitForIdle()
 
         assertFalse(settings.recording)
-        compose.onAllNodesWithText("Recording options").assertCountEquals(0)
+        item("Recording options").performScrollTo().assertIsDisplayed()
         item("Delete recordings").performScrollTo().assertIsDisplayed()
         assertEquals(SampleData.recordings, graph.recordingIndex.current)
-
-        switch("Recording").performClick()
-        compose.waitForIdle()
-        item("Recording options").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Forever · On this device · Automatic").assertIsDisplayed()
     }
 

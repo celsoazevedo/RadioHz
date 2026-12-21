@@ -28,6 +28,11 @@
     <string name="favourite_added">已将 %1$s 添加到收藏</string>
     <string name="favourite_removed">已将 %1$s 从收藏中移除</string>
     <string name="undo">撤销</string>
+    <string name="edit_station">编辑电台</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: 无</string>
+    <string name="edited_icecast_value">Icecast 目录: %1$s</string>
+    <string name="edited_icecast_none">Icecast 目录: 无</string>
     <string name="remove_favourite_title">从收藏中移除？</string>
     <string name="remove_favourite_text">%1$s 将从您的收藏中移除。</string>
     <string name="remove">移除</string>
@@ -130,6 +135,10 @@
     <string name="message_sd_card_not_available">SD 卡不可用，因此本次录音已保存到此设备的 Music/RadioHz 中。</string>
     <string name="message_usb_drive_not_available">U 盘不可用，因此本次录音已保存到此设备的 Music/RadioHz 中。</string>
     <string name="message_folder_not_available">所选文件夹不可用，因此本次录音已保存到此设备的 Music/RadioHz 中。</string>
+    <string name="message_format_changes_converted">该电台更改了音频格式，因此其录音会被转换。</string>
+    <string name="message_converted_to_opus">该电台的音频格式无法按原样保存，因此其录音会转换为 Opus。</string>
+    <string name="message_converted_to_aac">该电台的音频格式无法按原样保存，因此其录音会转换为 AAC。</string>
+    <string name="message_converted_to_flac">该电台的音频格式无法按原样保存，因此其录音会转换为 FLAC。</string>
     <string name="message_data_lost_some_history">您的部分历史记录无法读取，已丢失。您的收藏已保留。</string>
     <string name="message_data_lost_history">您的历史记录无法读取，已丢失。您的收藏已保留。</string>
     <string name="message_data_lost_some_favourites">您的部分收藏无法读取，已丢失。您的历史记录已保留。</string>

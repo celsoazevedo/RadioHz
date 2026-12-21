@@ -1533,7 +1533,7 @@ class JsonBackupRepositoryTest {
         val phones = StationEditEntity(testStationId(1), "The phone's", null, null)
         database.backupDao().deleteStationEdits()
         database.stationDao().upsertEdit(phones)
-        database.stationDao().deleteIfUnused(testStationId(3))
+        database.stationDao().deleteIfUnused(testStationId(3), spare = null)
         assertEquals(0, count("stations WHERE id = '${testStationId(3)}'"))
 
         val untouched = backup.read(null) { ByteArrayInputStream(file) } as ReadResult.Read

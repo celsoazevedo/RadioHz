@@ -34,7 +34,10 @@ interface HistoryRepository {
      */
     suspend fun clearSessions()
 
-    /** Deletes every track. Sessions are kept. */
+    /**
+     * Deletes every track, then the stations nothing else refers to, but the station in use
+     * (docs/data.md, the station copy). Sessions are kept.
+     */
     suspend fun clearTracks()
 
     /** The IDs of every session but the one in progress: those [deleteSessions] can delete. */
@@ -44,13 +47,17 @@ interface HistoryRepository {
     suspend fun trackIds(stationId: String?): List<Long>
 
     /**
-     * Deletes the sessions with [ids], however many, but never the one in progress. Their tracks
-     * are kept, and the favourites' last-played times follow, as with [clearSessions]. An ID that
-     * no longer exists is passed over.
+     * Deletes the sessions with [ids], however many, but never the one in progress, then the
+     * stations nothing else refers to, as [clearTracks] does. Their tracks are kept, and the
+     * favourites' last-played times follow, as with [clearSessions]. An ID that no longer exists is
+     * passed over.
      */
     suspend fun deleteSessions(ids: Collection<Long>)
 
-    /** Deletes the tracks with [ids], however many. An ID that no longer exists is passed over. */
+    /**
+     * Deletes the tracks with [ids], however many, then the stations nothing else refers to, as
+     * [clearTracks] does. An ID that no longer exists is passed over.
+     */
     suspend fun deleteTracks(ids: Collection<Long>)
 
     /**

@@ -154,6 +154,42 @@ class RoomRecordingIndexTest {
         assertEquals(setOf(swept, never), index.conversions().toSet())
     }
 
+    /**
+     * docs/data.md, the station copy: removing a recording's row deletes its station's row with it
+     * when nothing else refers to it, but never the station in use, nor one another recording
+     * refers to, nor what was learned of its recordings.
+     */
+    @Test
+    fun removingARecordingDeletesItsStationWhenNothingElseNeedsIt() = runTest {
+        var inUse: String? = null
+        val index = RoomRecordingIndex(database, stationInUse = { inUse })
+        database.stationDao().upsert((1..3).map { stationRow(it) })
+        val learned = StationConversion(testStationId(1), changesFormat = true)
+        index.saveConversion(learned)
+        val ids = listOf(1, 2, 2, 3).map { index.add(testStationId(it)) }
+        inUse = testStationId(3)
+
+        ids.dropLast(2).forEach { index.remove(it) }
+        index.remove(ids.last())
+
+        assertEquals(null, database.stationDao().stationEntity(testStationId(1)))
+        for (kept in 2..3) {
+            assertEquals(stationRow(kept), database.stationDao().stationEntity(testStationId(kept)))
+        }
+        assertEquals(listOf(learned), index.conversions())
+    }
+
+    private suspend fun RecordingIndex.add(stationId: String): Long =
+        add(
+            stationId,
+            start,
+            RecordingFormat.Aac,
+            RecordingPlace.Phone,
+            "external_primary",
+            URI,
+            "a.aac",
+        )
+
     private companion object {
         const val URI = "content://media/external/audio/media/7"
         const val RENAMED =

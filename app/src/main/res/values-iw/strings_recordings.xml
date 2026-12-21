@@ -53,6 +53,8 @@
     <string name="recording_details_in_progress">בתהליך</string>
     <string name="recording_details_audio">שמע</string>
     <string name="recording_details_format">פורמט</string>
+    <string name="recording_details_converted_from">הומר מ-%1$s</string>
+    <string name="recording_details_converted_from_other">הומר מפורמט אחר</string>
     <string name="recording_details_bitrate">קצב סיביות ממוצע</string>
     <string name="recording_details_sample_rate">קצב דגימה</string>
     <string name="recording_details_kilohertz">%1$s kHz</string>

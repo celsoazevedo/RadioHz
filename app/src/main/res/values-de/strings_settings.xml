@@ -33,10 +33,10 @@
     <string name="start_page_automatic">Automatisch</string>
     <string name="start_page_automatic_detail">Favoriten, falls vorhanden, sonst Sender</string>
     <string name="settings_history">Verlauf</string>
-    <string name="settings_history_note">Ihr gespeicherter Verlauf wird erhalten. Um ihn zu löschen, verwenden Sie Verlauf löschen.</string>
+    <string name="settings_history_note">Ihr gespeicherter Verlauf wird für die unter Verlauf aufbewahren gewählte Zeit aufbewahrt. Zum Löschen verwenden Sie Verlauf löschen.</string>
     <string name="settings_keep_history">Verlauf aufbewahren</string>
     <string name="settings_recording">Aufnahme</string>
-    <string name="settings_recording_note">Ihre Aufnahmen werden erhalten. Um sie zu löschen, verwenden Sie Aufnahmen löschen.</string>
+    <string name="settings_recording_note">Ihre Aufnahmen werden für die unter Aufnahmen aufbewahren gewählte Zeit aufbewahrt. Zum Löschen verwenden Sie Aufnahmen löschen.</string>
     <string name="settings_recording_options">Aufnahmeoptionen</string>
     <string name="settings_continue_after_pause">Nach einer Pause fortsetzen</string>
     <string name="settings_continue_after_pause_note">Nimmt nach einer Pause oder einem längeren Netzausfall in dieselbe Datei weiter auf. Ist die Option aus, endet die Aufnahme stattdessen.</string>
@@ -72,6 +72,8 @@
     <string name="backup_export_what">Was gesichert werden soll</string>
     <string name="backup_type_favourites">Favoriten</string>
     <string name="backup_type_own_stations">Von Ihnen hinzugefügte Sender</string>
+    <string name="backup_type_station_edits">Sender-Änderungen</string>
+    <string name="backup_type_station_edits_detail">Namen, Logos und Websites, die Sie geändert haben</string>
     <string name="backup_type_history">Hörverlauf</string>
     <string name="backup_type_tracks">Songs</string>
     <string name="backup_type_settings">Einstellungen</string>
@@ -268,4 +270,18 @@
     <string name="station_form_added">%1$s zu Favoriten hinzugefügt. Helfen Sie anderen, diesen Sender zu finden: Fügen Sie ihn zu Radio Browser hinzu.</string>
     <string name="station_form_open_radio_browser">Radio Browser öffnen</string>
     <string name="station_form_changed">Änderungen gespeichert</string>
+
+    <string name="station_edit_from_radio_browser">Von Radio Browser. Ihre Änderungen bleiben auf diesem Gerät; der Eintrag von Radio Browser wird nicht geändert.</string>
+    <string name="station_edit_from_icecast">Aus dem Icecast-Verzeichnis. Ihre Änderungen bleiben auf diesem Gerät; der Eintrag des Verzeichnisses wird nicht geändert.</string>
+    <string name="station_edit_logo_none_radio_browser">Radio Browser hat für diesen Sender keines.</string>
+    <string name="station_edit_logo_none_icecast">Das Icecast-Verzeichnis hat für diesen Sender keines.</string>
+    <string name="station_edit_use_radio_browser_name">Namen von Radio Browser verwenden</string>
+    <string name="station_edit_use_radio_browser_logo">Logo von Radio Browser verwenden</string>
+    <string name="station_edit_use_radio_browser_website">Website von Radio Browser verwenden</string>
+    <string name="station_edit_use_icecast_name">Namen des Verzeichnisses verwenden</string>
+    <string name="station_edit_use_icecast_logo">Logo des Verzeichnisses verwenden</string>
+    <string name="station_edit_use_icecast_website">Website des Verzeichnisses verwenden</string>
+    <string name="station_edit_use_radio_browser_details">Angaben von Radio Browser verwenden</string>
+    <string name="station_edit_use_icecast_details">Angaben des Verzeichnisses verwenden</string>
+    <string name="station_edit_removed">Ihre Änderungen wurden entfernt</string>
 </resources>

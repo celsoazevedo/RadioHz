@@ -29,6 +29,11 @@
     <string name="favourite_added">تمت إضافة %1$s إلى المفضلة</string>
     <string name="favourite_removed">تمت إزالة %1$s من المفضلة</string>
     <string name="undo">تراجع</string>
+    <string name="edit_station">تعديل المحطة</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: لا شيء</string>
+    <string name="edited_icecast_value">دليل Icecast: %1$s</string>
+    <string name="edited_icecast_none">دليل Icecast: لا شيء</string>
     <string name="remove_favourite_title">إزالة من المفضلة؟</string>
     <string name="remove_favourite_text">ستتم إزالة %1$s من المفضلة.</string>
     <string name="remove">إزالة</string>
@@ -156,6 +161,10 @@
     <string name="message_sd_card_not_available">بطاقة SD غير متاحة، لذلك تم حفظ هذا التسجيل في Music/RadioHz على هذا الجهاز.</string>
     <string name="message_usb_drive_not_available">محرك USB غير متاح، لذلك تم حفظ هذا التسجيل في Music/RadioHz على هذا الجهاز.</string>
     <string name="message_folder_not_available">المجلد المحدد غير متاح، لذلك تم حفظ هذا التسجيل في Music/RadioHz على هذا الجهاز.</string>
+    <string name="message_format_changes_converted">تغيّر هذه المحطة صيغة الصوت لديها، لذلك يتم تحويل تسجيلاتها.</string>
+    <string name="message_converted_to_opus">لا يمكن حفظ صيغة الصوت في هذه المحطة كما هي، لذلك يتم تحويل تسجيلاتها إلى Opus.</string>
+    <string name="message_converted_to_aac">لا يمكن حفظ صيغة الصوت في هذه المحطة كما هي، لذلك يتم تحويل تسجيلاتها إلى AAC.</string>
+    <string name="message_converted_to_flac">لا يمكن حفظ صيغة الصوت في هذه المحطة كما هي، لذلك يتم تحويل تسجيلاتها إلى FLAC.</string>
     <string name="message_data_lost_some_history">تعذرت قراءة جزء من السجل وفُقد. تم الاحتفاظ بالمفضلة.</string>
     <string name="message_data_lost_history">تعذرت قراءة السجل وفُقد. تم الاحتفاظ بالمفضلة.</string>
     <string name="message_data_lost_some_favourites">تعذرت قراءة جزء من المفضلة وفُقد. تم الاحتفاظ بالسجل.</string>

@@ -3,6 +3,8 @@
 <resources>
     <string name="settings_delete_recordings_title">Supprimer tous les enregistrements?</string>
     <string name="settings_keep_recordings_title">Supprimer les enregistrements plus anciens?</string>
+    <!-- Quebec writes Web with a capital (OQLF). -->
+    <string name="backup_type_station_edits_detail">Noms, logos et sites Web que vous avez modifiés</string>
     <string name="settings_import_title">Importer cette sauvegarde?</string>
     <string name="theme_lime">Lime</string>
     <string name="help_now_playing">Touchez le lecteur en bas pour ouvrir En cours de lecture. Sur les grands écrans, il reste ouvert à côté de la liste. Touchez la chanson pour voir ce que la station a diffusé d\'autre. Le menu donne le site Web et les détails de la station. La lecture continue écran éteint, et vous pouvez la commander depuis la notification.</string>
@@ -16,4 +18,12 @@
     <string name="station_form_website">Site Web (facultatif)</string>
     <string name="station_form_from_web">Depuis le Web</string>
     <string name="station_form_web_title">Logo depuis le Web</string>
+    <!-- No space before the semicolon. -->
+    <string name="station_edit_from_radio_browser">Depuis Radio Browser. Vos modifications restent sur cet appareil; l\'entrée de Radio Browser n\'est pas modifiée.</string>
+    <!-- No space before the semicolon. -->
+    <string name="station_edit_from_icecast">Depuis le répertoire Icecast. Vos modifications restent sur cet appareil; l\'entrée du répertoire n\'est pas modifiée.</string>
+    <!-- Quebec writes Web with a capital (OQLF). -->
+    <string name="station_edit_use_radio_browser_website">Utiliser le site Web de Radio Browser</string>
+    <!-- Quebec writes Web with a capital (OQLF). -->
+    <string name="station_edit_use_icecast_website">Utiliser le site Web du répertoire</string>
 </resources>

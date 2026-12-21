@@ -235,6 +235,42 @@ class RecordingPlaceTest {
         assertEquals(listOf(listOf(uri, FOLDER_TREE)), places.released)
     }
 
+    /**
+     * The permission to a folder the settings no longer save to is given up as the place moves away
+     * from it, keeping the folders recordings are in; after the start-up recovery, the folder
+     * chosen is kept.
+     */
+    @Test
+    fun movingAwayFromAFolderGivesUpItsPermissionUnlessARecordingIsInIt() {
+        val phone = real.files.putPending("p.aac", lc, "audio/aac")
+        add(RecordingPlace.Phone, PHONE_VOLUME, phone, inProgress = false)
+        choose(RecordingPlace.Folder, FOLDER_TREE)
+
+        runBlocking { rig.recorder.recover().join() }
+        rig.runUntil { places.released.isNotEmpty() }
+        assertEquals(listOf(phone, FOLDER_TREE), places.released.last())
+
+        choose(RecordingPlace.Phone, FOLDER_TREE)
+        rig.runUntil { places.released.size == 2 }
+        assertEquals(listOf(phone), places.released.last())
+    }
+
+    /** Once the last recording in a folder is deleted, its permission is given up. */
+    @Test
+    fun deletingTheLastRecordingInAFolderGivesUpItsPermission() {
+        val folder = places.add(RecordingPlace.Folder, PHONE_VOLUME)
+        val inFolder = folder.putPending("d.aac", lc, "audio/aac")
+        val id = add(RecordingPlace.Folder, PHONE_VOLUME, inFolder, inProgress = false)
+
+        runBlocking { rig.recorder.recover().join() }
+        rig.runUntil { places.released.isNotEmpty() }
+        assertEquals(listOf(inFolder), places.released.last())
+
+        runBlocking { rig.player.deleteRecording(id) }
+        rig.runUntil { places.released.size == 2 }
+        assertEquals(emptyList<String>(), places.released.last())
+    }
+
     /** The storage the screens show follows the place the settings choose. */
     @Test
     fun theStorageShownIsThePlaceChosen() {

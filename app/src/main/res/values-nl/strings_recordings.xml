@@ -49,6 +49,8 @@
     <string name="recording_details_in_progress">Bezig</string>
     <string name="recording_details_audio">Audio</string>
     <string name="recording_details_format">Indeling</string>
+    <string name="recording_details_converted_from">Geconverteerd van %1$s</string>
+    <string name="recording_details_converted_from_other">Geconverteerd van een andere indeling</string>
     <string name="recording_details_bitrate">Gemiddelde bitrate</string>
     <string name="recording_details_sample_rate">Samplefrequentie</string>
     <string name="recording_details_kilohertz">%1$s kHz</string>
