@@ -146,15 +146,35 @@ class ConversionDeviceTest {
     fun anAacFormatChangeGoesOnInOneFile() =
         convert("/aac-change.aac", ConvertedFormat.Aac, 44_100, 2)
 
-    /** Automatic: PCM, which no writer holds, is converted, here to the default, Opus. */
+    /**
+     * Automatic: PCM, which no writer holds, is converted, here to the default, Opus, and the user
+     * is told so as the station's first recording starts (docs/playback.md, messages).
+     */
     @Test
     fun pcmIsConvertedUnderAutomatic() =
-        convert("/pcm.wav", ConvertedFormat.Opus, 48_000, 2, always = false)
+        convert(
+            "/pcm.wav",
+            ConvertedFormat.Opus,
+            48_000,
+            2,
+            always = false,
+            told = PlayerMessage.ConvertedToOpus,
+        )
 
-    /** Six channels are mixed down to stereo; AAC keeps the 16 kHz rate. */
+    /**
+     * Six channels are mixed down to stereo; AAC keeps the 16 kHz rate. Automatic, so the user is
+     * told the recording is converted to AAC.
+     */
     @Test
     fun surroundIsMixedDownToStereo() =
-        convert("/pcm-51.wav", ConvertedFormat.Aac, 16_000, 2, always = false)
+        convert(
+            "/pcm-51.wav",
+            ConvertedFormat.Aac,
+            16_000,
+            2,
+            always = false,
+            told = PlayerMessage.ConvertedToAac,
+        )
 
     private fun convert(
         path: String,
@@ -162,6 +182,7 @@ class ConversionDeviceTest {
         rate: Int,
         channels: Int,
         always: Boolean = true,
+        told: PlayerMessage? = null,
     ) {
         settings.value =
             Settings(
@@ -182,7 +203,7 @@ class ConversionDeviceTest {
         waitFor(timeoutMs = 60_000) { onMain { exo.playbackState } == Player.STATE_ENDED }
         onMain { recorder.stop() }
         waitFor { rows().none { it.inProgress } }
-        assertEquals(emptyList<PlayerMessage>(), messages.toList())
+        assertEquals(listOfNotNull(told), messages.toList())
 
         val recording = rows().single()
         val format =
