@@ -170,8 +170,9 @@ class HostileStreamsDeviceTest {
 
     /**
      * Records each broken case for 5 seconds of audio with [conversion], then stops; the recording
-     * ends with Stop or with `RecordingInterrupted`, and its file, if kept, plays in the app. What
-     * Android's own decoder makes of it is logged under `HOSTILE`.
+     * ends with Stop or with `RecordingInterrupted`, and its file, if kept, plays in the app. AAC
+     * that changes its format goes on converted under Automatic, and says so (docs/playback.md,
+     * messages). What Android's own decoder makes of it is logged under `HOSTILE`.
      */
     private fun assertRecordings(conversion: RecordingConversion) {
         runBlocking { app.graph.settings.update { it.copy(recordingConversion = conversion) } }
@@ -180,7 +181,13 @@ class HostileStreamsDeviceTest {
                 Broken("MP3 then noise", mp3 + noise(16 * 1024), "audio/mpeg", 32_000),
                 Broken("MP3 frames cut short", cutShort(repeated(mp3, 2)), "audio/mpeg", 32_000),
                 Broken("damaged ADTS headers", damagedAdts(repeated(aac, 2)), "audio/aac", 24_000),
-                Broken("AAC of two kinds", aac + fixture("hev2.aac"), "audio/aac", 24_000),
+                Broken(
+                    "AAC of two kinds",
+                    aac + fixture("hev2.aac"),
+                    "audio/aac",
+                    24_000,
+                    changesFormat = true,
+                ),
                 Broken("Ogg with bad CRCs", badOggCrcs(fixture("opus.ogg")), "audio/ogg", 16_000),
                 Broken("Ogg of mixed codecs", mixedOgg(), "audio/ogg", 24_000),
                 Broken("damaged FLAC", damagedFlac(fixture("flac.flac")), "audio/flac", 40_000),
@@ -213,7 +220,16 @@ class HostileStreamsDeviceTest {
                 app.rows("SELECT id FROM recordings WHERE in_progress = 1").isEmpty()
             }
             val messages = app.player.messages.value
-            assertTrue("$messages", messages.all { it == PlayerMessage.RecordingInterrupted })
+            val told =
+                if (case.changesFormat && conversion == RecordingConversion.Automatic) {
+                    PlayerMessage.FormatChangesConverted
+                } else {
+                    PlayerMessage.RecordingInterrupted
+                }
+            assertTrue(
+                "$messages",
+                messages.all { it == PlayerMessage.RecordingInterrupted || it == told },
+            )
             messages.forEach { message -> app.onMain { app.player.messageShown(message) } }
             val rows = recordings()
             if (rows.size > before) {
@@ -313,7 +329,13 @@ class HostileStreamsDeviceTest {
 
     private fun requests(n: Int) = app.streams.requestsTo("/hostile-$n")
 
-    private class Broken(val name: String, val bytes: ByteArray, val type: String, val rate: Int)
+    private class Broken(
+        val name: String,
+        val bytes: ByteArray,
+        val type: String,
+        val rate: Int,
+        val changesFormat: Boolean = false,
+    )
 
     private fun answer(
         bytes: ByteArray,

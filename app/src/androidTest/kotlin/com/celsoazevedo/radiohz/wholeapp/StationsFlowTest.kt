@@ -333,13 +333,13 @@ class StationsFlowTest {
     }
 
     /**
-     * The playing station is marked in Favourites ("Playing now", favourites.md, what it shows) and
-     * in History (the session in progress reads "now" and has no play button, history.md), but not
-     * on the Stations page, whose rows look the same whatever plays (stations.md, station row). The
-     * station plays from a home section.
+     * The playing station is marked on the Stations page and in Favourites ("Playing now",
+     * stations.md, the playing station; favourites.md, what it shows) and in History (the session
+     * in progress reads "now" and has no play button, history.md). The station plays from a home
+     * section.
      */
     @Test
-    fun theStationsPageDoesNotMarkThePlayingStationButFavouritesAndHistoryDo() {
+    fun theStationsPageFavouritesAndHistoryMarkThePlayingStation() {
         val directory = app.directory
         val station = directory.station(directory.popularWorldwide(), 1)
         app.openApp()
@@ -351,7 +351,7 @@ class StationsFlowTest {
 
         playsInThePlayer(station)
         compose.onNode(stationRow(station.name)).assertExists()
-        assertNothingMarked()
+        assertMarked(station)
         val heart =
             hasContentDescription(app.string(R.string.add_station_to_favourites, station.name))
         // The mini player took room under the list: the row may be under its lower edge now.
@@ -380,7 +380,7 @@ class StationsFlowTest {
         compose.tapTab(app, R.string.tab_stations)
         compose.showsPage(Destination.Stations)
         showSection(ListKey.PopularWorldwide)
-        assertNothingMarked()
+        assertMarked(station)
     }
 
     /**
@@ -621,11 +621,9 @@ class StationsFlowTest {
         }
     }
 
-    /** No row on screen reads "Playing now". */
-    private fun assertNothingMarked() {
-        compose.onAllNodes(hasText(app.string(R.string.playing_now))).fetchSemanticsNodes().let {
-            assertTrue("Marked as playing: $it", it.isEmpty())
-        }
+    /** The row of [station] reads "Playing now". */
+    private fun assertMarked(station: DirectoryStation) {
+        compose.waitForNode(stationRow(station.name) and hasText(app.string(R.string.playing_now)))
     }
 
     /** The station searches radio-browser has had, in order. */
