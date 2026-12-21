@@ -28,6 +28,11 @@
     <string name="favourite_added">%1$s додано до обраного</string>
     <string name="favourite_removed">%1$s вилучено з обраного</string>
     <string name="undo">Скасувати</string>
+    <string name="edit_station">Редагувати станцію</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: немає</string>
+    <string name="edited_icecast_value">Каталог Icecast: %1$s</string>
+    <string name="edited_icecast_none">Каталог Icecast: немає</string>
     <string name="remove_favourite_title">Вилучити з обраного?</string>
     <string name="remove_favourite_text">%1$s буде вилучено з вашого обраного.</string>
     <string name="remove">Вилучити</string>
@@ -145,6 +150,10 @@
     <string name="message_sd_card_not_available">SD-картка недоступна, тому цей запис збережено в Music/RadioHz на цьому пристрої.</string>
     <string name="message_usb_drive_not_available">USB-накопичувач недоступний, тому цей запис збережено в Music/RadioHz на цьому пристрої.</string>
     <string name="message_folder_not_available">Вибрана тека недоступна, тому цей запис збережено в Music/RadioHz на цьому пристрої.</string>
+    <string name="message_format_changes_converted">Ця станція змінює аудіоформат, тому її записи перетворюються.</string>
+    <string name="message_converted_to_opus">Аудіоформат цієї станції не можна зберегти як є, тому її записи перетворюються на Opus.</string>
+    <string name="message_converted_to_aac">Аудіоформат цієї станції не можна зберегти як є, тому її записи перетворюються на AAC.</string>
+    <string name="message_converted_to_flac">Аудіоформат цієї станції не можна зберегти як є, тому її записи перетворюються на FLAC.</string>
     <string name="message_data_lost_some_history">Частину вашої історії не вдалося прочитати, і її втрачено. Обране збережено.</string>
     <string name="message_data_lost_history">Вашу історію не вдалося прочитати, і її втрачено. Обране збережено.</string>
     <string name="message_data_lost_some_favourites">Частину вашого обраного не вдалося прочитати, і її втрачено. Історію збережено.</string>

@@ -46,6 +46,8 @@
     <string name="recording_details_in_progress">进行中</string>
     <string name="recording_details_audio">音频</string>
     <string name="recording_details_format">格式</string>
+    <string name="recording_details_converted_from">转换自 %1$s</string>
+    <string name="recording_details_converted_from_other">转换自其他格式</string>
     <string name="recording_details_bitrate">平均比特率</string>
     <string name="recording_details_sample_rate">采样率</string>
     <string name="recording_details_kilohertz">%1$s kHz</string>

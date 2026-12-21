@@ -32,10 +32,10 @@
     <string name="start_page_automatic">Automática</string>
     <string name="start_page_automatic_detail">Favoritos si tiene alguno; si no, Emisoras</string>
     <string name="settings_history">Historial</string>
-    <string name="settings_history_note">Se conserva su historial guardado. Para eliminarlo, use Eliminar historial.</string>
+    <string name="settings_history_note">Su historial guardado se conserva durante el tiempo elegido en Conservar historial. Para eliminarlo, use Eliminar historial.</string>
     <string name="settings_keep_history">Conservar historial</string>
     <string name="settings_recording">Grabación</string>
-    <string name="settings_recording_note">Se conservan sus grabaciones. Para eliminarlas, use Eliminar grabaciones.</string>
+    <string name="settings_recording_note">Sus grabaciones se conservan durante el tiempo elegido en Conservar grabaciones. Para eliminarlas, use Eliminar grabaciones.</string>
     <string name="settings_recording_options">Opciones de grabación</string>
     <string name="settings_continue_after_pause">Continuar tras una pausa</string>
     <string name="settings_continue_after_pause_note">Sigue grabando en el mismo archivo tras una pausa o una pérdida prolongada de red. Si está desactivado, la grabación termina.</string>
@@ -71,6 +71,8 @@
     <string name="backup_export_what">Qué incluir en la copia</string>
     <string name="backup_type_favourites">Favoritos</string>
     <string name="backup_type_own_stations">Emisoras que usted añadió</string>
+    <string name="backup_type_station_edits">Ediciones de emisoras</string>
+    <string name="backup_type_station_edits_detail">Nombres, logotipos y sitios web que cambió</string>
     <string name="backup_type_history">Historial de escuchas</string>
     <string name="backup_type_tracks">Canciones</string>
     <string name="backup_type_settings">Ajustes</string>
@@ -268,4 +270,18 @@
     <string name="station_form_added">%1$s se ha añadido a favoritos. Ayude a otros a encontrar esta emisora: añádala a Radio Browser.</string>
     <string name="station_form_open_radio_browser">Abrir Radio Browser</string>
     <string name="station_form_changed">Cambios guardados</string>
+
+    <string name="station_edit_from_radio_browser">De Radio Browser. Sus cambios se quedan en este dispositivo; la entrada de Radio Browser no se modifica.</string>
+    <string name="station_edit_from_icecast">Del directorio de Icecast. Sus cambios se quedan en este dispositivo; la entrada del directorio no se modifica.</string>
+    <string name="station_edit_logo_none_radio_browser">Radio Browser no tiene ninguno para esta emisora.</string>
+    <string name="station_edit_logo_none_icecast">El directorio de Icecast no tiene ninguno para esta emisora.</string>
+    <string name="station_edit_use_radio_browser_name">Usar el nombre de Radio Browser</string>
+    <string name="station_edit_use_radio_browser_logo">Usar el logotipo de Radio Browser</string>
+    <string name="station_edit_use_radio_browser_website">Usar el sitio web de Radio Browser</string>
+    <string name="station_edit_use_icecast_name">Usar el nombre del directorio</string>
+    <string name="station_edit_use_icecast_logo">Usar el logotipo del directorio</string>
+    <string name="station_edit_use_icecast_website">Usar el sitio web del directorio</string>
+    <string name="station_edit_use_radio_browser_details">Usar los detalles de Radio Browser</string>
+    <string name="station_edit_use_icecast_details">Usar los detalles del directorio</string>
+    <string name="station_edit_removed">Sus cambios se quitaron</string>
 </resources>

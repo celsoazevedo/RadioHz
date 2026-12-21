@@ -88,9 +88,6 @@ android {
     // warnings are reported in app/build/reports/lint-results-debug.html.
     lint {
         abortOnError = true
-        // Strings listed in untranslated.txt wait for the translation pass; until it empties the
-        // list, a missing translation is a warning (TranslationRuleTest).
-        warning += "MissingTranslation"
     }
 
     testOptions {

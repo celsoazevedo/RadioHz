@@ -51,6 +51,8 @@
     <string name="recording_details_in_progress">در حال انجام</string>
     <string name="recording_details_audio">صدا</string>
     <string name="recording_details_format">قالب</string>
+    <string name="recording_details_converted_from">تبدیل‌شده از %1$s</string>
+    <string name="recording_details_converted_from_other">تبدیل‌شده از قالبی دیگر</string>
     <string name="recording_details_bitrate">نرخ بیت میانگین</string>
     <string name="recording_details_sample_rate">نرخ نمونه‌برداری</string>
     <string name="recording_details_kilohertz">%1$s کیلوهرتز</string>

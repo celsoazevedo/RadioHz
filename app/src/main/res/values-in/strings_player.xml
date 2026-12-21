@@ -79,5 +79,6 @@
     <string name="station_details_longitude">Bujur</string>
     <string name="station_details_yes">Ya</string>
     <string name="station_details_no">Tidak</string>
+    <string name="station_details_edited">%1$s · Diedit</string>
     <string name="station_details_copy">Salin %1$s</string>
 </resources>

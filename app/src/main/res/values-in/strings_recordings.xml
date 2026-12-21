@@ -46,6 +46,8 @@
     <string name="recording_details_in_progress">Sedang berlangsung</string>
     <string name="recording_details_audio">Audio</string>
     <string name="recording_details_format">Format</string>
+    <string name="recording_details_converted_from">Dikonversi dari %1$s</string>
+    <string name="recording_details_converted_from_other">Dikonversi dari format lain</string>
     <string name="recording_details_bitrate">Bitrate rata-rata</string>
     <string name="recording_details_sample_rate">Sample rate</string>
     <string name="recording_details_kilohertz">%1$s kHz</string>

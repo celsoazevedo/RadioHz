@@ -28,6 +28,11 @@
     <string name="favourite_added">%1$s dodano do ulubionych</string>
     <string name="favourite_removed">%1$s usunięto z ulubionych</string>
     <string name="undo">Cofnij</string>
+    <string name="edit_station">Edytuj stację</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: brak</string>
+    <string name="edited_icecast_value">Katalog Icecast: %1$s</string>
+    <string name="edited_icecast_none">Katalog Icecast: brak</string>
     <string name="remove_favourite_title">Usunąć z ulubionych?</string>
     <string name="remove_favourite_text">Stacja %1$s zostanie usunięta z ulubionych.</string>
     <string name="remove">Usuń</string>
@@ -145,6 +150,10 @@
     <string name="message_sd_card_not_available">Karta SD jest niedostępna, więc to nagranie zapisano w Music/RadioHz na tym urządzeniu.</string>
     <string name="message_usb_drive_not_available">Dysk USB jest niedostępny, więc to nagranie zapisano w Music/RadioHz na tym urządzeniu.</string>
     <string name="message_folder_not_available">Wybrany folder jest niedostępny, więc to nagranie zapisano w Music/RadioHz na tym urządzeniu.</string>
+    <string name="message_format_changes_converted">Ta stacja zmienia format dźwięku, więc jej nagrania są konwertowane.</string>
+    <string name="message_converted_to_opus">Formatu dźwięku tej stacji nie można zapisać w oryginale, więc jej nagrania są konwertowane do formatu Opus.</string>
+    <string name="message_converted_to_aac">Formatu dźwięku tej stacji nie można zapisać w oryginale, więc jej nagrania są konwertowane do formatu AAC.</string>
+    <string name="message_converted_to_flac">Formatu dźwięku tej stacji nie można zapisać w oryginale, więc jej nagrania są konwertowane do formatu FLAC.</string>
     <string name="message_data_lost_some_history">Część historii nie mogła zostać odczytana i została utracona. Ulubione zachowano.</string>
     <string name="message_data_lost_history">Historia nie mogła zostać odczytana i została utracona. Ulubione zachowano.</string>
     <string name="message_data_lost_some_favourites">Część ulubionych nie mogła zostać odczytana i została utracona. Historię zachowano.</string>

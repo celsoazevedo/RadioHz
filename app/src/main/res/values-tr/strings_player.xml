@@ -80,5 +80,6 @@
     <string name="station_details_longitude">Boylam</string>
     <string name="station_details_yes">Evet</string>
     <string name="station_details_no">Hayır</string>
+    <string name="station_details_edited">%1$s · Düzenlendi</string>
     <string name="station_details_copy">%1$s alanını kopyala</string>
 </resources>

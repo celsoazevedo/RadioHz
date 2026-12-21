@@ -32,10 +32,10 @@
     <string name="start_page_automatic">自動</string>
     <string name="start_page_automatic_detail">お気に入りがあればお気に入り、なければ放送局</string>
     <string name="settings_history">履歴</string>
-    <string name="settings_history_note">保存済みの履歴は保持されます。削除するには「履歴を削除」を使用してください。</string>
+    <string name="settings_history_note">保存した履歴は、「履歴の保持期間」で選択した期間保持されます。削除するには、「履歴を削除」をご利用ください。</string>
     <string name="settings_keep_history">履歴の保持期間</string>
     <string name="settings_recording">録音</string>
-    <string name="settings_recording_note">録音は保持されます。削除するには「録音を削除」を使用してください。</string>
+    <string name="settings_recording_note">録音は、「録音の保持期間」で選択した期間保持されます。削除するには、「録音を削除」をご利用ください。</string>
     <string name="settings_recording_options">録音のオプション</string>
     <string name="settings_continue_after_pause">一時停止後も続ける</string>
     <string name="settings_continue_after_pause_note">一時停止や長時間のネットワーク切断の後も、同じファイルに録音を続けます。オフの場合は、録音が終了します。</string>
@@ -71,6 +71,8 @@
     <string name="backup_export_what">バックアップする項目</string>
     <string name="backup_type_favourites">お気に入り</string>
     <string name="backup_type_own_stations">追加した放送局</string>
+    <string name="backup_type_station_edits">放送局の編集内容</string>
+    <string name="backup_type_station_edits_detail">変更した名前、ロゴ、ウェブサイト</string>
     <string name="backup_type_history">再生履歴</string>
     <string name="backup_type_tracks">トラック</string>
     <string name="backup_type_settings">設定</string>
@@ -266,4 +268,18 @@
     <string name="station_form_added">%1$sをお気に入りに追加しました。ほかの人が見つけられるよう、この放送局をRadio Browserに追加してください。</string>
     <string name="station_form_open_radio_browser">Radio Browserを開く</string>
     <string name="station_form_changed">変更を保存しました</string>
+
+    <string name="station_edit_from_radio_browser">Radio Browserの放送局です。変更内容はこのデバイスにのみ保存され、Radio Browserの登録内容は変更されません。</string>
+    <string name="station_edit_from_icecast">Icecastディレクトリの放送局です。変更内容はこのデバイスにのみ保存され、ディレクトリの登録内容は変更されません。</string>
+    <string name="station_edit_logo_none_radio_browser">この放送局のロゴはRadio Browserにありません。</string>
+    <string name="station_edit_logo_none_icecast">この放送局のロゴはIcecastディレクトリにありません。</string>
+    <string name="station_edit_use_radio_browser_name">Radio Browserの名前を使用</string>
+    <string name="station_edit_use_radio_browser_logo">Radio Browserのロゴを使用</string>
+    <string name="station_edit_use_radio_browser_website">Radio Browserのウェブサイトを使用</string>
+    <string name="station_edit_use_icecast_name">ディレクトリの名前を使用</string>
+    <string name="station_edit_use_icecast_logo">ディレクトリのロゴを使用</string>
+    <string name="station_edit_use_icecast_website">ディレクトリのウェブサイトを使用</string>
+    <string name="station_edit_use_radio_browser_details">Radio Browserの詳細を使用</string>
+    <string name="station_edit_use_icecast_details">ディレクトリの詳細を使用</string>
+    <string name="station_edit_removed">変更内容を削除しました</string>
 </resources>

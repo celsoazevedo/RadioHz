@@ -49,6 +49,8 @@
     <string name="recording_details_in_progress">Devam ediyor</string>
     <string name="recording_details_audio">Ses</string>
     <string name="recording_details_format">Biçim</string>
+    <string name="recording_details_converted_from">%1$s biçiminden dönüştürüldü</string>
+    <string name="recording_details_converted_from_other">Başka bir biçimden dönüştürüldü</string>
     <string name="recording_details_bitrate">Ortalama bit hızı</string>
     <string name="recording_details_sample_rate">Örnekleme hızı</string>
     <string name="recording_details_kilohertz">%1$s kHz</string>

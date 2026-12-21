@@ -29,6 +29,11 @@
     <string name="favourite_added">%1$s به علاقه‌مندی‌ها افزوده شد</string>
     <string name="favourite_removed">%1$s از علاقه‌مندی‌ها حذف شد</string>
     <string name="undo">واگرد</string>
+    <string name="edit_station">ویرایش ایستگاه</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: ندارد</string>
+    <string name="edited_icecast_value">فهرست Icecast: %1$s</string>
+    <string name="edited_icecast_none">فهرست Icecast: ندارد</string>
     <string name="remove_favourite_title">از علاقه‌مندی‌ها حذف شود؟</string>
     <string name="remove_favourite_text">%1$s از علاقه‌مندی‌های شما حذف خواهد شد.</string>
     <string name="remove">حذف</string>
@@ -136,6 +141,10 @@
     <string name="message_sd_card_not_available">کارت SD در دسترس نیست، بنابراین این ضبط در Music/RadioHz روی این دستگاه ذخیره شد.</string>
     <string name="message_usb_drive_not_available">درایو USB در دسترس نیست، بنابراین این ضبط در Music/RadioHz روی این دستگاه ذخیره شد.</string>
     <string name="message_folder_not_available">پوشه انتخاب‌شده در دسترس نیست، بنابراین این ضبط در Music/RadioHz روی این دستگاه ذخیره شد.</string>
+    <string name="message_format_changes_converted">این ایستگاه قالب صدای خود را تغییر می‌دهد، بنابراین ضبط‌های آن تبدیل می‌شوند.</string>
+    <string name="message_converted_to_opus">قالب صدای این ایستگاه را نمی‌توان همان‌طور که هست ذخیره کرد، بنابراین ضبط‌های آن به Opus تبدیل می‌شوند.</string>
+    <string name="message_converted_to_aac">قالب صدای این ایستگاه را نمی‌توان همان‌طور که هست ذخیره کرد، بنابراین ضبط‌های آن به AAC تبدیل می‌شوند.</string>
+    <string name="message_converted_to_flac">قالب صدای این ایستگاه را نمی‌توان همان‌طور که هست ذخیره کرد، بنابراین ضبط‌های آن به FLAC تبدیل می‌شوند.</string>
     <string name="message_data_lost_some_history">بخشی از سابقه شما خوانده نشد و از بین رفت. علاقه‌مندی‌های شما حفظ شد.</string>
     <string name="message_data_lost_history">سابقه شما خوانده نشد و از بین رفت. علاقه‌مندی‌های شما حفظ شد.</string>
     <string name="message_data_lost_some_favourites">بخشی از علاقه‌مندی‌های شما خوانده نشد و از بین رفت. سابقه شما حفظ شد.</string>

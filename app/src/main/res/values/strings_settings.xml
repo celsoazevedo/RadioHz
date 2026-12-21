@@ -83,15 +83,18 @@
     <!-- Heading over the History switch, Keep history and Delete history; also the switch's
          name. Off, the app saves no listening history or tracks. -->
     <string name="settings_history">History</string>
-    <!-- Under the History switch. "Delete history" is the item under it, by that name. -->
-    <string name="settings_history_note">Your saved history is kept. To delete it, use Delete history.</string>
+    <!-- Under the History switch, on or off. "Keep history" and "Delete history" are the items
+         under it, by those names: Keep history's period applies even while History is off. -->
+    <string name="settings_history_note">Your saved history is kept for the time chosen in Keep history. To delete it, use Delete history.</string>
     <!-- How long listening history and tracks are kept before they are deleted. -->
     <string name="settings_keep_history">Keep history</string>
     <!-- Heading over the Recording switch, Recording options and Delete recordings; also the
          switch's name. Off, Record is hidden and a recording in progress stops. -->
     <string name="settings_recording">Recording</string>
-    <!-- Under the Recording switch. "Delete recordings" is the item under it, by that name. -->
-    <string name="settings_recording_note">Your recordings are kept. To delete them, use Delete recordings.</string>
+    <!-- Under the Recording switch, on or off. "Keep recordings" is a choice in Recording options
+         and "Delete recordings" the item under the switch, by those names: Keep recordings' period
+         applies even while Recording is off. -->
+    <string name="settings_recording_note">Your recordings are kept for the time chosen in Keep recordings. To delete them, use Delete recordings.</string>
     <!-- Opens Settings › Recording options, the page of the choices about how recordings are
          kept, saved and ended; also that page's title. -->
     <string name="settings_recording_options">Recording options</string>

@@ -55,6 +55,8 @@
     <string name="recording_details_in_progress">W trakcie</string>
     <string name="recording_details_audio">Dźwięk</string>
     <string name="recording_details_format">Format</string>
+    <string name="recording_details_converted_from">Skonwertowano z formatu %1$s</string>
+    <string name="recording_details_converted_from_other">Skonwertowano z innego formatu</string>
     <string name="recording_details_bitrate">Średnia przepływność</string>
     <string name="recording_details_sample_rate">Częstotliwość próbkowania</string>
     <string name="recording_details_kilohertz">%1$s kHz</string>

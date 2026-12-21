@@ -79,5 +79,6 @@
     <string name="station_details_longitude">經度</string>
     <string name="station_details_yes">是</string>
     <string name="station_details_no">否</string>
+    <string name="station_details_edited">%1$s · 已編輯</string>
     <string name="station_details_copy">複製%1$s</string>
 </resources>

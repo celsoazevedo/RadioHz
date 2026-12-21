@@ -79,5 +79,6 @@
     <string name="station_details_longitude">経度</string>
     <string name="station_details_yes">はい</string>
     <string name="station_details_no">いいえ</string>
+    <string name="station_details_edited">%1$s · 編集済み</string>
     <string name="station_details_copy">%1$sをコピー</string>
 </resources>

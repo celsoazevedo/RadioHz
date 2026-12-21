@@ -32,10 +32,10 @@
     <string name="start_page_automatic">自动</string>
     <string name="start_page_automatic_detail">有收藏时显示收藏，否则显示电台</string>
     <string name="settings_history">历史</string>
-    <string name="settings_history_note">已保存的历史记录会保留。如需删除，请使用\"删除历史记录\"。</string>
+    <string name="settings_history_note">您已保存的历史记录会按\"历史记录保留时长\"中所选的时长保留。如需删除，请使用\"删除历史记录\"。</string>
     <string name="settings_keep_history">历史记录保留时长</string>
     <string name="settings_recording">录音</string>
-    <string name="settings_recording_note">您的录音会保留。如需删除，请使用\"删除录音\"。</string>
+    <string name="settings_recording_note">您的录音会按\"录音保留时长\"中所选的时长保留。如需删除，请使用\"删除录音\"。</string>
     <string name="settings_recording_options">录音选项</string>
     <string name="settings_continue_after_pause">暂停后继续</string>
     <string name="settings_continue_after_pause_note">暂停或网络长时间中断后，继续录制到同一文件。关闭时，录音将就此结束。</string>
@@ -71,6 +71,8 @@
     <string name="backup_export_what">备份内容</string>
     <string name="backup_type_favourites">收藏</string>
     <string name="backup_type_own_stations">您添加的电台</string>
+    <string name="backup_type_station_edits">电台编辑</string>
+    <string name="backup_type_station_edits_detail">您更改过的名称、台标和网站</string>
     <string name="backup_type_history">收听记录</string>
     <string name="backup_type_tracks">曲目</string>
     <string name="backup_type_settings">设置</string>
@@ -266,4 +268,18 @@
     <string name="station_form_added">已将 %1$s 添加到收藏。请帮助他人找到此电台：将其添加到 Radio Browser。</string>
     <string name="station_form_open_radio_browser">打开 Radio Browser</string>
     <string name="station_form_changed">更改已保存</string>
+
+    <string name="station_edit_from_radio_browser">来自 Radio Browser。您的更改仅保存在此设备上，Radio Browser 中的条目不会改变。</string>
+    <string name="station_edit_from_icecast">来自 Icecast 目录。您的更改仅保存在此设备上，目录中的条目不会改变。</string>
+    <string name="station_edit_logo_none_radio_browser">Radio Browser 中没有此电台的台标。</string>
+    <string name="station_edit_logo_none_icecast">Icecast 目录中没有此电台的台标。</string>
+    <string name="station_edit_use_radio_browser_name">使用 Radio Browser 的名称</string>
+    <string name="station_edit_use_radio_browser_logo">使用 Radio Browser 的台标</string>
+    <string name="station_edit_use_radio_browser_website">使用 Radio Browser 的网站</string>
+    <string name="station_edit_use_icecast_name">使用目录的名称</string>
+    <string name="station_edit_use_icecast_logo">使用目录的台标</string>
+    <string name="station_edit_use_icecast_website">使用目录的网站</string>
+    <string name="station_edit_use_radio_browser_details">使用 Radio Browser 的详情</string>
+    <string name="station_edit_use_icecast_details">使用目录的详情</string>
+    <string name="station_edit_removed">您的更改已移除</string>
 </resources>

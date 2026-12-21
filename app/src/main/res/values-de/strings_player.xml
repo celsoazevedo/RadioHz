@@ -81,5 +81,6 @@
     <string name="station_details_longitude">Längengrad</string>
     <string name="station_details_yes">Ja</string>
     <string name="station_details_no">Nein</string>
+    <string name="station_details_edited">%1$s · Bearbeitet</string>
     <string name="station_details_copy">%1$s kopieren</string>
 </resources>

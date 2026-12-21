@@ -56,6 +56,8 @@
     <string name="recording_details_in_progress">Идет запись</string>
     <string name="recording_details_audio">Аудио</string>
     <string name="recording_details_format">Формат</string>
+    <string name="recording_details_converted_from">Преобразовано из %1$s</string>
+    <string name="recording_details_converted_from_other">Преобразовано из другого формата</string>
     <string name="recording_details_bitrate">Средний битрейт</string>
     <string name="recording_details_sample_rate">Частота дискретизации</string>
     <string name="recording_details_kilohertz">%1$s кГц</string>

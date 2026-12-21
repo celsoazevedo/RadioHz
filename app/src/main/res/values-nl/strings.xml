@@ -28,6 +28,11 @@
     <string name="favourite_added">%1$s toegevoegd aan favorieten</string>
     <string name="favourite_removed">%1$s verwijderd uit favorieten</string>
     <string name="undo">Ongedaan maken</string>
+    <string name="edit_station">Zender bewerken</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: geen</string>
+    <string name="edited_icecast_value">Icecast directory: %1$s</string>
+    <string name="edited_icecast_none">Icecast directory: geen</string>
     <string name="remove_favourite_title">Verwijderen uit favorieten?</string>
     <string name="remove_favourite_text">%1$s wordt uit uw favorieten verwijderd.</string>
     <string name="remove">Verwijderen</string>
@@ -135,6 +140,10 @@
     <string name="message_sd_card_not_available">De sd-kaart is niet beschikbaar, daarom wordt deze opname op dit apparaat opgeslagen in Music/RadioHz.</string>
     <string name="message_usb_drive_not_available">De usb-stick is niet beschikbaar, daarom wordt deze opname op dit apparaat opgeslagen in Music/RadioHz.</string>
     <string name="message_folder_not_available">De gekozen map is niet beschikbaar, daarom wordt deze opname op dit apparaat opgeslagen in Music/RadioHz.</string>
+    <string name="message_format_changes_converted">Deze zender wijzigt zijn audio-indeling, daarom worden de opnamen geconverteerd.</string>
+    <string name="message_converted_to_opus">De audio-indeling van deze zender kan niet ongewijzigd worden opgeslagen, daarom worden de opnamen geconverteerd naar Opus.</string>
+    <string name="message_converted_to_aac">De audio-indeling van deze zender kan niet ongewijzigd worden opgeslagen, daarom worden de opnamen geconverteerd naar AAC.</string>
+    <string name="message_converted_to_flac">De audio-indeling van deze zender kan niet ongewijzigd worden opgeslagen, daarom worden de opnamen geconverteerd naar FLAC.</string>
     <string name="message_data_lost_some_history">Een deel van uw geschiedenis kon niet worden gelezen en is verloren gegaan. Uw favorieten zijn bewaard.</string>
     <string name="message_data_lost_history">Uw geschiedenis kon niet worden gelezen en is verloren gegaan. Uw favorieten zijn bewaard.</string>
     <string name="message_data_lost_some_favourites">Een deel van uw favorieten kon niet worden gelezen en is verloren gegaan. Uw geschiedenis is bewaard.</string>
