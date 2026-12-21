@@ -25,8 +25,8 @@ android {
         applicationId = "com.celsoazevedo.radiohz"
         minSdk = 29
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         // Starts the whole app against local servers (docs/testing.md, whole-app emulator tests).
         testInstrumentationRunner = "com.celsoazevedo.radiohz.testing.RadioHzTestRunner"
         // The orchestrator clears the app's data after each test: database, settings, files.

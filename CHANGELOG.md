@@ -2,6 +2,26 @@
 
 The changes in each version of RadioHz, newest first. Each version has a heading with its version name, its version code and its release date, which reads "Unreleased" until the version is published. Under it, the changes are grouped as Added, Changed, Fixed and Removed, leaving out a group with nothing in it.
 
+## 0.3.0 (version code 3) - 2026-12-21
+
+### Added
+
+- Edit any station's name, logo and website on this device, without changing Radio Browser or the Icecast directory: from Now playing, Station details, or by pressing and holding a station. Backups carry your edits.
+- Press and hold a station in Stations to play it, edit it or add it to your favourites.
+- "Your stations" at the bottom of Stations lists the stations you added.
+
+### Changed
+
+- Recording an AAC station that changes format in the middle of a stream now converts the recording from the change, and every later recording of that station from the start. A message says so, with a way to Recording options, and Recording details says what a recording was converted from.
+- Station details shows View on Radio Browser first.
+- Sizes are written one way everywhere, without a space: "636kB".
+- Data no longer needed goes sooner: searches are kept for a day, Delete history also deletes searches and favourites' last-played times, Keep history and Keep recordings apply even while History or Recording is off, and the copy of a damaged database is deleted once it is repaired.
+
+### Fixed
+
+- AAC stations that change their sample rate or channels in the middle of a stream play at the right speed.
+- Language can go back to Automatic.
+
 ## 0.2.0 (version code 2) - 2026-12-19
 
 ### Changed

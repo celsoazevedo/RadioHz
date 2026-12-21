@@ -1,0 +1,6 @@
+- Edit any station's name, logo and website on this device: from Now playing, Station details, or by pressing and holding a station.
+- Press and hold a station in Stations to play, edit or favourite it.
+- "Your stations" at the bottom of Stations.
+- AAC stations that change format mid-stream play at the right speed, and their recordings are converted.
+- Sizes are written without a space.
+- Language can go back to Automatic.
