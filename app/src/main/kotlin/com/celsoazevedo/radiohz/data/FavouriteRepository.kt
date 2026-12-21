@@ -30,7 +30,11 @@ interface FavouriteRepository {
      */
     suspend fun add(stationId: String)
 
-    /** Removes [stationId] from favourites and returns what was removed, for Undo; null if none. */
+    /**
+     * Removes [stationId] from favourites, with its station's row when nothing else refers to it
+     * and it is not the station in use (docs/data.md, the station copy), and returns what was
+     * removed, for Undo, which writes the row back; null if none.
+     */
     suspend fun remove(stationId: String): Favourite?
 
     /**

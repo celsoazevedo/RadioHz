@@ -51,7 +51,10 @@ interface RecordingIndex : RecordingRepository {
         inProgress: Boolean,
     )
 
-    /** Removes the row only; the file is the recorder's to delete. */
+    /**
+     * Removes the row, and its station's row when nothing else refers to it and it is not the
+     * station in use (docs/data.md, the station copy). The file is the recorder's to delete.
+     */
     suspend fun remove(id: Long)
 
     /**

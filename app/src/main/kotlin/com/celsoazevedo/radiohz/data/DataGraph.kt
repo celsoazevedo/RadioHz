@@ -152,7 +152,9 @@ internal constructor(
     /** Where export and import make their temporary files: a folder of their own in the cache. */
     private val transferFolder = { File(context.cacheDir, "backup_transfer") }
 
-    private val favouriteRepository by lazy { RoomFavouriteRepository(database, api, now) }
+    private val favouriteRepository by lazy {
+        RoomFavouriteRepository(database, api, { stationInUse }, now)
+    }
 
     /**
      * A damaged file, as a device transfer can leave, is replaced by the defaults, and the user
@@ -192,7 +194,7 @@ internal constructor(
 
     /** The whole index, for the recorder; screens get it as a [RecordingRepository]. */
     val recordings: RecordingIndex by lazy {
-        RoomRecordingIndex(database) {
+        RoomRecordingIndex(database, { stationInUse }) {
             File(
                 context.noBackupFilesDir,
                 RadioHzDatabase.FILE_NAME + DamagedDatabase.LOOK_FOR_RECORDINGS,
