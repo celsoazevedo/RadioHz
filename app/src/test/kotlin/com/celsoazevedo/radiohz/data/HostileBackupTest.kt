@@ -634,6 +634,21 @@ class HostileBackupTest {
                 "settings" to sortedSetOf("type", "settings"),
                 "station" to sortedSetOf("type", "station", "source"),
                 "station_edit" to sortedSetOf("type", "station_id", "name", "favicon", "homepage"),
+                "alarm" to
+                    sortedSetOf(
+                        "type",
+                        "station_id",
+                        "hour",
+                        "minute",
+                        "days",
+                        "on",
+                        "rise_seconds",
+                        "snooze_minutes",
+                        "snooze_limit",
+                        "play_minutes",
+                        "vibrate",
+                        "saved_at",
+                    ),
                 "favourite" to
                     sortedSetOf("type", "station_id", "position", "added_at", "played_at"),
                 "session" to
@@ -656,6 +671,7 @@ class HostileBackupTest {
                 "settings",
                 "station",
                 "station_edit",
+                "alarm",
                 "favourite",
                 "session",
                 "track",
@@ -712,7 +728,7 @@ class HostileBackupTest {
             ),
             records.nested("station").flatMap { it.keys }.toSortedSet(),
         )
-        // Only the stations that favourites, sessions, tracks and edits refer to.
+        // Only the stations that favourites, sessions, tracks, edits and alarms refer to.
         assertEquals(
             listOf(testStationId(1), testStationId(2), testStationId(3)),
             records.nested("station").map { it.getValue("stationuuid").jsonPrimitive.content },

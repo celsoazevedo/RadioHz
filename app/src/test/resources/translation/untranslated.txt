@@ -3,6 +3,8 @@
 # that every translation holds, or that the English no longer has. The list only shrinks: a new
 # string is added to it only on purpose, to leave it for the translation pass, which empties it.
 # It is empty for a release (docs/text.md, Translation).
+backup_alarms
+backup_type_alarms
 playback_alarm_snooze
 playback_alarm_stop
 player_alarm

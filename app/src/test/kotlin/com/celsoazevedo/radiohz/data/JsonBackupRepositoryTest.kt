@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.db.AlarmEntity
 import com.celsoazevedo.radiohz.data.db.FavouriteEntity
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.RecordingEntity
@@ -16,6 +17,7 @@ import com.celsoazevedo.radiohz.data.image.MAX_OWN_LOGO_BYTES
 import com.celsoazevedo.radiohz.data.image.OwnLogos
 import com.celsoazevedo.radiohz.data.image.TestImages
 import com.celsoazevedo.radiohz.data.image.isOwnLogo
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.FavouritesSort
 import com.celsoazevedo.radiohz.data.model.KeepFor
 import com.celsoazevedo.radiohz.data.model.Settings
@@ -147,7 +149,7 @@ class JsonBackupRepositoryTest {
     fun aBackupOfTheFirstReleaseImportsWhole() = runTest {
         val expected =
             inMemoryDatabase().run {
-                fill(this, edits = false).let { snapshot(this) }.also { close() }
+                fill(this, later = false).let { snapshot(this) }.also { close() }
             }
         val file = checkNotNull(javaClass.getResourceAsStream(FIRST_RELEASE_BACKUP)).readBytes()
 
@@ -555,6 +557,7 @@ class JsonBackupRepositoryTest {
         for (types in
             listOf(
                 setOf(BackupType.Favourites),
+                setOf(BackupType.Alarms),
                 setOf(BackupType.History),
                 setOf(BackupType.Tracks),
                 setOf(BackupType.History, BackupType.Tracks),
@@ -571,6 +574,7 @@ class JsonBackupRepositoryTest {
                 val type =
                     when (table) {
                         "favourites" -> BackupType.Favourites
+                        "alarms" -> BackupType.Alarms
                         "sessions" -> BackupType.History
                         else -> BackupType.Tracks
                     }
@@ -591,6 +595,9 @@ class JsonBackupRepositoryTest {
                     listOf(testStationId(2), testStationId(1)),
                     now["favourites"],
                 )
+            }
+            if (BackupType.Alarms in types) {
+                assertEquals("$types", listOf("22", "7"), now["alarms"])
             }
             if (BackupType.Tracks in types) {
                 val links = rows("SELECT ifnull(session_id, 'none') FROM tracks ORDER BY played_at")
@@ -1599,6 +1606,129 @@ class JsonBackupRepositoryTest {
     }
 
     /**
+     * An alarm comes back with every choice, on or off as it was, in the order they were added, but
+     * with no snooze; its station comes with it, one the user added too, with nothing else ticked.
+     */
+    @Test
+    fun alarmsComeBackWithTheirStationsAndNoSnooze() = runTest {
+        fill(database)
+        val before = database.alarmDao().alarms().first().map { it.alarm }.sortedBy { it.id }
+        val file = ByteArrayOutputStream().also { backup.export(setOf(BackupType.Alarms)) { it } }
+        database.openHelper.writableDatabase.run {
+            for (table in listOf("alarms", "favourites", "tracks", "sessions", "recordings")) {
+                execSQL("DELETE FROM $table")
+            }
+            execSQL("DELETE FROM station_edits")
+            execSQL("DELETE FROM stations")
+        }
+
+        val result = backup.import { ByteArrayInputStream(file.toByteArray()) }
+
+        assertEquals(ImportResult.Imported, result)
+        val after = database.alarmDao().alarms().first().map { it.alarm }.sortedBy { it.id }
+        assertEquals(
+            before.map { it.copy(id = 0, snoozedUntil = null, snoozes = 0) },
+            after.map { it.copy(id = 0) },
+        )
+        assertEquals(
+            listOf(testStationId(1), testStationId(2)),
+            rows("SELECT id FROM stations ORDER BY id"),
+        )
+    }
+
+    /**
+     * An alarm at no time of day, on days that are not, or of a station not in the file is refused
+     * alone; a choice the app does not offer, or a time saved in the future, never costs the alarm.
+     */
+    @Test
+    fun anAlarmIsCheckedAndRefusedAlone() = runTest {
+        fun alarm(
+            hour: Long = 7,
+            minute: Long = 0,
+            days: Long = 0,
+            station: Int = 1,
+            rise: Long = 60,
+            snooze: Long = 10,
+            limit: Long = 3,
+            play: Long = 30,
+            saved: Long = 5,
+        ) =
+            """{"type":"alarm","station_id":"${testStationId(station)}","hour":$hour,"minute":$minute,"days":$days,"on":true,"rise_seconds":$rise,"snooze_minutes":$snooze,"snooze_limit":$limit,"play_minutes":$play,"vibrate":false,"saved_at":$saved}"""
+        val header = """{"type":"radiohz_backup","version":5,"types":["alarms"]}"""
+        fun file(vararg alarms: String) =
+            ByteArrayInputStream(
+                (listOf(header, station(1, StoredSource.RADIO_BROWSER)) + alarms)
+                    .joinToString(",", "[", "]")
+                    .toByteArray(),
+            )
+
+        assertEquals(
+            ImportResult.Imported,
+            backup.import {
+                file(
+                    alarm(hour = 24),
+                    alarm(hour = -1),
+                    alarm(minute = 60),
+                    alarm(days = 128),
+                    alarm(days = -1),
+                    alarm(station = 2),
+                    alarm(
+                        hour = 6,
+                        rise = 7,
+                        snooze = 0,
+                        limit = 99,
+                        play = -5,
+                        saved = Long.MAX_VALUE,
+                    ),
+                )
+            },
+        )
+
+        assertEquals(
+            listOf("6|60|10|null|30|1|0"),
+            rows(
+                "SELECT hour || '|' || rise_seconds || '|' || snooze_minutes || '|' || ifnull(snooze_limit, 'null') || '|' || play_minutes || '|' || is_on || '|' || saved_at FROM alarms",
+            ),
+        )
+        // A value that is no number of the app's makes the file not a backup, and changes nothing.
+        assertEquals(
+            ImportResult.NotABackup,
+            backup.import { file(alarm(hour = Long.MAX_VALUE)) },
+        )
+        // More alarms than any user makes are refused with the file.
+        val many = Array(MAX_BACKUP_ALARMS + 1) { alarm() }
+        assertEquals(ImportResult.TooLarge, backup.import { file(*many) })
+        assertEquals(1, count("alarms"))
+    }
+
+    /** A file of version 4, the newest before the alarms came, leaves the phone's alarms. */
+    @Test
+    fun anOlderFileLeavesThePhonesAlarms() = runTest {
+        fill(database)
+        phoneOfItsOwn()
+        val older =
+            ByteArrayInputStream(
+                listOf(
+                        """{"type":"radiohz_backup","version":4,"types":["favourites","own_stations","station_edits","history","tracks","settings"]}""",
+                        station(2, StoredSource.RADIO_BROWSER),
+                        """{"type":"favourite","station_id":"${testStationId(2)}","position":0,"added_at":1}""",
+                    )
+                    .joinToString(",", "[", "]")
+                    .toByteArray(),
+            )
+
+        val read = backup.read(null) { older } as ReadResult.Read
+        assertFalse(BackupType.Alarms in read.file.holds)
+        assertEquals(
+            ImportResult.Imported,
+            backup.import(read.file, BackupType.entries.toSet()),
+        )
+
+        assertEquals(listOf("5"), rows("SELECT hour FROM alarms"))
+        assertEquals(listOf(testStationId(2)), rows("SELECT station_id FROM favourites"))
+    }
+
+    /**
      * A file of version 3 or older holds no edits, so an import of every type it holds leaves the
      * phone's edits as they are.
      */
@@ -1681,8 +1811,9 @@ class JsonBackupRepositoryTest {
         val counts = database.backupDao().counts()
         assertEquals(
             (records - 2).toLong(),
-            database.backupDao().stationCount(true, true, true, true, true) +
+            database.backupDao().stationCount(true, true, true, true, true, true) +
                 counts.stationEdits +
+                counts.alarms +
                 counts.favourites +
                 counts.sessions +
                 counts.tracks,
@@ -1824,10 +1955,14 @@ class JsonBackupRepositoryTest {
 
     /**
      * The phone with history and favourites of its own, unlike [fill]'s: a favourite of station 1
-     * alone, one session of station 1 a day later, a track in it, and Orange settings.
+     * alone, an alarm of it, one session of station 1 a day later, a track in it, and Orange
+     * settings.
      */
     private suspend fun phoneOfItsOwn() {
         replaceEverything()
+        database
+            .alarmDao()
+            .upsert(Alarm(stationId = testStationId(1), hour = 5, minute = 0).toEntity(T0))
         database.favouriteDao().insert(FavouriteEntity(testStationId(1), 0, T0, null))
         val session =
             database
@@ -1858,12 +1993,14 @@ class JsonBackupRepositoryTest {
     }
 
     /**
-     * The favourites, sessions and tracks as rows to compare: a favourite's station in "Your
-     * order", a session's station and times, and a track's station, time, text and session link.
+     * The favourites, alarms, sessions and tracks as rows to compare: a favourite's station in
+     * "Your order", an alarm's hour, a session's station and times, and a track's station, time,
+     * text and session link.
      */
     private fun tablesNow(): Map<String, List<String>> =
         mapOf(
             "favourites" to rows("SELECT station_id FROM favourites ORDER BY position"),
+            "alarms" to rows("SELECT hour FROM alarms ORDER BY id"),
             "sessions" to
                 rows(
                     "SELECT station_id || '|' || started_at || '|' || ended_at FROM sessions " +
@@ -1892,6 +2029,7 @@ class JsonBackupRepositoryTest {
         database.historyDao().deleteTracks()
         database.historyDao().deleteSessions()
         database.backupDao().deleteFavourites()
+        database.backupDao().deleteAlarms()
         settings.update { Settings(theme = Theme.Orange) }
     }
 
@@ -1938,12 +2076,12 @@ class JsonBackupRepositoryTest {
             "SELECT started_at || '|' || ended_at || '|' || last_heard_at FROM sessions"
 
         /**
-         * Two stations, two favourites, two sessions, two tracks and a recording; with [edits], a
-         * third station, an Icecast copy, and the user's edits of it and of station 1, which the
-         * first release did not have. The two rows of each table a backup holds differ in every
-         * column, as [BackupCoverageTest] needs.
+         * Two stations, two favourites, two sessions, two tracks and a recording; with [later],
+         * what the first release did not have: a third station, an Icecast copy, the user's edits
+         * of it and of station 1, and an alarm of each of the first two stations. The two rows of
+         * each table a backup holds differ in every column, as [BackupCoverageTest] needs.
          */
-        suspend fun fill(database: RadioHzDatabase, edits: Boolean = true) {
+        suspend fun fill(database: RadioHzDatabase, later: Boolean = true) {
             database
                 .stationDao()
                 .upsert(
@@ -2020,7 +2158,7 @@ class JsonBackupRepositoryTest {
                         "external_primary",
                     ),
                 )
-            if (!edits) return
+            if (!later) return
             database
                 .stationDao()
                 .upsert(listOf(stationRow(3, "Night Owl").copy(source = StoredSource.ICECAST)))
@@ -2035,18 +2173,59 @@ class JsonBackupRepositoryTest {
                         "https://three.example/",
                     ),
                 )
+            database
+                .alarmDao()
+                .upsert(
+                    AlarmEntity(
+                        0,
+                        testStationId(1),
+                        22,
+                        5,
+                        0b1000001,
+                        true,
+                        300,
+                        20,
+                        3,
+                        120,
+                        true,
+                        T0.plusSeconds(60),
+                        2,
+                        T0.plusSeconds(3),
+                    ),
+                )
+            database
+                .alarmDao()
+                .upsert(
+                    AlarmEntity(
+                        0,
+                        testStationId(2),
+                        7,
+                        30,
+                        0,
+                        false,
+                        60,
+                        10,
+                        null,
+                        null,
+                        false,
+                        null,
+                        0,
+                        T0,
+                    ),
+                )
         }
 
         /**
-         * Everything a backup holds, as text: stations, the user's edits of them, favourites,
-         * sessions without their IDs, and tracks with the start of their session in place of its
-         * ID.
+         * Everything a backup holds, as text: stations, the user's edits of them, alarms,
+         * favourites, sessions without their IDs, and tracks with the start of their session in
+         * place of its ID.
          */
         fun snapshot(database: RadioHzDatabase): String {
             val queries =
                 listOf(
                     "SELECT * FROM stations ORDER BY id",
                     "SELECT * FROM station_edits ORDER BY station_id",
+                    "SELECT station_id, hour, minute, days, is_on, rise_seconds, snooze_minutes, snooze_limit, play_minutes, vibrate, saved_at FROM alarms ORDER BY id",
                     "SELECT * FROM favourites ORDER BY position",
                     "SELECT station_id, started_at, ended_at, last_heard_at, sent_song_info FROM sessions ORDER BY started_at",
                     "SELECT t.station_id, se.started_at, t.played_at, t.text, t.artist, t.title FROM tracks t LEFT JOIN sessions se ON se.id = t.session_id ORDER BY t.played_at",

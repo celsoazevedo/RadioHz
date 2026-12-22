@@ -498,11 +498,12 @@ class QueryPlanTest {
 
     @Test
     fun backupReadsStationsInPagesByKeyAndChecksEachByIndex() {
-        // After, then whether stations the user added, favourites, history, tracks and edits go,
-        // then the page's size: SQLite numbers the parameters as they first come.
+        // After, then whether stations the user added, favourites, history, tracks, edits and
+        // alarms go, then the page's size: SQLite numbers the parameters as they first come.
         assertPlan(
             BackupDao.STATIONS_TO_BACK_UP,
             "",
+            1,
             1,
             1,
             1,
@@ -516,6 +517,7 @@ class QueryPlanTest {
                     "index_sessions_station_id_started_at",
                     "index_tracks_station_id_played_at",
                     "sqlite_autoindex_station_edits_1",
+                    "index_alarms_station_id",
                 ),
         )
     }
@@ -545,19 +547,21 @@ class QueryPlanTest {
             1,
             1,
             1,
+            1,
             uses =
                 listOf(
                     "sqlite_autoindex_favourites_1",
                     "index_sessions_station_id_started_at",
                     "index_tracks_station_id_played_at",
                     "sqlite_autoindex_station_edits_1",
+                    "index_alarms_station_id",
                 ),
             scans = setOf("stations"),
         )
         assertPlan(
             BackupDao.COUNTS,
             uses = listOf("index_stations_source"),
-            scans = setOf("favourites", "sessions", "tracks", "station_edits"),
+            scans = setOf("favourites", "sessions", "tracks", "station_edits", "alarms"),
         )
     }
 

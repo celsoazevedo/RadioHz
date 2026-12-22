@@ -430,6 +430,7 @@ class SettingsScreenshotTest {
                 BackupType.Favourites to 12,
                 BackupType.OwnStations to 3,
                 BackupType.StationEdits to 2,
+                BackupType.Alarms to 2,
                 BackupType.History to 340,
                 BackupType.Tracks to 1_200,
             )

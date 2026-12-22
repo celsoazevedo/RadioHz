@@ -70,13 +70,13 @@ These are frozen. Changing one needs the owner's approval ([CONTRIBUTING.md](../
 | Contract | Where | Guarded by |
 |---|---|---|
 | Model types: station, the fields of a station's record that only radio-browser has, favourite, session, track, song, recording, country, language, list key, list state, settings, the Icecast directory's list's status | `data/model/` | `ModelImmutabilityRuleTest` |
-| Repository interfaces: stations, the stations the user adds, reference lists, favourites, history, recordings index (read, and the recorder's writes), settings, backup, cache, the Icecast directory's list | `data/*Repository.kt` | |
+| Repository interfaces: stations, the stations the user adds, reference lists, favourites, alarms, history, recordings index (read, and the recorder's writes), settings, backup, cache, the Icecast directory's list | `data/*Repository.kt` | |
 | Logo store interfaces: what screens get, and what Clear cache uses | `data/image/LogoRepository.kt` | |
 | No logo: the icon, its size and colour, and the colour behind it, for a station without a logo | `data/image/NoLogo.kt` | `NoLogoTest` |
 | The two HTTP clients other layers get: logos and streams | `data/HttpClientFactory.kt` | |
 | The player's interface to the UI: its state, its progress and its messages | `playback/RadioPlayer.kt`, `playback/PlayerState.kt` | `PlayerStateTest` |
 | The check of a stream address before a station the user adds is saved | `playback/StreamCheck.kt` (the interface) | |
-| The database schema: entities, version 2, DAO getters, and the migrations | `data/db/`, `data/image/LogoEntity.kt`; exported to `app/schemas/` | `SchemaTest`, `MigrationTest` |
+| The database schema: entities, version 3, DAO getters, and the migrations | `data/db/`, `data/image/LogoEntity.kt`; exported to `app/schemas/` | `SchemaTest`, `MigrationTest` |
 | Navigation keys | `ui/navigation/Destination.kt` | `DestinationTest` |
 | How screens navigate | `ui/navigation/Navigator.kt` (the interface) | |
 | One entry file per feature, and the two composables the frame and History call: `NowPlayingPane`, `RecordingsTab` | `ui/<feature>/<Feature>Entries.kt` | `DestinationTest` |

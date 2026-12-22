@@ -56,12 +56,12 @@ interface BackupRepository {
 
     /**
      * Imports [types] of [file], those it holds, in one transaction: favourites, the user's edits
-     * of stations, history, tracks and settings take the place of the phone's, and the stations the
-     * user added are added to the phone's; then deletes the file's copy. Keep recordings is never
-     * made shorter, and recordings and their index are never touched; on any failure nothing
-     * changes. Imported sessions with no end time are ended at their last-heard time. Playback goes
-     * on: the player's session may be replaced, and its next history write starts a new one. Its
-     * progress is the share of the copy read.
+     * of stations, alarms, history, tracks and settings take the place of the phone's, and the
+     * stations the user added are added to the phone's; then deletes the file's copy. Keep
+     * recordings is never made shorter, and recordings and their index are never touched; on any
+     * failure nothing changes. Imported sessions with no end time are ended at their last-heard
+     * time. Playback goes on: the player's session may be replaced, and its next history write
+     * starts a new one. Its progress is the share of the copy read.
      */
     suspend fun import(file: BackupFile, types: Set<BackupType>): ImportResult
 
@@ -82,6 +82,7 @@ enum class BackupType {
 
     /** The user's edits of stations from radio-browser and the Icecast directory. */
     StationEdits,
+    Alarms,
     History,
     Tracks,
     Settings,

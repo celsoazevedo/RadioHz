@@ -16,7 +16,8 @@ interface BackupDao {
     /**
      * The stations to back up, as their sources have them, after [after] by ID: every station the
      * user added, with [own]; and those the favourites refer to, with [favourites], the sessions,
-     * with [history], the tracks, with [tracks], and the user's edits, with [edits].
+     * with [history], the tracks, with [tracks], the user's edits, with [edits], and the alarms,
+     * with [alarms].
      */
     @Query(STATIONS_TO_BACK_UP)
     suspend fun stations(
@@ -27,6 +28,7 @@ interface BackupDao {
         history: Boolean,
         tracks: Boolean,
         edits: Boolean,
+        alarms: Boolean,
     ): List<StationEntity>
 
     /** How many stations a backup of the same choices as [stations] holds. */
@@ -37,6 +39,7 @@ interface BackupDao {
         history: Boolean,
         tracks: Boolean,
         edits: Boolean,
+        alarms: Boolean,
     ): Long
 
     /** How many records of each type with a count the phone has. */
@@ -56,9 +59,14 @@ interface BackupDao {
     @Query(STATION_EDITS_TO_BACK_UP)
     suspend fun stationEdits(after: String, limit: Int): List<StationEditEntity>
 
+    /** The alarms, a few the user made, in the order they were added. */
+    @Query("SELECT * FROM alarms ORDER BY id") suspend fun alarms(): List<AlarmEntity>
+
     @Query("DELETE FROM favourites") suspend fun deleteFavourites()
 
     @Query("DELETE FROM station_edits") suspend fun deleteStationEdits()
+
+    @Query("DELETE FROM alarms") suspend fun deleteAlarms()
 
     /**
      * Adds each of [stations] whose ID no row has; an existing row is left as it is. Gives each new
@@ -80,6 +88,8 @@ interface BackupDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertStationEdit(edit: StationEditEntity)
 
+    @Insert suspend fun insertAlarm(alarm: AlarmEntity)
+
     companion object {
         const val FAVOURITES_TO_BACK_UP =
             "SELECT * FROM favourites WHERE (position, station_id) > (:position, :stationId) " +
@@ -90,7 +100,8 @@ interface BackupDao {
 
         /**
          * A station a backup holds: one the user added, with `:own`, or one a favourite, a session,
-         * a track or an edit names, with `:favourites`, `:history`, `:tracks` or `:edits`.
+         * a track, an edit or an alarm names, with `:favourites`, `:history`, `:tracks`, `:edits`
+         * or `:alarms`.
          */
         private const val BACKED_UP =
             "((:own AND source = '${StoredSource.OWN}') " +
@@ -99,7 +110,8 @@ interface BackupDao {
                 "OR (:history AND EXISTS (SELECT 1 FROM sessions WHERE station_id = stations.id)) " +
                 "OR (:tracks AND EXISTS (SELECT 1 FROM tracks WHERE station_id = stations.id)) " +
                 "OR (:edits AND " +
-                "EXISTS (SELECT 1 FROM station_edits WHERE station_id = stations.id)))"
+                "EXISTS (SELECT 1 FROM station_edits WHERE station_id = stations.id)) " +
+                "OR (:alarms AND EXISTS (SELECT 1 FROM alarms WHERE station_id = stations.id)))"
 
         const val STATIONS_TO_BACK_UP =
             "SELECT * FROM stations WHERE id > :after AND $BACKED_UP ORDER BY id LIMIT :limit"
@@ -111,14 +123,15 @@ interface BackupDao {
                 "AS own_stations, (SELECT COUNT(*) FROM favourites) AS favourites, " +
                 "(SELECT COUNT(*) FROM sessions) AS sessions, " +
                 "(SELECT COUNT(*) FROM tracks) AS tracks, " +
-                "(SELECT COUNT(*) FROM station_edits) AS station_edits"
+                "(SELECT COUNT(*) FROM station_edits) AS station_edits, " +
+                "(SELECT COUNT(*) FROM alarms) AS alarms"
     }
 }
 
 /**
  * How many records of each type with a count the phone has: the stations the user added
- * ([ownStations]), the [favourites], the [sessions], the [tracks] and the user's edits of stations
- * ([stationEdits]).
+ * ([ownStations]), the [favourites], the [sessions], the [tracks], the user's edits of stations
+ * ([stationEdits]) and the [alarms].
  */
 data class BackupCounts(
     @ColumnInfo(name = "own_stations") val ownStations: Int,
@@ -126,4 +139,5 @@ data class BackupCounts(
     val sessions: Int,
     val tracks: Int,
     @ColumnInfo(name = "station_edits") val stationEdits: Int,
+    val alarms: Int,
 )
