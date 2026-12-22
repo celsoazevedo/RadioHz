@@ -9,7 +9,11 @@ import kotlinx.coroutines.flow.StateFlow
  * commands are called on the main thread and return at once; with nothing ringing they do nothing.
  */
 interface AlarmControls {
-    /** The alarm ringing now, or null. */
+    /**
+     * The alarm ringing now, or null. It is set before anything sends [ACTION_SHOW_RINGING], and
+     * goes straight from one alarm to another that takes over from it, never through null: so null
+     * means that the ringing is over.
+     */
     val ringing: StateFlow<RingingAlarm?>
 
     /** Silences the alarm and rings it again after its snooze, unless its limit is reached. */
@@ -34,7 +38,7 @@ interface AlarmControls {
 /** An alarm as it rings. */
 data class RingingAlarm(
     val alarm: Alarm,
-    /** The station, or null when its row could not be read. */
+    /** The station, or null for the moment until its row is read, and when it cannot be. */
     val station: Station?,
     /** Whether the phone's alarm sound plays in the station's place. */
     val phoneSound: Boolean = false,

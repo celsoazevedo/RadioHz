@@ -87,6 +87,7 @@ class AlarmFormScreenTest {
                 snoozeLimit = 3,
                 playMinutes = 120,
                 vibrate = true,
+                savedAt = saved.savedAt,
             )
         assertEquals(expected, saved)
         assertEquals("One alarm was added", 2, graph.alarms.current.value.size)

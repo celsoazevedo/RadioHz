@@ -105,11 +105,8 @@ internal class Alarms(
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, RING_WAKE_LOCK_TAG)
             .apply { setReferenceCounted(false) }
 
-    /** The alarm ringing, from before its row is read; [ringing] shows it once it has been. */
+    /** The alarm ringing. */
     private var ring: Ring? = null
-
-    /** The alarm that rang last in this process, with its station, which the plan does not keep. */
-    private var rangStation: Alarm? = null
 
     /** The foreground service while it runs. */
     private var service: AlarmService? = null
@@ -237,10 +234,6 @@ internal class Alarms(
         if (change.snoozedUntil != null) {
             table.snoozed(id, change.snoozedUntil)
         } else {
-            // Saved again with another station alone, it is set for its next time.
-            if (rangStation?.let { it.id == id && it.stationId != stored.stationId } == true) {
-                return false
-            }
             table.rang(id)
         }
         return true
@@ -286,6 +279,8 @@ internal class Alarms(
     private fun begin(next: Ring) {
         ring?.job?.cancel()
         ring = next
+        // Before the notification that opens the page over the lock screen, which closes on null.
+        mutableRinging.value = RingingAlarm(next.alarm, station = null, trial = next.trial)
         try {
             context.startForegroundService(Intent(context, AlarmService::class.java))
         } catch (_: IllegalStateException) {
@@ -329,7 +324,6 @@ internal class Alarms(
     private fun sound(next: Ring, station: Station?, player: ExoRadioPlayer?) {
         next.station = player != null
         val alarm = next.alarm.copy(stationId = station?.id.orEmpty())
-        if (!next.trial) rangStation = alarm.takeIf { station != null }
         mutableRinging.value = RingingAlarm(alarm, station, player == null, next.trial)
         service?.show()
         val since = Duration.between(next.since, now()).toMillis().coerceAtLeast(0)
@@ -371,10 +365,16 @@ internal class Alarms(
             now()
                 .plus(Duration.ofMinutes(ring.alarm.snoozeMinutes.toLong()))
                 .truncatedTo(ChronoUnit.SECONDS)
+        val stationId = ringing.value?.station?.id ?: ring.alarm.stationId
         end(snoozedUntil = until)
-        if (ring.trial) {
-            val alarm = ring.alarm
-            scheduler.setTrial(alarm.copy(snoozes = alarm.snoozes + 1), until)
+        // One saved again as it rang stays as the user has it, so its snooze rings as Try it does.
+        val changed =
+            store.read().times.any {
+                it.alarm.id == ring.alarm.id && it.alarm.snoozedUntil != until
+            }
+        if (ring.trial || changed) {
+            val snoozed = ring.alarm.copy(stationId = stationId, snoozes = ring.alarm.snoozes + 1)
+            scheduler.setTrial(snoozed, until)
         }
     }
 
@@ -429,7 +429,13 @@ internal class Alarms(
         obstacles(
             context,
             allowed = scheduler.allowed,
-            repeats = store.read().times.any { it.alarm.days.isNotEmpty() },
+            repeats =
+                sources
+                    ?.let { alarmsOf(it) }
+                    .orEmpty()
+                    .any {
+                        it.alarm.on && it.alarm.days.isNotEmpty()
+                    },
         )
 
     /**

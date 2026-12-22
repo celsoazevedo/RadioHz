@@ -32,6 +32,8 @@ data class Alarm(
     val snoozedUntil: Instant? = null,
     /** How often it has been snoozed since it last rang at its own time. */
     val snoozes: Int = 0,
+    /** When the user last saved it or turned it on; null until it is saved. */
+    val savedAt: Instant? = null,
 ) : Serializable {
     /** Whether Snooze is offered while it rings. */
     val canSnooze: Boolean

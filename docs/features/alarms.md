@@ -53,7 +53,7 @@ A page with a back button and the title "Alarms". From the top:
 
 ## Add alarm and Edit alarm
 
-One form under two titles, with a back button. A new alarm starts with every choice of the alarm saved last, its station too, unless it was opened for a station; the first starts at 07:00, once, with no station. From the top:
+One form under two titles, with a back button. A new alarm starts with every choice of the alarm saved or turned on last, its station too, unless it was opened for a station; the first starts at 07:00, once, with no station. From the top:
 
 1. **The time**: Material's time input, as the sleep timer's At a time has ([player.md](player.md#the-sleep-timer)), following the device's 12 or 24-hour setting. The form opens without the keyboard.
 2. **Days**: seven round buttons, each with its day's letter, from the first day of the week where the user is, any number of them chosen. Under them, in words, when it rings, as in the list.

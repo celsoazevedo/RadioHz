@@ -166,12 +166,10 @@ internal data class Guard(
 internal data class Fired(val id: Long, val at: Instant)
 
 /**
- * Whether [other] is this alarm as the user set it, whatever its snoozes and its station: a plan's
- * alarm has none.
+ * Whether the user has neither saved nor turned on this alarm since it was [other]. Its choices do
+ * not say: an alarm for once saved again as it rings, with nothing changed, is to ring tomorrow.
  */
-internal fun Alarm.isAs(other: Alarm) = asSet() == other.asSet()
-
-private fun Alarm.asSet() = copy(stationId = "", on = true, snoozedUntil = null, snoozes = 0)
+internal fun Alarm.isAs(other: Alarm) = savedAt == other.savedAt
 
 /** Whether this and [other] ring at the same times. */
 private fun Alarm.ringsWhen(other: Alarm) =
@@ -283,6 +281,7 @@ private data class StoredAlarm(
     val vibrate: Boolean,
     @SerialName("snoozed_until") val snoozedUntil: Long?,
     val snoozes: Int,
+    @SerialName("saved_at") val savedAt: Long?,
 ) {
     constructor(
         alarm: Alarm,
@@ -298,6 +297,7 @@ private data class StoredAlarm(
         alarm.vibrate,
         alarm.snoozedUntil?.toEpochMilli(),
         alarm.snoozes,
+        alarm.savedAt?.toEpochMilli(),
     )
 
     fun alarm(stationId: String = "") =
@@ -315,6 +315,7 @@ private data class StoredAlarm(
             vibrate = vibrate,
             snoozedUntil = snoozedUntil?.let(Instant::ofEpochMilli),
             snoozes = snoozes,
+            savedAt = savedAt?.let(Instant::ofEpochMilli),
         )
 }
 

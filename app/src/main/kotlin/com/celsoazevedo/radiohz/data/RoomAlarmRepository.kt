@@ -27,11 +27,11 @@ internal class RoomAlarmRepository(
     /**
      * What the alarms deleted in this process had besides what [delete] returns, by their IDs: the
      * station's row as its source has it, which Undo must write back without the user's edit
-     * ([restore]), and when the alarm was saved.
+     * ([restore]).
      */
     private val deleted = ConcurrentHashMap<Long, Deleted>()
 
-    private class Deleted(val station: StationEntity?, val savedAt: Instant)
+    private class Deleted(val station: StationEntity?)
 
     /** Read again at every change of a station, so that only a change of an alarm goes on. */
     override val alarms: Flow<List<StationAlarm>> =
@@ -52,13 +52,13 @@ internal class RoomAlarmRepository(
         if (row == REPLACED) alarm.id else row
     }
 
-    override suspend fun setOn(id: Long, on: Boolean) = dao.setOn(id, on)
+    override suspend fun setOn(id: Long, on: Boolean) = dao.setOn(id, on, now())
 
     override suspend fun delete(id: Long): StationAlarm? = database.withTransaction {
         val row = dao.alarm(id) ?: return@withTransaction null
         val stations = database.stationDao()
         val stationId = row.alarm.stationId
-        deleted[id] = Deleted(stations.stationEntity(stationId), row.alarm.savedAt)
+        deleted[id] = Deleted(stations.stationEntity(stationId))
         dao.delete(id)
         stations.deleteIfUnused(stationId, spare = stationInUse())
         row.toModel()
@@ -69,7 +69,7 @@ internal class RoomAlarmRepository(
         // The station's row went with the alarm if nothing else needed it, or has since: it goes
         // back as its source had it.
         database.stationDao().insertIfAbsent(before?.station ?: alarm.station.toEntity())
-        dao.insertIfAbsent(alarm.alarm.toEntity(before?.savedAt ?: now()))
+        dao.insertIfAbsent(alarm.alarm.toEntity(alarm.alarm.savedAt ?: now()))
     }
 
     override suspend fun snoozed(id: Long, until: Instant) = dao.setSnoozed(id, until)

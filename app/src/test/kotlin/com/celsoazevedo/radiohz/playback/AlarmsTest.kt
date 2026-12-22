@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.playback
 
+import android.app.AlarmManager
 import android.app.NotificationManager
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -22,6 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAlarmManager
 
 /**
  * An alarm from its time to its end, with the plan on the disk and the table it is told to
@@ -81,7 +83,10 @@ class AlarmsTest {
         alarms.ringing.value == null && plan().guard == null && plan().untold.isEmpty()
     }
 
-    private fun rings(alarms: Alarms = this.alarms) = rig.runUntil { alarms.ringing.value != null }
+    /** Waits for the row of what rings to be read. */
+    private fun rings(alarms: Alarms = this.alarms) = rig.runUntil {
+        alarms.ringing.value?.station != null
+    }
 
     private fun alarm(days: Set<DayOfWeek> = emptySet()) =
         Alarm(stationId = station.id, hour = 7, minute = 0, days = days, snoozeMinutes = 10)
@@ -112,33 +117,68 @@ class AlarmsTest {
         assertNull(alarms.ringing.value)
     }
 
+    /** Edited, saved again with nothing changed, or turned off and on: it is to ring again. */
     @Test
-    fun anAlarmChangedWhileItRingsStaysOnAfterStop() {
+    fun anAlarmSavedOrTurnedOnWhileItRingsStaysOnAfterStop() {
         val id = save(alarm())
-        listOf(
-                alarm().copy(id = id, hour = 9),
-                // The station alone, which the plan does not hold.
-                alarm()
-                    .copy(
-                        id = id,
-                        stationId = rig.station("/b.aac", id = SampleData.meadowTalk.id).id,
-                    ),
+        listOf<suspend () -> Unit>(
+                { table.save(alarm().copy(id = id, hour = 9)) },
+                { table.save(alarm().copy(id = id)) },
+                {
+                    table.setOn(id, false)
+                    table.setOn(id, true)
+                },
             )
             .forEach { change ->
-                save(alarm().copy(id = id))
                 now = seven.minusHours(1).atZone(zone).toInstant()
+                save(alarm().copy(id = id))
                 var checked = false
                 alarms.check(clockSet = true) { checked = true }
                 rig.runUntil { checked }
                 ringAtSeven()
 
-                save(change)
+                runBlocking { change() }
                 alarms.stop()
                 ends()
 
-                assertEquals(change, stored())
+                assertTrue(stored().on)
                 rig.runUntil { plan().times.singleOrNull()?.let { it.at > now } == true }
             }
+    }
+
+    /** Its snooze rings all the same, as Try it does, and what the user saved stays. */
+    @Test
+    fun anAlarmSavedWhileItRingsIsStillSnoozed() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        val id = save(alarm())
+        ringAtSeven()
+        save(alarm().copy(id = id, hour = 9))
+
+        alarms.snooze()
+
+        val until = seven.plusMinutes(10).atZone(zone).toInstant()
+        val set = shadowOf(rig.context.getSystemService(AlarmManager::class.java)).scheduledAlarms
+        assertTrue(set.any { it.triggerAtMs == until.toEpochMilli() })
+        ends()
+        assertEquals(9, stored().hour)
+        assertNull(stored().snoozedUntil)
+    }
+
+    /** The page over the lock screen closes on null: it is set before the notification shows. */
+    @Test
+    fun whatRingsIsKnownAtOnceAndGoesStraightToTheNext() {
+        save(alarm())
+        now = seven.atZone(zone).toInstant()
+        alarms.ring(null)
+        assertEquals(7, alarms.ringing.value!!.alarm.hour)
+        rings()
+
+        save(alarm().copy(hour = 7, minute = 5))
+        now = seven.plusMinutes(5).atZone(zone).toInstant()
+        alarms.ring(null)
+        assertEquals(5, alarms.ringing.value!!.alarm.minute)
+        rings()
+        assertEquals(station, alarms.ringing.value!!.station)
     }
 
     @Test

@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import com.celsoazevedo.radiohz.data.model.Alarm
-import com.celsoazevedo.radiohz.data.model.TrialAlarm
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalTime
@@ -17,8 +16,9 @@ import java.time.ZonedDateTime
  * The next time after [now] that the clock shows [time] on one of [days], or on any day when [days]
  * is empty: today, or a later day for a time already past or the minute it is now. It is worked out
  * in [now]'s time zone, so that a night the clocks change is counted as it is: a time the clocks
- * skip comes as late as the skip, and a time they show twice comes the first of the two still to
- * come. Both the alarm and the sleep timer set at a time use it (docs/features/alarms.md,
+ * skip comes as late as the skip. A time they show twice comes the first of the two still to come
+ * without [days], and only the first of the two with them: a daily alarm rings once that night.
+ * Both the alarm and the sleep timer set at a time use it (docs/features/alarms.md,
  * docs/playback.md).
  */
 fun nextTimeOfDay(
@@ -30,19 +30,10 @@ fun nextTimeOfDay(
     return (0L..7L)
         .asSequence()
         .map { ZonedDateTime.of(today.plusDays(it), time, now.zone) }
-        .flatMap { sequenceOf(it, it.withLaterOffsetAtOverlap()) }
-        .first { it.isAfter(now) && (days.isEmpty() || it.dayOfWeek in days) }
-}
-
-/** When the trial's alarm rings next after [now], for the player's menu. */
-internal fun TrialAlarm.nextRing(now: Instant, zone: ZoneId): Instant {
-    snoozedUntil
-        ?.let(Instant::ofEpochMilli)
-        ?.takeIf { it.isAfter(now) }
-        ?.let {
-            return it
+        .flatMap {
+            if (days.isEmpty()) sequenceOf(it, it.withLaterOffsetAtOverlap()) else sequenceOf(it)
         }
-    return nextTimeOfDay(now.atZone(zone), LocalTime.of(hour, minute), days).toInstant()
+        .first { it.isAfter(now) && (days.isEmpty() || it.dayOfWeek in days) }
 }
 
 /** When the alarm rings next after [now]: at the end of its snooze, or else at its next time. */
@@ -99,14 +90,21 @@ internal class AlarmScheduler(private val context: Context) {
     }
 }
 
-/** Opens the page of alarms: a tap on the phone's next alarm, or on Missed alarm. */
+/**
+ * Opens the page of alarms, in the app's open screen when there is one: a tap on the phone's next
+ * alarm, or on Missed alarm.
+ */
 internal fun showAlarms(context: Context): PendingIntent =
     PendingIntent.getActivity(
         context,
         0,
         Intent(ACTION_SHOW_ALARMS)
             .setPackage(context.packageName)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            .addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP,
+            ),
         PendingIntent.FLAG_IMMUTABLE,
     )
 

@@ -1,6 +1,6 @@
 package com.celsoazevedo.radiohz.playback
 
-import com.celsoazevedo.radiohz.data.model.TrialAlarm
+import com.celsoazevedo.radiohz.data.model.Alarm
 import java.time.DayOfWeek.FRIDAY
 import java.time.DayOfWeek.MONDAY
 import java.time.DayOfWeek.SATURDAY
@@ -107,6 +107,13 @@ class NextTimeOfDayTest {
             Instant.parse("2026-10-25T01:30:00Z"),
             nextTimeOfDay(between, LocalTime.of(1, 30)).toInstant(),
         )
+        // An alarm with days rings the first time alone, whichever it is asked between.
+        val days = setOf(SATURDAY, SUNDAY)
+        assertEquals(first, nextTimeOfDay(at("2026-10-25T00:00:00"), LocalTime.of(1, 30), days))
+        assertEquals(
+            at("2026-10-31T01:30:00"),
+            nextTimeOfDay(between, LocalTime.of(1, 30), days),
+        )
         // An alarm at 07:00 after the change rings at 07:00 by the new clock.
         assertEquals(
             Instant.parse("2026-10-25T07:00:00Z"),
@@ -128,13 +135,12 @@ class NextTimeOfDayTest {
     @Test
     fun aSnoozeStillToComeRingsFirst() {
         val now = Instant.parse("2026-12-21T06:05:00Z")
-        val alarm =
-            TrialAlarm(on = true, stationId = "x", hour = 6, minute = 0, days = setOf(MONDAY))
-        val snoozed = alarm.copy(snoozedUntil = now.plusSeconds(600).toEpochMilli())
+        val alarm = Alarm(stationId = "x", hour = 6, minute = 0, days = setOf(MONDAY))
+        val snoozed = alarm.copy(snoozedUntil = now.plusSeconds(600))
         assertEquals(now.plusSeconds(600), snoozed.nextRing(now, london))
         assertEquals(
             Instant.parse("2026-12-28T06:00:00Z"),
-            alarm.copy(snoozedUntil = now.minusSeconds(1).toEpochMilli()).nextRing(now, london),
+            alarm.copy(snoozedUntil = now.minusSeconds(1)).nextRing(now, london),
         )
     }
 }

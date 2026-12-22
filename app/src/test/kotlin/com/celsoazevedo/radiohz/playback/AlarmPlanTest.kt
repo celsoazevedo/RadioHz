@@ -159,28 +159,38 @@ class AlarmPlanTest {
         val now = at("22T07:01:00")
 
         assertNull(ringing.with(listOf(alarm(5, "07:00", everyDay)), now, zone).guard)
-        assertNull(ringing.with(listOf(alarm(1, "09:00", everyDay)), now, zone).guard)
+        assertNull(
+            ringing
+                .with(listOf(alarm(1, "09:00", everyDay) { copy(savedAt = now) }), now, zone)
+                .guard,
+        )
         assertEquals(1L, ringing.with(listOf(rings), now, zone).guard?.alarm?.id)
 
         val snoozed = ringing.snoozed(rings, now + Duration.ofMinutes(10), now, zone)
-        val imported = snoozed.with(listOf(alarm(1, "09:00", everyDay)), now, zone)
+        val imported =
+            snoozed.with(listOf(alarm(1, "09:00", everyDay) { copy(savedAt = now) }), now, zone)
         assertEquals(1L to at("22T09:00:00"), imported.next())
     }
 
-    /** Edited while it rings to a later time and then stopped or snoozed, it keeps that time. */
+    /**
+     * Edited while it rings, or saved again with nothing changed, and then stopped or snoozed, it
+     * rings as saved.
+     */
     @Test
     fun anAlarmChangedWhileItRingsStaysAsChanged() {
         val (ringing, rings) = plan("21T22:00:00", alarm(1, "07:00")).ringAt("22T07:00:00")!!
         val now = at("22T07:02:00")
-        val changed = ringing.with(listOf(alarm(1, "09:00")), now, zone)
-        listOf(
-                changed.over(listOf(rings), now, zone),
-                changed.snoozed(rings, at("22T07:12:00"), now, zone),
-            )
-            .forEach {
-                assertEquals(1L to at("22T09:00:00"), it.next())
-                assertEquals(emptyList<Untold>(), it.untold)
-            }
+        for ((time, next) in listOf("09:00" to at("22T09:00:00"), "07:00" to at("23T07:00:00"))) {
+            val saved = ringing.with(listOf(alarm(1, time) { copy(savedAt = now) }), now, zone)
+            listOf(
+                    saved.over(listOf(rings), now, zone),
+                    saved.snoozed(rings, at("22T07:12:00"), now, zone),
+                )
+                .forEach {
+                    assertEquals(1L to next, it.next())
+                    assertEquals(emptyList<Untold>(), it.untold)
+                }
+        }
     }
 
     /** The limit counts the snoozes since the alarm rang at its own time. */

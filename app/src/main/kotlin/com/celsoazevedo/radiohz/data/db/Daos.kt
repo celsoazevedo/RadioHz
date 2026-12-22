@@ -832,7 +832,7 @@ interface AlarmDao {
 
     @Query("$ALARM_ROWS WHERE a.id = :id") suspend fun alarm(id: Long): AlarmRow?
 
-    /** The alarm the user saved last. */
+    /** The alarm the user saved or turned on last. */
     @Query("SELECT * FROM alarms ORDER BY saved_at DESC, id DESC LIMIT 1")
     suspend fun savedLast(): AlarmEntity?
 
@@ -845,8 +845,12 @@ interface AlarmDao {
     /** Adds [alarm] with its ID; a row that has the ID is left as it is. */
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertIfAbsent(alarm: AlarmEntity)
 
-    @Query("UPDATE alarms SET is_on = :on, snoozed_until = NULL, snoozes = 0 WHERE id = :id")
-    suspend fun setOn(id: Long, on: Boolean)
+    /** Turns the alarm [id] on, which counts as saving it [now], or off. */
+    @Query(
+        "UPDATE alarms SET is_on = :on, snoozed_until = NULL, snoozes = 0, " +
+            "saved_at = CASE WHEN :on THEN :now ELSE saved_at END WHERE id = :id",
+    )
+    suspend fun setOn(id: Long, on: Boolean, now: Instant)
 
     /** The alarm [id] rings again at [until], one snooze more counted. */
     @Query(

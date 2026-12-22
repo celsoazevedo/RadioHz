@@ -237,6 +237,7 @@ What an alarm does for the user is in [features/alarms.md](features/alarms.md); 
 
 ### As it rings
 
+- What rings is in `AlarmControls.ringing` before anything else shows it, and never goes through null from one alarm to the next, as the page over the lock screen closes on null. Its station follows once its row is read.
 - The alarm's service goes into the foreground at once, before the station's row is read, whichever sound comes. A partial wake lock of the app's own (`RadioHz:alarm`) keeps the phone awake for as long as it rings; it is taken for 3 minutes and again each minute, so that a fault never holds it for longer.
 - **The guard.** A second alarm is set 3 minutes ahead before any sound, and moved on each minute for as long as the first rings. If the app ends in between, by a crash or by Android, the guard rings the alarm again, with the phone's own sound alone, as the station may be what ended the app. It is removed as the alarm ends. While an alarm rings, the phone may show the guard as its next alarm.
 - **The sound** is on the alarm stream (`USAGE_ALARM`), at the alarm volume, which the app never changes. It plays under Do Not Disturb wherever that lets alarms through, and in the background on Android 17, which silences other sound ([The player and its service](#the-player-and-its-service)). The volume rises, from quiet, over the time the alarm has for it, by the player's own volume; it goes on from where it is when the sound changes.
@@ -247,7 +248,7 @@ What an alarm does for the user is in [features/alarms.md](features/alarms.md); 
 - **Its end.** Stop stops the station and any recording of it, whose file is kept. The user's Pause, Close, Exit or another station chosen end the alarm too, and so do a headset's and a car's buttons. Swiping the app away does not. Left alone, it stops after Play for, counted from when it first rang.
 - **Keep listening** gives the station back to the media stream, at the media volume, and it goes on as if the user had started it. On Android 17 that needs the player's service started with the user's leave, which an alarm does not give but the press does, so the service is started again first. It is offered only while the station plays.
 - **Snooze** stops the sound and sets the alarm for the end of its snooze, until its limit is reached.
-- **Changed while it rings.** An alarm the user saved, turned off and on again, or deleted as it rang stays as they left it: its end changes nothing in the table.
+- **Changed while it rings.** An alarm the user saved, turned off and on again, or deleted as it rang stays as they left it: its end changes nothing in the table. That is told by when it was saved or turned on last ([data.md](data.md#alarms)), not by its choices, so an alarm for once saved again with nothing changed rings tomorrow. Snooze on one saved again rings it once more, by the way of Try it.
 - **Two alarms.** One whose time comes takes over from the one that rings or is snoozed, which is then over. Of two for the same minute, the one added first rings, and the other counts as rung.
 - **Try it** rings a minute later by the same way, with the alarm's choices carried by Android's alarm itself. It has no guard, stores nothing, and gives way to a real alarm.
 
