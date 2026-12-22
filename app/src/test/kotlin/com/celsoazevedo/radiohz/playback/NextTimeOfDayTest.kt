@@ -15,7 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * When the alarm rings next (docs/features/alarm.md): the next time the clock shows its time, on
+ * When the alarm rings next (docs/features/alarms.md): the next time the clock shows its time, on
  * one of its days or, with none, on any day, in the phone's time zone, through clock changes.
  */
 class NextTimeOfDayTest {

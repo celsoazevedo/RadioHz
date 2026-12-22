@@ -29,6 +29,7 @@ import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.AlarmRepository
 import com.celsoazevedo.radiohz.data.BackupRepository
 import com.celsoazevedo.radiohz.data.ImportResult
+import com.celsoazevedo.radiohz.data.PhoneClock
 import com.celsoazevedo.radiohz.data.TransferOutcome
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.StationAlarm
@@ -66,8 +67,11 @@ enum class AlarmPermission(val title: Int, val text: Int) {
 
 /** A message about alarms, shown on whichever page is open. */
 sealed interface AlarmNotice {
-    /** [alarm] was saved or turned on, and rings when it says. */
-    data class Set(val alarm: Alarm) : AlarmNotice
+    /**
+     * [alarm] was saved or turned on, and rings at [rings]. Shown again after the app was left, it
+     * still speaks of that ring, and says nothing once the time has passed.
+     */
+    data class Set(val alarm: Alarm, val rings: ZonedDateTime?) : AlarmNotice
 
     /** [alarm] was deleted; Undo puts it back. */
     data class Deleted(val alarm: StationAlarm) : AlarmNotice
@@ -138,6 +142,7 @@ class AlarmsFrameViewModel(
      */
     fun set(alarm: Alarm, first: Boolean = false) {
         if (alarm.id == controls.ringing.value.realId) mutableSetAnew.value = alarm.id
+        val rings = alarm.nextRing(ZonedDateTime.now(PhoneClock))
         viewModelScope.launch {
             val obstacles = obstacles()
             val asking = buildList {
@@ -149,7 +154,7 @@ class AlarmsFrameViewModel(
                     add(AlarmPermission.FullScreen)
                 }
             }
-            local.value = AlarmsFrameState(asking, AlarmNotice.Set(alarm))
+            local.value = AlarmsFrameState(asking, AlarmNotice.Set(alarm, rings))
         }
     }
 
@@ -337,16 +342,18 @@ private fun NoticeMessage(
                 when (notice) {
                     is AlarmNotice.Set -> {
                         val now = ZonedDateTime.now(clock)
-                        notice.alarm.nextRing(now)?.let {
-                            ringText(
-                                resources,
-                                formats,
-                                now,
-                                it,
-                                R.string.alarms_saved_in,
-                                R.string.alarms_saved_at,
-                            )
-                        }
+                        notice.rings
+                            ?.takeIf { it.isAfter(now) }
+                            ?.let {
+                                ringText(
+                                    resources,
+                                    formats,
+                                    now,
+                                    it,
+                                    R.string.alarms_saved_in,
+                                    R.string.alarms_saved_at,
+                                )
+                            }
                     }
                     is AlarmNotice.Deleted -> resources.getString(R.string.alarms_deleted)
                     AlarmNotice.CannotRing ->
