@@ -78,9 +78,21 @@ class NetworkRouteRuleTest {
         /** The client factory, the one place that may say how OkHttp opens its sockets. */
         const val FACTORY = "app/src/main/kotlin/com/celsoazevedo/radiohz/data/HttpClientFactory.kt"
 
+        /**
+         * The phone's own alarm sound, the one place that may use Android's MediaPlayer. It gives
+         * it only what the phone's content resolver opened, which is never the network.
+         */
+        const val PHONE_SOUND =
+            "app/src/main/kotlin/com/celsoazevedo/radiohz/playback/PhoneSound.kt"
+
         /** Where [code], the comment-free text of [path], uses a forbidden route. */
         fun forbiddenRoutes(path: String, code: String): List<Violation> {
-            val patterns = if (path == FACTORY) FORBIDDEN else FORBIDDEN + SOCKETS
+            val patterns =
+                when (path) {
+                    FACTORY -> FORBIDDEN + PLAYERS
+                    PHONE_SOUND -> FORBIDDEN + SOCKETS + NOT_OPENED
+                    else -> FORBIDDEN + SOCKETS + PLAYERS
+                }
             val routes = patterns.flatMap { pattern ->
                 pattern.findAll(code).map { it.range.first }
             }
@@ -172,8 +184,7 @@ class NetworkRouteRuleTest {
                 // Its Context constructors build a DefaultDataSource internally, whatever the
                 // context's name, and the app builds its own media source factory on OkHttp.
                 Regex("""\bDefaultMediaSourceFactory\b"""),
-                // Android's own players, downloaders and browsers fetch with their own stacks.
-                Regex("""\b(MediaPlayer|VideoView|AsyncPlayer)\b"""),
+                // Android's own downloaders and browsers fetch with their own stacks.
                 Regex("""\bDownloadManager\b"""),
                 Regex("""\bWebView"""),
                 Regex("""\bandroidx?\.webkit\b"""),
@@ -184,6 +195,17 @@ class NetworkRouteRuleTest {
                 ),
                 Regex("""\bimport\s+androidx\.media3\.[\w.]*\b($NAMED_TYPES)\.Builder\b"""),
                 Regex("""\btypealias\s+\w+\s*(<[^>]*>)?\s*=\s*[\w.]*\b($NAMED_TYPES)\b"""),
+            )
+
+        /** Android's own players, which fetch with their own stack. */
+        private val PLAYERS = listOf(Regex("""\b(MediaPlayer|VideoView|AsyncPlayer)\b"""))
+
+        /** What gives MediaPlayer anything but a descriptor the phone opened. */
+        private val NOT_OPENED =
+            listOf(
+                Regex("""\b(VideoView|AsyncPlayer)\b"""),
+                Regex("""\bMediaPlayer\s*\.\s*create\b"""),
+                Regex("""\bsetDataSource\b(?!\(checkNotNull\(opened\)\))"""),
             )
 
         private val SOCKETS =

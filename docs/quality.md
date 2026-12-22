@@ -43,7 +43,7 @@ Everything from the network is untrusted: the API, the Icecast directory's list,
 
 - [ ] The app contacts only the radio-browser servers, station streams and their playlists, station logos, and the Icecast directory's list at dir.xiph.org while the user has it switched on ([data.md](data.md#the-icecast-directory)).
 - [ ] Every client comes from the one HTTP client factory. Media3 plays stations through it.
-- [ ] No other route to the network exists: no Media3 default data source or artwork loader, no `HttpURLConnection`, no `URL.openConnection` or `openStream`, no Coil network part. A static test forbids them.
+- [ ] No other route to the network exists: no Media3 default data source or artwork loader, no `HttpURLConnection`, no `URL.openConnection` or `openStream`, no Coil network part, and no `MediaPlayer`, but for the phone's own alarm sound, which it is given opened and never as an address, since any app allowed to change the phone's settings can put an address there. A static test forbids them.
 - [ ] No library reaches the network on its own. EmojiCompat's start-up initializer, which would look for a downloadable emoji font, is removed from the manifest; the app shows the system's emoji.
 - [ ] Addresses are `http` or `https` only, checked again on every redirect, playlist entry and HLS segment.
 - [ ] Every address the app connects to is globally routable, whether its host comes from DNS or is written as numbers. The ranges below are refused (see [Addresses](#addresses)).

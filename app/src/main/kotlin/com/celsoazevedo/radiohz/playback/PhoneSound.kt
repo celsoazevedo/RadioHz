@@ -4,11 +4,11 @@ import android.content.Context
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.media.RingtoneManager.TYPE_ALARM
 import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import androidx.annotation.OptIn
 import androidx.core.net.toUri
 import androidx.media3.common.util.UnstableApi
@@ -21,8 +21,12 @@ internal const val SOUND_STARTS_WITHIN_MS = 3_000L
  * The phone's alarm sound, over and over on the alarm stream until [stop]: the one chosen in
  * Android's settings; when that is None, missing or does not play, the first of the phone's own
  * alarm sounds, from Android's list or, failing that, from its files; and on a phone without any, a
- * tone Android makes. The chosen sound is asked for by the setting's own address, for which Android
- * keeps a copy that plays without a permission and before the first unlock.
+ * tone Android makes. Of the chosen sound Android keeps a copy, which can be read without a
+ * permission and before the first unlock.
+ *
+ * Android's player is given what the phone itself opened, never an address: it would fetch one from
+ * the network, and any app allowed to change the phone's settings can put one in place of the sound
+ * (NetworkRouteRuleTest).
  */
 internal class PhoneSound(private val context: Context) {
     private val handler = Handler(Looper.getMainLooper())
@@ -31,7 +35,8 @@ internal class PhoneSound(private val context: Context) {
 
     private val sounds: Iterator<Uri> =
         sequenceOf(
-                { Settings.System.DEFAULT_ALARM_ALERT_URI },
+                { CHOSEN_COPY.toUri() },
+                { RingtoneManager.getActualDefaultRingtoneUri(context, TYPE_ALARM) },
                 { firstListed() },
                 { firstFile() },
             )
@@ -74,7 +79,9 @@ internal class PhoneSound(private val context: Context) {
         val next = MediaPlayer()
         try {
             next.setAudioAttributes(ALARM_AUDIO.platformAudioAttributes)
-            next.setDataSource(context, sound)
+            context.contentResolver.openAssetFileDescriptor(sound, "r").use { opened ->
+                next.setDataSource(checkNotNull(opened))
+            }
             next.isLooping = true
             next.setVolume(volume, volume)
             next.setOnPreparedListener { it.start() }
@@ -109,7 +116,7 @@ internal class PhoneSound(private val context: Context) {
     private fun firstListed(): Uri? =
         try {
             RingtoneManager(context)
-                .apply { setType(RingtoneManager.TYPE_ALARM) }
+                .apply { setType(TYPE_ALARM) }
                 .run { if (cursor.moveToFirst()) getRingtoneUri(0) else null }
         } catch (_: RuntimeException) {
             null
@@ -119,6 +126,9 @@ internal class PhoneSound(private val context: Context) {
         ALARM_SOUNDS.firstNotNullOfOrNull { File(it).listFiles()?.minOrNull() }?.toUri()
 
     private companion object {
+        /** Android's copy of the chosen alarm sound (`Settings.System`, not in its public API). */
+        const val CHOSEN_COPY = "content://settings/system/alarm_alert_cache"
+
         /** Where Android keeps the phone's own alarm sounds. */
         val ALARM_SOUNDS = listOf("/product/media/audio/alarms", "/system/media/audio/alarms")
     }
