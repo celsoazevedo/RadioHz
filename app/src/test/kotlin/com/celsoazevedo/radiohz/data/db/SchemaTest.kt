@@ -191,6 +191,7 @@ class SchemaTest {
                 "INSERT INTO recordings VALUES (1, 'a', 0, 0, 0, 'mp3', 'content://media/1', " +
                     "'a.mp3', 0, 'phone', 'external_primary', NULL)",
                 "INSERT INTO list_entries VALUES (1, 0, 'a')",
+                "INSERT INTO alarms VALUES (1, 'a', 7, 0, 0, 0, 60, 10, NULL, 30, 0, NULL, 0, 0)",
             )
         insertStation("a")
         db.execSQL("INSERT INTO lists VALUES (1, 'list', 0, 0, NULL)")
@@ -205,9 +206,8 @@ class SchemaTest {
                 insertStation("a", conflict = "OR REPLACE")
             }
 
-            listOf("favourites", "tracks", "sessions", "recordings", "list_entries").forEach {
-                db.execSQL("DELETE FROM $it")
-            }
+            listOf("favourites", "tracks", "sessions", "recordings", "list_entries", "alarms")
+                .forEach { db.execSQL("DELETE FROM $it") }
         }
         db.execSQL("DELETE FROM stations WHERE id = 'a'")
         assertEquals("0", single("SELECT COUNT(*) FROM stations"))
@@ -347,13 +347,14 @@ class SchemaTest {
         /**
          * The version and its hash change only with the owner's approval; see schemaHasNotChanged.
          */
-        const val VERSION = 2
+        const val VERSION = 3
 
         /** Each version's schema hash: a version is never given another. */
         val HASHES =
             mapOf(
                 1 to "5a43c3feeb2307a9b0406b59a4fb59d0",
                 2 to "ee930dd2e72282d46af66444b43d6468",
+                3 to "4acf033238bf38f3367839fd4716e8b6",
             )
 
         const val PAGE = "LIMIT 50 OFFSET 0"

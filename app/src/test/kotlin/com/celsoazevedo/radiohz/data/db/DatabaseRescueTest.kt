@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.data.db
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -8,7 +9,9 @@ import com.celsoazevedo.radiohz.data.stationRow
 import java.io.File
 import java.io.RandomAccessFile
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -31,7 +34,7 @@ class DatabaseRescueTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val file by lazy { context.getDatabasePath(FILE) }
     private val told = mutableListOf<Rescued>()
-    private val now = Instant.now()
+    private val now = Instant.now().truncatedTo(ChronoUnit.MILLIS)
 
     @Before
     @After
@@ -176,17 +179,18 @@ class DatabaseRescueTest {
 
     /**
      * A copy of version 1, kept aside for damage in a cache before it was migrated, had no edits of
-     * stations, no record of the stations whose recordings are converted, and no format converted
-     * from: it loses nothing for them, its recordings come back as converted from nothing, and
-     * nothing is said.
+     * stations, no record of the stations whose recordings are converted, no format converted from
+     * and no alarms: it loses nothing for them, its recordings come back as converted from nothing,
+     * and nothing is said.
      */
     @Test
-    fun aCopyOfVersionOneLosesNothingForWhatVersionTwoAdded() = runTest {
+    fun aCopyOfVersionOneLosesNothingForWhatLaterVersionsAdded() = runTest {
         filled(favourites = 5, listEntries = 3_000)
         rawDatabase {
             execSQL(recording(1, null))
             execSQL("DROP TABLE station_edits")
             execSQL("DROP TABLE station_conversions")
+            execSQL("DROP TABLE alarms")
             execSQL("ALTER TABLE recordings DROP COLUMN converted_from")
             version = 1
         }
@@ -201,6 +205,46 @@ class DatabaseRescueTest {
         }
         assertEquals(emptyList<Rescued>(), told)
         assertOnlyTheRecordingsNoteLeft()
+    }
+
+    /**
+     * The user's alarms come back as they were, on or off, with their stations, those of a cached
+     * list among them, which nothing else of the user's refers to.
+     */
+    @Test
+    fun theUsersAlarmsComeBackWithTheirStations() = runTest {
+        filled(favourites = 5, listEntries = 3_000)
+        val weekly = alarm(1, testId(2_000)).copy(days = 0b0011111, snoozedUntil = now, snoozes = 2)
+        val once = alarm(4, testId(3)).copy(on = false, snoozeLimit = 3, playMinutes = null)
+        rawDatabase { listOf(weekly, once).forEach { insert(it) } }
+        damageLeaf("list_entries")
+
+        open().run {
+            assertEquals(listOf(weekly, once), alarmDao().alarms().first().map { it.alarm })
+            assertNotNull(stationDao().stationEntity(testId(2_000)))
+            close()
+        }
+        assertEquals(emptyList<Rescued>(), told)
+    }
+
+    /**
+     * An alarm at no time of day is lost, and the user told so with the favourites; one with
+     * choices the app does not offer is kept, with the default of each.
+     */
+    @Test
+    fun anAlarmIsLostOnlyWhenItCannotRing() = runTest {
+        filled(favourites = 5, listEntries = 3_000)
+        rawDatabase {
+            insert(alarm(1, testId(1)).copy(hour = 24))
+            insert(alarm(2, testId(1)).copy(riseSeconds = 7, snoozeMinutes = 0, playMinutes = -1))
+        }
+        damageLeaf("list_entries")
+
+        open().run {
+            assertEquals(listOf(alarm(2, testId(1))), alarmDao().alarms().first().map { it.alarm })
+            close()
+        }
+        assertEquals(listOf(Rescued(Kept.Some, Kept.All)), told)
     }
 
     /**
@@ -389,7 +433,7 @@ class DatabaseRescueTest {
             execSQL("ALTER TABLE tracks RENAME COLUMN text TO song")
             execSQL("CREATE TABLE playlists (id INTEGER PRIMARY KEY, name TEXT)")
             execSQL("UPDATE room_master_table SET identity_hash = 'a newer schema'")
-            version = 3
+            version = NEWER
         }
 
         val started = System.nanoTime()
@@ -414,7 +458,7 @@ class DatabaseRescueTest {
         rawDatabase {
             execSQL("ALTER TABLE recordings DROP COLUMN volume")
             execSQL("UPDATE room_master_table SET identity_hash = 'a newer schema'")
-            version = 3
+            version = NEWER
         }
 
         open().run {
@@ -426,6 +470,33 @@ class DatabaseRescueTest {
         assertEquals(emptyList<Rescued>(), told)
         assertOnlyTheRecordingsNoteLeft()
     }
+
+    /** An alarm that rings once at 7:30, with every choice at its default. */
+    private fun alarm(id: Long, stationId: String) =
+        AlarmEntity(id, stationId, 7, 30, 0, true, 60, 10, null, 30, false, null, 0, now)
+
+    private fun SQLiteDatabase.insert(alarm: AlarmEntity) =
+        with(alarm) {
+            execSQL(
+                "INSERT INTO alarms VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                arrayOf<Any?>(
+                    id,
+                    stationId,
+                    hour,
+                    minute,
+                    days,
+                    if (on) 1 else 0,
+                    riseSeconds,
+                    snoozeMinutes,
+                    snoozeLimit,
+                    playMinutes,
+                    if (vibrate) 1 else 0,
+                    snoozedUntil?.toEpochMilli(),
+                    snoozes,
+                    savedAt.toEpochMilli(),
+                ),
+            )
+        }
 
     private fun open() = RadioHzDatabase.build(context, { told += it }, FILE)
 
@@ -555,11 +626,11 @@ class DatabaseRescueTest {
         File(context.noBackupFilesDir, "$FILE.damaged").writeText("repair")
     }
 
-    private fun rawDatabase(block: android.database.sqlite.SQLiteDatabase.() -> Unit) =
-        android.database.sqlite.SQLiteDatabase.openDatabase(
+    private fun rawDatabase(block: SQLiteDatabase.() -> Unit) =
+        SQLiteDatabase.openDatabase(
                 file.path,
                 null,
-                android.database.sqlite.SQLiteDatabase.OPEN_READWRITE,
+                SQLiteDatabase.OPEN_READWRITE,
             )
             .use(block)
 
@@ -569,10 +640,10 @@ class DatabaseRescueTest {
      */
     private fun damageLeaf(table: String) {
         val (root, size) =
-            android.database.sqlite.SQLiteDatabase.openDatabase(
+            SQLiteDatabase.openDatabase(
                     file.path,
                     null,
-                    android.database.sqlite.SQLiteDatabase.OPEN_READONLY,
+                    SQLiteDatabase.OPEN_READONLY,
                 )
                 .use { db ->
                     val root =
@@ -626,6 +697,10 @@ class DatabaseRescueTest {
 
     private companion object {
         const val FILE = "rescue-test.db"
+
+        /** A version no build has yet. */
+        const val NEWER = 1_000
+
         val OWN_LOGO = "own-logo:" + "a".repeat(64)
 
         fun testId(n: Int) = "00000000-0000-4000-8000-%012d".format(Locale.ROOT, n)

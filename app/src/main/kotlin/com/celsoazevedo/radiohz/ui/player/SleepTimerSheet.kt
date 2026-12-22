@@ -27,8 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimeInput
-import androidx.compose.material3.TimeInputDefaults
 import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -36,7 +34,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -64,6 +61,7 @@ import com.celsoazevedo.radiohz.data.model.SLEEP_TIMER_MINUTES
 import com.celsoazevedo.radiohz.playback.LONGEST_SLEEP_TIMER
 import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.nextTimeOfDay
+import com.celsoazevedo.radiohz.ui.components.CentredTimeInput
 import com.celsoazevedo.radiohz.ui.components.ChoiceButtonGroup
 import com.celsoazevedo.radiohz.ui.components.ChoiceTiles
 import com.celsoazevedo.radiohz.ui.components.Group
@@ -71,11 +69,14 @@ import com.celsoazevedo.radiohz.ui.components.NumberDialog
 import com.celsoazevedo.radiohz.ui.components.Sheet
 import com.celsoazevedo.radiohz.ui.components.SideBySideOrElse
 import com.celsoazevedo.radiohz.ui.components.offersPause
+import com.celsoazevedo.radiohz.ui.components.rememberNow
 import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.format.TimeFormats
 import com.celsoazevedo.radiohz.ui.format.formatClock
 import com.celsoazevedo.radiohz.ui.format.formatDuration
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
+import com.celsoazevedo.radiohz.ui.navigation.Destination
+import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
 import java.time.Clock
@@ -86,7 +87,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toJavaDuration
 import kotlin.time.toKotlinDuration
-import kotlinx.coroutines.delay
 
 /** The sleep timer's lengths after a time, in minutes, before Custom (docs/playback.md). */
 internal val SLEEP_TIMER_PRESETS = listOf(15, 30, 45, 60, 90, 120)
@@ -123,10 +123,12 @@ internal fun sleepTimerUntil(now: ZonedDateTime, time: LocalTime): Duration =
 internal fun SleepTimerSheetWhenOpen(
     state: NowPlayingState?,
     model: NowPlayingViewModel,
+    navigator: Navigator,
     open: MutableState<Boolean>,
 ) {
     if (!open.value || state == null) return
-    if (state.item !is PlayerItem.LiveStation) {
+    val item = state.item
+    if (item !is PlayerItem.LiveStation) {
         SideEffect { open.value = false }
         return
     }
@@ -134,6 +136,10 @@ internal fun SleepTimerSheetWhenOpen(
         counting = state.sleepTimerCountsThroughPauses || state.status.offersPause,
         set = state.sleepTimerSet,
         model = model,
+        onSetAlarm = {
+            open.value = false
+            navigator.navigate(Destination.AlarmForm(stationId = item.station.id))
+        },
         onClose = { open.value = false },
     )
 }
@@ -143,8 +149,9 @@ internal fun SleepTimerSheetWhenOpen(
  * Material's drag handle. While the timer is [set], it shows the time left, when it stops while it
  * is [counting] (or that it holds), +5, +15 and +30 minutes, and Turn off, Change and Done;
  * otherwise, or after Change, the two ways to set it, After and At a time, with Start. Its choices
- * are kept across rotation, and after Android ends the process; it starts at After, with the length
- * the timer was last started with after a time chosen. [onClose] closes it.
+ * are kept across rotation, and after Android ends the process; under them all, Set alarm closes it
+ * and opens Add alarm with the station ([onSetAlarm]), for who falls asleep to it; it starts at
+ * After, with the length the timer was last started with after a time chosen. [onClose] closes it.
  *
  * It keeps the room of the tallest of what it can show, laid out and not drawn, so that it never
  * changes height: Material's sheet follows a change of its content's height a frame late, which
@@ -156,6 +163,7 @@ private fun SleepTimerSheet(
     counting: Boolean,
     set: Boolean,
     model: NowPlayingViewModel,
+    onSetAlarm: () -> Unit,
     onClose: () -> Unit,
 ) {
     val remembered by model.sleepTimerMinutes.collectAsStateWithLifecycle()
@@ -217,6 +225,31 @@ private fun SleepTimerSheet(
                     }
                 }
             }
+            SetAlarm(onSetAlarm)
+        }
+    }
+}
+
+/** Set alarm, a text button at the sheet's foot, whatever it shows. */
+@Composable
+private fun SetAlarm(onClick: () -> Unit) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            Modifier.fillMaxWidth().padding(horizontal = Dimens.pageMargin).padding(top = 4.dp),
+    ) {
+        TextButton(
+            onClick = onClick,
+            shapes = ButtonDefaults.shapes(),
+            contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_alarm),
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize),
+            )
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.alarms_set))
         }
     }
 }
@@ -383,29 +416,6 @@ private fun Setting(
             },
             onDismiss = { choice.askingCustom = false },
         )
-    }
-}
-
-/**
- * Material's time input for [state], centred, in its standard colours. With 12-hour times, in the
- * form Material gives a column beside the fields, in which AM and PM are each a 48 dp target as
- * wide as its text, here with nothing under them, where Material would put a switch between ways of
- * input. In the standard form AM and PM are 52 by 34 dp: too short for their text at 200% text, too
- * narrow for "a.m." and "p.m.", and PM too small a target (Material 3 1.5.0, `TimeInputImpl`).
- */
-@Composable
-internal fun CentredTimeInput(state: TimePickerState) {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        if (state.is24hour) {
-            TimeInput(state)
-        } else {
-            TimeInput(
-                state,
-                TimeInputDefaults.shapes(),
-                toggle = {},
-                colors = TimeInputDefaults.colors(),
-            )
-        }
     }
 }
 
@@ -691,21 +701,3 @@ internal fun MainButton(
  */
 private fun TimeFormats.stopsAt(now: Instant, length: Duration): String =
     time(now.plus(length.toJavaDuration()).plusSeconds(30))
-
-/**
- * The time from [clock], read again as each minute begins, so that what is worked out from it, as
- * when the timer would stop, stays current while the sheet is open.
- */
-@Composable
-private fun rememberNow(clock: Clock): Instant {
-    val now by
-        produceState(clock.instant(), clock) {
-            while (true) {
-                delay(MINUTE_MS - clock.millis() % MINUTE_MS)
-                value = clock.instant()
-            }
-        }
-    return now
-}
-
-private const val MINUTE_MS = 60_000L

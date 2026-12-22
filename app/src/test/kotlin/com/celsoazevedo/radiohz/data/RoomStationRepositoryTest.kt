@@ -1102,7 +1102,7 @@ class RoomStationRepositoryTest {
         lists.deleteAll()
 
         assertEquals(listOf(testStationId(2)), ids(1..3).filter { dao.stationEntity(it) != null })
-        dao.deleteIfUnused(testStationId(2), spare = null, alarm = null)
+        dao.deleteIfUnused(testStationId(2), spare = null)
         assertNotNull(dao.stationEntity(testStationId(2)))
     }
 

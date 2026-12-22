@@ -148,7 +148,7 @@ class RoomRecordingIndexTest {
         index.saveConversion(swept)
         index.saveConversion(never)
 
-        database.stationDao().deleteUnusedStations(null, null)
+        database.stationDao().deleteUnusedStations(null)
 
         assertEquals(null, database.stationDao().stationEntity(testStationId(1)))
         assertEquals(setOf(swept, never), index.conversions().toSet())

@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui.settings
 
+import android.icu.text.ListFormatter
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,7 +20,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -28,10 +31,12 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.IcecastStatus
 import com.celsoazevedo.radiohz.data.model.IcecastUpdate
 import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.ui.alarms.time
 import com.celsoazevedo.radiohz.ui.components.Announcement
 import com.celsoazevedo.radiohz.ui.components.ChoiceDialog
 import com.celsoazevedo.radiohz.ui.components.ConfirmDialog
@@ -165,7 +170,12 @@ fun SourcesScreen(model: SourcesViewModel, navigator: Navigator) {
     if (asked != null) {
         ConfirmDialog(
             title = stringResource(R.string.sources_delete_title),
-            text = stringResource(R.string.sources_delete_text, isolated(asked.name)),
+            text =
+                listOfNotNull(
+                        stringResource(R.string.sources_delete_text, isolated(asked.name)),
+                        alarmsDeletedToo(state.alarms[asked.id].orEmpty()),
+                    )
+                    .joinToString("\n\n"),
             confirmLabel = stringResource(R.string.sources_delete),
             onConfirm = {
                 deleting = null
@@ -367,3 +377,19 @@ private val IcecastUpdate.label: Int
             IcecastUpdate.EveryTwoWeeks -> R.string.sources_icecast_every_2_weeks
             IcecastUpdate.EveryMonth -> R.string.sources_icecast_every_month
         }
+
+/**
+ * Which [alarms] go with their station: "Its alarm at 07:00 will be deleted too."; null if none.
+ */
+@Composable
+private fun alarmsDeletedToo(alarms: List<Alarm>): String? {
+    if (alarms.isEmpty()) return null
+    val formats = rememberTimeFormats()
+    val times = alarms.map { formats.time(it.time) }
+    val locale = LocalConfiguration.current.locales[0]
+    return pluralStringResource(
+        R.plurals.alarms_deleted_with_station,
+        alarms.size,
+        ListFormatter.getInstance(locale).format(times),
+    )
+}

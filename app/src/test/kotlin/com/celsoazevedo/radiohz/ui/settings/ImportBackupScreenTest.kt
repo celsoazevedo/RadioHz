@@ -268,9 +268,10 @@ class ImportBackupScreenTest {
         compose.onNodeWithText("Cancel").performClick()
 
         clickable("Stations you added").performScrollTo().performClick()
-        listOf("Favourites", "Station edits", "Listening history", "Tracks", "Settings").forEach {
-            clickable(it).performScrollTo().performClick()
-        }
+        listOf("Favourites", "Station edits", "Alarms", "Listening history", "Tracks", "Settings")
+            .forEach {
+                clickable(it).performScrollTo().performClick()
+            }
         importButton().performScrollTo().performClick()
         compose.onNodeWithText(adds).assertIsDisplayed()
         compose.onNodeWithText("Cancel").performClick()

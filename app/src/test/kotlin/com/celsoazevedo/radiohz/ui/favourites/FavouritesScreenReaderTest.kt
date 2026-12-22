@@ -341,7 +341,7 @@ class FavouritesScreenReaderTest {
     }
 
     @Test
-    fun thePressAndHoldMenuReadsItsFiveItems() {
+    fun thePressAndHoldMenuReadsItsSixItems() {
         compose.showFavourites(graph)
         val page = heard()
 
@@ -352,6 +352,7 @@ class FavouritesScreenReaderTest {
                 "Select {click}",
                 "Play {click}",
                 "Edit station {click}",
+                "Set alarm {click}",
                 "Reorder {click}",
                 "Remove from favourites {click}",
             ),

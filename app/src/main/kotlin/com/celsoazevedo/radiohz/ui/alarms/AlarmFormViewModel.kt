@@ -1,0 +1,179 @@
+package com.celsoazevedo.radiohz.ui.alarms
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.celsoazevedo.radiohz.data.AlarmRepository
+import com.celsoazevedo.radiohz.data.StationRepository
+import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.model.StationAlarm
+import com.celsoazevedo.radiohz.playback.AlarmControls
+import com.celsoazevedo.radiohz.playback.AlarmObstacle
+import com.celsoazevedo.radiohz.ui.components.launchWrite
+import com.celsoazevedo.radiohz.ui.components.readOrNull
+import com.celsoazevedo.radiohz.ui.components.stateForPage
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** What Add alarm and Edit alarm show (docs/features/alarms.md). */
+data class AlarmFormState(
+    /**
+     * The alarm as chosen so far, with no station's ID while none is chosen; null until it is read.
+     * Its time is the one the form starts with: the time input keeps its own.
+     */
+    val alarm: Alarm? = null,
+    /** The station chosen, or null while none is, or its station is not on the device any more. */
+    val station: Station? = null,
+    /** Whether the alarm to edit could not be read. */
+    val unread: Boolean = false,
+    /** What stands in the way of alarms, as last read. */
+    val obstacles: Set<AlarmObstacle> = emptySet(),
+    /** Set once the page's work is done, and it closes. */
+    val end: AlarmFormEnd? = null,
+    /** A failed write's message, for the snackbar; null once it has shown. */
+    val message: Int? = null,
+)
+
+/** How the form ends. */
+sealed interface AlarmFormEnd {
+    /** [alarm] was saved; [first], the user's first alarm. */
+    data class Saved(val alarm: Alarm, val first: Boolean) : AlarmFormEnd
+
+    /** The alarm was deleted: [alarm], or null when it had gone already. */
+    data class Deleted(val alarm: StationAlarm?) : AlarmFormEnd
+}
+
+/**
+ * The logic of Add alarm, or, with [alarmId], of Edit alarm for the alarm with that ID. A new alarm
+ * starts with the choices of the alarm saved last, and plays the station with [stationId] when one
+ * is given. The choices are kept in [savedState], so that they come back after Android ended the
+ * app in the background.
+ */
+class AlarmFormViewModel(
+    private val alarmId: Long?,
+    private val stationId: String?,
+    private val alarms: AlarmRepository,
+    private val stations: StationRepository,
+    private val controls: AlarmControls,
+    private val savedState: SavedStateHandle = SavedStateHandle(),
+) : ViewModel() {
+    private val draft = savedState.getStateFlow<Alarm?>(DRAFT, null)
+    private val local = MutableStateFlow(AlarmFormState())
+
+    /** Whether a write runs, so that a second tap on Save does not add a second alarm. */
+    private var writing = false
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val station: Flow<Station?> =
+        draft
+            .map { it?.stationId.orEmpty() }
+            .distinctUntilChanged()
+            .flatMapLatest { id ->
+                if (id.isEmpty()) flowOf(null) else stations.station(id).catch { emit(null) }
+            }
+
+    val state: StateFlow<AlarmFormState> =
+        combine(draft, station, local) { draft, station, local ->
+                local.copy(alarm = draft, station = station)
+            }
+            .stateForPage(viewModelScope, AlarmFormState())
+
+    init {
+        if (draft.value == null) load()
+    }
+
+    /** Retry, after the alarm could not be read: reads it again. */
+    fun retry() {
+        local.update { it.copy(unread = false) }
+        load()
+    }
+
+    /** Changes one of the alarm's choices. */
+    fun change(change: (Alarm) -> Alarm) {
+        savedState[DRAFT] = change(draft.value ?: return)
+    }
+
+    /** Reads what stands in the way again: as the page shows, and on coming back from a setting. */
+    fun readObstacles() {
+        viewModelScope.launch {
+            val found = readOrNull { controls.obstacles() }.orEmpty()
+            local.update { it.copy(obstacles = found) }
+        }
+    }
+
+    /**
+     * Save: stores the alarm at [hour]:[minute], on, with any snooze over. One that cannot be
+     * stored says so, and the page stays as it is.
+     */
+    fun save(hour: Int, minute: Int) = write {
+        val alarm =
+            (draft.value ?: return@write).copy(
+                hour = hour,
+                minute = minute,
+                on = true,
+                snoozedUntil = null,
+                snoozes = 0,
+            )
+        val first = alarmId == null && alarms.alarms.first().isEmpty()
+        val id = alarms.save(alarm)
+        local.update { it.copy(end = AlarmFormEnd.Saved(alarm.copy(id = id), first)) }
+    }
+
+    /** Delete alarm: deletes it at once; the frame offers Undo. */
+    fun delete() = write {
+        val deleted = alarmId?.let { alarms.delete(it) }
+        local.update { it.copy(end = AlarmFormEnd.Deleted(deleted)) }
+    }
+
+    /** The message has shown. */
+    fun messageShown() = local.update { it.copy(message = null) }
+
+    /**
+     * The form's first choices: the alarm's when editing, or those of the alarm saved last. That
+     * one is only a start, so a read of it that fails leaves Alarm's own.
+     */
+    private fun load() {
+        viewModelScope.launch {
+            val alarm =
+                if (alarmId != null) {
+                    readOrNull { alarms.alarm(alarmId) }?.alarm
+                } else {
+                    val last = readOrNull { alarms.savedLast() } ?: NEW_ALARM
+                    last.copy(id = Alarm.NEW, stationId = stationId ?: last.stationId)
+                }
+            if (alarm == null) local.update { it.copy(unread = true) }
+            else savedState[DRAFT] = alarm
+        }
+    }
+
+    private fun write(block: suspend () -> Unit) {
+        if (writing) return
+        writing = true
+        launchWrite({ message -> local.update { it.copy(message = message) } }) {
+            try {
+                block()
+            } finally {
+                writing = false
+            }
+        }
+    }
+
+    private companion object {
+        const val DRAFT = "alarm"
+
+        /** Where the user's first alarm starts: no station, at 7 in the morning. */
+        val NEW_ALARM = Alarm(stationId = "", hour = 7, minute = 0)
+    }
+}

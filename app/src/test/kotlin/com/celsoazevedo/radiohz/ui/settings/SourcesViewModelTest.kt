@@ -49,7 +49,7 @@ class SourcesViewModelTest {
     private fun model(
         settings: SettingsRepository = graph.settings,
         savedState: SavedStateHandle = SavedStateHandle(),
-    ) = SourcesViewModel(graph.ownStations, settings, graph.icecast, savedState)
+    ) = SourcesViewModel(graph.ownStations, settings, graph.icecast, graph.alarms, savedState)
 
     /** docs/settings.md: off, Every 2 weeks, and Only on Wi-Fi off. */
     @Test

@@ -53,6 +53,7 @@ class ExportBackupScreenTest {
                     BackupType.Favourites to 12,
                     BackupType.OwnStations to 1,
                     BackupType.StationEdits to 2,
+                    BackupType.Alarms to 1,
                     BackupType.History to 340,
                     BackupType.Tracks to 1_200,
                 )
@@ -103,6 +104,7 @@ class ExportBackupScreenTest {
                 "Favourites" to "12 stations",
                 "Stations you added" to "1 station",
                 "Station edits" to "Names, logos and websites you changed",
+                "Alarms" to "1 alarm",
                 "Listening history" to "340 items",
                 "Tracks" to "1,200 songs",
             )) {
@@ -145,6 +147,7 @@ class ExportBackupScreenTest {
                 "Favourites",
                 "Stations you added",
                 "Station edits",
+                "Alarms",
                 "Listening history",
                 "Settings",
             )

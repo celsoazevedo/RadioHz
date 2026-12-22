@@ -113,12 +113,6 @@ internal constructor(
      */
     @Volatile var stationInUse: String? = null
 
-    /**
-     * The ID of the alarm's station while the alarm is on, or null; the playback graph keeps it.
-     * The sweeps of unused stations spare it as they spare [stationInUse].
-     */
-    @Volatile var alarmStation: String? = null
-
     private val gate = RefreshGate(RoomIcecastRepository.keptBackOffs(database.referenceDao()), now)
 
     /**
@@ -149,26 +143,17 @@ internal constructor(
         )
     }
 
-    private val stationLists by lazy {
-        StationLists(database, api, gate, now, alarmStation = { alarmStation }) { stationInUse }
-    }
+    private val stationLists by lazy { StationLists(database, api, gate, now) { stationInUse } }
 
     /** Built at once: building it starts ending the sessions a killed app left in progress. */
     private val historyRepository =
-        RoomHistoryRepository(
-            database,
-            scope,
-            { stationLists.deleteSearches() },
-            alarmStation = { alarmStation },
-        ) {
-            stationInUse
-        }
+        RoomHistoryRepository(database, scope, { stationLists.deleteSearches() }) { stationInUse }
 
     /** Where export and import make their temporary files: a folder of their own in the cache. */
     private val transferFolder = { File(context.cacheDir, "backup_transfer") }
 
     private val favouriteRepository by lazy {
-        RoomFavouriteRepository(database, api, { stationInUse }, { alarmStation }, now)
+        RoomFavouriteRepository(database, api, { stationInUse }, now)
     }
 
     /**
@@ -209,7 +194,7 @@ internal constructor(
 
     /** The whole index, for the recorder; screens get it as a [RecordingRepository]. */
     val recordings: RecordingIndex by lazy {
-        RoomRecordingIndex(database, { stationInUse }, { alarmStation }) {
+        RoomRecordingIndex(database, { stationInUse }) {
             File(
                 context.noBackupFilesDir,
                 RadioHzDatabase.FILE_NAME + DamagedDatabase.LOOK_FOR_RECORDINGS,
@@ -225,7 +210,10 @@ internal constructor(
         )
     }
 
-    val alarms: AlarmRepository by lazy { TODO("The alarms' table") }
+    /** The user's alarms. */
+    val alarms: AlarmRepository by lazy {
+        RoomAlarmRepository(database, { stationInUse }, now)
+    }
 
     /** The Icecast directory's list, downloaded only while the app's window is on screen. */
     val icecast: IcecastRepository
@@ -287,15 +275,11 @@ internal constructor(
 
     /**
      * Keep history (docs/data.md, retention): deletes the sessions and tracks older than it keeps,
-     * whether History is on or off. A storage failure leaves them for the next start. The alarm's
-     * station is known from here on, so that this and the pruning after it spare it, before the
-     * playback graph reads the alarm too.
+     * whether History is on or off. A storage failure leaves them for the next start.
      */
     private suspend fun deleteHistoryNotKept() {
         try {
-            val read = settings.settings.first()
-            read.alarm.let { if (it.on && alarmStation == null) alarmStation = it.stationId }
-            read.keepHistory.cutoff(PhoneClock)?.let {
+            settings.settings.first().keepHistory.cutoff(PhoneClock)?.let {
                 historyRepository.deleteOlderThan(it)
             }
         } catch (e: Exception) {

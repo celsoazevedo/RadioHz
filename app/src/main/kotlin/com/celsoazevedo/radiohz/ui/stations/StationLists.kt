@@ -68,9 +68,9 @@ import kotlin.math.roundToInt
  *
  * Press and hold, right-click, the keyboard's menu key and screen readers' "Open menu" open its
  * menu, as a favourite's opens (docs/features/stations.md, actions): Play; Edit station, which
- * calls [onEdit]; and Add to favourites or Remove from favourites, as the heart does, while the
- * heart shows. Remove from favourites is in a section of its own, in the error colour, as in
- * Favourites.
+ * calls [onEdit]; Set alarm, which calls [onSetAlarm]; and Add to favourites or Remove from
+ * favourites, as the heart does, while the heart shows. Remove from favourites is in a section of
+ * its own, in the error colour, as in Favourites.
  */
 @Composable
 private fun StationsPageRow(
@@ -78,6 +78,7 @@ private fun StationsPageRow(
     favouriteIds: Set<String>?,
     playing: Boolean,
     onEdit: (Station) -> Unit,
+    onSetAlarm: (Station) -> Unit,
     showSource: Boolean = false,
     beside: Station? = null,
 ) {
@@ -124,6 +125,9 @@ private fun StationsPageRow(
                         ),
                         entry(stringResource(R.string.edit_station), R.drawable.ic_edit) {
                             onEdit(station)
+                        },
+                        entry(stringResource(R.string.alarms_set), R.drawable.ic_alarm) {
+                            onSetAlarm(station)
                         },
                         if (isFavourite == false) {
                             entry(
@@ -199,7 +203,7 @@ private fun stationBeside(index: Int, count: Int): Int? =
  * [StationGrid], one group. [section] keeps this section's items apart from the others', since a
  * station can be in more than one; the station with [playingStationId] is marked in each. They come
  * and go as the home page's items do ([movesInTheList]). A row's menu's Edit station calls
- * [onEdit].
+ * [onEdit], and its Set alarm [onSetAlarm].
  */
 fun LazyGridScope.sectionStations(
     section: Any,
@@ -207,6 +211,7 @@ fun LazyGridScope.sectionStations(
     favouriteIds: Set<String>?,
     playingStationId: String?,
     onEdit: (Station) -> Unit,
+    onSetAlarm: (Station) -> Unit,
 ) {
     itemsIndexed(
         stations,
@@ -220,6 +225,7 @@ fun LazyGridScope.sectionStations(
                 favouriteIds,
                 playing = station.id == playingStationId,
                 onEdit = onEdit,
+                onSetAlarm = onSetAlarm,
                 beside = beside,
             )
         }
@@ -236,7 +242,7 @@ fun LazyGridScope.sectionStations(
  * shows under "No stations found". [showSource] is set for the search results, the one list whose
  * saved stations show where they came from. The station with [playingStationId] is marked; each row
  * is given only whether it is that station, so a new playing station recomposes only the rows it
- * changes. A row's menu's Edit station calls [onEdit].
+ * changes. A row's menu's Edit station calls [onEdit], and its Set alarm [onSetAlarm].
  */
 @Composable
 fun PagedStations(
@@ -244,6 +250,7 @@ fun PagedStations(
     favouriteIds: Set<String>?,
     playingStationId: String?,
     onEdit: (Station) -> Unit,
+    onSetAlarm: (Station) -> Unit,
     modifier: Modifier = Modifier,
     state: LazyGridState = rememberLazyGridState(),
     header: (@Composable () -> Unit)? = null,
@@ -284,6 +291,7 @@ fun PagedStations(
                                 favouriteIds,
                                 playing = station.id == playingStationId,
                                 onEdit = onEdit,
+                                onSetAlarm = onSetAlarm,
                                 showSource = showSource,
                                 beside = beside,
                             )

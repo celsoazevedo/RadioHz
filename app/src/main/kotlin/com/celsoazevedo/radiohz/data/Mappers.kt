@@ -1,5 +1,7 @@
 package com.celsoazevedo.radiohz.data
 
+import com.celsoazevedo.radiohz.data.db.AlarmEntity
+import com.celsoazevedo.radiohz.data.db.AlarmRow
 import com.celsoazevedo.radiohz.data.db.FavouriteRow
 import com.celsoazevedo.radiohz.data.db.RecordingRow
 import com.celsoazevedo.radiohz.data.db.SessionRow
@@ -7,6 +9,7 @@ import com.celsoazevedo.radiohz.data.db.StationConversionEntity
 import com.celsoazevedo.radiohz.data.db.StationEntity
 import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.db.TrackRow
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Favourite
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
@@ -15,9 +18,12 @@ import com.celsoazevedo.radiohz.data.model.Session
 import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.data.model.SourceFormat
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.data.model.Track
+import java.time.DayOfWeek
+import java.time.Instant
 import kotlin.time.Duration.Companion.milliseconds
 
 /* Rows as stored, turned into the model types screens and the player use, and back. */
@@ -84,6 +90,46 @@ internal fun StationConversionEntity.toModel() =
 
 internal fun StationConversion.toEntity() =
     StationConversionEntity(stationId, changesFormat, changeMessages, conversionMessages)
+
+internal fun AlarmRow.toModel() = StationAlarm(alarm.toModel(), station.toModel())
+
+internal fun AlarmEntity.toModel() =
+    Alarm(
+        id = id,
+        stationId = stationId,
+        hour = hour,
+        minute = minute,
+        days = DayOfWeek.entries.filter { days and dayBit(it) != 0 }.toSet(),
+        on = on,
+        riseSeconds = riseSeconds,
+        snoozeMinutes = snoozeMinutes,
+        snoozeLimit = snoozeLimit,
+        playMinutes = playMinutes,
+        vibrate = vibrate,
+        snoozedUntil = snoozedUntil,
+        snoozes = snoozes,
+    )
+
+internal fun Alarm.toEntity(savedAt: Instant) =
+    AlarmEntity(
+        id = id,
+        stationId = stationId,
+        hour = hour,
+        minute = minute,
+        days = days.sumOf(::dayBit),
+        on = on,
+        riseSeconds = riseSeconds,
+        snoozeMinutes = snoozeMinutes,
+        snoozeLimit = snoozeLimit,
+        playMinutes = playMinutes,
+        vibrate = vibrate,
+        snoozedUntil = snoozedUntil,
+        snoozes = snoozes,
+        savedAt = savedAt,
+    )
+
+/** The bit of [day] in the `days` column of an alarm: Monday's the lowest. */
+private fun dayBit(day: DayOfWeek): Int = 1 shl day.ordinal
 
 /**
  * The `format` column's value for [format], the file's extension: `mp3`, `aac`, `opus`, `ogg` or

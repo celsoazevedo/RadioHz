@@ -45,7 +45,7 @@ class LanguageChangeDeviceTest {
         Locale.setDefault(Locale.forLanguageTag("ja-JP"))
         open().run {
             assertEquals(listOf("ok"), integrityCheck())
-            stationDao().deleteUnusedStations(null, null)
+            stationDao().deleteUnusedStations(null)
             stationDao().upsert(NAMES.mapIndexed { i, name -> station("s$i", "$name 2") }.take(1))
 
             assertEquals(listOf("ok"), integrityCheck())

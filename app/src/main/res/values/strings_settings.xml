@@ -176,9 +176,16 @@
     <string name="backup_type_station_edits">Station edits</string>
     <!-- Under "Station edits" on the backup pages: what that type holds. -->
     <string name="backup_type_station_edits_detail">Names, logos and websites you changed</string>
+    <string name="backup_type_alarms">Alarms</string>
     <string name="backup_type_history">Listening history</string>
     <string name="backup_type_tracks">Tracks</string>
     <string name="backup_type_settings">Settings</string>
+    <!-- Under Alarms on the backup pages: how many alarms there are, on and off. %1$s: how many,
+         for example "3". -->
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s alarm</item>
+        <item quantity="other">%1$s alarms</item>
+    </plurals>
     <!-- Under Listening history on the backup pages: how many listening sessions there are, each
          an item of History › Listening. %1$s: how many, for example "340". -->
     <plurals name="backup_history_items">
@@ -378,7 +385,7 @@
     <string name="help_not_recordable_title">Stations that cannot be recorded</string>
     <string name="help_not_recordable">Most stations can be recorded. A few use a format this device cannot handle, and Now playing says so.</string>
     <string name="help_backup_title">Backups</string>
-    <string name="help_backup">Settings › Export backup saves your favourites, the stations you added, your history and your settings to a file. Use Import backup, on this device or a new one, to bring them back. Recordings are not included.</string>
+    <string name="help_backup">Settings › Export backup saves your favourites, the stations you added, your alarms, your history and your settings to a file. Use Import backup, on this device or a new one, to bring them back. Recordings are not included.</string>
     <string name="help_exit_title">Exit</string>
     <string name="help_exit">Exit, in the menu, stops the radio and any recording, and closes the app. If you leave the app any other way, the radio keeps playing.</string>
 
