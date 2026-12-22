@@ -23,11 +23,16 @@ Links (a station's website, Radio Browser, the source code) open in your browser
 |---|---|
 | Internet access | To reach the services above |
 | Network state | To wait for the network instead of failing, and to tell Wi-Fi apart for the Icecast directory |
-| Keep the device awake | So playback and recording continue with the screen off |
-| Foreground service (media playback) | So the station keeps playing while you use other apps |
+| Keep the device awake | So playback, recording and alarms continue with the screen off |
+| Foreground service (media playback) | So the station keeps playing while you use other apps, and an alarm while it rings |
+| Exact alarms (Android's Alarms & reminders) | To ring your alarms on time |
+| Run at start-up | To set your alarms again after the device restarts |
+| Notifications | To show an alarm as it rings, with Snooze and Stop, and to tell you of a missed one. Asked for only once you save an alarm |
+| Full-screen notifications | To show an alarm over the lock screen as it rings |
+| Vibration | For an alarm you set to vibrate |
 | A permission the app defines for itself | Added by Android's libraries, so that other apps cannot call the app's own receivers |
 
-The app asks for no location, storage, microphone, contacts or notification permission.
+The app asks for no location, storage, microphone or contacts permission.
 
 ## What is stored on the device
 
