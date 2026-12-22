@@ -22,10 +22,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -144,7 +147,14 @@ private fun Form(
     val time = rememberTimePickerState(initialHour = alarm.hour, initialMinute = alarm.minute)
     var open by rememberSaveable { mutableStateOf<AlarmChoice?>(null) }
 
-    CentredTimeInput(time)
+    // Material's time input takes the focus as it is composed, which would raise the keyboard over
+    // the form as it opens and each time it comes back: it can take it once it is there.
+    var there by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withFrameNanos {}
+        there = true
+    }
+    Box(Modifier.focusProperties { canFocus = there }) { CentredTimeInput(time) }
     GroupHeader(stringResource(R.string.alarms_days), overGroup = true)
     DayButtons(alarm.days) { day, on ->
         model.change { it.copy(days = if (on) it.days + day else it.days - day) }
@@ -340,6 +350,8 @@ private fun DayButtons(chosen: Set<DayOfWeek>, onChange: (DayOfWeek, Boolean) ->
                             IconButtonDefaults.filledIconToggleButtonColors(
                                 containerColor = colours.surfaceContainerHighest,
                                 contentColor = colours.onSurfaceVariant,
+                                checkedContainerColor = colours.primary,
+                                checkedContentColor = colours.onPrimary,
                             ),
                         modifier = Modifier.semantics { contentDescription = full },
                     ) {

@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.ui.alarms
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -161,7 +162,7 @@ private fun Stations(
 }
 
 /** The room of the results' state, under what is listed over it. */
-private val ResultsState = Modifier.padding(vertical = 24.dp)
+private val ResultsState = Modifier.fillMaxWidth().padding(vertical = 24.dp)
 
 /** Those of the stations whose names hold [query], or all while nothing is typed. */
 private fun List<Station>.holding(query: String): List<Station> =

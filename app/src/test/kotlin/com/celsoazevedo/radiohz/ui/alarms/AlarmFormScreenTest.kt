@@ -67,7 +67,7 @@ class AlarmFormScreenTest {
         compose.onNode(hasSetTextAction() and hasText("30")).performTextReplacement("15")
         tap(hasContentDescription("Monday"))
         tap(hasContentDescription("Friday"))
-        choose("Snooze", "5 minutes")
+        choose("Snooze", "5\u00A0minutes")
         choose("Snooze at most", "3 times")
         choose("Volume rises over", "Off")
         tap(hasText("Vibrate"))
