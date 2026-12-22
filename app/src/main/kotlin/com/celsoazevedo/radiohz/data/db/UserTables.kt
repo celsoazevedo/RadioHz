@@ -186,10 +186,11 @@ data class StationEditEntity(
  * [hour]:[minute] on each of [days], one bit a day from Monday's, the lowest, to Sunday's, or once
  * when it is 0. [snoozeLimit] is null for no limit and [playMinutes] until the user stops it.
  * [snoozedUntil] is when it rings again while it is snoozed, and [snoozes] how often it has been
- * since it rang at its own time. [savedAt] is when the user last saved it: a new alarm starts with
- * the choices of the one saved last. Its ID is never given to another alarm, so a late write for
- * one that has gone changes none. It refers to its station with a foreign key that forbids deleting
- * the station while the alarm is there, on or off.
+ * since it rang at its own time. [savedAt] is when the user last saved it or turned it on: a new
+ * alarm starts with the choices of the last of them, and one saved while it rings is told by it.
+ * Its ID is never given to another alarm, so a late write for one that has gone changes none. It
+ * refers to its station with a foreign key that forbids deleting the station while the alarm is
+ * there, on or off.
  */
 @Entity(
     tableName = "alarms",

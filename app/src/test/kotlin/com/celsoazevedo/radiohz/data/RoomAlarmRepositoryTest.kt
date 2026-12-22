@@ -73,8 +73,8 @@ class RoomAlarmRepositoryTest {
         assertEquals(first, repository.save(snoozed.copy(stationId = testStationId(2), hour = 9)))
 
         val saved = alarm(2, hour = 9).copy(id = first)
-        assertEquals(saved, repository.alarm(first)?.alarm)
-        assertEquals(saved, repository.savedLast())
+        assertEquals(saved, repository.alarm(first)?.alarm?.asChosen())
+        assertEquals(saved, repository.savedLast()?.asChosen())
         // Nothing else needs the station it had.
         assertNull(stations.stationEntity(testStationId(1)))
     }
@@ -105,14 +105,38 @@ class RoomAlarmRepositoryTest {
             repository.rang(id)
         }
 
-        assertEquals(alarm(1).copy(id = once, on = false), repository.alarm(once)?.alarm)
+        assertEquals(
+            alarm(1).copy(id = once, on = false),
+            repository.alarm(once)?.alarm?.asChosen(),
+        )
         assertEquals(
             alarm(1).copy(id = weekly, days = setOf(DayOfWeek.FRIDAY)),
-            repository.alarm(weekly)?.alarm,
+            repository.alarm(weekly)?.alarm?.asChosen(),
         )
         repository.setOn(weekly, false)
         repository.rang(weekly)
         assertEquals(false, repository.alarm(weekly)?.alarm?.on)
+    }
+
+    /** Turning it on counts as saving it; a snooze, its end and turning it off do not. */
+    @Test
+    fun anAlarmKeepsWhenItWasSavedOrTurnedOnLast() = runTest {
+        store(1)
+        val id = repository.save(alarm(1))
+        val saved = time.now
+        suspend fun savedAt() = repository.alarm(id)?.alarm?.savedAt
+        assertEquals(saved, savedAt())
+
+        time.advance(Duration.ofMinutes(1))
+        repository.snoozed(id, time.now)
+        repository.rang(id)
+        repository.setOn(id, false)
+        assertEquals(saved, savedAt())
+
+        repository.setOn(id, true)
+        assertEquals(time.now, savedAt())
+        repository.restore(checkNotNull(repository.delete(id)))
+        assertEquals(time.now, savedAt())
     }
 
     /** Undo puts back the alarm and its station's row, as its source had it, not as edited. */
@@ -201,7 +225,10 @@ class RoomAlarmRepositoryTest {
     private suspend fun store(vararg stationNumbers: Int) =
         stations.upsert(stationNumbers.map { stationRow(it) })
 
-    private suspend fun stored() = repository.alarms.first().map { it.alarm }
+    private suspend fun stored() = repository.alarms.first().map { it.alarm.asChosen() }
+
+    /** Without when it was saved. */
+    private fun Alarm.asChosen() = copy(savedAt = null)
 
     private fun alarm(station: Int, hour: Int = 7, minute: Int = 30) =
         Alarm(stationId = testStationId(station), hour = hour, minute = minute)

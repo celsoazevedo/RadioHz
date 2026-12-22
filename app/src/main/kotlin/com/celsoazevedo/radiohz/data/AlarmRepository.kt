@@ -17,7 +17,10 @@ interface AlarmRepository {
     /** The alarm with [id], or null once it has gone. */
     suspend fun alarm(id: Long): StationAlarm?
 
-    /** The alarm saved last, whose choices a new one starts with, or null when there is none. */
+    /**
+     * The alarm saved or turned on last, whose choices a new one starts with, or null when there is
+     * none.
+     */
     suspend fun savedLast(): Alarm?
 
     /**
@@ -27,7 +30,10 @@ interface AlarmRepository {
      */
     suspend fun save(alarm: Alarm): Long
 
-    /** Turns the alarm with [id] on or off, which ends any snooze. */
+    /**
+     * Turns the alarm with [id] on or off, which ends any snooze. Turning it on counts as saving it
+     * ([Alarm.savedAt]).
+     */
     suspend fun setOn(id: Long, on: Boolean)
 
     /** Deletes the alarm with [id] and returns it for Undo; null if there is none. */
@@ -41,7 +47,8 @@ interface AlarmRepository {
 
     /**
      * The alarm with [id] has rung and is over, or was missed: its snooze and the count of them
-     * end, and an alarm for once is turned off.
+     * end, and an alarm for once is turned off. Not for an alarm saved or turned on since it rang
+     * ([Alarm.savedAt]): that one is still to ring.
      */
     suspend fun rang(id: Long)
 }

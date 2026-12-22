@@ -1,315 +1,275 @@
 package com.celsoazevedo.radiohz.playback
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
-import android.media.Ringtone
-import android.media.RingtoneManager
-import android.media.ToneGenerator
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.PowerManager
+import android.os.SystemClock
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
-import com.celsoazevedo.radiohz.data.SettingsRepository
-import com.celsoazevedo.radiohz.data.model.TrialAlarm
-import java.time.Instant
-import kotlin.coroutines.cancellation.CancellationException
+import com.celsoazevedo.radiohz.data.model.Alarm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-
-/** Snooze rings again this long after it is pressed. */
-internal const val SNOOZE_MS = 10 * 60_000L
-
-/** Ringing stops by itself after this long. */
-internal const val LONGEST_RING_MS = 30 * 60_000L
 
 /** Without the station's sound this long after the alarm, the phone's alarm sound rings. */
 internal const val NO_SOUND_FALLBACK_MS = 45_000L
 
 /**
- * With the player reconnecting, waiting for the network or failed this long while ringing, the
- * phone's alarm sound rings.
+ * With the player reconnecting or waiting for the network this long after the station has sounded,
+ * the phone's alarm sound rings.
  */
 internal const val STUCK_FALLBACK_MS = 20_000L
 
 /** While ringing, the player tries again this long after it stopped with an error. */
 internal const val RETRY_AFTER_ERROR_MS = 5_000L
 
-/** How long after the alarm the playback service must be in the foreground. */
-internal const val FOREGROUND_CHECK_MS = 10_000L
+/** With no call, an alarm silenced this long by another app sounds again. */
+internal const val RETAKE_FOCUS_MS = 30_000L
 
-/** The longest the alarm's own wake lock is held: until the station plays or the fallback rings. */
-internal const val RING_WAKE_LOCK_MS = NO_SOUND_FALLBACK_MS + 15_000L
+/** How loud an alarm whose volume rises starts, of the alarm volume. */
+internal const val QUIETEST = 0.1f
+
+private const val LOOK_AGAIN_MS = 5_000L
+private const val VOLUME_STEP_MS = 500L
 
 /**
- * Rings the one alarm (docs/features/alarm.md, docs/playback.md, the alarm): plays its station on
- * Android's alarm stream, holding audio focus itself, and rings the phone's own alarm sound in its
- * place while the station gives no sound ([NO_SOUND_FALLBACK_MS], [STUCK_FALLBACK_MS]), until the
- * station's sound comes. Stop, Snooze, the user's pause, Close, another station chosen, a lasting
- * loss of audio focus, or [LONGEST_RING_MS] end the ringing; the player's sound is then media
- * again. Everything runs on the main thread.
+ * The sound of one alarm as it rings (docs/playback.md, alarms): its station on Android's alarm
+ * stream, or the phone's alarm sound ([PhoneSound]) while the station gives none, both rising to
+ * the alarm volume over the alarm's time, with vibration if the alarm has it, also while a call
+ * silences it. It holds audio focus itself, since Media3 handles it only for media, and tells
+ * [listener] what happens. `Alarms` decides when it starts and ends. Everything runs on the main
+ * thread, on the clock of the phone awake, which `Alarms` keeps it.
  */
 @OptIn(UnstableApi::class)
-internal class AlarmRinger(
-    private val context: Context,
-    private val player: ExoRadioPlayer,
-    private val settings: SettingsRepository,
-    private val schedule: () -> Unit,
-    private val scope: CoroutineScope,
-) {
-    private val mutableRinging = MutableStateFlow(false)
+internal class AlarmRinger(private val context: Context, private val listener: Listener) {
+    interface Listener {
+        /** The station or the phone's sound sounds, [phone] says which; it can change. */
+        fun onSound(phone: Boolean)
 
-    /** Whether the alarm rings now: the notification shows Snooze and Stop in place of Close. */
-    val ringing: StateFlow<Boolean> = mutableRinging.asStateFlow()
+        /**
+         * The user paused the station, closed it or chose something else to play: the alarm is
+         * answered.
+         */
+        fun onAnswered()
+    }
 
     private val handler = Handler(Looper.getMainLooper())
     private val audio = context.getSystemService(AudioManager::class.java)
-    private val wakeLock =
-        context
-            .getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, RING_WAKE_LOCK_TAG)
-            .apply { setReferenceCounted(false) }
+    private val vibrator = context.getSystemService(Vibrator::class.java)
 
-    private var ringJob: Job? = null
-    private var fallback: Fallback? = null
-    private var muted = false
+    private var alarm: Alarm? = null
+    private var player: ExoRadioPlayer? = null
+    private var follower: Job? = null
+    private var phone: PhoneSound? = null
+    private var startedMs = 0L
 
-    private val focusRequest =
+    /** Whether another app, as a call, has the sound; since when, or since the call's end. */
+    private var silenced = false
+    private var silencedSinceMs = 0L
+
+    private val focus =
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(ALARM_AUDIO.platformAudioAttributes)
+            .setAcceptsDelayedFocusGain(true)
             .setOnAudioFocusChangeListener(::onFocusChange, handler)
             .build()
 
-    private val noSound = Runnable { startFallback() }
-    private val stuck = Runnable { startFallback() }
-    private val retry = Runnable { player.play() }
-    private val longest = Runnable { stop(snooze = false) }
-    private val foregroundCheck = Runnable {
-        if (!playbackServiceInForeground(context)) startFallback()
-    }
+    private val noSound = Runnable { startPhone() }
+    private val stuck = Runnable { startPhone() }
+    private val retry = Runnable { player?.play() }
+    private val rise = Runnable { showVolume() }
+    private val lookAgain = Runnable { whileSilenced() }
 
     /**
-     * The alarm clock's ring: wakes the phone and plays the alarm's station, called by the alarm's
-     * receiver on the main thread, within the time Android lets an alarm start a foreground
-     * service. The wake lock keeps the phone awake while the settings and the station are read.
+     * Rings [alarm], which began [sinceMs] ago: its station with [player], followed in [scope], or
+     * with null the phone's alarm sound alone.
      */
-    fun ring() {
-        if (mutableRinging.value) endRinging()
-        wakeLock.acquire(RING_WAKE_LOCK_MS)
-        ringJob?.cancel()
-        ringJob = scope.launch {
-            val alarm =
-                try {
-                    settings.settings.first().alarm
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    null
-                }
-            val id = alarm?.stationId?.takeIf { alarm.on }
-            if (id == null) {
-                wakeLock.release()
-                return@launch
-            }
-            nextAfterRing(alarm)
-            schedule()
-            start(id)
+    fun start(alarm: Alarm, player: ExoRadioPlayer?, scope: CoroutineScope?, sinceMs: Long = 0) {
+        clear(next = player)
+        this.alarm = alarm
+        this.player = player
+        startedMs = SystemClock.elapsedRealtime() - sinceMs
+        if (alarm.vibrate) vibrate()
+        if (player == null || scope == null) {
+            takeFocus()
+            return startPhone()
         }
-    }
-
-    /**
-     * After it rings, a snooze is spent and an alarm for once is turned off; a repeating alarm is
-     * then set for its next day ([schedule]), since a write that changes nothing sets nothing.
-     */
-    private suspend fun nextAfterRing(alarm: TrialAlarm) {
-        try {
-            settings.update {
-                it.copy(
-                    alarm = it.alarm.copy(on = alarm.days.isNotEmpty(), snoozedUntil = null),
-                )
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            // The alarm rings whatever the write does.
-        }
-    }
-
-    private suspend fun start(id: String) {
-        mutableRinging.value = true
-        muted = false
         player.setSleepTimer(null)
         player.ringOnAlarmStream(true)
-        audio.requestAudioFocus(focusRequest)
-        player.playStation(id)
+        takeFocus()
+        player.playStation(alarm.stationId)
         handler.postDelayed(noSound, NO_SOUND_FALLBACK_MS)
-        handler.postDelayed(foregroundCheck, FOREGROUND_CHECK_MS)
-        handler.postDelayed(longest, LONGEST_RING_MS)
-        follow(id)
+        follower = scope.launch { follow(player, alarm.stationId) }
     }
 
     /**
-     * Follows the player while ringing: the station's sound ends the fallback; reconnecting,
-     * waiting for the network or an error held too long starts it, and after an error the player
-     * tries again. Once the station has loaded, the user's pause, Close, or another item loaded
-     * ends the ringing.
+     * Ends the sound: the phone's stops, and the player's is media again, playing on if it plays,
+     * with audio focus of its own.
      */
-    private suspend fun follow(id: String) {
+    fun stop() {
+        if (alarm == null) return
+        clear(next = null)
+        audio.abandonAudioFocusRequest(focus)
+    }
+
+    /** Ends what rings; a player that rings [next] stays on the alarm stream. */
+    private fun clear(next: ExoRadioPlayer?) {
+        alarm = null
+        follower?.cancel()
+        follower = null
+        handler.removeCallbacksAndMessages(null)
+        stopPhone()
+        if (player !== next) player?.ringOnAlarmStream(false)
+        player = null
+        silenced = false
+        vibrator.cancel()
+    }
+
+    /**
+     * Follows the player: the station's sound ends the phone's. The phone's starts at once when the
+     * station cannot come, without a network or after an error, and when a station that has sounded
+     * stays away; after an error the player tries again. Once the station has loaded, the user's
+     * pause, Close or another item loaded answers the alarm.
+     */
+    private suspend fun follow(player: ExoRadioPlayer, id: String) {
         var loaded = false
+        var sounded = false
         player.state.collect { state ->
             val here = (state.item as? PlayerItem.LiveStation)?.station?.id == id
-            if (here && player.wantsToPlay.value) loaded = true
+            if (here && (player.wantsToPlay.value || state.status == PlayerStatus.Error)) {
+                loaded = true
+            }
             if (
                 loaded &&
                     (!here || state.status == PlayerStatus.Paused && !player.wantsToPlay.value)
             ) {
-                return@collect stop(snooze = false, pause = false)
+                return@collect listener.onAnswered()
             }
-            if (!here) return@collect
+            if (!loaded) return@collect
             when (state.status) {
                 PlayerStatus.Playing -> {
+                    sounded = true
                     handler.removeCallbacks(noSound)
                     handler.removeCallbacks(stuck)
-                    stopFallback()
-                    if (wakeLock.isHeld) wakeLock.release()
+                    stopPhone()
+                    listener.onSound(phone = false)
                 }
                 PlayerStatus.Reconnecting,
-                PlayerStatus.WaitingForNetwork,
+                PlayerStatus.WaitingForNetwork ->
+                    if (!sounded) startPhone()
+                    else if (!handler.hasCallbacks(stuck)) {
+                        handler.postDelayed(stuck, STUCK_FALLBACK_MS)
+                    }
                 PlayerStatus.Error -> {
-                    if (!handler.hasCallbacks(stuck)) handler.postDelayed(stuck, STUCK_FALLBACK_MS)
-                    if (state.status == PlayerStatus.Error && !handler.hasCallbacks(retry)) {
+                    startPhone()
+                    if (!handler.hasCallbacks(retry)) {
                         handler.postDelayed(retry, RETRY_AFTER_ERROR_MS)
                     }
                 }
                 PlayerStatus.Connecting,
-                PlayerStatus.Paused -> handler.removeCallbacks(stuck)
+                PlayerStatus.Paused -> Unit
             }
         }
-    }
-
-    /**
-     * Ends the ringing: Stop, or with [snooze] Snooze, which rings again in [SNOOZE_MS]. With
-     * [pause], the station stops too; the user's own pause, Close or another station has already
-     * done what it does.
-     */
-    fun stop(snooze: Boolean, pause: Boolean = true) {
-        if (!mutableRinging.value) return
-        if (pause) player.pause()
-        endRinging()
-        if (snooze) {
-            val until = Instant.now().toEpochMilli() + SNOOZE_MS
-            scope.launch {
-                try {
-                    settings.update {
-                        it.copy(alarm = it.alarm.copy(on = true, snoozedUntil = until))
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    // Nothing to tell: the snooze is lost, as the ringing has ended.
-                }
-            }
-        }
-    }
-
-    private fun endRinging() {
-        mutableRinging.value = false
-        ringJob?.cancel()
-        ringJob = null
-        handler.removeCallbacksAndMessages(null)
-        stopFallback()
-        player.ringOnAlarmStream(false)
-        audio.abandonAudioFocusRequest(focusRequest)
-        if (wakeLock.isHeld) wakeLock.release()
-    }
-
-    /**
-     * Audio focus while ringing: lost for a while, as to a call or another alarm, the sound is
-     * silenced until it comes back; lost for good, as to another app's music, the ringing ends.
-     * Neither starts the fallback.
-     */
-    private fun onFocusChange(change: Int) {
-        when (change) {
-            AudioManager.AUDIOFOCUS_LOSS -> stop(snooze = false)
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> mute(true)
-            AudioManager.AUDIOFOCUS_GAIN -> mute(false)
-        }
-    }
-
-    private fun mute(on: Boolean) {
-        muted = on
-        player.muteForFocusLoss(on)
-        fallback?.mute(on)
     }
 
     /** Rings the phone's alarm sound in the station's place, until its sound comes. */
-    private fun startFallback() {
-        if (!mutableRinging.value || fallback != null) return
-        fallback = Fallback(context).also { it.mute(muted) }
-        if (wakeLock.isHeld) wakeLock.release()
+    private fun startPhone() {
+        if (alarm == null || phone != null) return
+        phone = PhoneSound(context)
+        showVolume()
+        listener.onSound(phone = true)
     }
 
-    private fun stopFallback() {
-        fallback?.stop()
-        fallback = null
+    private fun stopPhone() {
+        phone?.stop()
+        phone = null
+    }
+
+    /** Sets the volume for now, and again until it has risen. */
+    private fun showVolume() {
+        val alarm = alarm ?: return
+        handler.removeCallbacks(rise)
+        val sinceMs = SystemClock.elapsedRealtime() - startedMs
+        val volume = if (silenced) 0f else risen(sinceMs, alarm.riseSeconds)
+        player?.setAlarmVolume(volume)
+        phone?.volume = volume
+        if (volume < 1f && !silenced) handler.postDelayed(rise, VOLUME_STEP_MS)
+    }
+
+    /**
+     * Takes audio focus. During a call Android refuses it or gives it once the call ends, and the
+     * alarm is silent until then. Refused for any other reason, it sounds all the same.
+     */
+    private fun takeFocus() {
+        val given = audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        silence(!given && inCall())
+    }
+
+    /**
+     * Another app takes the sound, for a while or for good: the alarm is silent until it gives it
+     * back, and never ends for it. A sound that only asks others to be quieter changes nothing.
+     */
+    private fun onFocusChange(change: Int) {
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> silence(true)
+            AudioManager.AUDIOFOCUS_GAIN -> silence(false)
+        }
+    }
+
+    private fun silence(on: Boolean) {
+        silenced = on
+        handler.removeCallbacks(lookAgain)
+        if (on) {
+            silencedSinceMs = SystemClock.elapsedRealtime()
+            handler.postDelayed(lookAgain, LOOK_AGAIN_MS)
+        }
+        showVolume()
+    }
+
+    /**
+     * No app may keep the alarm silent but a call: [RETAKE_FOCUS_MS] after another took the sound,
+     * or after a call ended without giving it back, the alarm takes it again.
+     */
+    private fun whileSilenced() {
+        val nowMs = SystemClock.elapsedRealtime()
+        if (inCall()) silencedSinceMs = nowMs
+        if (nowMs - silencedSinceMs >= RETAKE_FOCUS_MS) takeFocus()
+        else handler.postDelayed(lookAgain, LOOK_AGAIN_MS)
+    }
+
+    private fun inCall() = audio.mode != AudioManager.MODE_NORMAL
+
+    private fun vibrate() {
+        val pattern = VibrationEffect.createWaveform(longArrayOf(0, 500, 1_000), /* repeat= */ 0)
+        if (Build.VERSION.SDK_INT >= 33) {
+            vibrator.vibrate(
+                pattern,
+                VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM),
+            )
+        } else {
+            @Suppress("DEPRECATION") // Its replacement came with Android 13.
+            vibrator.vibrate(
+                pattern,
+                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build(),
+            )
+        }
     }
 }
 
 /**
- * The phone's alarm sound, looping on the alarm stream: the one chosen in Android's settings, or
- * the first of the phone's own alarm sounds when that is None, or, on a phone without any, a tone
- * Android makes.
+ * How loud an alarm is [sinceMs] after it began, from 0 to 1 of the alarm volume, when its volume
+ * takes [riseSeconds] to rise: slowly at first, as the ear hears it even.
  */
-private class Fallback(context: Context) {
-    private val ringtone: Ringtone? =
-        listOfNotNull(
-                RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM),
-                firstAlarmSound(context),
-            )
-            .firstNotNullOfOrNull { RingtoneManager.getRingtone(context, it) }
-            ?.apply {
-                audioAttributes = ALARM_AUDIO.platformAudioAttributes
-                isLooping = true
-                play()
-            }
-
-    private val tone: ToneGenerator? =
-        if (ringtone != null) null
-        else
-            try {
-                ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME).apply {
-                    startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK)
-                }
-            } catch (_: RuntimeException) {
-                null
-            }
-
-    fun mute(on: Boolean) {
-        ringtone?.volume = if (on) 0f else 1f
-        if (on) tone?.stopTone() else tone?.startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK)
-    }
-
-    fun stop() {
-        ringtone?.stop()
-        tone?.release()
-    }
+internal fun risen(sinceMs: Long, riseSeconds: Int): Float {
+    if (riseSeconds == 0) return 1f
+    val part = (sinceMs / (riseSeconds * 1_000f)).coerceIn(0f, 1f)
+    return QUIETEST + (1 - QUIETEST) * part * part
 }
-
-private fun firstAlarmSound(context: Context) =
-    try {
-        RingtoneManager(context)
-            .apply { setType(RingtoneManager.TYPE_ALARM) }
-            .run { if (cursor.moveToFirst()) getRingtoneUri(0) else null }
-    } catch (_: RuntimeException) {
-        null
-    }
-
-/** The alarm's wake lock's name, as Android shows it in its battery statistics. */
-internal const val RING_WAKE_LOCK_TAG = "RadioHz:alarm"

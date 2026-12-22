@@ -108,6 +108,7 @@ internal fun AlarmEntity.toModel() =
         vibrate = vibrate,
         snoozedUntil = snoozedUntil,
         snoozes = snoozes,
+        savedAt = savedAt,
     )
 
 internal fun Alarm.toEntity(savedAt: Instant) =

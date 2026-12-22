@@ -13,7 +13,7 @@
 | Playback | Media3: ExoPlayer, media session, HLS, with OkHttp as its only network source |
 | Images | Coil 3 without its network part, reading only from the app's logo store |
 | Wiring | Manual. No dependency-injection framework |
-| Background work | None. Only the playback service runs outside the app |
+| Background work | None. Only the playback service, and the user's alarms at their times, run outside the app |
 | Not used | Google Play Services, Firebase, analytics, crash reporting, ads, WebView |
 
 ### Libraries and their licences
@@ -28,12 +28,17 @@ The app requests these, and no others. The manifest test fails when the merged m
 |---|---|
 | `INTERNET` | radio-browser, station streams and their playlists, logos, and the Icecast directory's list while the user has it switched on |
 | `ACCESS_NETWORK_STATE` | Knowing when the phone has no network: the player waits instead of failing, and a data refresh does not count being offline as a server failure; and whether its network is metered, for the Icecast directory's Only on Wi-Fi |
-| `WAKE_LOCK` | The player's network wake lock, so playback and recording continue with the screen off; and its own partial wake lock while it waits to reconnect, at most until it gives up ([playback.md](playback.md#live-behaviour)) |
-| `FOREGROUND_SERVICE` | The playback service runs in the foreground while playing |
-| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | The type of that foreground service, which Android 14 and later require |
+| `WAKE_LOCK` | The player's network wake lock, so playback and recording continue with the screen off; and its own partial wake lock while it waits to reconnect, at most until it gives up ([playback.md](playback.md#live-behaviour)); and another while an alarm rings ([playback.md](playback.md#as-it-rings)) |
+| `FOREGROUND_SERVICE` | The playback service runs in the foreground while playing, and the alarms' service while one rings |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | The type of those foreground services, which Android 14 and later require |
+| `SCHEDULE_EXACT_ALARM` | Ringing the user's alarms on time. From Android 12 the user gives it, in Android's Alarms & reminders ([playback.md](playback.md#setting-them-with-android)) |
+| `RECEIVE_BOOT_COMPLETED` | Setting the alarms again after the phone starts, since Android forgets them |
+| `POST_NOTIFICATIONS` | The notification of the alarm ringing, with Snooze and Stop, and Missed alarm. Asked for after the first alarm is saved; nothing else needs it |
+| `USE_FULL_SCREEN_INTENT` | Showing the alarm ringing over the lock screen. From Android 14 the user may have to allow it |
+| `VIBRATE` | An alarm set to vibrate |
 | `<app ID>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Added by AndroidX; defined and held by the app itself, so that receivers it registers while running cannot be called by other apps |
 
-No storage, location, microphone or notification permission: recordings go through the media store, which needs none for the app's own files, or into a folder the user chose with the system's folder picker, which grants that folder alone; the country comes from the SIM, the network or the phone's region; nothing is captured from a microphone; and Android exempts media session notifications from the notification permission, so the app shows its own messages in the app instead of posting notifications.
+No storage, location or microphone permission: recordings go through the media store, which needs none for the app's own files, or into a folder the user chose with the system's folder picker, which grants that folder alone; the country comes from the SIM, the network or the phone's region; and nothing is captured from a microphone. Android exempts media session notifications from the notification permission, so playback needs none, and the app shows its messages in the app; only the alarms post notifications of their own.
 
 ## One module, three packages
 
@@ -42,7 +47,7 @@ There is one Gradle module, `:app`. Its code is split into three packages:
 | Package | Holds | May import |
 |---|---|---|
 | `data` | Models, the HTTP client factory, the radio-browser client and the Icecast directory's list, the database, repositories, settings, validators, backup and cache clearing, the logo store (`data.image`) | Neither of the others |
-| `playback` | The playback service, the player interface the UI uses, stream resolving, reconnecting, song information, sleep timer, notification, click reporting, Exit, and the recorder (`playback.recording`) | `data` |
+| `playback` | The playback service, the player interface the UI uses, stream resolving, reconnecting, song information, sleep timer, alarms and their service, notifications, click reporting, Exit, and the recorder (`playback.recording`) | `data` |
 | `ui` | The frame and navigation, the theme (`ui.theme`), shared components (`ui.components`), formatters (`ui.format`), and one package per feature with its view models | `data` and `playback` |
 
 A test fails if `data` imports `playback` or `ui`, or if `playback` imports `ui`.
@@ -58,10 +63,11 @@ screen -> view model -> repository (data) -> database <- network refresh (data)
 - **One HTTP client factory** in `data` builds every OkHttp client: for the radio-browser API and the Icecast directory's list, for logos, and for streams (Media3 plays through it). It applies the address rules, size caps and User-Agent. No other route to the network exists, and a static test enforces this ([quality.md](quality.md#network)).
 - **Untrusted data is checked once.** One implementation of the text and address checks serves every source: the API, the Icecast directory's list, playlists, stream metadata, logos and imported backups.
 - **The player service.** One Media3 player runs in a media session service. The UI talks to it through the player interface in `playback`. The player's commands are called on the main thread. See [playback.md](playback.md#the-player-interface).
+- **The alarms.** `AlarmReceiver`, not exported, takes Android's alarms, their notification's buttons, and Android's broadcasts after which the alarms are set again. It hands each to `Alarms` in `playback`, which rings them and tells their table what became of them. See [playback.md](playback.md#alarms).
 - **Narrow reads.** Screens and view models read the narrowest flow they need, such as `state.map { it.item }.distinctUntilChanged()` for what is loaded, and read the player's ticking progress only where a ticking value is shown. A screen-level composable never reads the whole player state.
 - **Manual wiring.** One app graph object, created by the `Application`, builds and exposes the repositories and the player. Screens and view models get what they need from it; entry functions receive it. There is no DI framework.
 - **Navigation.** Each feature has its navigation keys and its own entry file. The Now playing pane on large screens (1,200 dp and wider) is part of the app frame, not a navigation destination.
-- **Start-up work.** Disk-only recovery may run when the process starts, in the background: ending sessions left in progress by a killed app, recovering recordings, dropping the rows of recordings whose file is gone, removing logo records whose file is missing, removing the temporary files of exports that a process ended part-way, removing the logos from the phone that no station the user added names, deleting history and recordings older than Keep history and Keep recordings keep ([data.md](data.md#retention)), and pruning old lists. A failure of storage ends only the piece of work it stopped, never the app ([data.md](data.md#damage-to-each-store)). Work that uses the network (the favourites re-check) runs when the app's screen is first opened in the process, never merely because the process started, since another app can start the process by connecting to the playback service. `MainActivity` calls `RadioHzGraph.onAppOpened()` for this. It keeps the Icecast directory's list up to date only while its window is started (`IcecastRepository.keepUpdated`, [data.md](data.md#the-icecast-directory)). List refreshes need no start-up work: a list refreshes when a screen opens it.
+- **Start-up work.** The user's alarms are set with Android again. Disk-only recovery may run when the process starts, in the background: ending sessions left in progress by a killed app, recovering recordings, dropping the rows of recordings whose file is gone, removing logo records whose file is missing, removing the temporary files of exports that a process ended part-way, removing the logos from the phone that no station the user added names, deleting history and recordings older than Keep history and Keep recordings keep ([data.md](data.md#retention)), and pruning old lists. A failure of storage ends only the piece of work it stopped, never the app ([data.md](data.md#damage-to-each-store)). Work that uses the network (the favourites re-check) runs when the app's screen is first opened in the process, never merely because the process started, since another app can start the process by connecting to the playback service. `MainActivity` calls `RadioHzGraph.onAppOpened()` for this. It keeps the Icecast directory's list up to date only while its window is started (`IcecastRepository.keepUpdated`, [data.md](data.md#the-icecast-directory)). List refreshes need no start-up work: a list refreshes when a screen opens it.
 
 ## Contracts
 
@@ -76,12 +82,13 @@ These are frozen. Changing one needs the owner's approval ([CONTRIBUTING.md](../
 | The two HTTP clients other layers get: logos and streams | `data/HttpClientFactory.kt` | |
 | The player's interface to the UI: its state, its progress and its messages | `playback/RadioPlayer.kt`, `playback/PlayerState.kt` | `PlayerStateTest` |
 | The check of a stream address before a station the user adds is saved | `playback/StreamCheck.kt` (the interface) | |
+| The alarms' ringing, for the screens | `playback/AlarmControls.kt` | |
 | The database schema: entities, version 3, DAO getters, and the migrations | `data/db/`, `data/image/LogoEntity.kt`; exported to `app/schemas/` | `SchemaTest`, `MigrationTest` |
 | Navigation keys | `ui/navigation/Destination.kt` | `DestinationTest` |
 | How screens navigate | `ui/navigation/Navigator.kt` (the interface) | |
 | One entry file per feature, and the two composables the frame and History call: `NowPlayingPane`, `RecordingsTab` | `ui/<feature>/<Feature>Entries.kt` | `DestinationTest` |
 | The app graph and what it exposes | `AppGraph.kt`, and the parts below | |
-| The manifest: permissions, the playback service, backup and transfer rules, network security, locale configuration, removed library initializers, predictive back, the app icon | `app/src/main/AndroidManifest.xml`, `app/src/main/res/xml/`, `app/src/main/res/resources.properties`, `app/src/main/res/mipmap-anydpi/` and its layers `app/src/main/res/drawable/ic_launcher_*.xml` | `ManifestTest`, `AppIconTest` |
+| The manifest: permissions, the playback service, the alarms' receiver and service, backup and transfer rules, network security, locale configuration, removed library initializers, predictive back, the app icon | `app/src/main/AndroidManifest.xml`, `app/src/main/res/xml/`, `app/src/main/res/resources.properties`, `app/src/main/res/mipmap-anydpi/` and its layers `app/src/main/res/drawable/ic_launcher_*.xml` | `ManifestTest`, `AppIconTest` |
 
 What may change without approval: the bodies behind these signatures, the DAOs' queries, private members, and each feature's entry file beyond the signatures of its functions.
 
@@ -99,10 +106,11 @@ A database of a version Room has no migration for, newer than the app's or older
 |---|---|---|
 | Data | `data/DataGraph.kt` | The database, the HTTP client factory, every repository (the stations the user adds among them, with their logos from the phone, the user's edits of stations, and the Icecast directory's list), and whether the database was reset (`databaseReset`, [data.md](data.md#a-damaged-database)); it creates the logo part. It holds the station in use by the player (`stationInUse`, [data.md](data.md#the-station-copy)), and starts the network start-up work from `onAppOpened()` |
 | Logos | `data/image/LogoGraph.kt` | The logo store |
-| Playback | `playback/PlaybackGraph.kt` | The player; the playback service reaches it through the Application. The check of a stream address (`streamCheck`), apart from the player. `RadioHzGraph` gives it the station's details line from `ui.format` (`stationDetails`), which the media session shows before a song is known ([playback.md](playback.md#notification-and-lock-screen)) |
+| Playback | `playback/PlaybackGraph.kt` | The player; the playback service reaches it through the Application. The check of a stream address (`streamCheck`), apart from the player. The user's alarms (`alarmControls`). `RadioHzGraph` gives it the station's details line from `ui.format` (`stationDetails`), which the media session shows before a song is known ([playback.md](playback.md#notification-and-lock-screen)) |
 
 - `AppGraph` gives screens only what they need: the recordings index to read (the recorder writes through `DataGraph`), the logo store's image loader (Clear cache alone clears logos), and one cache entry point.
 - Members are read when first used, so the app starts while a part is not built yet.
+- It is built as the process starts. In a process started before the phone's first unlock since a restart, which only an alarm does, the app's data cannot be read, so the graph is built when first used after the unlock; until then only the alarms work, which `RadioHzApplication` holds for it ([playback.md](playback.md#before-the-first-unlock)).
 - Creating a part does no work on the calling thread. It may start disk-only start-up work in the background; network work waits for `onAppOpened()`.
 - UI tests pass a `TestAppGraph` (in `src/test`), which holds a fake for every member, wired together ([testing.md](testing.md)).
 
@@ -138,7 +146,7 @@ A database of a version Room has no migration for, newer than the app's or older
 | What a station without a logo shows: the icon, its size and colour, and the colour behind it | `data.image`, `NoLogo.kt`: constants and one pure function, used by both drawings below |
 | Drawing that icon on screen, at any size | One composable in `ui.components` |
 | Drawing that icon as a bitmap for the notification and lock screen | The logo store's image loader, in `data.image` |
-| Anything the playback service does | `playback` |
+| Anything the playback service or an alarm does | `playback` |
 | Capturing and writing recordings, where a file goes and its life there | `playback.recording` |
 | Colours, type, shapes, icons, motion | `ui.theme` (motion in `Motion`, [design-system.md](design-system.md#motion)) |
 | A piece of UI used by more than one screen | `ui.components` |

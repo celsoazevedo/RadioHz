@@ -13,11 +13,17 @@
     <!-- The playback service runs in the foreground while playing, as a media playback service. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <!-- The alarm rings on time, even with the phone in Doze; the user grants it in Android's
+    <!-- The alarms ring on time, even with the phone in Doze; the user grants it in Android's
          Alarms & reminders. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <!-- The alarm is set again once the phone has started. -->
+    <!-- The alarms are set again once the phone has started. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- The alarm's own notification and Missed alarm, and the alarm over the lock screen. Both
+         are optional: an alarm rings without them. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- An alarm with Vibrate on. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Cloud backup is off and device-to-device transfer copies settings and the database only:
          backup_rules (Android 10-11) includes them for transfers alone, and data_extraction_rules
@@ -86,12 +92,23 @@
             </intent-filter>
         </service>
 
-        <!-- The alarm's ring, and the broadcasts after which the alarm is set again. Not exported:
-             Android's own broadcasts reach it all the same, and no other app can ring the alarm. -->
+        <!-- Keeps the app in the foreground while an alarm rings. This and the receiver work before
+             the phone's first unlock since a restart, so that an alarm rings then too. -->
+        <service
+            android:name=".playback.AlarmService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- The alarms, their notification's buttons, and the broadcasts after which the alarms are
+             set again. Not exported: Android's own broadcasts reach it all the same, and no other
+             app can ring an alarm or end one. -->
         <receiver
             android:name=".AlarmReceiver"
+            android:directBootAware="true"
             android:exported="false">
             <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
@@ -100,6 +117,11 @@
             </intent-filter>
             <intent-filter>
                 <action android:name="com.celsoazevedo.radiohz.RING_ALARM" />
+                <action android:name="com.celsoazevedo.radiohz.RING_ALARM_AGAIN" />
+                <action android:name="com.celsoazevedo.radiohz.TRY_ALARM" />
+                <action android:name="com.celsoazevedo.radiohz.SNOOZE_ALARM" />
+                <action android:name="com.celsoazevedo.radiohz.STOP_ALARM" />
+                <action android:name="com.celsoazevedo.radiohz.KEEP_LISTENING" />
             </intent-filter>
         </receiver>
 

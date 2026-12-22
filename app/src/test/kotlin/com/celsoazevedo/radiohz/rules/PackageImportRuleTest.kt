@@ -20,20 +20,21 @@ class PackageImportRuleTest {
     }
 
     /**
-     * The playback service alone reaches the Application, for the player (docs/architecture.md).
-     * The app's resources, R, are not code and may be used.
+     * The two services alone, which Android builds, reach the Application: for the player and for
+     * the alarms (docs/architecture.md). The app's resources, R, are not code and may be used.
      */
     @Test
     fun dataAndPlaybackDoNotReachTheRootPackage() {
         val violations =
             (filesIn("data") + filesIn("playback"))
-                .filter { it != PLAYBACK_SERVICE }
+                .filter { it !in SERVICES }
                 .flatMap { rootPackageUses(it, SourceTree.code(it)) }
         assertNoViolations(
             rule =
                 "The data and playback packages must not use ${APP_GRAPH_TYPES.joinToString()} " +
                     "or anything else in $BASE_PACKAGE other than R; only " +
-                    "playback/PlaybackService.kt may reach the Application.",
+                    "playback/PlaybackService.kt and playback/AlarmService.kt may reach the " +
+                    "Application.",
             fix =
                 "Take what is needed as a constructor parameter from the graph that builds you, " +
                     "or move shared code down into data.",
@@ -71,8 +72,10 @@ class PackageImportRuleTest {
     }
 
     companion object {
-        const val PLAYBACK_SERVICE =
-            "app/src/main/kotlin/com/celsoazevedo/radiohz/playback/PlaybackService.kt"
+        val SERVICES =
+            listOf("PlaybackService", "AlarmService").map {
+                "app/src/main/kotlin/com/celsoazevedo/radiohz/playback/$it.kt"
+            }
 
         val APP_GRAPH_TYPES = listOf("RadioHzApplication", "RadioHzGraph", "AppGraph")
 

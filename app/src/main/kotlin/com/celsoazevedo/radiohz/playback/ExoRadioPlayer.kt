@@ -169,7 +169,7 @@ internal class ExoRadioPlayer(
     keepTrying: Flow<KeepTrying>,
     private val connections: StreamConnections,
     private val setStationInUse: (String?) -> Unit,
-    private val startService: () -> Unit,
+    val startService: () -> Unit,
     private val closeScreens: () -> Unit,
     private val scope: CoroutineScope,
 ) : RadioPlayer {
@@ -542,10 +542,10 @@ internal class ExoRadioPlayer(
     }
 
     /**
-     * While the alarm rings ([ringing]), the sound plays on the alarm stream, and the alarm holds
+     * While an alarm rings ([ringing]), the sound plays on the alarm stream, and the alarm holds
      * audio focus itself, since Media3 handles it only for media: headphones unplugged do not pause
-     * it. Otherwise the sound is media again, with Media3's focus handling (docs/playback.md, the
-     * alarm).
+     * it. Otherwise the sound is media again, with Media3's focus handling (docs/playback.md,
+     * alarms).
      */
     fun ringOnAlarmStream(ringing: Boolean) {
         exo.setAudioAttributes(if (ringing) ALARM_AUDIO else MEDIA_AUDIO, !ringing)
@@ -553,9 +553,9 @@ internal class ExoRadioPlayer(
         exo.volume = 1f
     }
 
-    /** Silences the sound while the alarm has lost audio focus for a while, as to a call. */
-    fun muteForFocusLoss(muted: Boolean) {
-        exo.volume = if (muted) 0f else 1f
+    /** How loud the station sounds while an alarm rings, from 0 to 1 of the alarm volume. */
+    fun setAlarmVolume(volume: Float) {
+        exo.volume = volume
     }
 
     override fun exit() {

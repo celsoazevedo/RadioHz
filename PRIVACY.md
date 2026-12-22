@@ -23,15 +23,22 @@ Links (a station's website, Radio Browser, the source code) open in your browser
 |---|---|
 | Internet access | To reach the services above |
 | Network state | To wait for the network instead of failing, and to tell Wi-Fi apart for the Icecast directory |
-| Keep the device awake | So playback and recording continue with the screen off |
-| Foreground service (media playback) | So the station keeps playing while you use other apps |
+| Keep the device awake | So playback, recording and alarms continue with the screen off |
+| Foreground service (media playback) | So the station keeps playing while you use other apps, and an alarm while it rings |
+| Exact alarms (Android's Alarms & reminders) | To ring your alarms on time |
+| Run at start-up | To set your alarms again after the device restarts |
+| Notifications | To show an alarm as it rings, with Snooze and Stop, and to tell you of a missed one. Asked for only once you save an alarm |
+| Full-screen notifications | To show an alarm over the lock screen as it rings |
+| Vibration | For an alarm you set to vibrate |
 | A permission the app defines for itself | Added by Android's libraries, so that other apps cannot call the app's own receivers |
 
-The app asks for no location, storage, microphone, contacts or notification permission.
+The app asks for no location, storage, microphone or contacts permission.
 
 ## What is stored on the device
 
 In the app's private storage: your settings, favourites, the stations you added and their logos, the names, logos and websites you gave stations, your alarms, listening history and the songs heard (unless History is switched off), saved station lists and logos, the Icecast directory's list while it is switched on, the list of recordings, and, if the database is ever damaged, one copy of it, kept aside only until the app has read your data back from it.
+
+The times and choices of your alarms, without their stations, are also kept where the app can read them before you first unlock the device after a restart, so that an alarm rings then too.
 
 In shared storage: recordings, in `Music/RadioHz` on the device, on an SD card or a USB drive, or in a folder you choose. Other apps, such as file managers and music players, can see them, and they stay when the app is uninstalled. The app refuses a folder from a cloud service, so recordings never leave the device and the storage attached to it. Backups are saved only where you choose, with Export backup. They hold what you tick of your settings, favourites, the stations you added, the names, logos and websites you gave stations, your alarms, listening history and songs heard, but no recordings.
 

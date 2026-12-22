@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -29,10 +28,7 @@ import com.celsoazevedo.radiohz.data.model.SLEEP_TIMER_MINUTES
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.StartPage
 import com.celsoazevedo.radiohz.data.model.Theme
-import com.celsoazevedo.radiohz.data.model.TrialAlarm
 import com.celsoazevedo.radiohz.data.validation.MAX_ADDRESS_LENGTH
-import com.celsoazevedo.radiohz.data.validation.stationIdOrNull
-import java.time.DayOfWeek
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -74,11 +70,6 @@ internal data class StoredSettings(
     @SerialName("buffer_before_playing") val bufferBeforePlaying: String? = null,
     @SerialName("keep_trying") val keepTrying: String? = null,
     @SerialName("sleep_timer_minutes") val sleepTimerMinutes: Int? = null,
-    @SerialName("alarm_on") val alarmOn: Boolean? = null,
-    @SerialName("alarm_station") val alarmStation: String? = null,
-    @SerialName("alarm_time") val alarmTime: Int? = null,
-    @SerialName("alarm_days") val alarmDays: Int? = null,
-    @SerialName("alarm_snoozed_until") val alarmSnoozedUntil: Long? = null,
 )
 
 /**
@@ -120,34 +111,8 @@ internal fun StoredSettings.toSettings(wallpaperAvailable: Boolean): Settings {
         keepTrying = KEEP_TRYING.parse(keepTrying) ?: defaults.keepTrying,
         sleepTimerMinutes =
             sleepTimerMinutes.takeIf { it in SLEEP_TIMER_MINUTES } ?: defaults.sleepTimerMinutes,
-        alarm = storedAlarm(),
     )
 }
-
-/**
- * The alarm these stored values give: its time as minutes into the day, its days as one bit each,
- * Monday's the lowest. A station ID that is not one, or a time or days out of range, gives the
- * default, an alarm that is off.
- */
-private fun StoredSettings.storedAlarm(): TrialAlarm {
-    val defaults = TrialAlarm()
-    val station = alarmStation?.let(::stationIdOrNull)
-    val time = alarmTime?.takeIf { it in 0 until MINUTES_IN_A_DAY }
-    return TrialAlarm(
-        on = alarmOn == true && station != null,
-        stationId = station,
-        hour = time?.div(60) ?: defaults.hour,
-        minute = time?.rem(60) ?: defaults.minute,
-        days =
-            alarmDays
-                ?.takeIf { it in 0 until (1 shl 7) }
-                ?.let { bits -> DayOfWeek.entries.filter { bits and (1 shl it.ordinal) != 0 } }
-                ?.toSet() ?: defaults.days,
-        snoozedUntil = alarmSnoozedUntil?.takeIf { it > 0 },
-    )
-}
-
-private const val MINUTES_IN_A_DAY = 24 * 60
 
 /** The stored values of [Settings]; Automatic is stored as no country. */
 internal fun Settings.toStored() =
@@ -178,11 +143,6 @@ internal fun Settings.toStored() =
         bufferBeforePlaying = BUFFERS.stored(bufferBeforePlaying),
         keepTrying = KEEP_TRYING.stored(keepTrying),
         sleepTimerMinutes = sleepTimerMinutes,
-        alarmOn = alarm.on,
-        alarmStation = alarm.stationId,
-        alarmTime = alarm.hour * 60 + alarm.minute,
-        alarmDays = alarm.days.sumOf { 1 shl it.ordinal },
-        alarmSnoozedUntil = alarm.snoozedUntil,
     )
 
 /** The country with ISO 3166-1 alpha-2 code [raw], in any case, if the phone knows it. */
@@ -294,11 +254,6 @@ internal class DataStoreSettingsRepository(
             bufferBeforePlaying = this[BUFFER_BEFORE_PLAYING],
             keepTrying = this[KEEP_TRYING_KEY],
             sleepTimerMinutes = this[SLEEP_TIMER_MINUTES_KEY],
-            alarmOn = this[ALARM_ON],
-            alarmStation = this[ALARM_STATION],
-            alarmTime = this[ALARM_TIME],
-            alarmDays = this[ALARM_DAYS],
-            alarmSnoozedUntil = this[ALARM_SNOOZED_UNTIL],
         )
 
     private fun MutablePreferences.write(stored: StoredSettings) {
@@ -328,11 +283,6 @@ internal class DataStoreSettingsRepository(
         set(BUFFER_BEFORE_PLAYING, stored.bufferBeforePlaying)
         set(KEEP_TRYING_KEY, stored.keepTrying)
         set(SLEEP_TIMER_MINUTES_KEY, stored.sleepTimerMinutes)
-        set(ALARM_ON, stored.alarmOn)
-        set(ALARM_STATION, stored.alarmStation)
-        set(ALARM_TIME, stored.alarmTime)
-        set(ALARM_DAYS, stored.alarmDays)
-        set(ALARM_SNOOZED_UNTIL, stored.alarmSnoozedUntil)
     }
 
     private fun <T> MutablePreferences.set(key: Preferences.Key<T>, value: T?) {
@@ -366,11 +316,6 @@ internal class DataStoreSettingsRepository(
         val BUFFER_BEFORE_PLAYING = stringPreferencesKey("buffer_before_playing")
         val KEEP_TRYING_KEY = stringPreferencesKey("keep_trying")
         val SLEEP_TIMER_MINUTES_KEY = intPreferencesKey("sleep_timer_minutes")
-        val ALARM_ON = booleanPreferencesKey("alarm_on")
-        val ALARM_STATION = stringPreferencesKey("alarm_station")
-        val ALARM_TIME = intPreferencesKey("alarm_time")
-        val ALARM_DAYS = intPreferencesKey("alarm_days")
-        val ALARM_SNOOZED_UNTIL = longPreferencesKey("alarm_snoozed_until")
         val PENDING_MESSAGES = stringSetPreferencesKey(PENDING_MESSAGES_KEY)
     }
 }

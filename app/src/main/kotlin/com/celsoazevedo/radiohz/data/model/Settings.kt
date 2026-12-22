@@ -1,6 +1,5 @@
 package com.celsoazevedo.radiohz.data.model
 
-import java.time.DayOfWeek
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 
@@ -64,8 +63,6 @@ data class Settings(
      * [SLEEP_TIMER_MINUTES]: the choice its sheet starts with.
      */
     val sleepTimerMinutes: Int = 15,
-    /** The one wake-up alarm (docs/features/alarm.md). */
-    val alarm: TrialAlarm = TrialAlarm(),
 ) {
     /** The bitrate chosen for [format], in kbit/s; 0 for FLAC, which has none. */
     fun bitrateOf(format: ConvertedFormat): Int =
@@ -81,20 +78,6 @@ data class Settings(
  * sleep timer).
  */
 val SLEEP_TIMER_MINUTES: IntRange = 1..720
-
-/**
- * The one wake-up alarm: while [on], [stationId] plays at [hour]:[minute] on each of [days], or
- * once, at the next time it comes, when [days] is empty. [snoozedUntil], when set, is when a
- * snoozed alarm rings again, in milliseconds since the epoch (docs/features/alarm.md).
- */
-data class TrialAlarm(
-    val on: Boolean = false,
-    val stationId: String? = null,
-    val hour: Int = 7,
-    val minute: Int = 0,
-    val days: Set<DayOfWeek> = emptySet(),
-    val snoozedUntil: Long? = null,
-)
 
 /**
  * Where recordings are saved (docs/playback.md, where files go), in the order Settings shows them;
