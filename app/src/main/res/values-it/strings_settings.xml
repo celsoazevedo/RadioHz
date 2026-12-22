@@ -181,7 +181,6 @@
     <string name="help_not_recordable_title">Stazioni non registrabili</string>
     <string name="help_not_recordable">La maggior parte delle stazioni si può registrare. Alcune usano un formato che questo dispositivo non può gestire, e In riproduzione lo indica.</string>
     <string name="help_backup_title">Backup</string>
-    <string name="help_backup">Impostazioni › Esporta backup salva in un file i Suoi preferiti, le stazioni che ha aggiunto, la cronologia e le impostazioni. Usi Importa backup, su questo dispositivo o su uno nuovo, per ripristinarli. Le registrazioni non sono incluse.</string>
     <string name="help_exit_title">Esci</string>
     <string name="help_exit">Esci, nel menu, interrompe la radio e ogni registrazione e chiude l\'app. Se lascia l\'app in un altro modo, la radio continua a riprodursi.</string>
 

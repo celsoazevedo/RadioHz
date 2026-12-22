@@ -180,7 +180,6 @@
     <string name="help_not_recordable_title">Stations impossibles à enregistrer</string>
     <string name="help_not_recordable">La plupart des stations peuvent être enregistrées. Quelques-unes utilisent un format que cet appareil ne peut pas gérer, et En cours de lecture l\'indique.</string>
     <string name="help_backup_title">Sauvegardes</string>
-    <string name="help_backup">Paramètres › Exporter une sauvegarde enregistre vos favoris, les stations que vous avez ajoutées, votre historique et vos paramètres dans un fichier. Utilisez Importer une sauvegarde, sur cet appareil ou un nouveau, pour les récupérer. Les enregistrements ne sont pas inclus.</string>
     <string name="help_exit_title">Quitter</string>
     <string name="help_exit">Quitter, dans le menu, arrête la radio et tout enregistrement, puis ferme l\'application. Si vous quittez l\'application autrement, la lecture continue.</string>
 

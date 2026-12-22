@@ -150,14 +150,6 @@
     <string name="message_converted_to_opus">Le format audio de cette station ne peut pas être sauvegardé tel quel ; ses enregistrements sont donc convertis en Opus.</string>
     <string name="message_converted_to_aac">Le format audio de cette station ne peut pas être sauvegardé tel quel ; ses enregistrements sont donc convertis en AAC.</string>
     <string name="message_converted_to_flac">Le format audio de cette station ne peut pas être sauvegardé tel quel ; ses enregistrements sont donc convertis en FLAC.</string>
-    <string name="message_data_lost_some_history">Une partie de votre historique n\'a pas pu être lue et a été perdue. Vos favoris ont été conservés.</string>
-    <string name="message_data_lost_history">Votre historique n\'a pas pu être lu et a été perdu. Vos favoris ont été conservés.</string>
-    <string name="message_data_lost_some_favourites">Une partie de vos favoris n\'a pas pu être lue et a été perdue. Votre historique a été conservé.</string>
-    <string name="message_data_lost_some_of_both">Une partie de vos favoris et de votre historique n\'a pas pu être lue et a été perdue. Le reste a été conservé.</string>
-    <string name="message_data_lost_some_favourites_and_history">Votre historique et une partie de vos favoris n\'ont pas pu être lus et ont été perdus.</string>
-    <string name="message_data_lost_favourites">Vos favoris n\'ont pas pu être lus et ont été perdus. Votre historique a été conservé.</string>
-    <string name="message_data_lost_favourites_and_some_history">Vos favoris et une partie de votre historique n\'ont pas pu être lus et ont été perdus.</string>
-    <string name="message_data_lost_all">Vos favoris et votre historique n\'ont pas pu être lus et ont été perdus.</string>
     <string name="settings_unread">Impossible de lire vos paramètres</string>
     <string name="message_settings_reset">Vos paramètres n\'ont pas pu être lus et ont été réinitialisés.</string>
 </resources>

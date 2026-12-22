@@ -45,6 +45,7 @@ alarms_paused
 alarms_play_for
 alarms_play_until_stopped
 alarms_results
+alarms_ringing
 alarms_rise
 alarms_rise_off
 alarms_row_edit
@@ -77,5 +78,14 @@ help_alarms
 help_alarms_missed
 help_alarms_missed_title
 help_alarms_title
+help_backup
+message_data_lost_all
+message_data_lost_favourites
+message_data_lost_favourites_and_some_history
+message_data_lost_history
+message_data_lost_some_favourites
+message_data_lost_some_favourites_and_history
+message_data_lost_some_history
+message_data_lost_some_of_both
 playback_alarm_snooze
 playback_alarm_stop

@@ -17,6 +17,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.isInputValid
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +59,7 @@ import com.celsoazevedo.radiohz.ui.components.TonalIcon
 import com.celsoazevedo.radiohz.ui.components.rememberNow
 import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.navigation.Destination
+import com.celsoazevedo.radiohz.ui.navigation.LocalPagePlace
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.settings.GroupNote
 import com.celsoazevedo.radiohz.ui.settings.OptionRow
@@ -88,6 +90,7 @@ fun AlarmFormScreen(
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val frame = LocalAlarmsFrame.current
+    val place = LocalPagePlace.current
     LifecycleResumeEffect(model) {
         model.readObstacles()
         onPauseOrDispose {}
@@ -98,7 +101,8 @@ fun AlarmFormScreen(
             is AlarmFormEnd.Saved -> frame?.set(end.alarm, end.first)
             is AlarmFormEnd.Deleted -> end.alarm?.let { frame?.deleted(it) }
         }
-        navigator.back()
+        // Back may have come first.
+        if (place.onTop) navigator.back()
     }
     val editing = destination.alarmId != null
     SubPage(
@@ -221,9 +225,12 @@ private fun Form(
                     headline = stringResource(R.string.alarms_try),
                     supporting = stringResource(R.string.alarms_try_detail),
                     leading = { TonalIcon(R.drawable.ic_alarm) },
+                    // The time input keeps the last time that is one behind what it shows.
                     onClick = {
-                        frame?.tryIt(alarm.copy(hour = time.hour, minute = time.minute))
-                    },
+                            frame?.tryIt(alarm.copy(hour = time.hour, minute = time.minute))
+                            Unit
+                        }
+                            .takeIf { time.isInputValid },
                 )
             }
         }
@@ -231,7 +238,7 @@ private fun Form(
     PageButton(
         label = stringResource(R.string.alarms_save),
         onClick = { model.save(time.hour, time.minute) },
-        enabled = state.station != null,
+        enabled = state.station != null && time.isInputValid,
     )
     if (editing) DeleteButton(model::delete)
 

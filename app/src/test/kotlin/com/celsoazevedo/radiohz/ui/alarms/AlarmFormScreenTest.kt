@@ -1,6 +1,8 @@
 package com.celsoazevedo.radiohz.ui.alarms
 
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -9,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Alarm
@@ -49,19 +52,7 @@ class AlarmFormScreenTest {
                 on = false,
             )
         runBlocking { graph.alarms.save(last) }
-        val key = Destination.AlarmForm(stationId = station.id)
-        compose.showComponents {
-            val model = viewModel {
-                AlarmFormViewModel(
-                    key.alarmId,
-                    key.stationId,
-                    graph.alarms,
-                    graph.stations,
-                    graph.alarmControls,
-                )
-            }
-            AlarmFormScreen(model, key, StationChoice(), RecordingNavigator())
-        }
+        show(Destination.AlarmForm(stationId = station.id))
 
         compose.onNode(hasSetTextAction() and hasText("06")).performTextReplacement("08")
         compose.onNode(hasSetTextAction() and hasText("30")).performTextReplacement("15")
@@ -90,6 +81,63 @@ class AlarmFormScreenTest {
             )
         assertEquals(expected, saved)
         assertEquals("One alarm was added", 2, graph.alarms.current.value.size)
+    }
+
+    /** The time input keeps the last time that is one behind what it shows, which must not ring. */
+    @Test
+    fun aTimeThatIsNotOneIsNeitherSavedNorTried() {
+        graph.stations.put(SampleData.harbourJazz)
+        show(Destination.AlarmForm(stationId = SampleData.harbourJazz.id))
+
+        compose.onNode(hasSetTextAction() and hasText("07")).performTextReplacement("25")
+
+        compose.onNode(hasText("Save")).assertIsNotEnabled()
+        compose.onNode(hasText("Try it") and hasClickAction()).assertDoesNotExist()
+
+        compose.onNode(hasSetTextAction() and hasText("25")).performTextReplacement("08")
+
+        compose.onNode(hasText("Save")).assertIsEnabled()
+        compose.onNode(hasText("Try it") and hasClickAction()).assertExists()
+    }
+
+    /** The saved state is all that is left of the form when Android has ended the app. */
+    @Test
+    fun theChoicesComeBackFromTheSavedState() {
+        graph.stations.put(SampleData.harbourJazz)
+        val saved = SavedStateHandle()
+        val days = setOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY)
+        fun model() =
+            AlarmFormViewModel(
+                alarmId = null,
+                SampleData.harbourJazz.id,
+                graph.alarms,
+                graph.stations,
+                graph.alarmControls,
+                saved,
+            )
+        model().change { it.copy(days = days, snoozeLimit = 3, playMinutes = null) }
+
+        val restored = model()
+        restored.save(hour = 6, minute = 5)
+        compose.waitForIdle()
+
+        val alarm = graph.alarms.current.value.single()
+        assertEquals(days, alarm.days)
+        assertEquals(3, alarm.snoozeLimit)
+        assertEquals(null, alarm.playMinutes)
+    }
+
+    private fun show(key: Destination.AlarmForm) = compose.showComponents {
+        val model = viewModel {
+            AlarmFormViewModel(
+                key.alarmId,
+                key.stationId,
+                graph.alarms,
+                graph.stations,
+                graph.alarmControls,
+            )
+        }
+        AlarmFormScreen(model, key, StationChoice(), RecordingNavigator())
     }
 
     /** Opens the window of the row named [row] and taps [choice] in it. */

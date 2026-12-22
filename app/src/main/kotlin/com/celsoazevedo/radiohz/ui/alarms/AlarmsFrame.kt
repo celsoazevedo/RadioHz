@@ -10,7 +10,11 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -23,20 +27,28 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.AlarmRepository
+import com.celsoazevedo.radiohz.data.BackupRepository
+import com.celsoazevedo.radiohz.data.ImportResult
+import com.celsoazevedo.radiohz.data.TransferOutcome
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.playback.AlarmControls
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
+import com.celsoazevedo.radiohz.playback.RingingAlarm
 import com.celsoazevedo.radiohz.ui.components.ConfirmDialog
 import com.celsoazevedo.radiohz.ui.components.launchWrite
 import com.celsoazevedo.radiohz.ui.components.readOrNull
 import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
 import java.time.ZonedDateTime
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -76,13 +88,14 @@ data class AlarmsFrameState(
 
 /**
  * The frame's part of alarms (docs/features/alarms.md): what follows an alarm that is saved, turned
- * on, tried or deleted, whose page may have gone by then, and the check, each time the app opens,
- * that alarms which are on can ring. The frame keeps one for the activity, so that it outlasts a
- * page and a rotation.
+ * on, tried or deleted, whose page may have gone by then, and the check, each time the app opens
+ * and after an import or Undo brings alarms, that those which are on can ring. The frame keeps one
+ * for the activity, so that it outlasts a page and a rotation.
  */
 class AlarmsFrameViewModel(
     private val alarms: AlarmRepository,
     private val controls: AlarmControls,
+    backup: BackupRepository,
 ) : ViewModel() {
     private val local = MutableStateFlow(AlarmsFrameState())
     val state: StateFlow<AlarmsFrameState> = local.asStateFlow()
@@ -92,11 +105,39 @@ class AlarmsFrameViewModel(
      */
     private var checked = false
 
+    private val mutableSetAnew = MutableStateFlow<Long?>(null)
+
+    /**
+     * The ID of the alarm that rings, once the user has saved it or turned it on since: a new alarm
+     * from then on, which rings at its next time whatever becomes of the ringing. Null otherwise.
+     */
+    val setAnew: StateFlow<Long?> = mutableSetAnew.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            controls.ringing
+                .map { it.realId }
+                .distinctUntilChanged()
+                .collect { mutableSetAnew.value = null }
+        }
+        // A backup's alarms come while the app is open, past the check as it opened.
+        viewModelScope.launch {
+            var before = 0
+            backup.outcomes
+                .map { all -> all.count { it == TransferOutcome.Import(ImportResult.Imported) } }
+                .collect { imported ->
+                    if (imported > before) check()
+                    before = imported
+                }
+        }
+    }
+
     /**
      * [alarm] was saved or turned on. Asks for the permission alarms cannot do without while it is
      * missing, and, after the user's [first] alarm, for the two they can; then says when it rings.
      */
     fun set(alarm: Alarm, first: Boolean = false) {
+        if (alarm.id == controls.ringing.value.realId) mutableSetAnew.value = alarm.id
         viewModelScope.launch {
             val obstacles = obstacles()
             val asking = buildList {
@@ -109,6 +150,20 @@ class AlarmsFrameViewModel(
                 }
             }
             local.value = AlarmsFrameState(asking, AlarmNotice.Set(alarm))
+        }
+    }
+
+    /** Says that alarms cannot ring, when one is on and Android does not allow it. */
+    private suspend fun check() {
+        val on = readOrNull { alarms.alarms.first().any { it.alarm.on } } ?: return
+        if (on && AlarmObstacle.NotAllowed in obstacles()) {
+            local.update {
+                if (it.notice == null || it.notice is AlarmNotice.Set) {
+                    it.copy(notice = AlarmNotice.CannotRing)
+                } else {
+                    it
+                }
+            }
         }
     }
 
@@ -130,10 +185,22 @@ class AlarmsFrameViewModel(
     }
 
     /** Undo: puts [alarm] back. */
-    fun undoDelete(alarm: StationAlarm) =
+    fun undoDelete(alarm: StationAlarm) {
+        shown(AlarmNotice.Deleted(alarm))
         launchWrite({ local.update { state -> state.copy(notice = AlarmNotice.Text(it)) } }) {
             alarms.restore(alarm)
+            check()
         }
+    }
+
+    /**
+     * Notifications were asked for, and Android showed no question, as before Android 13, once the
+     * user has refused for good, or with the alarms' own kind of them off: calls [open], which
+     * opens their settings, while they are still off.
+     */
+    fun notificationsNotAsked(open: () -> Unit) {
+        viewModelScope.launch { if (AlarmObstacle.NoNotifications in obstacles()) open() }
+    }
 
     /**
      * The app has opened: warns when an alarm is on and cannot ring. Coming back from Android's
@@ -142,18 +209,7 @@ class AlarmsFrameViewModel(
     fun opened() {
         if (checked) return
         checked = true
-        viewModelScope.launch {
-            val on = readOrNull { alarms.alarms.first().any { it.alarm.on } } ?: return@launch
-            if (on && AlarmObstacle.NotAllowed in obstacles()) {
-                local.update {
-                    if (it.notice == null || it.notice is AlarmNotice.Set) {
-                        it.copy(notice = AlarmNotice.CannotRing)
-                    } else {
-                        it
-                    }
-                }
-            }
-        }
+        viewModelScope.launch { check() }
     }
 
     /**
@@ -190,6 +246,13 @@ class AlarmsFrameViewModel(
         .orEmpty()
 }
 
+/** Longer than the longest wait between the two taps of a double tap, 300 ms. */
+private val SECOND_TAP = 400.milliseconds
+
+/** The ID of the user's alarm that rings, or null while none does, or one of Try it. */
+internal val RingingAlarm?.realId: Long?
+    get() = this?.takeUnless { it.trial }?.alarm?.id
+
 /** The frame's [AlarmsFrameViewModel], for the pages of alarms; null without the frame. */
 val LocalAlarmsFrame = staticCompositionLocalOf<AlarmsFrameViewModel?> { null }
 
@@ -207,10 +270,31 @@ fun AlarmsFrame(model: AlarmsFrameViewModel, snackbars: SnackbarHostState, onAla
         onStopOrDispose { if (activity?.isChangingConfigurations != true) model.closed() }
     }
     val fix = rememberObstacleFix()
-    // The answer is read anew where it matters: by the page of alarms, and at the next alarm.
-    val notifications = rememberLauncherForActivityResult(RequestPermission()) {}
+    // Whether Android would say why: only then, before or after, has it a question to show. A first
+    // question left with Back is taken for none, and opens the settings.
+    fun saysWhy() =
+        activity?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) ==
+            true
+    var saidWhy by rememberSaveable { mutableStateOf(false) }
+    val notifications =
+        rememberLauncherForActivityResult(RequestPermission()) {
+            if (!saidWhy && !saysWhy()) {
+                model.notificationsNotAsked { fix(AlarmObstacle.NoNotifications) }
+            }
+        }
     val asking = state.asking.firstOrNull()
     if (asking != null) {
+        // Each window comes once a second tap has gone by, on Save or on the window before it,
+        // which would answer it unread; and with the app in front, not behind Android's settings.
+        var due by remember(asking) { mutableStateOf(false) }
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
+        LaunchedEffect(asking, lifecycle) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                delay(SECOND_TAP)
+                due = true
+            }
+        }
+        if (!due) return
         ConfirmDialog(
             title = stringResource(asking.title),
             text = stringResource(asking.text),
@@ -219,8 +303,10 @@ fun AlarmsFrame(model: AlarmsFrameViewModel, snackbars: SnackbarHostState, onAla
                 model.asked(continued = true)
                 when (asking) {
                     AlarmPermission.Alarms -> fix(AlarmObstacle.NotAllowed)
-                    AlarmPermission.Notifications ->
+                    AlarmPermission.Notifications -> {
+                        saidWhy = saysWhy()
                         notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
                     AlarmPermission.FullScreen -> fix(AlarmObstacle.NoFullScreen)
                 }
             },

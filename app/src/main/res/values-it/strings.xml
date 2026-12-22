@@ -150,14 +150,6 @@
     <string name="message_converted_to_opus">Il formato audio di questa stazione non può essere salvato così com\'è, quindi le sue registrazioni vengono convertite in Opus.</string>
     <string name="message_converted_to_aac">Il formato audio di questa stazione non può essere salvato così com\'è, quindi le sue registrazioni vengono convertite in AAC.</string>
     <string name="message_converted_to_flac">Il formato audio di questa stazione non può essere salvato così com\'è, quindi le sue registrazioni vengono convertite in FLAC.</string>
-    <string name="message_data_lost_some_history">Una parte della cronologia non ha potuto essere letta ed è andata persa. I preferiti sono stati conservati.</string>
-    <string name="message_data_lost_history">La cronologia non ha potuto essere letta ed è andata persa. I preferiti sono stati conservati.</string>
-    <string name="message_data_lost_some_favourites">Alcuni preferiti non hanno potuto essere letti e sono andati persi. La cronologia è stata conservata.</string>
-    <string name="message_data_lost_some_of_both">Una parte dei preferiti e della cronologia non ha potuto essere letta ed è andata persa. Il resto è stato conservato.</string>
-    <string name="message_data_lost_some_favourites_and_history">La cronologia e alcuni preferiti non hanno potuto essere letti e sono andati persi.</string>
-    <string name="message_data_lost_favourites">I preferiti non hanno potuto essere letti e sono andati persi. La cronologia è stata conservata.</string>
-    <string name="message_data_lost_favourites_and_some_history">I preferiti e una parte della cronologia non hanno potuto essere letti e sono andati persi.</string>
-    <string name="message_data_lost_all">I preferiti e la cronologia non hanno potuto essere letti e sono andati persi.</string>
     <string name="settings_unread">Impossibile leggere le impostazioni</string>
     <string name="message_settings_reset">Le impostazioni non hanno potuto essere lette e sono state ripristinate.</string>
 </resources>

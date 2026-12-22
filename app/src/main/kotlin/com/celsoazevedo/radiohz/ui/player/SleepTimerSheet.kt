@@ -28,6 +28,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePickerState
+import androidx.compose.material3.isInputValid
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -384,6 +385,8 @@ private fun Setting(
     MainButton(
         label = stringResource(R.string.player_sleep_timer_start),
         icon = R.drawable.ic_timer,
+        // The time input keeps the last time that is one behind what it shows.
+        enabled = choice.way == SleepTimerWay.After || choice.time.isInputValid,
         onClick = {
             when (choice.way) {
                 SleepTimerWay.After -> model.setSleepTimerAfter(choice.minutes)
@@ -663,7 +666,7 @@ private fun TimeLeft(left: Duration) {
 /**
  * The sheet's one strong action at its foot, Start or Done: a filled button in the accent colour
  * across the sheet, at Material's medium size, [top] below what is above it, its [icon] before its
- * [label] when given.
+ * [label] when given, unavailable unless [enabled].
  */
 @Composable
 internal fun MainButton(
@@ -671,10 +674,12 @@ internal fun MainButton(
     onClick: () -> Unit,
     @DrawableRes icon: Int? = null,
     top: Dp = 24.dp,
+    enabled: Boolean = true,
 ) {
     val height = ButtonDefaults.MediumContainerHeight
     Button(
         onClick = onClick,
+        enabled = enabled,
         shapes = ButtonDefaults.shapesFor(height),
         contentPadding = ButtonDefaults.contentPaddingFor(height, hasStartIcon = icon != null),
         modifier =

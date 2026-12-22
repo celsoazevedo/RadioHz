@@ -27,15 +27,15 @@ What the user is promised, wherever the code for it is:
 | Android's own next alarm, on the lock screen, in the clock and in quick settings; a tap on "Missed alarm" | Alarms |
 | Set alarm, in Now playing's menu, in the press-and-hold menu of a station in Stations and in Favourites, and at the foot of the sleep timer's sheet | Add alarm, with the station chosen |
 
-Set alarm opens Add alarm over the page shown, so that Back, and Save, return there. Alarms opened from outside the app opens over the page the app shows, or over the start page.
+Set alarm opens Add alarm over the page shown, so that Back, and Save, return there. Android's own next alarm and "Missed alarm" open Alarms over the page the app shows, or over the start page. While an alarm's form is open, or Choose a station over it, they leave it there, and bring it back when another page is over it, so that its choices are not lost. The launcher's shortcut starts the app's pages afresh, on the start page with Alarms over it, as Android starts every shortcut of its kind: pages open then are closed, an unsaved form among them, and what plays goes on.
 
 ## Alarms
 
 A page with a back button and the title "Alarms". From the top:
 
-1. When the next alarm rings: "Next alarm in 7 hrs, 12 mins", or, a day away or more, "Next alarm: Mon 28 Dec, 07:00". A snooze counts. With every alarm off, "All alarms are off". It is kept current as each minute begins.
+1. When the next alarm rings: "Next alarm in 7 hrs, 12 mins", or, a day away or more, "Next alarm: Mon 28 Dec, 07:00". A snooze counts. An alarm for once that is ringing does not, since it is over once it has rung; with no other on, there is no line. With every alarm off, "All alarms are off". It is kept current as each minute begins.
 2. A card for each thing in the way of alarms ([What is in the way](#what-is-in-the-way)). While alarms are not allowed to ring at all, the first line is left out, since it would not be true.
-3. The alarms, one group ([design-system.md](../design-system.md#groups)), by time of day, then in the order they were added. Each row has the time, large; its days, as "Weekdays", "Mon and Thu", "Every day", "Once, today" or "Once, tomorrow" ("Once" while it is off), or "Snoozed until 07:10" in the accent colour in their place; its station's logo and name; and a switch. An alarm that is off is in the quieter colour. The weekend is that of the user's region.
+3. The alarms, one group ([design-system.md](../design-system.md#groups)), by time of day, then in the order they were added. Each row has the time, large; its days, as "Weekdays", "Mon and Thu", "Every day", "Once, today" or "Once, tomorrow" ("Once" while it is off), or "Snoozed until 07:10", or "Ringing now", in the accent colour in their place; its station's logo and name; and a switch. An alarm that is off is in the quieter colour. The weekend is that of the user's region.
 4. **Add alarm**, a tonal button with the alarm icon.
 
 | Action | Result |
@@ -55,7 +55,7 @@ A page with a back button and the title "Alarms". From the top:
 
 One form under two titles, with a back button. A new alarm starts with every choice of the alarm saved last, its station too, unless it was opened for a station; the first starts at 07:00, once, with no station. From the top:
 
-1. **The time**: Material's time input, as the sleep timer's At a time has ([player.md](player.md#the-sleep-timer)), following the device's 12 or 24-hour setting. The form opens without the keyboard.
+1. **The time**: Material's time input, as the sleep timer's At a time has ([player.md](player.md#the-sleep-timer)), following the device's 12 or 24-hour setting. The form opens without the keyboard. While what is typed is not a time, such as 25 for the hour, Save and Try it are unavailable: the time input shows the error, and keeps the last time that was one.
 2. **Days**: seven round buttons, each with its day's letter, from the first day of the week where the user is, any number of them chosen. Under them, in words, when it rings, as in the list.
 3. **Alarm**, a group:
    - **Station**, with its logo and name, or "Choose a station". Opens [Choose a station](#choose-a-station).
@@ -80,6 +80,10 @@ Save stores the alarm, turned on whatever it was before, with any snooze over, a
 1. Any permission needed is asked for ([Permissions](#permissions)).
 2. The snackbar says when it rings: "Alarm set. It rings in 7 hrs, 12 mins.", or "Alarm set for Mon 28 Dec, 07:00" a day away or more. If alarms are still not allowed, "Your alarms cannot ring" takes its place, so that the app never promises an alarm that will not come.
 
+An alarm saved, or turned on, while it rings is a new alarm from then on: ending the ringing leaves it on, and Alarms gives its days and counts its next time again.
+
+A page still takes taps as it leaves the screen, so a second tap does nothing: Save adds one alarm, Delete alarm deletes and nothing more, and a station tapped twice leaves the form open. The window for a permission comes 400 ms after what it follows, so that a second tap neither refuses it nor answers it unread.
+
 ### Choose a station
 
 A page with a back button and a search bar. Without a search it lists the favourites, in Your order, and the stations the user added, by name. What is typed keeps those whose names hold it, and, from as many characters as Stations' own search needs, adds "Search results", what the directories find under the same rules ([data.md](../data.md#search)). The station chosen so far is ticked. A tap chooses, goes back and plays nothing.
@@ -88,7 +92,7 @@ Without favourites, stations of the user's own or a search: "No favourites yet",
 
 ## Permissions
 
-Each is asked for only when it is needed, after a window that says why in a few words, with Cancel and Continue. Continue opens Android's own question or page.
+Each is asked for only when it is needed, after a window that says why in a few words, with Cancel and Continue. Continue opens Android's own question or page. For notifications, Android shows no question before Android 13, once the user has refused twice, or when only the alarms' own kind is off: the app's notification settings open instead.
 
 | Permission | When | Without it |
 |---|---|---|
@@ -98,7 +102,7 @@ Each is asked for only when it is needed, after a window that says why in a few 
 
 The two that an alarm can ring without are asked for once, after the first alarm; the page of alarms says what is missing from then on.
 
-**At each opening of the app**, not at a rotation, when an alarm is on and alarms are not allowed to ring: the snackbar says "Your alarms cannot ring", with **Allow**, which asks for the permission. Not over the page of alarms, which has a card for it. Only this one is said so, as it is the only one that stops every alarm.
+**At each opening of the app**, not at a rotation, when an alarm is on and alarms are not allowed to ring: the snackbar says "Your alarms cannot ring", with **Allow**, which asks for the permission. The same is checked after an import, and after Undo puts an alarm back. Not over the page of alarms, which has a card for it. Only this one is said so, as it is the only one that stops every alarm.
 
 ## What is in the way
 
@@ -160,7 +164,8 @@ While the device is in use Android shows the alarm's notification at the top of 
 ## How it is built
 
 - `AlarmsEntries.kt` registers `Alarms`, `AlarmForm` and `AlarmStation` ([architecture.md](../architecture.md#navigation)). The station chosen goes back to the form through `StationChoice`, which the entries share: the form, under the page that chooses, takes it once it shows again.
-- `AlarmsFrame` is the frame's part: the windows before the permissions, the messages, and the check at each opening. Its view model lives as long as the activity, so that what follows Save outlasts the form.
+- `AlarmsFrame` is the frame's part: the windows before the permissions, the messages, and the check at each opening. Its view model lives as long as the activity, so that what follows Save outlasts the form. It hears of an import from the backups' own outcomes.
+- The form keeps its choices in its saved state as JSON, as the stations' filters are kept, so that another version of the app can read them.
 - The pages set, try and end alarms only through `AlarmControls` (`playback`), and keep them only through `AlarmRepository` (`data`).
-- `RingingActivity` is opened only by the app's own notification: it is not exported. It is a task of its own (`singleInstance`, with no affinity). `MainActivity` is `singleTop`, so that `SHOW_ALARMS` reaches the app as it is and does not open a second one.
+- `RingingActivity` is opened only by the app's own notification: it is not exported. It is a task of its own (`singleInstance`, with no affinity). `MainActivity` is `singleTop`, so that `SHOW_ALARMS` reaches the app as it is while it is in front.
 - The shortcut is in `res/xml/shortcuts.xml`. It names the package it opens, which differs between builds, so the build makes that string from its own app ID (`application_id`, in `app/build.gradle.kts`).

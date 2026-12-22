@@ -78,7 +78,7 @@ fun AlarmsScreen(model: AlarmsViewModel, navigator: Navigator) {
             emptyDetail = stringResource(R.string.alarms_empty_detail),
             emptyAction = { AddFirst(add) },
         ) { alarms ->
-            Alarms(alarms, state.obstacles, model, navigator, add)
+            Alarms(alarms, state, model, navigator, add)
         }
     }
 }
@@ -105,7 +105,7 @@ private fun AddFirst(onClick: () -> Unit) {
 @Composable
 private fun Alarms(
     alarms: List<StationAlarm>,
-    obstacles: Set<AlarmObstacle>,
+    state: AlarmsState,
     model: AlarmsViewModel,
     navigator: Navigator,
     onAdd: () -> Unit,
@@ -115,12 +115,16 @@ private fun Alarms(
     val formats = rememberTimeFormats()
     val frame = LocalAlarmsFrame.current
     val fix = rememberObstacleFix()
+    val obstacles = state.obstacles
+    // One saved or turned on since it began to ring is a new alarm, and rings at its next time.
+    val setAnew = frame?.setAnew?.collectAsStateWithLifecycle()?.value
+    val ringing = state.ringing?.takeIf { it != setAnew }
     Column(
         Modifier.fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(bottom = Dimens.groupsEnd),
     ) {
-        if (AlarmObstacle.NotAllowed !in obstacles) NextAlarm(alarms, now, formats)
+        if (AlarmObstacle.NotAllowed !in obstacles) NextAlarm(alarms, ringing, now, formats)
         // In the order the enum gives them, the one that stops every alarm first.
         AlarmObstacle.entries.filter { it in obstacles }.forEach { ObstacleCard(it, fix) }
         Group {
@@ -128,6 +132,7 @@ private fun Alarms(
                 item {
                     AlarmRow(
                         alarm,
+                        alarm.alarm.id == ringing,
                         now,
                         formats,
                         onClick = {
@@ -150,10 +155,21 @@ private fun Alarms(
     }
 }
 
-/** The page's first line: how long until the next alarm, when it rings, or that all are off. */
+/**
+ * The page's first line: how long until the next alarm, when it rings, or that all are off. An
+ * alarm for once that is [ringing] is on until it is over, but has no next time: with no other on,
+ * there is no line.
+ */
 @Composable
-private fun NextAlarm(alarms: List<StationAlarm>, now: ZonedDateTime, formats: TimeFormats) {
-    val next = alarms.mapNotNull { it.alarm.nextRing(now) }.minOrNull()
+private fun NextAlarm(
+    alarms: List<StationAlarm>,
+    ringing: Long?,
+    now: ZonedDateTime,
+    formats: TimeFormats,
+) {
+    val (over, others) = alarms.partition { it.alarm.id == ringing && it.alarm.days.isEmpty() }
+    val next = others.mapNotNull { it.alarm.nextRing(now) }.minOrNull()
+    if (next == null && over.isNotEmpty()) return
     Text(
         if (next == null) {
             stringResource(R.string.alarms_all_off)
@@ -174,12 +190,14 @@ private fun NextAlarm(alarms: List<StationAlarm>, now: ZonedDateTime, formats: T
 }
 
 /**
- * An alarm: its time, large, its days or the end of its snooze, its station, and its switch, named
- * by the time for screen readers. A tap opens Edit alarm. One that is off is in the quieter colour.
+ * An alarm: its time, large, its days, or that it is [ringing] or the end of its snooze, its
+ * station, and its switch, named by the time for screen readers. A tap opens Edit alarm. One that
+ * is off is in the quieter colour.
  */
 @Composable
 private fun AlarmRow(
     alarm: StationAlarm,
+    ringing: Boolean,
     now: ZonedDateTime,
     formats: TimeFormats,
     onClick: () -> Unit,
@@ -206,7 +224,9 @@ private fun AlarmRow(
                 color = if (set.on) colours.onSurface else colours.onSurfaceVariant,
             )
             Text(
-                if (snoozed != null) {
+                if (ringing) {
+                    stringResource(R.string.alarms_ringing)
+                } else if (snoozed != null) {
                     stringResource(R.string.alarms_snoozed, formats.time(snoozed))
                 } else {
                     daysText(
@@ -218,7 +238,8 @@ private fun AlarmRow(
                     )
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (snoozed != null) colours.primary else colours.onSurfaceVariant,
+                color =
+                    if (ringing || snoozed != null) colours.primary else colours.onSurfaceVariant,
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,

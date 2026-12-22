@@ -257,6 +257,24 @@ class SleepTimerSheetTest {
         sheetIsClosed()
     }
 
+    /** The time input keeps the last time that is one behind what it shows, which is not chosen. */
+    @Test
+    fun atATimeThatIsNotOneDoesNotStart() {
+        open()
+        tap("At a time")
+
+        compose.onNode(hasSetTextAction() and hasText("18")).performTextReplacement("25")
+        text("Start").assertIsNotEnabled()
+
+        // The length is there to start with whatever was typed for the time.
+        tap("After")
+        text("Start").assertIsEnabled()
+
+        tap("At a time")
+        compose.onNode(hasSetTextAction() and hasText("25")).performTextReplacement("20")
+        text("Start").assertIsEnabled()
+    }
+
     // Off: Custom
 
     @Test

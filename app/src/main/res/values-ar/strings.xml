@@ -165,14 +165,6 @@
     <string name="message_converted_to_opus">لا يمكن حفظ صيغة الصوت في هذه المحطة كما هي، لذلك يتم تحويل تسجيلاتها إلى Opus.</string>
     <string name="message_converted_to_aac">لا يمكن حفظ صيغة الصوت في هذه المحطة كما هي، لذلك يتم تحويل تسجيلاتها إلى AAC.</string>
     <string name="message_converted_to_flac">لا يمكن حفظ صيغة الصوت في هذه المحطة كما هي، لذلك يتم تحويل تسجيلاتها إلى FLAC.</string>
-    <string name="message_data_lost_some_history">تعذرت قراءة جزء من السجل وفُقد. تم الاحتفاظ بالمفضلة.</string>
-    <string name="message_data_lost_history">تعذرت قراءة السجل وفُقد. تم الاحتفاظ بالمفضلة.</string>
-    <string name="message_data_lost_some_favourites">تعذرت قراءة جزء من المفضلة وفُقد. تم الاحتفاظ بالسجل.</string>
-    <string name="message_data_lost_some_of_both">تعذرت قراءة جزء من المفضلة والسجل وفُقد. تم الاحتفاظ بالباقي.</string>
-    <string name="message_data_lost_some_favourites_and_history">تعذرت قراءة السجل وجزء من المفضلة وفُقدا.</string>
-    <string name="message_data_lost_favourites">تعذرت قراءة المفضلة وفُقدت. تم الاحتفاظ بالسجل.</string>
-    <string name="message_data_lost_favourites_and_some_history">تعذرت قراءة المفضلة وجزء من السجل وفُقدا.</string>
-    <string name="message_data_lost_all">تعذرت قراءة المفضلة والسجل وفُقدا.</string>
     <string name="settings_unread">تعذرت قراءة الإعدادات</string>
     <string name="message_settings_reset">تعذرت قراءة الإعدادات وتمت إعادة ضبطها.</string>
 </resources>

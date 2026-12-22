@@ -177,7 +177,6 @@
     <string name="help_not_recordable_title">録音できない放送局</string>
     <string name="help_not_recordable">ほとんどの放送局は録音できます。一部の放送局は、このデバイスで扱えない形式を使用しており、その場合は再生中の画面でお知らせします。</string>
     <string name="help_backup_title">バックアップ</string>
-    <string name="help_backup">「設定」›「バックアップをエクスポート」で、お気に入り、追加した放送局、履歴、設定をファイルに保存します。このデバイスまたは新しいデバイスで「バックアップをインポート」を使用すると、元に戻せます。録音は含まれません。</string>
     <string name="help_exit_title">終了</string>
     <string name="help_exit">メニューの「終了」は、ラジオと録音を停止し、アプリを閉じます。それ以外の方法でアプリを離れた場合、ラジオは再生を続けます。</string>
 

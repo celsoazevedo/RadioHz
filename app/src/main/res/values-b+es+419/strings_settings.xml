@@ -179,7 +179,6 @@
     <string name="help_not_recordable_title">Estaciones que no se pueden grabar</string>
     <string name="help_not_recordable">La mayoría de las estaciones se pueden grabar. Algunas usan un formato que este dispositivo no puede manejar, y Reproduciendo ahora lo indica.</string>
     <string name="help_backup_title">Copias de seguridad</string>
-    <string name="help_backup">Configuración › Exportar copia de seguridad guarda en un archivo sus favoritos, las estaciones que agregó, su historial y su configuración. Use Importar copia de seguridad, en este dispositivo o en uno nuevo, para recuperarlos. Las grabaciones no se incluyen.</string>
     <string name="help_exit_title">Salir</string>
     <string name="help_exit">Salir, en el menú, detiene la radio y cualquier grabación, y cierra la aplicación. Si sale de la aplicación de cualquier otra forma, la radio sigue sonando.</string>
 

@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 
 /** What Add alarm and Edit alarm show (docs/features/alarms.md). */
 data class AlarmFormState(
@@ -69,10 +71,14 @@ class AlarmFormViewModel(
     private val controls: AlarmControls,
     private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
-    private val draft = savedState.getStateFlow<Alarm?>(DRAFT, null)
+    /** Kept in [savedState] as JSON; one another version of the app left is read anew instead. */
+    private val draft = MutableStateFlow(savedState.get<String>(DRAFT)?.let(::alarmOrNull))
     private val local = MutableStateFlow(AlarmFormState())
 
-    /** Whether a write runs, so that a second tap on Save does not add a second alarm. */
+    /**
+     * Whether a write runs or has ended the form, which still takes taps as it leaves: a second tap
+     * on Save must not add a second alarm. A write that failed leaves the next one free to try.
+     */
     private var writing = false
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -102,7 +108,7 @@ class AlarmFormViewModel(
 
     /** Changes one of the alarm's choices. */
     fun change(change: (Alarm) -> Alarm) {
-        savedState[DRAFT] = change(draft.value ?: return)
+        setDraft(change(draft.value ?: return))
     }
 
     /** Reads what stands in the way again: as the page shows, and on coming back from a setting. */
@@ -119,13 +125,14 @@ class AlarmFormViewModel(
      */
     fun save(hour: Int, minute: Int) = write {
         val alarm =
-            (draft.value ?: return@write).copy(
-                hour = hour,
-                minute = minute,
-                on = true,
-                snoozedUntil = null,
-                snoozes = 0,
-            )
+            checkNotNull(draft.value)
+                .copy(
+                    hour = hour,
+                    minute = minute,
+                    on = true,
+                    snoozedUntil = null,
+                    snoozes = 0,
+                )
         val first = alarmId == null && alarms.alarms.first().isEmpty()
         val id = alarms.save(alarm)
         local.update { it.copy(end = AlarmFormEnd.Saved(alarm.copy(id = id), first)) }
@@ -153,25 +160,36 @@ class AlarmFormViewModel(
                     val last = readOrNull { alarms.savedLast() } ?: NEW_ALARM
                     last.copy(id = Alarm.NEW, stationId = stationId ?: last.stationId)
                 }
-            if (alarm == null) local.update { it.copy(unread = true) }
-            else savedState[DRAFT] = alarm
+            if (alarm == null) local.update { it.copy(unread = true) } else setDraft(alarm)
         }
     }
 
     private fun write(block: suspend () -> Unit) {
         if (writing) return
         writing = true
-        launchWrite({ message -> local.update { it.copy(message = message) } }) {
-            try {
-                block()
-            } finally {
+        launchWrite(
+            onFailure = { message ->
                 writing = false
-            }
-        }
+                local.update { it.copy(message = message) }
+            },
+            write = block,
+        )
+    }
+
+    private fun setDraft(alarm: Alarm) {
+        draft.value = alarm
+        savedState[DRAFT] = Json.encodeToString(alarm)
     }
 
     private companion object {
         const val DRAFT = "alarm"
+
+        fun alarmOrNull(json: String): Alarm? =
+            try {
+                Json.decodeFromString<Alarm>(json)
+            } catch (_: SerializationException) {
+                null
+            }
 
         /** Where the user's first alarm starts: no station, at 7 in the morning. */
         val NEW_ALARM = Alarm(stationId = "", hour = 7, minute = 0)

@@ -178,7 +178,6 @@
     <string name="help_not_recordable_title">Kaydedilemeyen istasyonlar</string>
     <string name="help_not_recordable">Çoğu istasyon kaydedilebilir. Birkaçı bu cihazın işleyemediği bir biçim kullanır ve Şimdi çalıyor bunu belirtir.</string>
     <string name="help_backup_title">Yedekler</string>
-    <string name="help_backup">Ayarlar › Yedeği dışa aktar, favorilerinizi, eklediğiniz istasyonları, geçmişinizi ve ayarlarınızı bir dosyaya kaydeder. Bunları bu cihazda veya yeni bir cihazda geri getirmek için Yedeği içe aktar seçeneğini kullanın. Kayıtlar dahil değildir.</string>
     <string name="help_exit_title">Çıkış</string>
     <string name="help_exit">Menüdeki Çıkış, radyoyu ve süren kaydı durdurur, uygulamayı kapatır. Uygulamadan başka bir yolla çıkarsanız radyo çalmaya devam eder.</string>
 

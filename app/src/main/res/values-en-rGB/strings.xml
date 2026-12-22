@@ -23,12 +23,4 @@
         <item quantity="one">%1$s station removed from favourites</item>
         <item quantity="other">%1$s stations removed from favourites</item>
     </plurals>
-    <string name="message_data_lost_some_history">Some of your history could not be read and was lost. Your favourites were kept.</string>
-    <string name="message_data_lost_history">Your history could not be read and was lost. Your favourites were kept.</string>
-    <string name="message_data_lost_some_favourites">Some of your favourites could not be read and were lost. Your history was kept.</string>
-    <string name="message_data_lost_some_of_both">Some of your favourites and history could not be read and were lost. The rest was kept.</string>
-    <string name="message_data_lost_some_favourites_and_history">Your history and some of your favourites could not be read and were lost.</string>
-    <string name="message_data_lost_favourites">Your favourites could not be read and were lost. Your history was kept.</string>
-    <string name="message_data_lost_favourites_and_some_history">Your favourites and some of your history could not be read and were lost.</string>
-    <string name="message_data_lost_all">Your favourites and history could not be read and were lost.</string>
 </resources>

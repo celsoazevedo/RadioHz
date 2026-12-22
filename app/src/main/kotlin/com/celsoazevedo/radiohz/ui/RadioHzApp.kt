@@ -286,7 +286,8 @@ fun appEntries(graph: AppGraph, navigator: Navigator): (NavKey) -> NavEntry<NavK
  * adaptive layout). Exit goes through [LocalPlayerActions], which asks first while recording. The
  * tabs follow the History and Recording switches, [features], which every page reads as
  * [LocalFeatures]; the app opens on [startTab], unless it brings back the pages it had. Each value
- * of [showAlarms] opens Alarms. A ringing alarm shows over all of it ([RingingBar]).
+ * of [showAlarms] opens Alarms, or leaves or brings up an alarm's form that is open. A ringing
+ * alarm shows over all of it ([RingingBar]).
  */
 @Composable
 private fun Frame(
@@ -372,9 +373,19 @@ private fun Frame(
     TransferMessages(graph.backup, snackbars)
     DatabaseResetMessage(graph.databaseReset, snackbars)
     LaunchedEffect(showAlarms, navigator) {
-        showAlarms.collect { navigator.navigate(Destination.Alarms) }
+        showAlarms.collect {
+            // Opening Alarms takes the form opened from it off the back stack, with its choices:
+            // a form that is open is shown instead, and stays as it is while it is on top.
+            val form = backStack.filterIsInstance<Destination.AlarmForm>().lastOrNull()
+            val top = backStack.lastOrNull()
+            if (top != form && top !is Destination.AlarmStation || form == null) {
+                navigator.navigate(form ?: Destination.Alarms)
+            }
+        }
     }
-    val alarmsFrame = viewModel { AlarmsFrameViewModel(graph.alarms, graph.alarmControls) }
+    val alarmsFrame = viewModel {
+        AlarmsFrameViewModel(graph.alarms, graph.alarmControls, graph.backup)
+    }
     // While the window is on screen the pages under the one shown keep their state current, so
     // that one coming back shows what changed while it was away (docs/architecture.md).
     AppShown()

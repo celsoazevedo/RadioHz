@@ -179,7 +179,6 @@
     <string name="help_not_recordable_title">Estações que não podem ser gravadas</string>
     <string name="help_not_recordable">A maioria das estações pode ser gravada. Algumas usam um formato que este dispositivo não consegue tratar, e Tocando agora informa isso.</string>
     <string name="help_backup_title">Backups</string>
-    <string name="help_backup">Configurações › Exportar backup salva seus favoritos, as estações que você adicionou, seu histórico e suas configurações em um arquivo. Use Importar backup, neste dispositivo ou em um novo, para trazê-los de volta. As gravações não estão incluídas.</string>
     <string name="help_exit_title">Sair</string>
     <string name="help_exit">Sair, no menu, interrompe o rádio e qualquer gravação e fecha o app. Se você sair do app de outra forma, o rádio continua tocando.</string>
 

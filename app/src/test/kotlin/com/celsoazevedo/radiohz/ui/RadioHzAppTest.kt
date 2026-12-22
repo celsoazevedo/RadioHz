@@ -545,20 +545,21 @@ class RadioHzAppTest {
         val messages =
             mapOf(
                 Rescued(Kept.All, Kept.Some) to
-                    "Some of your history could not be read and was lost. Your favourites were kept.",
+                    "Some of your history could not be read and was lost. Your favourites and alarms were kept.",
                 Rescued(Kept.All, Kept.None) to
-                    "Your history could not be read and was lost. Your favourites were kept.",
+                    "Your history could not be read and was lost. Your favourites and alarms were kept.",
                 Rescued(Kept.Some, Kept.All) to
-                    "Some of your favourites could not be read and were lost. Your history was kept.",
+                    "Some of your favourites or alarms could not be read and were lost. Your history was kept.",
                 Rescued(Kept.Some, Kept.Some) to
-                    "Some of your favourites and history could not be read and were lost. The rest was kept.",
+                    "Some of your favourites or alarms and some of your history could not be read and were lost. The rest was kept.",
                 Rescued(Kept.Some, Kept.None) to
-                    "Your history and some of your favourites could not be read and were lost.",
+                    "Your history and some of your favourites or alarms could not be read and were lost.",
                 Rescued(Kept.None, Kept.All) to
-                    "Your favourites could not be read and were lost. Your history was kept.",
+                    "Your favourites and alarms could not be read and were lost. Your history was kept.",
                 Rescued(Kept.None, Kept.Some) to
-                    "Your favourites and some of your history could not be read and were lost.",
-                Rescued.NOTHING to "Your favourites and history could not be read and were lost.",
+                    "Your favourites, your alarms and some of your history could not be read and were lost.",
+                Rescued.NOTHING to
+                    "Your favourites, alarms and history could not be read and were lost.",
             )
         for ((rescued, message) in messages) {
             graph.databaseReset.reset(rescued)

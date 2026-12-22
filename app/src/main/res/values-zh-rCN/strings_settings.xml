@@ -177,7 +177,6 @@
     <string name="help_not_recordable_title">无法录制的电台</string>
     <string name="help_not_recordable">大多数电台都可以录音。少数电台使用此设备无法处理的格式，\"正在播放\"会对此作出提示。</string>
     <string name="help_backup_title">备份</string>
-    <string name="help_backup">\"设置 › 导出备份\"会将您的收藏、您添加的电台、历史记录和设置保存到文件中。在此设备或新设备上使用\"导入备份\"即可恢复。录音不包括在内。</string>
     <string name="help_exit_title">退出</string>
     <string name="help_exit">菜单中的\"退出\"会停止电台和所有录音，并关闭应用。若以其他方式离开应用，电台会继续播放。</string>
 

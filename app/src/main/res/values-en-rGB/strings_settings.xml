@@ -13,7 +13,6 @@
     <string name="appearance_wallpaper_colours_detail">Use your device\'s colours instead</string>
     <string name="help_favourites_title">Favourites</string>
     <string name="help_favourites">Tap the heart on a station to add it to Favourites. You can sort them, show them as a list or a grid, or put them in your own order: press and hold a favourite, then choose Reorder.</string>
-    <string name="help_backup">Settings › Export backup saves your favourites, the stations you added, your alarms, your history and your settings to a file. Use Import backup, on this device or a new one, to bring them back. Recordings are not included.</string>
     <string name="about_licence">Licence</string>
     <string name="about_licences_detail">Licences for what we use</string>
     <string name="licences_title">Open-source licences</string>

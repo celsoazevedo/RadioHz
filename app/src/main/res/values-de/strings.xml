@@ -145,14 +145,6 @@
     <string name="message_converted_to_opus">Das Audioformat dieses Senders kann nicht unverändert gespeichert werden, daher werden seine Aufnahmen in Opus umgewandelt.</string>
     <string name="message_converted_to_aac">Das Audioformat dieses Senders kann nicht unverändert gespeichert werden, daher werden seine Aufnahmen in AAC umgewandelt.</string>
     <string name="message_converted_to_flac">Das Audioformat dieses Senders kann nicht unverändert gespeichert werden, daher werden seine Aufnahmen in FLAC umgewandelt.</string>
-    <string name="message_data_lost_some_history">Ein Teil Ihres Verlaufs konnte nicht gelesen werden und ging verloren. Ihre Favoriten wurden erhalten.</string>
-    <string name="message_data_lost_history">Ihr Verlauf konnte nicht gelesen werden und ging verloren. Ihre Favoriten wurden erhalten.</string>
-    <string name="message_data_lost_some_favourites">Ein Teil Ihrer Favoriten konnte nicht gelesen werden und ging verloren. Ihr Verlauf wurde erhalten.</string>
-    <string name="message_data_lost_some_of_both">Ein Teil Ihrer Favoriten und Ihres Verlaufs konnte nicht gelesen werden und ging verloren. Der Rest wurde erhalten.</string>
-    <string name="message_data_lost_some_favourites_and_history">Ihr Verlauf und ein Teil Ihrer Favoriten konnten nicht gelesen werden und gingen verloren.</string>
-    <string name="message_data_lost_favourites">Ihre Favoriten konnten nicht gelesen werden und gingen verloren. Ihr Verlauf wurde erhalten.</string>
-    <string name="message_data_lost_favourites_and_some_history">Ihre Favoriten und ein Teil Ihres Verlaufs konnten nicht gelesen werden und gingen verloren.</string>
-    <string name="message_data_lost_all">Ihre Favoriten und Ihr Verlauf konnten nicht gelesen werden und gingen verloren.</string>
     <string name="settings_unread">Ihre Einstellungen konnten nicht gelesen werden</string>
     <string name="message_settings_reset">Ihre Einstellungen konnten nicht gelesen werden und wurden zurückgesetzt.</string>
 </resources>

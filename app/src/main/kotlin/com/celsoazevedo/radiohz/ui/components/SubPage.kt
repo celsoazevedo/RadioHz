@@ -29,13 +29,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.ui.navigation.Destination
+import com.celsoazevedo.radiohz.ui.navigation.LocalPagePlace
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
  * A page opened from another, such as one the app menu opens, one of Settings' pages, a full list
  * or a session's songs: the back button, [title] and the page's [actions] over the [content], which
  * gets the padding that keeps it clear of the header and the system bars. Tagged with its
- * [destination], as every page is, for the frame's tests.
+ * [destination], as every page is, for the frame's tests. A page still takes taps as it leaves, so
+ * the back button acts only while the page is the one the user is on: a second tap would leave the
+ * page under it too.
  */
 @Composable
 fun SubPage(
@@ -45,11 +48,12 @@ fun SubPage(
     actions: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val place = LocalPagePlace.current
     // Transparent, so the frame's background shows.
     Scaffold(
         modifier = Modifier.testTag(destination.toString()),
         containerColor = Color.Transparent,
-        topBar = { SubPageHeader(title, onBack, actions = actions) },
+        topBar = { SubPageHeader(title, { if (place.onTop) onBack() }, actions = actions) },
         content = content,
     )
 }

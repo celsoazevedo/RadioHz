@@ -154,14 +154,6 @@
     <string name="message_converted_to_opus">Аудіоформат цієї станції не можна зберегти як є, тому її записи перетворюються на Opus.</string>
     <string name="message_converted_to_aac">Аудіоформат цієї станції не можна зберегти як є, тому її записи перетворюються на AAC.</string>
     <string name="message_converted_to_flac">Аудіоформат цієї станції не можна зберегти як є, тому її записи перетворюються на FLAC.</string>
-    <string name="message_data_lost_some_history">Частину вашої історії не вдалося прочитати, і її втрачено. Обране збережено.</string>
-    <string name="message_data_lost_history">Вашу історію не вдалося прочитати, і її втрачено. Обране збережено.</string>
-    <string name="message_data_lost_some_favourites">Частину вашого обраного не вдалося прочитати, і її втрачено. Історію збережено.</string>
-    <string name="message_data_lost_some_of_both">Частину вашого обраного та історії не вдалося прочитати, і її втрачено. Решту збережено.</string>
-    <string name="message_data_lost_some_favourites_and_history">Вашу історію та частину обраного не вдалося прочитати, і їх втрачено.</string>
-    <string name="message_data_lost_favourites">Ваше обране не вдалося прочитати, і його втрачено. Історію збережено.</string>
-    <string name="message_data_lost_favourites_and_some_history">Ваше обране та частину історії не вдалося прочитати, і їх втрачено.</string>
-    <string name="message_data_lost_all">Ваше обране та історію не вдалося прочитати, і їх втрачено.</string>
     <string name="settings_unread">Не вдалося прочитати ваші налаштування</string>
     <string name="message_settings_reset">Ваші налаштування не вдалося прочитати, і їх скинуто.</string>
 </resources>

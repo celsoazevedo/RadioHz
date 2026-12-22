@@ -178,7 +178,6 @@
     <string name="help_not_recordable_title">Zenders die niet kunnen worden opgenomen</string>
     <string name="help_not_recordable">De meeste zenders kunnen worden opgenomen. Enkele gebruiken een indeling die dit apparaat niet aankan, en het scherm Wordt nu afgespeeld meldt dat.</string>
     <string name="help_backup_title">Back-ups</string>
-    <string name="help_backup">Instellingen › Back-up exporteren slaat uw favorieten, de zenders die u hebt toegevoegd, uw geschiedenis en uw instellingen op in een bestand. Gebruik Back-up importeren, op dit apparaat of een nieuw apparaat, om ze terug te halen. Opnamen zijn niet inbegrepen.</string>
     <string name="help_exit_title">Afsluiten</string>
     <string name="help_exit">Afsluiten in het menu stopt de radio en elke opname, en sluit de app. Als u de app op een andere manier verlaat, blijft de radio spelen.</string>
 

@@ -25,6 +25,8 @@
     <string name="alarms_next_at">Next alarm: %1$s</string>
     <!-- Over the list, when no alarm is on. -->
     <string name="alarms_all_off">All alarms are off</string>
+    <!-- An alarm's row, in place of its days, while it rings. -->
+    <string name="alarms_ringing">Ringing now</string>
     <!-- An alarm's row, in place of its days, after Snooze. %1$s: a time, for example "07:10". -->
     <string name="alarms_snoozed">Snoozed until %1$s</string>
     <!-- The switch at the end of an alarm's row, read by screen readers. %1$s: the alarm's time,
@@ -121,7 +123,7 @@
     <string name="alarms_allow_title">Allow alarms</string>
     <string name="alarms_allow_text">To ring at the exact time, RadioHz needs Android\'s permission for alarms and reminders.\n\nOn the next screen, turn on Allow setting alarms and reminders.</string>
     <string name="alarms_notifications_title">Allow notifications</string>
-    <string name="alarms_notifications_text">An alarm shows a notification with Snooze and Stop. Allow notifications so that you can use them.\n\nAndroid will ask next.</string>
+    <string name="alarms_notifications_text">An alarm shows a notification with Snooze and Stop. So that you can use them, allow notifications next.</string>
     <string name="alarms_full_screen_title">Show alarms over the lock screen</string>
     <string name="alarms_full_screen_text">A ringing alarm can show over the lock screen, with Snooze and Stop.\n\nOn the next screen, turn on Allow full-screen notifications.</string>
     <string name="alarms_continue">Continue</string>

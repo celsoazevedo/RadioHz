@@ -180,7 +180,6 @@
     <string name="help_not_recordable_title">Stacje, których nie można nagrywać</string>
     <string name="help_not_recordable">Większość stacji można nagrywać. Kilka używa formatu, którego to urządzenie nie obsługuje, i ekran Teraz odtwarzane o tym informuje.</string>
     <string name="help_backup_title">Kopie zapasowe</string>
-    <string name="help_backup">Ustawienia › Eksportuj kopię zapasową zapisuje do pliku ulubione, dodane stacje, historię i ustawienia. Użyj opcji Importuj kopię zapasową, na tym urządzeniu lub nowym, aby je przywrócić. Nagrania nie są uwzględnione.</string>
     <string name="help_exit_title">Zakończ</string>
     <string name="help_exit">Opcja Zakończ w menu zatrzymuje radio i nagrywanie oraz zamyka aplikację. Jeśli opuścisz aplikację w inny sposób, radio gra dalej.</string>
 

@@ -177,7 +177,6 @@
     <string name="help_not_recordable_title">Stasiun yang tidak dapat direkam</string>
     <string name="help_not_recordable">Sebagian besar stasiun dapat direkam. Beberapa menggunakan format yang tidak dapat ditangani perangkat ini, dan Sedang diputar menyatakannya.</string>
     <string name="help_backup_title">Cadangan</string>
-    <string name="help_backup">Setelan › Ekspor cadangan menyimpan favorit, stasiun yang Anda tambahkan, riwayat, dan setelan Anda ke sebuah file. Gunakan Impor cadangan, di perangkat ini atau perangkat baru, untuk memulihkannya. Rekaman tidak disertakan.</string>
     <string name="help_exit_title">Keluar</string>
     <string name="help_exit">Keluar, di menu, menghentikan radio dan perekaman apa pun, lalu menutup aplikasi. Jika Anda meninggalkan aplikasi dengan cara lain, radio terus diputar.</string>
 

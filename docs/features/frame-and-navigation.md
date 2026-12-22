@@ -30,7 +30,7 @@ The app frame: the tabs, the mini player, the Now playing pane, the app menu and
 | Play or Pause in the mini player | Plays or pauses ([playback.md](../playback.md#live-behaviour)) |
 | Three-dot button | Opens the app menu |
 | Menu › Add a station | Opens the page of its two ways to add a station, Search the directory and Enter its address, over the page shown ([settings-and-menu.md](settings-and-menu.md#add-a-station)) |
-| Menu › Alarms | Opens the page of alarms ([alarms.md](alarms.md)). So do the shortcut Alarms on the launcher's icon, and Android's own next alarm, on the lock screen and in its quick settings |
+| Menu › Alarms | Opens the page of alarms ([alarms.md](alarms.md)). So do the shortcut Alarms on the launcher's icon, which starts the app afresh, and Android's own next alarm, on the lock screen and in its quick settings |
 | Menu › Settings | Opens Settings ([settings-and-menu.md](settings-and-menu.md)) |
 | Menu › Help | Opens the help page |
 | Menu › About | Opens About |
@@ -83,14 +83,14 @@ No other page leaves with a page brought up: Now playing, Settings, Add a statio
 
   | Favourites | History | Message |
   |---|---|---|
-  | All | Some | "Some of your history could not be read and was lost. Your favourites were kept." |
-  | All | None | "Your history could not be read and was lost. Your favourites were kept." |
-  | Some | All | "Some of your favourites could not be read and were lost. Your history was kept." |
-  | Some | Some | "Some of your favourites and history could not be read and were lost. The rest was kept." |
-  | Some | None | "Your history and some of your favourites could not be read and were lost." |
-  | None | All | "Your favourites could not be read and were lost. Your history was kept." |
-  | None | Some | "Your favourites and some of your history could not be read and were lost." |
-  | None | None | "Your favourites and history could not be read and were lost." |
+  | All | Some | "Some of your history could not be read and was lost. Your favourites and alarms were kept." |
+  | All | None | "Your history could not be read and was lost. Your favourites and alarms were kept." |
+  | Some | All | "Some of your favourites or alarms could not be read and were lost. Your history was kept." |
+  | Some | Some | "Some of your favourites or alarms and some of your history could not be read and were lost. The rest was kept." |
+  | Some | None | "Your history and some of your favourites or alarms could not be read and were lost." |
+  | None | All | "Your favourites and alarms could not be read and were lost. Your history was kept." |
+  | None | Some | "Your favourites, your alarms and some of your history could not be read and were lost." |
+  | None | None | "Your favourites, alarms and history could not be read and were lost." |
 
   With both whole, nothing is said.
 - Until the settings have been read, the frame draws nothing, so the app never shows one theme and then another. Settings that cannot be read, as when the device's storage fails, show "Could not read your settings" with Retry, in the default theme, in place of the frame; Retry reads them again ([data.md](../data.md#damage-to-each-store)).

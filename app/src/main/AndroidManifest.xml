@@ -37,8 +37,10 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.RadioHz">
-        <!-- singleTop, so that Alarms opens in the app that is open (SHOW_ALARMS, from the
-             launcher's shortcut and the device's own next alarm), not in a second copy of it. -->
+        <!-- singleTop, so that the device's own next alarm (SHOW_ALARMS) opens Alarms in the app
+             that is open while this activity is in front, not in a second copy of it. The
+             launcher's shortcut starts the app afresh, as Android starts every shortcut that an
+             app declares here. -->
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"

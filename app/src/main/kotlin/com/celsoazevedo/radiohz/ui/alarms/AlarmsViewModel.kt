@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** What the page of alarms shows (docs/features/alarms.md). */
@@ -27,6 +28,8 @@ data class AlarmsState(
     val obstacles: Set<AlarmObstacle> = emptySet(),
     /** A failed write's message, for the snackbar; null once it has shown. */
     val message: Int? = null,
+    /** The ID of the alarm that rings, or null while none does. */
+    val ringing: Long? = null,
 )
 
 /** The logic of the page of alarms: the alarms, their switches, and what stands in their way. */
@@ -44,6 +47,7 @@ class AlarmsViewModel(
                 retries.flatMapLatest { alarms.alarms.asListState() },
                 obstacles,
                 message,
+                controls.ringing.map { it.realId },
                 ::AlarmsState,
             )
             .stateForPage(viewModelScope, AlarmsState())

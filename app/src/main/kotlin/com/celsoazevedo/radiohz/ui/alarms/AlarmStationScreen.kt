@@ -40,6 +40,7 @@ import com.celsoazevedo.radiohz.ui.components.listState
 import com.celsoazevedo.radiohz.ui.components.withoutBottom
 import com.celsoazevedo.radiohz.ui.format.namesHolding
 import com.celsoazevedo.radiohz.ui.navigation.Destination
+import com.celsoazevedo.radiohz.ui.navigation.LocalPagePlace
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 
@@ -65,6 +66,7 @@ fun AlarmStationScreen(
     navigator: Navigator,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
+    val place = LocalPagePlace.current
     SnackbarMessage(state.message?.let { stringResource(it) }, model::messageShown)
     SubPage(
         destination,
@@ -78,8 +80,11 @@ fun AlarmStationScreen(
             LaunchedEffect(query) { model.onTextChange(query) }
             Stations(state, query, model, destination.stationId, padding) { station ->
                 model.choose(station) {
-                    choice.stationId = it
-                    navigator.back()
+                    // A page still takes taps as it leaves: a second one would close the form.
+                    if (place.onTop) {
+                        choice.stationId = it
+                        navigator.back()
+                    }
                 }
             }
         }
