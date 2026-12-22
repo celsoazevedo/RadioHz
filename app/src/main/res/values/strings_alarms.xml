@@ -150,6 +150,6 @@
     <string name="help_alarms">An alarm wakes you with a station. Choose Alarms in the menu, or Set alarm in the menu of a station. It plays at the alarm volume, even with the screen off, and takes the place of what is playing. If another station is being recorded, that recording stops and its file is kept. If the station does not play, this device\'s alarm sound rings instead. Use Try it to check an alarm before you rely on it.</string>
     <string name="help_alarms_missed_title">If an alarm does not ring</string>
     <!-- Help: what no app can change, then where makers keep the setting that stops apps in the
-         background. The makers' names are not translated. -->
+         background. Samsung, Xiaomi, Huawei, OnePlus and Oppo are names and are not translated. -->
     <string name="help_alarms_missed">An alarm cannot ring while the device is off, or after you use Force stop, until you open RadioHz again. After a restart, this device\'s alarm sound rings in place of the station until you unlock the device.\n\nSome makers stop apps in the background to save power. If your alarms are late or do not ring, find RadioHz in the device\'s settings:\n\nSamsung: in Battery, add it to Never sleeping apps.\n\nXiaomi: in Apps, turn on Autostart, and set Battery saver to No restrictions.\n\nHuawei: in Battery, App launch, manage it manually and turn on all three switches.\n\nOnePlus and Oppo: in Battery, allow auto launch and background activity.</string>
 </resources>

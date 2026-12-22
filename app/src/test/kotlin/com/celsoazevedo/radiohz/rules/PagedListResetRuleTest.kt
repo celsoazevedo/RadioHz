@@ -229,7 +229,7 @@ class PagedListResetRuleTest {
          * The pages whose own list is paged, which a whole-app test reaches when it names them.
          * Stations, the start page, shows its paged list only for a search ([SEARCH]).
          */
-        val PAGED_PAGES = setOf("History", "StationList", "Session")
+        val PAGED_PAGES = setOf("History", "StationList", "Session", "AlarmStation")
 
         private val PAGING = Regex("""\b(collectAsLazyPagingItems\w*|LazyPagingItems)\b""")
         private val PAGING_CALL = Regex("""\bcollectAsLazyPagingItems\w*\s*\(""")

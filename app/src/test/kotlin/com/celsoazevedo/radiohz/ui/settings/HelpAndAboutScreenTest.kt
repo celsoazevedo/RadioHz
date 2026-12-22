@@ -196,6 +196,8 @@ class HelpAndAboutScreenTest {
                 R.string.help_favourites_title to R.string.help_favourites,
                 R.string.help_now_playing_title to R.string.help_now_playing,
                 R.string.help_sleep_timer_title to R.string.help_sleep_timer,
+                R.string.help_alarms_title to R.string.help_alarms,
+                R.string.help_alarms_missed_title to R.string.help_alarms_missed,
                 R.string.help_add_station_title to R.string.help_add_station,
                 R.string.help_more_stations_title to R.string.help_more_stations,
                 R.string.help_sound_stops_title to R.string.help_sound_stops,
