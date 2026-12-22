@@ -98,6 +98,9 @@ internal class Alarms(
     /** The alarm ringing, from before its row is read; [ringing] shows it once it has been. */
     private var ring: Ring? = null
 
+    /** The alarm that rang last in this process, with its station, which the plan does not keep. */
+    private var rangStation: Alarm? = null
+
     /** The foreground service while it runs. */
     private var service: AlarmService? = null
 
@@ -158,7 +161,7 @@ internal class Alarms(
         val late = plan.missed(now)
         // The app ended as this one rang, and it is too late to ring it again.
         val cutOff = plan.guard?.takeIf { ring == null && it.isOver(now) }
-        keep(plan.over(late.map { it.alarm.id } + listOfNotNull(cutOff?.alarm?.id), now, zone))
+        keep(plan.over(late.map { it.alarm } + listOfNotNull(cutOff?.alarm), now, zone))
         (late + listOfNotNull(cutOff?.takeIf { !it.heard }?.let { Planned(it.alarm, it.rangAt) }))
             .forEach { missed ->
                 val id = missed.alarm.id
@@ -172,15 +175,18 @@ internal class Alarms(
         scheduler.set(plan)
     }
 
-    /** Tells the alarms' table what it has not been told yet; what fails is told at the next. */
+    /**
+     * Tells the alarms' table what it has not been told yet; what fails is told at the next. An
+     * alarm changed since it rang, or gone, is left as the user has it.
+     */
     private fun tell() {
         sources.scope.launch {
+            var left = false
             telling.withLock {
                 while (true) {
                     val change = store.read().untold.firstOrNull() ?: break
                     try {
-                        if (change.snoozedUntil == null) sources.alarms.rang(change.id)
-                        else sources.alarms.snoozed(change.id, change.snoozedUntil)
+                        if (!tell(change)) left = true
                     } catch (e: Exception) {
                         if (!isStorageFailure(e)) throw e
                         logStorageFailure(e)
@@ -189,7 +195,26 @@ internal class Alarms(
                     store.write(store.read().let { it.copy(untold = it.untold - change) })
                 }
             }
+            // The plan took it for told: it is worked out again from the alarm as it stands.
+            if (left) check()
         }
+    }
+
+    /** Tells the table [change], unless its alarm was changed meanwhile; says whether it did. */
+    private suspend fun tell(change: Untold): Boolean {
+        val id = change.alarm.id
+        val stored = sources.alarms.alarm(id)?.alarm ?: return false
+        if (!stored.on || !stored.isAs(change.alarm)) return false
+        if (change.snoozedUntil != null) {
+            sources.alarms.snoozed(id, change.snoozedUntil)
+        } else {
+            // Saved again with another station alone, it is set for its next time.
+            if (rangStation?.let { it.id == id && it.stationId != stored.stationId } == true) {
+                return false
+            }
+            sources.alarms.rang(id)
+        }
+        return true
     }
 
     /**
@@ -266,6 +291,7 @@ internal class Alarms(
         if (player == null) sources.playerIfBuilt()?.takeIf { it.wantsToPlay.value }?.pause()
         next.station = player != null
         val alarm = next.alarm.copy(stationId = station?.id.orEmpty())
+        if (!next.trial) rangStation = alarm.takeIf { station != null }
         mutableRinging.value = RingingAlarm(alarm, station, player == null, next.trial)
         service?.show()
         val since = Duration.between(next.since, now()).toMillis().coerceAtLeast(0)
@@ -333,7 +359,7 @@ internal class Alarms(
             val zone = ZoneId.systemDefault()
             val plan = store.read()
             keep(
-                if (snoozedUntil == null) plan.over(listOf(ended.alarm.id), now, zone)
+                if (snoozedUntil == null) plan.over(listOf(ended.alarm), now, zone)
                 else plan.snoozed(ended.alarm, snoozedUntil, now, zone),
             )
             tell()

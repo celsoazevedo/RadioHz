@@ -39,7 +39,7 @@ internal data class AlarmPlan(
     /**
      * With [alarms], all the user's. An alarm whose times are as before keeps its next time, so
      * that one that has passed is not skipped; it is worked out again when the time zone or, with
-     * [clockSet], the clock changed.
+     * [clockSet], the clock changed. An alarm that has gone, or was changed, keeps no guard.
      */
     fun with(alarms: List<Alarm>, now: Instant, zone: ZoneId, clockSet: Boolean = false) =
         copy(
@@ -55,6 +55,10 @@ internal data class AlarmPlan(
                                 (before.at <= now || zone == this.zone && !clockSet)
                         Planned(alarm, if (stands) before.at else alarm.nextRing(now, zone))
                     },
+            guard =
+                guard?.takeIf { rang ->
+                    alarms.any { it.id == rang.alarm.id && it.on && it.isAs(rang.alarm) }
+                },
             zone = zone,
         )
 
@@ -85,37 +89,42 @@ internal data class AlarmPlan(
                 guard = Guard(alarm, at = now + GUARD_AHEAD, rangAt = now),
             )
             .over(
-                (over.map { it.alarm.id } + listOfNotNull(guard?.alarm?.id)) - alarm.id,
+                (over.map { it.alarm } + listOfNotNull(guard?.alarm)).filter { it.id != alarm.id },
                 now,
                 zone,
             ) to alarm
     }
 
-    /** The alarms with [ids] have rung and are over, or were missed. */
-    fun over(ids: List<Long>, now: Instant, zone: ZoneId): AlarmPlan =
-        ids.distinct().fold(this) { plan, id ->
-            plan.after(Untold(id), plan.times.find { it.alarm.id == id }?.alarm, now, zone)
-        }
+    /** [alarms] have rung and are over, or were missed. */
+    fun over(alarms: List<Alarm>, now: Instant, zone: ZoneId): AlarmPlan =
+        alarms.distinctBy { it.id }.fold(this) { plan, it -> plan.after(Untold(it), now, zone) }
 
     /** [alarm] was snoozed until [until]. */
     fun snoozed(alarm: Alarm, until: Instant, now: Instant, zone: ZoneId): AlarmPlan =
-        after(Untold(alarm.id, until, alarm.snoozes + 1), alarm.copy(stationId = ""), now, zone)
+        after(Untold(alarm, until), now, zone)
 
-    private fun after(change: Untold, alarm: Alarm?, now: Instant, zone: ZoneId): AlarmPlan {
-        val changed = alarm?.let(change::of)?.takeIf { it.on }
-        return copy(
+    /**
+     * An alarm the user turned off, deleted or changed while it rang stays as they left it: its
+     * ringing ends and nothing more comes of it.
+     */
+    private fun after(change: Untold, now: Instant, zone: ZoneId): AlarmPlan {
+        val id = change.alarm.id
+        val ended = copy(guard = guard?.takeIf { it.alarm.id != id })
+        val alarm = times.find { it.alarm.id == id }?.alarm?.takeIf { it.isAs(change.alarm) }
+        if (alarm == null) return ended
+        val changed = change.of(alarm).takeIf { it.on }
+        return ended.copy(
             times =
-                times.filter { it.alarm.id != change.id } +
+                times.filter { it.alarm.id != id } +
                     listOfNotNull(changed?.let { Planned(it, it.nextRing(now, zone)) }),
-            untold = untold + change,
-            guard = guard?.takeIf { it.alarm.id != change.id },
+            untold = untold + change.copy(alarm = change.alarm.copy(stationId = "")),
         )
     }
 
     /** [alarm] as its table has it once told what it has not been yet. */
     private fun told(alarm: Alarm): Alarm =
         untold
-            .filter { it.id == alarm.id }
+            .filter { it.alarm.id == alarm.id && it.alarm.isAs(alarm) }
             .fold(alarm) { it, change -> change.of(it) }
             .copy(stationId = "")
 }
@@ -123,17 +132,14 @@ internal data class AlarmPlan(
 /** An alarm and when it rings next. */
 internal data class Planned(val alarm: Alarm, val at: Instant)
 
-/**
- * The alarm with [id] was snoozed until [snoozedUntil], for the [snoozes]th time since it rang at
- * its own time, or, for null, has rung and is over.
- */
-internal data class Untold(val id: Long, val snoozedUntil: Instant? = null, val snoozes: Int = 0) {
-    /** [alarm] after this, as `AlarmRepository.snoozed` and `rang` change it. */
-    fun of(alarm: Alarm): Alarm =
-        alarm.copy(
-            on = snoozedUntil != null || alarm.on && alarm.days.isNotEmpty(),
+/** [alarm], as it rang, was snoozed until [snoozedUntil], or, for null, is over. */
+internal data class Untold(val alarm: Alarm, val snoozedUntil: Instant? = null) {
+    /** [stored], the same alarm, after this, as `AlarmRepository.snoozed` and `rang` change it. */
+    fun of(stored: Alarm): Alarm =
+        stored.copy(
+            on = snoozedUntil != null || stored.on && stored.days.isNotEmpty(),
             snoozedUntil = snoozedUntil,
-            snoozes = snoozes,
+            snoozes = if (snoozedUntil == null) 0 else alarm.snoozes + 1,
         )
 }
 
@@ -158,6 +164,14 @@ internal data class Guard(
 
 /** The ring of the alarm with [id] that Android was to deliver at [at]. */
 internal data class Fired(val id: Long, val at: Instant)
+
+/**
+ * Whether [other] is this alarm as the user set it, whatever its snoozes and its station: a plan's
+ * alarm has none.
+ */
+internal fun Alarm.isAs(other: Alarm) = asSet() == other.asSet()
+
+private fun Alarm.asSet() = copy(stationId = "", on = true, snoozedUntil = null, snoozes = 0)
 
 /** Whether this and [other] ring at the same times. */
 private fun Alarm.ringsWhen(other: Alarm) =
@@ -207,7 +221,7 @@ private data class StoredPlan(
         plan: AlarmPlan,
     ) : this(
         plan.times.map { StoredTime(StoredAlarm(it.alarm), it.at.toEpochMilli()) },
-        plan.untold.map { StoredChange(it.id, it.snoozedUntil?.toEpochMilli(), it.snoozes) },
+        plan.untold.map { StoredChange(StoredAlarm(it.alarm), it.snoozedUntil?.toEpochMilli()) },
         plan.guard?.let {
             StoredGuard(
                 StoredAlarm(it.alarm),
@@ -222,7 +236,7 @@ private data class StoredPlan(
     fun plan() =
         AlarmPlan(
             times.map { Planned(it.alarm.alarm(), Instant.ofEpochMilli(it.at)) },
-            untold.map { Untold(it.id, it.snoozedUntil?.let(Instant::ofEpochMilli), it.snoozes) },
+            untold.map { Untold(it.alarm.alarm(), it.snoozedUntil?.let(Instant::ofEpochMilli)) },
             guard?.let {
                 Guard(
                     it.alarm.alarm(),
@@ -240,9 +254,8 @@ private data class StoredPlan(
 
 @Serializable
 private data class StoredChange(
-    val id: Long,
+    val alarm: StoredAlarm,
     @SerialName("snoozed_until") val snoozedUntil: Long? = null,
-    val snoozes: Int = 0,
 )
 
 @Serializable
