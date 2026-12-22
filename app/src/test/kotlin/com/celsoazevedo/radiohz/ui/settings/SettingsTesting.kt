@@ -83,7 +83,12 @@ fun ComposeContentTestRule.showSettingsPage(
                 Destination.Sources ->
                     SourcesScreen(
                         viewModel {
-                            SourcesViewModel(graph.ownStations, graph.settings, graph.icecast)
+                            SourcesViewModel(
+                                graph.ownStations,
+                                graph.settings,
+                                graph.icecast,
+                                graph.alarms,
+                            )
                         },
                         navigator,
                     )

@@ -31,6 +31,7 @@ fun StationListScreen(
             playingStationId = state.playingStationId,
             // A full list holds no entry of the Icecast directory, to copy first.
             onEdit = { navigator.navigate(editStationPage(it)) },
+            onSetAlarm = { navigator.navigate(Destination.AlarmForm(stationId = it.id)) },
             modifier = Modifier.padding(contentPadding),
         )
     }

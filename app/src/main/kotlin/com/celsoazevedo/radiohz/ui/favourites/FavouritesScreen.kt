@@ -543,22 +543,22 @@ private data class Moves(val up: (() -> Unit)?, val down: (() -> Unit)?, val pla
 
 /**
  * One favourite: a station row or a tile. A tap plays it, through the player actions that ask first
- * while recording; press and hold or right-click opens its menu (Select, Play, Edit station, which
- * opens its page with [navigator], Reorder, Remove from favourites) where it was pressed, and the
- * keyboard's menu key at its start. While [ticked] is not null, the page is selecting: it shows its
- * tick, and a tap, or press and hold, selects it or leaves it out. Removing it, by its heart or its
- * menu, calls [onRemove] with whether it had keyboard focus; with [takeFocus] it takes the focus,
- * then calls [onFocusTaken]. With [moves], in reorder mode, it shows the drag [handle] and offers
- * Move up and Move down to screen readers, with its place as its state; then it is for moving
- * alone: a tap does nothing, its menu does not open, and the whole of it, its handle included,
- * drags at once, by [drag]. While [lifted], dragged or settling into its place after the drop, it
- * is drawn above the others at [drawnOffset], on the page's colour, which hides what it passes
- * over. At [index] among [columns], it is hidden while it moves to another row, or while it makes a
- * move that [stepped] says a key or an action made ([hiddenWhileMoving]). In the list it is an item
- * of its column's group at [place]; dragged, it keeps the corners of the place it would be dropped
- * in, which change as it passes the others, so that it shows where it will land and the drop
- * changes nothing in its look. In two columns its row is as tall as a row can be, as every row of
- * the list is.
+ * while recording; press and hold or right-click opens its menu (Select, Play, Edit station and Set
+ * alarm, which open their pages with [navigator], Reorder, Remove from favourites) where it was
+ * pressed, and the keyboard's menu key at its start. While [ticked] is not null, the page is
+ * selecting: it shows its tick, and a tap, or press and hold, selects it or leaves it out. Removing
+ * it, by its heart or its menu, calls [onRemove] with whether it had keyboard focus; with
+ * [takeFocus] it takes the focus, then calls [onFocusTaken]. With [moves], in reorder mode, it
+ * shows the drag [handle] and offers Move up and Move down to screen readers, with its place as its
+ * state; then it is for moving alone: a tap does nothing, its menu does not open, and the whole of
+ * it, its handle included, drags at once, by [drag]. While [lifted], dragged or settling into its
+ * place after the drop, it is drawn above the others at [drawnOffset], on the page's colour, which
+ * hides what it passes over. At [index] among [columns], it is hidden while it moves to another
+ * row, or while it makes a move that [stepped] says a key or an action made ([hiddenWhileMoving]).
+ * In the list it is an item of its column's group at [place]; dragged, it keeps the corners of the
+ * place it would be dropped in, which change as it passes the others, so that it shows where it
+ * will land and the drop changes nothing in its look. In two columns its row is as tall as a row
+ * can be, as every row of the list is.
  */
 @Composable
 private fun LazyGridItemScope.FavouriteItem(
@@ -739,6 +739,10 @@ private fun LazyGridItemScope.FavouriteItem(
                         MenuEntry(stringResource(R.string.edit_station), R.drawable.ic_edit) {
                             onMenu(false)
                             navigator.navigate(editStationPage(station))
+                        },
+                        MenuEntry(stringResource(R.string.alarms_set), R.drawable.ic_alarm) {
+                            onMenu(false)
+                            navigator.navigate(Destination.AlarmForm(stationId = station.id))
                         },
                         MenuEntry(
                             stringResource(R.string.favourites_reorder),

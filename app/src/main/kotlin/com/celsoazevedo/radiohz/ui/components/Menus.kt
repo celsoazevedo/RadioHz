@@ -83,6 +83,7 @@ import kotlinx.coroutines.flow.emptyFlow
 class AppMenuActions(
     val addStation: () -> Unit,
     val searchDirectory: () -> Unit,
+    val openAlarms: () -> Unit,
     val openSettings: () -> Unit,
     val openHelp: () -> Unit,
     val openAbout: () -> Unit,
@@ -464,10 +465,10 @@ fun BoxScope.ItemMenu(
 }
 
 /**
- * The app menu's sections (docs/features/frame-and-navigation.md): Add a station, Settings, Help
- * and About, then Exit in a section of its own, in the theme's accent ([menuItemColour]). [close]
- * closes the menu they are in. A menu with items of its own, such as the player's, has its sections
- * first and these after.
+ * The app menu's sections (docs/features/frame-and-navigation.md): Add a station, Alarms, Settings,
+ * Help and About, then Exit in a section of its own, in the theme's accent ([menuItemColour]).
+ * [close] closes the menu they are in. A menu with items of its own, such as the player's, has its
+ * sections first and these after.
  */
 @Composable
 fun appMenuSections(close: () -> Unit): List<List<MenuEntry>> {
@@ -484,6 +485,7 @@ fun appMenuSections(close: () -> Unit): List<List<MenuEntry>> {
                 R.drawable.ic_add_circle,
                 actions.addStation,
             ),
+            entry(stringResource(R.string.alarms_title), R.drawable.ic_alarm, actions.openAlarms),
             entry(
                 stringResource(R.string.menu_settings),
                 R.drawable.ic_settings,

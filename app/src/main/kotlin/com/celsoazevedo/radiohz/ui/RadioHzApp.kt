@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -53,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -85,6 +87,7 @@ import com.celsoazevedo.radiohz.data.db.Kept
 import com.celsoazevedo.radiohz.data.db.Rescued
 import com.celsoazevedo.radiohz.data.model.RecordingLimit
 import com.celsoazevedo.radiohz.data.model.StartPage
+import com.celsoazevedo.radiohz.playback.AlarmControls
 import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.PlayerState
@@ -92,6 +95,11 @@ import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.SongState
+import com.celsoazevedo.radiohz.ui.alarms.AlarmsFrame
+import com.celsoazevedo.radiohz.ui.alarms.AlarmsFrameViewModel
+import com.celsoazevedo.radiohz.ui.alarms.LocalAlarmsFrame
+import com.celsoazevedo.radiohz.ui.alarms.RingingBar
+import com.celsoazevedo.radiohz.ui.alarms.alarmsEntries
 import com.celsoazevedo.radiohz.ui.components.AppMenuActions
 import com.celsoazevedo.radiohz.ui.components.AppShown
 import com.celsoazevedo.radiohz.ui.components.ErrorState
@@ -162,6 +170,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -175,10 +184,10 @@ import kotlinx.coroutines.launch
  * the Automatic start page whether there is a favourite, so the app never shows one theme and then
  * another, nor Stations and then Favourites. Settings that cannot be read, as when the device's
  * storage fails, show an error with Retry, in the default theme, rather than end the app
- * (docs/data.md, damage to each store).
+ * (docs/data.md, damage to each store). [showAlarms] opens the page of alarms on each value.
  */
 @Composable
-fun RadioHzApp(graph: AppGraph) {
+fun RadioHzApp(graph: AppGraph, showAlarms: Flow<Unit> = emptyFlow()) {
     // Each Retry reads the settings again; a read that failed shows the error until then.
     var reads by remember { mutableIntStateOf(0) }
     var unread by remember { mutableStateOf(false) }
@@ -243,7 +252,7 @@ fun RadioHzApp(graph: AppGraph) {
     RadioHzTheme(current.theme, current.mode, current.pureBlack, current.wallpaperColours) {
         SystemBarIcons()
         ProvidePlayerActions(graph.player, shown.recording, recordingLimit) {
-            Frame(graph, shown, start)
+            Frame(graph, shown, start, showAlarms)
         }
     }
 }
@@ -267,6 +276,7 @@ fun appEntries(graph: AppGraph, navigator: Navigator): (NavKey) -> NavEntry<NavK
         favouritesEntries(graph, navigator)
         historyEntries(graph, navigator)
         playerEntries(graph, navigator)
+        alarmsEntries(graph, navigator)
         settingsEntries(graph, navigator)
     }
 
@@ -275,10 +285,16 @@ fun appEntries(graph: AppGraph, navigator: Navigator): (NavKey) -> NavEntry<NavK
  * pane, the player's messages and the app menu, laid out for the window (docs/design-system.md,
  * adaptive layout). Exit goes through [LocalPlayerActions], which asks first while recording. The
  * tabs follow the History and Recording switches, [features], which every page reads as
- * [LocalFeatures]; the app opens on [startTab], unless it brings back the pages it had.
+ * [LocalFeatures]; the app opens on [startTab], unless it brings back the pages it had. Each value
+ * of [showAlarms] opens Alarms. A ringing alarm shows over all of it ([RingingBar]).
  */
 @Composable
-private fun Frame(graph: AppGraph, features: Features, startTab: Tab) {
+private fun Frame(
+    graph: AppGraph,
+    features: Features,
+    startTab: Tab,
+    showAlarms: Flow<Unit>,
+) {
     val backStack =
         rememberNavBackStack(
             *mutableListOf<NavKey>(Destination.Stations)
@@ -326,6 +342,7 @@ private fun Frame(graph: AppGraph, features: Features, startTab: Tab) {
                     backStack.selectTab(Tab.Stations)
                     stationSearches.trySend(Unit)
                 },
+                openAlarms = { navigator.navigate(Destination.Alarms) },
                 openSettings = { navigator.navigate(Destination.Settings) },
                 openHelp = { navigator.navigate(Destination.Help) },
                 openAbout = { navigator.navigate(Destination.About) },
@@ -354,6 +371,10 @@ private fun Frame(graph: AppGraph, features: Features, startTab: Tab) {
     }
     TransferMessages(graph.backup, snackbars)
     DatabaseResetMessage(graph.databaseReset, snackbars)
+    LaunchedEffect(showAlarms, navigator) {
+        showAlarms.collect { navigator.navigate(Destination.Alarms) }
+    }
+    val alarmsFrame = viewModel { AlarmsFrameViewModel(graph.alarms, graph.alarmControls) }
     // While the window is on screen the pages under the one shown keep their state current, so
     // that one coming back shows what changed while it was away (docs/architecture.md).
     AppShown()
@@ -436,6 +457,7 @@ private fun Frame(graph: AppGraph, features: Features, startTab: Tab) {
         LocalWindowLayout provides layout,
         LocalAppMenuActions provides menuActions,
         LocalAddStation provides addStation,
+        LocalAlarmsFrame provides alarmsFrame,
         LocalStationSearches provides stationSearchFlow,
         LocalSnackbarHostState provides snackbars,
         LocalSnackbarRoom provides snackbarRoom,
@@ -444,155 +466,194 @@ private fun Frame(graph: AppGraph, features: Features, startTab: Tab) {
     ) {
         // The message after a station is saved.
         StationSavedMessage(addStation, snackbars)
+        AlarmsFrame(
+            alarmsFrame,
+            snackbars,
+            onAlarms = backStack.lastOrNull() == Destination.Alarms,
+        )
         // Adding and removing a favourite, from any page or the pane, with their question and
         // their messages in the snackbars.
         ProvideFavouriteActions(graph.favourites) {
             // A surface, so pages and their text get the theme's colours, in dark mode too.
             Surface(Modifier.fillMaxSize(), color = background) {
-                Row(Modifier.fillMaxSize()) {
-                    if (layout.rail && navigation) {
-                        // After the page and the mini player for TalkBack, as in the bottom bar
-                        // layout. A traversal index orders only traversal groups and what a reader
-                        // stops at, so the rail is made a group for its index to count.
-                        Rail(
-                            features,
-                            selected,
-                            onSelect,
-                            Modifier.testTag(FrameTags.RAIL).semantics {
-                                isTraversalGroup = true
-                                traversalIndex = 1f
-                            },
-                        )
-                    }
-                    PagesAndBars(
-                        pagesOverMiniPlayer = playerShown,
-                        miniPlayerHeight = miniPlayerHeight,
-                        modifier =
-                            Modifier.weight(1f)
-                                .then(
-                                    if (layout.rail && navigation)
-                                        Modifier.consumeWindowInsets(
-                                            WindowInsets.safeDrawing.only(WindowInsetsSides.Start),
-                                        )
-                                    else Modifier,
-                                )
-                                .then(
-                                    if (pane)
-                                        Modifier.consumeWindowInsets(
-                                            WindowInsets.safeDrawing.only(WindowInsetsSides.End),
-                                        )
-                                    else Modifier,
-                                ),
-                        pages = {
-                            Box(
-                                Modifier.testTag(FrameTags.PAGES)
+                UnderRingingBar(graph.alarmControls) {
+                    Row(Modifier.fillMaxSize()) {
+                        if (layout.rail && navigation) {
+                            // After the page and the mini player for TalkBack, as in the bottom bar
+                            // layout. A traversal index orders only traversal groups and what a
+                            // reader
+                            // stops at, so the rail is made a group for its index to count.
+                            Rail(
+                                features,
+                                selected,
+                                onSelect,
+                                Modifier.testTag(FrameTags.RAIL).semantics {
+                                    isTraversalGroup = true
+                                    traversalIndex = 1f
+                                },
+                            )
+                        }
+                        PagesAndBars(
+                            pagesOverMiniPlayer = playerShown,
+                            miniPlayerHeight = miniPlayerHeight,
+                            modifier =
+                                Modifier.weight(1f)
                                     .then(
-                                        // Under a bottom bar, or beside the rail above the mini
-                                        // player, the pages end above what keeps clear of the
-                                        // navigation bar, and so does a message.
-                                        if (bottomBar || room.miniPlayerBelow && !playerShown)
+                                        if (layout.rail && navigation)
                                             Modifier.consumeWindowInsets(
-                                                WindowInsets.systemBars.only(
-                                                    WindowInsetsSides.Bottom,
+                                                WindowInsets.safeDrawing.only(
+                                                    WindowInsetsSides.Start,
+                                                ),
+                                            )
+                                        else Modifier,
+                                    )
+                                    .then(
+                                        if (pane)
+                                            Modifier.consumeWindowInsets(
+                                                WindowInsets.safeDrawing.only(
+                                                    WindowInsetsSides.End,
                                                 ),
                                             )
                                         else Modifier,
                                     ),
-                            ) {
-                                ProvidePageLayout {
-                                    NavDisplay(
-                                        backStack = backStack,
-                                        onBack = navigator::back,
-                                        entryDecorators =
-                                            listOf(
-                                                rememberSaveableStateHolderNavEntryDecorator(),
-                                                rememberViewModelStoreNavEntryDecorator(),
-                                                rememberPageNavEntryDecorator(
-                                                    background,
-                                                    scrim,
-                                                    onScreen,
-                                                    room,
-                                                    leavingPlayer = playerOpen,
-                                                    backStack = backStack,
-                                                    contentKey = { entries(it).contentKey },
-                                                ),
-                                            ),
-                                        transitionSpec = transition,
-                                        popTransitionSpec = transition,
-                                        predictivePopTransitionSpec = preview,
-                                        entryProvider = entries,
-                                    )
-                                }
-                                // A backup transfer's line, at the top of the pages where there is
-                                // no bottom bar to show it on.
-                                if (!bottomBar) {
-                                    TransferLine(
-                                        graph.backup,
-                                        Modifier.align(Alignment.TopCenter)
-                                            .windowInsetsPadding(
-                                                WindowInsets.safeDrawing.only(
-                                                    WindowInsetsSides.Top +
-                                                        WindowInsetsSides.Horizontal,
-                                                ),
-                                            ),
-                                    )
-                                }
-                                Snackbars(snackbars) {
-                                    if (playerOpen) snackbarRoom.aboveBottom else 0
-                                }
-                            }
-                        },
-                        miniPlayer = {
-                            if (miniPlayer) {
-                                // It comes and goes with what is loaded, taking its room from the
-                                // pages as it rises; under Now playing, as that closes, it is there
-                                // at once.
-                                AnimatedVisibility(
-                                    visible = loaded,
-                                    enter = Motion.riseWithRoom,
-                                    exit = Motion.sinkWithRoom,
-                                ) {
-                                    MiniPlayerHost(
-                                        player = graph.player,
-                                        onOpen = { navigator.navigate(Destination.NowPlaying) },
-                                        modifier = Modifier.testTag(FrameTags.MINI_PLAYER),
-                                        windowInsets = miniPlayerInsets(layout.rail),
-                                    )
-                                }
-                            }
-                        },
-                        bottomBar = {
-                            if (bottomBar) {
-                                // A backup transfer's line, along the bar's top edge, under the
-                                // mini player and every page.
-                                Box {
-                                    BottomBar(features, selected, onSelect)
-                                    TransferLine(graph.backup, Modifier.align(Alignment.TopCenter))
-                                }
-                            }
-                        },
-                    )
-                    if (pane) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            shape = MaterialTheme.shapes.extraLarge,
-                            modifier =
-                                Modifier.testTag(FrameTags.PANE)
-                                    .fillMaxHeight()
-                                    .windowInsetsPadding(
-                                        WindowInsets.safeDrawing.only(
-                                            WindowInsetsSides.Vertical + WindowInsetsSides.End,
+                            pages = {
+                                Box(
+                                    Modifier.testTag(FrameTags.PAGES)
+                                        .then(
+                                            // Under a bottom bar, or beside the rail above the mini
+                                            // player, the pages end above what keeps clear of the
+                                            // navigation bar, and so does a message.
+                                            if (bottomBar || room.miniPlayerBelow && !playerShown)
+                                                Modifier.consumeWindowInsets(
+                                                    WindowInsets.systemBars.only(
+                                                        WindowInsetsSides.Bottom,
+                                                    ),
+                                                )
+                                            else Modifier,
                                         ),
-                                    )
-                                    .padding(start = 8.dp, top = 4.dp, end = 16.dp, bottom = 24.dp)
-                                    .width(PaneWidth),
-                        ) {
-                            NowPlayingPane(graph, navigator)
+                                ) {
+                                    ProvidePageLayout {
+                                        NavDisplay(
+                                            backStack = backStack,
+                                            onBack = navigator::back,
+                                            entryDecorators =
+                                                listOf(
+                                                    rememberSaveableStateHolderNavEntryDecorator(),
+                                                    rememberViewModelStoreNavEntryDecorator(),
+                                                    rememberPageNavEntryDecorator(
+                                                        background,
+                                                        scrim,
+                                                        onScreen,
+                                                        room,
+                                                        leavingPlayer = playerOpen,
+                                                        backStack = backStack,
+                                                        contentKey = { entries(it).contentKey },
+                                                    ),
+                                                ),
+                                            transitionSpec = transition,
+                                            popTransitionSpec = transition,
+                                            predictivePopTransitionSpec = preview,
+                                            entryProvider = entries,
+                                        )
+                                    }
+                                    // A backup transfer's line, at the top of the pages where there
+                                    // is
+                                    // no bottom bar to show it on.
+                                    if (!bottomBar) {
+                                        TransferLine(
+                                            graph.backup,
+                                            Modifier.align(Alignment.TopCenter)
+                                                .windowInsetsPadding(
+                                                    WindowInsets.safeDrawing.only(
+                                                        WindowInsetsSides.Top +
+                                                            WindowInsetsSides.Horizontal,
+                                                    ),
+                                                ),
+                                        )
+                                    }
+                                    Snackbars(snackbars) {
+                                        if (playerOpen) snackbarRoom.aboveBottom else 0
+                                    }
+                                }
+                            },
+                            miniPlayer = {
+                                if (miniPlayer) {
+                                    // It comes and goes with what is loaded, taking its room from
+                                    // the
+                                    // pages as it rises; under Now playing, as that closes, it is
+                                    // there
+                                    // at once.
+                                    AnimatedVisibility(
+                                        visible = loaded,
+                                        enter = Motion.riseWithRoom,
+                                        exit = Motion.sinkWithRoom,
+                                    ) {
+                                        MiniPlayerHost(
+                                            player = graph.player,
+                                            onOpen = { navigator.navigate(Destination.NowPlaying) },
+                                            modifier = Modifier.testTag(FrameTags.MINI_PLAYER),
+                                            windowInsets = miniPlayerInsets(layout.rail),
+                                        )
+                                    }
+                                }
+                            },
+                            bottomBar = {
+                                if (bottomBar) {
+                                    // A backup transfer's line, along the bar's top edge, under the
+                                    // mini player and every page.
+                                    Box {
+                                        BottomBar(features, selected, onSelect)
+                                        TransferLine(
+                                            graph.backup,
+                                            Modifier.align(Alignment.TopCenter),
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                        if (pane) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                shape = MaterialTheme.shapes.extraLarge,
+                                modifier =
+                                    Modifier.testTag(FrameTags.PANE)
+                                        .fillMaxHeight()
+                                        .windowInsetsPadding(
+                                            WindowInsets.safeDrawing.only(
+                                                WindowInsetsSides.Vertical + WindowInsetsSides.End,
+                                            ),
+                                        )
+                                        .padding(
+                                            start = 8.dp,
+                                            top = 4.dp,
+                                            end = 16.dp,
+                                            bottom = 24.dp,
+                                        )
+                                        .width(PaneWidth),
+                            ) {
+                                NowPlayingPane(graph, navigator)
+                            }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/**
+ * [content] under the ringing alarm, while one rings ([RingingBar]). The bar keeps clear of the
+ * status bar itself, so as much of it as the bar has reached is taken from the content's insets, as
+ * the bar opens and closes.
+ */
+@Composable
+private fun UnderRingingBar(controls: AlarmControls, content: @Composable () -> Unit) {
+    var height by remember { mutableIntStateOf(0) }
+    Column {
+        // Laid out while nothing rings too, at no height, so that the height is 0 once it has gone.
+        Box(Modifier.onSizeChanged { height = it.height }) { RingingBar(controls) }
+        val reached = with(LocalDensity.current) { height.toDp() }
+        Box(Modifier.weight(1f).consumeWindowInsets(PaddingValues(top = reached))) { content() }
     }
 }
 

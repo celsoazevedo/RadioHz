@@ -117,11 +117,14 @@ A database of a version Room has no migration for, newer than the app's or older
 | `History` | `tab`: Listening, Tracks or Recordings; `stationId`: the station Tracks is filtered to, from the player | `ui/history/HistoryEntries.kt` |
 | `Session` | `sessionId`: the session shown in the detail (compact and medium) | `ui/history/HistoryEntries.kt` |
 | `NowPlaying` | | `ui/player/PlayerEntries.kt` |
+| `Alarms` | | `ui/alarms/AlarmsEntries.kt` |
+| `AlarmForm` | `alarmId`: the alarm the form edits; none for one to add. `stationId`: the station an alarm to add plays, from a station's menu | `ui/alarms/AlarmsEntries.kt` |
+| `AlarmStation` | `stationId`: the station chosen so far, which the page ticks | `ui/alarms/AlarmsEntries.kt` |
 | `Settings`, `Appearance`, `Country`, `Sources`, `Help`, `About`, `Licences` | | `ui/settings/SettingsEntries.kt` |
 | `StationForm` | `stationId`: the station the user added that the form edits; none for a station to add | `ui/settings/SettingsEntries.kt` |
 | `LicenceText` | `licence`: the SPDX identifier of the licence whose text the page shows | `ui/settings/SettingsEntries.kt` |
 
-- Not destinations: the Now playing pane on large screens (the frame shows `NowPlayingPane` from the player's entry file), History › Recordings (the History screen shows `RecordingsTab` from `ui/recordings/RecordingsEntries.kt` under its tabs), search results and filters (part of the Stations page), menus and dialogs, and the message after a station is saved (the frame shows `StationSavedMessage` from `ui/settings`).
+- Not destinations: the Now playing pane on large screens (the frame shows `NowPlayingPane` from the player's entry file), History › Recordings (the History screen shows `RecordingsTab` from `ui/recordings/RecordingsEntries.kt` under its tabs), search results and filters (part of the Stations page), menus and dialogs, the message after a station is saved (the frame shows `StationSavedMessage` from `ui/settings`), and the ringing alarm: in the app a bar the frame shows (`RingingBar` from `ui/alarms`), and over the lock screen an activity of its own, `RingingActivity`, which only the app itself can open ([features/alarms.md](features/alarms.md#over-the-lock-screen)).
 - The frame (`ui/RadioHzApp.kt`) owns the one back stack and the list of entry functions, built once; a feature edits only its own entry file.
 - History and Recordings share one screen. History owns the screen: its header, the tabs, which tab is chosen, and the layout at each window size; for the Recordings tab it calls `RecordingsTab(graph, navigator)` where the tab's content goes. Recordings owns that content and its view model. `RecordingsTab` is composed inside the History entry, so a view model it creates with `viewModel { }` lives in the History entry's view model store and is cleared with it. Neither feature edits the other's entry file.
 
@@ -142,7 +145,7 @@ A database of a version Room has no migration for, newer than the app's or older
 | Showing the player's messages, how a backup transfer ended, and that the database was reset | The app frame, as snackbars |
 | Formatting for display: times of day following the 12 or 24-hour setting, day headings, durations, sizes, the place and tags line, format and bitrate labels, country and language names, the text a song is copied as | `ui.format`, one function for each |
 | A screen and its view model | its feature package under `ui` |
-| Text the user sees | the feature's strings file, `values/strings_<feature>.xml`: `stations`, `favourites`, `history`, `recordings`, `player`, `settings`; `values/strings_playback.xml` for the notification and other playback text; `values/strings.xml` for shared text only |
+| Text the user sees | the feature's strings file, `values/strings_<feature>.xml`: `stations`, `favourites`, `alarms`, `history`, `recordings`, `player`, `settings`; `values/strings_playback.xml` for the notification and other playback text; `values/strings.xml` for shared text only |
 | Tests | `src/test` (JVM) or the instrumented test source set (emulator) |
 | Test fakes | In `src/test`, in the package of what they stand in for, shared by all tests: fakes of the data repositories in `data`, a fake logo repository in `data.image`, a fake player in `playback` |
 | The script that makes the tone fixtures for playback and recording tests | `scripts/`, shared by both |

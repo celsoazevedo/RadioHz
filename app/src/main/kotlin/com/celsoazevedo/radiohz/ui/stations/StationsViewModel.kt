@@ -436,12 +436,13 @@ class StationsViewModel(
     fun retryLanguages() = launchWrite(onFailure = {}) { references.retryLanguages() }
 
     /**
-     * Edit station, from a row's menu: calls [open], which opens the page that edits [station],
-     * after copying it into the stations when it is an entry of the Icecast directory, as playing
-     * it does (docs/data.md, the Icecast directory). A copy that fails opens the page all the same,
-     * which then says it could not read the station, as for any station the device cannot read.
+     * Edit station and Set alarm, from a row's menu: calls [open], which opens a page that reads
+     * [station] from the device's own, after copying it into the stations when it is an entry of
+     * the Icecast directory, as playing it does (docs/data.md, the Icecast directory). A copy that
+     * fails opens the page all the same, which then says it could not read the station, as for any
+     * station the device cannot read.
      */
-    fun edit(station: Station, open: () -> Unit) {
+    fun openStored(station: Station, open: () -> Unit) {
         if (station.source != StationSource.Icecast) return open()
         launchWrite(onFailure = { open() }) {
             stations.copyIcecastEntry(station.id)

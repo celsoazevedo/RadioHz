@@ -1,12 +1,13 @@
 package com.celsoazevedo.radiohz.data.model
 
+import java.io.Serializable
 import java.time.DayOfWeek
 import java.time.Instant
 
 /**
  * An alarm (docs/features/alarms.md): while [on], the station with [stationId] plays at
  * [hour]:[minute], in the phone's time zone, on each of [days], or once, at the next time it comes,
- * when [days] is empty.
+ * when [days] is empty. Serializable, so that Add alarm keeps its choices in its saved state.
  */
 data class Alarm(
     /** The alarm's key; [NEW] until it is saved. */
@@ -31,7 +32,7 @@ data class Alarm(
     val snoozedUntil: Instant? = null,
     /** How often it has been snoozed since it last rang at its own time. */
     val snoozes: Int = 0,
-) {
+) : Serializable {
     /** Whether Snooze is offered while it rings. */
     val canSnooze: Boolean
         get() = snoozeLimit == null || snoozes < snoozeLimit

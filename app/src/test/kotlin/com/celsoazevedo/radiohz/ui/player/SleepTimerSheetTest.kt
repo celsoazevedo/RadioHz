@@ -220,8 +220,10 @@ class SleepTimerSheetTest {
         open()
         tap("2h")
 
-        // Material's scrim, around the sheet.
-        compose.onNodeWithContentDescription("Close sheet").performClick()
+        // Material's scrim, above the sheet.
+        compose.onNodeWithContentDescription("Close sheet").performTouchInput {
+            click(Offset(centerX, 24.dp.toPx()))
+        }
         compose.waitForIdle()
 
         assertEquals(emptyList<Command>(), graph.player.commands)
