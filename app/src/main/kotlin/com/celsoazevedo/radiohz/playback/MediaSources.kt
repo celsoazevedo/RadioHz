@@ -112,7 +112,7 @@ internal fun buildExoPlayer(
         .build()
 }
 
-/** How the player's sound is played, except while the alarm rings. */
+/** How the player's sound is played, except while an alarm rings. */
 @OptIn(UnstableApi::class)
 internal val MEDIA_AUDIO: AudioAttributes =
     AudioAttributes.Builder()
@@ -121,9 +121,9 @@ internal val MEDIA_AUDIO: AudioAttributes =
         .build()
 
 /**
- * How the player's sound is played while the alarm rings: on Android's alarm stream, at the alarm
- * volume, which Do Not Disturb lets through, and which Android 17 lets play from the background
- * with the exact alarm permission (docs/playback.md, the alarm).
+ * How an alarm's sound is played while it rings: on Android's alarm stream, at the alarm volume,
+ * which Do Not Disturb lets through, and which Android 17 lets play from the background with the
+ * exact alarm permission (docs/playback.md, alarms).
  */
 @OptIn(UnstableApi::class)
 internal val ALARM_AUDIO: AudioAttributes =

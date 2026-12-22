@@ -21,15 +21,14 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Builds playback: the player the screens use and what the playback service needs. Creating the
@@ -199,53 +198,38 @@ class PlaybackGraph(
     }
 
     internal val sessionCallback by lazy {
-        SessionCallback(radioPlayer, alarmRinger, data.stations, scope)
-    }
-
-    val alarmControls: AlarmControls by lazy { TODO("The alarms' ringing") }
-
-    private val alarmScheduler = AlarmScheduler(context)
-
-    /** Rings the alarm, through the player. */
-    internal val alarmRinger by lazy {
-        AlarmRinger(context, radioPlayer, data.settings, ::scheduleAlarm, scope)
+        SessionCallback(radioPlayer, alarms, data.stations, scope)
     }
 
     /**
-     * Sets Android's alarm clock again for the alarm as stored: after the phone starts, the time or
-     * time zone changes, the app is updated or the exact alarm permission is granted, and after a
-     * ring. Each change of the alarm, an import's among them, sets it too ([followAlarm]).
+     * The user's alarms: set again for Android at each start of the process, as [Alarms.start]
+     * reads them.
      */
-    internal fun scheduleAlarm() {
-        scope.launch { alarmScheduler.schedule(data.settings.settings.first().alarm) }
-    }
+    internal val alarms =
+        Alarms(
+                context,
+                AlarmSources(
+                    data.alarms,
+                    data.stations,
+                    player = { radioPlayer },
+                    playerIfBuilt = { if (builtPlayer.isInitialized()) radioPlayer else null },
+                    scope,
+                ),
+            )
+            .apply { start() }
 
-    /**
-     * At each start of the process and each change of the alarm, sets Android's alarm clock for it
-     * and tells the data layer which station it plays, which the sweep of unused stations spares.
-     * An alarm whose station has gone, as when the user deleted a station they added, is turned
-     * off.
-     */
-    private val followAlarm = scope.launch {
-        val alarms =
-            data.settings.settings
-                .map { it.alarm }
-                .distinctUntilChanged()
-                .readAgainAfterStorageFailures()
-        launch {
-            alarms.collect {
-                data.alarmStation = it.stationId?.takeIf { _ -> it.on }
-                alarmScheduler.schedule(it)
+    val alarmControls: AlarmControls
+        get() = alarms
+
+    /** [Alarms.check], then [done]. */
+    internal fun checkAlarms(clockSet: Boolean, done: () -> Unit) {
+        scope.launch {
+            try {
+                withTimeoutOrNull(BROADCAST_MS) { alarms.check(clockSet) }
+            } finally {
+                done()
             }
         }
-        alarms
-            .map { it.stationId?.takeIf { _ -> it.on } }
-            .distinctUntilChanged()
-            .collectLatest { id ->
-                if (id == null) return@collectLatest
-                data.stations.station(id).filter { it == null }.first()
-                data.settings.update { it.copy(alarm = it.alarm.copy(on = false)) }
-            }
     }
 
     internal val artwork by lazy {
@@ -275,3 +259,6 @@ class PlaybackGraph(
         background.coroutineContext.job.cancelAndJoin()
     }
 }
+
+/** The longest a broadcast's work is waited for, within the 10 seconds Android gives it. */
+private const val BROADCAST_MS = 8_000L

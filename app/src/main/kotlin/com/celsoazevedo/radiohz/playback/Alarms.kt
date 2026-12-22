@@ -1,0 +1,386 @@
+package com.celsoazevedo.radiohz.playback
+
+import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
+import com.celsoazevedo.radiohz.data.AlarmRepository
+import com.celsoazevedo.radiohz.data.StationRepository
+import com.celsoazevedo.radiohz.data.isStorageFailure
+import com.celsoazevedo.radiohz.data.logStorageFailure
+import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.model.StationAlarm
+import com.celsoazevedo.radiohz.data.readAgainAfterStorageFailures
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** Try it rings this long after it is pressed. */
+internal val TRY_AFTER: Duration = Duration.ofMinutes(1)
+
+/** An alarm whose row is not read this soon rings with the phone's alarm sound. */
+internal const val ROW_READ_WITHIN_MS = 5_000L
+
+/** How often a ringing alarm moves its guard and its wake lock on. */
+internal const val STILL_RINGING_MS = 60_000L
+
+/** The longest the alarm's wake lock is held without being taken again. */
+internal const val RING_WAKE_LOCK_MS = 3 * STILL_RINGING_MS
+
+/** What the alarms use of the rest of the app, each read on the main thread. */
+internal class AlarmSources(
+    val alarms: AlarmRepository,
+    val stations: StationRepository,
+    val player: () -> ExoRadioPlayer,
+    /** The player if anything has used it yet. */
+    val playerIfBuilt: () -> ExoRadioPlayer?,
+    val scope: CoroutineScope,
+)
+
+/**
+ * The user's alarms, from their times to their end (docs/playback.md, alarms): keeps the plan of
+ * when they ring ([AlarmPlan]) in step with their table and Android's alarms in step with the plan,
+ * rings the one that is due ([AlarmRinger]) with a foreground service of its own ([AlarmService]),
+ * and carries out Snooze, Stop and Keep listening. What it decides is on the disk before it acts,
+ * so that a ring survives the app. Everything runs on the main thread.
+ */
+@OptIn(UnstableApi::class)
+internal class Alarms(
+    private val context: Context,
+    private val sources: AlarmSources,
+    private val now: () -> Instant = Instant::now,
+) : AlarmControls {
+    private class Ring(
+        val alarm: Alarm,
+        val since: Instant,
+        /** For Try it: nothing is kept of it. */
+        val trial: Boolean = false,
+        /** Rung by the guard: with the phone's sound alone, in case the station ended the app. */
+        val again: Boolean = false,
+        /** Whether it took over from another that rang. */
+        val takesOver: Boolean = false,
+    ) {
+        /** Whether the player plays its station. */
+        var station = false
+        var job: Job? = null
+    }
+
+    private val mutableRinging = MutableStateFlow<RingingAlarm?>(null)
+    override val ringing: StateFlow<RingingAlarm?> = mutableRinging.asStateFlow()
+
+    private val store = AlarmStore(context)
+    private val scheduler = AlarmScheduler(context)
+    private val notifications = AlarmNotifications(context)
+    private val handler = Handler(Looper.getMainLooper())
+    private val telling = Mutex()
+    private val wakeLock =
+        context
+            .getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, RING_WAKE_LOCK_TAG)
+            .apply { setReferenceCounted(false) }
+
+    /** The alarm ringing, from before its row is read; [ringing] shows it once it has been. */
+    private var ring: Ring? = null
+
+    /** The foreground service while it runs. */
+    private var service: AlarmService? = null
+
+    private val ringer =
+        AlarmRinger(
+            context,
+            object : AlarmRinger.Listener {
+                override fun onSound(phone: Boolean) = sounds(phone)
+
+                override fun onAnswered() = end(stopPlayer = false)
+            },
+        )
+
+    private val stillRinging = Runnable { keepRinging() }
+    private val untouched = Runnable { stop() }
+
+    /** Follows the alarms' table, at each start of the process and each change of an alarm. */
+    fun start() {
+        sources.scope.launch {
+            sources.alarms.alarms.readAgainAfterStorageFailures().collect { follow(it) }
+        }
+    }
+
+    /**
+     * Works out again when the alarms ring, and says which were missed: after the phone started,
+     * its clock ([clockSet]) or time zone changed, the app was updated, or Android let the app set
+     * alarms.
+     */
+    suspend fun check(clockSet: Boolean = false) {
+        val alarms =
+            try {
+                sources.alarms.alarms.first()
+            } catch (e: Exception) {
+                if (!isStorageFailure(e)) throw e
+                logStorageFailure(e)
+                null
+            }
+        follow(alarms, clockSet)
+    }
+
+    /**
+     * Brings the plan and Android's alarms in step with [alarms]; for null, when they cannot be
+     * read, with those the plan holds. It never rings one itself: an alarm that is due is set for
+     * its time, now past, and Android delivers it at once, with the leave to start a foreground
+     * service that nothing else gives an app in the background.
+     */
+    private fun follow(alarms: List<StationAlarm>?, clockSet: Boolean = false) {
+        val now = now()
+        val zone = ZoneId.systemDefault()
+        val before = store.read()
+        val plan =
+            before.with(
+                alarms?.map { it.alarm } ?: before.times.map { it.alarm },
+                now,
+                zone,
+                clockSet,
+            )
+        val late = plan.missed(now)
+        // The app ended as this one rang, and it is too late to ring it again.
+        val cutOff = plan.guard?.takeIf { ring == null && it.isOver(now) }
+        keep(plan.over(late.map { it.alarm.id } + listOfNotNull(cutOff?.alarm?.id), now, zone))
+        (late + listOfNotNull(cutOff?.takeIf { !it.heard }?.let { Planned(it.alarm, it.rangAt) }))
+            .forEach { missed ->
+                val id = missed.alarm.id
+                notifications.missed(id, missed.at, alarms?.find { it.alarm.id == id }?.station)
+            }
+        tell()
+    }
+
+    private fun keep(plan: AlarmPlan) {
+        store.write(plan)
+        scheduler.set(plan)
+    }
+
+    /** Tells the alarms' table what it has not been told yet; what fails is told at the next. */
+    private fun tell() {
+        sources.scope.launch {
+            telling.withLock {
+                while (true) {
+                    val change = store.read().untold.firstOrNull() ?: break
+                    try {
+                        if (change.snoozedUntil == null) sources.alarms.rang(change.id)
+                        else sources.alarms.snoozed(change.id, change.snoozedUntil)
+                    } catch (e: Exception) {
+                        if (!isStorageFailure(e)) throw e
+                        logStorageFailure(e)
+                        break
+                    }
+                    store.write(store.read().let { it.copy(untold = it.untold - change) })
+                }
+            }
+        }
+    }
+
+    /**
+     * The next alarm's time has come, as Android delivers it with [fired]: rings the alarm that is
+     * due, in place of any that rings. Called by the receiver, within the time Android lets an
+     * alarm start a foreground service.
+     */
+    fun ring(fired: Fired?) {
+        stayAwake()
+        val now = now()
+        val due = store.read().ring(now, ZoneId.systemDefault(), fired) ?: return nothingToRing()
+        keep(due.first)
+        tell()
+        begin(Ring(due.second, now, takesOver = ring != null))
+    }
+
+    /** The guard's time has come: rings again the alarm that rang as the app ended. */
+    fun ringAgain() {
+        stayAwake()
+        val now = now()
+        val plan = store.read()
+        val guard = plan.guard
+        if (ring != null || guard == null || guard.isOver(now)) return nothingToRing()
+        keep(plan.copy(guard = guard.copy(at = now + GUARD_AHEAD)))
+        begin(Ring(guard.alarm, guard.rangAt, again = true))
+    }
+
+    /** Try it's minute has passed: rings [alarm], unless a real one rings. */
+    fun ringTrial(alarm: Alarm) {
+        if (ring?.trial == false) return
+        stayAwake()
+        begin(Ring(alarm, now(), trial = true, takesOver = ring != null))
+    }
+
+    private fun nothingToRing() {
+        if (ring == null) letSleep()
+        sources.scope.launch { check() }
+    }
+
+    private fun begin(next: Ring) {
+        ring?.job?.cancel()
+        ring = next
+        try {
+            context.startForegroundService(Intent(context, AlarmService::class.java))
+        } catch (_: IllegalStateException) {
+            // Refused, which Android does not do for an alarm: it rings for as long as it can.
+        }
+        handler.removeCallbacksAndMessages(null)
+        handler.postDelayed(stillRinging, STILL_RINGING_MS)
+        next.alarm.playMinutes?.let {
+            val left = Duration.between(now(), next.since + Duration.ofMinutes(it.toLong()))
+            handler.postDelayed(untouched, left.toMillis().coerceAtLeast(0))
+        }
+        next.job = sources.scope.launch { sound(next) }
+    }
+
+    /**
+     * Reads the row of [next]'s station and starts its sound. An alarm deleted or turned off as its
+     * time came does not ring; one whose row cannot be read rings with the phone's alarm sound.
+     */
+    private suspend fun sound(next: Ring) {
+        var read = false
+        val station =
+            try {
+                withTimeoutOrNull(ROW_READ_WITHIN_MS) { station(next).also { read = true } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+        if (read && station == null && !next.trial) return end(stopPlayer = next.takesOver)
+        val player = if (station == null || next.again) null else sources.player()
+        // The alarm takes over from whatever plays, also when its own station cannot.
+        if (player == null) sources.playerIfBuilt()?.takeIf { it.wantsToPlay.value }?.pause()
+        next.station = player != null
+        val alarm = next.alarm.copy(stationId = station?.id.orEmpty())
+        mutableRinging.value = RingingAlarm(alarm, station, player == null, next.trial)
+        service?.show()
+        val since = Duration.between(next.since, now()).toMillis().coerceAtLeast(0)
+        ringer.start(alarm, player, sources.scope, since)
+    }
+
+    private suspend fun station(next: Ring): Station? {
+        if (!next.trial) {
+            return sources.alarms.alarm(next.alarm.id)?.takeIf { it.alarm.on }?.station
+        }
+        // An alarm not saved yet may name an entry of the Icecast directory.
+        sources.stations.copyIcecastEntry(next.alarm.stationId)
+        return sources.stations.station(next.alarm.stationId).first()
+    }
+
+    private fun sounds(phone: Boolean) {
+        val plan = store.read()
+        if (ring?.trial == false && plan.guard?.heard == false) {
+            store.write(plan.copy(guard = plan.guard.copy(heard = true)))
+        }
+        mutableRinging.value = mutableRinging.value?.copy(phoneSound = phone)
+        service?.show()
+    }
+
+    /** Each minute it rings: the guard moves on ahead, and the phone stays awake. */
+    private fun keepRinging() {
+        val ring = ring ?: return
+        stayAwake()
+        handler.postDelayed(stillRinging, STILL_RINGING_MS)
+        if (ring.trial) return
+        val plan = store.read()
+        plan.guard?.let { keep(plan.copy(guard = it.copy(at = now() + GUARD_AHEAD))) }
+    }
+
+    override fun snooze() {
+        val ring = ring ?: return
+        if (!ring.alarm.canSnooze) return
+        val until =
+            now()
+                .plus(Duration.ofMinutes(ring.alarm.snoozeMinutes.toLong()))
+                .truncatedTo(ChronoUnit.SECONDS)
+        end(snoozedUntil = until)
+        if (ring.trial) {
+            val alarm = ring.alarm
+            scheduler.setTrial(alarm.copy(snoozes = alarm.snoozes + 1), until)
+        }
+    }
+
+    override fun stop() = end()
+
+    override fun keepListening() = end(stopPlayer = false)
+
+    /**
+     * Ends the ringing: it is over, or with [snoozedUntil] rings again then. With [stopPlayer] the
+     * station stops too, and unless snoozed a recording of it, keeping the file, whatever Continue
+     * after a pause says.
+     */
+    private fun end(snoozedUntil: Instant? = null, stopPlayer: Boolean = true) {
+        val ended = ring ?: return
+        ring = null
+        ended.job?.cancel()
+        handler.removeCallbacksAndMessages(null)
+        if (!ended.trial) {
+            val now = now()
+            val zone = ZoneId.systemDefault()
+            val plan = store.read()
+            keep(
+                if (snoozedUntil == null) plan.over(listOf(ended.alarm.id), now, zone)
+                else plan.snoozed(ended.alarm, snoozedUntil, now, zone),
+            )
+            tell()
+        }
+        if (stopPlayer && (ended.station || ended.takesOver)) {
+            sources.playerIfBuilt()?.run {
+                if (snoozedUntil == null) stopRecording()
+                pause()
+            }
+        }
+        ringer.stop()
+        mutableRinging.value = null
+        service?.end()
+        letSleep()
+    }
+
+    override fun tryIt(alarm: Alarm) =
+        scheduler.setTrial(alarm.copy(snoozedUntil = null, snoozes = 0), now() + TRY_AFTER)
+
+    override suspend fun obstacles(): Set<AlarmObstacle> =
+        obstacles(
+            context,
+            allowed = scheduler.allowed,
+            repeats = store.read().times.any { it.alarm.days.isNotEmpty() },
+        )
+
+    /**
+     * The foreground service started: it shows [notification] and says whether anything rings. If
+     * nothing does any more, it is to stop.
+     */
+    fun serviceStarted(started: AlarmService): Boolean {
+        service = started
+        return ring != null
+    }
+
+    fun serviceEnded(ended: AlarmService) {
+        if (service === ended) service = null
+    }
+
+    fun notification() = notifications.ringing(ringing.value)
+
+    private fun stayAwake() = wakeLock.acquire(RING_WAKE_LOCK_MS)
+
+    private fun letSleep() {
+        if (wakeLock.isHeld) wakeLock.release()
+    }
+}
+
+/** The alarm's wake lock's name, as Android shows it in its battery statistics. */
+internal const val RING_WAKE_LOCK_TAG = "RadioHz:alarm"

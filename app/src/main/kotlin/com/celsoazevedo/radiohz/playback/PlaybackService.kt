@@ -50,7 +50,7 @@ class PlaybackService : MediaSessionService() {
         super.onCreate()
         playback = (application as RadioHzApplication).graph.playback
         val player = playback.radioPlayer
-        notificationProvider = NotificationProvider(this, player, playback.alarmRinger)
+        notificationProvider = NotificationProvider(this, player, playback.alarms)
         setMediaNotificationProvider(notificationProvider)
         setForegroundServiceTimeoutMs(playback.foregroundTimeoutMs)
         val builder =
@@ -85,8 +85,8 @@ class PlaybackService : MediaSessionService() {
             player.state
                 .map { it.recording == RecordingState.InProgress }
                 .distinctUntilChanged()
-                .combine(playback.alarmRinger.ringing) { recording, ringing ->
-                    notificationButtons(this@PlaybackService, recording, ringing)
+                .combine(playback.alarms.ringing) { recording, ringing ->
+                    notificationButtons(this@PlaybackService, recording, ringing?.alarm)
                 }
                 .collect { session.setMediaButtonPreferences(it) }
         }
@@ -183,10 +183,11 @@ class PlaybackService : MediaSessionService() {
      * The app was swiped away from recent apps. Playback goes on while the player plays or tries
      * to, as when it connects, waits for the network or is held by a call; otherwise the service
      * stops, and playback and any recording stop with it. Media3's own stops unless the player
-     * plays at that moment.
+     * plays at that moment. An alarm that rings goes on, also with the phone's alarm sound while
+     * its station has failed.
      */
     override fun onTaskRemoved(rootIntent: Intent?) {
-        if (!playback.radioPlayer.wantsToPlay.value) stop()
+        if (!playback.radioPlayer.wantsToPlay.value && playback.alarms.ringing.value == null) stop()
     }
 
     override fun onDestroy() {

@@ -1,0 +1,134 @@
+package com.celsoazevedo.radiohz.playback
+
+import android.app.Notification
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.text.format.DateFormat
+import androidx.annotation.StringRes
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.data.model.Station
+import java.time.Instant
+import java.time.LocalTime
+import java.time.ZonedDateTime
+import java.util.Date
+
+/**
+ * The alarms' own notifications, beside Media3's of the player (docs/playback.md, alarms), in a
+ * channel of their own without a sound: the alarm as it rings, which opens over the lock screen
+ * where Android allows it, and Missed alarm. Android shows them only with the notification
+ * permission; an alarm rings all the same.
+ */
+internal class AlarmNotifications(private val context: Context) {
+    private val manager = NotificationManagerCompat.from(context)
+
+    /** The notification of the alarm [ringing], or of one about to, for null. */
+    fun ringing(ringing: RingingAlarm?): Notification {
+        val alarm = ringing?.alarm
+        val show =
+            PendingIntent.getActivity(
+                context,
+                0,
+                Intent(ACTION_SHOW_RINGING)
+                    .setPackage(context.packageName)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+        val title =
+            if (alarm == null) context.getString(R.string.playback_alarm)
+            else titled(R.string.playback_alarm_at, todayAt(alarm.hour, alarm.minute))
+        return builder()
+            .setContentTitle(title)
+            .setContentText(
+                if (ringing?.phoneSound == true && ringing.station != null) {
+                    context.getString(R.string.playback_alarm_phone_sound, ringing.station.name)
+                } else {
+                    ringing?.station?.name
+                },
+            )
+            .setContentIntent(show)
+            .setFullScreenIntent(show, /* highPriority= */ true)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .apply {
+                if (alarm?.canSnooze == true) {
+                    addAction(button(R.string.playback_alarm_snooze, ACTION_SNOOZE))
+                }
+                addAction(button(R.string.playback_alarm_stop, ACTION_STOP))
+                if (ringing?.station != null) {
+                    addAction(button(R.string.playback_alarm_keep_listening, ACTION_KEEP_LISTENING))
+                }
+            }
+            .build()
+    }
+
+    /** Says that the alarm with [id] did not ring at [at], with its [station] when it is known. */
+    fun missed(id: Long, at: Instant, station: Station?) {
+        val notification =
+            builder()
+                .setContentTitle(titled(R.string.playback_alarm_missed, at))
+                .setContentText(station?.name)
+                .setContentIntent(showAlarms(context))
+                .setAutoCancel(true)
+                .setWhen(at.toEpochMilli())
+                .setShowWhen(true)
+                .build()
+        try {
+            manager.notify(id.toString(), MISSED_NOTIFICATION_ID, notification)
+        } catch (_: SecurityException) {
+            // Without the notification permission it is not said.
+        }
+    }
+
+    private fun builder(): NotificationCompat.Builder {
+        manager.createNotificationChannel(
+            NotificationChannelCompat.Builder(
+                    ALARM_CHANNEL_ID,
+                    NotificationManager.IMPORTANCE_HIGH,
+                )
+                .setName(context.getString(R.string.playback_alarm_channel))
+                .setSound(null, null)
+                .setVibrationEnabled(false)
+                .build(),
+        )
+        return NotificationCompat.Builder(context, ALARM_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_alarm)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+    }
+
+    private fun button(@StringRes label: Int, action: String) =
+        NotificationCompat.Action(
+            0,
+            context.getString(label),
+            PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(action).setPackage(context.packageName),
+                PendingIntent.FLAG_IMMUTABLE,
+            ),
+        )
+
+    /** The text [title] with the time of day at [at], as the phone writes times. */
+    private fun titled(@StringRes title: Int, at: Instant): String =
+        context.getString(
+            title,
+            DateFormat.getTimeFormat(context).format(Date(at.toEpochMilli())),
+        )
+
+    private fun todayAt(hour: Int, minute: Int): Instant =
+        ZonedDateTime.now().with(LocalTime.of(hour, minute)).toInstant()
+}
+
+/** The channel of the alarms' notifications. */
+internal const val ALARM_CHANNEL_ID = "alarms"
+
+/** The notification of the alarm ringing, and of those missed, each with its alarm's ID as tag. */
+internal const val ALARM_NOTIFICATION_ID = 2002
+internal const val MISSED_NOTIFICATION_ID = 2003

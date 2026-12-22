@@ -19,6 +19,7 @@ import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.StationRepository
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.validation.stationIdOrNull
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
@@ -44,7 +45,7 @@ import kotlinx.coroutines.launch
 @OptIn(UnstableApi::class)
 internal class SessionCallback(
     private val player: ExoRadioPlayer,
-    private val alarm: AlarmRinger,
+    private val alarm: AlarmControls,
     private val stations: StationRepository,
     private val scope: CoroutineScope,
 ) : MediaSession.Callback {
@@ -145,23 +146,23 @@ internal val STOP_RECORDING =
 /** The notification's Close, which does what Exit does. */
 internal val CLOSE = SessionCommand("com.celsoazevedo.radiohz.CLOSE", Bundle.EMPTY)
 
-/** While the alarm rings, the notification's Snooze, which rings it again in 10 minutes. */
+/** While an alarm rings, the notification's Snooze, which rings it again after its snooze. */
 internal val SNOOZE = SessionCommand("com.celsoazevedo.radiohz.SNOOZE", Bundle.EMPTY)
 
-/** While the alarm rings, the notification's Stop, which ends the ringing. */
+/** While an alarm rings, the notification's Stop, which ends the ringing. */
 internal val STOP_ALARM = SessionCommand("com.celsoazevedo.radiohz.STOP_ALARM", Bundle.EMPTY)
 
 /** The notification's own buttons, which carry [NOTIFICATION_TOKEN]. */
 private val NOTIFICATION_COMMANDS = listOf(STOP_RECORDING, CLOSE, SNOOZE, STOP_ALARM)
 
 /** Does what the notification's [command] says. */
-private fun carryOut(command: SessionCommand, player: ExoRadioPlayer, alarm: AlarmRinger) =
+private fun carryOut(command: SessionCommand, player: ExoRadioPlayer, alarm: AlarmControls) =
     when (command) {
         STOP_RECORDING -> player.stopRecording()
-        SNOOZE -> alarm.stop(snooze = true)
-        STOP_ALARM -> alarm.stop(snooze = false)
+        SNOOZE -> alarm.snooze()
+        STOP_ALARM -> alarm.stop()
         else -> {
-            alarm.stop(snooze = false, pause = false)
+            alarm.stop()
             player.exit()
         }
     }
@@ -189,7 +190,7 @@ private const val TOKEN_KEY = "com.celsoazevedo.radiohz.TOKEN"
 internal class NotificationProvider(
     private val context: Context,
     private val player: ExoRadioPlayer,
-    private val alarm: AlarmRinger,
+    private val alarm: AlarmControls,
 ) : MediaNotification.Provider {
     /**
      * Media3's notification, whose text is the session's second line, which is never empty
@@ -259,23 +260,24 @@ internal class NotificationProvider(
 }
 
 /**
- * The notification's own buttons: Stop recording while [recording], and Close; while the alarm is
- * [ringing], Snooze and Stop in their place.
+ * The notification's own buttons: Stop recording while [recording], and Close; while an alarm is
+ * [ringing], Stop, and Snooze unless its limit is reached, in their place.
  */
 @OptIn(UnstableApi::class)
 internal fun notificationButtons(
     context: Context,
     recording: Boolean,
-    ringing: Boolean = false,
+    ringing: Alarm? = null,
 ): List<CommandButton> =
-    if (ringing) {
-        listOf(
+    if (ringing != null) {
+        listOfNotNull(
             CommandButton.Builder(CommandButton.ICON_UNDEFINED)
                 .setCustomIconResId(R.drawable.ic_snooze)
                 .setDisplayName(context.getString(R.string.playback_alarm_snooze))
                 .setSessionCommand(SNOOZE)
                 .setSlots(CommandButton.SLOT_BACK)
-                .build(),
+                .build()
+                .takeIf { ringing.canSnooze },
             CommandButton.Builder(CommandButton.ICON_UNDEFINED)
                 .setCustomIconResId(R.drawable.ic_alarm_off)
                 .setDisplayName(context.getString(R.string.playback_alarm_stop))

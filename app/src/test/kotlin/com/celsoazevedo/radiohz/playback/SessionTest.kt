@@ -66,7 +66,7 @@ class SessionTest {
         SessionPlayer(rig.context, player, rig.scope) { station, stream ->
             stationDetails(rig.context.resources, station, stream)
         }
-    private val alarm = AlarmRinger(rig.context, player, rig.settings, {}, rig.scope)
+    private val alarm = FakeAlarmControls()
     private val callback = SessionCallback(player, alarm, rig.stations, rig.scope)
     private val logos = FakeLogoStore()
     private val artwork = StationArtwork(rig.context, rig.stations, logos.imageLoader, rig.scope)

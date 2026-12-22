@@ -13,8 +13,23 @@
          station plays before its song is known, when neither the station's place nor its format
          and bitrate are known. -->
     <string name="playback_live_radio">Live radio</string>
-    <!-- The notification's buttons while the alarm rings: Snooze rings it again in 10 minutes,
-         Stop ends the ringing. -->
+    <!-- The name of the alarms' notification channel, shown in Android's notification settings for
+         the app. -->
+    <string name="playback_alarm_channel">Alarms</string>
+    <!-- The title of the notification of an alarm about to ring. -->
+    <string name="playback_alarm">Alarm</string>
+    <!-- The title of the notification of the alarm ringing. %1$s: the alarm's time, for example
+         "07:00". -->
+    <string name="playback_alarm_at">Alarm: %1$s</string>
+    <!-- Under it while the phone's own alarm sound rings in the station's place. %1$s: the
+         station's name. -->
+    <string name="playback_alarm_phone_sound">%1$s cannot be played, so your phone\'s alarm sound rings.</string>
+    <!-- The title of the notification of an alarm that could not ring, as when the phone was off.
+         %1$s: the alarm's time, for example "07:00". -->
+    <string name="playback_alarm_missed">Missed alarm: %1$s</string>
+    <!-- The buttons of the notifications while an alarm rings: Snooze rings it again after its
+         snooze, Stop ends it, and Keep listening ends it but leaves the station playing. -->
     <string name="playback_alarm_snooze">Snooze</string>
     <string name="playback_alarm_stop">Stop</string>
+    <string name="playback_alarm_keep_listening">Keep listening</string>
 </resources>
