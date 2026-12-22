@@ -13,7 +13,6 @@ import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.celsoazevedo.radiohz.data.api.countryCodeOrEmpty
-import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.BufferBeforePlaying
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.Country
@@ -30,6 +29,7 @@ import com.celsoazevedo.radiohz.data.model.SLEEP_TIMER_MINUTES
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.StartPage
 import com.celsoazevedo.radiohz.data.model.Theme
+import com.celsoazevedo.radiohz.data.model.TrialAlarm
 import com.celsoazevedo.radiohz.data.validation.MAX_ADDRESS_LENGTH
 import com.celsoazevedo.radiohz.data.validation.stationIdOrNull
 import java.time.DayOfWeek
@@ -129,11 +129,11 @@ internal fun StoredSettings.toSettings(wallpaperAvailable: Boolean): Settings {
  * Monday's the lowest. A station ID that is not one, or a time or days out of range, gives the
  * default, an alarm that is off.
  */
-private fun StoredSettings.storedAlarm(): Alarm {
-    val defaults = Alarm()
+private fun StoredSettings.storedAlarm(): TrialAlarm {
+    val defaults = TrialAlarm()
     val station = alarmStation?.let(::stationIdOrNull)
     val time = alarmTime?.takeIf { it in 0 until MINUTES_IN_A_DAY }
-    return Alarm(
+    return TrialAlarm(
         on = alarmOn == true && station != null,
         stationId = station,
         hour = time?.div(60) ?: defaults.hour,

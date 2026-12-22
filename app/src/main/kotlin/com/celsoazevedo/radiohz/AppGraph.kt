@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz
 
 import android.content.Context
+import com.celsoazevedo.radiohz.data.AlarmRepository
 import com.celsoazevedo.radiohz.data.BackupRepository
 import com.celsoazevedo.radiohz.data.CacheRepository
 import com.celsoazevedo.radiohz.data.DataGraph
@@ -15,6 +16,7 @@ import com.celsoazevedo.radiohz.data.SettingsRepository
 import com.celsoazevedo.radiohz.data.StationEditRepository
 import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.image.LogoRepository
+import com.celsoazevedo.radiohz.playback.AlarmControls
 import com.celsoazevedo.radiohz.playback.PlaybackGraph
 import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.playback.StreamCheck
@@ -39,6 +41,9 @@ interface AppGraph {
     val history: HistoryRepository
     val recordings: RecordingRepository
     val settings: SettingsRepository
+
+    /** The user's alarms. */
+    val alarms: AlarmRepository
     val backup: BackupRepository
 
     /** The Icecast directory's list, an optional source of search results. */
@@ -46,6 +51,9 @@ interface AppGraph {
     val cache: CacheRepository
     val logos: LogoRepository
     val player: RadioPlayer
+
+    /** The ringing alarm, and what stands in the way of alarms. */
+    val alarmControls: AlarmControls
 
     /** Tries a stream address before a station the user adds is saved. */
     val streamCheck: StreamCheck
@@ -95,6 +103,9 @@ class RadioHzGraph internal constructor(context: Context, private val data: Data
     override val settings
         get() = data.settings
 
+    override val alarms: AlarmRepository
+        get() = data.alarms
+
     override val backup
         get() = data.backup
 
@@ -112,6 +123,9 @@ class RadioHzGraph internal constructor(context: Context, private val data: Data
 
     override val player
         get() = playback.player
+
+    override val alarmControls: AlarmControls
+        get() = playback.alarmControls
 
     override val streamCheck
         get() = playback.streamCheck

@@ -65,7 +65,7 @@ data class Settings(
      */
     val sleepTimerMinutes: Int = 15,
     /** The one wake-up alarm (docs/features/alarm.md). */
-    val alarm: Alarm = Alarm(),
+    val alarm: TrialAlarm = TrialAlarm(),
 ) {
     /** The bitrate chosen for [format], in kbit/s; 0 for FLAC, which has none. */
     fun bitrateOf(format: ConvertedFormat): Int =
@@ -87,7 +87,7 @@ val SLEEP_TIMER_MINUTES: IntRange = 1..720
  * once, at the next time it comes, when [days] is empty. [snoozedUntil], when set, is when a
  * snoozed alarm rings again, in milliseconds since the epoch (docs/features/alarm.md).
  */
-data class Alarm(
+data class TrialAlarm(
     val on: Boolean = false,
     val stationId: String? = null,
     val hour: Int = 7,

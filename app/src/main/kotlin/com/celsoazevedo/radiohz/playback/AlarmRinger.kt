@@ -12,7 +12,7 @@ import android.os.PowerManager
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import com.celsoazevedo.radiohz.data.SettingsRepository
-import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.TrialAlarm
 import java.time.Instant
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -127,7 +127,7 @@ internal class AlarmRinger(
      * After it rings, a snooze is spent and an alarm for once is turned off; a repeating alarm is
      * then set for its next day ([schedule]), since a write that changes nothing sets nothing.
      */
-    private suspend fun nextAfterRing(alarm: Alarm) {
+    private suspend fun nextAfterRing(alarm: TrialAlarm) {
         try {
             settings.update {
                 it.copy(

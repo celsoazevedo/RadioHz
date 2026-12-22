@@ -225,6 +225,8 @@ internal constructor(
         )
     }
 
+    val alarms: AlarmRepository by lazy { TODO("The alarms' table") }
+
     /** The Icecast directory's list, downloaded only while the app's window is on screen. */
     val icecast: IcecastRepository
         get() = icecastRepository

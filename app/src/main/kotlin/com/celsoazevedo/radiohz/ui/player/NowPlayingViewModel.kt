@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.celsoazevedo.radiohz.data.FavouriteRepository
 import com.celsoazevedo.radiohz.data.SettingsRepository
-import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Recording
+import com.celsoazevedo.radiohz.data.model.TrialAlarm
 import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.RadioPlayer
@@ -47,7 +47,7 @@ data class NowPlayingState(
     val sleepTimerSet: Boolean = false,
     val sleepTimerCountsThroughPauses: Boolean = false,
     val isFavourite: Boolean? = null,
-    val alarm: Alarm = Alarm(),
+    val alarm: TrialAlarm = TrialAlarm(),
 )
 
 /**
@@ -156,7 +156,9 @@ class NowPlayingViewModel(
     fun setAlarm(stationId: String, hour: Int, minute: Int, days: Set<DayOfWeek>) =
         launchWrite(onFailure = {}) {
             settings.update {
-                it.copy(alarm = Alarm(true, stationId, hour, minute, days, snoozedUntil = null))
+                it.copy(
+                    alarm = TrialAlarm(true, stationId, hour, minute, days, snoozedUntil = null),
+                )
             }
         }
 

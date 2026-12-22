@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.celsoazevedo.radiohz.R
-import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.TrialAlarm
 import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.nextTimeOfDay
 import com.celsoazevedo.radiohz.ui.components.Sheet
@@ -93,7 +93,7 @@ internal fun AlarmSheetWhenOpen(
  */
 @Composable
 private fun AlarmSheet(
-    alarm: Alarm,
+    alarm: TrialAlarm,
     stationName: String,
     onSet: (hour: Int, minute: Int, days: Set<DayOfWeek>) -> Unit,
     onTurnOff: () -> Unit,

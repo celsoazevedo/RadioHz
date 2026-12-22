@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.testing
 
 import com.celsoazevedo.radiohz.AppGraph
+import com.celsoazevedo.radiohz.data.FakeAlarmRepository
 import com.celsoazevedo.radiohz.data.FakeBackupRepository
 import com.celsoazevedo.radiohz.data.FakeCacheRepository
 import com.celsoazevedo.radiohz.data.FakeDatabaseReset
@@ -21,6 +22,7 @@ import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.StartPage
+import com.celsoazevedo.radiohz.playback.FakeAlarmControls
 import com.celsoazevedo.radiohz.playback.FakeRadioPlayer
 import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.StreamCheck
@@ -54,6 +56,8 @@ class TestAppGraph(
         FakeOwnStationRepository(stations, favourites),
     override val icecast: FakeIcecastRepository = FakeIcecastRepository(settings),
     override val stationEdits: FakeStationEditRepository = FakeStationEditRepository(stations),
+    override val alarms: FakeAlarmRepository = FakeAlarmRepository(stations),
+    override val alarmControls: FakeAlarmControls = FakeAlarmControls(),
     /** Whether each stream address plays, as the check before saving a station finds it. */
     val playable: MutableMap<String, Boolean> = mutableMapOf(),
 ) : AppGraph {

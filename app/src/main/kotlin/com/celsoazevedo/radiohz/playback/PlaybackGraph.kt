@@ -202,6 +202,8 @@ class PlaybackGraph(
         SessionCallback(radioPlayer, alarmRinger, data.stations, scope)
     }
 
+    val alarmControls: AlarmControls by lazy { TODO("The alarms' ringing") }
+
     private val alarmScheduler = AlarmScheduler(context)
 
     /** Rings the alarm, through the player. */

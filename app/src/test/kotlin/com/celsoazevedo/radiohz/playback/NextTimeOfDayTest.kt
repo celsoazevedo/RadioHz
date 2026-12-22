@@ -1,6 +1,6 @@
 package com.celsoazevedo.radiohz.playback
 
-import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.TrialAlarm
 import java.time.DayOfWeek.FRIDAY
 import java.time.DayOfWeek.MONDAY
 import java.time.DayOfWeek.SATURDAY
@@ -128,7 +128,8 @@ class NextTimeOfDayTest {
     @Test
     fun aSnoozeStillToComeRingsFirst() {
         val now = Instant.parse("2026-12-21T06:05:00Z")
-        val alarm = Alarm(on = true, stationId = "x", hour = 6, minute = 0, days = setOf(MONDAY))
+        val alarm =
+            TrialAlarm(on = true, stationId = "x", hour = 6, minute = 0, days = setOf(MONDAY))
         val snoozed = alarm.copy(snoozedUntil = now.plusSeconds(600).toEpochMilli())
         assertEquals(now.plusSeconds(600), snoozed.nextRing(now, london))
         assertEquals(

@@ -8,7 +8,6 @@ import com.celsoazevedo.radiohz.data.api.ServerDns
 import com.celsoazevedo.radiohz.data.api.ServerList
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.StationEntity
-import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.BufferBeforePlaying
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.Country
@@ -25,6 +24,7 @@ import com.celsoazevedo.radiohz.data.model.RecordingPlace
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.StartPage
 import com.celsoazevedo.radiohz.data.model.Theme
+import com.celsoazevedo.radiohz.data.model.TrialAlarm
 import com.celsoazevedo.radiohz.testing.DamagedTables
 import com.celsoazevedo.radiohz.testing.localhost
 import com.celsoazevedo.radiohz.testing.stopAndJoin
@@ -212,7 +212,7 @@ val EVERY_SETTING_CHANGED =
         keepTrying = KeepTrying.UntilStopped,
         sleepTimerMinutes = 50,
         alarm =
-            Alarm(
+            TrialAlarm(
                 on = true,
                 stationId = testStationId(1),
                 hour = 6,

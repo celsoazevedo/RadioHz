@@ -5,7 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.TrialAlarm
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalTime
@@ -34,7 +34,7 @@ fun nextTimeOfDay(
 }
 
 /** When [alarm] rings next after [now]: its snooze, while one is pending, or its next time. */
-internal fun Alarm.nextRing(now: Instant, zone: ZoneId): Instant {
+internal fun TrialAlarm.nextRing(now: Instant, zone: ZoneId): Instant {
     snoozedUntil
         ?.let(Instant::ofEpochMilli)
         ?.takeIf { it.isAfter(now) }
@@ -54,7 +54,7 @@ internal class AlarmScheduler(private val context: Context) {
     private val manager = context.getSystemService(AlarmManager::class.java)
 
     /** Sets the alarm clock for [alarm]'s next ring after [now], or cancels it while it is off. */
-    fun schedule(alarm: Alarm, now: Instant = Instant.now()) {
+    fun schedule(alarm: TrialAlarm, now: Instant = Instant.now()) {
         val ring = ringIntent()
         if (!alarm.on || !canSchedule()) return manager.cancel(ring)
         val at = alarm.nextRing(now, ZoneId.systemDefault()).toEpochMilli()

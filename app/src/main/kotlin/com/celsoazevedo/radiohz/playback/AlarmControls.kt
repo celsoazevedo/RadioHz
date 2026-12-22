@@ -1,0 +1,70 @@
+package com.celsoazevedo.radiohz.playback
+
+import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.Station
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * What the screens use of the alarms' ringing (docs/features/alarms.md, docs/playback.md). Its
+ * commands are called on the main thread and return at once; with nothing ringing they do nothing.
+ */
+interface AlarmControls {
+    /** The alarm ringing now, or null. */
+    val ringing: StateFlow<RingingAlarm?>
+
+    /** Silences the alarm and rings it again after its snooze, unless its limit is reached. */
+    fun snooze()
+
+    /** Ends the alarm and stops the station. */
+    fun stop()
+
+    /** Ends the alarm; the station goes on as ordinary playback, at the media volume. */
+    fun keepListening()
+
+    /**
+     * Rings [alarm] in a minute, saved or not, by the way every alarm takes, and changes nothing
+     * stored. A second call replaces the first.
+     */
+    fun tryIt(alarm: Alarm)
+
+    /** What stands in the way of alarms on this phone now, read anew at each call. */
+    suspend fun obstacles(): Set<AlarmObstacle>
+}
+
+/** An alarm as it rings. */
+data class RingingAlarm(
+    val alarm: Alarm,
+    /** The station, or null when its row could not be read. */
+    val station: Station?,
+    /** Whether the phone's alarm sound plays in the station's place. */
+    val phoneSound: Boolean = false,
+    /** Whether it rings for Try it. */
+    val trial: Boolean = false,
+)
+
+/** What can stand in the way of an alarm, the ones that stop it from ringing first. */
+enum class AlarmObstacle {
+    /** Android's Alarms & reminders permission is missing: no alarm rings. */
+    NotAllowed,
+
+    /** Do Not Disturb silences alarms now. */
+    DoNotDisturb,
+
+    /** The phone's alarm volume is too low to wake anyone. */
+    LowVolume,
+
+    /** Android cancels the alarms of the app once it has not been opened for some months. */
+    PausedWhenUnused,
+
+    /** No notifications: no full-screen alarm and no Missed alarm. */
+    NoNotifications,
+
+    /** Android does not let the alarm show over the lock screen. */
+    NoFullScreen,
+}
+
+/** Opens the page of alarms, in the app's screens: the phone's own next alarm sends it. */
+const val ACTION_SHOW_ALARMS = "com.celsoazevedo.radiohz.SHOW_ALARMS"
+
+/** Opens the ringing alarm over the lock screen: its full-screen notification sends it. */
+const val ACTION_SHOW_RINGING = "com.celsoazevedo.radiohz.SHOW_RINGING"

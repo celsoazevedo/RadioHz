@@ -66,9 +66,9 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
-import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.Song
+import com.celsoazevedo.radiohz.data.model.TrialAlarm
 import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
 import com.celsoazevedo.radiohz.playback.LONGEST_SLEEP_TIMER
 import com.celsoazevedo.radiohz.playback.PlayerItem
@@ -153,7 +153,7 @@ internal class PlayerParts(
 /**
  * The menu's Alarm for a live station: the [alarm] as stored, and [open], which opens its sheet.
  */
-internal class AlarmEntry(val alarm: Alarm, val open: () -> Unit)
+internal class AlarmEntry(val alarm: TrialAlarm, val open: () -> Unit)
 
 /** The test tag of the song's room in Now playing, in which one song replaces another. */
 internal const val PLAYER_SONG_TAG = "player_song"
