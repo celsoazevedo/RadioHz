@@ -136,6 +136,7 @@ private val BackupType.label: Int
             BackupType.Favourites -> R.string.backup_type_favourites
             BackupType.OwnStations -> R.string.backup_type_own_stations
             BackupType.StationEdits -> R.string.backup_type_station_edits
+            BackupType.Alarms -> R.string.backup_type_alarms
             BackupType.History -> R.string.backup_type_history
             BackupType.Tracks -> R.string.backup_type_tracks
             BackupType.Settings -> R.string.backup_type_settings
@@ -149,6 +150,7 @@ private val BackupType.icon: Int
             BackupType.Favourites -> R.drawable.ic_favorite
             BackupType.OwnStations -> R.drawable.ic_radio
             BackupType.StationEdits -> R.drawable.ic_edit
+            BackupType.Alarms -> R.drawable.ic_alarm
             BackupType.History -> R.drawable.ic_history
             BackupType.Tracks -> R.drawable.ic_queue_music
             BackupType.Settings -> R.drawable.ic_settings
@@ -164,6 +166,7 @@ private val BackupType.counted: Int?
         when (this) {
             BackupType.Favourites,
             BackupType.OwnStations -> R.plurals.favourites_stations
+            BackupType.Alarms -> R.plurals.backup_alarms
             BackupType.History -> R.plurals.backup_history_items
             BackupType.Tracks -> R.plurals.history_songs
             BackupType.StationEdits,

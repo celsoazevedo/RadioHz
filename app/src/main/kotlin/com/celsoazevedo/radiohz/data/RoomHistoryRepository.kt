@@ -72,7 +72,6 @@ internal class RoomHistoryRepository(
     private val database: RadioHzDatabase,
     scope: CoroutineScope,
     private val deleteSearches: suspend () -> Unit = {},
-    private val alarmStation: () -> String? = { null },
     private val stationInUse: () -> String?,
 ) : HistoryRepository {
     private val dao = database.historyDao()
@@ -228,7 +227,7 @@ internal class RoomHistoryRepository(
      * station copy).
      */
     private suspend fun deleteUnusedStations() =
-        database.stationDao().deleteUnusedStations(stationInUse(), alarmStation())
+        database.stationDao().deleteUnusedStations(stationInUse())
 
     private suspend fun newSession(stationId: String, at: Instant): Long =
         dao.insertSession(SessionEntity(0, stationId, at, null, at, sentSongInfo = false))

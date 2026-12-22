@@ -28,7 +28,6 @@ internal class RoomFavouriteRepository(
     private val database: RadioHzDatabase,
     private val api: RadioBrowserApi,
     private val stationInUse: () -> String? = { null },
-    private val alarmStation: () -> String? = { null },
     private val now: () -> Instant,
 ) : FavouriteRepository {
     private val dao = database.favouriteDao()
@@ -59,7 +58,7 @@ internal class RoomFavouriteRepository(
         stations.stationEntity(stationId)?.let { removedRows[stationId] = it }
         dao.delete(stationId)
         dao.shift(from = removed.position + 1, by = -1)
-        stations.deleteIfUnused(stationId, spare = stationInUse(), alarm = alarmStation())
+        stations.deleteIfUnused(stationId, spare = stationInUse())
         removed.toModel()
     }
 

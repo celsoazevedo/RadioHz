@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.celsoazevedo.radiohz.data.api.ApiStation
 import com.celsoazevedo.radiohz.data.api.toApiStation
 import com.celsoazevedo.radiohz.data.api.toEntity
+import com.celsoazevedo.radiohz.data.db.AlarmEntity
 import com.celsoazevedo.radiohz.data.db.FavouriteEntity
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.RecordChecks
@@ -51,9 +52,10 @@ import okio.source
  * The backup format this version writes, and the newest it reads. Version 2 gave each station its
  * source; a station of version 1 is radio-browser's. Version 3 gave the header the types the file
  * holds ([BackupType]); a file of an older version holds every type it had. Version 4 added the
- * user's edits of stations ([BackupType.StationEdits]), which no older file holds.
+ * user's edits of stations ([BackupType.StationEdits]), and version 5 the alarms
+ * ([BackupType.Alarms]), which no older file holds.
  */
-internal const val BACKUP_VERSION = 4
+internal const val BACKUP_VERSION = 5
 
 /**
  * The cap on one record of a backup file, enforced while reading: 1 MB, room for a station the user
@@ -63,6 +65,12 @@ internal const val MAX_BACKUP_RECORD_BYTES = 1024 * 1024
 
 /** The cap on the settings records of one backup file, of which a backup has one. */
 internal const val MAX_BACKUP_SETTINGS = 10
+
+/**
+ * The cap on the alarms of one backup file: many more than a user makes, and few enough for the
+ * Alarms page and the setting of the next alarm, which read them all.
+ */
+internal const val MAX_BACKUP_ALARMS = 1_000
 
 /**
  * The space the database takes at most, while an import runs, for each byte of the file it imports:
@@ -83,6 +91,7 @@ private val STORED_TYPES =
         BackupType.Favourites to "favourites",
         BackupType.OwnStations to "own_stations",
         BackupType.StationEdits to "station_edits",
+        BackupType.Alarms to "alarms",
         BackupType.History to "history",
         BackupType.Tracks to "tracks",
         BackupType.Settings to "settings",
@@ -131,6 +140,9 @@ internal object BackupCoverage {
             "logos" to "Images are never in a backup",
             "icecast_entries" to "The Icecast directory's list: downloaded again when it is on",
             "icecast_search" to "The text index of the Icecast directory's list",
+            "alarms.id" to "Rows get new IDs when imported, in the order they had",
+            "alarms.snoozed_until" to "A snooze ends within the hour, and is not one to import",
+            "alarms.snoozes" to "How often an alarm was snoozed, with the snooze",
             "tracks.id" to "Rows get new IDs when imported",
             "tracks.artist" to "Split again from the text when imported",
             "tracks.title" to "Split again from the text when imported",
@@ -153,9 +165,9 @@ internal object BackupCoverage {
 
 /**
  * One record of the backup file. The file is one JSON array of records: the header first, then the
- * settings, the stations, the user's edits of stations, the favourites, the sessions and the
- * tracks, so that a record comes after the station and session it refers to. Times are milliseconds
- * since the epoch (UTC).
+ * settings, the stations, the user's edits of stations, the alarms, the favourites, the sessions
+ * and the tracks, so that a record comes after the station and session it refers to. Times are
+ * milliseconds since the epoch (UTC).
  */
 @Serializable
 internal sealed interface BackupRecord {
@@ -197,6 +209,27 @@ internal sealed interface BackupRecord {
         val favicon: String? = null,
         val homepage: String? = null,
         val logo: String? = null,
+    ) : BackupRecord
+
+    /**
+     * An alarm of the user's (docs/data.md, schema): [days] is a bit for each day, Monday's the
+     * lowest, and 0 for once; no [snoozeLimit] is no limit, and no [playMinutes] until the user
+     * stops it. It keeps whether it is [on], but no snooze.
+     */
+    @Serializable
+    @SerialName("alarm")
+    data class Alarm(
+        @SerialName("station_id") val stationId: String,
+        val hour: Int,
+        val minute: Int,
+        val days: Int,
+        val on: Boolean,
+        @SerialName("rise_seconds") val riseSeconds: Int,
+        @SerialName("snooze_minutes") val snoozeMinutes: Int,
+        @SerialName("snooze_limit") val snoozeLimit: Int? = null,
+        @SerialName("play_minutes") val playMinutes: Int? = null,
+        val vibrate: Boolean,
+        @SerialName("saved_at") val savedAt: Long,
     ) : BackupRecord
 
     @Serializable
@@ -262,6 +295,7 @@ internal class JsonBackupRepository(
             BackupType.Favourites to counts.favourites,
             BackupType.OwnStations to counts.ownStations,
             BackupType.StationEdits to counts.stationEdits,
+            BackupType.Alarms to counts.alarms,
             BackupType.History to counts.sessions,
             BackupType.Tracks to counts.tracks,
         )
@@ -334,6 +368,7 @@ internal class JsonBackupRepository(
         val history = BackupType.History in types
         val tracks = BackupType.Tracks in types
         val edits = BackupType.StationEdits in types
+        val alarms = BackupType.Alarms in types
         write(
             BackupRecord.Header(
                 BACKUP_VERSION,
@@ -346,14 +381,15 @@ internal class JsonBackupRepository(
             val counts = dao.counts()
             records =
                 written +
-                    dao.stationCount(own, favourites, history, tracks, edits) +
+                    dao.stationCount(own, favourites, history, tracks, edits, alarms) +
                     (if (edits) counts.stationEdits else 0) +
+                    (if (alarms) counts.alarms else 0) +
                     (if (favourites) counts.favourites else 0) +
                     (if (history) counts.sessions else 0) +
                     (if (tracks) counts.tracks else 0)
             forEachRow(
                 { after, limit ->
-                    dao.stations(after, limit, own, favourites, history, tracks, edits)
+                    dao.stations(after, limit, own, favourites, history, tracks, edits, alarms)
                 },
                 { it.id },
                 "",
@@ -384,6 +420,25 @@ internal class JsonBackupRepository(
                             favicon,
                             it.homepage,
                             logo?.let(Base64.getEncoder()::encodeToString),
+                        ),
+                    )
+                }
+            }
+            if (alarms) {
+                for (alarm in dao.alarms()) {
+                    write(
+                        BackupRecord.Alarm(
+                            alarm.stationId,
+                            alarm.hour,
+                            alarm.minute,
+                            alarm.days,
+                            alarm.on,
+                            alarm.riseSeconds,
+                            alarm.snoozeMinutes,
+                            alarm.snoozeLimit,
+                            alarm.playMinutes,
+                            alarm.vibrate,
+                            alarm.savedAt.toEpochMilli(),
                         ),
                     )
                 }
@@ -518,9 +573,9 @@ internal class JsonBackupRepository(
 
     /**
      * Reads [copy], the file copied whole, through, as an import would, without changing anything:
-     * a file that is not a backup, comes from a newer version, or has more settings records than
-     * their cap, is refused. Gives the types it holds, each with how many records of it the file
-     * has. Its progress is the second half of the share of [size], or of the copy's size.
+     * a file that is not a backup, comes from a newer version, or has more settings records or
+     * alarms than their cap, is refused. Gives the types it holds, each with how many records of it
+     * the file has. Its progress is the second half of the share of [size], or of the copy's size.
      */
     private suspend fun readThrough(copy: File, size: Long?): ReadResult {
         val length = copy.length()
@@ -541,7 +596,7 @@ internal class JsonBackupRepository(
                         // A second header is refused as it is read.
                         is BackupRecord.Header -> null
                         is BackupRecord.Settings -> {
-                            checkSettingsRecords(++settingsRecords)
+                            checkCount(++settingsRecords, MAX_BACKUP_SETTINGS)
                             BackupType.Settings
                         }
                         is BackupRecord.Station ->
@@ -549,6 +604,10 @@ internal class JsonBackupRepository(
                                 sourceOf(record, header.version) == StoredSource.OWN
                             }
                         is BackupRecord.StationEdit -> BackupType.StationEdits
+                        is BackupRecord.Alarm -> {
+                            checkCount((counts[BackupType.Alarms] ?: 0) + 1, MAX_BACKUP_ALARMS)
+                            BackupType.Alarms
+                        }
                         is BackupRecord.Favourite -> BackupType.Favourites
                         is BackupRecord.Session -> BackupType.History
                         is BackupRecord.Track -> BackupType.Tracks
@@ -675,9 +734,9 @@ internal class JsonBackupRepository(
 
     /**
      * Imports [types] from the file whose [header] is read and whose [records] follow it, in one
-     * transaction: those of favourites, history, tracks replace the phone's, and the stations the
-     * user added are added to the phone's. A failure keeps none of the file, and none of the logos
-     * its stations brought.
+     * transaction: those of favourites, alarms, history, tracks replace the phone's, and the
+     * stations the user added are added to the phone's. A failure keeps none of the file, and none
+     * of the logos its stations brought.
      */
     private suspend fun importRecords(
         header: BackupRecord.Header,
@@ -736,12 +795,12 @@ internal class JsonBackupRepository(
 
 /**
  * The types the file with [header] holds: those it lists, or, with no list, as in versions 1 and 2,
- * every type but the user's edits of stations, which came in version 4.
+ * every type but the user's edits of stations and the alarms, which came in versions 4 and 5.
  */
 private fun typesOf(header: BackupRecord.Header): Set<BackupType> =
     header.types
         ?.mapNotNull { stored -> STORED_TYPES.entries.firstOrNull { it.value == stored }?.key }
-        ?.toSet() ?: (BackupType.entries.toSet() - BackupType.StationEdits)
+        ?.toSet() ?: (BackupType.entries.toSet() - BackupType.StationEdits - BackupType.Alarms)
 
 /**
  * The source of a station [record] of a file of [version]: radio-browser's for version 1, which had
@@ -751,9 +810,9 @@ private fun sourceOf(record: BackupRecord.Station, version: Int): String =
     if (version == 1) StoredSource.RADIO_BROWSER
     else requireNotNull(record.source) { "A station without its source" }
 
-/** Fails the import as too large when [count] settings records pass their cap. */
-private fun checkSettingsRecords(count: Int) {
-    if (count > MAX_BACKUP_SETTINGS) throw TooLargeException(MAX_BACKUP_SETTINGS.toLong())
+/** Fails the import as too large when [count] records of one kind pass their cap, [max]. */
+private fun checkCount(count: Int, max: Int) {
+    if (count > max) throw TooLargeException(max.toLong())
 }
 
 /** Passes on the bytes of [input], telling [onRead] after each read how many it has passed on. */
@@ -831,10 +890,10 @@ private const val BATCH = 500
 
 /**
  * Writes imported records of [types], inside the import's transaction, and keeps the file's
- * [settings]. Favourites, history, tracks and the user's edits of stations of the file take the
- * place of the phone's; the stations the user added are added to the phone's. A record of a type
- * not imported is passed over. Every station ID, address and text goes through the same checks as
- * data from the network; a record that fails them, refers to a station or session not imported
+ * [settings]. Favourites, history, tracks, alarms and the user's edits of stations of the file take
+ * the place of the phone's; the stations the user added are added to the phone's. A record of a
+ * type not imported is passed over. Every station ID, address and text goes through the same checks
+ * as data from the network; a record that fails them, refers to a station or session not imported
  * before it, is dated before the epoch or more than a day after the import ([RecordChecks], as the
  * rescue of a damaged database checks), is a session that ends or was last heard before it started,
  * is a session whose ID an imported one has, is a station whose source is not one the app knows, or
@@ -843,7 +902,8 @@ private const val BATCH = 500
  * row of it stands for it, and with none it comes only once an imported record refers to it. A
  * track keeps the session it names only when it was heard on that session's station within its
  * time. A station of a file of [version] 1 is radio-browser's; from version 2 a station without its
- * source makes the file not a backup. More settings records than their cap make the file too large.
+ * source makes the file not a backup. More settings records or alarms than their cap make the file
+ * too large.
  *
  * Rows are written [BATCH] at a time: a database call for each of 100,000 tracks took most of a
  * minute on a phone. What waits is written whenever a record of another kind comes, which may refer
@@ -890,6 +950,7 @@ private class ImportWriter(
         private set
 
     private var settingsRecords = 0
+    private var alarms = 0
     private var lastStation: StationEntity? = null
 
     /** The rows checked and not yet written, all of one kind, that of the last record. */
@@ -937,14 +998,16 @@ private class ImportWriter(
 
     /**
      * Deletes the phone's records of the types imported that the file's replace: tracks, sessions,
-     * favourites and the user's edits of stations. Sessions deleted while the tracks stay leave
-     * those tracks without a session, as the database's link from a track to its session clears.
+     * favourites, alarms and the user's edits of stations. Sessions deleted while the tracks stay
+     * leave those tracks without a session, as the database's link from a track to its session
+     * clears.
      */
     suspend fun deleteReplaced() {
         if (BackupType.Tracks in types) database.historyDao().deleteTracks()
         if (BackupType.History in types) database.historyDao().deleteSessions()
         if (BackupType.Favourites in types) dao.deleteFavourites()
         if (BackupType.StationEdits in types) dao.deleteStationEdits()
+        if (BackupType.Alarms in types) dao.deleteAlarms()
     }
 
     suspend fun write(record: BackupRecord) {
@@ -982,6 +1045,11 @@ private class ImportWriter(
             }
             is BackupRecord.StationEdit -> {
                 editStation(record)
+                return
+            }
+            is BackupRecord.Alarm -> {
+                checkCount(++alarms, MAX_BACKUP_ALARMS)
+                addAlarm(record)
                 return
             }
             is BackupRecord.Favourite -> {
@@ -1044,7 +1112,7 @@ private class ImportWriter(
                     )
             }
             is BackupRecord.Settings -> {
-                checkSettingsRecords(++settingsRecords)
+                checkCount(++settingsRecords, MAX_BACKUP_SETTINGS)
                 settings = record.settings
                 return
             }
@@ -1070,6 +1138,35 @@ private class ImportWriter(
         val edit = editOf(station, record.name, favicon, record.homepage) ?: return
         dao.insertStationEdit(edit)
         edited += id
+    }
+
+    /**
+     * Writes [record], an alarm of a station imported before it, when the alarms are imported, once
+     * checked as the rescue of a damaged database checks one ([RecordChecks.alarm]): on or off as
+     * it was, with no snooze. Alarms are few, made by hand, so each is written as it comes.
+     */
+    private suspend fun addAlarm(record: BackupRecord.Alarm) {
+        if (BackupType.Alarms !in types) return
+        val alarm =
+            checks.alarm(
+                AlarmEntity(
+                    0,
+                    record.stationId,
+                    record.hour,
+                    record.minute,
+                    record.days,
+                    record.on,
+                    record.riseSeconds,
+                    record.snoozeMinutes,
+                    record.snoozeLimit,
+                    record.playMinutes,
+                    record.vibrate,
+                    snoozedUntil = null,
+                    snoozes = 0,
+                    savedAt = Instant.ofEpochMilli(record.savedAt),
+                ),
+            ) ?: return
+        if (referTo(record.stationId) != null) dao.insertAlarm(alarm)
     }
 
     /**
@@ -1144,7 +1241,7 @@ private class ImportWriter(
      */
     suspend fun deleteUnusedStations() {
         val dao = database.stationDao()
-        added.forEach { dao.deleteIfUnused(it, spare = null, alarm = null) }
+        added.forEach { dao.deleteIfUnused(it, spare = null) }
     }
 }
 

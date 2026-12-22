@@ -162,14 +162,13 @@ interface StationDao {
     /** Deletes the lists only a search asks for ([SEARCHES]). */
     @Query("DELETE FROM lists WHERE $SEARCHES") suspend fun deleteSearches()
 
-    @Query(DELETE_UNUSED_STATIONS) suspend fun deleteUnusedStations(spare: String?, alarm: String?)
+    @Query(DELETE_UNUSED_STATIONS) suspend fun deleteUnusedStations(spare: String?)
 
     /**
      * Deletes the station [id] if nothing refers to it, as [deleteUnusedStations] would, sparing
-     * [spare] and [alarm] as it does.
+     * [spare] as it does.
      */
-    @Query(DELETE_STATION_IF_UNUSED)
-    suspend fun deleteIfUnused(id: String, spare: String?, alarm: String?)
+    @Query(DELETE_STATION_IF_UNUSED) suspend fun deleteIfUnused(id: String, spare: String?)
 
     companion object {
         /**
@@ -341,8 +340,8 @@ interface StationDao {
                 "'${StoredSource.ICECAST}' FROM icecast_entries WHERE id = :id"
 
         /**
-         * No list row, favourite, session, track, recording or edit of the user's refers to the
-         * station. Each check is a look-up in an index on `station_id`.
+         * No list row, favourite, session, track, recording, alarm or edit of the user's refers to
+         * the station. Each check is a look-up in an index on `station_id`.
          */
         private const val UNUSED =
             "NOT EXISTS (SELECT 1 FROM list_entries WHERE station_id = stations.id) " +
@@ -350,26 +349,26 @@ interface StationDao {
                 "AND NOT EXISTS (SELECT 1 FROM favourites WHERE station_id = stations.id) " +
                 "AND NOT EXISTS (SELECT 1 FROM sessions WHERE station_id = stations.id) " +
                 "AND NOT EXISTS (SELECT 1 FROM tracks WHERE station_id = stations.id) " +
-                "AND NOT EXISTS (SELECT 1 FROM recordings WHERE station_id = stations.id)"
+                "AND NOT EXISTS (SELECT 1 FROM recordings WHERE station_id = stations.id) " +
+                "AND NOT EXISTS (SELECT 1 FROM alarms WHERE station_id = stations.id)"
 
         /** A station the user added is never deleted for being unused (docs/data.md, sources). */
         private const val NOT_OWN = "source != '${StoredSource.OWN}'"
 
         /**
-         * Deletes every station that no list row, favourite, session, track, recording or edit
-         * refers to, except [spare], the station the player has loaded (docs/data.md, the station
-         * copy), `:alarm`, the alarm's station, and the stations the user added.
+         * Deletes every station that no list row, favourite, session, track, recording, alarm or
+         * edit refers to, except [spare], the station the player has loaded (docs/data.md, the
+         * station copy), and the stations the user added.
          */
         const val DELETE_UNUSED_STATIONS =
-            "DELETE FROM stations WHERE id IS NOT :spare AND id IS NOT :alarm AND $NOT_OWN AND $UNUSED"
+            "DELETE FROM stations WHERE id IS NOT :spare AND $NOT_OWN AND $UNUSED"
 
         /**
-         * Deletes the station `:id` if nothing refers to it, unless it is `:spare` or `:alarm` or
-         * the user added it.
+         * Deletes the station `:id` if nothing refers to it, unless it is `:spare` or the user
+         * added it.
          */
         const val DELETE_STATION_IF_UNUSED =
-            "DELETE FROM stations WHERE id = :id AND id IS NOT :spare AND id IS NOT :alarm " +
-                "AND $NOT_OWN AND $UNUSED"
+            "DELETE FROM stations WHERE id = :id AND id IS NOT :spare AND $NOT_OWN AND $UNUSED"
     }
 }
 
@@ -817,6 +816,75 @@ interface RecordingDao {
                 "ORDER BY r.started_at DESC, r.id DESC"
 
         const val CONVERSIONS = "SELECT * FROM station_conversions"
+    }
+}
+
+/** An alarm with its station, as the Alarms page lists it. */
+data class AlarmRow(
+    @Embedded(prefix = "alarm_") val alarm: AlarmEntity,
+    @Embedded val station: StationEntity,
+)
+
+/** The user's alarms. */
+@Dao
+interface AlarmDao {
+    @Query(ALARMS) fun alarms(): Flow<List<AlarmRow>>
+
+    @Query("$ALARM_ROWS WHERE a.id = :id") suspend fun alarm(id: Long): AlarmRow?
+
+    /** The alarm the user saved last. */
+    @Query("SELECT * FROM alarms ORDER BY saved_at DESC, id DESC LIMIT 1")
+    suspend fun savedLast(): AlarmEntity?
+
+    /**
+     * Writes [alarm] in place of the one with its ID, or as a new one when there is none. Gives the
+     * new row's ID, or -1 when it replaced one.
+     */
+    @Upsert suspend fun upsert(alarm: AlarmEntity): Long
+
+    /** Adds [alarm] with its ID; a row that has the ID is left as it is. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertIfAbsent(alarm: AlarmEntity)
+
+    @Query("UPDATE alarms SET is_on = :on, snoozed_until = NULL, snoozes = 0 WHERE id = :id")
+    suspend fun setOn(id: Long, on: Boolean)
+
+    /** The alarm [id] rings again at [until], one snooze more counted. */
+    @Query(
+        "UPDATE alarms SET is_on = 1, snoozed_until = :until, snoozes = snoozes + 1 WHERE id = :id",
+    )
+    suspend fun setSnoozed(id: Long, until: Instant)
+
+    /** Ends the snooze of the alarm [id] and their count, and turns it off when it has no days. */
+    @Query(
+        "UPDATE alarms SET is_on = (is_on AND days != 0), snoozed_until = NULL, snoozes = 0 " +
+            "WHERE id = :id",
+    )
+    suspend fun setRung(id: Long)
+
+    @Query("DELETE FROM alarms WHERE id = :id") suspend fun delete(id: Long)
+
+    /** Deletes the alarms of the station [stationId]. */
+    @Query("DELETE FROM alarms WHERE station_id = :stationId")
+    suspend fun deleteStationAlarms(stationId: String)
+
+    companion object {
+        /**
+         * The alarms with their stations as shown. CROSS JOIN keeps the alarms, a few the user
+         * made, as the outer table, each station looked up by key, where SQLite could otherwise
+         * read every station and look for its alarms.
+         */
+        const val ALARM_ROWS =
+            "SELECT a.id AS alarm_id, a.station_id AS alarm_station_id, a.hour AS alarm_hour, " +
+                "a.minute AS alarm_minute, a.days AS alarm_days, a.is_on AS alarm_is_on, " +
+                "a.rise_seconds AS alarm_rise_seconds, " +
+                "a.snooze_minutes AS alarm_snooze_minutes, " +
+                "a.snooze_limit AS alarm_snooze_limit, a.play_minutes AS alarm_play_minutes, " +
+                "a.vibrate AS alarm_vibrate, a.snoozed_until AS alarm_snoozed_until, " +
+                "a.snoozes AS alarm_snoozes, a.saved_at AS alarm_saved_at, ${StationDao.SHOWN} " +
+                "FROM alarms a CROSS JOIN stations s ON s.id = a.station_id ${StationDao.EDITS}"
+
+        /** By time of day, then in the order they were added. */
+        const val ALARMS = "$ALARM_ROWS ORDER BY a.hour, a.minute, a.id"
     }
 }
 

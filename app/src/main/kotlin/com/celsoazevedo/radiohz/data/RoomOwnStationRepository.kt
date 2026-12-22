@@ -84,6 +84,7 @@ internal class RoomOwnStationRepository(
         val recordings = database.recordingDao()
         recordings.deleteStationRecordings(id)
         recordings.deleteConversion(id)
+        database.alarmDao().deleteStationAlarms(id)
         stationDao.deleteOwn(id)
         true
     }

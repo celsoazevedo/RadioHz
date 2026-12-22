@@ -20,7 +20,7 @@ import kotlinx.coroutines.Dispatchers
  * ([KeepingOpenHelperFactory]).
  */
 @Database(
-    version = 2,
+    version = 3,
     entities =
         [
             StationEntity::class,
@@ -37,6 +37,7 @@ import kotlinx.coroutines.Dispatchers
             TrackEntity::class,
             RecordingEntity::class,
             StationConversionEntity::class,
+            AlarmEntity::class,
             LogoEntity::class,
             IcecastEntryEntity::class,
             IcecastSearchEntity::class,
@@ -54,6 +55,8 @@ abstract class RadioHzDatabase : RoomDatabase() {
 
     abstract fun recordingDao(): RecordingDao
 
+    abstract fun alarmDao(): AlarmDao
+
     abstract fun backupDao(): BackupDao
 
     abstract fun logoDao(): LogoDao
@@ -68,7 +71,7 @@ abstract class RadioHzDatabase : RoomDatabase() {
          * One migration for each step from a version to the next, each keeping every row, each with
          * its test in MigrationTest (docs/architecture.md, schema changes).
          */
-        internal val MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2)
+        internal val MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2, MIGRATION_2_3)
 
         /**
          * Builds the database in the file [name] as the app opens it: kept aside when SQLite finds
@@ -113,6 +116,33 @@ internal val MIGRATION_1_2 =
                 "CREATE TABLE IF NOT EXISTS `station_conversions` (`station_id` TEXT NOT NULL, " +
                     "`changes_format` INTEGER NOT NULL, `change_messages` INTEGER NOT NULL, " +
                     "`conversion_messages` INTEGER NOT NULL, PRIMARY KEY(`station_id`))",
+            )
+        }
+    }
+
+/**
+ * Version 3 adds the user's alarms (docs/data.md, schema), `alarms`, which starts empty; every row
+ * of version 2 stays as it was. The statements are Room's own, from the exported schema 3.json.
+ */
+internal val MIGRATION_2_3 =
+    object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `alarms` " +
+                    "(`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`station_id` TEXT NOT NULL, `hour` INTEGER NOT NULL, " +
+                    "`minute` INTEGER NOT NULL, `days` INTEGER NOT NULL, " +
+                    "`is_on` INTEGER NOT NULL, `rise_seconds` INTEGER NOT NULL, " +
+                    "`snooze_minutes` INTEGER NOT NULL, `snooze_limit` INTEGER, " +
+                    "`play_minutes` INTEGER, `vibrate` INTEGER NOT NULL, " +
+                    "`snoozed_until` INTEGER, `snoozes` INTEGER NOT NULL, " +
+                    "`saved_at` INTEGER NOT NULL, " +
+                    "FOREIGN KEY(`station_id`) REFERENCES `stations`(`id`) " +
+                    "ON UPDATE NO ACTION ON DELETE RESTRICT )",
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_alarms_station_id` " +
+                    "ON `alarms` (`station_id`)",
             )
         }
     }

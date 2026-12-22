@@ -30,7 +30,6 @@ import kotlinx.coroutines.withContext
 internal class RoomRecordingIndex(
     private val database: RadioHzDatabase,
     private val stationInUse: () -> String? = { null },
-    private val alarmStation: () -> String? = { null },
     private val replacedNote: (() -> File)? = null,
 ) : RecordingIndex {
     private val dao = database.recordingDao()
@@ -77,9 +76,7 @@ internal class RoomRecordingIndex(
     override suspend fun remove(id: Long) = database.withTransaction {
         val stationId = dao.stationId(id) ?: return@withTransaction
         dao.delete(id)
-        database
-            .stationDao()
-            .deleteIfUnused(stationId, spare = stationInUse(), alarm = alarmStation())
+        database.stationDao().deleteIfUnused(stationId, spare = stationInUse())
     }
 
     override suspend fun replaced(): Boolean =

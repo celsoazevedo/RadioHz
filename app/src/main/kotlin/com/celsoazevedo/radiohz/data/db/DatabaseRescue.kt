@@ -11,6 +11,7 @@ import com.celsoazevedo.radiohz.data.api.toApiStation
 import com.celsoazevedo.radiohz.data.api.toEntity
 import com.celsoazevedo.radiohz.data.editOf
 import com.celsoazevedo.radiohz.data.image.isOwnLogo
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.recordingPlaceOrNull
 import com.celsoazevedo.radiohz.data.songOf
@@ -25,8 +26,9 @@ import java.time.Instant
 
 /**
  * What came back of the user's data when the database was kept aside and replaced (docs/data.md, a
- * damaged database): of the [favourites], with the stations the user added and the user's edits of
- * stations, and of the [history], its listening sessions, tracks and recordings index.
+ * damaged database): of the [favourites], with the stations the user added, the user's edits of
+ * stations and the alarms, and of the [history], its listening sessions, tracks and recordings
+ * index.
  */
 data class Rescued(val favourites: Kept, val history: Kept) {
     /** Whether all came back, so that the user need not be told. */
@@ -97,7 +99,35 @@ internal class RecordChecks(now: Instant) {
         return editOf(station, edit.name, favicon, edit.homepage)
     }
 
+    /**
+     * [alarm] as it can ring, or null when it is refused: at a time that is not one, or on days
+     * that are not. The rest never costs the user the alarm: a choice the app does not offer
+     * becomes its default (docs/features/alarms.md), a snooze to a time out of range ends, and a
+     * time saved out of range is the oldest there is.
+     */
+    fun alarm(alarm: AlarmEntity): AlarmEntity? {
+        if (alarm.hour !in 0..23 || alarm.minute !in 0..59 || alarm.days !in EVERY_DAYS) return null
+        val defaults = Alarm(stationId = alarm.stationId, hour = alarm.hour, minute = alarm.minute)
+        val snoozedUntil = alarm.snoozedUntil?.takeIf { dated(it.toEpochMilli()) }
+        return alarm.copy(
+            riseSeconds = alarm.riseSeconds.takeIf { it in Alarm.RISES } ?: defaults.riseSeconds,
+            snoozeMinutes =
+                alarm.snoozeMinutes.takeIf { it in Alarm.SNOOZES } ?: defaults.snoozeMinutes,
+            snoozeLimit =
+                if (alarm.snoozeLimit in Alarm.SNOOZE_LIMITS) alarm.snoozeLimit
+                else defaults.snoozeLimit,
+            playMinutes =
+                if (alarm.playMinutes in Alarm.LENGTHS) alarm.playMinutes else defaults.playMinutes,
+            snoozedUntil = snoozedUntil,
+            snoozes = if (snoozedUntil == null) 0 else alarm.snoozes.coerceAtLeast(0),
+            savedAt = alarm.savedAt.takeIf { dated(it.toEpochMilli()) } ?: Instant.EPOCH,
+        )
+    }
+
     private companion object {
+        /** Every value of an alarm's days: a bit for each of the seven, none for once. */
+        val EVERY_DAYS = 0 until (1 shl 7)
+
         val LATEST_AFTER_NOW: Duration = Duration.ofDays(1)
     }
 }
@@ -105,16 +135,17 @@ internal class RecordChecks(now: Instant) {
 /**
  * Reads the user's own data out of the database kept aside at [kept] into the empty database that
  * replaced it (docs/data.md, a damaged database): the favourites in their order, the stations the
- * user added, the user's edits of stations, the listening sessions, the tracks and the recordings
- * index, with the stations they refer to. A copy of version 1, which had no edits, loses none, and
- * its recordings, which had no format converted from, come back converted from none. What the
- * recorder learned of each station's recordings is not read: it is learned again. Each table is
- * read in the order of its rows, a batch at a time; a batch that fails is read in smaller ones down
- * to one row, and the rows of a part that cannot be read are skipped, so that damage costs only the
- * rows it touched. A copy of another version of the schema is read as far as it has the tables and
- * columns read here: the rows of a table without them all are lost, and the tables and columns it
- * has besides are left. Every value passes [checks]; a row that fails them, or whose station could
- * not be read, is lost. The kept copy is only read.
+ * user added, the user's edits of stations, the alarms, the listening sessions, the tracks and the
+ * recordings index, with the stations they refer to. A copy of version 1, which had no edits, loses
+ * none, and its recordings, which had no format converted from, come back converted from none; one
+ * of version 1 or 2, which had no alarms, loses none of those. What the recorder learned of each
+ * station's recordings is not read: it is learned again. Each table is read in the order of its
+ * rows, a batch at a time; a batch that fails is read in smaller ones down to one row, and the rows
+ * of a part that cannot be read are skipped, so that damage costs only the rows it touched. A copy
+ * of another version of the schema is read as far as it has the tables and columns read here: the
+ * rows of a table without them all are lost, and the tables and columns it has besides are left.
+ * Every value passes [checks]; a row that fails them, or whose station could not be read, is lost.
+ * The kept copy is only read.
  */
 internal class DatabaseRescue(private val kept: File, private val checks: RecordChecks) {
     private var favouritesLost = false
@@ -209,6 +240,13 @@ internal class DatabaseRescue(private val kept: File, private val checks: Record
         ) {
             favouritesLost = true
         }
+        val alarms = mutableListOf<AlarmEntity>()
+        if (
+            from.hasTable(ALARMS_TABLE) &&
+                !from.eachRow(ALARMS_TABLE, ALARM, { it.alarm() }) { alarms += it }
+        ) {
+            favouritesLost = true
+        }
         // The stations the tracks name, read first on their own: the tracks themselves, perhaps
         // hundreds of thousands, are read only as they are written.
         val needed = HashSet<String>()
@@ -219,6 +257,7 @@ internal class DatabaseRescue(private val kept: File, private val checks: Record
         sessions.mapTo(needed) { it.stationId }
         recordings.mapTo(needed) { it.stationId }
         edits.mapTo(needed) { it.stationId }
+        alarms.mapTo(needed) { it.stationId }
         // A station that cannot be read costs the rows that refer to it, counted as they are
         // written; the other stations are the caches', not the user's.
         val stations = HashMap<String, StationEntity>()
@@ -264,6 +303,15 @@ internal class DatabaseRescue(private val kept: File, private val checks: Record
                     continue
                 }
                 into.insert(EDITS_TABLE, checked.values())
+                favouritesRead++
+            }
+            for (alarm in alarms) {
+                val checked = if (alarm.stationId in stations) checks.alarm(alarm) else null
+                if (checked == null) {
+                    favouritesLost = true
+                    continue
+                }
+                into.insert(ALARMS_TABLE, checked.values())
                 favouritesRead++
             }
             val tracksWhole =
@@ -345,6 +393,10 @@ internal class DatabaseRescue(private val kept: File, private val checks: Record
         const val CONVERTED_FROM = "converted_from"
         const val EDITS_TABLE = "station_edits"
         const val EDIT = "station_id, name, favicon, homepage"
+        const val ALARMS_TABLE = "alarms"
+        const val ALARM =
+            "id, station_id, hour, minute, days, is_on, rise_seconds, snooze_minutes, " +
+                "snooze_limit, play_minutes, vibrate, snoozed_until, snoozes, saved_at"
 
         val Instant.millis: Long
             get() = toEpochMilli()
@@ -504,6 +556,24 @@ private fun Cursor.edit() =
         homepage = getString(4),
     )
 
+private fun Cursor.alarm() =
+    AlarmEntity(
+        id = getLong(1),
+        stationId = getString(2),
+        hour = getInt(3),
+        minute = getInt(4),
+        days = getInt(5),
+        on = getInt(6) != 0,
+        riseSeconds = getInt(7),
+        snoozeMinutes = getInt(8),
+        snoozeLimit = if (isNull(9)) null else getInt(9),
+        playMinutes = if (isNull(10)) null else getInt(10),
+        vibrate = getInt(11) != 0,
+        snoozedUntil = if (isNull(12)) null else Instant.ofEpochMilli(getLong(12)),
+        snoozes = getInt(13),
+        savedAt = Instant.ofEpochMilli(getLong(14)),
+    )
+
 private fun Cursor.favourite() =
     FavouriteEntity(
         stationId = getString(1),
@@ -564,6 +634,24 @@ private fun StationEditEntity.values() =
         put("name", name)
         put("favicon", favicon)
         put("homepage", homepage)
+    }
+
+private fun AlarmEntity.values() =
+    ContentValues().apply {
+        put("id", id)
+        put("station_id", stationId)
+        put("hour", hour)
+        put("minute", minute)
+        put("days", days)
+        put("is_on", on)
+        put("rise_seconds", riseSeconds)
+        put("snooze_minutes", snoozeMinutes)
+        put("snooze_limit", snoozeLimit)
+        put("play_minutes", playMinutes)
+        put("vibrate", vibrate)
+        put("snoozed_until", snoozedUntil?.toEpochMilli())
+        put("snoozes", snoozes)
+        put("saved_at", savedAt.toEpochMilli())
     }
 
 private fun FavouriteEntity.values() =

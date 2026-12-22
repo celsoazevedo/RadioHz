@@ -66,7 +66,7 @@ class DatabaseVersionTest {
 
         RadioHzDatabase.build(context, { told += it }, FILE_NAME).run {
             assertEquals(listOf(STATION), favouriteDao().idsInYourOrder())
-            assertEquals(2, openHelper.writableDatabase.version)
+            assertEquals(3, openHelper.writableDatabase.version)
             openHelper.writableDatabase.query("SELECT COUNT(*) FROM sessions").use {
                 it.moveToFirst()
                 assertEquals(1, it.getInt(0))

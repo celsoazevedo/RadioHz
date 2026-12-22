@@ -176,9 +176,16 @@
     <string name="backup_type_station_edits">Station edits</string>
     <!-- Under "Station edits" on the backup pages: what that type holds. -->
     <string name="backup_type_station_edits_detail">Names, logos and websites you changed</string>
+    <string name="backup_type_alarms">Alarms</string>
     <string name="backup_type_history">Listening history</string>
     <string name="backup_type_tracks">Tracks</string>
     <string name="backup_type_settings">Settings</string>
+    <!-- Under Alarms on the backup pages: how many alarms there are, on and off. %1$s: how many,
+         for example "3". -->
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s alarm</item>
+        <item quantity="other">%1$s alarms</item>
+    </plurals>
     <!-- Under Listening history on the backup pages: how many listening sessions there are, each
          an item of History › Listening. %1$s: how many, for example "340". -->
     <plurals name="backup_history_items">
