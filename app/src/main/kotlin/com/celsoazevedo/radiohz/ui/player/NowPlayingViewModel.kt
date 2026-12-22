@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.celsoazevedo.radiohz.data.FavouriteRepository
 import com.celsoazevedo.radiohz.data.SettingsRepository
 import com.celsoazevedo.radiohz.data.model.Recording
-import com.celsoazevedo.radiohz.data.model.TrialAlarm
 import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.RadioPlayer
@@ -22,7 +21,6 @@ import com.celsoazevedo.radiohz.ui.components.recordingPositionNow
 import com.celsoazevedo.radiohz.ui.components.seekRecording
 import com.celsoazevedo.radiohz.ui.components.skipRecording
 import com.celsoazevedo.radiohz.ui.components.stateForPage
-import java.time.DayOfWeek
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.flow.Flow
@@ -34,9 +32,8 @@ import kotlinx.coroutines.flow.map
 /**
  * What Now playing shows (docs/features/player.md): what the player has loaded, as [item], or null
  * when nothing is; its status, song, record button, the stream's format, whether the sleep timer is
- * set and whether it counts through pauses; whether the station is a favourite, null while that is
- * not known or for a saved recording; and the one alarm. The heart adds and removes through the
- * favourite actions.
+ * set and whether it counts through pauses; and whether the station is a favourite, null while that
+ * is not known or for a saved recording. The heart adds and removes through the favourite actions.
  */
 data class NowPlayingState(
     val item: PlayerItem? = null,
@@ -47,7 +44,6 @@ data class NowPlayingState(
     val sleepTimerSet: Boolean = false,
     val sleepTimerCountsThroughPauses: Boolean = false,
     val isFavourite: Boolean? = null,
-    val alarm: TrialAlarm = TrialAlarm(),
 )
 
 /**
@@ -64,10 +60,7 @@ class NowPlayingViewModel(
 ) : ViewModel() {
     /** Null until the player's state is first read. */
     val state: StateFlow<NowPlayingState?> =
-        combine(player.state, favourites.heartIds(), settings.settings.map { it.alarm }) {
-                player,
-                ids,
-                alarm ->
+        combine(player.state, favourites.heartIds()) { player, ids ->
                 val stationId = (player.item as? PlayerItem.LiveStation)?.station?.id
                 NowPlayingState(
                     item = player.item,
@@ -78,7 +71,6 @@ class NowPlayingViewModel(
                     sleepTimerSet = player.sleepTimerSet,
                     sleepTimerCountsThroughPauses = player.sleepTimerCountsThroughPauses,
                     isFavourite = if (stationId == null || ids == null) null else stationId in ids,
-                    alarm = alarm,
                 )
             }
             .distinctUntilChanged()
@@ -148,23 +140,4 @@ class NowPlayingViewModel(
 
     /** Adds [time] to the sleep timer that runs: +5, +15 or +30 minutes in its sheet. */
     fun extendSleepTimer(time: Duration) = player.extendSleepTimer(time)
-
-    /**
-     * Sets the one alarm to play [stationId] at [hour]:[minute] on [days], or once when [days] is
-     * empty, replacing the alarm set before; the playback graph sets Android's alarm clock for it.
-     */
-    fun setAlarm(stationId: String, hour: Int, minute: Int, days: Set<DayOfWeek>) =
-        launchWrite(onFailure = {}) {
-            settings.update {
-                it.copy(
-                    alarm = TrialAlarm(true, stationId, hour, minute, days, snoozedUntil = null),
-                )
-            }
-        }
-
-    /** Turns the alarm off, and a snooze with it. */
-    fun turnOffAlarm() =
-        launchWrite(onFailure = {}) {
-            settings.update { it.copy(alarm = it.alarm.copy(on = false, snoozedUntil = null)) }
-        }
 }

@@ -1,4 +1,5 @@
 import com.android.build.api.artifact.SingleArtifact
+import com.android.build.api.variant.ResValue
 import java.time.Duration
 
 plugins {
@@ -71,7 +72,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        resValues = true
+    }
 
     // Lists the app's languages for Android's per-app language setting, from the res/values-*
     // folders; res/resources.properties names the language of res/values (en-GB). The app's layout
@@ -303,6 +307,12 @@ androidComponents {
         variant.packaging.jniLibs.excludes.add("**/libdatastore_shared_counter.so")
     }
     onVariants { variant ->
+        // The app ID as a string, which the launcher's shortcut names (res/xml/shortcuts.xml): a
+        // manifest's placeholder is not filled in there, and the preview has an app ID of its own.
+        variant.resValues.put(
+            variant.makeResValueKey("string", "application_id"),
+            variant.applicationId.map { ResValue(it) },
+        )
         variant.sources.assets?.addGeneratedSourceDirectory(appLicenceText, AppLicenceText::folder)
         variant.androidTest
             ?.sources

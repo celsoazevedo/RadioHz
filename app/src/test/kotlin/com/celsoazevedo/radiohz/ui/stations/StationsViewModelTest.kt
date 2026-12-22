@@ -741,10 +741,10 @@ class StationsViewModelTest {
         val model = shown()
         val opened = mutableListOf<Boolean>()
 
-        model.edit(SampleData.meadowTalk) { opened += true }
+        model.openStored(SampleData.meadowTalk) { opened += true }
         assertEquals(listOf(true), opened)
 
-        model.edit(entry) { opened += graph.stations.storedOrNull(entry.id) != null }
+        model.openStored(entry) { opened += graph.stations.storedOrNull(entry.id) != null }
         assertEquals(listOf(true), opened)
         runCurrent()
         assertEquals(listOf(true, true), opened)
@@ -762,7 +762,7 @@ class StationsViewModelTest {
         val model = shown(stations = failing)
         var opened = 0
 
-        model.edit(SampleData.nowherePop.copy(source = StationSource.Icecast)) { opened++ }
+        model.openStored(SampleData.nowherePop.copy(source = StationSource.Icecast)) { opened++ }
         runCurrent()
 
         assertEquals(1, opened)

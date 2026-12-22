@@ -378,7 +378,7 @@
     <string name="help_not_recordable_title">Stations that cannot be recorded</string>
     <string name="help_not_recordable">Most stations can be recorded. A few use a format this device cannot handle, and Now playing says so.</string>
     <string name="help_backup_title">Backups</string>
-    <string name="help_backup">Settings › Export backup saves your favourites, the stations you added, your history and your settings to a file. Use Import backup, on this device or a new one, to bring them back. Recordings are not included.</string>
+    <string name="help_backup">Settings › Export backup saves your favourites, the stations you added, your alarms, your history and your settings to a file. Use Import backup, on this device or a new one, to bring them back. Recordings are not included.</string>
     <string name="help_exit_title">Exit</string>
     <string name="help_exit">Exit, in the menu, stops the radio and any recording, and closes the app. If you leave the app any other way, the radio keeps playing.</string>
 

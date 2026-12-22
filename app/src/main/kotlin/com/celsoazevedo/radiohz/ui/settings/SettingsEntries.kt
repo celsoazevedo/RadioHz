@@ -49,6 +49,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(graph: AppGraph, navigator: Navig
                 graph.ownStations,
                 graph.settings,
                 graph.icecast,
+                graph.alarms,
                 createSavedStateHandle(),
             )
         }
