@@ -16,7 +16,7 @@ class AlarmService : Service() {
     private var lastStartId = 0
 
     private val alarms
-        get() = (application as RadioHzApplication).graph.playback.alarms
+        get() = (application as RadioHzApplication).alarms
 
     /** Android ends an app whose service does not answer this start in the foreground. */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

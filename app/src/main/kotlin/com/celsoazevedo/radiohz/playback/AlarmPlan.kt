@@ -186,7 +186,10 @@ private fun Alarm.ringsWhen(other: Alarm) =
  * small, and Android keeps it in memory once read. A file that cannot be read is an empty plan.
  */
 internal class AlarmStore(context: Context) {
-    private val file = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+    private val file =
+        context
+            .createDeviceProtectedStorageContext()
+            .getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     fun read(): AlarmPlan = file.getString(PLAN, null)?.let(::decoded)?.plan() ?: AlarmPlan()
 

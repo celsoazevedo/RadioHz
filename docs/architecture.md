@@ -110,6 +110,7 @@ A database of a version Room has no migration for, newer than the app's or older
 
 - `AppGraph` gives screens only what they need: the recordings index to read (the recorder writes through `DataGraph`), the logo store's image loader (Clear cache alone clears logos), and one cache entry point.
 - Members are read when first used, so the app starts while a part is not built yet.
+- It is built as the process starts. In a process started before the phone's first unlock since a restart, which only an alarm does, the app's data cannot be read, so the graph is built when first used after the unlock; until then only the alarms work, which `RadioHzApplication` holds for it ([playback.md](playback.md#before-the-first-unlock)).
 - Creating a part does no work on the calling thread. It may start disk-only start-up work in the background; network work waits for `onAppOpened()`.
 - UI tests pass a `TestAppGraph` (in `src/test`), which holds a fake for every member, wired together ([testing.md](testing.md)).
 

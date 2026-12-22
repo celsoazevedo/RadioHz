@@ -90,9 +90,11 @@
             </intent-filter>
         </service>
 
-        <!-- Keeps the app in the foreground while an alarm rings. -->
+        <!-- Keeps the app in the foreground while an alarm rings. This and the receiver work before
+             the phone's first unlock since a restart, so that an alarm rings then too. -->
         <service
             android:name=".playback.AlarmService"
+            android:directBootAware="true"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
@@ -101,8 +103,10 @@
              app can ring an alarm or end one. -->
         <receiver
             android:name=".AlarmReceiver"
+            android:directBootAware="true"
             android:exported="false">
             <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />

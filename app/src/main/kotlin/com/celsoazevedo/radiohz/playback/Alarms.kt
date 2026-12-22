@@ -43,6 +43,9 @@ internal const val STILL_RINGING_MS = 60_000L
 /** The longest the alarm's wake lock is held without being taken again. */
 internal const val RING_WAKE_LOCK_MS = 3 * STILL_RINGING_MS
 
+/** The longest a broadcast's work is waited for, within the 10 seconds Android gives it. */
+private const val BROADCAST_MS = 8_000L
+
 /** What the alarms use of the rest of the app, each read on the main thread. */
 internal class AlarmSources(
     val alarms: AlarmRepository,
@@ -59,11 +62,15 @@ internal class AlarmSources(
  * rings the one that is due ([AlarmRinger]) with a foreground service of its own ([AlarmService]),
  * and carries out Snooze, Stop and Keep listening. What it decides is on the disk before it acts,
  * so that a ring survives the app. Everything runs on the main thread.
+ *
+ * It lives as long as the process, which may start before the phone's first unlock since a restart:
+ * the app's data cannot be read then, so there are no [AlarmSources] until [connect]. Until it is
+ * called the alarms go by the plan alone, which carries no station, and ring with the phone's
+ * sound.
  */
 @OptIn(UnstableApi::class)
 internal class Alarms(
     private val context: Context,
-    private val sources: AlarmSources,
     private val now: () -> Instant = Instant::now,
 ) : AlarmControls {
     private class Ring(
@@ -83,6 +90,9 @@ internal class Alarms(
 
     private val mutableRinging = MutableStateFlow<RingingAlarm?>(null)
     override val ringing: StateFlow<RingingAlarm?> = mutableRinging.asStateFlow()
+
+    /** The rest of the app; null before the first unlock. */
+    private var sources: AlarmSources? = null
 
     private val store = AlarmStore(context)
     private val scheduler = AlarmScheduler(context)
@@ -117,8 +127,12 @@ internal class Alarms(
     private val stillRinging = Runnable { keepRinging() }
     private val untouched = Runnable { stop() }
 
-    /** Follows the alarms' table, at each start of the process and each change of an alarm. */
-    fun start() {
+    /**
+     * Follows the alarms' table, at each start of the process and each change of an alarm, now that
+     * the app's data can be read. An alarm ringing since before then rings on.
+     */
+    fun connect(sources: AlarmSources) {
+        this.sources = sources
         sources.scope.launch {
             sources.alarms.alarms.readAgainAfterStorageFailures().collect { follow(it) }
         }
@@ -127,19 +141,32 @@ internal class Alarms(
     /**
      * Works out again when the alarms ring, and says which were missed: after the phone started,
      * its clock ([clockSet]) or time zone changed, the app was updated, or Android let the app set
-     * alarms.
+     * alarms. Then calls [done], also when it could not be done in time.
      */
-    suspend fun check(clockSet: Boolean = false) {
-        val alarms =
+    fun check(clockSet: Boolean = false, done: () -> Unit = {}) {
+        val sources = sources
+        if (sources == null) {
+            follow(null, clockSet)
+            return done()
+        }
+        sources.scope.launch {
             try {
-                sources.alarms.alarms.first()
-            } catch (e: Exception) {
-                if (!isStorageFailure(e)) throw e
-                logStorageFailure(e)
-                null
+                withTimeoutOrNull(BROADCAST_MS) { follow(alarmsOf(sources), clockSet) }
+            } finally {
+                done()
             }
-        follow(alarms, clockSet)
+        }
     }
+
+    /** The user's alarms, or null when they cannot be read. */
+    private suspend fun alarmsOf(sources: AlarmSources): List<StationAlarm>? =
+        try {
+            sources.alarms.alarms.first()
+        } catch (e: Exception) {
+            if (!isStorageFailure(e)) throw e
+            logStorageFailure(e)
+            null
+        }
 
     /**
      * Brings the plan and Android's alarms in step with [alarms]; for null, when they cannot be
@@ -176,17 +203,19 @@ internal class Alarms(
     }
 
     /**
-     * Tells the alarms' table what it has not been told yet; what fails is told at the next. An
-     * alarm changed since it rang, or gone, is left as the user has it.
+     * Tells the alarms' table what it has not been told yet; what fails, or happens before the
+     * table can be read, is told at the next. An alarm changed since it rang, or gone, is left as
+     * the user has it.
      */
     private fun tell() {
+        val sources = sources ?: return
         sources.scope.launch {
             var left = false
             telling.withLock {
                 while (true) {
                     val change = store.read().untold.firstOrNull() ?: break
                     try {
-                        if (!tell(change)) left = true
+                        if (!tell(sources.alarms, change)) left = true
                     } catch (e: Exception) {
                         if (!isStorageFailure(e)) throw e
                         logStorageFailure(e)
@@ -200,19 +229,19 @@ internal class Alarms(
         }
     }
 
-    /** Tells the table [change], unless its alarm was changed meanwhile; says whether it did. */
-    private suspend fun tell(change: Untold): Boolean {
+    /** Tells [table] of [change], unless its alarm was changed meanwhile; says whether it did. */
+    private suspend fun tell(table: AlarmRepository, change: Untold): Boolean {
         val id = change.alarm.id
-        val stored = sources.alarms.alarm(id)?.alarm ?: return false
+        val stored = table.alarm(id)?.alarm ?: return false
         if (!stored.on || !stored.isAs(change.alarm)) return false
         if (change.snoozedUntil != null) {
-            sources.alarms.snoozed(id, change.snoozedUntil)
+            table.snoozed(id, change.snoozedUntil)
         } else {
             // Saved again with another station alone, it is set for its next time.
             if (rangStation?.let { it.id == id && it.stationId != stored.stationId } == true) {
                 return false
             }
-            sources.alarms.rang(id)
+            table.rang(id)
         }
         return true
     }
@@ -251,7 +280,7 @@ internal class Alarms(
 
     private fun nothingToRing() {
         if (ring == null) letSleep()
-        sources.scope.launch { check() }
+        check()
     }
 
     private fun begin(next: Ring) {
@@ -268,18 +297,22 @@ internal class Alarms(
             val left = Duration.between(now(), next.since + Duration.ofMinutes(it.toLong()))
             handler.postDelayed(untouched, left.toMillis().coerceAtLeast(0))
         }
-        next.job = sources.scope.launch { sound(next) }
+        val sources = sources
+        if (sources == null) sound(next, station = null, player = null)
+        else next.job = sources.scope.launch { sound(next, sources) }
     }
 
     /**
      * Reads the row of [next]'s station and starts its sound. An alarm deleted or turned off as its
      * time came does not ring; one whose row cannot be read rings with the phone's alarm sound.
      */
-    private suspend fun sound(next: Ring) {
+    private suspend fun sound(next: Ring, sources: AlarmSources) {
         var read = false
         val station =
             try {
-                withTimeoutOrNull(ROW_READ_WITHIN_MS) { station(next).also { read = true } }
+                withTimeoutOrNull(ROW_READ_WITHIN_MS) {
+                    station(next, sources).also { read = true }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -289,16 +322,21 @@ internal class Alarms(
         val player = if (station == null || next.again) null else sources.player()
         // The alarm takes over from whatever plays, also when its own station cannot.
         if (player == null) sources.playerIfBuilt()?.takeIf { it.wantsToPlay.value }?.pause()
+        sound(next, station, player)
+    }
+
+    /** Starts the sound of [next]: its [station] with [player], or the phone's for null. */
+    private fun sound(next: Ring, station: Station?, player: ExoRadioPlayer?) {
         next.station = player != null
         val alarm = next.alarm.copy(stationId = station?.id.orEmpty())
         if (!next.trial) rangStation = alarm.takeIf { station != null }
         mutableRinging.value = RingingAlarm(alarm, station, player == null, next.trial)
         service?.show()
         val since = Duration.between(next.since, now()).toMillis().coerceAtLeast(0)
-        ringer.start(alarm, player, sources.scope, since)
+        ringer.start(alarm, player, sources?.scope, since)
     }
 
-    private suspend fun station(next: Ring): Station? {
+    private suspend fun station(next: Ring, sources: AlarmSources): Station? {
         if (!next.trial) {
             return sources.alarms.alarm(next.alarm.id)?.takeIf { it.alarm.on }?.station
         }
@@ -348,7 +386,7 @@ internal class Alarms(
      * does: the player's service is started again for it first.
      */
     override fun keepListening() {
-        if (ring?.station == true) sources.player().startService()
+        if (ring?.station == true) sources?.player()?.startService()
         end(stopPlayer = false)
     }
 
@@ -373,7 +411,7 @@ internal class Alarms(
             tell()
         }
         if (stopPlayer && (ended.station || ended.takesOver)) {
-            sources.playerIfBuilt()?.run {
+            sources?.playerIfBuilt()?.run {
                 if (snoozedUntil == null) stopRecording()
                 pause()
             }

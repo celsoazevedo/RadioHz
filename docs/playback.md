@@ -251,6 +251,12 @@ What an alarm does for the user is in [features/alarms.md](features/alarms.md); 
 - **Two alarms.** One whose time comes takes over from the one that rings or is snoozed, which is then over. Of two for the same minute, the one added first rings, and the other counts as rung.
 - **Try it** rings a minute later by the same way, with the alarm's choices carried by Android's alarm itself. It has no guard, stores nothing, and gives way to a real alarm.
 
+### Before the first unlock
+
+- After a restart, until the user unlocks the phone, an app can read nothing of its own but what it put in device-protected storage. The plan is there, and nothing else is: it holds the alarms' times and choices, and never a station's name or address.
+- So `AlarmReceiver` and `AlarmService` alone are direct-boot aware. Android tells the receiver that the phone has started (`LOCKED_BOOT_COMPLETED`), and the alarms are set again before the unlock. One rings with the phone's alarm sound, says nothing of its station, and has Snooze and Stop in its notification; the page over the lock screen needs the unlock.
+- The app graph is not built while the phone is locked ([architecture.md](architecture.md#the-app-graph)). `Alarms` lives in the application, apart from it, and the graph gives it the app's data (`Alarms.connect`) once it is built. An alarm that rings through the unlock rings on, and what became of those that rang before it is told to the alarms' table then.
+
 ### The alarm's notifications
 
 - In a channel of their own, Alarms, without a sound of its own. Each needs the notification permission; an alarm rings without it, and its service runs.

@@ -15,13 +15,15 @@ import com.celsoazevedo.radiohz.playback.trial
 /**
  * The alarms' receiver (docs/playback.md, alarms), not exported: Android's alarms the app set, the
  * buttons of the alarm's notification, and Android's broadcasts after which the alarms are set
- * again: the phone started, the time or the time zone changed, the app was updated, or the exact
- * alarm permission was granted. Only the app's own alarms start a sound.
+ * again: the phone started, before its first unlock and after it, the time or the time zone
+ * changed, the app was updated, or the exact alarm permission was granted. Only the app's own
+ * alarms start a sound.
  */
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val playback = (context.applicationContext as RadioHzApplication).graph.playback
-        val alarms = playback.alarms
+        val app = context.applicationContext as RadioHzApplication
+        app.buildGraphIfUnlocked()
+        val alarms = app.alarms
         when (intent.action) {
             ACTION_RING -> alarms.ring(intent.fired())
             ACTION_RING_AGAIN -> alarms.ringAgain()
@@ -30,7 +32,7 @@ class AlarmReceiver : BroadcastReceiver() {
             ACTION_STOP -> alarms.stop()
             ACTION_KEEP_LISTENING -> alarms.keepListening()
             else ->
-                playback.checkAlarms(
+                alarms.check(
                     clockSet = intent.action == Intent.ACTION_TIME_CHANGED,
                     done = goAsync()::finish,
                 )

@@ -40,19 +40,21 @@ class AlarmsTest {
     private var now: Instant = SampleData.NOW
 
     /** The alarms as a process has them; another made later is the next process's. */
-    private fun process() =
-        Alarms(
-                rig.context,
-                AlarmSources(
-                    table,
-                    rig.stations,
-                    player = { rig.player },
-                    playerIfBuilt = { rig.player },
-                    rig.scope,
-                ),
-                now = { now },
-            )
-            .apply { start() }
+    private fun process() = lockedProcess().apply { unlock() }
+
+    /** The alarms as a process started before the phone's first unlock has them. */
+    private fun lockedProcess() = Alarms(rig.context, now = { now })
+
+    private fun Alarms.unlock() =
+        connect(
+            AlarmSources(
+                table,
+                rig.stations,
+                player = { rig.player },
+                playerIfBuilt = { rig.player },
+                rig.scope,
+            ),
+        )
 
     private val alarms by lazy { process() }
 
@@ -125,7 +127,9 @@ class AlarmsTest {
             .forEach { change ->
                 save(alarm().copy(id = id))
                 now = seven.minusHours(1).atZone(zone).toInstant()
-                runBlocking { alarms.check(clockSet = true) }
+                var checked = false
+                alarms.check(clockSet = true) { checked = true }
+                rig.runUntil { checked }
                 ringAtSeven()
 
                 save(change)
@@ -176,6 +180,38 @@ class AlarmsTest {
         next.stop()
         rig.runUntil { plan().untold.isEmpty() }
         assertFalse(stored().on)
+    }
+
+    /**
+     * The phone restarted and was not unlocked: the phone's sound rings, the station is not known,
+     * and the table is told once it can be. The ring goes on through the unlock.
+     */
+    @Test
+    fun anAlarmRingsBeforeTheFirstUnlockAndTheTableIsToldAfterIt() {
+        save(alarm())
+        val locked = lockedProcess()
+        var checked = false
+        locked.check { checked = true }
+        assertTrue(checked)
+        now = seven.atZone(zone).toInstant()
+        locked.ring(null)
+        assertTrue(locked.ringing.value!!.phoneSound)
+        assertNull(locked.ringing.value!!.station)
+
+        locked.snooze()
+        assertEquals(1, plan().untold.size)
+        assertNull(stored().snoozedUntil)
+
+        now = plan().times.single().at
+        assertEquals(seven.plusMinutes(10).atZone(zone).toInstant(), now)
+        locked.ring(null)
+        locked.unlock()
+        rig.runUntil { stored().snoozes == 1 }
+        assertTrue(locked.ringing.value!!.phoneSound)
+
+        locked.stop()
+        rig.runUntil { !stored().on }
+        assertNull(locked.ringing.value)
     }
 
     @Test
