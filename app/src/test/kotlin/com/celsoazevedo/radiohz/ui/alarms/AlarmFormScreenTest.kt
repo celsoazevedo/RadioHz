@@ -7,9 +7,11 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -99,6 +101,22 @@ class AlarmFormScreenTest {
 
         compose.onNode(hasText("Save")).assertIsEnabled()
         compose.onNode(hasText("Try it") and hasClickAction()).assertExists()
+    }
+
+    /** Material's hour field, while it is the one chosen, moves on to the minutes when touched. */
+    @Test
+    fun touchingTheHourAndTypingChangesTheHour() {
+        graph.stations.put(SampleData.harbourJazz)
+        show(Destination.AlarmForm(stationId = SampleData.harbourJazz.id))
+
+        compose.onAllNodes(hasText("07"))[0].performClick()
+        compose.waitForIdle()
+        compose.onNode(hasSetTextAction() and isFocused()).performTextInput("1")
+        compose.onNode(hasSetTextAction() and isFocused()).performTextInput("0")
+        tap(hasText("Save"))
+
+        val saved = graph.alarms.current.value.single()
+        assertEquals(10 to 0, saved.hour to saved.minute)
     }
 
     /** The saved state is all that is left of the form when Android has ended the app. */

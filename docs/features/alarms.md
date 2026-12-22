@@ -55,7 +55,7 @@ A page with a back button and the title "Alarms". From the top:
 
 One form under two titles, with a back button. A new alarm starts with every choice of the alarm saved or turned on last, its station too, unless it was opened for a station; the first starts at 07:00, once, with no station. From the top:
 
-1. **The time**: Material's time input, as the sleep timer's At a time has ([player.md](player.md#the-sleep-timer)), following the device's 12 or 24-hour setting. The form opens without the keyboard. While what is typed is not a time, such as 25 for the hour, Save and Try it are unavailable: the time input shows the error, and keeps the last time that was one.
+1. **The time**: Material's time input, as the sleep timer's At a time has ([player.md](player.md#the-sleep-timer)), following the device's 12 or 24-hour setting. The form opens without the keyboard, and with the minutes chosen, so that touching the hour chooses it: Material's hour field moves on to the minutes when it is touched while chosen. While what is typed is not a time, such as 25 for the hour, Save and Try it are unavailable: the time input shows the error, and keeps the last time that was one.
 2. **Days**: seven round buttons, each with its day's letter, from the first day of the week where the user is, any number of them chosen. Under them, in words, when it rings, as in the list.
 3. **Alarm**, a group:
    - **Station**, with its logo and name, or "Choose a station". Opens [Choose a station](#choose-a-station).

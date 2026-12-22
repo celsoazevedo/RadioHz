@@ -17,6 +17,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePickerSelectionMode
 import androidx.compose.material3.isInputValid
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -149,6 +150,10 @@ private fun Form(
     val locale = LocalConfiguration.current.locales[0]
     val clock = LocalClock.current
     val time = rememberTimePickerState(initialHour = alarm.hour, initialMinute = alarm.minute)
+    // Material's hour field, chosen at first, moves on to the minutes when it is touched while
+    // chosen, and what is typed for the hour would go into the minutes (Material 3 1.5.0,
+    // `TimeInputTransformation`). With the minutes chosen first, touching the hour chooses it.
+    remember(time) { time.also { it.selection = TimePickerSelectionMode.Minute } }
     var open by rememberSaveable { mutableStateOf<AlarmChoice?>(null) }
 
     // Material's time input takes the focus as it is composed, which would raise the keyboard over
