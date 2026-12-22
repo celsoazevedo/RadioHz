@@ -135,7 +135,10 @@ class AlarmsFrameViewModel(
             alarms.restore(alarm)
         }
 
-    /** The app has opened: warns when an alarm is on and cannot ring. */
+    /**
+     * The app has opened: warns when an alarm is on and cannot ring. Coming back from Android's
+     * settings without the permission, that takes the place of when the alarm rings.
+     */
     fun opened() {
         if (checked) return
         checked = true
@@ -143,7 +146,11 @@ class AlarmsFrameViewModel(
             val on = readOrNull { alarms.alarms.first().any { it.alarm.on } } ?: return@launch
             if (on && AlarmObstacle.NotAllowed in obstacles()) {
                 local.update {
-                    if (it.notice == null) it.copy(notice = AlarmNotice.CannotRing) else it
+                    if (it.notice == null || it.notice is AlarmNotice.Set) {
+                        it.copy(notice = AlarmNotice.CannotRing)
+                    } else {
+                        it
+                    }
                 }
             }
         }
