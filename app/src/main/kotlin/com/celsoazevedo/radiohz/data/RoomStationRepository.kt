@@ -125,7 +125,6 @@ internal class StationLists(
     private val api: RadioBrowserApi,
     private val gate: RefreshGate,
     private val now: () -> Instant,
-    private val alarmStation: () -> String? = { null },
     private val stationInUse: () -> String?,
 ) {
     private val dao = database.stationDao()
@@ -230,7 +229,7 @@ internal class StationLists(
         val now = now()
         dao.deleteListsNotOpened(since = now - LIST_KEPT_UNOPENED, at = now)
         dao.deleteSearchesNotOpened(since = now - SEARCH_KEPT_UNOPENED, at = now)
-        dao.deleteUnusedStations(stationInUse(), alarmStation())
+        dao.deleteUnusedStations(stationInUse())
     }
 
     /**
@@ -240,7 +239,7 @@ internal class StationLists(
     suspend fun deleteSearches() {
         database.withTransaction {
             dao.deleteSearches()
-            dao.deleteUnusedStations(stationInUse(), alarmStation())
+            dao.deleteUnusedStations(stationInUse())
         }
         asTyped.clear()
     }
@@ -248,7 +247,7 @@ internal class StationLists(
     /** Deletes every cached list, then the stations nothing needs. */
     suspend fun deleteAll() = database.withTransaction {
         dao.deleteLists()
-        dao.deleteUnusedStations(stationInUse(), alarmStation())
+        dao.deleteUnusedStations(stationInUse())
     }
 
     private fun List<StationEntity>.entries(listId: Long, firstPosition: Int) =

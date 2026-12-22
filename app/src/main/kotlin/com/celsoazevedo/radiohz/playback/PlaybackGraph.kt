@@ -221,8 +221,7 @@ class PlaybackGraph(
     }
 
     /**
-     * At each start of the process and each change of the alarm, sets Android's alarm clock for it
-     * and tells the data layer which station it plays, which the sweep of unused stations spares.
+     * At each start of the process and each change of the alarm, sets Android's alarm clock for it.
      * An alarm whose station has gone, as when the user deleted a station they added, is turned
      * off.
      */
@@ -233,10 +232,7 @@ class PlaybackGraph(
                 .distinctUntilChanged()
                 .readAgainAfterStorageFailures()
         launch {
-            alarms.collect {
-                data.alarmStation = it.stationId?.takeIf { _ -> it.on }
-                alarmScheduler.schedule(it)
-            }
+            alarms.collect { alarmScheduler.schedule(it) }
         }
         alarms
             .map { it.stationId?.takeIf { _ -> it.on } }

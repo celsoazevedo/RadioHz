@@ -9,6 +9,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.rules.SourceTree
 import java.io.File
+import java.time.Instant
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -123,7 +124,7 @@ class MigrationTest {
 
         RadioHzDatabase.build(context, { told += it }, FILE_NAME).run {
             val db = openHelper.writableDatabase
-            assertEquals(2, db.version)
+            assertEquals(version, db.version)
             for (table in VERSION_1_TABLES) {
                 assertEquals(table, before[table], db.rows(table, columns.getValue(table)))
             }
@@ -139,6 +140,61 @@ class MigrationTest {
             val conversion = StationConversionEntity(STATION, true, 1, 0)
             recordingDao().upsertConversion(conversion)
             assertEquals(listOf(conversion), recordingDao().conversions())
+            close()
+        }
+
+        assertEquals(emptyList<Rescued>(), told)
+        assertFalse(File(context.noBackupFilesDir, "$FILE_NAME.corrupt").exists())
+    }
+
+    /**
+     * Version 3 adds the user's alarms: a database of version 2 with rows in every table keeps each
+     * of them, and the new table is there, empty, and takes an alarm.
+     */
+    @Test
+    fun fromTwoToThreeEveryRowIsKept() = runTest {
+        createVersion(2)
+        val tables = VERSION_1_TABLES + listOf("station_edits", "station_conversions")
+        val before =
+            SQLiteDatabase.openDatabase(
+                    context.getDatabasePath(FILE_NAME).path,
+                    null,
+                    SQLiteDatabase.OPEN_READWRITE,
+                )
+                .use { db ->
+                    VERSION_2_ROWS.forEach(db::execSQL)
+                    tables.associateWith { db.rows(it) }
+                }
+        assertTrue(before.values.all { it.isNotEmpty() })
+
+        RadioHzDatabase.build(context, { told += it }, FILE_NAME).run {
+            val db = openHelper.writableDatabase
+            assertEquals(version, db.version)
+            for (table in tables) assertEquals(table, before[table], db.rows(table))
+            db.query(
+                    "SELECT rowid FROM icecast_search WHERE icecast_search MATCH '\"night*\"'",
+                )
+                .use { assertEquals(1, it.count) }
+            assertEquals(emptyList<List<String?>>(), db.rows("alarms"))
+            val alarm =
+                AlarmEntity(
+                    0,
+                    STATION,
+                    7,
+                    30,
+                    0,
+                    true,
+                    60,
+                    10,
+                    null,
+                    30,
+                    false,
+                    null,
+                    0,
+                    Instant.EPOCH,
+                )
+            assertEquals(1L, alarmDao().upsert(alarm))
+            assertEquals(alarm.copy(id = 1), alarmDao().alarm(1)?.alarm)
             close()
         }
 
@@ -246,6 +302,17 @@ class MigrationTest {
                 "INSERT INTO icecast_entries VALUES (0, '$ICECAST', 'Night Owl', " +
                     "'https://owl.example/live', 'talk', 'MP3', 64)",
             )
+
+        /** The rows of version 1, as version 2 holds them, and a row in each table it added. */
+        val VERSION_2_ROWS =
+            VERSION_1_ROWS.map {
+                if (it.startsWith("INSERT INTO recordings")) it.removeSuffix(")") + ", 'aac')"
+                else it
+            } +
+                listOf(
+                    "INSERT INTO station_edits VALUES ('$ICECAST', 'Owl', NULL, '')",
+                    "INSERT INTO station_conversions VALUES ('$STATION', 1, 2, 0)",
+                )
 
         val SCHEMAS = File(SourceTree.root, "app/schemas/${RadioHzDatabase::class.java.name}")
     }

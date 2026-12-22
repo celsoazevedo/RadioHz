@@ -180,3 +180,43 @@ data class StationEditEntity(
     val favicon: String?,
     val homepage: String?,
 )
+
+/**
+ * An alarm of the user's (docs/features/alarms.md): the station [stationId] plays at
+ * [hour]:[minute] on each of [days], one bit a day from Monday's, the lowest, to Sunday's, or once
+ * when it is 0. [snoozeLimit] is null for no limit and [playMinutes] until the user stops it.
+ * [snoozedUntil] is when it rings again while it is snoozed, and [snoozes] how often it has been
+ * since it rang at its own time. [savedAt] is when the user last saved it: a new alarm starts with
+ * the choices of the one saved last. Its ID is never given to another alarm, so a late write for
+ * one that has gone changes none. It refers to its station with a foreign key that forbids deleting
+ * the station while the alarm is there, on or off.
+ */
+@Entity(
+    tableName = "alarms",
+    indices = [Index("station_id")],
+    foreignKeys =
+        [
+            ForeignKey(
+                entity = StationEntity::class,
+                parentColumns = ["id"],
+                childColumns = ["station_id"],
+                onDelete = ForeignKey.RESTRICT,
+            ),
+        ],
+)
+data class AlarmEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long,
+    @ColumnInfo(name = "station_id") val stationId: String,
+    val hour: Int,
+    val minute: Int,
+    val days: Int,
+    @ColumnInfo(name = "is_on") val on: Boolean,
+    @ColumnInfo(name = "rise_seconds") val riseSeconds: Int,
+    @ColumnInfo(name = "snooze_minutes") val snoozeMinutes: Int,
+    @ColumnInfo(name = "snooze_limit") val snoozeLimit: Int?,
+    @ColumnInfo(name = "play_minutes") val playMinutes: Int?,
+    val vibrate: Boolean,
+    @ColumnInfo(name = "snoozed_until") val snoozedUntil: Instant?,
+    val snoozes: Int,
+    @ColumnInfo(name = "saved_at") val savedAt: Instant,
+)

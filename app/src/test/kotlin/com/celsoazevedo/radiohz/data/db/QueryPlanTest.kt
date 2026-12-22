@@ -79,6 +79,12 @@ class QueryPlanTest {
                 "printf('00000000-0000-3000-8000-%012d', i), 'Station ' || i, " +
                 "'https://icecast.example/' || i, '', 'MP3', 128 FROM n",
         )
+        // Many more alarms than a user makes by hand.
+        db.execSQL(
+            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 50) " +
+                "INSERT INTO alarms SELECT i, printf('00000000-0000-4000-8000-%012d', i), " +
+                "i % 24, 0, 0, 1, 60, 10, NULL, 30, 0, NULL, 0, i * 1000 FROM n",
+        )
         // Every station's logo, about 15 KB each, and every tenth a failure record.
         db.execSQL(
             "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $STATIONS) " +
@@ -288,6 +294,7 @@ class QueryPlanTest {
                     "index_sessions_station_id_started_at",
                     "index_tracks_station_id_played_at",
                     "index_recordings_station_id",
+                    "index_alarms_station_id",
                 ),
             scans = setOf("stations"),
         )
@@ -309,6 +316,7 @@ class QueryPlanTest {
                     "index_sessions_station_id_started_at",
                     "index_tracks_station_id_played_at",
                     "index_recordings_station_id",
+                    "index_alarms_station_id",
                 ),
         )
     }
@@ -342,6 +350,17 @@ class QueryPlanTest {
                 sortsAll = true,
             )
         }
+    }
+
+    /** The alarms, a few the user made, are read whole and sorted, each station found by key. */
+    @Test
+    fun theAlarmsAreReadWholeAndLookUpEachStation() {
+        assertPlan(
+            AlarmDao.ALARMS,
+            uses = listOf("sqlite_autoindex_stations_1"),
+            scans = setOf("a"),
+            sortsAll = true,
+        )
     }
 
     @Test
