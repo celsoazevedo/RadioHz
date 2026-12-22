@@ -21,10 +21,10 @@
     <!-- The title of the notification of the alarm ringing. %1$s: the alarm's time, for example
          "07:00". -->
     <string name="playback_alarm_at">Alarm: %1$s</string>
-    <!-- Under it while the phone's own alarm sound rings in the station's place. %1$s: the
+    <!-- Under it while the device's own alarm sound rings in the station's place. %1$s: the
          station's name. -->
-    <string name="playback_alarm_phone_sound">%1$s cannot be played, so your phone\'s alarm sound rings.</string>
-    <!-- The title of the notification of an alarm that could not ring, as when the phone was off.
+    <string name="playback_alarm_phone_sound">%1$s cannot be played, so this device\'s alarm sound rings.</string>
+    <!-- The title of the notification of an alarm that could not ring, as when the device was off.
          %1$s: the alarm's time, for example "07:00". -->
     <string name="playback_alarm_missed">Missed alarm: %1$s</string>
     <!-- The buttons of the notifications while an alarm rings: Snooze rings it again after its

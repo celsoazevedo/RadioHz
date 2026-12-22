@@ -169,7 +169,7 @@ internal class ExoRadioPlayer(
     keepTrying: Flow<KeepTrying>,
     private val connections: StreamConnections,
     private val setStationInUse: (String?) -> Unit,
-    private val startService: () -> Unit,
+    val startService: () -> Unit,
     private val closeScreens: () -> Unit,
     private val scope: CoroutineScope,
 ) : RadioPlayer {

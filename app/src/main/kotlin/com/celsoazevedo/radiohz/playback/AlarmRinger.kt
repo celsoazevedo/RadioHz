@@ -42,10 +42,10 @@ private const val VOLUME_STEP_MS = 500L
 /**
  * The sound of one alarm as it rings (docs/playback.md, alarms): its station on Android's alarm
  * stream, or the phone's alarm sound ([PhoneSound]) while the station gives none, both rising to
- * the alarm volume over the alarm's time, with vibration if the alarm has it. It holds audio focus
- * itself, since Media3 handles it only for media, and tells [listener] what happens. `Alarms`
- * decides when it starts and ends. Everything runs on the main thread, on the clock of the phone
- * awake, which `Alarms` keeps it.
+ * the alarm volume over the alarm's time, with vibration if the alarm has it, also while a call
+ * silences it. It holds audio focus itself, since Media3 handles it only for media, and tells
+ * [listener] what happens. `Alarms` decides when it starts and ends. Everything runs on the main
+ * thread, on the clock of the phone awake, which `Alarms` keeps it.
  */
 @OptIn(UnstableApi::class)
 internal class AlarmRinger(private val context: Context, private val listener: Listener) {
@@ -96,6 +96,7 @@ internal class AlarmRinger(private val context: Context, private val listener: L
         this.alarm = alarm
         this.player = player
         startedMs = SystemClock.elapsedRealtime() - sinceMs
+        if (alarm.vibrate) vibrate()
         if (player == null || scope == null) {
             takeFocus()
             return startPhone()
@@ -110,8 +111,7 @@ internal class AlarmRinger(private val context: Context, private val listener: L
 
     /**
      * Ends the sound: the phone's stops, and the player's is media again, playing on if it plays,
-     * and then with audio focus taken before the alarm's is given back, so that no other app's
-     * music comes in between.
+     * with audio focus of its own.
      */
     fun stop() {
         if (alarm == null) return
@@ -232,7 +232,6 @@ internal class AlarmRinger(private val context: Context, private val listener: L
             handler.postDelayed(lookAgain, LOOK_AGAIN_MS)
         }
         showVolume()
-        if (alarm?.vibrate == true) if (on) vibrator.cancel() else vibrate()
     }
 
     /**

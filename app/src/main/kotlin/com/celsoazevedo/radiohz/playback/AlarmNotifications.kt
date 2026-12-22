@@ -60,7 +60,8 @@ internal class AlarmNotifications(private val context: Context) {
                     addAction(button(R.string.playback_alarm_snooze, ACTION_SNOOZE))
                 }
                 addAction(button(R.string.playback_alarm_stop, ACTION_STOP))
-                if (ringing?.station != null) {
+                // It leaves the station playing, so it is offered only while that plays.
+                if (ringing?.station != null && !ringing.phoneSound) {
                     addAction(button(R.string.playback_alarm_keep_listening, ACTION_KEEP_LISTENING))
                 }
             }

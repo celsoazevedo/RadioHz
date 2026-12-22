@@ -342,7 +342,15 @@ internal class Alarms(
 
     override fun stop() = end()
 
-    override fun keepListening() = end(stopPlayer = false)
+    /**
+     * From Android 17 sound and audio focus on the media stream are allowed in the background only
+     * to a service started with the user's leave, which an alarm does not give, but this press
+     * does: the player's service is started again for it first.
+     */
+    override fun keepListening() {
+        if (ring?.station == true) sources.player().startService()
+        end(stopPlayer = false)
+    }
 
     /**
      * Ends the ringing: it is over, or with [snoozedUntil] rings again then. With [stopPlayer] the
