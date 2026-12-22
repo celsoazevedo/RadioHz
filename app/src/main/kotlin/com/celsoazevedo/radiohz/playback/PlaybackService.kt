@@ -86,7 +86,7 @@ class PlaybackService : MediaSessionService() {
                 .map { it.recording == RecordingState.InProgress }
                 .distinctUntilChanged()
                 .combine(playback.alarms.ringing) { recording, ringing ->
-                    notificationButtons(this@PlaybackService, recording, ringing?.alarm)
+                    notificationButtons(this@PlaybackService, recording, ringing)
                 }
                 .collect { session.setMediaButtonPreferences(it) }
         }

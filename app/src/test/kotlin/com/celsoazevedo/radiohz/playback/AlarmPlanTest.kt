@@ -135,9 +135,44 @@ class AlarmPlanTest {
     @Test
     fun theTimeAndroidDeliversStandsInForAnOlderOne() {
         val plan = plan("20T22:00:00", alarm(1, "07:00", everyDay))
-        val fired = Fired(1, at("22T07:00:00"))
+        val fired = Fired(plan.times.single().alarm, at("22T07:00:00"))
         assertNull(plan.ringAt("22T07:00:00"))
-        assertEquals(1L, plan.ringAt("22T07:00:00", fired)!!.second.id)
+        val (ringing, rings) = plan.ringAt("22T07:00:00", fired)!!
+        assertEquals(1L, rings.id)
+        assertNull("It rings once", ringing.ringAt("22T07:00:01", fired))
+        val over = ringing.over(listOf(rings), at("22T07:00:02"), zone)
+        assertNull(over.ringAt("22T07:00:03", fired))
+    }
+
+    /** Nor does one that the plan lacks, unless it was changed or is over. */
+    @Test
+    fun anAlarmThePlanLacksRingsAsAndroidDeliversIt() {
+        val alarm = alarm(1, "07:00") { copy(savedAt = at("20T22:00:00")) }
+        val fired = Fired(alarm, at("22T07:00:00"))
+        val (ringing, rings) = AlarmPlan().ringAt("22T07:00:00", fired)!!
+        assertEquals(alarm, rings)
+        val over = ringing.over(listOf(rings), at("22T07:00:02"), zone)
+        assertNull(over.ringAt("22T07:00:03", fired))
+
+        val changed = plan("22T06:59:59", alarm(1, "09:00") { copy(savedAt = at("22T06:59:59")) })
+        assertNull(changed.ringAt("22T07:00:00", fired))
+    }
+
+    /** A clock put right after it rang does not ring it twice; one that was hours ahead does. */
+    @Test
+    fun aClockPutBackALittleDoesNotBringTheSameTimeAgain() {
+        val alarms = listOf(alarm(1, "07:00", everyDay))
+        val (ringing, rings) = plan("21T22:00:00", *alarms.toTypedArray()).ringAt("22T07:00:00")!!
+        val over = ringing.over(listOf(rings), at("22T07:00:05"), zone)
+        val tomorrow = 1L to at("23T07:00:00")
+        for (plan in listOf(ringing, over)) {
+            fun next(now: String) = plan.with(alarms, at(now), zone, clockSet = true).next()
+            assertEquals(tomorrow, next("22T06:59:50"))
+            assertEquals(1L to at("22T07:00:00"), next("22T06:54:59"))
+            assertEquals(1L to at("22T07:00:00"), next("22T05:00:00"))
+        }
+        // It is stopped once the clock is put right.
+        assertEquals(tomorrow, ringing.over(listOf(rings), at("22T06:59:55"), zone).next())
     }
 
     @Test

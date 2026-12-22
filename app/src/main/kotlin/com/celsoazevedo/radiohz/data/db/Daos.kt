@@ -852,18 +852,26 @@ interface AlarmDao {
     )
     suspend fun setOn(id: Long, on: Boolean, now: Instant)
 
-    /** The alarm [id] rings again at [until], one snooze more counted. */
+    /**
+     * The alarm [id] rings again at [until], one snooze more counted, unless it was turned off, or
+     * saved or turned on since [savedAt]. Gives the number of rows changed.
+     */
     @Query(
-        "UPDATE alarms SET is_on = 1, snoozed_until = :until, snoozes = snoozes + 1 WHERE id = :id",
+        "UPDATE alarms SET snoozed_until = :until, snoozes = snoozes + 1 " +
+            "WHERE id = :id AND is_on AND saved_at = :savedAt",
     )
-    suspend fun setSnoozed(id: Long, until: Instant)
+    suspend fun setSnoozed(id: Long, savedAt: Instant, until: Instant): Int
 
-    /** Ends the snooze of the alarm [id] and their count, and turns it off when it has no days. */
+    /**
+     * Ends the snooze of the alarm [id] and their count, and turns it off when it has no days,
+     * unless it is off, or was saved or turned on since [savedAt]. Gives the number of rows
+     * changed.
+     */
     @Query(
-        "UPDATE alarms SET is_on = (is_on AND days != 0), snoozed_until = NULL, snoozes = 0 " +
-            "WHERE id = :id",
+        "UPDATE alarms SET is_on = (days != 0), snoozed_until = NULL, snoozes = 0 " +
+            "WHERE id = :id AND is_on AND saved_at = :savedAt",
     )
-    suspend fun setRung(id: Long)
+    suspend fun setRung(id: Long, savedAt: Instant): Int
 
     @Query("DELETE FROM alarms WHERE id = :id") suspend fun delete(id: Long)
 

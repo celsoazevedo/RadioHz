@@ -42,13 +42,17 @@ interface AlarmRepository {
     /** Puts a deleted alarm back as it was, with its station's row if that went (Undo). */
     suspend fun restore(alarm: StationAlarm)
 
-    /** The alarm with [id] was snoozed and rings again at [until]; one that is off is turned on. */
-    suspend fun snoozed(id: Long, until: Instant)
+    /**
+     * [alarm], as it rang, was snoozed and rings again at [until]. An alarm turned off, deleted,
+     * saved or turned on since it rang ([Alarm.savedAt]) is left as the user has it. Returns
+     * whether it was changed.
+     */
+    suspend fun snoozed(alarm: Alarm, until: Instant): Boolean
 
     /**
-     * The alarm with [id] has rung and is over, or was missed: its snooze and the count of them
-     * end, and an alarm for once is turned off. Not for an alarm saved or turned on since it rang
-     * ([Alarm.savedAt]): that one is still to ring.
+     * [alarm], as it rang, is over, or was missed: its snooze and the count of them end, and an
+     * alarm for once is turned off. One turned off, deleted, saved or turned on since it rang is
+     * left as the user has it. Returns whether it was changed.
      */
-    suspend fun rang(id: Long)
+    suspend fun rang(alarm: Alarm): Boolean
 }

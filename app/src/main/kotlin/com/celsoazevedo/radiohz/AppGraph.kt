@@ -17,7 +17,6 @@ import com.celsoazevedo.radiohz.data.StationEditRepository
 import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.image.LogoRepository
 import com.celsoazevedo.radiohz.playback.AlarmControls
-import com.celsoazevedo.radiohz.playback.Alarms
 import com.celsoazevedo.radiohz.playback.PlaybackGraph
 import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.playback.StreamCheck
@@ -79,7 +78,7 @@ class RadioHzGraph internal constructor(context: Context, private val data: Data
         PlaybackGraph(
             context,
             data,
-            (context.applicationContext as? RadioHzApplication)?.alarms ?: Alarms(context),
+            (context.applicationContext as? RadioHzApplication)?.alarms ?: alarmsIn(context),
         ) { station, stream ->
             stationDetails(context.resources, station, stream)
         }

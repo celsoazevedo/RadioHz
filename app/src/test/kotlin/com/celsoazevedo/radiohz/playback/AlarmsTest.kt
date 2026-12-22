@@ -1,20 +1,29 @@
 package com.celsoazevedo.radiohz.playback
 
 import android.app.AlarmManager
+import android.app.Application
 import android.app.NotificationManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Looper
+import android.os.SystemClock
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.AlarmResetReceiver
 import com.celsoazevedo.radiohz.data.FakeAlarmRepository
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.testing.SampleData
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -45,7 +54,8 @@ class AlarmsTest {
     private fun process() = lockedProcess().apply { unlock() }
 
     /** The alarms as a process started before the phone's first unlock has them. */
-    private fun lockedProcess() = Alarms(rig.context, now = { now })
+    private fun lockedProcess() =
+        Alarms(rig.context, ComponentName(rig.context, AlarmResetReceiver::class.java)) { now }
 
     private fun Alarms.unlock() =
         connect(
@@ -99,6 +109,12 @@ class AlarmsTest {
 
     private fun stored() = table.current.value.single()
 
+    /** The times Android has been given. */
+    private fun set() =
+        shadowOf(rig.context.getSystemService(AlarmManager::class.java)).scheduledAlarms.map {
+            Instant.ofEpochMilli(it.triggerAtMs).atZone(zone).toLocalDateTime()
+        }
+
     private fun missed() =
         shadowOf(rig.context.getSystemService(NotificationManager::class.java))
             .allNotifications
@@ -146,22 +162,22 @@ class AlarmsTest {
             }
     }
 
-    /** Its snooze rings all the same, as Try it does, and what the user saved stays. */
+    /** A snooze nobody could see or turn off: what the user saved stays, and rings at its time. */
     @Test
-    fun anAlarmSavedWhileItRingsIsStillSnoozed() {
+    fun anAlarmSavedWhileItRingsCannotBeSnoozed() {
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
         val id = save(alarm())
         ringAtSeven()
+        assertTrue(alarms.ringing.value!!.canSnooze)
         save(alarm().copy(id = id, hour = 9))
+        assertFalse(alarms.ringing.value!!.canSnooze)
 
         alarms.snooze()
 
-        val until = seven.plusMinutes(10).atZone(zone).toInstant()
-        val set = shadowOf(rig.context.getSystemService(AlarmManager::class.java)).scheduledAlarms
-        assertTrue(set.any { it.triggerAtMs == until.toEpochMilli() })
         ends()
         assertEquals(9, stored().hour)
         assertNull(stored().snoozedUntil)
+        assertEquals(listOf(seven.withHour(9)), set())
     }
 
     /** The page over the lock screen closes on null: it is set before the notification shows. */
@@ -282,6 +298,82 @@ class AlarmsTest {
         assertNull(alarms.ringing.value)
     }
 
+    /** The player shows such a station as connecting until Keep trying for has run out. */
+    @Test
+    fun thePhonesSoundComesSoonerForAStationWhoseTriesFail() {
+        save(alarm())
+        val main = shadowOf(Looper.getMainLooper())
+        now = seven.atZone(zone).toInstant()
+        alarms.ring(null)
+        val sinceMs = SystemClock.elapsedRealtime()
+        while (rig.player.awakeUntilMs.value == null) {
+            main.idle()
+            Thread.sleep(1)
+        }
+        assertEquals(PlayerStatus.Connecting, rig.player.state.value.status)
+
+        val leftMs = sinceMs + FAILING_FALLBACK_MS - SystemClock.elapsedRealtime()
+        main.idleFor(Duration.ofMillis(leftMs - 1_000))
+        assertFalse(alarms.ringing.value!!.phoneSound)
+        main.idleFor(Duration.ofMillis(1_100))
+        assertTrue(alarms.ringing.value!!.phoneSound)
+    }
+
+    /** As just after the phone started: the alarm sounds, and its service is started again. */
+    @Test
+    fun aServiceAndroidRefusesIsStartedAgainWithTheGuard() {
+        save(alarm())
+        ringAtSeven()
+        val app = shadowOf(rig.context as Application)
+        assertEquals(AlarmService::class.java.name, app.nextStartedService.component?.className)
+
+        alarms.notShown()
+        assertEquals(now + SHOW_AGAIN, plan().guard!!.at)
+        now += SHOW_AGAIN
+        alarms.ringAgain()
+
+        assertEquals(AlarmService::class.java.name, app.nextStartedService.component?.className)
+        assertEquals(now + GUARD_AHEAD, plan().guard!!.at)
+        assertFalse(alarms.ringing.value!!.phoneSound)
+    }
+
+    @Test
+    fun aGuardThatIsDueTakesOverFromTryIt() {
+        save(alarm())
+        ringAtSeven()
+        now += GUARD_AHEAD
+        val next = process()
+        next.ringTrial(alarm().copy(hour = 9))
+        rings(next)
+
+        next.ringAgain()
+
+        assertFalse(next.ringing.value!!.trial)
+        assertEquals(7, next.ringing.value!!.alarm.hour)
+        assertEquals(now + GUARD_AHEAD, plan().guard!!.at)
+    }
+
+    /** A plan's file with a day or a time there is not: the app starts, and makes it again. */
+    @Test
+    fun aPlanThatCannotBeReadIsAnEmptyOne() {
+        save(alarm(setOf(DayOfWeek.MONDAY)))
+        val file =
+            rig.context
+                .createDeviceProtectedStorageContext()
+                .getSharedPreferences(AlarmStore.FILE, Context.MODE_PRIVATE)
+        val written = file.getString("plan", null)!!
+        for (bad in
+            listOf(
+                "{",
+                written.replace("\"days\":[1]", "\"days\":[9]"),
+                written.replace("\"hour\":7", "\"hour\":70"),
+            )) {
+            assertNotEquals(written, bad)
+            file.edit().putString("plan", bad).commit()
+            assertEquals(AlarmPlan(), plan())
+        }
+    }
+
     /** Try it rings an alarm that is not saved, and leaves nothing behind. */
     @Test
     fun tryItKeepsNothing() {
@@ -290,8 +382,127 @@ class AlarmsTest {
         rings()
         assertTrue(alarms.ringing.value!!.trial)
         assertNull(plan().guard)
+        assertFalse(alarms.ringing.value!!.canSnooze)
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        alarms.snooze()
+        assertEquals(emptyList<LocalDateTime>(), set())
         alarms.stop()
         ends()
         assertEquals(emptyList<Alarm>(), table.current.value)
+    }
+
+    /**
+     * Also when the phone's sound rings alone, which the player knows nothing of. It is not the end
+     * of Play for: the test's clock moves on as it waits.
+     */
+    @Test
+    fun whatTheUserPlaysEndsTheAlarm() {
+        val other = rig.station("/other.aac", id = "other")
+        save(alarm().copy(playMinutes = null))
+        ringAtSeven()
+        now += GUARD_AHEAD
+        val next = process()
+        next.ringAgain()
+        rig.runUntil { next.ringing.value?.phoneSound == true }
+
+        rig.player.playStation(other.id)
+
+        assertTrue(rig.holdsSoon { next.ringing.value == null })
+        assertTrue(rig.player.wantsToPlay.value)
+    }
+
+    @Test
+    fun whatTheUserPlaysEndsAnAlarmThatRangBeforeTheFirstUnlock() {
+        save(alarm().copy(playMinutes = null))
+        now = seven.atZone(zone).toInstant()
+        val locked = lockedProcess()
+        locked.ring(null)
+        locked.unlock()
+
+        rig.player.playStation(station.id)
+
+        assertTrue(rig.holdsSoon { locked.ringing.value == null })
+        assertTrue(rig.player.wantsToPlay.value)
+    }
+
+    /** The plan could not be written, as on a full disk, and the app's process ended. */
+    @Test
+    fun anAlarmThePlanDoesNotHaveRingsAsAndroidDeliversIt() {
+        save(alarm(setOf(seven.dayOfWeek)))
+        val fired = Fired(plan().times.single().alarm, seven.atZone(zone).toInstant())
+        AlarmStore(rig.context).write(AlarmPlan())
+        now = seven.atZone(zone).toInstant()
+
+        val next = process()
+        next.ring(fired)
+        rings(next)
+        assertEquals(7, next.ringing.value!!.alarm.hour)
+        next.stop()
+        rig.runUntil { plan().untold.isEmpty() }
+        assertEquals(seven.plusWeeks(1).atZone(zone).toInstant(), plan().times.single().at)
+
+        AlarmStore(rig.context).write(AlarmPlan())
+        val locked = lockedProcess()
+        locked.ring(fired)
+        assertTrue(locked.ringing.value!!.phoneSound)
+    }
+
+    /** A clock that ran fast is put right after Stop. */
+    @Test
+    fun anAlarmDoesNotRingAgainWhenTheClockIsPutBackALittle() {
+        save(alarm(DayOfWeek.entries.toSet()))
+        ringAtSeven()
+        now += Duration.ofSeconds(5)
+        alarms.stop()
+        ends()
+
+        now -= Duration.ofSeconds(12)
+        var checked = false
+        alarms.check(clockSet = true) { checked = true }
+        rig.runUntil { checked }
+
+        assertEquals(seven.plusDays(1).atZone(zone).toInstant(), plan().times.single().at)
+    }
+
+    /** Whoever has no alarm that is on pays nothing at a restart, a new clock or an update. */
+    @Test
+    fun androidsBroadcastsReachTheAppOnlyWhileAnAlarmIsOn() {
+        fun listening() =
+            rig.context.packageManager
+                .queryBroadcastReceivers(
+                    Intent(Intent.ACTION_BOOT_COMPLETED).setPackage(rig.context.packageName),
+                    0,
+                )
+                .isNotEmpty()
+        assertFalse(listening())
+
+        val id = save(alarm())
+        assertTrue(listening())
+        runBlocking { table.setOn(id, false) }
+        rig.runUntil { plan().times.isEmpty() }
+        assertFalse(listening())
+
+        runBlocking { table.setOn(id, true) }
+        rig.runUntil { plan().times.isNotEmpty() }
+        assertTrue(listening())
+
+        // Rung before the unlock, and not told to the table yet.
+        val locked = lockedProcess()
+        now = seven.atZone(zone).toInstant()
+        locked.ring(null)
+        locked.stop()
+        assertTrue(listening())
+        alarms.check()
+        rig.runUntil { plan().untold.isEmpty() }
+        assertFalse(listening())
+        runBlocking { table.setOn(id, true) }
+        rig.runUntil { plan().times.isNotEmpty() }
+
+        val deleted = runBlocking { table.delete(id)!! }
+        rig.runUntil { plan().times.isEmpty() }
+        assertFalse(listening())
+        runBlocking { table.restore(deleted) }
+        rig.runUntil { plan().times.isNotEmpty() }
+        assertTrue(listening())
     }
 }

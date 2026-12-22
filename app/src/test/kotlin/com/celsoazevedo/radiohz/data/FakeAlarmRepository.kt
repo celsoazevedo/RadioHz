@@ -59,11 +59,23 @@ class FakeAlarmRepository(
         (all + alarm.alarm).sortedBy { it.id }
     }
 
-    override suspend fun snoozed(id: Long, until: Instant) =
-        change(id) { it.copy(on = true, snoozedUntil = until, snoozes = it.snoozes + 1) }
+    override suspend fun snoozed(alarm: Alarm, until: Instant) =
+        changeAsRung(alarm) { it.copy(snoozedUntil = until, snoozes = it.snoozes + 1) }
 
-    override suspend fun rang(id: Long) =
-        change(id) { it.copy(on = it.on && it.days.isNotEmpty(), snoozedUntil = null, snoozes = 0) }
+    override suspend fun rang(alarm: Alarm) =
+        changeAsRung(alarm) {
+            it.copy(on = it.days.isNotEmpty(), snoozedUntil = null, snoozes = 0)
+        }
+
+    /** Changes [alarm], unless it is off or was saved since; says whether it did. */
+    private fun changeAsRung(alarm: Alarm, to: (Alarm) -> Alarm): Boolean {
+        val stands =
+            current.value.any {
+                it.id == alarm.id && it.on && it.savedAt == alarm.savedAt
+            }
+        if (stands) change(alarm.id, to)
+        return stands
+    }
 
     private fun saved() = Instant.ofEpochMilli(++saves)
 

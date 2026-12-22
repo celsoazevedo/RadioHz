@@ -36,7 +36,7 @@ internal class PhoneSound(private val context: Context) {
     private val sounds: Iterator<Uri> =
         sequenceOf(
                 { CHOSEN_COPY.toUri() },
-                { RingtoneManager.getActualDefaultRingtoneUri(context, TYPE_ALARM) },
+                { chosen() },
                 { firstListed() },
                 { firstFile() },
             )
@@ -112,6 +112,13 @@ internal class PhoneSound(private val context: Context) {
         tone?.release()
         tone = null
     }
+
+    private fun chosen(): Uri? =
+        try {
+            RingtoneManager.getActualDefaultRingtoneUri(context, TYPE_ALARM)
+        } catch (_: RuntimeException) {
+            null
+        }
 
     private fun firstListed(): Uri? =
         try {

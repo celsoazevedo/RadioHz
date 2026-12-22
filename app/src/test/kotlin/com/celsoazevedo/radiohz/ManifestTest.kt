@@ -61,6 +61,24 @@ class ManifestTest {
         )
     }
 
+    /** The one for Android's broadcasts is off until an alarm is on, and starts nothing before. */
+    @Test
+    fun theAlarmsReceiversAreItsOwnAndWorkBeforeTheFirstUnlock() {
+        for ((receiver, enabled) in
+            mapOf(AlarmReceiver::class.java to true, AlarmResetReceiver::class.java to false)) {
+            val info =
+                packageManager.getReceiverInfo(
+                    ComponentName(context, receiver),
+                    PackageManager.MATCH_DISABLED_COMPONENTS or
+                        PackageManager.MATCH_DIRECT_BOOT_AWARE or
+                        PackageManager.MATCH_DIRECT_BOOT_UNAWARE,
+                )
+            assertEquals(enabled, info.enabled)
+            assertFalse(info.exported)
+            assertTrue(info.directBootAware)
+        }
+    }
+
     @Test
     fun declaresThePlaybackServiceAsAMediaSessionService() {
         val component = ComponentName(context, PlaybackService::class.java)

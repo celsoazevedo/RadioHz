@@ -16,10 +16,14 @@ import androidx.media3.common.util.UnstableApi
 import com.celsoazevedo.radiohz.data.model.Alarm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Without the station's sound this long after the alarm, the phone's alarm sound rings. */
 internal const val NO_SOUND_FALLBACK_MS = 45_000L
+
+/** The same for a station that a try at playing it has failed for: one not only slow. */
+internal const val FAILING_FALLBACK_MS = 15_000L
 
 /**
  * With the player reconnecting or waiting for the network this long after the station has sounded,
@@ -27,8 +31,12 @@ internal const val NO_SOUND_FALLBACK_MS = 45_000L
  */
 internal const val STUCK_FALLBACK_MS = 20_000L
 
-/** While ringing, the player tries again this long after it stopped with an error. */
-internal const val RETRY_AFTER_ERROR_MS = 5_000L
+/**
+ * While ringing, the player tries again this long after it stopped with an error, and then after
+ * waits that double, up to the longest: each error asks radio-browser for the station anew.
+ */
+internal const val FIRST_RETRY_MS = 5_000L
+internal const val LONGEST_RETRY_MS = 120_000L
 
 /** With no call, an alarm silenced this long by another app sounds again. */
 internal const val RETAKE_FOCUS_MS = 30_000L
@@ -55,7 +63,7 @@ internal class AlarmRinger(private val context: Context, private val listener: L
 
         /**
          * The user paused the station, closed it or chose something else to play: the alarm is
-         * answered.
+         * answered. Not told when the phone's sound rings alone, without the player.
          */
         fun onAnswered()
     }
@@ -69,6 +77,7 @@ internal class AlarmRinger(private val context: Context, private val listener: L
     private var follower: Job? = null
     private var phone: PhoneSound? = null
     private var startedMs = 0L
+    private var retryMs = FIRST_RETRY_MS
 
     /** Whether another app, as a call, has the sound; since when, or since the call's end. */
     private var silenced = false
@@ -83,7 +92,7 @@ internal class AlarmRinger(private val context: Context, private val listener: L
 
     private val noSound = Runnable { startPhone() }
     private val stuck = Runnable { startPhone() }
-    private val retry = Runnable { player?.play() }
+    private val retry = Runnable { tryAgain() }
     private val rise = Runnable { showVolume() }
     private val lookAgain = Runnable { whileSilenced() }
 
@@ -96,6 +105,7 @@ internal class AlarmRinger(private val context: Context, private val listener: L
         this.alarm = alarm
         this.player = player
         startedMs = SystemClock.elapsedRealtime() - sinceMs
+        retryMs = FIRST_RETRY_MS
         if (alarm.vibrate) vibrate()
         if (player == null || scope == null) {
             takeFocus()
@@ -106,7 +116,10 @@ internal class AlarmRinger(private val context: Context, private val listener: L
         takeFocus()
         player.playStation(alarm.stationId)
         handler.postDelayed(noSound, NO_SOUND_FALLBACK_MS)
-        follower = scope.launch { follow(player, alarm.stationId) }
+        follower = scope.launch {
+            launch { hurryOnceItFails(player) }
+            follow(player, alarm.stationId)
+        }
     }
 
     /**
@@ -130,6 +143,25 @@ internal class AlarmRinger(private val context: Context, private val listener: L
         player = null
         silenced = false
         vibrator.cancel()
+    }
+
+    /**
+     * Has the phone's sound start sooner once a try at the station has failed. The player shows as
+     * connecting all the same: it goes on trying for as long as Keep trying for says.
+     */
+    private suspend fun hurryOnceItFails(player: ExoRadioPlayer) {
+        player.awakeUntilMs.first { it != null }
+        if (!handler.hasCallbacks(noSound)) return
+        handler.removeCallbacks(noSound)
+        val sinceMs = SystemClock.elapsedRealtime() - startedMs
+        handler.postDelayed(noSound, (FAILING_FALLBACK_MS - sinceMs).coerceAtLeast(0))
+    }
+
+    /** Plays the station if the player has given up, and looks again later until it sounds. */
+    private fun tryAgain() {
+        player?.play()
+        retryMs = (retryMs * 2).coerceAtMost(LONGEST_RETRY_MS)
+        handler.postDelayed(retry, retryMs)
     }
 
     /**
@@ -158,6 +190,8 @@ internal class AlarmRinger(private val context: Context, private val listener: L
                     sounded = true
                     handler.removeCallbacks(noSound)
                     handler.removeCallbacks(stuck)
+                    handler.removeCallbacks(retry)
+                    retryMs = FIRST_RETRY_MS
                     stopPhone()
                     listener.onSound(phone = false)
                 }
@@ -169,9 +203,7 @@ internal class AlarmRinger(private val context: Context, private val listener: L
                     }
                 PlayerStatus.Error -> {
                     startPhone()
-                    if (!handler.hasCallbacks(retry)) {
-                        handler.postDelayed(retry, RETRY_AFTER_ERROR_MS)
-                    }
+                    if (!handler.hasCallbacks(retry)) handler.postDelayed(retry, retryMs)
                 }
                 PlayerStatus.Connecting,
                 PlayerStatus.Paused -> Unit

@@ -3,14 +3,15 @@ package com.celsoazevedo.radiohz.playback
 import android.content.Context
 import android.content.Intent
 import com.celsoazevedo.radiohz.data.model.Alarm
+import java.time.DateTimeException
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 /** An alarm the app could not ring at its time still rings within this long of it. */
@@ -18,6 +19,12 @@ internal val STILL_RINGS: Duration = Duration.ofMinutes(15)
 
 /** While an alarm rings, its guard is set this far ahead. */
 internal val GUARD_AHEAD: Duration = Duration.ofMinutes(3)
+
+/**
+ * A clock put back by up to this long after an alarm rang does not bring the same time again: a
+ * clock that ran a little fast is corrected so. Put back by more, it does.
+ */
+internal val PUT_RIGHT: Duration = Duration.ofMinutes(5)
 
 /**
  * When the alarms ring, worked out from the user's alarms and kept apart from them
@@ -49,11 +56,13 @@ internal data class AlarmPlan(
                     .filter { it.on }
                     .map { alarm ->
                         val before = times.find { it.alarm.id == alarm.id }
+                        val rang = before?.rang?.takeIf { before.alarm.isAs(alarm) }
                         val stands =
                             before != null &&
                                 before.alarm.ringsWhen(alarm) &&
                                 (before.at <= now || zone == this.zone && !clockSet)
-                        Planned(alarm, if (stands) before.at else alarm.nextRing(now, zone))
+                        if (stands) Planned(alarm, before.at, rang)
+                        else planned(alarm, now, zone, rang)
                     },
             guard =
                 guard?.takeIf { rang ->
@@ -69,12 +78,10 @@ internal data class AlarmPlan(
      * The alarm that is due at [now], and the plan as it rings; null when none is. Of those due,
      * the latest rings, and of those of one minute the one added first; the others count as rung,
      * as do an alarm that is snoozed and the one that was ringing. [fired] is the ring Android
-     * delivers: it stands in for a time the plan could not be brought to, as on a full disk.
+     * delivers, which rings also when the plan does not have it ([delivered]).
      */
     fun ring(now: Instant, zone: ZoneId, fired: Fired? = null): Pair<AlarmPlan, Alarm>? {
-        val times = times.map {
-            if (it.alarm.id == fired?.id && it.at < fired.at) it.copy(at = fired.at) else it
-        }
+        val times = fired?.let(::delivered) ?: times
         val due = times.filter { it.at <= now && it.at + STILL_RINGS >= now }
         val rings =
             due.minWithOrNull(
@@ -85,7 +92,7 @@ internal data class AlarmPlan(
         val over = times.filter { it in due || it.alarm.snoozedUntil?.isAfter(now) == true } - rings
         return copy(
                 times =
-                    times.map { if (it == rings) it.copy(at = alarm.nextRing(now, zone)) else it },
+                    times.map { if (it == rings) planned(alarm, now, zone, rang = it.at) else it },
                 guard = Guard(alarm, at = now + GUARD_AHEAD, rangAt = now),
             )
             .over(
@@ -93,6 +100,22 @@ internal data class AlarmPlan(
                 now,
                 zone,
             ) to alarm
+    }
+
+    /**
+     * [times] with the ring Android delivers in the place of what they say of its alarm: a file
+     * that could not be written, as on a full disk, lacks the alarm or has an older time. Not when
+     * it has rung already, or the alarm was changed since the ring was set.
+     */
+    private fun delivered(fired: Fired): List<Planned> {
+        val alarm = fired.alarm
+        val known = times.find { it.alarm.id == alarm.id }
+        val past =
+            known?.rang == fired.at ||
+                untold.any { it.alarm.id == alarm.id && it.alarm.isAs(alarm) } ||
+                known != null && known.alarm.savedSince(alarm)
+        if (past) return times
+        return times - setOfNotNull(known) + Planned(alarm, fired.at, known?.rang)
     }
 
     /** [alarms] have rung and are over, or were missed. */
@@ -110,13 +133,14 @@ internal data class AlarmPlan(
     private fun after(change: Untold, now: Instant, zone: ZoneId): AlarmPlan {
         val id = change.alarm.id
         val ended = copy(guard = guard?.takeIf { it.alarm.id != id })
-        val alarm = times.find { it.alarm.id == id }?.alarm?.takeIf { it.isAs(change.alarm) }
-        if (alarm == null) return ended
-        val changed = change.of(alarm).takeIf { it.on }
+        val before = times.find { it.alarm.id == id && it.alarm.isAs(change.alarm) }
+        if (before == null) return ended
+        val changed = change.of(before.alarm).takeIf { it.on }
+        val rang = before.at.takeIf { it <= now } ?: before.rang
         return ended.copy(
             times =
                 times.filter { it.alarm.id != id } +
-                    listOfNotNull(changed?.let { Planned(it, it.nextRing(now, zone)) }),
+                    listOfNotNull(changed?.let { planned(it, now, zone, rang) }),
             untold = untold + change.copy(alarm = change.alarm.copy(stationId = "")),
         )
     }
@@ -127,17 +151,23 @@ internal data class AlarmPlan(
             .filter { it.alarm.id == alarm.id && it.alarm.isAs(alarm) }
             .fold(alarm) { it, change -> change.of(it) }
             .copy(stationId = "")
+
+    /** [alarm] with its next time after [now], or after [rang] when the clock was put right. */
+    private fun planned(alarm: Alarm, now: Instant, zone: ZoneId, rang: Instant?): Planned {
+        val after = rang?.takeIf { it > now && it - PUT_RIGHT <= now } ?: now
+        return Planned(alarm, alarm.nextRing(after, zone), rang)
+    }
 }
 
-/** An alarm and when it rings next. */
-internal data class Planned(val alarm: Alarm, val at: Instant)
+/** An alarm, when it rings next, and the time it last rang for. */
+internal data class Planned(val alarm: Alarm, val at: Instant, val rang: Instant? = null)
 
 /** [alarm], as it rang, was snoozed until [snoozedUntil], or, for null, is over. */
 internal data class Untold(val alarm: Alarm, val snoozedUntil: Instant? = null) {
     /** [stored], the same alarm, after this, as `AlarmRepository.snoozed` and `rang` change it. */
     fun of(stored: Alarm): Alarm =
         stored.copy(
-            on = snoozedUntil != null || stored.on && stored.days.isNotEmpty(),
+            on = stored.on && (snoozedUntil != null || stored.days.isNotEmpty()),
             snoozedUntil = snoozedUntil,
             snoozes = if (snoozedUntil == null) 0 else alarm.snoozes + 1,
         )
@@ -162,14 +192,18 @@ internal data class Guard(
     fun isOver(now: Instant): Boolean = at + STILL_RINGS < now || until?.let { it <= now } == true
 }
 
-/** The ring of the alarm with [id] that Android was to deliver at [at]. */
-internal data class Fired(val id: Long, val at: Instant)
+/** The ring of [alarm] that Android was to deliver at [at], as it was set. */
+internal data class Fired(val alarm: Alarm, val at: Instant)
 
 /**
  * Whether the user has neither saved nor turned on this alarm since it was [other]. Its choices do
  * not say: an alarm for once saved again as it rings, with nothing changed, is to ring tomorrow.
  */
 internal fun Alarm.isAs(other: Alarm) = savedAt == other.savedAt
+
+/** Whether the user saved or turned on this alarm after it was [other]. */
+private fun Alarm.savedSince(other: Alarm) =
+    (savedAt ?: Instant.EPOCH) > (other.savedAt ?: Instant.EPOCH)
 
 /** Whether this and [other] ring at the same times. */
 private fun Alarm.ringsWhen(other: Alarm) =
@@ -189,19 +223,15 @@ internal class AlarmStore(context: Context) {
             .createDeviceProtectedStorageContext()
             .getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun read(): AlarmPlan = file.getString(PLAN, null)?.let(::decoded)?.plan() ?: AlarmPlan()
+    fun read(): AlarmPlan =
+        file.getString(PLAN, null)?.let {
+            readable { JSON.decodeFromString<StoredPlan>(it).plan() }
+        } ?: AlarmPlan()
 
     /** Keeps [plan], on the disk before it returns, so that an app that ends loses nothing. */
     fun write(plan: AlarmPlan) {
         file.edit().putString(PLAN, JSON.encodeToString(StoredPlan(plan))).commit()
     }
-
-    private fun decoded(text: String): StoredPlan? =
-        try {
-            JSON.decodeFromString<StoredPlan>(text)
-        } catch (_: SerializationException) {
-            null
-        }
 
     companion object {
         const val FILE = "alarm_times"
@@ -210,6 +240,16 @@ internal class AlarmStore(context: Context) {
 }
 
 private val JSON = Json { ignoreUnknownKeys = true }
+
+/** What [read] gives, or null when what is stored is not JSON of its kind or not a time. */
+private fun <T> readable(read: () -> T): T? =
+    try {
+        read()
+    } catch (_: IllegalArgumentException) {
+        null
+    } catch (_: DateTimeException) {
+        null
+    }
 
 @Serializable
 private data class StoredPlan(
@@ -221,7 +261,9 @@ private data class StoredPlan(
     constructor(
         plan: AlarmPlan,
     ) : this(
-        plan.times.map { StoredTime(StoredAlarm(it.alarm), it.at.toEpochMilli()) },
+        plan.times.map {
+            StoredTime(StoredAlarm(it.alarm), it.at.toEpochMilli(), it.rang?.toEpochMilli())
+        },
         plan.untold.map { StoredChange(StoredAlarm(it.alarm), it.snoozedUntil?.toEpochMilli()) },
         plan.guard?.let {
             StoredGuard(
@@ -236,7 +278,13 @@ private data class StoredPlan(
 
     fun plan() =
         AlarmPlan(
-            times.map { Planned(it.alarm.alarm(), Instant.ofEpochMilli(it.at)) },
+            times.map {
+                Planned(
+                    it.alarm.alarm(),
+                    Instant.ofEpochMilli(it.at),
+                    it.rang?.let(Instant::ofEpochMilli),
+                )
+            },
             untold.map { Untold(it.alarm.alarm(), it.snoozedUntil?.let(Instant::ofEpochMilli)) },
             guard?.let {
                 Guard(
@@ -251,7 +299,8 @@ private data class StoredPlan(
         )
 }
 
-@Serializable private data class StoredTime(val alarm: StoredAlarm, val at: Long)
+@Serializable
+private data class StoredTime(val alarm: StoredAlarm, val at: Long, val rang: Long? = null)
 
 @Serializable
 private data class StoredChange(
@@ -283,6 +332,11 @@ private data class StoredAlarm(
     val snoozes: Int,
     @SerialName("saved_at") val savedAt: Long?,
 ) {
+    init {
+        // Throws for a time of day that is none, as the days do in [alarm].
+        LocalTime.of(hour, minute)
+    }
+
     constructor(
         alarm: Alarm,
     ) : this(
@@ -319,30 +373,27 @@ private data class StoredAlarm(
         )
 }
 
-private const val EXTRA_ID = "id"
 private const val EXTRA_AT = "at"
 private const val EXTRA_ALARM = "alarm"
 private const val EXTRA_STATION = "station"
 
-/** Has the ring's intent say which alarm it is for and when it was to come. */
+/** Has the ring's intent carry its alarm, which has no station, and when it was to come. */
 internal fun Intent.putRing(planned: Planned): Intent =
-    putExtra(EXTRA_ID, planned.alarm.id).putExtra(EXTRA_AT, planned.at.toEpochMilli())
+    putAlarm(planned.alarm).putExtra(EXTRA_AT, planned.at.toEpochMilli())
 
 /** What [putRing] put, or null. */
 internal fun Intent.fired(): Fired? =
-    if (hasExtra(EXTRA_ID)) {
-        Fired(getLongExtra(EXTRA_ID, 0), Instant.ofEpochMilli(getLongExtra(EXTRA_AT, 0)))
-    } else {
-        null
-    }
+    alarm()?.let { Fired(it, Instant.ofEpochMilli(getLongExtra(EXTRA_AT, 0))) }
 
-/** Has Try it's intent carry [alarm], which need not be saved. */
-internal fun Intent.putTrial(alarm: Alarm): Intent =
+/** Has the intent carry [alarm], which for Try it need not be saved. */
+internal fun Intent.putAlarm(alarm: Alarm): Intent =
     putExtra(EXTRA_ALARM, JSON.encodeToString(StoredAlarm(alarm)))
         .putExtra(EXTRA_STATION, alarm.stationId)
 
-/** What [putTrial] put, or null. */
-internal fun Intent.trial(): Alarm? =
+/** What [putAlarm] put, or null. */
+internal fun Intent.alarm(): Alarm? =
     getStringExtra(EXTRA_ALARM)?.let {
-        JSON.decodeFromString<StoredAlarm>(it).alarm(getStringExtra(EXTRA_STATION).orEmpty())
+        readable {
+            JSON.decodeFromString<StoredAlarm>(it).alarm(getStringExtra(EXTRA_STATION).orEmpty())
+        }
     }

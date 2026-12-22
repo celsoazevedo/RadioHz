@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.UserManager
-import com.celsoazevedo.radiohz.playback.Alarms
 import com.celsoazevedo.radiohz.ui.chosenLocales
 import com.celsoazevedo.radiohz.ui.forgetLanguageKeptBeforeAndroid13
 
@@ -27,7 +26,7 @@ open class RadioHzApplication : Application() {
     }
 
     /** The user's alarms, which also ring before the first unlock, without the graph. */
-    internal val alarms by lazy { Alarms(this) }
+    internal val alarms by lazy { alarmsIn(this) }
 
     private var startedLocked = false
 

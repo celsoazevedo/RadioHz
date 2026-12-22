@@ -150,7 +150,7 @@ internal fun StreamFormat.withMeasuredBitrate(listed: Int, measured: Int): Strea
  * @param setStationInUse tells the data layer which station is in use: the one loaded, or one
  *   chosen, from before its row is read.
  * @param startService starts the playback service, so that playing goes on outside the app.
- * @param closeScreens closes the app's screens, for Exit.
+ * @param onExit does what Exit does besides stopping the player.
  */
 @OptIn(UnstableApi::class)
 internal class ExoRadioPlayer(
@@ -170,7 +170,7 @@ internal class ExoRadioPlayer(
     private val connections: StreamConnections,
     private val setStationInUse: (String?) -> Unit,
     val startService: () -> Unit,
-    private val closeScreens: () -> Unit,
+    private val onExit: () -> Unit,
     private val scope: CoroutineScope,
 ) : RadioPlayer {
     private sealed interface Loaded {
@@ -560,7 +560,7 @@ internal class ExoRadioPlayer(
 
     override fun exit() {
         stop()
-        closeScreens()
+        onExit()
     }
 
     /**

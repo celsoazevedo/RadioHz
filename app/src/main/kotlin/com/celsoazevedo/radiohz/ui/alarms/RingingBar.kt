@@ -133,26 +133,25 @@ private fun Choices(ringing: RingingAlarm, controls: AlarmControls) {
 internal val RingingAlarm.title: Int
     get() = if (trial) R.string.alarms_trial else R.string.alarms_alarm
 
-/** Whether Snooze is offered: until the alarm's limit is reached. */
-internal val RingingAlarm.canSnooze: Boolean
-    get() = alarm.canSnooze
-
 /** Whether Keep listening is offered: while the alarm's station plays. */
 internal val RingingAlarm.canKeep: Boolean
     get() = station != null && !phoneSound
 
-/** The station's name, or that it could not play, and that the device's own sound does. */
+/**
+ * The station's name, or that it could not play, and that the device's own sound does. Nothing
+ * until one of them is known.
+ */
 @Composable
 internal fun whatPlays(ringing: RingingAlarm): List<String> {
     val station = ringing.station
     val sound = stringResource(R.string.alarms_device_sound)
     return when {
+        !ringing.phoneSound -> listOfNotNull(station?.name)
         station == null -> listOf(sound)
-        ringing.phoneSound ->
+        else ->
             listOf(
                 stringResource(R.string.alarms_could_not_play, isolated(station.name)),
                 sound,
             )
-        else -> listOf(station.name)
     }
 }

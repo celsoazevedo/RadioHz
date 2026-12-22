@@ -16,7 +16,10 @@ interface AlarmControls {
      */
     val ringing: StateFlow<RingingAlarm?>
 
-    /** Silences the alarm and rings it again after its snooze, unless its limit is reached. */
+    /**
+     * Silences the alarm and rings it again after its snooze, while [RingingAlarm.canSnooze]; an
+     * alarm changed as it rang it ends, as [stop] does.
+     */
     fun snooze()
 
     /** Ends the alarm and stops the station. */
@@ -40,11 +43,20 @@ data class RingingAlarm(
     val alarm: Alarm,
     /** The station, or null for the moment until its row is read, and when it cannot be. */
     val station: Station?,
-    /** Whether the phone's alarm sound plays in the station's place. */
+    /** Whether the phone's alarm sound plays in the station's place, once that is known. */
     val phoneSound: Boolean = false,
     /** Whether it rings for Try it. */
     val trial: Boolean = false,
-)
+    /** Whether the user saved, turned off or deleted the alarm since it rang. */
+    val changed: Boolean = false,
+) {
+    /**
+     * Whether Snooze is offered: until the alarm's limit is reached. Not for Try it nor for an
+     * alarm changed meanwhile, whose snooze would show nowhere and could not be turned off.
+     */
+    val canSnooze: Boolean
+        get() = alarm.canSnooze && !trial && !changed
+}
 
 /** What can stand in the way of an alarm, the ones that stop it from ringing first. */
 enum class AlarmObstacle {

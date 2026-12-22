@@ -72,9 +72,11 @@ internal class RoomAlarmRepository(
         dao.insertIfAbsent(alarm.alarm.toEntity(alarm.alarm.savedAt ?: now()))
     }
 
-    override suspend fun snoozed(id: Long, until: Instant) = dao.setSnoozed(id, until)
+    override suspend fun snoozed(alarm: Alarm, until: Instant): Boolean =
+        alarm.savedAt?.let { dao.setSnoozed(alarm.id, it, until) } == 1
 
-    override suspend fun rang(id: Long) = dao.setRung(id)
+    override suspend fun rang(alarm: Alarm): Boolean =
+        alarm.savedAt?.let { dao.setRung(alarm.id, it) } == 1
 
     private companion object {
         /** What an upsert gives when it replaced a row. */

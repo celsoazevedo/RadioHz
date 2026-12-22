@@ -12,9 +12,9 @@ What the user is promised, wherever the code for it is:
 - An alarm takes over from whatever plays, at the device's alarm volume. A recording of another station stops, and its file is kept. When the alarm's own station is playing already, it goes on, and so does its recording; Stop then ends both, and the file is kept. The sleep timer is cleared.
 - When two alarms are set for the same minute, the one added first rings. An alarm whose time comes while another rings, or is snoozed, takes over from it.
 - During a call an alarm makes no sound; it shows, and vibrates if it is set to.
-- When the station does not play, this device's own alarm sound rings in its place, and so it does after a restart until the device is unlocked, since the user's data cannot be read before.
+- When the station does not play, this device's own alarm sound rings in its place, within 15 seconds when it cannot be reached and 45 when it is slow, and so it does after a restart until the device is unlocked, since the user's data cannot be read before.
 - When the device was off at the time, the alarm rings if the device is back within 15 minutes. Later than that a notification says "Missed alarm", and an alarm for once is turned off.
-- An alarm left alone stops after its own length, Play for.
+- An alarm left alone stops after its own length, Play for. Exit ends it, and so does anything else the user plays.
 - Deleting a station the user added deletes its alarms; the question before it names them ([settings-and-menu.md](settings-and-menu.md#settings--sources)).
 - The app never asks the user to turn off Android's battery optimization. What no app can change, a device switched off, Force stop, and makers that stop apps in the background, is explained in Help.
 
@@ -123,13 +123,13 @@ A device without the page for one opens the app's own page in Android's settings
 
 The same three choices everywhere, the notification included:
 
-- **Snooze** stops the sound, and the alarm rings again after its snooze. Not offered once it has been snoozed as often as Snooze at most allows.
+- **Snooze** stops the sound, and the alarm rings again after its snooze. Not offered once it has been snoozed as often as Snooze at most allows, for Try it, nor for an alarm changed as it rings: its snooze would show nowhere, and could not be turned off.
 - **Stop** ends the alarm and the station with it.
 - **Keep listening** ends the alarm and leaves the station playing as usual, at the media volume. Offered while the station plays, not while the device's alarm sound does.
 
 ### Over the lock screen
 
-With the screen off or locked, a page of its own turns the screen on and keeps it on. It is dark whatever the Mode, in the user's theme, since the room may be. It shows "Alarm" ("Trying the alarm" for Try it), the time now, the station's logo and name, the song when the station sends it, then Snooze and Stop, each a tall button across the page, and Keep listening. When the station does not play it says "Could not play Harbour Jazz" and "The alarm sound is playing instead", with no song.
+With the screen off or locked, a page of its own turns the screen on and keeps it on. It is dark whatever the Mode, in the user's theme, since the room may be. It shows "Alarm" ("Trying the alarm" for Try it), the time now, the station's logo and name, the song when the station sends it, then Snooze and Stop, each a tall button across the page, and Keep listening. When the station does not play it says "Could not play Harbour Jazz" and "The alarm sound is playing instead", with no song. Until the station, or that the device's sound plays, is known, it says nothing of either.
 
 Leaving the page, by Back or Home, leaves the alarm ringing: only the three choices end it, and the notification opens the page again. The volume keys change the alarm volume. The page closes by itself once nothing rings, whatever ended it. It never brings the rest of the app over the lock screen, and it is not among the recent apps.
 

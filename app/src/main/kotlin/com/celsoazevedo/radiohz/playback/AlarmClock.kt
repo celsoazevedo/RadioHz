@@ -2,8 +2,10 @@ package com.celsoazevedo.radiohz.playback
 
 import android.app.AlarmManager
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import com.celsoazevedo.radiohz.data.model.Alarm
 import java.time.DayOfWeek
@@ -47,9 +49,15 @@ internal fun Alarm.nextRing(now: Instant, zone: ZoneId): Instant =
  * and with the app restricted, and lets the app start a foreground service: the alarm that rings
  * next, which Android also shows as the phone's next alarm; the guard of the one ringing ([Guard]);
  * and Try it. Without the exact alarm permission, which the user grants in Android's Alarms &
- * reminders, nothing can be set; its grant sets them again (`AlarmReceiver`).
+ * reminders, nothing can be set; its grant sets them again.
+ *
+ * [resetReceiver] takes Android's broadcasts after which they are set again. It is on only while
+ * the plan holds anything, so that whoever has no alarm that is on has nothing started for one.
  */
-internal class AlarmScheduler(private val context: Context) {
+internal class AlarmScheduler(
+    private val context: Context,
+    private val resetReceiver: ComponentName,
+) {
     private val manager = context.getSystemService(AlarmManager::class.java)
 
     /** Whether Android lets the app set alarms. */
@@ -64,18 +72,32 @@ internal class AlarmScheduler(private val context: Context) {
         val next = plan.times.minByOrNull { it.at }
         set(next?.at, Intent(ACTION_RING).apply { next?.let(::putRing) })
         set(plan.guard?.at, Intent(ACTION_RING_AGAIN))
+        listen(next != null || plan.guard != null || plan.untold.isNotEmpty())
+    }
+
+    private fun listen(on: Boolean) {
+        val packages = context.packageManager
+        val state =
+            if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+        if (packages.getComponentEnabledSetting(resetReceiver) == state) return
+        packages.setComponentEnabledSetting(resetReceiver, state, PackageManager.DONT_KILL_APP)
     }
 
     /** Rings [alarm] at [at] for Try it, with its choices and its station carried along. */
-    fun setTrial(alarm: Alarm, at: Instant) = set(at, Intent(ACTION_TRY).putTrial(alarm))
+    fun setTrial(alarm: Alarm, at: Instant) = set(at, Intent(ACTION_TRY).putAlarm(alarm))
 
-    /** Sets [ring] for [at], or cancels it for null. */
+    /**
+     * Sets [ring] for [at], or cancels it for null. Without its flag, Android 13 and earlier
+     * deliver it after the background broadcasts of every other app, each of which can take a
+     * minute.
+     */
     private fun set(at: Instant?, ring: Intent) {
         val pending =
             PendingIntent.getBroadcast(
                 context,
                 0,
-                ring.setPackage(context.packageName),
+                ring.setPackage(context.packageName).addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         if (at == null || !allowed) return manager.cancel(pending)

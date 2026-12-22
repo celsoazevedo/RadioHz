@@ -15,6 +15,10 @@ import com.celsoazevedo.radiohz.RadioHzApplication
 class AlarmService : Service() {
     private var lastStartId = 0
 
+    /** Whether Android let it into the foreground, with its notification. */
+    var shown = false
+        private set
+
     private val alarms
         get() = (application as RadioHzApplication).alarms
 
@@ -37,9 +41,10 @@ class AlarmService : Service() {
                 alarms.notification(),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
             )
+            shown = true
         } catch (_: IllegalStateException) {
-            // Refused in the background: ForegroundServiceStartNotAllowedException. The alarm rings
-            // for as long as Android lets it.
+            // ForegroundServiceStartNotAllowedException, as just after the phone started.
+            alarms.notShown()
         }
     }
 

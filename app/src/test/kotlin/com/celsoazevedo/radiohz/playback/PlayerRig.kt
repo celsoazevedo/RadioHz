@@ -277,7 +277,7 @@ internal class PlayerRig<R : Recorder>(makeRecorder: MakeRecorder<R>) {
             connections = connections,
             setStationInUse = { dataEvents += "inUse $it" },
             startService = { serviceStarts++ },
-            closeScreens = { screensClosed++ },
+            onExit = { screensClosed++ },
             scope = scope,
         )
 

@@ -92,7 +92,7 @@
             </intent-filter>
         </service>
 
-        <!-- Keeps the app in the foreground while an alarm rings. This and the receiver work before
+        <!-- Keeps the app in the foreground while an alarm rings. This and the receivers work before
              the phone's first unlock since a restart, so that an alarm rings then too. -->
         <service
             android:name=".playback.AlarmService"
@@ -100,12 +100,29 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
-        <!-- The alarms, their notification's buttons, and the broadcasts after which the alarms are
-             set again. Not exported: Android's own broadcasts reach it all the same, and no other
-             app can ring an alarm or end one. -->
+        <!-- The alarms and their notification's buttons. Not exported: no other app can ring an
+             alarm or end one. -->
         <receiver
             android:name=".AlarmReceiver"
             android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.celsoazevedo.radiohz.RING_ALARM" />
+                <action android:name="com.celsoazevedo.radiohz.RING_ALARM_AGAIN" />
+                <action android:name="com.celsoazevedo.radiohz.TRY_ALARM" />
+                <action android:name="com.celsoazevedo.radiohz.SNOOZE_ALARM" />
+                <action android:name="com.celsoazevedo.radiohz.STOP_ALARM" />
+                <action android:name="com.celsoazevedo.radiohz.KEEP_LISTENING" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The broadcasts after which the alarms are set again. The app turns it on while an alarm
+             is on, so that nobody else has the app started by them. Not exported: Android's own
+             broadcasts reach it all the same. -->
+        <receiver
+            android:name=".AlarmResetReceiver"
+            android:directBootAware="true"
+            android:enabled="false"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
@@ -114,14 +131,6 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="com.celsoazevedo.radiohz.RING_ALARM" />
-                <action android:name="com.celsoazevedo.radiohz.RING_ALARM_AGAIN" />
-                <action android:name="com.celsoazevedo.radiohz.TRY_ALARM" />
-                <action android:name="com.celsoazevedo.radiohz.SNOOZE_ALARM" />
-                <action android:name="com.celsoazevedo.radiohz.STOP_ALARM" />
-                <action android:name="com.celsoazevedo.radiohz.KEEP_LISTENING" />
             </intent-filter>
         </receiver>
 

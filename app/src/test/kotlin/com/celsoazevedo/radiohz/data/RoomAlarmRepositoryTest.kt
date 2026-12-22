@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -66,7 +67,7 @@ class RoomAlarmRepositoryTest {
         time.advance(Duration.ofMinutes(1))
         val second = repository.save(alarm(2))
         assertEquals(second, repository.savedLast()?.id)
-        repository.snoozed(first, time.now)
+        repository.snoozed(checkNotNull(repository.alarm(first)).alarm, time.now)
         time.advance(Duration.ofMinutes(1))
 
         val snoozed = checkNotNull(repository.alarm(first)).alarm
@@ -94,15 +95,15 @@ class RoomAlarmRepositoryTest {
         val once = repository.save(alarm(1))
         val weekly = repository.save(alarm(1).copy(days = setOf(DayOfWeek.FRIDAY)))
         for (id in listOf(once, weekly)) {
-            repository.setOn(id, false)
-            repository.snoozed(id, time.now)
-            repository.snoozed(id, time.now.plusSeconds(600))
+            val rang = checkNotNull(repository.alarm(id)).alarm
+            assertTrue(repository.snoozed(rang, time.now))
+            assertTrue(repository.snoozed(rang, time.now.plusSeconds(600)))
             val snoozed = checkNotNull(repository.alarm(id)).alarm
             assertTrue(snoozed.on)
             assertEquals(2, snoozed.snoozes)
             assertEquals(time.now.plusSeconds(600), snoozed.snoozedUntil)
 
-            repository.rang(id)
+            assertTrue(repository.rang(rang))
         }
 
         assertEquals(
@@ -113,9 +114,27 @@ class RoomAlarmRepositoryTest {
             alarm(1).copy(id = weekly, days = setOf(DayOfWeek.FRIDAY)),
             repository.alarm(weekly)?.alarm?.asChosen(),
         )
-        repository.setOn(weekly, false)
-        repository.rang(weekly)
-        assertEquals(false, repository.alarm(weekly)?.alarm?.on)
+    }
+
+    /** What became of an alarm as it rang does not touch what the user did with it since. */
+    @Test
+    fun anAlarmSavedOrTurnedOffSinceItRangStaysAsTheUserHasIt() = runTest {
+        store(1)
+        val id = repository.save(alarm(1))
+        val rang = checkNotNull(repository.alarm(id)).alarm
+        suspend fun staysAs(alarm: Alarm) {
+            assertFalse(repository.snoozed(rang, time.now))
+            assertFalse(repository.rang(rang))
+            assertEquals(alarm, repository.alarm(id)?.alarm)
+        }
+
+        repository.setOn(id, false)
+        staysAs(rang.copy(on = false))
+        time.advance(Duration.ofMinutes(1))
+        repository.save(rang)
+        staysAs(rang.copy(savedAt = time.now))
+        repository.delete(id)
+        assertFalse(repository.rang(rang))
     }
 
     /** Turning it on counts as saving it; a snooze, its end and turning it off do not. */
@@ -124,12 +143,13 @@ class RoomAlarmRepositoryTest {
         store(1)
         val id = repository.save(alarm(1))
         val saved = time.now
+        val rang = checkNotNull(repository.alarm(id)).alarm
         suspend fun savedAt() = repository.alarm(id)?.alarm?.savedAt
         assertEquals(saved, savedAt())
 
         time.advance(Duration.ofMinutes(1))
-        repository.snoozed(id, time.now)
-        repository.rang(id)
+        repository.snoozed(rang, time.now)
+        repository.rang(rang)
         repository.setOn(id, false)
         assertEquals(saved, savedAt())
 
@@ -145,7 +165,7 @@ class RoomAlarmRepositoryTest {
         store(1)
         stations.upsertEdit(StationEditEntity(testStationId(1), "Mine", null, null))
         val id = repository.save(alarm(1))
-        repository.snoozed(id, time.now)
+        repository.snoozed(checkNotNull(repository.alarm(id)).alarm, time.now)
         val before = repository.alarm(id)
 
         val deleted = checkNotNull(repository.delete(id))

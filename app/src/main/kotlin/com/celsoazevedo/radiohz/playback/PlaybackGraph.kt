@@ -164,7 +164,9 @@ internal constructor(
                         // service runs.
                     }
                 },
-                closeScreens = {
+                // An alarm that rings with the phone's sound alone is nothing to the player.
+                onExit = {
+                    alarms.stop()
                     context.getSystemService(ActivityManager::class.java).appTasks.forEach {
                         it.finishAndRemoveTask()
                     }

@@ -56,7 +56,7 @@ internal class AlarmNotifications(private val context: Context) {
             .setOnlyAlertOnce(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .apply {
-                if (alarm?.canSnooze == true) {
+                if (ringing?.canSnooze == true) {
                     addAction(button(R.string.playback_alarm_snooze, ACTION_SNOOZE))
                 }
                 addAction(button(R.string.playback_alarm_stop, ACTION_STOP))
@@ -111,7 +111,10 @@ internal class AlarmNotifications(private val context: Context) {
             PendingIntent.getBroadcast(
                 context,
                 0,
-                Intent(action).setPackage(context.packageName),
+                Intent(action)
+                    .setPackage(context.packageName)
+                    // So that it does not wait for other apps' broadcasts (AlarmScheduler).
+                    .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
                 PendingIntent.FLAG_IMMUTABLE,
             ),
         )

@@ -19,7 +19,6 @@ import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.StationRepository
-import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.validation.stationIdOrNull
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
@@ -161,10 +160,7 @@ private fun carryOut(command: SessionCommand, player: ExoRadioPlayer, alarm: Ala
         STOP_RECORDING -> player.stopRecording()
         SNOOZE -> alarm.snooze()
         STOP_ALARM -> alarm.stop()
-        else -> {
-            alarm.stop()
-            player.exit()
-        }
+        else -> player.exit()
     }
 
 /**
@@ -261,13 +257,13 @@ internal class NotificationProvider(
 
 /**
  * The notification's own buttons: Stop recording while [recording], and Close; while an alarm is
- * [ringing], Stop, and Snooze unless its limit is reached, in their place.
+ * [ringing], Stop, and Snooze while it is offered, in their place.
  */
 @OptIn(UnstableApi::class)
 internal fun notificationButtons(
     context: Context,
     recording: Boolean,
-    ringing: Alarm? = null,
+    ringing: RingingAlarm? = null,
 ): List<CommandButton> =
     if (ringing != null) {
         listOfNotNull(
