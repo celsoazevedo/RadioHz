@@ -2,6 +2,19 @@
 
 The changes in each version of RadioHz, newest first. Each version has a heading with its version name, its version code and its release date, which reads "Unreleased" until the version is published. Under it, the changes are grouped as Added, Changed, Fixed and Removed, leaving out a group with nothing in it.
 
+## 0.4.0 (version code 4) - Unreleased
+
+### Added
+
+- Alarms: wake up to a station, once or on the days you choose. Open Alarms from the menu, or press and hold a station and choose Set alarm. Each alarm has its own snooze, a volume that can rise slowly, how long it plays and vibration. Backups carry your alarms.
+- A ringing alarm shows over the lock screen, with Snooze, Stop and Keep listening. If the station does not play, the device's alarm sound rings instead.
+- With your first alarm, Alarms joins the tabs at the bottom of the screen. Settings has a switch for it.
+- Help says what to do if an alarm does not ring.
+
+### Fixed
+
+- Two texts in Dutch and Ukrainian.
+
 ## 0.3.0 (version code 3) - 2026-12-21
 
 ### Added

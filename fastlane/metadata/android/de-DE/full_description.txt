@@ -5,6 +5,7 @@ RadioHz spielt Internetradiosender von radio-browser.info ab, einem freien Verze
 - Verlauf des Gehörten und der dabei gespielten Songs.
 - Aufnahme im eigenen Format des Senders oder in ein anderes Format konvertiert.
 - Timer.
+- Wecker, die Sie mit einem Sender wecken.
 - Eigene Sender hinzufügen, auf dem Gerät gespeichert.
 - Optionale Sender aus dem Icecast-Verzeichnis.
 - Farbdesigns, hell und dunkel.
