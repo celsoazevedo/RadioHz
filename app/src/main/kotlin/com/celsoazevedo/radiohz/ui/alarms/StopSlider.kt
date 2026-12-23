@@ -95,13 +95,11 @@ internal fun StopSlider(onStop: () -> Unit, hintColour: Color, modifier: Modifie
         animateColorAsState(
             if (past) colours.primary else colours.primaryContainer,
             Motion.fastEffects(),
-            label = "track",
         )
     val button by
         animateColorAsState(
             if (past) colours.onPrimary else colours.primary,
             Motion.fastEffects(),
-            label = "button",
         )
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
