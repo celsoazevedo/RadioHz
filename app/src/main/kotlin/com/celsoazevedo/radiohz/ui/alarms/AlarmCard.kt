@@ -104,7 +104,7 @@ internal class CardPlace(
     val closing: Boolean,
     /** Whether any card closes as another opens, so that their rooms change together. */
     val inStep: Boolean,
-    /** The card that was [closing] has closed. */
+    /** The card that was [closing] has closed, or has gone from the page. */
     val onClosed: () -> Unit,
 )
 
@@ -159,7 +159,8 @@ internal fun AlarmCard(
  * The room of [content] in a card, while it is [visible]. Alone, it is there at once, and its
  * content fades in once the cards below have moved; it goes at once. [inStep] with another card's,
  * it opens and closes on the same spring, so that the cards move with the rooms and never apart
- * from them. Composed visible, as with the page, it shows at once. [onGone] hears once it closed.
+ * from them. Composed visible, as with the page, it shows at once. [onGone] hears once it closed,
+ * or left the page before it had.
  */
 @Composable
 private fun Room(
@@ -174,8 +175,11 @@ private fun Room(
         shown.targetState = visible
         if (onGone != null) {
             LaunchedEffect(shown) {
-                snapshotFlow { shown.isIdle && !shown.currentState }.first { it }
-                onGone()
+                try {
+                    snapshotFlow { shown.isIdle && !shown.currentState }.first { it }
+                } finally {
+                    onGone()
+                }
             }
         }
         AnimatedVisibility(

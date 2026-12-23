@@ -146,6 +146,19 @@ class AlarmsFrameViewModel(
                     }
                 }
         }
+        // When an alarm rings is no longer so once it is off or for other days.
+        viewModelScope.launch {
+            alarms.alarms
+                .catch {}
+                .collect { all ->
+                    local.update { state ->
+                        val said = (state.notice as? AlarmNotice.Set)?.alarm
+                        val now = all.find { it.alarm.id == said?.id }?.alarm
+                        if (said == null || now == null || now.on && now.days == said.days) state
+                        else state.copy(notice = null)
+                    }
+                }
+        }
         // A backup's alarms come while the app is open, past the check as it opened.
         viewModelScope.launch {
             var before = 0

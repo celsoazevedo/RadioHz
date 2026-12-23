@@ -196,6 +196,31 @@ class AlarmsInTheAppTest {
         compose.waitUntil(5_000) { shows("Alarm set") }
     }
 
+    /** The time it says would be wrong once the alarm rings on another day, or not at all. */
+    @Test
+    fun whenItRingsIsNotSaidAnyMoreOnceThatChanges() {
+        addAlarm()
+        tap(station.name)
+        compose.waitUntil(5_000) { shows("Alarm set") }
+        compose.onNode(hasText("Vibrate") and hasClickAction()).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals("Vibrate changes no time", true, shows("Alarm set"))
+
+        compose.onNode(hasContentDescription("Monday")).performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals("Another day", false, shows("Alarm set"))
+
+        val switch = isToggleable() and hasContentDescription("Alarm at 07:00")
+        repeat(2) {
+            compose.onNode(switch).performScrollTo().performClick()
+            compose.waitForIdle()
+        }
+        compose.waitUntil(5_000) { shows("Alarm set") }
+        compose.onNode(switch).performClick()
+        compose.waitForIdle()
+        assertEquals("Off", false, shows("Alarm set"))
+    }
+
     /** From a station's menu, over its page, though Alarms is a tab further down by then. */
     @Test
     fun setAlarmReturnsToThePageItWasOpenedOver() {

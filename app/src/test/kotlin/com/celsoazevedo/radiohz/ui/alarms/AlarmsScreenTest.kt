@@ -6,6 +6,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -30,6 +32,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.AlarmRepository
@@ -37,6 +40,7 @@ import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Mode
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationAlarm
+import com.celsoazevedo.radiohz.playback.AlarmObstacle
 import com.celsoazevedo.radiohz.playback.RingingAlarm
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
@@ -294,6 +298,66 @@ class AlarmsScreenTest {
         tapInWindow("Save")
         top("05:00").assertIsDisplayed()
         compose.onNodeWithText("Try it").assertIsDisplayed()
+    }
+
+    /** The first one too, under all that can stand in its way, on a small phone. */
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h640dp-xhdpi")
+    fun theFirstAlarmIsScrolledIntoView() {
+        graph.alarmControls.obstacles = AlarmObstacle.entries.toSet()
+        show()
+
+        tapAdd()
+        tapInWindow("Save")
+        choose(jazz)
+
+        compose.onNodeWithText("Try it").assertIsDisplayed()
+    }
+
+    /** A card that leaves the window as it closes, for one under it, is done closing. */
+    @Test
+    fun aCardScrolledAwayAsItClosesHoldsNothingUp() {
+        (6..18).forEach { save(alarm(it)) }
+        show()
+        tap(hasText("06:00"))
+        // Up to its last button, which stays under the header.
+        val list = compose.onNode(hasScrollToIndexAction())
+        val button = compose.onNodeWithText("Try it").fetchSemanticsNode().boundsInRoot
+        val up = button.top - list.fetchSemanticsNode().boundsInRoot.top
+        list.performTouchInput {
+            down(bottomCenter)
+            moveBy(Offset(0f, -viewConfiguration.touchSlop))
+            moveBy(Offset(0f, -up))
+            advanceEventTime(1_000)
+            up()
+        }
+        compose.waitForIdle()
+        compose.onNode(hasText("07:00") and hasClickAction()).performClick()
+        compose.waitForIdle()
+
+        tapAdd()
+        type("18", "23")
+        tapInWindow("Save")
+        compose.onNodeWithText("Try it").assertIsDisplayed()
+        top("23:00").assertIsDisplayed()
+    }
+
+    /** Android stops only alarms that repeat after months: the days decide, as they change. */
+    @Test
+    fun whatStandsInTheWayFollowsTheDays() {
+        save(alarm(7))
+        show()
+        tap(hasText("07:00"))
+        val warning = hasText("Android turns off the alarms", substring = true)
+        compose.onNode(warning).assertDoesNotExist()
+
+        graph.alarmControls.obstacles = setOf(AlarmObstacle.PausedWhenUnused)
+        tap(hasContentDescription("Monday"))
+        compose.onNode(warning).assertExists()
+
+        graph.alarmControls.obstacles = emptySet()
+        tap(hasContentDescription("Monday"))
+        compose.onNode(warning).assertDoesNotExist()
     }
 
     /** The card shows what is stored, and the snackbar says that it failed. */

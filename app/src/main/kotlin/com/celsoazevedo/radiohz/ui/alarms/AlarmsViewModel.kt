@@ -14,6 +14,7 @@ import com.celsoazevedo.radiohz.ui.components.launchWrite
 import com.celsoazevedo.radiohz.ui.components.readOrNull
 import com.celsoazevedo.radiohz.ui.components.stateForPage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -71,6 +72,8 @@ class AlarmsViewModel(
     private val stationId: String? = null,
 ) : ViewModel() {
     private val retries = MutableStateFlow(0)
+    private var reading: Job? = null
+
     /** All but the alarms and the one that rings. */
     private val local =
         MutableStateFlow(AlarmsState(open = savedState[OPEN], timeFor = saved(TIME)))
@@ -95,9 +98,13 @@ class AlarmsViewModel(
         retries.value++
     }
 
-    /** Reads what stands in the way again: as the page shows, and on coming back from a setting. */
+    /**
+     * Reads what stands in the way again: as the page shows, on coming back from a setting, and as
+     * an alarm begins to repeat or none does any more.
+     */
     fun readObstacles() {
-        viewModelScope.launch {
+        reading?.cancel()
+        reading = viewModelScope.launch {
             val found = readOrNull { controls.obstacles() }.orEmpty()
             local.update { it.copy(obstacles = found) }
         }

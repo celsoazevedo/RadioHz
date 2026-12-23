@@ -385,7 +385,7 @@ internal fun Intent.putRing(planned: Planned): Intent =
 internal fun Intent.fired(): Fired? =
     alarm()?.let { Fired(it, Instant.ofEpochMilli(getLongExtra(EXTRA_AT, 0))) }
 
-/** Has the intent carry [alarm], which for Try it need not be saved. */
+/** Has the intent carry [alarm]. */
 internal fun Intent.putAlarm(alarm: Alarm): Intent =
     putExtra(EXTRA_ALARM, JSON.encodeToString(StoredAlarm(alarm)))
         .putExtra(EXTRA_STATION, alarm.stationId)

@@ -123,6 +123,22 @@ class RingingScreenTest {
         assertEquals(0, stopped)
     }
 
+    /** Android takes the touch away, as for a palm on the screen: nobody let go. */
+    @Test
+    fun aTouchTakenAwayAtTheEndDoesNotStop() {
+        show("09:00")
+        stop {
+            slide(200f)
+            cancel()
+        }
+        assertEquals(0, stopped)
+        stop {
+            slide(200f)
+            up()
+        }
+        assertEquals(1, stopped)
+    }
+
     @Test
     fun oneTapDoesNotStopAndASecondDoes() {
         show("09:00")

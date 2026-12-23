@@ -1,6 +1,8 @@
 package com.celsoazevedo.radiohz.ui.alarms
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -16,6 +18,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.preferredFrameRate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
@@ -238,7 +242,8 @@ private const val HILLS = 0.565f
  * Draws what stands over the station's card in the room between it and the time, which this
  * modifies: the sun or the moon, as high as [risen] says, from 0 to 1, and the clouds. They come up
  * from behind the card, whose rounded corners they show behind, and never reach the time: with less
- * room they stay lower.
+ * room they stay lower. Each frame of the rise draws this alone, in a layer of its own, at 30 a
+ * second.
  */
 @Composable
 internal fun Modifier.overTheCard(sky: Sky, risen: () -> Float): Modifier {
@@ -246,7 +251,8 @@ internal fun Modifier.overTheCard(sky: Sky, risen: () -> Float): Modifier {
     val moon = remember { moon() }
     val cloud = remember { cloud() }
     val shape = if (sky == Sky.Night) moon else sun
-    return drawBehind {
+    val rising by remember(risen) { derivedStateOf { risen() < 1f } }
+    return preferredFrameRate(if (rising) 30f else 0f).graphicsLayer().drawBehind {
         val room = size.height
         clipRect(bottom = room + CardCorner.toPx()) {
             val light = sky.light

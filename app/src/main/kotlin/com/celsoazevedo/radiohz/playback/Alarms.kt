@@ -391,7 +391,7 @@ internal class Alarms(
         if (!next.trial) {
             return sources.alarms.alarm(next.alarm.id)?.takeIf { it.alarm.on }?.station
         }
-        // An alarm not saved yet may name an entry of the Icecast directory.
+        // Its row can go within the minute, as when the alarm is given another station.
         sources.stations.copyIcecastEntry(next.alarm.stationId)
         return sources.stations.station(next.alarm.stationId).first()
     }

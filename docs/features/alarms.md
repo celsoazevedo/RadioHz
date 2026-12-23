@@ -83,7 +83,7 @@ The card open, a window open and what it asks for stay through a rotation, and c
 
 An alarm given a new time, or turned on, while it rings is a new alarm from then on: ending the ringing leaves it on, and Alarms gives its days and counts its next time again. With any other change it goes on ringing as it began, with the choices it had then, and Snooze stays offered; the change counts from the next time it rings at its own time. One left with no day, though, is an alarm for once, and turns off once the ringing is over.
 
-Taps in quick succession each count: a change is made to the alarm as it is stored, not as the card last showed it.
+Taps on the choices in quick succession each count: a change is made to the alarm as it is stored, not as the card last showed it. The switch turns the alarm to what the card did not show.
 
 ## Add alarm and Set alarm
 
@@ -100,7 +100,7 @@ With no alarm to take a station from, Save opens [Choose a station](#choose-a-st
 After an alarm is added, given a new time or turned on, on whichever page shows:
 
 1. Any permission needed is asked for ([Permissions](#permissions)).
-2. The snackbar says when it rings: "Alarm set. It rings in 7 hrs, 12 mins.", or "Alarm set for Mon 28 Dec, 07:00" a day away or more. If alarms are still not allowed, "Your alarms cannot ring" takes its place, so that the app never promises an alarm that will not come.
+2. The snackbar says when it rings: "Alarm set. It rings in 7 hrs, 12 mins.", or "Alarm set for Mon 28 Dec, 07:00" a day away or more. It goes as soon as the alarm is turned off or its days change. If alarms are still not allowed, "Your alarms cannot ring" takes its place, so that the app never promises an alarm that will not come.
 
 A window or a page still takes taps as it leaves the screen, so a second tap does nothing: Save adds one alarm, and a station tapped twice is chosen once. The window for a permission comes 400 ms after what it follows, so that a second tap neither refuses it nor answers it unread.
 
@@ -154,7 +154,7 @@ With the screen off or locked, a page of its own turns the screen on and keeps i
 1. "Alarm" ("Trying the alarm" for Try it) with the day, and the time now, very large, with "am" or "pm" small beside it.
 2. The station's card: its logo, its name, the song when the station sends it, and Keep listening. When the station does not play it says "Could not play Harbour Jazz" and "The alarm sound is playing instead", with no song and no Keep listening. Until the station, or that the device's sound plays, is known, the card is empty.
 3. **Snooze**, a tall button across the page: one tap.
-4. **Stop**, as tall, a button in the middle of a track, which slides to the left or to the right. Let go after 80% of the way to an end it stops the alarm; before that it goes back. Past that point the button and its track exchange their colours, with a short vibration, and the line under them says "Let go to stop" in place of "Slide either way to stop". A tap does not stop the alarm: the line says "Tap again to stop" for 3 seconds, in which a second tap does.
+4. **Stop**, as tall, a button in the middle of a track, which slides to the left or to the right. Let go after 80% of the way to an end it stops the alarm; before that it goes back, and so it does when Android takes the touch away. Past that point the button and its track exchange their colours, with a short vibration, and the line under them says "Let go to stop" in place of "Slide either way to stop". A tap does not stop the alarm: the line says "Tap again to stop" for 3 seconds, in which a second tap does.
 
 Behind them is a sky for the time of day, the same in light and dark mode and in every theme:
 

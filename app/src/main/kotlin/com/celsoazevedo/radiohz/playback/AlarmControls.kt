@@ -30,8 +30,8 @@ interface AlarmControls {
     fun keepListening()
 
     /**
-     * Rings [alarm] in a minute, saved or not, by the way every alarm takes, and changes nothing
-     * stored. A second call replaces the first.
+     * Rings [alarm] in a minute, by the way every alarm takes, and changes nothing stored. A second
+     * call replaces the first.
      */
     fun tryIt(alarm: Alarm)
 

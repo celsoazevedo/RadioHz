@@ -22,6 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
@@ -85,6 +87,13 @@ fun AlarmsScreen(
         model.readObstacles()
         onPauseOrDispose {}
     }
+    // What stands in the way depends on whether an alarm repeats, which changes on the page.
+    val stored = state.alarms as? ListState.Showing
+    val repeats = stored?.items.orEmpty().any { it.alarm.on && it.alarm.days.isNotEmpty() }
+    LaunchedEffect(model, repeats) { model.readObstacles() }
+    // Whether the page has been without alarms, so that the first to come is a new one.
+    var wasEmpty by remember { mutableStateOf(false) }
+    if (state.alarms == ListState.Empty) SideEffect { wasEmpty = true }
     SnackbarMessage(state.message?.let { stringResource(it) }, model::messageShown)
     val onSet = { alarm: Alarm, first: Boolean ->
         frame?.set(alarm, first)
@@ -105,7 +114,7 @@ fun AlarmsScreen(
             emptyDetail = stringResource(R.string.alarms_empty_detail),
             emptyAction = { AddFirst { model.add() } },
         ) { alarms ->
-            Alarms(alarms, state, model, padding.calculateBottomPadding()) { alarm ->
+            Alarms(alarms, state, model, wasEmpty, padding.calculateBottomPadding()) { alarm ->
                 model.chooseStation(alarm)
                 navigator.navigate(Destination.AlarmStation(alarm.stationId))
             }
@@ -180,13 +189,15 @@ private fun AddFirst(onClick: () -> Unit) {
 
 /**
  * The page with alarms on it: what comes first, then the alarms, one card open at a time. A card
- * that opens, as a new alarm's does, or takes another place with its time, is scrolled into view.
+ * that opens, as a new alarm's does, or takes another place with its time, is scrolled into view;
+ * one open as the page comes is not, unless it is the user's [first].
  */
 @Composable
 private fun Alarms(
     alarms: List<StationAlarm>,
     state: AlarmsState,
     model: AlarmsViewModel,
+    first: Boolean,
     bottom: Dp,
     onStation: (Alarm) -> Unit,
 ) {
@@ -206,7 +217,7 @@ private fun Alarms(
     val list = rememberLazyListState()
     TabReselectHandler(Tab.Alarms) { Motion.scrollToTop(list) }
     val open = alarms.indexOfFirst { it.alarm.id == state.open }
-    var before by remember { mutableIntStateOf(open) }
+    var before by remember { mutableIntStateOf(if (first) -1 else open) }
     LaunchedEffect(state.open, open, inStep) {
         if (open >= 0 && open != before && !inStep) {
             // The list has the card's place and size once it has been laid out with it.
@@ -238,7 +249,7 @@ private fun Alarms(
                     open = set.id == state.open,
                     closing = set.id == closing,
                     inStep = inStep,
-                    onClosed = { closing = null },
+                    onClosed = { if (closing == set.id) closing = null },
                 ),
                 AlarmCardActions(
                     onOpen = { opens ->

@@ -4,9 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +29,8 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -76,11 +77,19 @@ internal fun StopSlider(onStop: () -> Unit, hintColour: Color, modifier: Modifie
     var trackWidth by remember { mutableIntStateOf(0) }
     var buttonWidth by remember { mutableIntStateOf(0) }
     val edge = with(LocalDensity.current) { EdgeGap.toPx() }
-    val reach = ((trackWidth - buttonWidth) / 2f - edge).coerceAtLeast(0f)
+    val reach by rememberUpdatedState(((trackWidth - buttonWidth) / 2f - edge).coerceAtLeast(0f))
     var offset by remember { mutableFloatStateOf(0f) }
     var goingBack by remember { mutableStateOf<Job?>(null) }
-    val past by
-        remember(reach) { derivedStateOf { reach > 0 && abs(offset) >= reach * FAR_ENOUGH } }
+    val past by remember {
+        derivedStateOf { reach > 0 && abs(offset) >= reach * FAR_ENOUGH }
+    }
+    val stop by rememberUpdatedState(onStop)
+    val scope = rememberCoroutineScope()
+    fun goBack() {
+        goingBack = scope.launch {
+            animate(offset, 0f, animationSpec = Motion.spatial()) { value, _ -> offset = value }
+        }
+    }
     var tapped by remember { mutableStateOf(false) }
     LaunchedEffect(past) {
         if (past) haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
@@ -121,29 +130,19 @@ internal fun StopSlider(onStop: () -> Unit, hintColour: Color, modifier: Modifie
                         .widthIn(min = 156.dp)
                         .clip(CircleShape)
                         .background(button)
-                        .draggable(
-                            rememberDraggableState { delta ->
-                                offset = (offset + delta).coerceIn(-reach, reach)
-                            },
-                            Orientation.Horizontal,
-                            onDragStarted = {
-                                goingBack?.cancel()
-                                tapped = false
-                            },
-                            onDragStopped = {
-                                if (past) {
-                                    onStop()
-                                } else {
-                                    goingBack = launch {
-                                        animate(offset, 0f, animationSpec = Motion.spatial()) {
-                                            value,
-                                            _ ->
-                                            offset = value
-                                        }
-                                    }
-                                }
-                            },
-                        )
+                        // Not draggable(), which ends a drag Android took away as one let go.
+                        .pointerInput(Unit) {
+                            detectHorizontalDragGestures(
+                                onDragStart = {
+                                    goingBack?.cancel()
+                                    tapped = false
+                                },
+                                onDragEnd = { if (past) stop() else goBack() },
+                                onDragCancel = ::goBack,
+                            ) { _, by ->
+                                offset = (offset + by).coerceIn(-reach, reach)
+                            }
+                        }
                         // One press of a screen reader or a switch is meant: it needs no second.
                         .semantics {
                             onClick {
