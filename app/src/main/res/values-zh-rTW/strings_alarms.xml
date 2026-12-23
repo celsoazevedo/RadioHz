@@ -22,7 +22,6 @@
     <string name="alarms_once_today">僅一次，今天</string>
     <string name="alarms_once_tomorrow">僅一次，明天</string>
 
-    <string name="alarms_days">重複日期</string>
     <string name="alarms_alarm">鬧鐘</string>
     <string name="alarms_station">電台</string>
     <string name="alarms_choose_station">選擇電台</string>
@@ -39,17 +38,10 @@
     <string name="alarms_play_for">播放時間長度</string>
     <string name="alarms_play_until_stopped">直到我停止</string>
     <string name="alarms_vibrate">震動</string>
-    <string name="alarms_volume_note">電台會以此裝置的鬧鐘音量播放。</string>
     <string name="alarms_try">試試看</string>
-    <string name="alarms_try_detail">1 分鐘後響鈴，方便您在螢幕關閉時檢查。</string>
     <string name="alarms_trying">鬧鐘將在 1 分鐘後響鈴。您可以關閉螢幕。</string>
     <string name="alarms_save">儲存</string>
-    <string name="alarms_discard_title">要捨棄變更嗎？</string>
-    <string name="alarms_discard_text">您對這個鬧鐘所做的變更將不會儲存。</string>
-    <string name="alarms_discard">捨棄</string>
-    <string name="alarms_delete">刪除鬧鐘</string>
     <string name="alarms_deleted">已刪除鬧鐘</string>
-    <string name="alarms_form_unread">無法載入這個鬧鐘</string>
     <string name="alarms_saved_in">鬧鐘已設定，將在 %1$s後響鈴。</string>
     <string name="alarms_saved_at">鬧鐘已設定為 %1$s</string>
     <string name="alarms_results">搜尋結果</string>

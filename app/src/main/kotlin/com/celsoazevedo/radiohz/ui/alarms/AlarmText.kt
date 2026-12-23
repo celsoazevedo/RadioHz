@@ -103,9 +103,9 @@ internal fun ringText(
     else resources.getString(later, formats.dayAndTime(next.toInstant()))
 }
 
-/** A choice of Snooze: "10 minutes". */
-internal fun snoozeText(resources: Resources, minutes: Int): String =
-    formatDuration(resources, minutes.minutes, FormatWidth.WIDE)
+/** A choice of Snooze: "10 minutes", or as short as [width] says. */
+internal fun snoozeText(resources: Resources, minutes: Int, width: FormatWidth): String =
+    formatDuration(resources, minutes.minutes, width)
 
 /** A choice of Snooze at most: "Once", "3 times" or "No limit". */
 internal fun snoozeLimitText(resources: Resources, limit: Int?): String =
@@ -121,11 +121,11 @@ internal fun snoozeLimitText(resources: Resources, limit: Int?): String =
     }
 
 /** A choice of Volume rises over: "Off", "30 seconds" or "1 minute". */
-internal fun riseText(resources: Resources, seconds: Int): String =
+internal fun riseText(resources: Resources, seconds: Int, width: FormatWidth): String =
     if (seconds == 0) resources.getString(R.string.alarms_rise_off)
-    else formatDuration(resources, seconds.seconds, FormatWidth.WIDE)
+    else formatDuration(resources, seconds.seconds, width)
 
 /** A choice of Play for: "30 minutes" or "Until I stop it". */
-internal fun lengthText(resources: Resources, minutes: Int?): String =
+internal fun lengthText(resources: Resources, minutes: Int?, width: FormatWidth): String =
     if (minutes == null) resources.getString(R.string.alarms_play_until_stopped)
-    else formatDuration(resources, minutes.minutes, FormatWidth.WIDE)
+    else formatDuration(resources, minutes.minutes, width)

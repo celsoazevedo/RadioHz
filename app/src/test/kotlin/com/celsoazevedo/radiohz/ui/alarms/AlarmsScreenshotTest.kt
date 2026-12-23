@@ -2,11 +2,11 @@ package com.celsoazevedo.radiohz.ui.alarms
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Alarm
@@ -84,49 +84,54 @@ class AlarmsScreenshotTest {
         capture("list_obstacles")
     }
 
+    /** The first alarm's card open. */
     @Test
-    fun form() {
-        show { Form() }
-        capture("form")
+    fun open() {
+        showOpen()
+        capture("open")
     }
 
     @Test
-    fun formBlack() {
-        show(SchemeStyle.Black) { Form() }
-        capture("form_black")
+    fun openBlack() {
+        showOpen(SchemeStyle.Black)
+        capture("open_black")
     }
 
     @Test
-    @Config(fontScale = 2f)
-    fun formLargeText() {
-        show { Form() }
-        capture("form_200")
+    @Config(qualifiers = "+h1600dp", fontScale = 2f)
+    fun openLargeText() {
+        showOpen()
+        capture("open_200")
     }
 
     @Test
     @Config(qualifiers = "+ldrtl")
-    fun formRightToLeft() {
-        show { Form() }
-        capture("form_rtl")
+    fun openRightToLeft() {
+        showOpen()
+        capture("open_rtl")
     }
 
-    /** An alarm to edit, scrolled to its end: Try it, Save and Delete alarm. */
+    /** The narrowest phone: the days take the card's whole width. */
     @Test
-    fun formEnd() {
-        addAlarms()
-        show { Form(Destination.AlarmForm(alarmId = 1)) }
-        compose.waitForIdle()
-        compose.onNode(hasText("Delete alarm")).performScrollTo()
-        capture("form_end")
+    @Config(qualifiers = "+w320dp-h891dp")
+    fun openNarrow() {
+        showOpen()
+        capture("open_320")
+    }
+
+    @Test
+    fun timeWindow() {
+        showOpen()
+        tap("07:00")
+        captureScreenRoboImage("alarms/open_time.png")
     }
 
     @Test
     fun snoozeWindow() {
-        show { Form() }
+        showOpen()
+        compose.onNode(hasContentDescription("Snooze") and hasClickAction()).performClick()
         compose.waitForIdle()
-        compose.onNode(hasText("Snooze") and hasClickAction()).performScrollTo().performClick()
-        compose.waitForIdle()
-        captureScreenRoboImage("alarms/form_snooze.png")
+        captureScreenRoboImage("alarms/open_snooze.png")
     }
 
     @Test
@@ -199,26 +204,21 @@ class AlarmsScreenshotTest {
         on: Boolean = true,
     ) = Alarm(stationId = station, hour = hour, minute = minute, days = days, on = on)
 
-    @Composable
-    private fun Page() {
-        val model = viewModel { AlarmsViewModel(graph.alarms, graph.alarmControls) }
-        AlarmsScreen(model, RecordingNavigator())
+    private fun showOpen(style: SchemeStyle = SchemeStyle.Light) {
+        showList(style)
+        compose.waitForIdle()
+        tap("07:00")
+    }
+
+    private fun tap(text: String) {
+        compose.onNode(hasText(text) and hasClickAction()).performClick()
+        compose.waitForIdle()
     }
 
     @Composable
-    private fun Form(
-        key: Destination.AlarmForm = Destination.AlarmForm(stationId = SampleData.harbourJazz.id),
-    ) {
-        val model = viewModel {
-            AlarmFormViewModel(
-                key.alarmId,
-                key.stationId,
-                graph.alarms,
-                graph.stations,
-                graph.alarmControls,
-            )
-        }
-        AlarmFormScreen(model, key, StationChoice(), RecordingNavigator())
+    private fun Page() {
+        val model = viewModel { AlarmsViewModel(graph.alarms, graph.alarmControls) }
+        AlarmsScreen(model, Destination.Alarms, StationChoice(), RecordingNavigator())
     }
 
     @Composable

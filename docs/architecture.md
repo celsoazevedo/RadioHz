@@ -33,7 +33,7 @@ The app requests these, and no others. The manifest test fails when the merged m
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | The type of those foreground services, which Android 14 and later require |
 | `SCHEDULE_EXACT_ALARM` | Ringing the user's alarms on time. From Android 12 the user gives it, in Android's Alarms & reminders ([playback.md](playback.md#setting-them-with-android)) |
 | `RECEIVE_BOOT_COMPLETED` | Setting the alarms again after the phone starts, since Android forgets them |
-| `POST_NOTIFICATIONS` | The notification of the alarm ringing, with Snooze and Stop, and Missed alarm. Asked for after the first alarm is saved; nothing else needs it |
+| `POST_NOTIFICATIONS` | The notification of the alarm ringing, with Snooze and Stop, and Missed alarm. Asked for after the first alarm is added; nothing else needs it |
 | `USE_FULL_SCREEN_INTENT` | Showing the alarm ringing over the lock screen. From Android 14 the user may have to allow it |
 | `VIBRATE` | An alarm set to vibrate |
 | `<app ID>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Added by AndroidX; defined and held by the app itself, so that receivers it registers while running cannot be called by other apps |
@@ -126,7 +126,7 @@ A database of a version Room has no migration for, newer than the app's or older
 | `Session` | `sessionId`: the session shown in the detail (compact and medium) | `ui/history/HistoryEntries.kt` |
 | `NowPlaying` | | `ui/player/PlayerEntries.kt` |
 | `Alarms` | | `ui/alarms/AlarmsEntries.kt` |
-| `AlarmForm` | `alarmId`: the alarm the form edits; none for one to add. `stationId`: the station an alarm to add plays, from a station's menu | `ui/alarms/AlarmsEntries.kt` |
+| `SetAlarm` | `stationId`: the station of the new alarm whose time the page of alarms asks for, from a station's menu | `ui/alarms/AlarmsEntries.kt` |
 | `AlarmStation` | `stationId`: the station chosen so far, which the page ticks | `ui/alarms/AlarmsEntries.kt` |
 | `Settings`, `Appearance`, `Country`, `Sources`, `Help`, `About`, `Licences` | | `ui/settings/SettingsEntries.kt` |
 | `StationForm` | `stationId`: the station the user added that the form edits; none for a station to add | `ui/settings/SettingsEntries.kt` |

@@ -2,16 +2,12 @@ package com.celsoazevedo.radiohz.data.model
 
 import java.time.DayOfWeek
 import java.time.Instant
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 
 /**
  * An alarm (docs/features/alarms.md): while [on], the station with [stationId] plays at
  * [hour]:[minute], in the phone's time zone, on each of [days], or once, at the next time it comes,
- * when [days] is empty. Add alarm keeps one as JSON in its saved state, without its snooze, which
- * saving it ends.
+ * when [days] is empty.
  */
-@Serializable
 data class Alarm(
     /** The alarm's key; [NEW] until it is saved. */
     val id: Long = NEW,
@@ -32,11 +28,14 @@ data class Alarm(
     val playMinutes: Int? = 30,
     val vibrate: Boolean = false,
     /** When it rings again, while it is snoozed. */
-    @Transient val snoozedUntil: Instant? = null,
+    val snoozedUntil: Instant? = null,
     /** How often it has been snoozed since it last rang at its own time. */
     val snoozes: Int = 0,
-    /** When the user last saved it or turned it on; null until it is saved. */
-    @Transient val savedAt: Instant? = null,
+    /**
+     * When the user last saved it, gave it a new time or turned it on; null until it is saved. A
+     * change of any other choice leaves it.
+     */
+    val savedAt: Instant? = null,
 ) {
     /** Whether Snooze is offered while it rings. */
     val canSnooze: Boolean

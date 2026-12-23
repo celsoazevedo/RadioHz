@@ -22,7 +22,6 @@
     <string name="alarms_once_today">今日1回のみ</string>
     <string name="alarms_once_tomorrow">明日1回のみ</string>
 
-    <string name="alarms_days">曜日</string>
     <string name="alarms_alarm">アラーム</string>
     <string name="alarms_station">放送局</string>
     <string name="alarms_choose_station">放送局を選択</string>
@@ -39,17 +38,10 @@
     <string name="alarms_play_for">再生時間</string>
     <string name="alarms_play_until_stopped">停止するまで</string>
     <string name="alarms_vibrate">バイブレーション</string>
-    <string name="alarms_volume_note">放送局はこのデバイスのアラーム音量で再生されます。</string>
     <string name="alarms_try">試す</string>
-    <string name="alarms_try_detail">1分後に鳴ります。画面をオフにした状態で確認できます。</string>
     <string name="alarms_trying">1分後にアラームが鳴ります。画面をオフにできます。</string>
     <string name="alarms_save">保存</string>
-    <string name="alarms_discard_title">変更を破棄しますか？</string>
-    <string name="alarms_discard_text">このアラームへの変更は保存されません。</string>
-    <string name="alarms_discard">破棄</string>
-    <string name="alarms_delete">アラームを削除</string>
     <string name="alarms_deleted">アラームを削除しました</string>
-    <string name="alarms_form_unread">アラームを読み込めませんでした</string>
     <string name="alarms_saved_in">アラームを設定しました。%1$s後に鳴ります。</string>
     <string name="alarms_saved_at">アラームを%1$sに設定しました</string>
     <string name="alarms_results">検索結果</string>

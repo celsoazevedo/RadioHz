@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui.alarms
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.celsoazevedo.radiohz.data.AlarmRepository
@@ -16,9 +17,14 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 
 /** What the page of alarms shows (docs/features/alarms.md). */
 data class AlarmsState(
@@ -30,27 +36,59 @@ data class AlarmsState(
     val message: Int? = null,
     /** The ID of the alarm that rings, or null while none does. */
     val ringing: Long? = null,
+    /** The ID of the alarm whose card is open, or null while none is. */
+    val open: Long? = null,
+    /** The alarm whose time the time window asks for, or null while it is closed. */
+    val timeFor: AskedFor? = null,
 )
 
-/** The logic of the page of alarms: the alarms, their switches, and what stands in their way. */
+/**
+ * The alarm something is asked for, its time in the time window or its station on Choose a station:
+ * the one with [alarmId], or, for null, a new one, which is not stored until all is known.
+ */
+@Serializable
+data class AskedFor(
+    val alarmId: Long? = null,
+    /** Null for a new alarm with no station yet. */
+    val stationId: String? = null,
+    /** The time chosen, or the one the time window starts at. */
+    val hour: Int,
+    val minute: Int,
+    /** Whether it comes from Set alarm, so that Cancel returns to where the user was. */
+    val setAlarm: Boolean = false,
+)
+
+/**
+ * The logic of the page of alarms: the alarms, the card open, every change of an alarm, stored at
+ * once, and what stands in their way. With [stationId], from Set alarm, it asks for the time of a
+ * new alarm with that station as it starts. The card open, and what is asked for, are kept in
+ * [savedState], so that they come back after Android ended the app in the background.
+ */
 class AlarmsViewModel(
     private val alarms: AlarmRepository,
     private val controls: AlarmControls,
+    private val savedState: SavedStateHandle = SavedStateHandle(),
+    private val stationId: String? = null,
 ) : ViewModel() {
     private val retries = MutableStateFlow(0)
-    private val obstacles = MutableStateFlow(emptySet<AlarmObstacle>())
-    private val message = MutableStateFlow<Int?>(null)
+    /** All but the alarms and the one that rings. */
+    private val local =
+        MutableStateFlow(AlarmsState(open = savedState[OPEN], timeFor = saved(TIME)))
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<AlarmsState> =
         combine(
                 retries.flatMapLatest { alarms.alarms.asListState() },
-                obstacles,
-                message,
                 controls.ringing.map { it.realId },
-                ::AlarmsState,
-            )
-            .stateForPage(viewModelScope, AlarmsState())
+                local,
+            ) { alarms, ringing, local ->
+                local.copy(alarms = alarms, ringing = ringing)
+            }
+            .stateForPage(viewModelScope, local.value)
+
+    init {
+        if (stationId != null && savedState.get<Boolean>(ASKED) == null) add()
+    }
 
     /** Reads the alarms again after a failed read. */
     fun retry() {
@@ -59,18 +97,171 @@ class AlarmsViewModel(
 
     /** Reads what stands in the way again: as the page shows, and on coming back from a setting. */
     fun readObstacles() {
-        viewModelScope.launch { obstacles.value = readOrNull { controls.obstacles() }.orEmpty() }
+        viewModelScope.launch {
+            val found = readOrNull { controls.obstacles() }.orEmpty()
+            local.update { it.copy(obstacles = found) }
+        }
     }
 
-    /** Turns [alarm] [on] or off; [onSet] hears of one turned on. */
-    fun setOn(alarm: Alarm, on: Boolean, onSet: (Alarm) -> Unit) =
-        launchWrite({ message.value = it }) {
-            alarms.setOn(alarm.id, on)
-            if (on) onSet(alarm.copy(on = true, snoozedUntil = null))
+    /** Opens the card of the alarm with [id], closing any other, or for null closes it. */
+    fun open(id: Long?) {
+        savedState[OPEN] = id
+        local.update { it.copy(open = id) }
+    }
+
+    /**
+     * Asks for the time of a new alarm, from that of the alarm saved last, whose station it has:
+     * Add alarm. The first time, and [again], the page of Set alarm asks for one with its own.
+     */
+    fun add(again: Boolean = false) {
+        val setAlarm = stationId != null && (again || savedState.get<Boolean>(ASKED) == null)
+        viewModelScope.launch {
+            val last = readOrNull { alarms.savedLast() }
+            if (local.value.timeFor != null) return@launch
+            savedState[ASKED] = true
+            askTime(
+                AskedFor(
+                    stationId = if (setAlarm) stationId else last?.stationId,
+                    hour = last?.hour ?: FIRST_HOUR,
+                    minute = last?.minute ?: 0,
+                    setAlarm = setAlarm,
+                ),
+            )
         }
+    }
+
+    /** Asks for another time for [alarm]. */
+    fun changeTime(alarm: Alarm) =
+        askTime(AskedFor(alarm.id, alarm.stationId, alarm.hour, alarm.minute))
+
+    /** The time window was left without a time. */
+    fun timeNotChosen() = askTime(null)
+
+    /**
+     * [hour]:[minute] was chosen in the time window. Has the alarm ring then, or adds the new one:
+     * [onSet] hears of it, and whether it is the user's first. The time it had already changes
+     * nothing. Returns whether a new alarm still needs its station, which [stationChosen] is to
+     * bring.
+     */
+    fun timeChosen(hour: Int, minute: Int, onSet: (Alarm, first: Boolean) -> Unit): Boolean {
+        // A second tap can come before the window has gone.
+        val asked = local.value.timeFor ?: return false
+        askTime(null)
+        val chosen = asked.copy(hour = hour, minute = minute)
+        when {
+            asked.alarmId != null ->
+                if (chosen != asked) {
+                    write { alarms.setTime(asked.alarmId, hour, minute)?.let { onSet(it, false) } }
+                }
+            asked.stationId != null -> add(chosen, asked.stationId, onSet)
+            else -> {
+                save(STATION, chosen)
+                return true
+            }
+        }
+        return false
+    }
+
+    /** Choose a station opens for [alarm]: [stationChosen] is to bring its new one. */
+    fun chooseStation(alarm: Alarm) =
+        save(STATION, AskedFor(alarm.id, alarm.stationId, alarm.hour, alarm.minute))
+
+    /**
+     * The station with [id] was chosen, for the alarm Choose a station opened for. A new one is
+     * added with it, of which [onSet] hears, as of [timeChosen].
+     */
+    fun stationChosen(id: String, onSet: (Alarm, first: Boolean) -> Unit) {
+        val asked = saved(STATION) ?: return
+        save(STATION, null)
+        if (asked.alarmId == null) add(asked, id, onSet)
+        else change(asked.alarmId) { it.copy(stationId = id) }
+    }
+
+    /**
+     * Adds an alarm at [chosen]'s time with the station with [stationId], on, and with the other
+     * choices of the alarm saved last, and opens its card.
+     */
+    private fun add(
+        chosen: AskedFor,
+        stationId: String,
+        onSet: (Alarm, first: Boolean) -> Unit,
+    ) = write {
+        // Only a start: when it cannot be read, Alarm's own choices are one too.
+        val last =
+            readOrNull { alarms.savedLast() } ?: Alarm(stationId = stationId, hour = 0, minute = 0)
+        val alarm =
+            last.copy(
+                id = Alarm.NEW,
+                stationId = stationId,
+                hour = chosen.hour,
+                minute = chosen.minute,
+                on = true,
+                snoozedUntil = null,
+                snoozes = 0,
+            )
+        val first = alarms.alarms.first().isEmpty()
+        val id = alarms.save(alarm)
+        open(id)
+        onSet(alarm.copy(id = id), first)
+    }
+
+    /**
+     * Gives the alarm with [id] the choices [change] makes of those stored, and leaves it on, off,
+     * snoozed or ringing as it is.
+     */
+    fun change(id: Long, change: (Alarm) -> Alarm) = write { alarms.change(id, change) }
+
+    /** Turns the alarm with [id] [on] or off; [onSet] hears of one turned on. */
+    fun setOn(id: Long, on: Boolean, onSet: (Alarm) -> Unit) = write {
+        alarms.setOn(id, on)
+        if (on) readOrNull { alarms.alarm(id) }?.let { onSet(it.alarm) }
+    }
+
+    /** Deletes the alarm with [id] at once; [onDeleted] hears of it, to offer Undo. */
+    fun delete(id: Long, onDeleted: (StationAlarm) -> Unit) = write {
+        alarms.delete(id)?.let(onDeleted)
+        if (local.value.open == id) open(null)
+    }
 
     /** The message has shown. */
-    fun messageShown() {
-        message.value = null
+    fun messageShown() = local.update { it.copy(message = null) }
+
+    private fun write(block: suspend () -> Unit) =
+        launchWrite({ message -> local.update { it.copy(message = message) } }, block)
+
+    private fun askTime(asked: AskedFor?) {
+        save(TIME, asked)
+        local.update { it.copy(timeFor = asked) }
+    }
+
+    /** Kept as JSON; one another version of the app left is taken for none. */
+    private fun save(key: String, asked: AskedFor?) {
+        savedState[key] = asked?.let { Json.encodeToString(it) }
+    }
+
+    private fun saved(key: String): AskedFor? =
+        savedState.get<String>(key)?.let {
+            try {
+                Json.decodeFromString<AskedFor>(it)
+            } catch (_: SerializationException) {
+                null
+            }
+        }
+
+    private companion object {
+        /** The ID of the alarm whose card is open. */
+        const val OPEN = "open"
+
+        /** What the time window asks for. */
+        const val TIME = "time"
+
+        /** What Choose a station was opened for. */
+        const val STATION = "station"
+
+        /** Whether the page of Set alarm has asked for the time. */
+        const val ASKED = "asked"
+
+        /** Where the user's first alarm starts: 7 in the morning. */
+        const val FIRST_HOUR = 7
     }
 }

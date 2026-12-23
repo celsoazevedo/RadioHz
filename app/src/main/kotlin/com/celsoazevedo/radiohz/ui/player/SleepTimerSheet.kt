@@ -139,7 +139,7 @@ internal fun SleepTimerSheetWhenOpen(
         model = model,
         onSetAlarm = {
             open.value = false
-            navigator.navigate(Destination.AlarmForm(stationId = item.station.id))
+            navigator.navigate(Destination.SetAlarm(item.station.id))
         },
         onClose = { open.value = false },
     )
@@ -151,8 +151,9 @@ internal fun SleepTimerSheetWhenOpen(
  * is [counting] (or that it holds), +5, +15 and +30 minutes, and Turn off, Change and Done;
  * otherwise, or after Change, the two ways to set it, After and At a time, with Start. Its choices
  * are kept across rotation, and after Android ends the process; under them all, Set alarm closes it
- * and opens Add alarm with the station ([onSetAlarm]), for who falls asleep to it; it starts at
- * After, with the length the timer was last started with after a time chosen. [onClose] closes it.
+ * and asks for the time of an alarm with the station ([onSetAlarm]), for who falls asleep to it; it
+ * starts at After, with the length the timer was last started with after a time chosen. [onClose]
+ * closes it.
  *
  * It keeps the room of the tallest of what it can show, laid out and not drawn, so that it never
  * changes height: Material's sheet follows a change of its content's height a frame late, which

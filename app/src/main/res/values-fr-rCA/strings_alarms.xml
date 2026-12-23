@@ -3,7 +3,6 @@
     <string name="alarms_weekends">La fin de semaine</string>
     <!-- 'Vibreur' is France usage. -->
     <string name="alarms_vibrate">Vibration</string>
-    <string name="alarms_discard_title">Abandonner les modifications?</string>
     <!-- Canadian French Android switch name. -->
     <string name="alarms_allow_text">Pour sonner à l\'heure exacte, RadioHz a besoin de l\'autorisation d\'Android pour les alarmes et les rappels.\n\nSur l\'écran suivant, activez Autoriser la création d\'alarmes et de rappels.</string>
     <!-- Canadian French Android switch name. -->

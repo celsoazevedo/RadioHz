@@ -372,15 +372,7 @@ private fun Frame(
     TransferMessages(graph.backup, snackbars)
     DatabaseResetMessage(graph.databaseReset, snackbars)
     LaunchedEffect(showAlarms, navigator) {
-        showAlarms.collect {
-            // Opening Alarms takes the form opened from it off the back stack, with its choices:
-            // a form that is open is shown instead, and stays as it is while it is on top.
-            val form = backStack.filterIsInstance<Destination.AlarmForm>().lastOrNull()
-            val top = backStack.lastOrNull()
-            if (top != form && top !is Destination.AlarmStation || form == null) {
-                navigator.navigate(form ?: Destination.Alarms)
-            }
-        }
+        showAlarms.collect { navigator.navigate(Destination.Alarms) }
     }
     val alarmsFrame = viewModel {
         AlarmsFrameViewModel(graph.alarms, graph.alarmControls, graph.settings, graph.backup)
@@ -479,7 +471,10 @@ private fun Frame(
         AlarmsFrame(
             alarmsFrame,
             snackbars,
-            onAlarms = backStack.lastOrNull() == Destination.Alarms,
+            onAlarms =
+                backStack.lastOrNull().let {
+                    it == Destination.Alarms || it is Destination.SetAlarm
+                },
         )
         // Adding and removing a favourite, from any page or the pane, with their question and
         // their messages in the snackbars.

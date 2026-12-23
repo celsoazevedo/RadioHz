@@ -44,7 +44,7 @@ fun YourStationsScreen(model: YourStationsViewModel, navigator: Navigator) {
                     state.favouriteIds,
                     state.playingStationId,
                     onEdit = { navigator.navigate(editStationPage(it)) },
-                    onSetAlarm = { navigator.navigate(Destination.AlarmForm(stationId = it.id)) },
+                    onSetAlarm = { navigator.navigate(Destination.SetAlarm(it.id)) },
                 )
             }
         }

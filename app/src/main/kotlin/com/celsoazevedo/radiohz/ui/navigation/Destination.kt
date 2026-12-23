@@ -76,16 +76,14 @@ sealed interface Destination : NavKey {
     @Serializable data object Alarms : Destination
 
     /**
-     * Add alarm, or, with [alarmId], Edit alarm for the alarm with that ID, from Alarms. A new
-     * alarm plays the station with [stationId] when one is given, as from a station's menu.
+     * Set alarm, from a station's menu and the sleep timer's sheet: the page of alarms, over the
+     * page shown, asking for the time of a new alarm that plays the station with [stationId]. Apart
+     * from [Alarms], which can be a tab's first page further down, so that Back returns to the page
+     * the user was on.
      */
-    @Serializable
-    data class AlarmForm(val alarmId: Long? = null, val stationId: String? = null) : Destination
+    @Serializable data class SetAlarm(val stationId: String) : Destination
 
-    /**
-     * Add alarm and Edit alarm › Choose a station, with the station with [stationId] marked as the
-     * one chosen.
-     */
+    /** Alarms › Choose a station, with the station with [stationId] marked as the one chosen. */
     @Serializable data class AlarmStation(val stationId: String? = null) : Destination
 
     @Serializable data object Settings : Destination
@@ -161,9 +159,9 @@ sealed interface Destination : NavKey {
  * station › the form of a station to add; About › Open-source licences › a licence's text, which
  * About's Licence row also opens; History › a session's songs, and a recording's details, whichever
  * tab and station History shows; Now playing › a station's details; Stations › Genres, Countries
- * and Your stations; Alarms › Add alarm and Edit alarm › Choose a station; Stations › a full list,
- * also by way of Genres for a genre's and Countries for a country's. A page any page can open, as
- * Now playing, Settings, Add a station and Edit station, and the tabs' first pages, Tracks that Now
+ * and Your stations; Alarms and Set alarm › Choose a station; Stations › a full list, also by way
+ * of Genres for a genre's and Countries for a country's. A page any page can open, as Now playing,
+ * Settings, Set alarm, Add a station and Edit station, and the tabs' first pages, Tracks that Now
  * playing opens among them, are opened from none. A page brought up from further down the back
  * stack comes without the pages opened from it ([BackStackNavigator]).
  */
@@ -180,8 +178,7 @@ fun Destination.isOpenedFrom(page: Destination): Boolean =
         is Destination.StationForm ->
             if (stationId == null) page == Destination.AddStation
             else page == Destination.Sources || page == Destination.Settings
-        is Destination.AlarmForm -> page == Destination.Alarms
-        is Destination.AlarmStation -> page is Destination.AlarmForm || page == Destination.Alarms
+        is Destination.AlarmStation -> page == Destination.Alarms || page is Destination.SetAlarm
         Destination.Licences -> page == Destination.About
         is Destination.LicenceText -> page == Destination.Licences || page == Destination.About
         is Destination.Session,
@@ -199,6 +196,7 @@ fun Destination.isOpenedFrom(page: Destination): Boolean =
         is Destination.History,
         Destination.NowPlaying,
         Destination.Alarms,
+        is Destination.SetAlarm,
         Destination.Settings,
         Destination.AddStation,
         is Destination.EditStation,

@@ -22,7 +22,6 @@
     <string name="alarms_once_today">مرة واحدة، اليوم</string>
     <string name="alarms_once_tomorrow">مرة واحدة، غدًا</string>
 
-    <string name="alarms_days">الأيام</string>
     <string name="alarms_alarm">المنبّه</string>
     <string name="alarms_station">المحطة</string>
     <string name="alarms_choose_station">اختيار محطة</string>
@@ -44,17 +43,10 @@
     <string name="alarms_play_for">مدة التشغيل</string>
     <string name="alarms_play_until_stopped">إلى أن أوقفه</string>
     <string name="alarms_vibrate">الاهتزاز</string>
-    <string name="alarms_volume_note">تعمل المحطة بمستوى صوت المنبّه في هذا الجهاز.</string>
     <string name="alarms_try">تجربة</string>
-    <string name="alarms_try_detail">يرنّ بعد دقيقة واحدة، لتتمكن من التحقق منه والشاشة مطفأة.</string>
     <string name="alarms_trying">سيرنّ المنبّه بعد دقيقة واحدة. يمكنك إطفاء الشاشة.</string>
     <string name="alarms_save">حفظ</string>
-    <string name="alarms_discard_title">هل تريد تجاهل التغييرات؟</string>
-    <string name="alarms_discard_text">لن يتم حفظ تغييراتك على هذا المنبّه.</string>
-    <string name="alarms_discard">تجاهل</string>
-    <string name="alarms_delete">حذف المنبّه</string>
     <string name="alarms_deleted">تم حذف المنبّه</string>
-    <string name="alarms_form_unread">تعذر تحميل المنبّه</string>
     <string name="alarms_saved_in">تم ضبط المنبّه. سيرنّ بعد %1$s.</string>
     <string name="alarms_saved_at">تم ضبط المنبّه على %1$s</string>
     <string name="alarms_results">نتائج البحث</string>

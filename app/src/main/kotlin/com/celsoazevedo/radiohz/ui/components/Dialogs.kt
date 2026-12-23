@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.ui.components
 
 import android.icu.text.NumberFormat
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePickerSelectionMode
+import androidx.compose.material3.isInputValid
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,9 +32,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -186,6 +193,59 @@ fun NumberDialog(
             onKeyboardAction = { confirm() },
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
         )
+    }
+}
+
+/**
+ * A time of day, as a window: [title], marked as a heading, then Material's time input, starting at
+ * [hour]:[minute]; then Cancel, which calls [onDismiss], as Back and a tap outside do, and a button
+ * labelled [confirmLabel], which calls [onConfirm] with the time and is enabled only while what is
+ * typed is one: the time input shows the error, and keeps the last time that was one behind it. The
+ * window opens without the keyboard, and with the minutes chosen, so that touching the hour chooses
+ * it. The time is kept across rotation and when Android ends the app in the background. The page of
+ * alarms uses it.
+ */
+@Composable
+fun TimeDialog(
+    title: String,
+    hour: Int,
+    minute: Int,
+    confirmLabel: String,
+    onConfirm: (hour: Int, minute: Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val time = rememberTimePickerState(initialHour = hour, initialMinute = minute)
+    // Material's hour field, chosen at first, moves on to the minutes when it is touched while
+    // chosen, and what is typed for the hour would go into the minutes (Material 3 1.5.0,
+    // `TimeInputTransformation`). With the minutes chosen first, touching the hour chooses it.
+    remember(time) { time.also { it.selection = TimePickerSelectionMode.Minute } }
+    // Material's time input takes the focus as it is composed, which would raise the keyboard over
+    // the window as it opens: it can take it once it is there.
+    var there by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withFrameNanos {}
+        there = true
+    }
+    DialogFrame(
+        title = title,
+        onDismiss = onDismiss,
+        confirmButton = {
+            DialogButton(confirmLabel, { onConfirm(time.hour, time.minute) }, time.isInputValid)
+        },
+    ) {
+        Box(
+            // Into the window's own padding: on the narrowest phone, at 200% text, AM and PM would
+            // not fit beside the fields between it.
+            Modifier.layout { input, constraints ->
+                    val more = 12.dp.roundToPx()
+                    val wider = constraints.copy(maxWidth = constraints.maxWidth + 2 * more)
+                    val placed = input.measure(wider)
+                    layout(constraints.maxWidth, placed.height) { placed.place(-more, 0) }
+                }
+                .focusProperties { canFocus = there },
+        ) {
+            CentredTimeInput(time)
+        }
     }
 }
 

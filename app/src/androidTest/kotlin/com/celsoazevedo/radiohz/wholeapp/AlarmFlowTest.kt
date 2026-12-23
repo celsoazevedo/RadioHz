@@ -68,7 +68,9 @@ class AlarmFlowTest {
         app.shell("wm dismiss-keyguard")
     }
 
-    /** The menu's Alarms, Add alarm, a favourite and Save: the alarm is set, and the tab comes. */
+    /**
+     * The menu's Alarms, Add alarm, its time and a favourite: the alarm is set, and the tab comes.
+     */
     @Test
     fun theFirstAlarmMadeInTheAppIsSetAndBringsTheTab() {
         val station = app.givenStation(1, "Tone FM")
@@ -80,11 +82,9 @@ class AlarmFlowTest {
         compose.tapWhenShown(button(R.string.alarms_title))
         compose.showsPage(Destination.Alarms)
         compose.tapWhenShown(button(R.string.alarms_add))
-        compose.showsPage(Destination.AlarmForm())
-        compose.tapWhenShown(button(R.string.alarms_choose_station))
-        compose.tapWhenShown(hasText("Tone FM") and hasClickAction())
-        compose.showsPage(Destination.AlarmForm())
         compose.tapWhenShown(button(R.string.alarms_save))
+        compose.showsPage(Destination.AlarmStation())
+        compose.tapWhenShown(hasText("Tone FM") and hasClickAction())
 
         compose.showsPage(Destination.Alarms)
         val saved = runBlocking { alarms.alarms.first() }.single()

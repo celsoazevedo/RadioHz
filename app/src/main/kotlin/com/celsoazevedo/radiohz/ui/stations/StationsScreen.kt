@@ -110,7 +110,7 @@ fun StationsScreen(model: StationsViewModel, navigator: Navigator, modifier: Mod
     }
     val setAlarm = { station: Station ->
         model.openStored(station) {
-            navigator.navigate(Destination.AlarmForm(stationId = station.id))
+            navigator.navigate(Destination.SetAlarm(station.id))
         }
     }
     val text = rememberTextFieldState()

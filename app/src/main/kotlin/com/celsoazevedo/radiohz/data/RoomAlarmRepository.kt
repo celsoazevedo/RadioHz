@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.data
 
 import androidx.room.withTransaction
+import com.celsoazevedo.radiohz.data.db.AlarmEntity
 import com.celsoazevedo.radiohz.data.db.AlarmRow
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.StationEntity
@@ -41,11 +42,28 @@ internal class RoomAlarmRepository(
 
     override suspend fun savedLast(): Alarm? = dao.savedLast()?.toModel()
 
-    override suspend fun save(alarm: Alarm): Long = database.withTransaction {
+    override suspend fun save(alarm: Alarm): Long =
+        write(alarm.copy(snoozedUntil = null, snoozes = 0).toEntity(now()))
+
+    override suspend fun setTime(id: Long, hour: Int, minute: Int): Alarm? =
+        database.withTransaction {
+            val stored = dao.alarm(id)?.alarm?.toModel() ?: return@withTransaction null
+            save(stored.copy(hour = hour, minute = minute, on = true))
+            dao.alarm(id)?.alarm?.toModel()
+        }
+
+    override suspend fun change(id: Long, change: (Alarm) -> Alarm) = database.withTransaction {
+        val stored = dao.alarm(id)?.alarm ?: return@withTransaction
+        write(change(stored.toModel()).toEntity(stored.savedAt))
+        Unit
+    }
+
+    /** Writes [alarm], new or in place of the one with its ID, and returns its ID. */
+    private suspend fun write(alarm: AlarmEntity): Long = database.withTransaction {
         val stations = database.stationDao()
         stations.copyIcecastEntry(alarm.stationId)
         val before = dao.alarm(alarm.id)?.alarm?.stationId
-        val row = dao.upsert(alarm.copy(snoozedUntil = null, snoozes = 0).toEntity(now()))
+        val row = dao.upsert(alarm)
         if (before != null && before != alarm.stationId) {
             stations.deleteIfUnused(before, spare = stationInUse())
         }
