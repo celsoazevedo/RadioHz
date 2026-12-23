@@ -18,8 +18,8 @@ interface AlarmRepository {
     suspend fun alarm(id: Long): StationAlarm?
 
     /**
-     * The alarm saved or turned on last, whose choices a new one starts with, or null when there is
-     * none.
+     * The alarm saved, given a new time or turned on last, whose choices a new one starts with, or
+     * null when there is none.
      */
     suspend fun savedLast(): Alarm?
 
@@ -29,6 +29,20 @@ interface AlarmRepository {
      * stations, as a favourite's is.
      */
     suspend fun save(alarm: Alarm): Long
+
+    /**
+     * Has the alarm with [id] ring at [hour]:[minute], which turns it on and ends any snooze, as
+     * saving it does ([Alarm.savedAt]). Returns it, or null when there is none.
+     */
+    suspend fun setTime(id: Long, hour: Int, minute: Int): Alarm?
+
+    /**
+     * Gives the alarm with [id] the choices [change] makes of those stored, in one transaction, so
+     * that no change made at the same time is lost. It stays on, off, snoozed or ringing as it is,
+     * and is not counted as saved: what [snoozed] and [rang] tell of it still holds. A station from
+     * the Icecast directory is first copied, as by [save]. Does nothing when there is none.
+     */
+    suspend fun change(id: Long, change: (Alarm) -> Alarm)
 
     /**
      * Turns the alarm with [id] on or off, which ends any snooze. Turning it on counts as saving it

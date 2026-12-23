@@ -22,7 +22,6 @@
     <string name="alarms_once_today">एक बार, आज</string>
     <string name="alarms_once_tomorrow">एक बार, कल</string>
 
-    <string name="alarms_days">दिन</string>
     <string name="alarms_alarm">अलार्म</string>
     <string name="alarms_station">स्टेशन</string>
     <string name="alarms_choose_station">स्टेशन चुनें</string>
@@ -40,17 +39,10 @@
     <string name="alarms_play_for">कितनी देर चलाएं</string>
     <string name="alarms_play_until_stopped">जब तक मैं न रोकूं</string>
     <string name="alarms_vibrate">वाइब्रेट</string>
-    <string name="alarms_volume_note">स्टेशन इस डिवाइस के अलार्म वॉल्यूम पर चलता है।</string>
     <string name="alarms_try">आज़माएं</string>
-    <string name="alarms_try_detail">1 मिनट में बजेगा, ताकि आप इसे स्क्रीन बंद करके जांच सकें।</string>
     <string name="alarms_trying">अलार्म 1 मिनट में बजेगा। आप स्क्रीन बंद कर सकते हैं।</string>
     <string name="alarms_save">सेव करें</string>
-    <string name="alarms_discard_title">बदलाव छोड़ें?</string>
-    <string name="alarms_discard_text">इस अलार्म में किए गए आपके बदलाव सेव नहीं होंगे।</string>
-    <string name="alarms_discard">छोड़ें</string>
-    <string name="alarms_delete">अलार्म मिटाएं</string>
     <string name="alarms_deleted">अलार्म मिटा दिया गया</string>
-    <string name="alarms_form_unread">अलार्म लोड नहीं हो सका</string>
     <string name="alarms_saved_in">अलार्म सेट हो गया। यह %1$s में बजेगा।</string>
     <string name="alarms_saved_at">अलार्म %1$s के लिए सेट हो गया</string>
     <string name="alarms_results">खोज के नतीजे</string>

@@ -150,7 +150,7 @@ The words the app uses, and what they mean. Use these and no others for the same
 | Recording options | The page of the choices about how recordings are kept and saved: Keep recordings, Save recordings to, Recording limit, Recording format, Converted format, Bitrate | Opened from Settings' Recording group |
 | Recording limit | The longest one recording runs before it stops by itself, keeping its file: 6, 12, 24 or 48 hours, or No limit | Counts recorded audio, not pauses. "Recording stopped after 6 hours." when it is reached |
 | Sleep timer | Stops playback and recording after a set time, or at a time of day | Its sheet sets it "After" a length or "At a time", and "Turn off" turns it off |
-| Alarm | Plays a station at a time the user sets, once or on chosen days | "Set alarm" on a station, "Add alarm" and "Edit alarm" for its page. Not "wake-up", "timer" or "schedule" |
+| Alarm | Plays a station at a time the user sets, once or on chosen days | "Set alarm" on a station, "Add alarm" and "Edit alarm" for its time. Not "wake-up", "timer" or "schedule" |
 | Snooze | To stop a ringing alarm for some minutes, after which it rings again; also how long that is | "Snoozed until 07:10" |
 | Alarm sound | The device's own alarm sound, which rings when the station cannot | "this device's alarm sound" |
 | Theme | One of the nine colour sets | The Appearance heading is "Colour" |

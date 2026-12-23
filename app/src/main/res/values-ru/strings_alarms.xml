@@ -22,7 +22,6 @@
     <string name="alarms_once_today">Один раз, сегодня</string>
     <string name="alarms_once_tomorrow">Один раз, завтра</string>
 
-    <string name="alarms_days">Дни</string>
     <string name="alarms_alarm">Будильник</string>
     <string name="alarms_station">Станция</string>
     <string name="alarms_choose_station">Выберите станцию</string>
@@ -42,17 +41,10 @@
     <string name="alarms_play_for">Длительность воспроизведения</string>
     <string name="alarms_play_until_stopped">Пока я не остановлю</string>
     <string name="alarms_vibrate">Вибрация</string>
-    <string name="alarms_volume_note">Станция играет на громкости будильника этого устройства.</string>
     <string name="alarms_try">Проверить</string>
-    <string name="alarms_try_detail">Будильник зазвонит через 1 минуту, чтобы вы могли проверить его при выключенном экране.</string>
     <string name="alarms_trying">Будильник зазвонит через 1 минуту. Можно выключить экран.</string>
     <string name="alarms_save">Сохранить</string>
-    <string name="alarms_discard_title">Сбросить изменения?</string>
-    <string name="alarms_discard_text">Изменения этого будильника не будут сохранены.</string>
-    <string name="alarms_discard">Сбросить</string>
-    <string name="alarms_delete">Удалить будильник</string>
     <string name="alarms_deleted">Будильник удален</string>
-    <string name="alarms_form_unread">Не удалось загрузить будильник</string>
     <string name="alarms_saved_in">Будильник установлен. Он зазвонит через %1$s.</string>
     <string name="alarms_saved_at">Будильник установлен на %1$s</string>
     <string name="alarms_results">Результаты поиска</string>

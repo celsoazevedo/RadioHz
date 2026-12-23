@@ -26,64 +26,83 @@ What the user is promised, wherever the code for it is:
 | The app menu › Alarms, on every main page and in the player's menu | Alarms |
 | The shortcut Alarms, on a press and hold of the app's icon on the launcher | Alarms |
 | Android's own next alarm, on the lock screen, in the clock and in quick settings; a tap on "Missed alarm" | Alarms |
-| Set alarm, in Now playing's menu, in the press-and-hold menu of a station in Stations and in Favourites, and at the foot of the sleep timer's sheet | Add alarm, with the station chosen |
+| Set alarm, in Now playing's menu, in the press-and-hold menu of a station in Stations and in Favourites, and at the foot of the sleep timer's sheet | Alarms, asking for the time of a new alarm with the station |
 
-Set alarm opens Add alarm over the page shown, so that Back, and Save, return there. Android's own next alarm and "Missed alarm" open Alarms over the page the app shows, or over the start page. While an alarm's form is open, or Choose a station over it, they leave it there, and bring it back when another page is over it, so that its choices are not lost. The launcher's shortcut starts the app's pages afresh, on the start page with Alarms over it, as Android starts every shortcut of its kind: pages open then are closed, an unsaved form among them, and what plays goes on.
+Set alarm opens the page of alarms over the page shown, with a back button and [the time window](#the-time-window) open. Cancel goes back to the page shown at once; after Save the new alarm's card is open, and Back returns there. Android's own next alarm and "Missed alarm" open Alarms over the page the app shows, or over the start page; Choose a station, when it is open from Alarms, closes. The launcher's shortcut starts the app's pages afresh, on the start page with Alarms over it, as Android starts every shortcut of its kind: pages open then are closed, and what plays goes on. Every change of an alarm is stored as it is made, so none of these loses more than the time of a new alarm still waiting for its station.
 
 ## Alarms
 
-A page with the title "Alarms", and a back button, or, as a tab, the app menu as the other tabs have it. Its tab tapped while it shows scrolls it to its top. From the top:
+A page with the title "Alarms", and a back button, or, as a tab, the app menu as the other tabs have it. **Add alarm**, a plus, is in the header of both. Its tab tapped while it shows scrolls it to its top. From the top:
 
 1. When the next alarm rings: "Next alarm in 7 hrs, 12 mins", or, a day away or more, "Next alarm: Mon 28 Dec, 07:00". A snooze counts. An alarm for once that is ringing does not, since it is over once it has rung; with no other on, there is no line. With every alarm off, "All alarms are off". It is kept current as each minute begins.
 2. A card for each thing in the way of alarms ([What is in the way](#what-is-in-the-way)). While alarms are not allowed to ring at all, the first line is left out, since it would not be true.
-3. The alarms, one group ([design-system.md](../design-system.md#groups)), by time of day, then in the order they were added. Each row has the time, large; its days, as "Weekdays", "Mon and Thu", "Every day", "Once, today" or "Once, tomorrow" ("Once" while it is off), or "Snoozed until 07:10", or "Ringing now", in the accent colour in their place; its station's logo and name; and a switch. An alarm that is off is in the quieter colour. The weekend is that of the user's region.
-4. **Add alarm**, a tonal button with the alarm icon.
-
-| Action | Result |
-|---|---|
-| Tap an alarm | Opens Edit alarm |
-| Its switch | Turns it on or off at once. Turned on, it is followed as a saved one is ([After Save](#after-save)). Turned off, or on again, it is no longer snoozed |
-| Add alarm | Opens Add alarm |
+3. The alarms, a card each, by time of day, then in the order they were added.
 
 | State | What it shows |
 |---|---|
 | Reading | The loading indicator |
-| No alarms | "No alarms yet", "Wake up to a station at a time you choose.", and Add alarm |
+| No alarms | "No alarms yet", "Wake up to a station at a time you choose.", and Add alarm, a tonal button with the alarm icon |
 | Alarms that cannot be read | "Could not load alarms", with Retry |
-| A switch that cannot be saved | The switch stays as it was, and the snackbar says so |
+| A change that cannot be saved | The card shows the alarm as it is stored, and the snackbar says so |
 
-## Add alarm and Edit alarm
+### An alarm's card
 
-One form under two titles, with a back button. A new alarm starts with every choice of the alarm saved or turned on last, its station too, unless it was opened for a station; the first starts at 07:00, once, with no station. From the top:
+A tap on a card opens it where it is, with every choice inside. One card is open at a time: opening one closes the other. There is no Save: each choice is stored at once.
 
-1. **The time**: Material's time input, as the sleep timer's At a time has ([player.md](player.md#the-sleep-timer)), following the device's 12 or 24-hour setting. The form opens without the keyboard, and with the minutes chosen, so that touching the hour chooses it: Material's hour field moves on to the minutes when it is touched while chosen. While what is typed is not a time, such as 25 for the hour, Save and Try it are unavailable: the time input shows the error, and keeps the last time that was one.
-2. **Days**: seven round buttons, each with its day's letter, from the first day of the week where the user is, any number of them chosen. Under them, in words, when it rings, as in the list.
-3. **Alarm**, a group:
-   - **Station**, with its logo and name, or "Choose a station". Opens [Choose a station](#choose-a-station).
+**Closed**, it is for reading, but for its switch:
+
+- The time, large; the station's logo, small, and its name; and the switch. The name takes two lines at most, and goes under the time, with its logo, when its longest word does not fit beside it.
+- The seven days as letters, from the first day of the week where the user is, those it rings on in a circle. Beside them, or under them when there is no room, what the letters do not say: "Once, today" or "Once, tomorrow" ("Once" while it is off) with no day chosen; "Snoozed until 07:10", or "Ringing now", in the accent colour.
+- An arrow, which says that it opens.
+
+An alarm that is off is in the quieter colour, its logo dimmed.
+
+**Open**, from the top:
+
+1. **The time**, which opens [the time window](#the-time-window); an arrow that points up; and the switch. A tap on the rest of this line closes the card.
+2. **The days**: seven round buttons, each with its day's letter, from the first day of the week, any number of them chosen. Under them, in words, when it rings: "Weekdays", "Mon and Thu", "Every day", "Once, tomorrow", or the snooze's end or "Ringing now" in their place. The weekend is that of the user's region.
+3. **Station**, with its logo and name. Opens [Choose a station](#choose-a-station).
+4. The other choices, as chips, each with its icon, its name and what is chosen, as "Snooze 10 mins". A tap on one of the first four opens its window, the shared `ChoiceDialog`, where a choice sets it and closes the window:
    - **Snooze**: 5, 10, 15, 20 or 30 minutes. 10 at first.
    - **Snooze at most**: Once, 3 times, 5 times or No limit. No limit at first.
    - **Volume rises over**: Off, 30 seconds, 1 minute or 5 minutes. 1 minute at first.
    - **Play for**: 15 minutes, 30 minutes, 1 hour, 2 hours or Until I stop it. 30 minutes at first.
-   - **Vibrate**, a switch, off at first.
-4. "The station plays at this device's alarm volume.", and the cards for a low alarm volume and for Do Not Disturb when they apply ([What is in the way](#what-is-in-the-way)).
-5. **Try it**, once a station is chosen: rings the alarm as the form shows it one minute later, saved or not, so that the user can check it with the screen off. Nothing of it is kept. A message says that it is coming. It needs the permission for alarms, and asks for it when it is missing.
-6. **Save**, at the page's foot, enabled once a station is chosen.
-7. **Delete alarm**, on Edit alarm, in the error colour under Save. It deletes at once and goes back, and "Alarm deleted" offers Undo, which puts the alarm back as it was.
+   - **Vibrate**, which a tap turns on and off, with a tick while it is on. Off at first.
+5. **Delete**, in the error colour. It deletes at once, and "Alarm deleted" offers Undo, which puts the alarm back as it was.
+6. **Try it**: rings the alarm one minute later, on or off, so that the user can check it with the screen off. A message says that it is coming. It needs the permission for alarms, and asks for it when it is missing.
 
-The windows of Snooze, Snooze at most, Volume rises over and Play for are the shared `ChoiceDialog`: a choice sets it and closes the window.
+The card open, a window open and what it asks for stay through a rotation, and come back after Android ends the app in the background. A card that opens, or takes another place with its new time, is scrolled into view.
 
-Back, and the page's back button, leave without saving. When a choice or the time differs from what the form started with, they ask first: "Discard changes?", "Your changes to this alarm will not be saved.", with Cancel and Discard. Choosing a tab leaves without asking. What is chosen stays through a rotation and comes back after Android ends the app in the background. An alarm that cannot be read shows "Could not load the alarm", with Retry.
+### What a change does
 
-### After Save
+| Change | The alarm |
+|---|---|
+| A new time | Is turned on, its snooze over, and [what follows](#after-an-alarm-is-set) follows. The time it had already, chosen again, changes nothing |
+| Its switch | Is turned on or off at once, its snooze over. Turned on, what follows follows |
+| Its days, station or any other choice | Stays on, off or snoozed as it is: a tap on a day never turns off an alarm that is snoozed. Nothing is said |
 
-Save stores the alarm, turned on whatever it was before, with any snooze over, and goes back. A save that fails says so in the snackbar, and the page stays open with everything in it. Then, on whichever page shows:
+An alarm given a new time, or turned on, while it rings is a new alarm from then on: ending the ringing leaves it on, and Alarms gives its days and counts its next time again. With any other change it goes on ringing as it began, with the choices it had then, and Snooze stays offered; the change counts from the next time it rings at its own time. One left with no day, though, is an alarm for once, and turns off once the ringing is over.
+
+Taps in quick succession each count: a change is made to the alarm as it is stored, not as the card last showed it.
+
+## Add alarm and Set alarm
+
+Both ask for the time first, in [the time window](#the-time-window). It starts at the time of the alarm set last, by adding it, giving it a new time or turning it on; the first starts at 07:00. Save adds the alarm, on, with every other choice of the alarm set last; the first rings once. Its station is that of the alarm set last or, for Set alarm, the one whose menu was used. Its card opens, scrolled into view, for the rest to be changed there, and [what follows](#after-an-alarm-is-set) follows.
+
+With no alarm to take a station from, Save opens [Choose a station](#choose-a-station), and the station chosen there adds the alarm. Cancel in the window, or Back from Choose a station, adds nothing.
+
+### The time window
+
+"Add alarm", or "Edit alarm" for one there is, with Cancel and Save. It has Material's time input, as the sleep timer's At a time has ([player.md](player.md#the-sleep-timer)), following the device's 12 or 24-hour setting. It opens without the keyboard, and with the minutes chosen, so that touching the hour chooses it: Material's hour field moves on to the minutes when it is touched while chosen. While what is typed is not a time, such as 25 for the hour, Save is unavailable: the time input shows the error.
+
+### After an alarm is set
+
+After an alarm is added, given a new time or turned on, on whichever page shows:
 
 1. Any permission needed is asked for ([Permissions](#permissions)).
 2. The snackbar says when it rings: "Alarm set. It rings in 7 hrs, 12 mins.", or "Alarm set for Mon 28 Dec, 07:00" a day away or more. If alarms are still not allowed, "Your alarms cannot ring" takes its place, so that the app never promises an alarm that will not come.
 
-An alarm saved, or turned on, while it rings is a new alarm from then on: ending the ringing leaves it on, and Alarms gives its days and counts its next time again.
-
-A page still takes taps as it leaves the screen, so a second tap does nothing: Save adds one alarm, Delete alarm deletes and nothing more, and a station tapped twice leaves the form open. The window for a permission comes 400 ms after what it follows, so that a second tap neither refuses it nor answers it unread.
+A window or a page still takes taps as it leaves the screen, so a second tap does nothing: Save adds one alarm, and a station tapped twice is chosen once. The window for a permission comes 400 ms after what it follows, so that a second tap neither refuses it nor answers it unread.
 
 ### Choose a station
 
@@ -97,9 +116,9 @@ Each is asked for only when it is needed, after a window that says why in a few 
 
 | Permission | When | Without it |
 |---|---|---|
-| Alarms & reminders (Android 12 and later) | An alarm is saved or turned on, or Try it is tapped | No alarm rings |
-| Notifications (Android 13 and later) | After the first alarm is saved | No Snooze and Stop outside the app, nothing over the lock screen, no "Missed alarm" |
-| Full-screen notifications (Android 14 and later) | After the first alarm is saved | The ringing alarm does not open over the lock screen |
+| Alarms & reminders (Android 12 and later) | An alarm is added, given a new time or turned on, or Try it is tapped | No alarm rings |
+| Notifications (Android 13 and later) | After the first alarm is added | No Snooze and Stop outside the app, nothing over the lock screen, no "Missed alarm" |
+| Full-screen notifications (Android 14 and later) | After the first alarm is added | The ringing alarm does not open over the lock screen |
 
 The two that an alarm can ring without are asked for once, after the first alarm; the page of alarms says what is missing from then on.
 
@@ -124,7 +143,7 @@ A device without the page for one opens the app's own page in Android's settings
 
 The same three choices everywhere, the notification included:
 
-- **Snooze** stops the sound, and the alarm rings again after its snooze. Not offered once it has been snoozed as often as Snooze at most allows, for Try it, nor for an alarm changed as it rings: its snooze would show nowhere, and could not be turned off.
+- **Snooze** stops the sound, and the alarm rings again after its snooze. Not offered once it has been snoozed as often as Snooze at most allows, for Try it, nor for an alarm given a new time, turned off or deleted as it rings: its snooze would show nowhere, and could not be turned off.
 - **Stop** ends the alarm and the station with it.
 - **Keep listening** ends the alarm and leaves the station playing as usual, at the media volume. Offered while the station plays, not while the device's alarm sound does.
 
@@ -159,33 +178,39 @@ While the device is in use Android shows the alarm's notification at the top of 
 
 | Window | What changes |
 |---|---|
-| All | Alarms, the form and Choose a station are one column across the page, as Settings' pages are. The day buttons are no further apart than on a phone |
+| All | Alarms and Choose a station are one column across the page, as Settings' pages are. The day buttons are no further apart than on a phone |
 | Short, for the ringing page (under 480 dp tall and wider than tall) | Snooze and Stop beside the time and the station's card, each side scrolling when it does not fit, with the sky and no sun, moon or cloud |
 
 ## Accessibility
 
-- An alarm's row reads as one item, its time, its days and its station, and says that a tap edits it. Its switch is a control of its own, named by the time: "Alarm at 07:00".
+- A closed card reads as one item, its time, its station, its days in words, and that it is snoozed or rings; it says that it is closed, and that a tap edits it. Its switch is a control of its own, named by the time: "Alarm at 07:00".
+- An open card says so on its top line, named by the time too, which closes it. The time is a control of its own there, and so is everything under it.
 - The day buttons read their days in full ("Monday"), and whether each is chosen; they change shape as well as colour when chosen.
-- Lengths are read in full: "10 minutes", not "10 mins".
+- Lengths are read in full, on the chips too: "10 minutes", not "10 mins".
 - The ringing page is named by its title as it opens. What plays, on the page and in the bar, is a polite live region, so that the station failing is said. The song is not: it would talk over the alarm.
-- Every button is at least 48 dp tall, and the ringing page's two main ones 96 dp. Stop needs no dragging: a second tap stops too, and a screen reader or a switch stops with one press of a plain button "Stop". The time and all text keep their contrast on every sky. At 200% text the ringing page scrolls, and the bar's buttons go to another line.
-- Right to left, the rows and the bar mirror. The hour stays on the left of the minute, as Material has it.
+- Every button and chip is a target at least 48 dp tall, and the ringing page's two main ones 96 dp. Stop needs no dragging: a second tap stops too, and a screen reader or a switch stops with one press of a plain button "Stop". The time and all text keep their contrast on every sky. At 200% text a card's parts go to further lines, and no word is cut; the ringing page scrolls, and the bar's buttons go to another line.
+- Right to left, the cards and the bar mirror. The hour stays on the left of the minute, as Material has it.
 
 ## Motion
 
 | Change | Transition |
 |---|---|
 | Pages opening and closing, states of the list | As everywhere ([design-system.md](../design-system.md#motion)) |
+| A card opening or closing alone | Its room is there at once; its content fades in once the cards below have moved, by the list's own move |
+| A card opening as another closes | Both rooms change on one spring, so that the cards move with them and never apart (`Motion.openInStep`, `Motion.closeInStep`) |
+| A card's colour, and its station and arrow changing places | They fade (`Motion.effects`, `Motion.fastEffects`) |
+| An alarm added or deleted, or taking another place with its time | The cards move apart or together (`Modifier.movesInTheList`); the open one is scrolled into view (`Motion.spatial`) |
 | The bar coming and going | It opens and closes its room, the page moving with its edge (`Motion.expand`, `Motion.collapse`) |
-| A switch, a day, the windows, the snackbar | Material's own |
+| A switch, a day, Vibrate, the windows, the snackbar | Material's own |
 | The sun and the moon of the ringing page | Evenly, over what is left of the time the volume takes to rise (`Motion.withTheVolume`) |
 | Stop, let go too soon | Back to the middle at `Motion.spatial`; its colours change at `Motion.fastEffects` |
 
 ## How it is built
 
-- `AlarmsEntries.kt` registers `Alarms`, `AlarmForm` and `AlarmStation` ([architecture.md](../architecture.md#navigation)). The station chosen goes back to the form through `StationChoice`, which the entries share: the form, under the page that chooses, takes it once it shows again.
-- `AlarmsFrame` is the frame's part: the windows before the permissions, the messages, and the check at each opening. Its view model lives as long as the activity, so that what follows Save outlasts the form. It hears of an import from the backups' own outcomes.
-- The form keeps its choices in its saved state as JSON, as the stations' filters are kept, so that another version of the app can read them.
+- `AlarmsEntries.kt` registers `Alarms`, `SetAlarm` and `AlarmStation` ([architecture.md](../architecture.md#navigation)). `SetAlarm` is the same page (`AlarmsScreen`) under a key of its own, as Alarms may be a tab further down the back stack, where Back would not return to the page the user was on. The station chosen goes back through `StationChoice`, which the entries share: the page under the one that chooses takes it once it shows again.
+- `AlarmCard.kt` draws a card, closed and open. Each change goes to `AlarmsViewModel` as what to do to an alarm, and to `AlarmRepository.change`, which does it to the one stored, in one transaction; a new time goes by `setTime` ([data.md](../data.md#alarms)).
+- `AlarmsFrame` is the frame's part: the windows before the permissions, the messages, and the check at each opening. Its view model lives as long as the activity, so that what follows a new alarm outlasts the page. It hears of an import from the backups' own outcomes.
+- The view model keeps in its saved state the ID of the card open and, as JSON, what the time window and Choose a station were opened for. What another version of the app left there and cannot be read is taken for nothing.
 - The pages set, try and end alarms only through `AlarmControls` (`playback`), and keep them only through `AlarmRepository` (`data`).
 - `Sky` (`RingingSky.kt`) holds the skies' colours, the only ones in the app that no theme gives; `RingingScreenTest` checks their contrast.
 - `RingingActivity` is opened only by the app's own notification: it is not exported. It is a task of its own (`singleInstance`, with no affinity). `MainActivity` is `singleTop`, so that `SHOW_ALARMS` reaches the app as it is while it is in front.

@@ -22,7 +22,6 @@
     <string name="alarms_once_today">Uma vez, hoje</string>
     <string name="alarms_once_tomorrow">Uma vez, amanhã</string>
 
-    <string name="alarms_days">Dias</string>
     <string name="alarms_alarm">Alarme</string>
     <string name="alarms_station">Estação</string>
     <string name="alarms_choose_station">Escolha uma estação</string>
@@ -43,17 +42,10 @@
     <string name="alarms_play_for">Tocar por</string>
     <string name="alarms_play_until_stopped">Até eu parar</string>
     <string name="alarms_vibrate">Vibrar</string>
-    <string name="alarms_volume_note">A estação toca no volume de alarme deste dispositivo.</string>
     <string name="alarms_try">Testar</string>
-    <string name="alarms_try_detail">Toca em 1 minuto, para que você possa verificar com a tela desligada.</string>
     <string name="alarms_trying">O alarme toca em 1 minuto. Você pode desligar a tela.</string>
     <string name="alarms_save">Salvar</string>
-    <string name="alarms_discard_title">Descartar alterações?</string>
-    <string name="alarms_discard_text">As alterações neste alarme não serão salvas.</string>
-    <string name="alarms_discard">Descartar</string>
-    <string name="alarms_delete">Excluir alarme</string>
     <string name="alarms_deleted">Alarme excluído</string>
-    <string name="alarms_form_unread">Não foi possível carregar o alarme</string>
     <string name="alarms_saved_in">Alarme definido. Ele toca em %1$s.</string>
     <string name="alarms_saved_at">Alarme definido para %1$s</string>
     <string name="alarms_results">Resultados da busca</string>

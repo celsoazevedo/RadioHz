@@ -742,7 +742,7 @@ private fun LazyGridItemScope.FavouriteItem(
                         },
                         MenuEntry(stringResource(R.string.alarms_set), R.drawable.ic_alarm) {
                             onMenu(false)
-                            navigator.navigate(Destination.AlarmForm(stationId = station.id))
+                            navigator.navigate(Destination.SetAlarm(station.id))
                         },
                         MenuEntry(
                             stringResource(R.string.favourites_reorder),

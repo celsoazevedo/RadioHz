@@ -45,18 +45,19 @@ import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
- * The station chosen on Choose a station, held between it and the form it was opened from, which
- * takes it as it shows again. A page under another is not on screen, so it cannot be told at once.
+ * The station chosen on Choose a station, held between it and the page of alarms it was opened
+ * from, which takes it as it shows again. A page under another is not on screen, so it cannot be
+ * told at once.
  */
 class StationChoice {
     var stationId by mutableStateOf<String?>(null)
 }
 
 /**
- * Choose a station (docs/features/alarms.md), from the form's Station row: a search bar, then the
- * favourites and the stations the user added, those whose names hold what is typed, and, once
- * enough is typed, what the directories find. The station of [destination] is ticked. A tap
- * chooses, goes back and plays nothing.
+ * Choose a station (docs/features/alarms.md), from an alarm's station, or for a new alarm: a search
+ * bar, then the favourites and the stations the user added, those whose names hold what is typed,
+ * and, once enough is typed, what the directories find. The station of [destination] is ticked. A
+ * tap chooses, goes back and plays nothing.
  */
 @Composable
 fun AlarmStationScreen(
@@ -80,7 +81,8 @@ fun AlarmStationScreen(
             LaunchedEffect(query) { model.onTextChange(query) }
             Stations(state, query, model, destination.stationId, padding) { station ->
                 model.choose(station) {
-                    // A page still takes taps as it leaves: a second one would close the form.
+                    // A page still takes taps as it leaves: a second one would close the page under
+                    // it.
                     if (place.onTop) {
                         choice.stationId = it
                         navigator.back()

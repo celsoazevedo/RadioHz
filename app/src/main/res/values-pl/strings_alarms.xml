@@ -23,7 +23,6 @@
     <string name="alarms_once_today">Jednorazowo, dzisiaj</string>
     <string name="alarms_once_tomorrow">Jednorazowo, jutro</string>
 
-    <string name="alarms_days">Dni</string>
     <string name="alarms_alarm">Alarm</string>
     <string name="alarms_station">Stacja</string>
     <string name="alarms_choose_station">Wybierz stację</string>
@@ -43,17 +42,10 @@
     <string name="alarms_play_for">Czas odtwarzania</string>
     <string name="alarms_play_until_stopped">Do zatrzymania</string>
     <string name="alarms_vibrate">Wibracje</string>
-    <string name="alarms_volume_note">Stacja jest odtwarzana z głośnością alarmu ustawioną na tym urządzeniu.</string>
     <string name="alarms_try">Wypróbuj</string>
-    <string name="alarms_try_detail">Alarm zadzwoni za 1 minutę, aby można go było sprawdzić przy wyłączonym ekranie.</string>
     <string name="alarms_trying">Alarm zadzwoni za 1 minutę. Można wyłączyć ekran.</string>
     <string name="alarms_save">Zapisz</string>
-    <string name="alarms_discard_title">Odrzucić zmiany?</string>
-    <string name="alarms_discard_text">Zmiany w tym alarmie nie zostaną zapisane.</string>
-    <string name="alarms_discard">Odrzuć</string>
-    <string name="alarms_delete">Usuń alarm</string>
     <string name="alarms_deleted">Alarm usunięty</string>
-    <string name="alarms_form_unread">Nie udało się wczytać alarmu</string>
     <string name="alarms_saved_in">Alarm ustawiony. Zadzwoni za %1$s.</string>
     <string name="alarms_saved_at">Alarm ustawiony na %1$s</string>
     <string name="alarms_results">Wyniki wyszukiwania</string>

@@ -22,7 +22,6 @@
     <string name="alarms_once_today">פעם אחת, היום</string>
     <string name="alarms_once_tomorrow">פעם אחת, מחר</string>
 
-    <string name="alarms_days">ימים</string>
     <string name="alarms_alarm">שעון מעורר</string>
     <string name="alarms_station">תחנה</string>
     <string name="alarms_choose_station">בחירת תחנה</string>
@@ -41,17 +40,10 @@
     <string name="alarms_play_for">משך ההשמעה</string>
     <string name="alarms_play_until_stopped">עד לעצירה ידנית</string>
     <string name="alarms_vibrate">רטט</string>
-    <string name="alarms_volume_note">התחנה מושמעת בעוצמת הקול של השעון המעורר במכשיר הזה.</string>
     <string name="alarms_try">הפעלת ניסיון</string>
-    <string name="alarms_try_detail">יצלצל בעוד דקה, כדי שאפשר יהיה לבדוק אותו כשהמסך כבוי.</string>
     <string name="alarms_trying">השעון המעורר יצלצל בעוד דקה. אפשר לכבות את המסך.</string>
     <string name="alarms_save">שמירה</string>
-    <string name="alarms_discard_title">להתעלם מהשינויים?</string>
-    <string name="alarms_discard_text">השינויים בשעון המעורר הזה לא יישמרו.</string>
-    <string name="alarms_discard">לא לשמור</string>
-    <string name="alarms_delete">מחיקת השעון המעורר</string>
     <string name="alarms_deleted">השעון המעורר נמחק</string>
-    <string name="alarms_form_unread">לא ניתן היה לטעון את השעון המעורר</string>
     <string name="alarms_saved_in">השעון המעורר הוגדר. הוא יצלצל בעוד %1$s.</string>
     <string name="alarms_saved_at">השעון המעורר הוגדר: %1$s</string>
     <string name="alarms_results">תוצאות החיפוש</string>

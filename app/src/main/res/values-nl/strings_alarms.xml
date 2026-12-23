@@ -22,7 +22,6 @@
     <string name="alarms_once_today">Eenmalig, vandaag</string>
     <string name="alarms_once_tomorrow">Eenmalig, morgen</string>
 
-    <string name="alarms_days">Dagen</string>
     <string name="alarms_alarm">Wekker</string>
     <string name="alarms_station">Zender</string>
     <string name="alarms_choose_station">Een zender kiezen</string>
@@ -40,17 +39,10 @@
     <string name="alarms_play_for">Afspeelduur</string>
     <string name="alarms_play_until_stopped">Totdat ik stop</string>
     <string name="alarms_vibrate">Trillen</string>
-    <string name="alarms_volume_note">De zender speelt op het wekkervolume van dit apparaat.</string>
     <string name="alarms_try">Uitproberen</string>
-    <string name="alarms_try_detail">Gaat over 1 minuut af, zodat u de wekker kunt controleren met het scherm uit.</string>
     <string name="alarms_trying">De wekker gaat over 1 minuut af. U kunt het scherm uitschakelen.</string>
     <string name="alarms_save">Opslaan</string>
-    <string name="alarms_discard_title">Wijzigingen negeren?</string>
-    <string name="alarms_discard_text">Uw wijzigingen aan deze wekker worden niet opgeslagen.</string>
-    <string name="alarms_discard">Negeren</string>
-    <string name="alarms_delete">Wekker verwijderen</string>
     <string name="alarms_deleted">Wekker verwijderd</string>
-    <string name="alarms_form_unread">Kan de wekker niet laden</string>
     <string name="alarms_saved_in">Wekker ingesteld. Hij gaat over %1$s af.</string>
     <string name="alarms_saved_at">Wekker ingesteld voor %1$s</string>
     <string name="alarms_results">Zoekresultaten</string>

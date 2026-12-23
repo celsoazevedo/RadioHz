@@ -22,7 +22,6 @@
     <string name="alarms_once_today">یک بار، امروز</string>
     <string name="alarms_once_tomorrow">یک بار، فردا</string>
 
-    <string name="alarms_days">روزها</string>
     <string name="alarms_alarm">زنگ</string>
     <string name="alarms_station">ایستگاه</string>
     <string name="alarms_choose_station">انتخاب ایستگاه</string>
@@ -40,17 +39,10 @@
     <string name="alarms_play_for">مدت پخش</string>
     <string name="alarms_play_until_stopped">تا زمانی که آن را متوقف کنم</string>
     <string name="alarms_vibrate">لرزش</string>
-    <string name="alarms_volume_note">ایستگاه با بلندی صدای زنگ ساعت این دستگاه پخش می‌شود.</string>
     <string name="alarms_try">امتحان کردن</string>
-    <string name="alarms_try_detail">یک دقیقه دیگر زنگ می‌زند تا بتوانید آن را با صفحه خاموش بررسی کنید.</string>
     <string name="alarms_trying">زنگ یک دقیقه دیگر به صدا درمی‌آید. می‌توانید صفحه را خاموش کنید.</string>
     <string name="alarms_save">ذخیره</string>
-    <string name="alarms_discard_title">از تغییرات صرف‌نظر شود؟</string>
-    <string name="alarms_discard_text">تغییرات شما در این زنگ ذخیره نمی‌شود.</string>
-    <string name="alarms_discard">صرف‌نظر</string>
-    <string name="alarms_delete">حذف زنگ</string>
     <string name="alarms_deleted">زنگ حذف شد</string>
-    <string name="alarms_form_unread">زنگ بارگیری نشد</string>
     <string name="alarms_saved_in">زنگ تنظیم شد. %1$s دیگر به صدا درمی‌آید.</string>
     <string name="alarms_saved_at">زنگ برای %1$s تنظیم شد</string>
     <string name="alarms_results">نتایج جستجو</string>

@@ -22,7 +22,6 @@
     <string name="alarms_once_today">Einmalig, heute</string>
     <string name="alarms_once_tomorrow">Einmalig, morgen</string>
 
-    <string name="alarms_days">Tage</string>
     <string name="alarms_alarm">Wecker</string>
     <string name="alarms_station">Sender</string>
     <string name="alarms_choose_station">Sender wählen</string>
@@ -40,17 +39,10 @@
     <string name="alarms_play_for">Wiedergabedauer</string>
     <string name="alarms_play_until_stopped">Bis ich ihn beende</string>
     <string name="alarms_vibrate">Vibrieren</string>
-    <string name="alarms_volume_note">Der Sender wird mit der Weckerlautstärke dieses Geräts abgespielt.</string>
     <string name="alarms_try">Testen</string>
-    <string name="alarms_try_detail">Klingelt in 1 Minute, sodass Sie den Wecker bei ausgeschaltetem Bildschirm prüfen können.</string>
     <string name="alarms_trying">Der Wecker klingelt in 1 Minute. Sie können den Bildschirm ausschalten.</string>
     <string name="alarms_save">Speichern</string>
-    <string name="alarms_discard_title">Änderungen verwerfen?</string>
-    <string name="alarms_discard_text">Ihre Änderungen an diesem Wecker werden nicht gespeichert.</string>
-    <string name="alarms_discard">Verwerfen</string>
-    <string name="alarms_delete">Wecker löschen</string>
     <string name="alarms_deleted">Wecker gelöscht</string>
-    <string name="alarms_form_unread">Der Wecker konnte nicht geladen werden</string>
     <string name="alarms_saved_in">Wecker gestellt, klingelt in %1$s</string>
     <string name="alarms_saved_at">Wecker gestellt für %1$s</string>
     <string name="alarms_results">Suchergebnisse</string>

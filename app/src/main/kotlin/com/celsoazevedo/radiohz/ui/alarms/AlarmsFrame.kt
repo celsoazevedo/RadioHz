@@ -71,8 +71,8 @@ enum class AlarmPermission(val title: Int, val text: Int) {
 /** A message about alarms, shown on whichever page is open. */
 sealed interface AlarmNotice {
     /**
-     * [alarm] was saved or turned on, and rings at [rings]. Shown again after the app was left, it
-     * still speaks of that ring, and says nothing once the time has passed.
+     * [alarm] was added, given a new time or turned on, and rings at [rings]. Shown again after the
+     * app was left, it still speaks of that ring, and says nothing once the time has passed.
      */
     data class Set(val alarm: Alarm, val rings: ZonedDateTime?) : AlarmNotice
 
@@ -94,7 +94,7 @@ data class AlarmsFrameState(
 )
 
 /**
- * The frame's part of alarms (docs/features/alarms.md): what follows an alarm that is saved, turned
+ * The frame's part of alarms (docs/features/alarms.md): what follows an alarm that is set, turned
  * on, tried or deleted, whose page may have gone by then, and the check, each time the app opens
  * and after an import or Undo brings alarms, that those which are on can ring. It also makes Alarms
  * a tab once there is an alarm, unless the user has chosen whether it is. The frame keeps one for
@@ -117,8 +117,9 @@ class AlarmsFrameViewModel(
     private val mutableSetAnew = MutableStateFlow<Long?>(null)
 
     /**
-     * The ID of the alarm that rings, once the user has saved it or turned it on since: a new alarm
-     * from then on, which rings at its next time whatever becomes of the ringing. Null otherwise.
+     * The ID of the alarm that rings, once the user has given it a new time or turned it on since:
+     * a new alarm from then on, which rings at its next time whatever becomes of the ringing. Null
+     * otherwise.
      */
     val setAnew: StateFlow<Long?> = mutableSetAnew.asStateFlow()
 
@@ -129,7 +130,7 @@ class AlarmsFrameViewModel(
                 .distinctUntilChanged()
                 .collect { mutableSetAnew.value = null }
         }
-        // From whatever brings the first alarm, the form or a backup. A tab that cannot be decided
+        // From whatever brings the first alarm, the user or a backup. A tab that cannot be decided
         // now, as when the device's storage fails, is once the app opens again.
         viewModelScope.launch {
             combine(settings.settings, alarms.alarms) { settings, alarms ->
@@ -158,8 +159,9 @@ class AlarmsFrameViewModel(
     }
 
     /**
-     * [alarm] was saved or turned on. Asks for the permission alarms cannot do without while it is
-     * missing, and, after the user's [first] alarm, for the two they can; then says when it rings.
+     * [alarm] was added, given a new time or turned on. Asks for the permission alarms cannot do
+     * without while it is missing, and, after the user's [first] alarm, for the two they can; then
+     * says when it rings.
      */
     fun set(alarm: Alarm, first: Boolean = false) {
         if (alarm.id == controls.ringing.value.realId) mutableSetAnew.value = alarm.id
@@ -310,8 +312,9 @@ fun AlarmsFrame(model: AlarmsFrameViewModel, snackbars: SnackbarHostState, onAla
         }
     val asking = state.asking.firstOrNull()
     if (asking != null) {
-        // Each window comes once a second tap has gone by, on Save or on the window before it,
-        // which would answer it unread; and with the app in front, not behind Android's settings.
+        // Each window comes once a second tap has gone by, on what it follows or on the window
+        // before it, which would answer it unread; and with the app in front, not behind Android's
+        // settings.
         var due by remember(asking) { mutableStateOf(false) }
         val lifecycle = LocalLifecycleOwner.current.lifecycle
         LaunchedEffect(asking, lifecycle) {

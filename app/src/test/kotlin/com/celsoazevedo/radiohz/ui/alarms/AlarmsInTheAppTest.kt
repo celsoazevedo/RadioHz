@@ -9,7 +9,6 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -19,7 +18,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.BackupType
@@ -62,77 +60,24 @@ class AlarmsInTheAppTest {
     private val asked = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     @Test
-    fun twoTapsOnAStationLeaveTheFormOpenWithIt() {
-        openForm()
-        tap("Choose a station")
+    fun twoTapsOnAStationAddOneAlarmAndLeaveThePageOpen() {
+        addAlarm()
 
         tapTwice(station.name)
 
-        page(Destination.AlarmForm()).assertIsDisplayed()
-        compose.onNodeWithText(station.name).assertIsDisplayed()
+        assertEquals(1, graph.alarms.current.value.size)
+        page(Destination.Alarms).assertIsDisplayed()
     }
 
+    /** Back from Choose a station, once however often it is tapped, adds nothing. */
     @Test
-    fun twoTapsOnBackLeaveOnePage() {
-        openForm()
-        tap("Choose a station")
+    fun twoTapsOnBackLeaveOnePageAndAddNothing() {
+        addAlarm()
 
         tapTwice(compose.onNode(hasContentDescription("Back")), after = 100)
 
-        page(Destination.AlarmForm()).assertIsDisplayed()
-    }
-
-    @Test
-    fun backFromAFormWithNothingChangedLeavesAtOnce() {
-        openForm()
-
-        compose.onNode(hasContentDescription("Back")).performClick()
-        compose.waitForIdle()
-
-        page(Destination.Alarms).assertIsDisplayed()
-    }
-
-    /** The header's back button and the device's Back alike; Cancel stays, Discard leaves. */
-    @Test
-    fun backFromAFormWithAChangeAsksFirst() {
-        openForm()
-        tap("Vibrate")
-
-        compose.onNode(hasContentDescription("Back")).performClick()
-        window("Discard changes?")
-        compose.onNodeWithText("Cancel").performClick()
-        compose.waitForIdle()
-        page(Destination.AlarmForm()).assertIsDisplayed()
-
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        window("Discard changes?")
-        compose.onNodeWithText("Discard").performClick()
-        compose.waitForIdle()
-
         page(Destination.Alarms).assertIsDisplayed()
         assertEquals(emptyList<Alarm>(), graph.alarms.current.value)
-    }
-
-    @Test
-    fun backFromAFormWithAnotherTimeAsksFirst() {
-        openForm()
-        compose.onNode(hasSetTextAction() and hasText("07")).performTextReplacement("08")
-
-        compose.onNode(hasContentDescription("Back")).performClick()
-
-        window("Discard changes?")
-    }
-
-    @Test
-    fun twoTapsOnSaveAddOneAlarm() {
-        openForm()
-        tap("Choose a station")
-        tap(station.name)
-
-        tapTwice("Save", after = 32)
-
-        assertEquals(1, graph.alarms.current.value.size)
-        page(Destination.Alarms).assertIsDisplayed()
     }
 
     /**
@@ -143,11 +88,9 @@ class AlarmsInTheAppTest {
     fun eachPermissionWindowComesAfterASecondTapHasGoneBy() {
         graph.alarmControls.obstacles =
             setOf(AlarmObstacle.NotAllowed, AlarmObstacle.NoNotifications)
-        openForm()
-        tap("Choose a station")
-        tap(station.name)
+        addAlarm()
 
-        tapTwice("Save")
+        tapTwice(station.name)
         window("Allow alarms")
         compose.mainClock.autoAdvance = false
         compose.onNodeWithText("Cancel").performClick()
@@ -172,17 +115,6 @@ class AlarmsInTheAppTest {
         }
 
         compose.waitUntil(30_000) { shows("Your alarms cannot ring") }
-    }
-
-    /** Asked for from outside the app, Alarms does not take the form's choices with it. */
-    @Test
-    fun alarmsAskedForOverAFormLeavesTheFormOpen() {
-        openForm()
-
-        asked.tryEmit(Unit)
-        compose.waitForIdle()
-
-        page(Destination.AlarmForm()).assertIsDisplayed()
     }
 
     @Test
@@ -217,15 +149,13 @@ class AlarmsInTheAppTest {
 
     @Test
     fun undoOfAnAlarmThatCannotRingSaysSo() {
-        val id = runBlocking { graph.alarms.save(alarm()) }
-        openForm()
+        runBlocking { graph.alarms.save(alarm()) }
+        show()
+        asked.tryEmit(Unit)
+        compose.waitForIdle()
         graph.alarmControls.obstacles = setOf(AlarmObstacle.NotAllowed)
-        runBlocking { graph.alarms.setOn(id, true) }
-        compose.onNode(hasContentDescription("Back")).performClick()
-        compose.waitForIdle()
-        compose.onNode(hasText("07:00") and hasClickAction()).performClick()
-        compose.waitForIdle()
-        compose.onNodeWithText("Delete alarm").performScrollTo().performClick()
+        tap("07:00")
+        compose.onNodeWithText("Delete").performScrollTo().performClick()
         compose.waitUntil(5_000) { shows("Alarm deleted") }
         // Away from the page of alarms, a tab since the alarm, which has a card for it.
         tap("Stations")
@@ -243,11 +173,14 @@ class AlarmsInTheAppTest {
         compose.waitForIdle()
     }
 
-    private fun openForm() {
+    /** Add alarm, up to Choose a station: no alarm has one to start from. */
+    private fun addAlarm() {
         show()
         asked.tryEmit(Unit)
         compose.waitForIdle()
         tap("Add alarm")
+        compose.onNode(hasText("Save") and hasAnyAncestor(isDialog())).performClick()
+        compose.waitForIdle()
     }
 
     private fun page(destination: Destination) = compose.onNode(hasTestTag(destination.toString()))

@@ -22,7 +22,6 @@
     <string name="alarms_once_today">Una volta, oggi</string>
     <string name="alarms_once_tomorrow">Una volta, domani</string>
 
-    <string name="alarms_days">Giorni</string>
     <string name="alarms_alarm">Sveglia</string>
     <string name="alarms_station">Stazione</string>
     <string name="alarms_choose_station">Scelga una stazione</string>
@@ -43,17 +42,10 @@
     <!-- 'la' refers to the station/alarm. -->
     <string name="alarms_play_until_stopped">Finché non la interrompo</string>
     <string name="alarms_vibrate">Vibrazione</string>
-    <string name="alarms_volume_note">La stazione viene riprodotta al volume della sveglia di questo dispositivo.</string>
     <string name="alarms_try">Prova</string>
-    <string name="alarms_try_detail">Suona tra 1 minuto, così può controllarla con lo schermo spento.</string>
     <string name="alarms_trying">La sveglia suona tra 1 minuto. Può spegnere lo schermo.</string>
     <string name="alarms_save">Salva</string>
-    <string name="alarms_discard_title">Scartare le modifiche?</string>
-    <string name="alarms_discard_text">Le modifiche a questa sveglia non verranno salvate.</string>
-    <string name="alarms_discard">Scarta</string>
-    <string name="alarms_delete">Elimina sveglia</string>
     <string name="alarms_deleted">Sveglia eliminata</string>
-    <string name="alarms_form_unread">Impossibile caricare la sveglia</string>
     <string name="alarms_saved_in">Sveglia impostata. Suonerà tra %1$s.</string>
     <string name="alarms_saved_at">Sveglia impostata per %1$s</string>
     <string name="alarms_results">Risultati della ricerca</string>

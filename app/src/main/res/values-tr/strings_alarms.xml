@@ -22,7 +22,6 @@
     <string name="alarms_once_today">Bir kez, bugün</string>
     <string name="alarms_once_tomorrow">Bir kez, yarın</string>
 
-    <string name="alarms_days">Günler</string>
     <string name="alarms_alarm">Alarm</string>
     <string name="alarms_station">İstasyon</string>
     <string name="alarms_choose_station">İstasyon seçin</string>
@@ -40,17 +39,10 @@
     <string name="alarms_play_for">Çalma süresi</string>
     <string name="alarms_play_until_stopped">Ben durdurana kadar</string>
     <string name="alarms_vibrate">Titreşim</string>
-    <string name="alarms_volume_note">İstasyon bu cihazın alarm ses düzeyinde çalar.</string>
     <string name="alarms_try">Dene</string>
-    <string name="alarms_try_detail">Ekran kapalıyken kontrol edebilmeniz için 1 dakika sonra çalar.</string>
     <string name="alarms_trying">Alarm 1 dakika sonra çalacak. Ekranı kapatabilirsiniz.</string>
     <string name="alarms_save">Kaydet</string>
-    <string name="alarms_discard_title">Değişiklikler silinsin mi?</string>
-    <string name="alarms_discard_text">Bu alarmda yaptığınız değişiklikler kaydedilmeyecek.</string>
-    <string name="alarms_discard">Sil</string>
-    <string name="alarms_delete">Alarmı sil</string>
     <string name="alarms_deleted">Alarm silindi</string>
-    <string name="alarms_form_unread">Alarm yüklenemedi</string>
     <string name="alarms_saved_in">Alarm kuruldu. %1$s sonra çalacak.</string>
     <string name="alarms_saved_at">Alarm kuruldu: %1$s</string>
     <string name="alarms_results">Arama sonuçları</string>

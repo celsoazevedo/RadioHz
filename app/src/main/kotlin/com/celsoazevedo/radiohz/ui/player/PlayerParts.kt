@@ -1040,11 +1040,11 @@ internal fun SongsPlayedLink(stationName: String, onClick: () -> Unit) {
 /**
  * The player's three-dot menu for [item], what is loaded: in a section of their own, Visit website,
  * when the station has a website the app may open, then Station details, Edit station and Set
- * alarm, which opens Add alarm with the station, for a live station, or Recording details for a
- * saved recording, each opened with [navigator]; then the app menu's sections. With nothing loaded,
- * only the app menu's: a section left empty is not shown. Open while [expanded] is true. Its button
- * is labelled "More options for Now playing", so that it reads apart from the three-dot button of
- * the page beside the pane.
+ * alarm, which asks for the time of an alarm with it, for a live station, or Recording details for
+ * a saved recording, each opened with [navigator]; then the app menu's sections. With nothing
+ * loaded, only the app menu's: a section left empty is not shown. Open while [expanded] is true.
+ * Its button is labelled "More options for Now playing", so that it reads apart from the three-dot
+ * button of the page beside the pane.
  */
 @Composable
 internal fun PlayerMenu(
@@ -1090,7 +1090,7 @@ internal fun PlayerMenu(
                     (item as? PlayerItem.LiveStation)?.let {
                         MenuEntry(stringResource(R.string.alarms_set), R.drawable.ic_alarm) {
                             close()
-                            navigator.navigate(Destination.AlarmForm(stationId = station.id))
+                            navigator.navigate(Destination.SetAlarm(station.id))
                         }
                     },
                     (item as? PlayerItem.SavedRecording)?.let {

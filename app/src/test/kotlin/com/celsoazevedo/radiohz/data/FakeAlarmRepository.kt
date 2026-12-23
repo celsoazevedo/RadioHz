@@ -42,8 +42,16 @@ class FakeAlarmRepository(
         return id
     }
 
+    override suspend fun setTime(id: Long, hour: Int, minute: Int): Alarm? {
+        val stored = alarm(id)?.alarm ?: return null
+        save(stored.copy(hour = hour, minute = minute, on = true))
+        return alarm(id)?.alarm
+    }
+
+    override suspend fun change(id: Long, change: (Alarm) -> Alarm) = replace(id, change)
+
     override suspend fun setOn(id: Long, on: Boolean) =
-        change(id) {
+        replace(id) {
             it.copy(
                 on = on,
                 snoozedUntil = null,
@@ -73,13 +81,13 @@ class FakeAlarmRepository(
             current.value.any {
                 it.id == alarm.id && it.on && it.savedAt == alarm.savedAt
             }
-        if (stands) change(alarm.id, to)
+        if (stands) replace(alarm.id, to)
         return stands
     }
 
     private fun saved() = Instant.ofEpochMilli(++saves)
 
-    private fun change(id: Long, to: (Alarm) -> Alarm) = current.update { all ->
+    private fun replace(id: Long, to: (Alarm) -> Alarm) = current.update { all ->
         all.map { if (it.id == id) to(it) else it }
     }
 }
