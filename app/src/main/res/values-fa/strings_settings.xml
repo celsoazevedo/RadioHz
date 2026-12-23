@@ -280,7 +280,7 @@
 
     <string name="station_edit_from_radio_browser">از Radio Browser. تغییرات شما روی این دستگاه می‌مانند و ورودی Radio Browser تغییر نمی‌کند.</string>
     <string name="station_edit_from_icecast">از فهرست Icecast. تغییرات شما روی این دستگاه می‌مانند و ورودی فهرست تغییر نمی‌کند.</string>
-    <string name="station_edit_logo_none_radio_browser">Radio Browser برای این ایستگاه لوگویی ندارد.</string>
+    <string name="station_edit_logo_none_radio_browser">&#x2066;Radio Browser&#x2069; برای این ایستگاه لوگویی ندارد.</string>
     <string name="station_edit_logo_none_icecast">فهرست Icecast برای این ایستگاه لوگویی ندارد.</string>
     <string name="station_edit_use_radio_browser_name">استفاده از نام Radio Browser</string>
     <string name="station_edit_use_radio_browser_logo">استفاده از لوگوی Radio Browser</string>

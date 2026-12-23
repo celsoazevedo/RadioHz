@@ -31,7 +31,7 @@
     <string name="undo">واگرد</string>
     <string name="edit_station">ویرایش ایستگاه</string>
     <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
-    <string name="edited_radio_browser_none">Radio Browser: ندارد</string>
+    <string name="edited_radio_browser_none">&#x2066;Radio Browser&#x2069;: ندارد</string>
     <string name="edited_icecast_value">فهرست Icecast: %1$s</string>
     <string name="edited_icecast_none">فهرست Icecast: ندارد</string>
     <string name="remove_favourite_title">از علاقه‌مندی‌ها حذف شود؟</string>

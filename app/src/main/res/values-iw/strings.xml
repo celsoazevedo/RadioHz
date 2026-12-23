@@ -31,7 +31,7 @@
     <string name="undo">ביטול</string>
     <string name="edit_station">עריכת תחנה</string>
     <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
-    <string name="edited_radio_browser_none">Radio Browser: אין</string>
+    <string name="edited_radio_browser_none">&#x2066;Radio Browser&#x2069;: אין</string>
     <string name="edited_icecast_value">ספריית Icecast: %1$s</string>
     <string name="edited_icecast_none">ספריית Icecast: אין</string>
     <string name="remove_favourite_title">להסיר מהמועדפים?</string>
