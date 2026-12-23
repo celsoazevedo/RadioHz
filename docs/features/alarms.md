@@ -72,7 +72,7 @@ One form under two titles, with a back button. A new alarm starts with every cho
 
 The windows of Snooze, Snooze at most, Volume rises over and Play for are the shared `ChoiceDialog`: a choice sets it and closes the window.
 
-Back leaves without saving and without asking, as an alarm is a few taps. What is chosen stays through a rotation and comes back after Android ends the app in the background. An alarm that cannot be read shows "Could not load the alarm", with Retry.
+Back, and the page's back button, leave without saving. When a choice or the time differs from what the form started with, they ask first: "Discard changes?", "Your changes to this alarm will not be saved.", with Cancel and Discard. Choosing a tab leaves without asking. What is chosen stays through a rotation and comes back after Android ends the app in the background. An alarm that cannot be read shows "Could not load the alarm", with Retry.
 
 ### After Save
 

@@ -220,6 +220,7 @@ class ComponentReadingTest(private val case: Case) {
                     listOf(
                         "More options [button] {click}",
                         "Add a station {click}",
+                        "Alarms {click}",
                         "Settings {click}",
                         "Help {click}",
                         "About {click}",

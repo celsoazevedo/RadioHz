@@ -36,6 +36,8 @@ data class AlarmFormState(
      * Its time is the one the form starts with: the time input keeps its own.
      */
     val alarm: Alarm? = null,
+    /** Whether a choice differs from the one the form started with; the time's is the page's. */
+    val changed: Boolean = false,
     /** The station chosen, or null while none is, or its station is not on the device any more. */
     val station: Station? = null,
     /** Whether the alarm to edit could not be read. */
@@ -73,6 +75,8 @@ class AlarmFormViewModel(
 ) : ViewModel() {
     /** Kept in [savedState] as JSON; one another version of the app left is read anew instead. */
     private val draft = MutableStateFlow(savedState.get<String>(DRAFT)?.let(::alarmOrNull))
+    /** The alarm as the form started, which the choices are compared with, kept as they are. */
+    private var start = savedState.get<String>(START)?.let(::alarmOrNull)
     private val local = MutableStateFlow(AlarmFormState())
 
     /**
@@ -92,7 +96,7 @@ class AlarmFormViewModel(
 
     val state: StateFlow<AlarmFormState> =
         combine(draft, station, local) { draft, station, local ->
-                local.copy(alarm = draft, station = station)
+                local.copy(alarm = draft, changed = draft != start, station = station)
             }
             .stateForPage(viewModelScope, AlarmFormState())
 
@@ -160,7 +164,13 @@ class AlarmFormViewModel(
                     val last = readOrNull { alarms.savedLast() } ?: NEW_ALARM
                     last.copy(id = Alarm.NEW, stationId = stationId ?: last.stationId)
                 }
-            if (alarm == null) local.update { it.copy(unread = true) } else setDraft(alarm)
+            if (alarm == null) {
+                local.update { it.copy(unread = true) }
+            } else {
+                start = alarm
+                savedState[START] = Json.encodeToString(alarm)
+                setDraft(alarm)
+            }
         }
     }
 
@@ -183,6 +193,7 @@ class AlarmFormViewModel(
 
     private companion object {
         const val DRAFT = "alarm"
+        const val START = "start"
 
         fun alarmOrNull(json: String): Alarm? =
             try {

@@ -22,6 +22,7 @@ import androidx.compose.material3.isInputValid
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +48,7 @@ import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
 import com.celsoazevedo.radiohz.ui.components.CentredTimeInput
 import com.celsoazevedo.radiohz.ui.components.ChoiceDialog
+import com.celsoazevedo.radiohz.ui.components.ConfirmDialog
 import com.celsoazevedo.radiohz.ui.components.ErrorState
 import com.celsoazevedo.radiohz.ui.components.Group
 import com.celsoazevedo.radiohz.ui.components.GroupHeader
@@ -62,6 +64,7 @@ import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.LocalPagePlace
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
+import com.celsoazevedo.radiohz.ui.navigation.PageBackHandler
 import com.celsoazevedo.radiohz.ui.settings.GroupNote
 import com.celsoazevedo.radiohz.ui.settings.OptionRow
 import com.celsoazevedo.radiohz.ui.theme.Dimens
@@ -106,10 +109,28 @@ fun AlarmFormScreen(
         if (place.onTop) navigator.back()
     }
     val editing = destination.alarmId != null
+    // Back, from the device or the header, asks before it loses a change; Save and Delete have
+    // ended the form when they leave it.
+    var timeChanged by remember { mutableStateOf(false) }
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val changed = (state.changed || timeChanged) && state.end == null
+    PageBackHandler(enabled = changed) { asking = true }
+    if (asking) {
+        ConfirmDialog(
+            title = stringResource(R.string.alarms_discard_title),
+            text = stringResource(R.string.alarms_discard_text),
+            confirmLabel = stringResource(R.string.alarms_discard),
+            onConfirm = {
+                asking = false
+                navigator.back()
+            },
+            onDismiss = { asking = false },
+        )
+    }
     SubPage(
         destination,
         stringResource(if (editing) R.string.alarms_edit else R.string.alarms_add),
-        navigator::back,
+        onBack = { if (changed) asking = true else navigator.back() },
     ) { padding ->
         val alarm = state.alarm
         if (state.unread) {
@@ -131,7 +152,7 @@ fun AlarmFormScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(top = 8.dp, bottom = Dimens.groupsEnd),
             ) {
-                Form(alarm, state, model, navigator, editing)
+                Form(alarm, state, model, navigator, editing) { timeChanged = it }
             }
         }
     }
@@ -144,6 +165,7 @@ private fun Form(
     model: AlarmFormViewModel,
     navigator: Navigator,
     editing: Boolean,
+    onTimeChanged: (Boolean) -> Unit,
 ) {
     val frame = LocalAlarmsFrame.current
     val resources = LocalResources.current
@@ -154,6 +176,9 @@ private fun Form(
     // chosen, and what is typed for the hour would go into the minutes (Material 3 1.5.0,
     // `TimeInputTransformation`). With the minutes chosen first, touching the hour chooses it.
     remember(time) { time.also { it.selection = TimePickerSelectionMode.Minute } }
+    // The alarm's own time stays the one the form started with.
+    val timeChanged = time.hour != alarm.hour || time.minute != alarm.minute || !time.isInputValid
+    SideEffect { onTimeChanged(timeChanged) }
     var open by rememberSaveable { mutableStateOf<AlarmChoice?>(null) }
 
     // Material's time input takes the focus as it is composed, which would raise the keyboard over

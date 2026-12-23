@@ -9,6 +9,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.BackupType
@@ -78,6 +80,47 @@ class AlarmsInTheAppTest {
         tapTwice(compose.onNode(hasContentDescription("Back")), after = 100)
 
         page(Destination.AlarmForm()).assertIsDisplayed()
+    }
+
+    @Test
+    fun backFromAFormWithNothingChangedLeavesAtOnce() {
+        openForm()
+
+        compose.onNode(hasContentDescription("Back")).performClick()
+        compose.waitForIdle()
+
+        page(Destination.Alarms).assertIsDisplayed()
+    }
+
+    /** The header's back button and the device's Back alike; Cancel stays, Discard leaves. */
+    @Test
+    fun backFromAFormWithAChangeAsksFirst() {
+        openForm()
+        tap("Vibrate")
+
+        compose.onNode(hasContentDescription("Back")).performClick()
+        window("Discard changes?")
+        compose.onNodeWithText("Cancel").performClick()
+        compose.waitForIdle()
+        page(Destination.AlarmForm()).assertIsDisplayed()
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        window("Discard changes?")
+        compose.onNodeWithText("Discard").performClick()
+        compose.waitForIdle()
+
+        page(Destination.Alarms).assertIsDisplayed()
+        assertEquals(emptyList<Alarm>(), graph.alarms.current.value)
+    }
+
+    @Test
+    fun backFromAFormWithAnotherTimeAsksFirst() {
+        openForm()
+        compose.onNode(hasSetTextAction() and hasText("07")).performTextReplacement("08")
+
+        compose.onNode(hasContentDescription("Back")).performClick()
+
+        window("Discard changes?")
     }
 
     @Test

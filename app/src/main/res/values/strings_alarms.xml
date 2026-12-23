@@ -85,6 +85,11 @@
     <!-- The message after Try it. -->
     <string name="alarms_trying">The alarm rings in 1 minute. You can turn off the screen.</string>
     <string name="alarms_save">Save</string>
+    <!-- The question on Back from Add alarm or Edit alarm with changes not saved, its text, and the
+         button that leaves without saving. The other button is Cancel. -->
+    <string name="alarms_discard_title">Discard changes?</string>
+    <string name="alarms_discard_text">Your changes to this alarm will not be saved.</string>
+    <string name="alarms_discard">Discard</string>
     <!-- The button on Edit alarm, which deletes at once and offers Undo. -->
     <string name="alarms_delete">Delete alarm</string>
     <!-- The message after Delete alarm, with Undo. -->
@@ -119,13 +124,13 @@
     <string name="alarms_cannot_ring">Your alarms cannot ring</string>
 
     <!-- The windows shown before Android asks for a permission. "Allow setting alarms and
-         reminders" and "Allow full-screen notifications" are the names of Android's switches. -->
+         reminders" and "Allow full-screen notifications from this app" are the names of Android's switches. -->
     <string name="alarms_allow_title">Allow alarms</string>
     <string name="alarms_allow_text">To ring at the exact time, RadioHz needs Android\'s permission for alarms and reminders.\n\nOn the next screen, turn on Allow setting alarms and reminders.</string>
     <string name="alarms_notifications_title">Allow notifications</string>
     <string name="alarms_notifications_text">An alarm shows a notification with Snooze and Stop. So that you can use them, allow notifications next.</string>
     <string name="alarms_full_screen_title">Show alarms over the lock screen</string>
-    <string name="alarms_full_screen_text">A ringing alarm can show over the lock screen, with Snooze and Stop.\n\nOn the next screen, turn on Allow full-screen notifications.</string>
+    <string name="alarms_full_screen_text">A ringing alarm can show over the lock screen, with Snooze and Stop.\n\nOn the next screen, turn on Allow full-screen notifications from this app.</string>
     <string name="alarms_continue">Continue</string>
 
     <!-- A ringing alarm: under the time, when it is one started with Try it. -->

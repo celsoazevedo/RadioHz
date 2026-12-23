@@ -20,6 +20,9 @@ alarms_delete
 alarms_deleted
 alarms_deleted_with_station
 alarms_device_sound
+alarms_discard
+alarms_discard_text
+alarms_discard_title
 alarms_do_not_disturb
 alarms_edit
 alarms_empty
