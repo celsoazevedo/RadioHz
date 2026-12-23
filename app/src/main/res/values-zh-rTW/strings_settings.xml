@@ -28,6 +28,8 @@
     <string name="playback_keep_trying_until_stopped">直到您停止</string>
     <string name="playback_keep_trying_until_stopped_detail">2 分鐘後，為節省電力，僅在裝置喚醒時嘗試。</string>
     <string name="settings_start_page">起始頁面</string>
+    <string name="settings_alarms_tab">「鬧鐘」分頁</string>
+    <string name="settings_alarms_tab_note">在其他分頁旁顯示「鬧鐘」。設定第一個鬧鐘後會自動開啟。</string>
     <string name="settings_start_page_automatic">自動 · %1$s</string>
     <string name="start_page_automatic">自動</string>
     <string name="start_page_automatic_detail">若有我的最愛則顯示我的最愛，否則顯示電台</string>
@@ -73,9 +75,13 @@
     <string name="backup_type_own_stations">您新增的電台</string>
     <string name="backup_type_station_edits">電台編輯</string>
     <string name="backup_type_station_edits_detail">您變更過的名稱、標誌和網站</string>
+    <string name="backup_type_alarms">鬧鐘</string>
     <string name="backup_type_history">收聽記錄</string>
     <string name="backup_type_tracks">曲目</string>
     <string name="backup_type_settings">設定</string>
+    <plurals name="backup_alarms">
+        <item quantity="other">%1$s 個鬧鐘</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="other">%1$s 項</item>
     </plurals>
@@ -177,6 +183,7 @@
     <string name="help_not_recordable_title">無法錄音的電台</string>
     <string name="help_not_recordable">大多數電台都可以錄音。少數電台使用此裝置無法處理的格式，「現正播放」會說明。</string>
     <string name="help_backup_title">備份</string>
+    <string name="help_backup">「設定」›「匯出備份」會將我的最愛、您新增的電台、鬧鐘、歷史記錄和設定儲存到檔案。使用「匯入備份」，即可在此裝置或新裝置上還原。錄音不包含在內。</string>
     <string name="help_exit_title">結束</string>
     <string name="help_exit">選單中的「結束」會停止廣播和任何錄音，並關閉應用程式。若以其他方式離開應用程式，廣播會繼續播放。</string>
 

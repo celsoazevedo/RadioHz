@@ -5,4 +5,12 @@
     <string name="playback_close">بستن</string>
     <string name="playback_saved_recording">ضبط ذخیره‌شده</string>
     <string name="playback_live_radio">رادیوی زنده</string>
+    <string name="playback_alarm_channel">زنگ ساعت</string>
+    <string name="playback_alarm">زنگ ساعت</string>
+    <string name="playback_alarm_at">زنگ ساعت: %1$s</string>
+    <string name="playback_alarm_phone_sound">%1$s پخش نمی‌شود، بنابراین صدای زنگ ساعت این دستگاه پخش می‌شود.</string>
+    <string name="playback_alarm_missed">زنگ ساعت ازدست‌رفته: %1$s</string>
+    <string name="playback_alarm_snooze">تعویق</string>
+    <string name="playback_alarm_stop">توقف</string>
+    <string name="playback_alarm_keep_listening">ادامه شنیدن</string>
 </resources>

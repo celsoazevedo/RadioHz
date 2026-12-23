@@ -149,6 +149,14 @@
     <string name="message_converted_to_opus">O formato de áudio desta estação não pode ser salvo como está, então as gravações dela são convertidas para Opus.</string>
     <string name="message_converted_to_aac">O formato de áudio desta estação não pode ser salvo como está, então as gravações dela são convertidas para AAC.</string>
     <string name="message_converted_to_flac">O formato de áudio desta estação não pode ser salvo como está, então as gravações dela são convertidas para FLAC.</string>
+    <string name="message_data_lost_some_history">Parte do seu histórico não pôde ser lida e foi perdida. Seus favoritos e alarmes foram mantidos.</string>
+    <string name="message_data_lost_history">Seu histórico não pôde ser lido e foi perdido. Seus favoritos e alarmes foram mantidos.</string>
+    <string name="message_data_lost_some_favourites">Parte dos seus favoritos ou alarmes não pôde ser lida e foi perdida. Seu histórico foi mantido.</string>
+    <string name="message_data_lost_some_of_both">Parte dos seus favoritos ou alarmes e do seu histórico não pôde ser lida e foi perdida. O restante foi mantido.</string>
+    <string name="message_data_lost_some_favourites_and_history">Seu histórico e parte dos seus favoritos ou alarmes não puderam ser lidos e foram perdidos.</string>
+    <string name="message_data_lost_favourites">Seus favoritos e alarmes não puderam ser lidos e foram perdidos. Seu histórico foi mantido.</string>
+    <string name="message_data_lost_favourites_and_some_history">Seus favoritos, seus alarmes e parte do seu histórico não puderam ser lidos e foram perdidos.</string>
+    <string name="message_data_lost_all">Seus favoritos, alarmes e histórico não puderam ser lidos e foram perdidos.</string>
     <string name="settings_unread">Não foi possível carregar suas configurações</string>
     <string name="message_settings_reset">Suas configurações não puderam ser lidas e foram redefinidas.</string>
 </resources>

@@ -28,6 +28,8 @@
     <string name="playback_keep_trying_until_stopped">Hingga Anda menghentikannya</string>
     <string name="playback_keep_trying_until_stopped_detail">Setelah 2 menit, aplikasi hanya mencoba saat perangkat aktif, untuk menghemat baterai.</string>
     <string name="settings_start_page">Halaman awal</string>
+    <string name="settings_alarms_tab">Tab Alarm</string>
+    <string name="settings_alarms_tab_note">Menampilkan Alarm di samping tab lainnya. Aktif dengan sendirinya saat Anda membuat alarm pertama.</string>
     <string name="settings_start_page_automatic">Otomatis · %1$s</string>
     <string name="start_page_automatic">Otomatis</string>
     <string name="start_page_automatic_detail">Favorit jika Anda memilikinya, jika tidak Stasiun</string>
@@ -73,9 +75,13 @@
     <string name="backup_type_own_stations">Stasiun yang Anda tambahkan</string>
     <string name="backup_type_station_edits">Hasil edit stasiun</string>
     <string name="backup_type_station_edits_detail">Nama, logo, dan situs web yang Anda ubah</string>
+    <string name="backup_type_alarms">Alarm</string>
     <string name="backup_type_history">Riwayat mendengarkan</string>
     <string name="backup_type_tracks">Lagu</string>
     <string name="backup_type_settings">Setelan</string>
+    <plurals name="backup_alarms">
+        <item quantity="other">%1$s alarm</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="other">%1$s item</item>
     </plurals>
@@ -177,6 +183,7 @@
     <string name="help_not_recordable_title">Stasiun yang tidak dapat direkam</string>
     <string name="help_not_recordable">Sebagian besar stasiun dapat direkam. Beberapa menggunakan format yang tidak dapat ditangani perangkat ini, dan Sedang diputar menyatakannya.</string>
     <string name="help_backup_title">Cadangan</string>
+    <string name="help_backup">Setelan › Ekspor cadangan menyimpan favorit, stasiun yang Anda tambahkan, alarm, riwayat, dan setelan Anda ke sebuah file. Gunakan Impor cadangan, di perangkat ini atau perangkat baru, untuk memulihkannya. Rekaman tidak disertakan.</string>
     <string name="help_exit_title">Keluar</string>
     <string name="help_exit">Keluar, di menu, menghentikan radio dan perekaman apa pun, lalu menutup aplikasi. Jika Anda meninggalkan aplikasi dengan cara lain, radio terus diputar.</string>
 

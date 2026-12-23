@@ -149,6 +149,14 @@
     <string name="message_converted_to_opus">El formato de audio de esta emisora no se puede guardar tal como está, por lo que sus grabaciones se convierten a Opus.</string>
     <string name="message_converted_to_aac">El formato de audio de esta emisora no se puede guardar tal como está, por lo que sus grabaciones se convierten a AAC.</string>
     <string name="message_converted_to_flac">El formato de audio de esta emisora no se puede guardar tal como está, por lo que sus grabaciones se convierten a FLAC.</string>
+    <string name="message_data_lost_some_history">No se ha podido leer una parte de su historial y se ha perdido. Sus favoritos y sus alarmas se han conservado.</string>
+    <string name="message_data_lost_history">No se ha podido leer su historial y se ha perdido. Sus favoritos y sus alarmas se han conservado.</string>
+    <string name="message_data_lost_some_favourites">No se ha podido leer una parte de sus favoritos o alarmas y se ha perdido. Su historial se ha conservado.</string>
+    <string name="message_data_lost_some_of_both">No se ha podido leer una parte de sus favoritos o alarmas y de su historial, y se ha perdido. El resto se ha conservado.</string>
+    <string name="message_data_lost_some_favourites_and_history">No se han podido leer su historial ni una parte de sus favoritos o alarmas, y se han perdido.</string>
+    <string name="message_data_lost_favourites">No se han podido leer sus favoritos ni sus alarmas, y se han perdido. Su historial se ha conservado.</string>
+    <string name="message_data_lost_favourites_and_some_history">No se han podido leer sus favoritos, sus alarmas ni una parte de su historial, y se han perdido.</string>
+    <string name="message_data_lost_all">No se han podido leer sus favoritos, sus alarmas ni su historial, y se han perdido.</string>
     <string name="settings_unread">No se han podido leer sus ajustes</string>
     <string name="message_settings_reset">No se han podido leer sus ajustes y se han restablecido.</string>
 </resources>

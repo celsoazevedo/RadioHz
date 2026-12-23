@@ -145,6 +145,14 @@
     <string name="message_converted_to_opus">قالب صدای این ایستگاه را نمی‌توان همان‌طور که هست ذخیره کرد، بنابراین ضبط‌های آن به Opus تبدیل می‌شوند.</string>
     <string name="message_converted_to_aac">قالب صدای این ایستگاه را نمی‌توان همان‌طور که هست ذخیره کرد، بنابراین ضبط‌های آن به AAC تبدیل می‌شوند.</string>
     <string name="message_converted_to_flac">قالب صدای این ایستگاه را نمی‌توان همان‌طور که هست ذخیره کرد، بنابراین ضبط‌های آن به FLAC تبدیل می‌شوند.</string>
+    <string name="message_data_lost_some_history">بخشی از سابقه شما خوانده نشد و از بین رفت. علاقه‌مندی‌ها و زنگ‌های ساعت شما حفظ شد.</string>
+    <string name="message_data_lost_history">سابقه شما خوانده نشد و از بین رفت. علاقه‌مندی‌ها و زنگ‌های ساعت شما حفظ شد.</string>
+    <string name="message_data_lost_some_favourites">بخشی از علاقه‌مندی‌ها یا زنگ‌های ساعت شما خوانده نشد و از بین رفت. سابقه شما حفظ شد.</string>
+    <string name="message_data_lost_some_of_both">بخشی از علاقه‌مندی‌ها یا زنگ‌های ساعت و بخشی از سابقه شما خوانده نشد و از بین رفت. بقیه حفظ شد.</string>
+    <string name="message_data_lost_some_favourites_and_history">سابقه شما و بخشی از علاقه‌مندی‌ها یا زنگ‌های ساعتتان خوانده نشد و از بین رفت.</string>
+    <string name="message_data_lost_favourites">علاقه‌مندی‌ها و زنگ‌های ساعت شما خوانده نشد و از بین رفت. سابقه شما حفظ شد.</string>
+    <string name="message_data_lost_favourites_and_some_history">علاقه‌مندی‌ها، زنگ‌های ساعت و بخشی از سابقه شما خوانده نشد و از بین رفت.</string>
+    <string name="message_data_lost_all">علاقه‌مندی‌ها، زنگ‌های ساعت و سابقه شما خوانده نشد و از بین رفت.</string>
     <string name="settings_unread">تنظیمات شما خوانده نشد</string>
     <string name="message_settings_reset">تنظیمات شما خوانده نشد و بازنشانی شد.</string>
 </resources>

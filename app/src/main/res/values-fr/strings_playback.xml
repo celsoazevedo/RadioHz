@@ -5,4 +5,12 @@
     <string name="playback_close">Fermer</string>
     <string name="playback_saved_recording">Enregistrement sauvegardé</string>
     <string name="playback_live_radio">Radio en direct</string>
+    <string name="playback_alarm_channel">Alarmes</string>
+    <string name="playback_alarm">Alarme</string>
+    <string name="playback_alarm_at">Alarme\u00A0: %1$s</string>
+    <string name="playback_alarm_phone_sound">Impossible de lire %1$s. Le son d\'alarme de cet appareil retentit à la place.</string>
+    <string name="playback_alarm_missed">Alarme manquée\u00A0: %1$s</string>
+    <string name="playback_alarm_snooze">Répéter</string>
+    <string name="playback_alarm_stop">Arrêter</string>
+    <string name="playback_alarm_keep_listening">Continuer l\'écoute</string>
 </resources>

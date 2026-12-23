@@ -4,4 +4,12 @@
     <string name="playback_close">Tutup</string>
     <string name="playback_saved_recording">Rekaman tersimpan</string>
     <string name="playback_live_radio">Siaran langsung</string>
+    <string name="playback_alarm_channel">Alarm</string>
+    <string name="playback_alarm">Alarm</string>
+    <string name="playback_alarm_at">Alarm: %1$s</string>
+    <string name="playback_alarm_phone_sound">%1$s tidak dapat diputar, sehingga suara alarm perangkat ini berbunyi.</string>
+    <string name="playback_alarm_missed">Alarm terlewat: %1$s</string>
+    <string name="playback_alarm_snooze">Tunda</string>
+    <string name="playback_alarm_stop">Hentikan</string>
+    <string name="playback_alarm_keep_listening">Terus dengarkan</string>
 </resources>

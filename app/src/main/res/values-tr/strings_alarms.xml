@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Alarmlar</string>
+    <string name="alarms_set">Alarm kur</string>
+    <string name="alarms_add">Alarm ekle</string>
+    <string name="alarms_edit">Alarmı düzenle</string>
+    <string name="alarms_empty">Henüz alarm yok</string>
+    <string name="alarms_empty_detail">Seçtiğiniz saatte bir istasyonla uyanın.</string>
+    <string name="alarms_unread">Alarmlar yüklenemedi</string>
+    <string name="alarms_next_in">Sonraki alarm: %1$s sonra</string>
+    <string name="alarms_next_at">Sonraki alarm: %1$s</string>
+    <string name="alarms_all_off">Tüm alarmlar kapalı</string>
+    <string name="alarms_ringing">Şu anda çalıyor</string>
+    <string name="alarms_snoozed">Ertelendi, çalacağı saat: %1$s</string>
+    <string name="alarms_switch">Alarm saati: %1$s</string>
+    <string name="alarms_row_edit">Düzenle</string>
+
+    <string name="alarms_weekdays">Hafta içi</string>
+    <string name="alarms_weekends">Hafta sonu</string>
+    <string name="alarms_every_day">Her gün</string>
+    <string name="alarms_once">Bir kez</string>
+    <string name="alarms_once_today">Bir kez, bugün</string>
+    <string name="alarms_once_tomorrow">Bir kez, yarın</string>
+
+    <string name="alarms_days">Günler</string>
+    <string name="alarms_alarm">Alarm</string>
+    <string name="alarms_station">İstasyon</string>
+    <string name="alarms_choose_station">İstasyon seçin</string>
+    <string name="alarms_choose">Seç</string>
+    <string name="alarms_snooze">Ertele</string>
+    <string name="alarms_snooze_limit">En fazla erteleme</string>
+    <string name="alarms_snooze_once">Bir kez</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s kez</item>
+        <item quantity="other">%1$s kez</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Sınırsız</string>
+    <string name="alarms_rise">Ses yükselme süresi</string>
+    <string name="alarms_rise_off">Kapalı</string>
+    <string name="alarms_play_for">Çalma süresi</string>
+    <string name="alarms_play_until_stopped">Ben durdurana kadar</string>
+    <string name="alarms_vibrate">Titreşim</string>
+    <string name="alarms_volume_note">İstasyon bu cihazın alarm ses düzeyinde çalar.</string>
+    <string name="alarms_try">Dene</string>
+    <string name="alarms_try_detail">Ekran kapalıyken kontrol edebilmeniz için 1 dakika sonra çalar.</string>
+    <string name="alarms_trying">Alarm 1 dakika sonra çalacak. Ekranı kapatabilirsiniz.</string>
+    <string name="alarms_save">Kaydet</string>
+    <string name="alarms_discard_title">Değişiklikler silinsin mi?</string>
+    <string name="alarms_discard_text">Bu alarmda yaptığınız değişiklikler kaydedilmeyecek.</string>
+    <string name="alarms_discard">Sil</string>
+    <string name="alarms_delete">Alarmı sil</string>
+    <string name="alarms_deleted">Alarm silindi</string>
+    <string name="alarms_form_unread">Alarm yüklenemedi</string>
+    <string name="alarms_saved_in">Alarm kuruldu. %1$s sonra çalacak.</string>
+    <string name="alarms_saved_at">Alarm kuruldu: %1$s</string>
+    <string name="alarms_results">Arama sonuçları</string>
+    <string name="alarms_search_hint">Bir istasyonu adıyla arayın.</string>
+
+    <string name="alarms_not_allowed">Android ayarlarından izin verene kadar alarmlar çalmayacak.</string>
+    <string name="alarms_allow">İzin ver</string>
+    <string name="alarms_do_not_disturb">Rahatsız Etmeyin modu şu anda alarmları susturuyor. Bu modun ayarlarından alarmlara izin verebilirsiniz.</string>
+    <string name="alarms_low_volume">Alarm ses düzeyi çok düşük, bu nedenle alarmı duymayabilirsiniz.</string>
+    <string name="alarms_change_volume">Ses düzeyini değiştir</string>
+    <string name="alarms_paused">Android, birkaç ay boyunca açmadığınız uygulamaların alarmlarını kapatır. Alarmlarınızın açık kalması için Android ayarlarındaki RadioHz sayfasında kullanılmayan uygulamalarla ilgili ayarı kapatın.</string>
+    <string name="alarms_no_notifications">Bildirimler kapalı olduğu için çalan alarm kilit ekranının üzerinde gösterilemez ve kaçırılan alarmlar size bildirilmez.</string>
+    <string name="alarms_no_full_screen">Tam ekran bildirimlere izin verene kadar çalan alarm kilit ekranının üzerinde gösterilemez.</string>
+    <string name="alarms_open_settings">Ayarları aç</string>
+    <string name="alarms_cannot_ring">Alarmlarınız çalamıyor</string>
+
+    <string name="alarms_allow_title">Alarmlara izin verin</string>
+    <string name="alarms_allow_text">RadioHz uygulamasının tam saatinde çalabilmesi için Android\'in alarm ve hatırlatıcı iznine ihtiyacı var.\n\nSonraki ekranda Alarm ve hatırlatıcı ayarlamasına izin ver seçeneğini açın.</string>
+    <string name="alarms_notifications_title">Bildirimlere izin verin</string>
+    <string name="alarms_notifications_text">Alarm çalarken Ertele ve Durdur düğmelerinin bulunduğu bir bildirim gösterilir. Bu düğmeleri kullanabilmek için sonraki adımda bildirimlere izin verin.</string>
+    <string name="alarms_full_screen_title">Alarmları kilit ekranının üzerinde göster</string>
+    <string name="alarms_full_screen_text">Çalan alarm kilit ekranının üzerinde, Ertele ve Durdur düğmeleriyle birlikte gösterilebilir.\n\nSonraki ekranda Bu uygulamanın tam ekran bildirim göstermesine izin ver seçeneğini açın.</string>
+    <string name="alarms_continue">Devam</string>
+
+    <string name="alarms_trial">Alarm deneniyor</string>
+    <string name="alarms_keep_listening">Dinlemeye devam et</string>
+    <string name="alarms_could_not_play">%1$s oynatılamadı</string>
+    <string name="alarms_device_sound">İstasyon yerine alarm sesi çalıyor</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Bu istasyonun %1$s alarmı da silinecek.</item>
+        <item quantity="other">Bu istasyonun %1$s alarmları da silinecek.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Alarmlar</string>
+    <string name="help_alarms">Alarm sizi bir istasyonla uyandırır. Menüden Alarmlar\'ı veya bir istasyonun menüsünden Alarm kur seçeneğini seçin. İstasyon, ekran kapalıyken bile alarm ses düzeyinde çalar ve o sırada çalan yayının yerini alır. Başka bir istasyon kaydediliyorsa o kayıt durur ve dosyası korunur. İstasyon çalmazsa onun yerine bu cihazın alarm sesi çalar. Bir alarma güvenmeden önce Dene seçeneğiyle kontrol edin.</string>
+    <string name="help_alarms_missed_title">Alarm çalmazsa</string>
+    <string name="help_alarms_missed">Cihaz kapalıyken veya Durmaya zorla seçeneğini kullandıktan sonra RadioHz uygulamasını yeniden açana kadar alarm çalamaz. Yeniden başlatmanın ardından, cihazın kilidini açana kadar istasyon yerine bu cihazın alarm sesi çalar.\n\nBazı üreticiler güç tasarrufu için arka plandaki uygulamaları durdurur. Alarmlarınız gecikiyor veya çalmıyorsa cihazın ayarlarında RadioHz uygulamasını bulun:\n\nSamsung: Pil bölümünde uygulamayı Hiç oto. uykuya geçirilmeyen uygulamalar listesine ekleyin.\n\nXiaomi: Uygulamalar bölümünde Otomatik başlatma\'yı açın ve Pil tasarrufu\'nu Kısıtlama yok olarak ayarlayın.\n\nHuawei: Pil, Uygulama başlatma bölümünde uygulamayı manuel olarak yönetin ve üç anahtarın üçünü de açın.\n\nOnePlus ve Oppo: Pil bölümünde otomatik başlatmaya ve arka plan etkinliğine izin verin.</string>
+</resources>

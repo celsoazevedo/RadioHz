@@ -28,6 +28,8 @@
     <string name="playback_keep_trying_until_stopped">Até parar</string>
     <string name="playback_keep_trying_until_stopped_detail">Após 2 minutos, tenta apenas enquanto o dispositivo estiver ativo, para poupar bateria.</string>
     <string name="settings_start_page">Página inicial</string>
+    <string name="settings_alarms_tab">Separador Alarmes</string>
+    <string name="settings_alarms_tab_note">Mostra Alarmes junto aos outros separadores. Ativa-se sozinho com o seu primeiro alarme.</string>
     <string name="settings_start_page_automatic">Automático · %1$s</string>
     <string name="start_page_automatic">Automático</string>
     <string name="start_page_automatic_detail">Favoritos, se tiver algum; caso contrário, Estações</string>
@@ -73,9 +75,15 @@
     <string name="backup_type_own_stations">Estações que adicionou</string>
     <string name="backup_type_station_edits">Edições de estações</string>
     <string name="backup_type_station_edits_detail">Nomes, logótipos e sites que alterou</string>
+    <string name="backup_type_alarms">Alarmes</string>
     <string name="backup_type_history">Histórico de audições</string>
     <string name="backup_type_tracks">Músicas</string>
     <string name="backup_type_settings">Definições</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s alarme</item>
+        <item quantity="many">%1$s de alarmes</item>
+        <item quantity="other">%1$s alarmes</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">%1$s item</item>
         <item quantity="many">%1$s itens</item>
@@ -179,6 +187,7 @@
     <string name="help_not_recordable_title">Estações que não podem ser gravadas</string>
     <string name="help_not_recordable">A maioria das estações pode ser gravada. Algumas usam um formato que este dispositivo não consegue tratar, e A reproduzir indica-o.</string>
     <string name="help_backup_title">Cópias de segurança</string>
+    <string name="help_backup">Definições › Exportar cópia de segurança guarda os seus favoritos, as estações que adicionou, os seus alarmes, o seu histórico e as suas definições num ficheiro. Use Importar cópia de segurança, neste dispositivo ou num novo, para os recuperar. As gravações não estão incluídas.</string>
     <string name="help_exit_title">Sair</string>
     <string name="help_exit">Sair, no menu, desliga a rádio, termina qualquer gravação e fecha a aplicação. Se sair da aplicação de outra forma, a rádio continua a tocar.</string>
 

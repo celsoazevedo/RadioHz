@@ -4,4 +4,12 @@
     <string name="playback_close">Fechar</string>
     <string name="playback_saved_recording">Gravação guardada</string>
     <string name="playback_live_radio">Rádio em direto</string>
+    <string name="playback_alarm_channel">Alarmes</string>
+    <string name="playback_alarm">Alarme</string>
+    <string name="playback_alarm_at">Alarme: %1$s</string>
+    <string name="playback_alarm_phone_sound">Não é possível reproduzir %1$s, pelo que toca o som de alarme deste dispositivo.</string>
+    <string name="playback_alarm_missed">Alarme perdido: %1$s</string>
+    <string name="playback_alarm_snooze">Suspender</string>
+    <string name="playback_alarm_stop">Parar</string>
+    <string name="playback_alarm_keep_listening">Continuar a ouvir</string>
 </resources>

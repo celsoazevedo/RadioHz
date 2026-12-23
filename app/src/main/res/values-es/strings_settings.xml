@@ -28,6 +28,8 @@
     <string name="playback_keep_trying_until_stopped">Hasta que usted lo detenga</string>
     <string name="playback_keep_trying_until_stopped_detail">Pasados 2 minutos, solo lo intenta mientras el dispositivo está activo, para ahorrar batería.</string>
     <string name="settings_start_page">Página de inicio</string>
+    <string name="settings_alarms_tab">Pestaña Alarmas</string>
+    <string name="settings_alarms_tab_note">Muestra Alarmas junto a las demás pestañas. Se activa automáticamente con su primera alarma.</string>
     <string name="settings_start_page_automatic">Automática · %1$s</string>
     <string name="start_page_automatic">Automática</string>
     <string name="start_page_automatic_detail">Favoritos si tiene alguno; si no, Emisoras</string>
@@ -73,9 +75,15 @@
     <string name="backup_type_own_stations">Emisoras que usted añadió</string>
     <string name="backup_type_station_edits">Ediciones de emisoras</string>
     <string name="backup_type_station_edits_detail">Nombres, logotipos y sitios web que cambió</string>
+    <string name="backup_type_alarms">Alarmas</string>
     <string name="backup_type_history">Historial de escuchas</string>
     <string name="backup_type_tracks">Canciones</string>
     <string name="backup_type_settings">Ajustes</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s alarma</item>
+        <item quantity="many">%1$s de alarmas</item>
+        <item quantity="other">%1$s alarmas</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">%1$s elemento</item>
         <item quantity="many">%1$s elementos</item>
@@ -179,6 +187,7 @@
     <string name="help_not_recordable_title">Emisoras que no se pueden grabar</string>
     <string name="help_not_recordable">La mayoría de las emisoras se pueden grabar. Unas pocas usan un formato que este dispositivo no admite, y Reproduciendo ahora lo indica.</string>
     <string name="help_backup_title">Copias de seguridad</string>
+    <string name="help_backup">Ajustes › Exportar copia de seguridad guarda en un archivo sus favoritos, las emisoras que añadió, sus alarmas, su historial y sus ajustes. Use Importar copia de seguridad, en este dispositivo o en uno nuevo, para recuperarlos. Las grabaciones no se incluyen.</string>
     <string name="help_exit_title">Salir</string>
     <string name="help_exit">Salir, en el menú, detiene la radio y cualquier grabación, y cierra la aplicación. Si sale de la aplicación de otra forma, la radio sigue sonando.</string>
 

@@ -29,6 +29,8 @@
     <string name="playback_keep_trying_until_stopped">Jusqu\'à ce que vous l\'arrêtiez</string>
     <string name="playback_keep_trying_until_stopped_detail">Après 2 minutes, l\'application n\'essaie que lorsque l\'appareil est actif, pour économiser la batterie.</string>
     <string name="settings_start_page">Page de démarrage</string>
+    <string name="settings_alarms_tab">Onglet Alarmes</string>
+    <string name="settings_alarms_tab_note">Affiche Alarmes à côté des autres onglets. Cette option s\'active d\'elle-même avec votre première alarme.</string>
     <string name="settings_start_page_automatic">Automatique · %1$s</string>
     <string name="start_page_automatic">Automatique</string>
     <string name="start_page_automatic_detail">Favoris si vous en avez, sinon Stations</string>
@@ -74,9 +76,15 @@
     <string name="backup_type_own_stations">Stations que vous avez ajoutées</string>
     <string name="backup_type_station_edits">Modifications de stations</string>
     <string name="backup_type_station_edits_detail">Noms, logos et sites web que vous avez modifiés</string>
+    <string name="backup_type_alarms">Alarmes</string>
     <string name="backup_type_history">Historique d\'écoute</string>
     <string name="backup_type_tracks">Morceaux</string>
     <string name="backup_type_settings">Paramètres</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s alarme</item>
+        <item quantity="many">%1$s d\'alarmes</item>
+        <item quantity="other">%1$s alarmes</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">%1$s élément</item>
         <item quantity="many">%1$s d\'éléments</item>
@@ -180,6 +188,7 @@
     <string name="help_not_recordable_title">Stations impossibles à enregistrer</string>
     <string name="help_not_recordable">La plupart des stations peuvent être enregistrées. Quelques-unes utilisent un format que cet appareil ne peut pas gérer, et En cours de lecture l\'indique.</string>
     <string name="help_backup_title">Sauvegardes</string>
+    <string name="help_backup">Paramètres › Exporter une sauvegarde enregistre vos favoris, les stations que vous avez ajoutées, vos alarmes, votre historique et vos paramètres dans un fichier. Utilisez Importer une sauvegarde, sur cet appareil ou un nouveau, pour les récupérer. Les enregistrements ne sont pas inclus.</string>
     <string name="help_exit_title">Quitter</string>
     <string name="help_exit">Quitter, dans le menu, arrête la radio et tout enregistrement, puis ferme l\'application. Si vous quittez l\'application autrement, la lecture continue.</string>
 

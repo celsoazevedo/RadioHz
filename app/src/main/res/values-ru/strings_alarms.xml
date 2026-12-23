@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Будильники</string>
+    <string name="alarms_set">Установить будильник</string>
+    <string name="alarms_add">Добавить будильник</string>
+    <string name="alarms_edit">Изменить будильник</string>
+    <string name="alarms_empty">Будильников пока нет</string>
+    <string name="alarms_empty_detail">Просыпайтесь под станцию в выбранное вами время.</string>
+    <string name="alarms_unread">Не удалось загрузить будильники</string>
+    <string name="alarms_next_in">Следующий будильник через %1$s</string>
+    <string name="alarms_next_at">Следующий будильник: %1$s</string>
+    <string name="alarms_all_off">Все будильники выключены</string>
+    <string name="alarms_ringing">Звонит сейчас</string>
+    <string name="alarms_snoozed">Отложен до %1$s</string>
+    <string name="alarms_switch">Будильник на %1$s</string>
+    <string name="alarms_row_edit">Изменить</string>
+
+    <string name="alarms_weekdays">Будни</string>
+    <string name="alarms_weekends">Выходные</string>
+    <string name="alarms_every_day">Каждый день</string>
+    <string name="alarms_once">Один раз</string>
+    <string name="alarms_once_today">Один раз, сегодня</string>
+    <string name="alarms_once_tomorrow">Один раз, завтра</string>
+
+    <string name="alarms_days">Дни</string>
+    <string name="alarms_alarm">Будильник</string>
+    <string name="alarms_station">Станция</string>
+    <string name="alarms_choose_station">Выберите станцию</string>
+    <string name="alarms_choose">Выбрать</string>
+    <string name="alarms_snooze">Отложить</string>
+    <string name="alarms_snooze_limit">Сколько раз можно отложить</string>
+    <string name="alarms_snooze_once">Один раз</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s раз</item>
+        <item quantity="few">%1$s раза</item>
+        <item quantity="many">%1$s раз</item>
+        <item quantity="other">%1$s раза</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Без ограничений</string>
+    <string name="alarms_rise">Нарастание громкости</string>
+    <string name="alarms_rise_off">Выключено</string>
+    <string name="alarms_play_for">Длительность воспроизведения</string>
+    <string name="alarms_play_until_stopped">Пока я не остановлю</string>
+    <string name="alarms_vibrate">Вибрация</string>
+    <string name="alarms_volume_note">Станция играет на громкости будильника этого устройства.</string>
+    <string name="alarms_try">Проверить</string>
+    <string name="alarms_try_detail">Будильник зазвонит через 1 минуту, чтобы вы могли проверить его при выключенном экране.</string>
+    <string name="alarms_trying">Будильник зазвонит через 1 минуту. Можно выключить экран.</string>
+    <string name="alarms_save">Сохранить</string>
+    <string name="alarms_discard_title">Сбросить изменения?</string>
+    <string name="alarms_discard_text">Изменения этого будильника не будут сохранены.</string>
+    <string name="alarms_discard">Сбросить</string>
+    <string name="alarms_delete">Удалить будильник</string>
+    <string name="alarms_deleted">Будильник удален</string>
+    <string name="alarms_form_unread">Не удалось загрузить будильник</string>
+    <string name="alarms_saved_in">Будильник установлен. Он зазвонит через %1$s.</string>
+    <string name="alarms_saved_at">Будильник установлен на %1$s</string>
+    <string name="alarms_results">Результаты поиска</string>
+    <string name="alarms_search_hint">Найдите станцию по названию.</string>
+
+    <string name="alarms_not_allowed">Будильники не будут звонить, пока вы не разрешите их в настройках Android.</string>
+    <string name="alarms_allow">Разрешить</string>
+    <string name="alarms_do_not_disturb">Режим \"Не беспокоить\" сейчас отключает звук будильников. Вы можете разрешить будильники в настройках этого режима.</string>
+    <string name="alarms_low_volume">Громкость будильника очень низкая, поэтому вы можете его не услышать.</string>
+    <string name="alarms_change_volume">Изменить громкость</string>
+    <string name="alarms_paused">Android отключает будильники приложения, которое вы не открывали несколько месяцев. Чтобы ваши будильники продолжали работать, отключите настройку для неиспользуемых приложений на странице RadioHz в настройках Android.</string>
+    <string name="alarms_no_notifications">Уведомления выключены, поэтому звонящий будильник не может отображаться на заблокированном экране, и вы не узнаете о пропущенном будильнике.</string>
+    <string name="alarms_no_full_screen">Звонящий будильник не может отображаться на заблокированном экране, пока вы не разрешите полноэкранные уведомления.</string>
+    <string name="alarms_open_settings">Открыть настройки</string>
+    <string name="alarms_cannot_ring">Ваши будильники не могут звонить</string>
+
+    <string name="alarms_allow_title">Разрешите будильники</string>
+    <string name="alarms_allow_text">Чтобы звонить точно вовремя, приложению RadioHz нужно разрешение Android на будильники и напоминания.\n\nНа следующем экране включите \"Разрешить установку будильников и напоминаний\".</string>
+    <string name="alarms_notifications_title">Разрешите уведомления</string>
+    <string name="alarms_notifications_text">Будильник показывает уведомление с кнопками \"Отложить\" и \"Остановить\". Чтобы пользоваться ими, разрешите уведомления на следующем шаге.</string>
+    <string name="alarms_full_screen_title">Будильники на заблокированном экране</string>
+    <string name="alarms_full_screen_text">Звонящий будильник может отображаться на заблокированном экране с кнопками \"Отложить\" и \"Остановить\".\n\nНа следующем экране включите \"Разрешить этому приложению отправлять уведомления в полноэкранном режиме\".</string>
+    <string name="alarms_continue">Продолжить</string>
+
+    <string name="alarms_trial">Проверка будильника</string>
+    <string name="alarms_keep_listening">Слушать дальше</string>
+    <string name="alarms_could_not_play">Не удалось воспроизвести %1$s</string>
+    <string name="alarms_device_sound">Вместо этого играет сигнал будильника</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Будильник этой станции на %1$s тоже будет удален.</item>
+        <item quantity="few">Будильники этой станции на %1$s тоже будут удалены.</item>
+        <item quantity="many">Будильники этой станции на %1$s тоже будут удалены.</item>
+        <item quantity="other">Будильники этой станции на %1$s тоже будут удалены.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Будильники</string>
+    <string name="help_alarms">Будильник включает станцию, чтобы разбудить вас. Выберите \"Будильники\" в меню или \"Установить будильник\" в меню станции. Станция играет на громкости будильника, даже при выключенном экране, и заменяет то, что сейчас играет. Если записывается другая станция, эта запись останавливается, а ее файл сохраняется. Если станция не играет, вместо нее звучит сигнал будильника этого устройства. Используйте \"Проверить\", чтобы проверить будильник, прежде чем полагаться на него.</string>
+    <string name="help_alarms_missed_title">Если будильник не звонит</string>
+    <string name="help_alarms_missed">Будильник не может звонить, пока устройство выключено. Если вы нажали \"Остановить\" в настройках приложения, будильники не будут звонить, пока вы снова не откроете RadioHz. После перезагрузки вместо станции звучит сигнал будильника этого устройства, пока вы не разблокируете устройство.\n\nНекоторые производители останавливают приложения в фоновом режиме для экономии заряда. Если будильники опаздывают или не звонят, найдите RadioHz в настройках устройства:\n\nSamsung: в разделе \"Батарея\" добавьте его в список приложений, никогда не переходящих в спящий режим.\n\nXiaomi: в разделе \"Приложения\" включите \"Автозапуск\", а в пункте \"Контроль активности\" выберите \"Нет ограничений\".\n\nHuawei: в разделе \"Батарея\", \"Запуск приложений\" выберите управление вручную и включите все три переключателя.\n\nOnePlus и Oppo: в разделе \"Батарея\" разрешите автозапуск и работу в фоновом режиме.</string>
+</resources>

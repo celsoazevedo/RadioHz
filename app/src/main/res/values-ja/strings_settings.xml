@@ -28,6 +28,8 @@
     <string name="playback_keep_trying_until_stopped">停止するまで</string>
     <string name="playback_keep_trying_until_stopped_detail">2分後は、電池を節約するため、デバイスが起動している間だけ再接続します。</string>
     <string name="settings_start_page">開始ページ</string>
+    <string name="settings_alarms_tab">アラームタブ</string>
+    <string name="settings_alarms_tab_note">他のタブと並べて「アラーム」を表示します。最初のアラームを作成すると自動的にオンになります。</string>
     <string name="settings_start_page_automatic">自動 · %1$s</string>
     <string name="start_page_automatic">自動</string>
     <string name="start_page_automatic_detail">お気に入りがあればお気に入り、なければ放送局</string>
@@ -73,9 +75,13 @@
     <string name="backup_type_own_stations">追加した放送局</string>
     <string name="backup_type_station_edits">放送局の編集内容</string>
     <string name="backup_type_station_edits_detail">変更した名前、ロゴ、ウェブサイト</string>
+    <string name="backup_type_alarms">アラーム</string>
     <string name="backup_type_history">再生履歴</string>
     <string name="backup_type_tracks">トラック</string>
     <string name="backup_type_settings">設定</string>
+    <plurals name="backup_alarms">
+        <item quantity="other">アラーム%1$s件</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="other">%1$s件</item>
     </plurals>
@@ -177,6 +183,7 @@
     <string name="help_not_recordable_title">録音できない放送局</string>
     <string name="help_not_recordable">ほとんどの放送局は録音できます。一部の放送局は、このデバイスで扱えない形式を使用しており、その場合は再生中の画面でお知らせします。</string>
     <string name="help_backup_title">バックアップ</string>
+    <string name="help_backup">「設定」›「バックアップをエクスポート」で、お気に入り、追加した放送局、アラーム、履歴、設定をファイルに保存します。このデバイスまたは新しいデバイスで「バックアップをインポート」を使用すると、元に戻せます。録音は含まれません。</string>
     <string name="help_exit_title">終了</string>
     <string name="help_exit">メニューの「終了」は、ラジオと録音を停止し、アプリを閉じます。それ以外の方法でアプリを離れた場合、ラジオは再生を続けます。</string>
 

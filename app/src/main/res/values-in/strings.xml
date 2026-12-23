@@ -139,6 +139,14 @@
     <string name="message_converted_to_opus">Format audio stasiun ini tidak dapat disimpan apa adanya, sehingga rekamannya dikonversi ke Opus.</string>
     <string name="message_converted_to_aac">Format audio stasiun ini tidak dapat disimpan apa adanya, sehingga rekamannya dikonversi ke AAC.</string>
     <string name="message_converted_to_flac">Format audio stasiun ini tidak dapat disimpan apa adanya, sehingga rekamannya dikonversi ke FLAC.</string>
+    <string name="message_data_lost_some_history">Sebagian riwayat Anda tidak dapat dibaca dan hilang. Favorit dan alarm Anda tetap tersimpan.</string>
+    <string name="message_data_lost_history">Riwayat Anda tidak dapat dibaca dan hilang. Favorit dan alarm Anda tetap tersimpan.</string>
+    <string name="message_data_lost_some_favourites">Sebagian favorit atau alarm Anda tidak dapat dibaca dan hilang. Riwayat Anda tetap tersimpan.</string>
+    <string name="message_data_lost_some_of_both">Sebagian favorit atau alarm Anda dan sebagian riwayat Anda tidak dapat dibaca dan hilang. Sisanya tetap tersimpan.</string>
+    <string name="message_data_lost_some_favourites_and_history">Riwayat Anda dan sebagian favorit atau alarm Anda tidak dapat dibaca dan hilang.</string>
+    <string name="message_data_lost_favourites">Favorit dan alarm Anda tidak dapat dibaca dan hilang. Riwayat Anda tetap tersimpan.</string>
+    <string name="message_data_lost_favourites_and_some_history">Favorit, alarm, dan sebagian riwayat Anda tidak dapat dibaca dan hilang.</string>
+    <string name="message_data_lost_all">Favorit, alarm, dan riwayat Anda tidak dapat dibaca dan hilang.</string>
     <string name="settings_unread">Tidak dapat membaca setelan Anda</string>
     <string name="message_settings_reset">Setelan Anda tidak dapat dibaca dan telah diatur ulang.</string>
 </resources>

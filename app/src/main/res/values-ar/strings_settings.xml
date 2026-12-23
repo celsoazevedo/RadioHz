@@ -29,6 +29,8 @@
     <string name="playback_keep_trying_until_stopped">حتى توقفها</string>
     <string name="playback_keep_trying_until_stopped_detail">بعد دقيقتين، لا تتم المحاولة إلا عندما يكون الجهاز نشطًا، لتوفير البطارية.</string>
     <string name="settings_start_page">صفحة البدء</string>
+    <string name="settings_alarms_tab">علامة تبويب المنبّهات</string>
+    <string name="settings_alarms_tab_note">تعرض المنبّهات بجانب علامات التبويب الأخرى. تُفعّل تلقائيًا مع أول منبّه لك.</string>
     <string name="settings_start_page_automatic">تلقائي • %1$s</string>
     <string name="start_page_automatic">تلقائي</string>
     <string name="start_page_automatic_detail">المفضلة إن وُجدت، وإلا المحطات</string>
@@ -74,9 +76,18 @@
     <string name="backup_type_own_stations">المحطات التي أضفتها</string>
     <string name="backup_type_station_edits">تعديلات المحطات</string>
     <string name="backup_type_station_edits_detail">الأسماء والشعارات والمواقع التي غيّرتها</string>
+    <string name="backup_type_alarms">المنبّهات</string>
     <string name="backup_type_history">سجل الاستماع</string>
     <string name="backup_type_tracks">الأغاني</string>
     <string name="backup_type_settings">الإعدادات</string>
+    <plurals name="backup_alarms">
+        <item quantity="zero">%1$s منبّه</item>
+        <item quantity="one">منبّه واحد</item>
+        <item quantity="two">منبّهان</item>
+        <item quantity="few">%1$s منبّهات</item>
+        <item quantity="many">%1$s منبّهًا</item>
+        <item quantity="other">%1$s منبّه</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="zero">%1$s عنصرًا</item>
         <item quantity="one">عنصر واحد</item>
@@ -183,6 +194,7 @@
     <string name="help_not_recordable_title">محطات لا يمكن تسجيلها</string>
     <string name="help_not_recordable">يمكن تسجيل معظم المحطات. تستخدم قلة منها صيغة لا يستطيع هذا الجهاز التعامل معها، وتوضح قيد التشغيل الآن ذلك.</string>
     <string name="help_backup_title">النسخ الاحتياطية</string>
+    <string name="help_backup">تحفظ الإعدادات &#x2066;‹&#x2069; تصدير نسخة احتياطية مفضلتك والمحطات التي أضفتها ومنبّهاتك وسجلك وإعداداتك في ملف. استخدم استيراد نسخة احتياطية، على هذا الجهاز أو على جهاز جديد، لاستعادتها. التسجيلات غير مشمولة.</string>
     <string name="help_exit_title">خروج</string>
     <string name="help_exit">يوقف الخروج، في القائمة، الراديو وأي تسجيل، ويغلق التطبيق. إذا غادرت التطبيق بأي طريقة أخرى، يستمر الراديو في العمل.</string>
 

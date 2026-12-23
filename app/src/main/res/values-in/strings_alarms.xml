@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Alarm</string>
+    <string name="alarms_set">Setel alarm</string>
+    <string name="alarms_add">Tambahkan alarm</string>
+    <string name="alarms_edit">Edit alarm</string>
+    <string name="alarms_empty">Belum ada alarm</string>
+    <string name="alarms_empty_detail">Bangun dengan stasiun pada waktu yang Anda pilih.</string>
+    <string name="alarms_unread">Tidak dapat memuat alarm</string>
+    <string name="alarms_next_in">Alarm berikutnya dalam %1$s</string>
+    <string name="alarms_next_at">Alarm berikutnya: %1$s</string>
+    <string name="alarms_all_off">Semua alarm nonaktif</string>
+    <string name="alarms_ringing">Sedang berdering</string>
+    <string name="alarms_snoozed">Ditunda hingga %1$s</string>
+    <string name="alarms_switch">Alarm pukul %1$s</string>
+    <string name="alarms_row_edit">Edit</string>
+
+    <string name="alarms_weekdays">Hari kerja</string>
+    <string name="alarms_weekends">Akhir pekan</string>
+    <string name="alarms_every_day">Setiap hari</string>
+    <string name="alarms_once">Sekali</string>
+    <string name="alarms_once_today">Sekali, hari ini</string>
+    <string name="alarms_once_tomorrow">Sekali, besok</string>
+
+    <string name="alarms_days">Hari</string>
+    <string name="alarms_alarm">Alarm</string>
+    <string name="alarms_station">Stasiun</string>
+    <string name="alarms_choose_station">Pilih stasiun</string>
+    <string name="alarms_choose">Pilih</string>
+    <string name="alarms_snooze">Tunda</string>
+    <string name="alarms_snooze_limit">Tunda paling banyak</string>
+    <string name="alarms_snooze_once">Sekali</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="other">%1$s kali</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Tanpa batas</string>
+    <string name="alarms_rise">Volume naik selama</string>
+    <string name="alarms_rise_off">Nonaktif</string>
+    <string name="alarms_play_for">Putar selama</string>
+    <string name="alarms_play_until_stopped">Hingga saya menghentikannya</string>
+    <string name="alarms_vibrate">Getar</string>
+    <string name="alarms_volume_note">Stasiun diputar pada volume alarm perangkat ini.</string>
+    <string name="alarms_try">Coba</string>
+    <string name="alarms_try_detail">Berdering dalam 1 menit, sehingga Anda dapat memeriksanya dengan layar mati.</string>
+    <string name="alarms_trying">Alarm akan berdering dalam 1 menit. Anda dapat mematikan layar.</string>
+    <string name="alarms_save">Simpan</string>
+    <string name="alarms_discard_title">Buang perubahan?</string>
+    <string name="alarms_discard_text">Perubahan Anda pada alarm ini tidak akan disimpan.</string>
+    <string name="alarms_discard">Buang</string>
+    <string name="alarms_delete">Hapus alarm</string>
+    <string name="alarms_deleted">Alarm dihapus</string>
+    <string name="alarms_form_unread">Tidak dapat memuat alarm ini</string>
+    <string name="alarms_saved_in">Alarm disetel. Akan berdering dalam %1$s.</string>
+    <string name="alarms_saved_at">Alarm disetel untuk %1$s</string>
+    <string name="alarms_results">Hasil pencarian</string>
+    <string name="alarms_search_hint">Telusuri stasiun berdasarkan namanya.</string>
+
+    <string name="alarms_not_allowed">Alarm tidak akan berdering sebelum Anda mengizinkannya di setelan Android.</string>
+    <string name="alarms_allow">Izinkan</string>
+    <string name="alarms_do_not_disturb">Mode Jangan Ganggu sedang membisukan alarm. Anda dapat mengizinkan alarm di setelannya.</string>
+    <string name="alarms_low_volume">Volume alarm sangat rendah, sehingga Anda mungkin tidak mendengar alarm.</string>
+    <string name="alarms_change_volume">Ubah volume</string>
+    <string name="alarms_paused">Android menonaktifkan alarm dari aplikasi yang tidak Anda buka selama beberapa bulan. Agar alarm Anda tetap aktif, matikan setelan untuk aplikasi yang tidak digunakan di halaman RadioHz dalam setelan Android.</string>
+    <string name="alarms_no_notifications">Notifikasi nonaktif, sehingga alarm yang berdering tidak dapat tampil di atas layar kunci, dan Anda tidak diberi tahu tentang alarm yang terlewat.</string>
+    <string name="alarms_no_full_screen">Alarm yang berdering tidak dapat tampil di atas layar kunci sebelum Anda mengizinkan notifikasi layar penuh.</string>
+    <string name="alarms_open_settings">Buka setelan</string>
+    <string name="alarms_cannot_ring">Alarm Anda tidak dapat berdering</string>
+
+    <string name="alarms_allow_title">Izinkan alarm</string>
+    <string name="alarms_allow_text">Agar dapat berdering tepat waktu, RadioHz memerlukan izin Android untuk alarm dan pengingat.\n\nDi layar berikutnya, aktifkan Izinkan menyetel alarm dan pengingat.</string>
+    <string name="alarms_notifications_title">Izinkan notifikasi</string>
+    <string name="alarms_notifications_text">Alarm menampilkan notifikasi dengan tombol Tunda dan Hentikan. Agar Anda dapat menggunakannya, izinkan notifikasi pada langkah berikutnya.</string>
+    <string name="alarms_full_screen_title">Tampilkan alarm di atas layar kunci</string>
+    <string name="alarms_full_screen_text">Alarm yang berdering dapat tampil di atas layar kunci, dengan tombol Tunda dan Hentikan.\n\nDi layar berikutnya, aktifkan Izinkan notifikasi layar penuh dari aplikasi ini.</string>
+    <string name="alarms_continue">Lanjutkan</string>
+
+    <string name="alarms_trial">Mencoba alarm</string>
+    <string name="alarms_keep_listening">Terus dengarkan</string>
+    <string name="alarms_could_not_play">Tidak dapat memutar %1$s</string>
+    <string name="alarms_device_sound">Suara alarm diputar sebagai gantinya</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="other">Alarmnya pada pukul %1$s juga akan dihapus.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Alarm</string>
+    <string name="help_alarms">Alarm membangunkan Anda dengan sebuah stasiun. Pilih Alarm di menu, atau Setel alarm di menu stasiun. Stasiun diputar pada volume alarm, bahkan saat layar mati, dan menggantikan apa yang sedang diputar. Jika stasiun lain sedang direkam, perekaman itu berhenti dan filenya tetap disimpan. Jika stasiun tidak dapat diputar, suara alarm perangkat ini yang berbunyi. Gunakan Coba untuk memeriksa alarm sebelum Anda mengandalkannya.</string>
+    <string name="help_alarms_missed_title">Jika alarm tidak berdering</string>
+    <string name="help_alarms_missed">Alarm tidak dapat berdering saat perangkat mati, atau setelah Anda menggunakan Paksa berhenti, sampai Anda membuka RadioHz lagi. Setelah perangkat dimulai ulang, suara alarm perangkat ini berbunyi menggantikan stasiun sampai Anda membuka kunci perangkat.\n\nBeberapa produsen menghentikan aplikasi di latar belakang untuk menghemat daya. Jika alarm Anda terlambat atau tidak berdering, cari RadioHz di setelan perangkat:\n\nSamsung: di Baterai, tambahkan ke Aplikasi yang tidak pernah tidur.\n\nXiaomi: di Aplikasi, aktifkan Mulai otomatis, dan setel Penghemat baterai ke Tidak ada pembatasan.\n\nHuawei: di Baterai, Peluncuran aplikasi, kelola secara manual dan aktifkan ketiga tombol.\n\nOnePlus dan Oppo: di Baterai, izinkan peluncuran otomatis dan aktivitas latar belakang.</string>
+</resources>

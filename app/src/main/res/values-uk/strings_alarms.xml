@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Будильники</string>
+    <string name="alarms_set">Встановити будильник</string>
+    <string name="alarms_add">Додати будильник</string>
+    <string name="alarms_edit">Редагувати будильник</string>
+    <string name="alarms_empty">Будильників ще немає</string>
+    <string name="alarms_empty_detail">Прокидайтеся під станцію у вибраний вами час.</string>
+    <string name="alarms_unread">Не вдалося завантажити будильники</string>
+    <string name="alarms_next_in">Наступний будильник через %1$s</string>
+    <string name="alarms_next_at">Наступний будильник: %1$s</string>
+    <string name="alarms_all_off">Усі будильники вимкнено</string>
+    <string name="alarms_ringing">Дзвонить зараз</string>
+    <string name="alarms_snoozed">Відкладено до %1$s</string>
+    <string name="alarms_switch">Будильник на %1$s</string>
+    <string name="alarms_row_edit">Редагувати</string>
+
+    <string name="alarms_weekdays">Будні</string>
+    <string name="alarms_weekends">Вихідні</string>
+    <string name="alarms_every_day">Щодня</string>
+    <string name="alarms_once">Один раз</string>
+    <string name="alarms_once_today">Один раз, сьогодні</string>
+    <string name="alarms_once_tomorrow">Один раз, завтра</string>
+
+    <string name="alarms_days">Дні</string>
+    <string name="alarms_alarm">Будильник</string>
+    <string name="alarms_station">Станція</string>
+    <string name="alarms_choose_station">Виберіть станцію</string>
+    <string name="alarms_choose">Вибрати</string>
+    <string name="alarms_snooze">Відкласти</string>
+    <string name="alarms_snooze_limit">Скільки разів можна відкласти</string>
+    <string name="alarms_snooze_once">Один раз</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s раз</item>
+        <item quantity="few">%1$s рази</item>
+        <item quantity="many">%1$s разів</item>
+        <item quantity="other">%1$s раза</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Без обмежень</string>
+    <string name="alarms_rise">Наростання гучності</string>
+    <string name="alarms_rise_off">Вимкнено</string>
+    <string name="alarms_play_for">Тривалість відтворення</string>
+    <string name="alarms_play_until_stopped">Доки я не зупиню</string>
+    <string name="alarms_vibrate">Вібрація</string>
+    <string name="alarms_volume_note">Станція грає з гучністю будильника цього пристрою.</string>
+    <string name="alarms_try">Перевірити</string>
+    <string name="alarms_try_detail">Будильник задзвонить через 1 хвилину, щоб ви могли перевірити його з вимкненим екраном.</string>
+    <string name="alarms_trying">Будильник задзвонить через 1 хвилину. Можна вимкнути екран.</string>
+    <string name="alarms_save">Зберегти</string>
+    <string name="alarms_discard_title">Відхилити зміни?</string>
+    <string name="alarms_discard_text">Ваші зміни цього будильника не буде збережено.</string>
+    <string name="alarms_discard">Відхилити</string>
+    <string name="alarms_delete">Видалити будильник</string>
+    <string name="alarms_deleted">Будильник видалено</string>
+    <string name="alarms_form_unread">Не вдалося завантажити будильник</string>
+    <string name="alarms_saved_in">Будильник встановлено. Він задзвонить через %1$s.</string>
+    <string name="alarms_saved_at">Будильник встановлено на %1$s</string>
+    <string name="alarms_results">Результати пошуку</string>
+    <string name="alarms_search_hint">Шукайте станцію за назвою.</string>
+
+    <string name="alarms_not_allowed">Будильники не дзвонитимуть, доки ви не дозволите їх у налаштуваннях Android.</string>
+    <string name="alarms_allow">Дозволити</string>
+    <string name="alarms_do_not_disturb">Режим \"Не турбувати\" зараз вимикає звук будильників. Ви можете дозволити будильники в налаштуваннях цього режиму.</string>
+    <string name="alarms_low_volume">Гучність будильника дуже низька, тому ви можете його не почути.</string>
+    <string name="alarms_change_volume">Змінити гучність</string>
+    <string name="alarms_paused">Android вимикає будильники застосунку, який ви не відкривали кілька місяців. Щоб ваші будильники й далі працювали, вимкніть налаштування для невикористовуваних застосунків на сторінці RadioHz у налаштуваннях Android.</string>
+    <string name="alarms_no_notifications">Сповіщення вимкнено, тому будильник, що дзвонить, не може з\'явитися на заблокованому екрані, і ви не дізнаєтеся про пропущений будильник.</string>
+    <string name="alarms_no_full_screen">Будильник, що дзвонить, не може з\'явитися на заблокованому екрані, доки ви не дозволите сповіщення на весь екран.</string>
+    <string name="alarms_open_settings">Відкрити налаштування</string>
+    <string name="alarms_cannot_ring">Ваші будильники не можуть дзвонити</string>
+
+    <string name="alarms_allow_title">Дозвольте будильники</string>
+    <string name="alarms_allow_text">Щоб дзвонити точно в заданий час, застосунку RadioHz потрібен дозвіл Android на будильники й нагадування.\n\nНа наступному екрані ввімкніть \"Дозволити встановлювати будильники й нагадування\".</string>
+    <string name="alarms_notifications_title">Дозвольте сповіщення</string>
+    <string name="alarms_notifications_text">Будильник показує сповіщення з кнопками \"Відкласти\" та \"Зупинити\". Щоб користуватися ними, дозвольте сповіщення на наступному кроці.</string>
+    <string name="alarms_full_screen_title">Будильники на заблокованому екрані</string>
+    <string name="alarms_full_screen_text">Будильник, що дзвонить, може з\'являтися на заблокованому екрані з кнопками \"Відкласти\" та \"Зупинити\".\n\nНа наступному екрані ввімкніть \"Дозволити сповіщення на весь екран із цього додатка\".</string>
+    <string name="alarms_continue">Продовжити</string>
+
+    <string name="alarms_trial">Перевірка будильника</string>
+    <string name="alarms_keep_listening">Слухати далі</string>
+    <string name="alarms_could_not_play">Не вдалося відтворити %1$s</string>
+    <string name="alarms_device_sound">Натомість грає сигнал будильника</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Будильник цієї станції на %1$s також буде видалено.</item>
+        <item quantity="few">Будильники цієї станції на %1$s також буде видалено.</item>
+        <item quantity="many">Будильники цієї станції на %1$s також буде видалено.</item>
+        <item quantity="other">Будильники цієї станції на %1$s також буде видалено.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Будильники</string>
+    <string name="help_alarms">Будильник вмикає станцію, щоб розбудити вас. Виберіть \"Будильники\" в меню або \"Встановити будильник\" у меню станції. Станція грає з гучністю будильника, навіть із вимкненим екраном, і замінює те, що зараз відтворюється. Якщо записується інша станція, цей запис зупиняється, а його файл зберігається. Якщо станція не грає, натомість лунає сигнал будильника цього пристрою. Скористайтеся пунктом \"Перевірити\", щоб перевірити будильник, перш ніж покладатися на нього.</string>
+    <string name="help_alarms_missed_title">Якщо будильник не дзвонить</string>
+    <string name="help_alarms_missed">Будильник не може дзвонити, поки пристрій вимкнено. Якщо ви натиснули \"Зупинити\" в налаштуваннях застосунку, будильники не дзвонитимуть, доки ви знову не відкриєте RadioHz. Після перезапуску замість станції лунає сигнал будильника цього пристрою, доки ви не розблокуєте пристрій.\n\nДеякі виробники зупиняють застосунки у фоновому режимі, щоб заощаджувати заряд. Якщо будильники запізнюються або не дзвонять, знайдіть RadioHz у налаштуваннях пристрою:\n\nSamsung: у розділі \"Акумулятор\" додайте його до застосунків, які ніколи не переходять у режим сну.\n\nXiaomi: у налаштуваннях застосунків увімкніть \"Автозапуск\", а в пункті \"Контроль активності\" виберіть варіант без обмежень.\n\nHuawei: у налаштуваннях акумулятора знайдіть запуск застосунків, виберіть керування вручну та ввімкніть усі три перемикачі.\n\nOnePlus і Oppo: у розділі \"Акумулятор\" дозвольте автозапуск і роботу у фоновому режимі.</string>
+</resources>

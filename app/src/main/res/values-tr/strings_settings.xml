@@ -28,6 +28,8 @@
     <string name="playback_keep_trying_until_stopped">Siz durdurana kadar</string>
     <string name="playback_keep_trying_until_stopped_detail">2 dakikadan sonra, pilden tasarruf etmek için yalnızca cihaz uyanıkken dener.</string>
     <string name="settings_start_page">Başlangıç sayfası</string>
+    <string name="settings_alarms_tab">Alarmlar sekmesi</string>
+    <string name="settings_alarms_tab_note">Alarmlar\'ı diğer sekmelerin yanında gösterir. İlk alarmınızla birlikte kendiliğinden açılır.</string>
     <string name="settings_start_page_automatic">Otomatik · %1$s</string>
     <string name="start_page_automatic">Otomatik</string>
     <string name="start_page_automatic_detail">Varsa Favoriler, yoksa İstasyonlar</string>
@@ -73,9 +75,14 @@
     <string name="backup_type_own_stations">Eklediğiniz istasyonlar</string>
     <string name="backup_type_station_edits">İstasyon düzenlemeleri</string>
     <string name="backup_type_station_edits_detail">Değiştirdiğiniz adlar, logolar ve web siteleri</string>
+    <string name="backup_type_alarms">Alarmlar</string>
     <string name="backup_type_history">Dinleme geçmişi</string>
     <string name="backup_type_tracks">Parçalar</string>
     <string name="backup_type_settings">Ayarlar</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s alarm</item>
+        <item quantity="other">%1$s alarm</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">%1$s öğe</item>
         <item quantity="other">%1$s öğe</item>
@@ -178,6 +185,7 @@
     <string name="help_not_recordable_title">Kaydedilemeyen istasyonlar</string>
     <string name="help_not_recordable">Çoğu istasyon kaydedilebilir. Birkaçı bu cihazın işleyemediği bir biçim kullanır ve Şimdi çalıyor bunu belirtir.</string>
     <string name="help_backup_title">Yedekler</string>
+    <string name="help_backup">Ayarlar › Yedeği dışa aktar, favorilerinizi, eklediğiniz istasyonları, alarmlarınızı, geçmişinizi ve ayarlarınızı bir dosyaya kaydeder. Bunları bu cihazda veya yeni bir cihazda geri getirmek için Yedeği içe aktar seçeneğini kullanın. Kayıtlar dahil değildir.</string>
     <string name="help_exit_title">Çıkış</string>
     <string name="help_exit">Menüdeki Çıkış, radyoyu ve süren kaydı durdurur, uygulamayı kapatır. Uygulamadan başka bir yolla çıkarsanız radyo çalmaya devam eder.</string>
 

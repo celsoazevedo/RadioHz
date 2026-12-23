@@ -29,6 +29,8 @@
     <string name="playback_keep_trying_until_stopped">Bis Sie es beenden</string>
     <string name="playback_keep_trying_until_stopped_detail">Nach 2 Minuten wird nur versucht, solange das Gerät aktiv ist, um Akku zu sparen.</string>
     <string name="settings_start_page">Startseite</string>
+    <string name="settings_alarms_tab">Tab Wecker</string>
+    <string name="settings_alarms_tab_note">Zeigt Wecker neben den anderen Tabs an. Wird mit Ihrem ersten Wecker automatisch eingeschaltet.</string>
     <string name="settings_start_page_automatic">Automatisch · %1$s</string>
     <string name="start_page_automatic">Automatisch</string>
     <string name="start_page_automatic_detail">Favoriten, falls vorhanden, sonst Sender</string>
@@ -74,9 +76,14 @@
     <string name="backup_type_own_stations">Von Ihnen hinzugefügte Sender</string>
     <string name="backup_type_station_edits">Sender-Änderungen</string>
     <string name="backup_type_station_edits_detail">Namen, Logos und Websites, die Sie geändert haben</string>
+    <string name="backup_type_alarms">Wecker</string>
     <string name="backup_type_history">Hörverlauf</string>
     <string name="backup_type_tracks">Songs</string>
     <string name="backup_type_settings">Einstellungen</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s Wecker</item>
+        <item quantity="other">%1$s Wecker</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">%1$s Eintrag</item>
         <item quantity="other">%1$s Einträge</item>
@@ -179,6 +186,7 @@
     <string name="help_not_recordable_title">Nicht aufnehmbare Sender</string>
     <string name="help_not_recordable">Die meisten Sender können aufgenommen werden. Einige verwenden ein Format, das dieses Gerät nicht verarbeiten kann, und Jetzt läuft weist darauf hin.</string>
     <string name="help_backup_title">Backups</string>
+    <string name="help_backup">Einstellungen › Backup exportieren speichert Ihre Favoriten, die von Ihnen hinzugefügten Sender, Ihre Wecker, Ihren Verlauf und Ihre Einstellungen in einer Datei. Mit Backup importieren holen Sie sie auf diesem oder einem neuen Gerät zurück. Aufnahmen sind nicht enthalten.</string>
     <string name="help_exit_title">Beenden</string>
     <string name="help_exit">Beenden im Menü stoppt das Radio und jede Aufnahme und schließt die App. Verlassen Sie die App auf anderem Weg, läuft das Radio weiter.</string>
 

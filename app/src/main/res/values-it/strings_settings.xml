@@ -30,6 +30,8 @@
     <string name="playback_keep_trying_until_stopped">Fino all\'interruzione</string>
     <string name="playback_keep_trying_until_stopped_detail">Dopo 2 minuti riprova solo mentre il dispositivo è attivo, per risparmiare batteria.</string>
     <string name="settings_start_page">Pagina iniziale</string>
+    <string name="settings_alarms_tab">Scheda Sveglie</string>
+    <string name="settings_alarms_tab_note">Mostra Sveglie accanto alle altre schede. Si attiva da sola con la prima sveglia.</string>
     <string name="settings_start_page_automatic">Automatica · %1$s</string>
     <string name="start_page_automatic">Automatica</string>
     <string name="start_page_automatic_detail">Preferiti se ce ne sono, altrimenti Stazioni</string>
@@ -75,9 +77,15 @@
     <string name="backup_type_own_stations">Stazioni aggiunte da Lei</string>
     <string name="backup_type_station_edits">Modifiche alle stazioni</string>
     <string name="backup_type_station_edits_detail">Nomi, loghi e siti web che ha modificato</string>
+    <string name="backup_type_alarms">Sveglie</string>
     <string name="backup_type_history">Cronologia degli ascolti</string>
     <string name="backup_type_tracks">Brani</string>
     <string name="backup_type_settings">Impostazioni</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s sveglia</item>
+        <item quantity="many">%1$s sveglie</item>
+        <item quantity="other">%1$s sveglie</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">%1$s elemento</item>
         <item quantity="many">%1$s elementi</item>
@@ -181,6 +189,7 @@
     <string name="help_not_recordable_title">Stazioni non registrabili</string>
     <string name="help_not_recordable">La maggior parte delle stazioni si può registrare. Alcune usano un formato che questo dispositivo non può gestire, e In riproduzione lo indica.</string>
     <string name="help_backup_title">Backup</string>
+    <string name="help_backup">Impostazioni › Esporta backup salva in un file i Suoi preferiti, le stazioni che ha aggiunto, le sveglie, la cronologia e le impostazioni. Usi Importa backup, su questo dispositivo o su uno nuovo, per ripristinarli. Le registrazioni non sono incluse.</string>
     <string name="help_exit_title">Esci</string>
     <string name="help_exit">Esci, nel menu, interrompe la radio e ogni registrazione e chiude l\'app. Se lascia l\'app in un altro modo, la radio continua a riprodursi.</string>
 

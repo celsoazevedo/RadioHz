@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">שעונים מעוררים</string>
+    <string name="alarms_set">הגדרת שעון מעורר</string>
+    <string name="alarms_add">הוספת שעון מעורר</string>
+    <string name="alarms_edit">עריכת שעון מעורר</string>
+    <string name="alarms_empty">אין עדיין שעונים מעוררים</string>
+    <string name="alarms_empty_detail">אפשר להתעורר עם תחנה בשעה לבחירתך.</string>
+    <string name="alarms_unread">לא ניתן היה לטעון את השעונים המעוררים</string>
+    <string name="alarms_next_in">השעון המעורר הבא בעוד %1$s</string>
+    <string name="alarms_next_at">השעון המעורר הבא: %1$s</string>
+    <string name="alarms_all_off">כל השעונים המעוררים כבויים</string>
+    <string name="alarms_ringing">מצלצל עכשיו</string>
+    <string name="alarms_snoozed">בנודניק עד %1$s</string>
+    <string name="alarms_switch">שעון מעורר בשעה %1$s</string>
+    <string name="alarms_row_edit">עריכה</string>
+
+    <string name="alarms_weekdays">ימי חול</string>
+    <string name="alarms_weekends">סופי שבוע</string>
+    <string name="alarms_every_day">כל יום</string>
+    <string name="alarms_once">פעם אחת</string>
+    <string name="alarms_once_today">פעם אחת, היום</string>
+    <string name="alarms_once_tomorrow">פעם אחת, מחר</string>
+
+    <string name="alarms_days">ימים</string>
+    <string name="alarms_alarm">שעון מעורר</string>
+    <string name="alarms_station">תחנה</string>
+    <string name="alarms_choose_station">בחירת תחנה</string>
+    <string name="alarms_choose">בחירה</string>
+    <string name="alarms_snooze">נודניק</string>
+    <string name="alarms_snooze_limit">מספר נודניקים מרבי</string>
+    <string name="alarms_snooze_once">פעם אחת</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">פעם אחת</item>
+        <item quantity="two">פעמיים</item>
+        <item quantity="other">%1$s פעמים</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">ללא הגבלה</string>
+    <string name="alarms_rise">עוצמת הקול עולה במשך</string>
+    <string name="alarms_rise_off">כבוי</string>
+    <string name="alarms_play_for">משך ההשמעה</string>
+    <string name="alarms_play_until_stopped">עד לעצירה ידנית</string>
+    <string name="alarms_vibrate">רטט</string>
+    <string name="alarms_volume_note">התחנה מושמעת בעוצמת הקול של השעון המעורר במכשיר הזה.</string>
+    <string name="alarms_try">הפעלת ניסיון</string>
+    <string name="alarms_try_detail">יצלצל בעוד דקה, כדי שאפשר יהיה לבדוק אותו כשהמסך כבוי.</string>
+    <string name="alarms_trying">השעון המעורר יצלצל בעוד דקה. אפשר לכבות את המסך.</string>
+    <string name="alarms_save">שמירה</string>
+    <string name="alarms_discard_title">להתעלם מהשינויים?</string>
+    <string name="alarms_discard_text">השינויים בשעון המעורר הזה לא יישמרו.</string>
+    <string name="alarms_discard">לא לשמור</string>
+    <string name="alarms_delete">מחיקת השעון המעורר</string>
+    <string name="alarms_deleted">השעון המעורר נמחק</string>
+    <string name="alarms_form_unread">לא ניתן היה לטעון את השעון המעורר</string>
+    <string name="alarms_saved_in">השעון המעורר הוגדר. הוא יצלצל בעוד %1$s.</string>
+    <string name="alarms_saved_at">השעון המעורר הוגדר: %1$s</string>
+    <string name="alarms_results">תוצאות החיפוש</string>
+    <string name="alarms_search_hint">אפשר לחפש תחנה לפי שמה.</string>
+
+    <string name="alarms_not_allowed">השעונים המעוררים לא יצלצלו עד שהם יאושרו בהגדרות של Android.</string>
+    <string name="alarms_allow">אישור</string>
+    <string name="alarms_do_not_disturb">מצב נא לא להפריע משתיק כעת שעונים מעוררים. אפשר לאשר שעונים מעוררים בהגדרות שלו.</string>
+    <string name="alarms_low_volume">עוצמת הקול של השעון המעורר נמוכה מאוד, כך שייתכן שהוא לא יישמע.</string>
+    <string name="alarms_change_volume">שינוי עוצמת הקול</string>
+    <string name="alarms_paused">Android מכבה את השעונים המעוררים של אפליקציה שלא נפתחת במשך כמה חודשים. כדי שהשעונים המעוררים שלך יישארו פעילים, יש לכבות את ההגדרה לאפליקציות שאינן בשימוש בדף של RadioHz בהגדרות של Android.</string>
+    <string name="alarms_no_notifications">ההתראות כבויות, ולכן שעון מעורר מצלצל לא יכול להופיע על מסך הנעילה, ולא תגיע הודעה על שעון מעורר שהוחמץ.</string>
+    <string name="alarms_no_full_screen">שעון מעורר מצלצל לא יכול להופיע על מסך הנעילה עד לאישור של התראות במסך מלא.</string>
+    <string name="alarms_open_settings">פתיחת ההגדרות</string>
+    <string name="alarms_cannot_ring">השעונים המעוררים שלך לא יכולים לצלצל</string>
+
+    <string name="alarms_allow_title">אישור שעונים מעוררים</string>
+    <string name="alarms_allow_text">כדי לצלצל בשעה המדויקת, RadioHz צריכה הרשאה של Android לשעונים מעוררים ולתזכורות.\n\nבמסך הבא, יש להפעיל את אישור להגדיר שעונים מעוררים ותזכורות.</string>
+    <string name="alarms_notifications_title">אישור התראות</string>
+    <string name="alarms_notifications_text">שעון מעורר מציג התראה עם נודניק ועצירה. כדי שאפשר יהיה להשתמש בהם, יש לאשר התראות בשלב הבא.</string>
+    <string name="alarms_full_screen_title">הצגת שעונים מעוררים על מסך הנעילה</string>
+    <string name="alarms_full_screen_text">שעון מעורר מצלצל יכול להופיע על מסך הנעילה, עם נודניק ועצירה.\n\nבמסך הבא, יש להפעיל את מתן הרשאה להצגת התראות במסך מלא מהאפליקציה הזו.</string>
+    <string name="alarms_continue">המשך</string>
+
+    <string name="alarms_trial">הפעלת ניסיון של השעון המעורר</string>
+    <string name="alarms_keep_listening">להמשיך להאזין</string>
+    <string name="alarms_could_not_play">לא ניתן היה להפעיל את %1$s</string>
+    <string name="alarms_device_sound">במקום זאת מושמע צליל השעון המעורר</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">גם השעון המעורר שלה בשעה %1$s יימחק.</item>
+        <item quantity="two">גם השעונים המעוררים שלה בשעות %1$s יימחקו.</item>
+        <item quantity="other">גם השעונים המעוררים שלה בשעות %1$s יימחקו.</item>
+    </plurals>
+
+    <string name="help_alarms_title">שעונים מעוררים</string>
+    <string name="help_alarms">שעון מעורר מעיר אותך עם תחנה. יש לבחור שעונים מעוררים בתפריט, או הגדרת שעון מעורר בתפריט של תחנה. התחנה מושמעת בעוצמת הקול של השעון המעורר, גם כשהמסך כבוי, ובאה במקום מה שמתנגן. אם תחנה אחרת מוקלטת, ההקלטה הזו נעצרת והקובץ שלה נשמר. אם התחנה לא מתנגנת, מושמע במקומה צליל השעון המעורר של המכשיר הזה. אפשר להשתמש בהפעלת ניסיון כדי לבדוק שעון מעורר לפני שסומכים עליו.</string>
+    <string name="help_alarms_missed_title">אם שעון מעורר לא מצלצל</string>
+    <string name="help_alarms_missed">שעון מעורר לא יכול לצלצל כשהמכשיר כבוי, או אחרי שימוש באילוץ עצירה, עד לפתיחה מחדש של RadioHz. אחרי הפעלה מחדש, צליל השעון המעורר של המכשיר הזה מושמע במקום התחנה עד לביטול נעילת המכשיר.\n\nיש יצרנים שעוצרים אפליקציות ברקע כדי לחסוך בסוללה. אם השעונים המעוררים מאחרים או לא מצלצלים, יש למצוא את RadioHz בהגדרות המכשיר:\n\nSamsung: תחת סוללה, יש להוסיף אותה לאפליקציות שלעולם לא נכנסות למצב שינה.\n\nXiaomi: תחת אפליקציות, יש להפעיל את האפשרות הפעלה אוטומטית, ובחיסכון בסוללה יש לבחור ללא הגבלות.\n\nHuawei: תחת סוללה, הפעלת אפליקציות, יש לנהל אותה ידנית ולהפעיל את כל שלושת המתגים.\n\nOnePlus ו-Oppo: תחת סוללה, יש לאשר הפעלה אוטומטית ופעילות ברקע.</string>
+</resources>

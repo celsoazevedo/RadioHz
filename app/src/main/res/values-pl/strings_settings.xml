@@ -28,6 +28,8 @@
     <string name="playback_keep_trying_until_stopped">Do zatrzymania</string>
     <string name="playback_keep_trying_until_stopped_detail">Po 2 minutach aplikacja próbuje tylko wtedy, gdy urządzenie jest aktywne, aby oszczędzać baterię.</string>
     <string name="settings_start_page">Strona startowa</string>
+    <string name="settings_alarms_tab">Karta Alarmy</string>
+    <string name="settings_alarms_tab_note">Pokazuje Alarmy obok pozostałych kart. Włącza się samoczynnie po dodaniu pierwszego alarmu.</string>
     <string name="settings_start_page_automatic">Automatycznie · %1$s</string>
     <string name="start_page_automatic">Automatycznie</string>
     <string name="start_page_automatic_detail">Ulubione, jeśli są, w przeciwnym razie Stacje</string>
@@ -73,9 +75,16 @@
     <string name="backup_type_own_stations">Dodane stacje</string>
     <string name="backup_type_station_edits">Edycje stacji</string>
     <string name="backup_type_station_edits_detail">Nazwy, logo i strony internetowe, które zostały zmienione</string>
+    <string name="backup_type_alarms">Alarmy</string>
     <string name="backup_type_history">Historia słuchania</string>
     <string name="backup_type_tracks">Utwory</string>
     <string name="backup_type_settings">Ustawienia</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s alarm</item>
+        <item quantity="few">%1$s alarmy</item>
+        <item quantity="many">%1$s alarmów</item>
+        <item quantity="other">%1$s alarmu</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">%1$s pozycja</item>
         <item quantity="few">%1$s pozycje</item>
@@ -180,6 +189,7 @@
     <string name="help_not_recordable_title">Stacje, których nie można nagrywać</string>
     <string name="help_not_recordable">Większość stacji można nagrywać. Kilka używa formatu, którego to urządzenie nie obsługuje, i ekran Teraz odtwarzane o tym informuje.</string>
     <string name="help_backup_title">Kopie zapasowe</string>
+    <string name="help_backup">Ustawienia › Eksportuj kopię zapasową zapisuje do pliku ulubione, dodane stacje, alarmy, historię i ustawienia. Użyj opcji Importuj kopię zapasową, na tym urządzeniu lub nowym, aby je przywrócić. Nagrania nie są uwzględnione.</string>
     <string name="help_exit_title">Zakończ</string>
     <string name="help_exit">Opcja Zakończ w menu zatrzymuje radio i nagrywanie oraz zamyka aplikację. Jeśli opuścisz aplikację w inny sposób, radio gra dalej.</string>
 

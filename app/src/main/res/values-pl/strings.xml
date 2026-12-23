@@ -154,6 +154,14 @@
     <string name="message_converted_to_opus">Formatu dźwięku tej stacji nie można zapisać w oryginale, więc jej nagrania są konwertowane do formatu Opus.</string>
     <string name="message_converted_to_aac">Formatu dźwięku tej stacji nie można zapisać w oryginale, więc jej nagrania są konwertowane do formatu AAC.</string>
     <string name="message_converted_to_flac">Formatu dźwięku tej stacji nie można zapisać w oryginale, więc jej nagrania są konwertowane do formatu FLAC.</string>
+    <string name="message_data_lost_some_history">Część historii nie mogła zostać odczytana i została utracona. Ulubione i alarmy zachowano.</string>
+    <string name="message_data_lost_history">Historia nie mogła zostać odczytana i została utracona. Ulubione i alarmy zachowano.</string>
+    <string name="message_data_lost_some_favourites">Część ulubionych lub alarmów nie mogła zostać odczytana i została utracona. Historię zachowano.</string>
+    <string name="message_data_lost_some_of_both">Część ulubionych lub alarmów i część historii nie mogły zostać odczytane i zostały utracone. Resztę zachowano.</string>
+    <string name="message_data_lost_some_favourites_and_history">Historia i część ulubionych lub alarmów nie mogły zostać odczytane i zostały utracone.</string>
+    <string name="message_data_lost_favourites">Ulubione i alarmy nie mogły zostać odczytane i zostały utracone. Historię zachowano.</string>
+    <string name="message_data_lost_favourites_and_some_history">Ulubione, alarmy i część historii nie mogły zostać odczytane i zostały utracone.</string>
+    <string name="message_data_lost_all">Ulubione, alarmy i historia nie mogły zostać odczytane i zostały utracone.</string>
     <string name="settings_unread">Nie udało się odczytać ustawień</string>
     <string name="message_settings_reset">Ustawienia nie mogły zostać odczytane i zostały zresetowane.</string>
 </resources>

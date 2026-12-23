@@ -28,6 +28,8 @@
     <string name="playback_keep_trying_until_stopped">Até você parar</string>
     <string name="playback_keep_trying_until_stopped_detail">Depois de 2 minutos, tenta apenas enquanto o dispositivo está ativo, para economizar bateria.</string>
     <string name="settings_start_page">Página inicial</string>
+    <string name="settings_alarms_tab">Aba Alarmes</string>
+    <string name="settings_alarms_tab_note">Mostra Alarmes ao lado das outras abas. É ativada automaticamente com seu primeiro alarme.</string>
     <string name="settings_start_page_automatic">Automática · %1$s</string>
     <string name="start_page_automatic">Automática</string>
     <string name="start_page_automatic_detail">Favoritos, se você tiver algum; caso contrário, Estações</string>
@@ -73,9 +75,15 @@
     <string name="backup_type_own_stations">Estações que você adicionou</string>
     <string name="backup_type_station_edits">Edições de estações</string>
     <string name="backup_type_station_edits_detail">Nomes, logotipos e sites que você alterou</string>
+    <string name="backup_type_alarms">Alarmes</string>
     <string name="backup_type_history">Histórico de audição</string>
     <string name="backup_type_tracks">Faixas</string>
     <string name="backup_type_settings">Configurações</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s alarme</item>
+        <item quantity="many">%1$s de alarmes</item>
+        <item quantity="other">%1$s alarmes</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">%1$s item</item>
         <item quantity="many">%1$s itens</item>
@@ -179,6 +187,7 @@
     <string name="help_not_recordable_title">Estações que não podem ser gravadas</string>
     <string name="help_not_recordable">A maioria das estações pode ser gravada. Algumas usam um formato que este dispositivo não consegue tratar, e Tocando agora informa isso.</string>
     <string name="help_backup_title">Backups</string>
+    <string name="help_backup">Configurações › Exportar backup salva seus favoritos, as estações que você adicionou, seus alarmes, seu histórico e suas configurações em um arquivo. Use Importar backup, neste dispositivo ou em um novo, para trazê-los de volta. As gravações não estão incluídas.</string>
     <string name="help_exit_title">Sair</string>
     <string name="help_exit">Sair, no menu, interrompe o rádio e qualquer gravação e fecha o app. Se você sair do app de outra forma, o rádio continua tocando.</string>
 

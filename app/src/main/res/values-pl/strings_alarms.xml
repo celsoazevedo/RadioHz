@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 'Alarm' is what Polish phone clock apps call it. -->
+    <string name="alarms_title">Alarmy</string>
+    <string name="alarms_set">Ustaw alarm</string>
+    <string name="alarms_add">Dodaj alarm</string>
+    <string name="alarms_edit">Edytuj alarm</string>
+    <string name="alarms_empty">Nie ma jeszcze alarmów</string>
+    <string name="alarms_empty_detail">Budź się przy wybranej stacji o wybranej godzinie.</string>
+    <string name="alarms_unread">Nie udało się wczytać alarmów</string>
+    <string name="alarms_next_in">Następny alarm za %1$s</string>
+    <string name="alarms_next_at">Następny alarm: %1$s</string>
+    <string name="alarms_all_off">Wszystkie alarmy są wyłączone</string>
+    <string name="alarms_ringing">Teraz dzwoni</string>
+    <string name="alarms_snoozed">Drzemka do %1$s</string>
+    <string name="alarms_switch">Alarm o %1$s</string>
+    <string name="alarms_row_edit">Edytuj</string>
+
+    <string name="alarms_weekdays">Dni robocze</string>
+    <string name="alarms_weekends">Weekendy</string>
+    <string name="alarms_every_day">Codziennie</string>
+    <string name="alarms_once">Jednorazowo</string>
+    <string name="alarms_once_today">Jednorazowo, dzisiaj</string>
+    <string name="alarms_once_tomorrow">Jednorazowo, jutro</string>
+
+    <string name="alarms_days">Dni</string>
+    <string name="alarms_alarm">Alarm</string>
+    <string name="alarms_station">Stacja</string>
+    <string name="alarms_choose_station">Wybierz stację</string>
+    <string name="alarms_choose">Wybierz</string>
+    <string name="alarms_snooze">Drzemka</string>
+    <string name="alarms_snooze_limit">Maksymalna liczba drzemek</string>
+    <string name="alarms_snooze_once">Jedna</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s drzemka</item>
+        <item quantity="few">%1$s drzemki</item>
+        <item quantity="many">%1$s drzemek</item>
+        <item quantity="other">%1$s drzemki</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Bez limitu</string>
+    <string name="alarms_rise">Narastanie głośności</string>
+    <string name="alarms_rise_off">Wyłączone</string>
+    <string name="alarms_play_for">Czas odtwarzania</string>
+    <string name="alarms_play_until_stopped">Do zatrzymania</string>
+    <string name="alarms_vibrate">Wibracje</string>
+    <string name="alarms_volume_note">Stacja jest odtwarzana z głośnością alarmu ustawioną na tym urządzeniu.</string>
+    <string name="alarms_try">Wypróbuj</string>
+    <string name="alarms_try_detail">Alarm zadzwoni za 1 minutę, aby można go było sprawdzić przy wyłączonym ekranie.</string>
+    <string name="alarms_trying">Alarm zadzwoni za 1 minutę. Można wyłączyć ekran.</string>
+    <string name="alarms_save">Zapisz</string>
+    <string name="alarms_discard_title">Odrzucić zmiany?</string>
+    <string name="alarms_discard_text">Zmiany w tym alarmie nie zostaną zapisane.</string>
+    <string name="alarms_discard">Odrzuć</string>
+    <string name="alarms_delete">Usuń alarm</string>
+    <string name="alarms_deleted">Alarm usunięty</string>
+    <string name="alarms_form_unread">Nie udało się wczytać alarmu</string>
+    <string name="alarms_saved_in">Alarm ustawiony. Zadzwoni za %1$s.</string>
+    <string name="alarms_saved_at">Alarm ustawiony na %1$s</string>
+    <string name="alarms_results">Wyniki wyszukiwania</string>
+    <string name="alarms_search_hint">Wyszukaj stację po nazwie.</string>
+
+    <string name="alarms_not_allowed">Alarmy nie będą dzwonić, dopóki nie zezwolisz na nie w ustawieniach Androida.</string>
+    <string name="alarms_allow">Zezwól</string>
+    <string name="alarms_do_not_disturb">Tryb Nie przeszkadzać wycisza teraz alarmy. Można zezwolić na alarmy w jego ustawieniach.</string>
+    <string name="alarms_low_volume">Głośność alarmu jest bardzo niska, więc alarm może być niesłyszalny.</string>
+    <string name="alarms_change_volume">Zmień głośność</string>
+    <string name="alarms_paused">Android wyłącza alarmy aplikacji, której nie otwiera się przez kilka miesięcy. Aby alarmy pozostały włączone, wyłącz ustawienie dotyczące nieużywanych aplikacji na ekranie aplikacji RadioHz w ustawieniach Androida.</string>
+    <string name="alarms_no_notifications">Powiadomienia są wyłączone, więc dzwoniący alarm nie może wyświetlić się na ekranie blokady i nie pojawi się informacja o pominiętym alarmie.</string>
+    <string name="alarms_no_full_screen">Dzwoniący alarm nie może wyświetlić się na ekranie blokady, dopóki nie zezwolisz na powiadomienia pełnoekranowe.</string>
+    <string name="alarms_open_settings">Otwórz ustawienia</string>
+    <string name="alarms_cannot_ring">Alarmy nie mogą dzwonić</string>
+
+    <string name="alarms_allow_title">Zezwól na alarmy</string>
+    <!-- Imperative as in the app's older Polish strings. -->
+    <string name="alarms_allow_text">Aby alarmy dzwoniły dokładnie o ustawionej godzinie, RadioHz potrzebuje uprawnienia Androida do alarmów i przypomnień.\n\nNa następnym ekranie włącz opcję Zezwalaj na ustawianie alarmów i przypomnień.</string>
+    <string name="alarms_notifications_title">Zezwól na powiadomienia</string>
+    <string name="alarms_notifications_text">Alarm wyświetla powiadomienie z przyciskami Drzemka i Zatrzymaj. Aby można było z nich korzystać, w następnym kroku zezwól na powiadomienia.</string>
+    <string name="alarms_full_screen_title">Pokazywanie alarmów na ekranie blokady</string>
+    <string name="alarms_full_screen_text">Dzwoniący alarm może wyświetlać się na ekranie blokady z przyciskami Drzemka i Zatrzymaj.\n\nNa następnym ekranie włącz opcję Zezwalaj na powiadomienia pełnoekranowe z tej aplikacji.</string>
+    <string name="alarms_continue">Dalej</string>
+
+    <string name="alarms_trial">Próba alarmu</string>
+    <string name="alarms_keep_listening">Słuchaj dalej</string>
+    <string name="alarms_could_not_play">Nie udało się odtworzyć stacji %1$s</string>
+    <string name="alarms_device_sound">Zamiast tego odtwarzany jest dźwięk alarmu</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Alarm tej stacji o %1$s też zostanie usunięty.</item>
+        <item quantity="few">Alarmy tej stacji o %1$s też zostaną usunięte.</item>
+        <item quantity="many">Alarmy tej stacji o %1$s też zostaną usunięte.</item>
+        <item quantity="other">Alarmy tej stacji o %1$s też zostaną usunięte.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Alarmy</string>
+    <string name="help_alarms">Alarm budzi przy dźwiękach stacji. Wybierz Alarmy w menu lub Ustaw alarm w menu stacji. Stacja jest odtwarzana z głośnością alarmu, także przy wyłączonym ekranie, i zastępuje to, co jest odtwarzane. Jeśli nagrywana jest inna stacja, nagrywanie zostanie zatrzymane, a plik zachowany. Jeśli stacja nie działa, zamiast niej rozlegnie się dźwięk alarmu tego urządzenia. Użyj opcji Wypróbuj, aby sprawdzić alarm, zanim zaczniesz na nim polegać.</string>
+    <string name="help_alarms_missed_title">Jeśli alarm nie dzwoni</string>
+    <string name="help_alarms_missed">Alarm nie może zadzwonić, gdy urządzenie jest wyłączone, ani po użyciu opcji Wymuś zatrzymanie, dopóki nie otworzysz ponownie RadioHz. Po ponownym uruchomieniu, do czasu odblokowania urządzenia, zamiast stacji rozlega się dźwięk alarmu tego urządzenia.\n\nNiektórzy producenci zatrzymują aplikacje w tle, aby oszczędzać energię. Jeśli alarmy się spóźniają lub nie dzwonią, znajdź RadioHz w ustawieniach urządzenia:\n\nSamsung: w sekcji Bateria dodaj tę aplikację do listy Aplikacje nigdy nieusypiane.\n\nXiaomi: w sekcji Aplikacje włącz Autostart i ustaw Oszczędzanie baterii na Brak ograniczeń.\n\nHuawei: w sekcji Bateria, Uruchamianie aplikacji, wybierz zarządzanie ręczne i włącz wszystkie trzy przełączniki.\n\nOnePlus i Oppo: w sekcji Bateria zezwól na automatyczne uruchamianie i działanie w tle.</string>
+</resources>

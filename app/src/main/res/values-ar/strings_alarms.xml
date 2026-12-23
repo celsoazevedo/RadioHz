@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">المنبّهات</string>
+    <string name="alarms_set">ضبط منبّه</string>
+    <string name="alarms_add">إضافة منبّه</string>
+    <string name="alarms_edit">تعديل المنبّه</string>
+    <string name="alarms_empty">لا توجد منبّهات بعد</string>
+    <string name="alarms_empty_detail">استيقظ على صوت محطة في الوقت الذي تختاره.</string>
+    <string name="alarms_unread">تعذر تحميل المنبّهات</string>
+    <string name="alarms_next_in">المنبّه التالي بعد %1$s</string>
+    <string name="alarms_next_at">المنبّه التالي: %1$s</string>
+    <string name="alarms_all_off">كل المنبّهات متوقفة</string>
+    <string name="alarms_ringing">يرنّ الآن</string>
+    <string name="alarms_snoozed">غفوة حتى %1$s</string>
+    <string name="alarms_switch">منبّه الساعة %1$s</string>
+    <string name="alarms_row_edit">تعديل</string>
+
+    <string name="alarms_weekdays">أيام العمل</string>
+    <string name="alarms_weekends">عطلة نهاية الأسبوع</string>
+    <string name="alarms_every_day">كل يوم</string>
+    <string name="alarms_once">مرة واحدة</string>
+    <string name="alarms_once_today">مرة واحدة، اليوم</string>
+    <string name="alarms_once_tomorrow">مرة واحدة، غدًا</string>
+
+    <string name="alarms_days">الأيام</string>
+    <string name="alarms_alarm">المنبّه</string>
+    <string name="alarms_station">المحطة</string>
+    <string name="alarms_choose_station">اختيار محطة</string>
+    <string name="alarms_choose">اختيار</string>
+    <string name="alarms_snooze">غفوة</string>
+    <string name="alarms_snooze_limit">الحد الأقصى للغفوات</string>
+    <string name="alarms_snooze_once">مرة واحدة</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="zero">%1$s مرة</item>
+        <item quantity="one">مرة واحدة</item>
+        <item quantity="two">مرتان</item>
+        <item quantity="few">%1$s مرات</item>
+        <item quantity="many">%1$s مرة</item>
+        <item quantity="other">%1$s مرة</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">بلا حد</string>
+    <string name="alarms_rise">مدة ارتفاع الصوت</string>
+    <string name="alarms_rise_off">غير مفعّل</string>
+    <string name="alarms_play_for">مدة التشغيل</string>
+    <string name="alarms_play_until_stopped">إلى أن أوقفه</string>
+    <string name="alarms_vibrate">الاهتزاز</string>
+    <string name="alarms_volume_note">تعمل المحطة بمستوى صوت المنبّه في هذا الجهاز.</string>
+    <string name="alarms_try">تجربة</string>
+    <string name="alarms_try_detail">يرنّ بعد دقيقة واحدة، لتتمكن من التحقق منه والشاشة مطفأة.</string>
+    <string name="alarms_trying">سيرنّ المنبّه بعد دقيقة واحدة. يمكنك إطفاء الشاشة.</string>
+    <string name="alarms_save">حفظ</string>
+    <string name="alarms_discard_title">هل تريد تجاهل التغييرات؟</string>
+    <string name="alarms_discard_text">لن يتم حفظ تغييراتك على هذا المنبّه.</string>
+    <string name="alarms_discard">تجاهل</string>
+    <string name="alarms_delete">حذف المنبّه</string>
+    <string name="alarms_deleted">تم حذف المنبّه</string>
+    <string name="alarms_form_unread">تعذر تحميل المنبّه</string>
+    <string name="alarms_saved_in">تم ضبط المنبّه. سيرنّ بعد %1$s.</string>
+    <string name="alarms_saved_at">تم ضبط المنبّه على %1$s</string>
+    <string name="alarms_results">نتائج البحث</string>
+    <string name="alarms_search_hint">ابحث عن محطة باسمها.</string>
+
+    <string name="alarms_not_allowed">لن ترنّ المنبّهات إلى أن تسمح بها في إعدادات Android.</string>
+    <string name="alarms_allow">السماح</string>
+    <string name="alarms_do_not_disturb">يكتم وضع \"عدم الإزعاج\" المنبّهات الآن. يمكنك السماح بالمنبّهات من إعداداته.</string>
+    <string name="alarms_low_volume">مستوى صوت المنبّه منخفض جدًا، لذلك قد لا تسمع المنبّه.</string>
+    <string name="alarms_change_volume">تغيير مستوى الصوت</string>
+    <string name="alarms_paused">يوقف Android منبّهات التطبيق الذي لا تفتحه لبضعة أشهر. للإبقاء على منبّهاتك، أوقف الإعداد الخاص بالتطبيقات غير المستخدمة في صفحة RadioHz ضمن إعدادات Android.</string>
+    <string name="alarms_no_notifications">الإشعارات متوقفة، لذلك لا يمكن للمنبّه أن يظهر فوق شاشة القفل أثناء رنينه، ولن يتم إعلامك بمنبّه فائت.</string>
+    <string name="alarms_no_full_screen">لا يمكن للمنبّه أن يظهر فوق شاشة القفل أثناء رنينه إلى أن تسمح بإشعارات ملء الشاشة.</string>
+    <string name="alarms_open_settings">فتح الإعدادات</string>
+    <string name="alarms_cannot_ring">لا يمكن لمنبّهاتك أن ترنّ</string>
+
+    <string name="alarms_allow_title">السماح بالمنبّهات</string>
+    <string name="alarms_allow_text">لكي يرنّ المنبّه في وقته بالضبط، يحتاج RadioHz إلى إذن Android للمنبّهات والتذكيرات.\n\nفي الشاشة التالية، فعّل السماح بضبط المنبّهات والتذكيرات.</string>
+    <string name="alarms_notifications_title">السماح بالإشعارات</string>
+    <string name="alarms_notifications_text">يعرض المنبّه إشعارًا يتضمن زرَّي غفوة وإيقاف. لتتمكن من استخدامهما، اسمح بالإشعارات في الخطوة التالية.</string>
+    <string name="alarms_full_screen_title">عرض المنبّهات فوق شاشة القفل</string>
+    <string name="alarms_full_screen_text">يمكن للمنبّه أثناء رنينه أن يظهر فوق شاشة القفل، مع زرَّي غفوة وإيقاف.\n\nفي الشاشة التالية، فعّل السماح بعرض الإشعارات بملء الشاشة من هذا التطبيق.</string>
+    <string name="alarms_continue">متابعة</string>
+
+    <string name="alarms_trial">جارٍ تجربة المنبّه</string>
+    <string name="alarms_keep_listening">مواصلة الاستماع</string>
+    <string name="alarms_could_not_play">تعذر تشغيل %1$s</string>
+    <string name="alarms_device_sound">يتم تشغيل صوت المنبّه بدلًا من المحطة</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="zero">ستُحذف أيضًا منبّهاتها المضبوطة على %1$s.</item>
+        <item quantity="one">سيُحذف أيضًا منبّهها المضبوط على %1$s.</item>
+        <item quantity="two">سيُحذف أيضًا منبّهاها المضبوطان على %1$s.</item>
+        <item quantity="few">ستُحذف أيضًا منبّهاتها المضبوطة على %1$s.</item>
+        <item quantity="many">ستُحذف أيضًا منبّهاتها المضبوطة على %1$s.</item>
+        <item quantity="other">ستُحذف أيضًا منبّهاتها المضبوطة على %1$s.</item>
+    </plurals>
+
+    <string name="help_alarms_title">المنبّهات</string>
+    <string name="help_alarms">يوقظك المنبّه بصوت محطة. اختر المنبّهات في القائمة، أو ضبط منبّه في قائمة إحدى المحطات. تعمل المحطة بمستوى صوت المنبّه، حتى والشاشة مطفأة، وتحل محل ما هو قيد التشغيل. إذا كان تسجيل محطة أخرى جاريًا، يتوقف ذلك التسجيل ويُحتفظ بملفه. إذا لم تعمل المحطة، يرنّ صوت المنبّه في هذا الجهاز بدلًا منها. استخدم تجربة للتحقق من المنبّه قبل الاعتماد عليه.</string>
+    <string name="help_alarms_missed_title">إذا لم يرنّ المنبّه</string>
+    <string name="help_alarms_missed">لا يمكن للمنبّه أن يرنّ والجهاز مطفأ، أو بعد استخدام فرض الإيقاف، إلى أن تفتح RadioHz مرة أخرى. بعد إعادة تشغيل الجهاز، يرنّ صوت المنبّه في هذا الجهاز بدلًا من المحطة إلى أن تفتح قفل الجهاز.\n\nتوقف بعض الشركات المصنّعة التطبيقات في الخلفية لتوفير الطاقة. إذا تأخرت منبّهاتك أو لم ترنّ، فابحث عن RadioHz في إعدادات الجهاز:\n\nSamsung: في البطارية، أضفه إلى التطبيقات التي لا تدخل في وضع السكون مطلقًا.\n\nXiaomi: في التطبيقات، فعّل التشغيل التلقائي، واضبط موفر البطارية على بلا قيود.\n\nHuawei: في البطارية، ثم تشغيل التطبيقات، أدره يدويًا وفعّل المفاتيح الثلاثة كلها.\n\nOnePlus وOppo: في البطارية، اسمح بالتشغيل التلقائي والنشاط في الخلفية.</string>
+</resources>

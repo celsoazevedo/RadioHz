@@ -144,6 +144,14 @@
     <string name="message_converted_to_opus">इस स्टेशन का ऑडियो फ़ॉर्मैट जैसा है वैसा सेव नहीं किया जा सकता, इसलिए इसकी रिकॉर्डिंग Opus में बदली जाती हैं।</string>
     <string name="message_converted_to_aac">इस स्टेशन का ऑडियो फ़ॉर्मैट जैसा है वैसा सेव नहीं किया जा सकता, इसलिए इसकी रिकॉर्डिंग AAC में बदली जाती हैं।</string>
     <string name="message_converted_to_flac">इस स्टेशन का ऑडियो फ़ॉर्मैट जैसा है वैसा सेव नहीं किया जा सकता, इसलिए इसकी रिकॉर्डिंग FLAC में बदली जाती हैं।</string>
+    <string name="message_data_lost_some_history">आपके इतिहास का कुछ हिस्सा पढ़ा नहीं जा सका और खो गया। आपके पसंदीदा और अलार्म सुरक्षित रखे गए।</string>
+    <string name="message_data_lost_history">आपका इतिहास पढ़ा नहीं जा सका और खो गया। आपके पसंदीदा और अलार्म सुरक्षित रखे गए।</string>
+    <string name="message_data_lost_some_favourites">आपके कुछ पसंदीदा या अलार्म पढ़े नहीं जा सके और खो गए। आपका इतिहास सुरक्षित रखा गया।</string>
+    <string name="message_data_lost_some_of_both">आपके कुछ पसंदीदा या अलार्म और इतिहास का कुछ हिस्सा पढ़े नहीं जा सके और खो गए। बाकी सुरक्षित रखा गया।</string>
+    <string name="message_data_lost_some_favourites_and_history">आपका इतिहास और कुछ पसंदीदा या अलार्म पढ़े नहीं जा सके और खो गए।</string>
+    <string name="message_data_lost_favourites">आपके पसंदीदा और अलार्म पढ़े नहीं जा सके और खो गए। आपका इतिहास सुरक्षित रखा गया।</string>
+    <string name="message_data_lost_favourites_and_some_history">आपके पसंदीदा, आपके अलार्म और आपके इतिहास का कुछ हिस्सा पढ़े नहीं जा सके और खो गए।</string>
+    <string name="message_data_lost_all">आपके पसंदीदा, अलार्म और इतिहास पढ़े नहीं जा सके और खो गए।</string>
     <string name="settings_unread">आपकी सेटिंग लोड नहीं हो सकीं</string>
     <string name="message_settings_reset">आपकी सेटिंग पढ़ी नहीं जा सकीं और रीसेट कर दी गईं।</string>
 </resources>

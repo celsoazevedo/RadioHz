@@ -29,6 +29,8 @@
     <string name="playback_keep_trying_until_stopped">تا زمانی که متوقف کنید</string>
     <string name="playback_keep_trying_until_stopped_detail">پس از ۲ دقیقه، برای صرفه‌جویی در باتری فقط تا زمانی که دستگاه بیدار است تلاش می‌کند.</string>
     <string name="settings_start_page">صفحه شروع</string>
+    <string name="settings_alarms_tab">زبانه زنگ ساعت</string>
+    <string name="settings_alarms_tab_note">زنگ ساعت را کنار زبانه‌های دیگر نشان می‌دهد. با نخستین زنگ شما خودبه‌خود روشن می‌شود.</string>
     <string name="settings_start_page_automatic">خودکار • %1$s</string>
     <string name="start_page_automatic">خودکار</string>
     <string name="start_page_automatic_detail">اگر علاقه‌مندی دارید علاقه‌مندی‌ها، وگرنه ایستگاه‌ها</string>
@@ -74,9 +76,14 @@
     <string name="backup_type_own_stations">ایستگاه‌هایی که افزوده‌اید</string>
     <string name="backup_type_station_edits">ویرایش‌های ایستگاه</string>
     <string name="backup_type_station_edits_detail">نام‌ها، لوگوها و وب‌سایت‌هایی که تغییر داده‌اید</string>
+    <string name="backup_type_alarms">زنگ ساعت</string>
     <string name="backup_type_history">سابقه شنیدن</string>
     <string name="backup_type_tracks">آهنگ‌ها</string>
     <string name="backup_type_settings">تنظیمات</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s زنگ</item>
+        <item quantity="other">%1$s زنگ</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">%1$s مورد</item>
         <item quantity="other">%1$s مورد</item>
@@ -179,6 +186,7 @@
     <string name="help_not_recordable_title">ایستگاه‌هایی که قابل ضبط نیستند</string>
     <string name="help_not_recordable">بیشتر ایستگاه‌ها قابل ضبط هستند. تعداد کمی از قالبی استفاده می‌کنند که این دستگاه نمی‌تواند پردازش کند و صفحه در حال پخش این را اعلام می‌کند.</string>
     <string name="help_backup_title">پشتیبان‌ها</string>
+    <string name="help_backup">تنظیمات &#x2066;‹&#x2069; صادر کردن پشتیبان علاقه‌مندی‌ها، ایستگاه‌های افزوده‌شده، زنگ‌های ساعت، سابقه و تنظیمات شما را در یک فایل ذخیره می‌کند. برای بازگرداندن آن‌ها، در این دستگاه یا دستگاهی جدید، از وارد کردن پشتیبان استفاده کنید. ضبط‌ها شامل نمی‌شوند.</string>
     <string name="help_exit_title">خروج</string>
     <string name="help_exit">خروج در منو رادیو و هر ضبطی را متوقف می‌کند و برنامه را می‌بندد. اگر به شیوه دیگری از برنامه خارج شوید، رادیو به پخش ادامه می‌دهد.</string>
 
