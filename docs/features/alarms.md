@@ -130,7 +130,24 @@ The same three choices everywhere, the notification included:
 
 ### Over the lock screen
 
-With the screen off or locked, a page of its own turns the screen on and keeps it on. It is dark whatever the Mode, in the user's theme, since the room may be. It shows "Alarm" ("Trying the alarm" for Try it), the time now, the station's logo and name, the song when the station sends it, then Snooze and Stop, each a tall button across the page, and Keep listening. When the station does not play it says "Could not play Harbour Jazz" and "The alarm sound is playing instead", with no song. Until the station, or that the device's sound plays, is known, it says nothing of either.
+With the screen off or locked, a page of its own turns the screen on and keeps it on. From the top it shows:
+
+1. "Alarm" ("Trying the alarm" for Try it) with the day, and the time now, very large, with "am" or "pm" small beside it.
+2. The station's card: its logo, its name, the song when the station sends it, and Keep listening. When the station does not play it says "Could not play Harbour Jazz" and "The alarm sound is playing instead", with no song and no Keep listening. Until the station, or that the device's sound plays, is known, the card is empty.
+3. **Snooze**, a tall button across the page: one tap.
+4. **Stop**, as tall, a button in the middle of a track, which slides to the left or to the right. Let go after 80% of the way to an end it stops the alarm; before that it goes back. Past that point the button and its track exchange their colours, with a short vibration, and the line under them says "Let go to stop" in place of "Slide either way to stop". A tap does not stop the alarm: the line says "Tap again to stop" for 3 seconds, in which a second tap does.
+
+Behind them is a sky for the time of day, the same in light and dark mode and in every theme:
+
+| Sky | From | What stands over the station's card |
+|---|---|---|
+| Dawn | 05:00 | A large sun, coming up |
+| Morning | 08:00 | A small sun at the left, coming up, and a cloud |
+| Afternoon | 12:00 | A small sun at the right, coming up, and two clouds |
+| Evening | 17:00 | A large sun, going down |
+| Night | 21:00 | The moon, coming up, under stars |
+
+The hours are fixed, since the app does not know where the user is. The sun and the moon move evenly from behind the card as the alarm's volume rises, and are in their place at once when it does not rise, or with Android's animations off. They never reach the time: with less room they stay lower. Stop alone takes the theme's colours, `primary` on `primaryContainer`; Snooze and Keep listening take a tone of the sky, so that Stop comes first.
 
 Leaving the page, by Back or Home, leaves the alarm ringing: only the three choices end it, and the notification opens the page again. The volume keys change the alarm volume. The page closes by itself once nothing rings, whatever ended it. It never brings the rest of the app over the lock screen, and it is not among the recent apps.
 
@@ -143,7 +160,7 @@ While the device is in use Android shows the alarm's notification at the top of 
 | Window | What changes |
 |---|---|
 | All | Alarms, the form and Choose a station are one column across the page, as Settings' pages are. The day buttons are no further apart than on a phone |
-| Short, for the ringing page (under 480 dp tall and wider than tall) | Snooze, Stop and Keep listening beside the time and the station, each side scrolling when it does not fit |
+| Short, for the ringing page (under 480 dp tall and wider than tall) | Snooze and Stop beside the time and the station's card, each side scrolling when it does not fit, with the sky and no sun, moon or cloud |
 
 ## Accessibility
 
@@ -151,7 +168,7 @@ While the device is in use Android shows the alarm's notification at the top of 
 - The day buttons read their days in full ("Monday"), and whether each is chosen; they change shape as well as colour when chosen.
 - Lengths are read in full: "10 minutes", not "10 mins".
 - The ringing page is named by its title as it opens. What plays, on the page and in the bar, is a polite live region, so that the station failing is said. The song is not: it would talk over the alarm.
-- Every button is at least 48 dp tall, and the ringing page's two main ones 96 dp. At 200% text the ringing page scrolls, and the bar's buttons go to another line.
+- Every button is at least 48 dp tall, and the ringing page's two main ones 96 dp. Stop needs no dragging: a second tap stops too, and a screen reader or a switch stops with one press of a plain button "Stop". The time and all text keep their contrast on every sky. At 200% text the ringing page scrolls, and the bar's buttons go to another line.
 - Right to left, the rows and the bar mirror. The hour stays on the left of the minute, as Material has it.
 
 ## Motion
@@ -161,6 +178,8 @@ While the device is in use Android shows the alarm's notification at the top of 
 | Pages opening and closing, states of the list | As everywhere ([design-system.md](../design-system.md#motion)) |
 | The bar coming and going | It opens and closes its room, the page moving with its edge (`Motion.expand`, `Motion.collapse`) |
 | A switch, a day, the windows, the snackbar | Material's own |
+| The sun and the moon of the ringing page | Evenly, over what is left of the time the volume takes to rise (`Motion.withTheVolume`) |
+| Stop, let go too soon | Back to the middle at `Motion.spatial`; its colours change at `Motion.fastEffects` |
 
 ## How it is built
 
@@ -168,5 +187,6 @@ While the device is in use Android shows the alarm's notification at the top of 
 - `AlarmsFrame` is the frame's part: the windows before the permissions, the messages, and the check at each opening. Its view model lives as long as the activity, so that what follows Save outlasts the form. It hears of an import from the backups' own outcomes.
 - The form keeps its choices in its saved state as JSON, as the stations' filters are kept, so that another version of the app can read them.
 - The pages set, try and end alarms only through `AlarmControls` (`playback`), and keep them only through `AlarmRepository` (`data`).
+- `Sky` (`RingingSky.kt`) holds the skies' colours, the only ones in the app that no theme gives; `RingingScreenTest` checks their contrast.
 - `RingingActivity` is opened only by the app's own notification: it is not exported. It is a task of its own (`singleInstance`, with no affinity). `MainActivity` is `singleTop`, so that `SHOW_ALARMS` reaches the app as it is while it is in front.
 - The shortcut is in `res/xml/shortcuts.xml`. It names the package it opens, which differs between builds, so the build makes that string from its own app ID (`application_id`, in `app/build.gradle.kts`).

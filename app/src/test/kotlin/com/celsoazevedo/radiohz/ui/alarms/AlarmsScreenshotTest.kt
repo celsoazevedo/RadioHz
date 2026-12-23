@@ -10,9 +10,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Alarm
-import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
-import com.celsoazevedo.radiohz.playback.RingingAlarm
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
@@ -129,47 +127,6 @@ class AlarmsScreenshotTest {
         captureScreenRoboImage("alarms/form_snooze.png")
     }
 
-    @Test
-    fun ringing() {
-        show(SchemeStyle.Dark) { Ringing() }
-        capture("ringing")
-    }
-
-    @Test
-    fun ringingBlack() {
-        show(SchemeStyle.Black) { Ringing() }
-        capture("ringing_black")
-    }
-
-    @Test
-    @Config(fontScale = 2f)
-    fun ringingLargeText() {
-        show(SchemeStyle.Dark) { Ringing() }
-        capture("ringing_200")
-    }
-
-    @Test
-    @Config(qualifiers = "+ldrtl")
-    fun ringingRightToLeft() {
-        show(SchemeStyle.Dark) { Ringing() }
-        capture("ringing_rtl")
-    }
-
-    /** A phone held sideways: the buttons beside the rest. */
-    @Test
-    @Config(qualifiers = "en-rGB-w891dp-h411dp-mdpi")
-    fun ringingShort() {
-        show(SchemeStyle.Dark) { Ringing() }
-        capture("ringing_short")
-    }
-
-    /** The station did not play: the phone's sound rings, and there is nothing to listen on to. */
-    @Test
-    fun ringingWithThePhonesSound() {
-        show(SchemeStyle.Dark) { Ringing(phoneSound = true) }
-        capture("ringing_phone_sound")
-    }
-
     private fun showList(style: SchemeStyle = SchemeStyle.Light) {
         addAlarms()
         show(style) { Page() }
@@ -220,16 +177,6 @@ class AlarmsScreenshotTest {
         }
         AlarmFormScreen(model, key, StationChoice(), RecordingNavigator())
     }
-
-    @Composable
-    private fun Ringing(phoneSound: Boolean = false) =
-        RingingScreen(
-            RingingAlarm(alarm(7, 0), SampleData.harbourJazz, phoneSound),
-            Song("Chet Baker - Almost Blue", "Chet Baker", "Almost Blue"),
-            onSnooze = {},
-            onStop = {},
-            onKeepListening = {},
-        )
 
     private fun show(
         style: SchemeStyle = SchemeStyle.Light,

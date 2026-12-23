@@ -135,6 +135,15 @@
 
     <!-- A ringing alarm: under the time, when it is one started with Try it. -->
     <string name="alarms_trial">Trying the alarm</string>
+    <!-- A ringing alarm, over the time. %1$s: "Alarm" or alarms_trial. %2$s: the day, for example
+         "Thu 24 Dec". -->
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <!-- A ringing alarm, under the Stop button, which slides left or right to stop the alarm. -->
+    <string name="alarms_slide">Slide either way to stop</string>
+    <!-- In place of alarms_slide, while the button is held at an end. -->
+    <string name="alarms_let_go">Let go to stop</string>
+    <!-- In place of alarms_slide, for a moment after a tap on the button. -->
+    <string name="alarms_tap_again">Tap again to stop</string>
     <!-- A ringing alarm: goes on playing the station as usual, at the volume of music. -->
     <string name="alarms_keep_listening">Keep listening</string>
     <!-- A ringing alarm whose station does not play. %1$s: the station's name, for example

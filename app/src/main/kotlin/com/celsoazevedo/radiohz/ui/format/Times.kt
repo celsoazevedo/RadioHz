@@ -67,6 +67,9 @@ class TimeFormats(
         }
     }
 
+    /** The day by its date, today too: "Thu 3 Dec". */
+    fun date(instant: Instant): String = dayThisYear.format(instant.atZone(zone))
+
     /** A day and a time: "Today, 18:32". */
     fun dayAndTime(instant: Instant): String =
         resources.getString(R.string.day_and_time, day(instant), time(instant))

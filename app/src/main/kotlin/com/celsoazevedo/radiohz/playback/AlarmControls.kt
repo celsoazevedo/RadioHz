@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.playback
 
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Station
+import java.time.Instant
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -49,6 +50,8 @@ data class RingingAlarm(
     val trial: Boolean = false,
     /** Whether the user saved, turned off or deleted the alarm since it rang. */
     val changed: Boolean = false,
+    /** When it began to ring, and its volume to rise. */
+    val since: Instant = Instant.EPOCH,
 ) {
     /**
      * Whether Snooze is offered: until the alarm's limit is reached. Not for Try it nor for an

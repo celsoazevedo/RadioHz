@@ -431,6 +431,13 @@ object Motion {
     fun equaliser(): InfiniteRepeatableSpec<Float> =
         infiniteRepeatable(tween(EQUALISER_MILLIS, easing = LinearEasing))
 
+    /**
+     * The sun over the page of a ringing alarm, coming up evenly in the [millis] that are left
+     * until the alarm's volume has risen. Not a Material token: its length is the alarm's own.
+     */
+    fun withTheVolume(millis: Int): FiniteAnimationSpec<Float> =
+        tween(millis, easing = LinearEasing)
+
     /** The length of one turn of [equaliser]: slow enough to be calm, quick enough to read. */
     private const val EQUALISER_MILLIS = 2_400
 

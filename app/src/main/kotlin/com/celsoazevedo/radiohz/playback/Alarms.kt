@@ -325,7 +325,8 @@ internal class Alarms(
         ring?.job?.cancel()
         ring = next
         // Before the notification that opens the page over the lock screen, which closes on null.
-        mutableRinging.value = RingingAlarm(next.alarm, station = null, trial = next.trial)
+        mutableRinging.value =
+            RingingAlarm(next.alarm, station = null, trial = next.trial, since = next.since)
         startService()
         handler.removeCallbacksAndMessages(null)
         handler.postDelayed(stillRinging, STILL_RINGING_MS)
