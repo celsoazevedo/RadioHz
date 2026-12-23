@@ -17,7 +17,7 @@ class PageMoveTest {
     private fun moveOf(change: () -> Unit): PageMove {
         val before = backStack.toList()
         change()
-        return pageMove(before, backStack.toList(), ::tabOf)
+        return pageMove(before, backStack.toList(), Features()::tabOf)
     }
 
     @Test
@@ -116,7 +116,7 @@ class PageMoveTest {
             )
         val to = listOf<NavKey>(Destination.Stations, Destination.NowPlaying, Destination.Settings)
 
-        assertEquals(PageMove.Forward, pageMove(from, to, ::tabOf))
+        assertEquals(PageMove.Forward, pageMove(from, to, Features()::tabOf))
     }
 
     /** Pages swapped round, not one brought to the top, move across. */
@@ -125,14 +125,14 @@ class PageMoveTest {
         val from = listOf<NavKey>(Destination.Stations, Destination.Settings, Destination.About)
         val to = listOf<NavKey>(Destination.Stations, Destination.Help, Destination.About)
 
-        assertEquals(PageMove.Across, pageMove(from, to, ::tabOf))
+        assertEquals(PageMove.Across, pageMove(from, to, Features()::tabOf))
     }
 
     /**
      * A scene of the back stack [keys], each entry with its page's tab, as the frame gives them.
      */
     private class StackScene(keys: List<NavKey>) : Scene<NavKey> {
-        private val all = keys.map { NavEntry(it) {}.withTab(it, tabOf(it)) }
+        private val all = keys.map { NavEntry(it) {}.withTab(it, Features().tabOf(it)) }
         override val key: Any = keys
         override val entries = all.takeLast(1)
         override val previousEntries = all.dropLast(1)

@@ -193,6 +193,7 @@ val EVERY_SETTING_CHANGED =
         history = false,
         recording = false,
         continueAfterPause = true,
+        alarmsTab = true,
         startPage = StartPage.History,
         keepHistory = KeepFor.OneMonth,
         keepRecordings = KeepFor.OneYear,

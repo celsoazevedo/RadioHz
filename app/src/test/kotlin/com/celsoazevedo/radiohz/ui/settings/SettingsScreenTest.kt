@@ -169,7 +169,7 @@ class SettingsScreenTest {
      */
     // Tall enough that every group's heading is on the screen, where TalkBack reaches it.
     @Test
-    @Config(qualifiers = "+h1000dp")
+    @Config(qualifiers = "+h1100dp")
     fun readsTheTitleAndEachGroupsHeadingInOrder() {
         show()
 

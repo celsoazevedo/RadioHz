@@ -246,6 +246,7 @@ class BackupAtScaleDeviceTest {
                 history = false,
                 recording = false,
                 continueAfterPause = true,
+                alarmsTab = true,
                 startPage = StartPage.History,
                 keepHistory = KeepFor.OneMonth,
                 keepRecordings = KeepFor.OneYear,

@@ -146,6 +146,21 @@ class SettingsSwitchesTest {
         compose.onNodeWithText("Forever · On this device · Automatic").assertIsDisplayed()
     }
 
+    /** Off until chosen or a first alarm; on, Alarms is a start page too, as every tab is. */
+    @Test
+    fun theAlarmsTabIsOffUntilSwitchedOn() {
+        show()
+        switch("Alarms tab").performScrollTo().assertIsOff().performClick()
+        compose.waitForIdle()
+
+        assertEquals(true, settings.alarmsTab)
+        item("Start page").performScrollTo().performClick()
+        choice("Alarms").performClick()
+        compose.waitForIdle()
+
+        assertEquals(StartPage.Alarms, settings.startPage)
+    }
+
     @Test
     fun startPageOffersAutomaticThenTheTabsByTheirNamesAndAppliesAChoice() {
         show()

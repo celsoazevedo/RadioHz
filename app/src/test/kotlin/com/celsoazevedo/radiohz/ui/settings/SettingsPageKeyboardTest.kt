@@ -213,6 +213,7 @@ class SettingsPageKeyboardTest {
                 "Language",
                 "Country",
                 "Start page",
+                "Alarms tab",
                 "Sources",
                 "Playback",
                 "History",

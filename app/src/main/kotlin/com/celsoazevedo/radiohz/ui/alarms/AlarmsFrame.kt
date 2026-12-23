@@ -30,6 +30,7 @@ import com.celsoazevedo.radiohz.data.AlarmRepository
 import com.celsoazevedo.radiohz.data.BackupRepository
 import com.celsoazevedo.radiohz.data.ImportResult
 import com.celsoazevedo.radiohz.data.PhoneClock
+import com.celsoazevedo.radiohz.data.SettingsRepository
 import com.celsoazevedo.radiohz.data.TransferOutcome
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.StationAlarm
@@ -47,6 +48,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -93,12 +96,14 @@ data class AlarmsFrameState(
 /**
  * The frame's part of alarms (docs/features/alarms.md): what follows an alarm that is saved, turned
  * on, tried or deleted, whose page may have gone by then, and the check, each time the app opens
- * and after an import or Undo brings alarms, that those which are on can ring. The frame keeps one
- * for the activity, so that it outlasts a page and a rotation.
+ * and after an import or Undo brings alarms, that those which are on can ring. It also makes Alarms
+ * a tab once there is an alarm, unless the user has chosen whether it is. The frame keeps one for
+ * the activity, so that it outlasts a page and a rotation.
  */
 class AlarmsFrameViewModel(
     private val alarms: AlarmRepository,
     private val controls: AlarmControls,
+    settings: SettingsRepository,
     backup: BackupRepository,
 ) : ViewModel() {
     private val local = MutableStateFlow(AlarmsFrameState())
@@ -123,6 +128,22 @@ class AlarmsFrameViewModel(
                 .map { it.realId }
                 .distinctUntilChanged()
                 .collect { mutableSetAnew.value = null }
+        }
+        // From whatever brings the first alarm, the form or a backup. A tab that cannot be decided
+        // now, as when the device's storage fails, is once the app opens again.
+        viewModelScope.launch {
+            combine(settings.settings, alarms.alarms) { settings, alarms ->
+                    settings.alarmsTab == null && alarms.isNotEmpty()
+                }
+                .distinctUntilChanged()
+                .catch { emit(false) }
+                .collect { due ->
+                    if (due) {
+                        readOrNull {
+                            settings.update { it.copy(alarmsTab = it.alarmsTab ?: true) }
+                        }
+                    }
+                }
         }
         // A backup's alarms come while the app is open, past the check as it opened.
         viewModelScope.launch {

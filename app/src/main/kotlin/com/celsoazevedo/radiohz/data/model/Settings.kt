@@ -24,6 +24,11 @@ data class Settings(
      * user's pause ends it (docs/playback.md, ending a recording).
      */
     val continueAfterPause: Boolean = false,
+    /**
+     * Whether Alarms is a tab: as the user chose, or true once there was an alarm; null until
+     * either, when it is not (docs/features/frame-and-navigation.md, what it shows).
+     */
+    val alarmsTab: Boolean? = null,
     val startPage: StartPage = StartPage.Automatic,
     val keepHistory: KeepFor = KeepFor.ThreeMonths,
     val keepRecordings: KeepFor = KeepFor.Forever,
@@ -183,6 +188,7 @@ enum class StartPage {
     Stations,
     Favourites,
     History,
+    Alarms,
 }
 
 /**

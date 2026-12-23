@@ -22,6 +22,7 @@ What the user is promised, wherever the code for it is:
 
 | From | Opens |
 |---|---|
+| The tab Alarms, while it is one: once there has been an alarm, or as chosen in Settings ([frame-and-navigation.md](frame-and-navigation.md#what-it-shows)) | Alarms |
 | The app menu › Alarms, on every main page and in the player's menu | Alarms |
 | The shortcut Alarms, on a press and hold of the app's icon on the launcher | Alarms |
 | Android's own next alarm, on the lock screen, in the clock and in quick settings; a tap on "Missed alarm" | Alarms |
@@ -31,7 +32,7 @@ Set alarm opens Add alarm over the page shown, so that Back, and Save, return th
 
 ## Alarms
 
-A page with a back button and the title "Alarms". From the top:
+A page with the title "Alarms", and a back button, or, as a tab, the app menu as the other tabs have it. Its tab tapped while it shows scrolls it to its top. From the top:
 
 1. When the next alarm rings: "Next alarm in 7 hrs, 12 mins", or, a day away or more, "Next alarm: Mon 28 Dec, 07:00". A snooze counts. An alarm for once that is ringing does not, since it is over once it has rung; with no other on, there is no line. With every alarm off, "All alarms are off". It is kept current as each minute begins.
 2. A card for each thing in the way of alarms ([What is in the way](#what-is-in-the-way)). While alarms are not allowed to ring at all, the first line is left out, since it would not be true.

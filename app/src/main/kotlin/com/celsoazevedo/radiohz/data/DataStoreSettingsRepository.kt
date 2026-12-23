@@ -54,6 +54,7 @@ internal data class StoredSettings(
     val history: Boolean? = null,
     val recording: Boolean? = null,
     @SerialName("continue_after_pause") val continueAfterPause: Boolean? = null,
+    @SerialName("alarms_tab") val alarmsTab: Boolean? = null,
     @SerialName("start_page") val startPage: String? = null,
     @SerialName("keep_history") val keepHistory: String? = null,
     @SerialName("keep_recordings") val keepRecordings: String? = null,
@@ -89,6 +90,7 @@ internal fun StoredSettings.toSettings(wallpaperAvailable: Boolean): Settings {
         history = history ?: defaults.history,
         recording = recording ?: defaults.recording,
         continueAfterPause = continueAfterPause ?: defaults.continueAfterPause,
+        alarmsTab = alarmsTab,
         startPage = START_PAGES.parse(startPage) ?: defaults.startPage,
         keepHistory = KEEP_FOR.parse(keepHistory) ?: defaults.keepHistory,
         keepRecordings = KEEP_FOR.parse(keepRecordings) ?: defaults.keepRecordings,
@@ -127,6 +129,7 @@ internal fun Settings.toStored() =
         history = history,
         recording = recording,
         continueAfterPause = continueAfterPause,
+        alarmsTab = alarmsTab,
         startPage = START_PAGES.stored(startPage),
         keepHistory = KEEP_FOR.stored(keepHistory),
         keepRecordings = KEEP_FOR.stored(keepRecordings),
@@ -238,6 +241,7 @@ internal class DataStoreSettingsRepository(
             history = this[HISTORY],
             recording = this[RECORDING],
             continueAfterPause = this[CONTINUE_AFTER_PAUSE],
+            alarmsTab = this[ALARMS_TAB],
             startPage = this[START_PAGE],
             keepHistory = this[KEEP_HISTORY],
             keepRecordings = this[KEEP_RECORDINGS],
@@ -267,6 +271,7 @@ internal class DataStoreSettingsRepository(
         set(HISTORY, stored.history)
         set(RECORDING, stored.recording)
         set(CONTINUE_AFTER_PAUSE, stored.continueAfterPause)
+        set(ALARMS_TAB, stored.alarmsTab)
         set(START_PAGE, stored.startPage)
         set(KEEP_HISTORY, stored.keepHistory)
         set(KEEP_RECORDINGS, stored.keepRecordings)
@@ -300,6 +305,7 @@ internal class DataStoreSettingsRepository(
         val HISTORY = booleanPreferencesKey("history")
         val RECORDING = booleanPreferencesKey("recording")
         val CONTINUE_AFTER_PAUSE = booleanPreferencesKey("continue_after_pause")
+        val ALARMS_TAB = booleanPreferencesKey("alarms_tab")
         val START_PAGE = stringPreferencesKey("start_page")
         val KEEP_HISTORY = stringPreferencesKey("keep_history")
         val KEEP_RECORDINGS = stringPreferencesKey("keep_recordings")
@@ -362,6 +368,7 @@ private val START_PAGES =
         StartPage.Stations to "stations",
         StartPage.Favourites to "favourites",
         StartPage.History to "history",
+        StartPage.Alarms to "alarms",
     )
 
 private val KEEP_FOR =

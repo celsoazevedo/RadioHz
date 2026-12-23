@@ -108,6 +108,7 @@ class DataStoreSettingsRepositoryTest {
                 history = false,
                 recording = false,
                 continueAfterPause = true,
+                alarmsTab = false,
                 startPage = StartPage.Favourites,
                 keepHistory = KeepFor.OneYear,
                 keepRecordings = KeepFor.SixMonths,
@@ -138,6 +139,7 @@ class DataStoreSettingsRepositoryTest {
                 "favourites_view" to "grid",
                 "history" to false,
                 "recording" to false,
+                "alarms_tab" to false,
                 "continue_after_pause" to true,
                 "start_page" to "favourites",
                 "keep_history" to "one_year",
@@ -196,7 +198,9 @@ class DataStoreSettingsRepositoryTest {
         repository().update { it.copy(favouritesView = FavouritesView.List) }
         assertEquals("list", stored("favourites_view"))
         for ((page, string) in
-            StartPage.entries.zip(listOf("automatic", "stations", "favourites", "history"))) {
+            StartPage.entries.zip(
+                listOf("automatic", "stations", "favourites", "history", "alarms"),
+            )) {
             repository().update { it.copy(startPage = page) }
             assertEquals(string, stored("start_page"))
             assertEquals(page, repository().settings.first().startPage)

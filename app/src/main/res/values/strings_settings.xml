@@ -71,6 +71,11 @@
     <!-- The page the app opens on: Stations, Favourites, or the third tab, History or
          Recordings, named as the tabs are. -->
     <string name="settings_start_page">Start page</string>
+    <!-- A switch: whether Alarms is one of the tabs at the bottom of the screen, or at its side
+         on a larger one. -->
+    <string name="settings_alarms_tab">Alarms tab</string>
+    <!-- Under the Alarms tab switch. -->
+    <string name="settings_alarms_tab_note">Shows Alarms beside the other tabs. It turns on by itself with your first alarm.</string>
     <!-- Under Start page in Settings while it is Automatic. %1$s: the page Automatic opens on
          now, named as its tab is: "Favourites" or "Stations". -->
     <string name="settings_start_page_automatic">Automatic · %1$s</string>

@@ -95,3 +95,5 @@ playback_alarm_missed
 playback_alarm_phone_sound
 playback_alarm_snooze
 playback_alarm_stop
+settings_alarms_tab
+settings_alarms_tab_note

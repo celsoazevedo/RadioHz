@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.ui.alarms
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,14 +16,17 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -37,6 +41,7 @@ import com.celsoazevedo.radiohz.playback.AlarmObstacle
 import com.celsoazevedo.radiohz.ui.components.Group
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
 import com.celsoazevedo.radiohz.ui.components.PageButton
+import com.celsoazevedo.radiohz.ui.components.PageHeader
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.StationLogo
 import com.celsoazevedo.radiohz.ui.components.SubPage
@@ -46,14 +51,20 @@ import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.format.TimeFormats
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
 import com.celsoazevedo.radiohz.ui.navigation.Destination
+import com.celsoazevedo.radiohz.ui.navigation.LocalFeatures
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
+import com.celsoazevedo.radiohz.ui.navigation.Tab
+import com.celsoazevedo.radiohz.ui.navigation.TabReselectHandler
 import com.celsoazevedo.radiohz.ui.theme.Dimens
+import com.celsoazevedo.radiohz.ui.theme.Motion
 import java.time.ZonedDateTime
 
 /**
  * Alarms (docs/features/alarms.md): when the next alarm rings, or a card that says alarms cannot
  * ring, with Allow, in its place; a card for each other thing in the way of them; the alarms, one
- * group, by time of day; then Add alarm. With no alarm, the page says what they are for.
+ * group, by time of day; then Add alarm. With no alarm, the page says what they are for. As a tab,
+ * it has the main pages' header in place of the back button, and its tab tapped while it shows
+ * scrolls it to its top.
  */
 @Composable
 fun AlarmsScreen(model: AlarmsViewModel, navigator: Navigator) {
@@ -64,11 +75,7 @@ fun AlarmsScreen(model: AlarmsViewModel, navigator: Navigator) {
     }
     SnackbarMessage(state.message?.let { stringResource(it) }, model::messageShown)
     val add = { navigator.navigate(Destination.AlarmForm()) }
-    SubPage(
-        Destination.Alarms,
-        stringResource(R.string.alarms_title),
-        navigator::back,
-    ) { padding ->
+    AlarmsPage(navigator) { padding ->
         ListStateContent(
             state = state.alarms,
             emptyText = stringResource(R.string.alarms_empty),
@@ -80,6 +87,22 @@ fun AlarmsScreen(model: AlarmsViewModel, navigator: Navigator) {
         ) { alarms ->
             Alarms(alarms, state, model, navigator, add)
         }
+    }
+}
+
+/** The page's frame around its [content]: a tab's while Alarms is one, or a page's of the menu. */
+@Composable
+private fun AlarmsPage(navigator: Navigator, content: @Composable (PaddingValues) -> Unit) {
+    val title = stringResource(R.string.alarms_title)
+    if (Tab.Alarms in LocalFeatures.current.tabs) {
+        Scaffold(
+            modifier = Modifier.testTag(Destination.Alarms.toString()),
+            containerColor = Color.Transparent,
+            topBar = { PageHeader(title) },
+            content = content,
+        )
+    } else {
+        SubPage(Destination.Alarms, title, navigator::back, content = content)
     }
 }
 
@@ -119,10 +142,10 @@ private fun Alarms(
     // One saved or turned on since it began to ring is a new alarm, and rings at its next time.
     val setAnew = frame?.setAnew?.collectAsStateWithLifecycle()?.value
     val ringing = state.ringing?.takeIf { it != setAnew }
+    val scroll = rememberScrollState()
+    TabReselectHandler(Tab.Alarms) { Motion.scrollToTop(scroll) }
     Column(
-        Modifier.fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = Dimens.groupsEnd),
+        Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = Dimens.groupsEnd),
     ) {
         if (AlarmObstacle.NotAllowed !in obstacles) NextAlarm(alarms, ringing, now, formats)
         // In the order the enum gives them, the one that stops every alarm first.

@@ -26,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.StartPage
 import com.celsoazevedo.radiohz.testing.Reads
@@ -310,6 +311,58 @@ class TabsFollowTheSwitchesTest {
         compose.waitForIdle()
 
         compose.onNodeWithTag(Destination.Stations.toString()).assertIsDisplayed()
+    }
+
+    /** The first alarm makes Alarms a tab, wherever it comes from, and it stays with none left. */
+    @Test
+    fun theFirstAlarmBringsTheAlarmsTab() {
+        show()
+        assertEquals(listOf("Stations", "Favourites", "History"), tabs())
+
+        val id = addAlarm()
+        compose.waitForIdle()
+
+        assertEquals(listOf("Stations", "Favourites", "History", "Alarms"), tabs())
+        tab("Alarms").performClick()
+        compose.waitForIdle()
+        tab("Alarms").assertIsSelected()
+        compose.onNodeWithTag(Destination.Alarms.toString()).assertIsDisplayed()
+        compose.onAllNodes(hasContentDescription("Back")).assertCountEquals(0)
+        compose.assertAccessible()
+
+        runBlocking { graph.alarms.delete(id) }
+        compose.waitForIdle()
+
+        tab("Alarms").assertIsSelected()
+    }
+
+    @Test
+    fun theAlarmsTabSwitchedOffStaysOffWithAnotherAlarm() {
+        show(Settings(alarmsTab = false))
+
+        addAlarm()
+        compose.waitForIdle()
+
+        assertEquals(listOf("Stations", "Favourites", "History"), tabs())
+    }
+
+    /** Switched off, the page that is open stays, with a back button, as the menu opens it. */
+    @Test
+    fun theAlarmsTabSwitchedOffLeavesItsPageAsOneOfTheMenus() {
+        show(Settings(alarmsTab = true, startPage = StartPage.Alarms))
+        assertOpenOn(Destination.Alarms, "Alarms")
+
+        graph.settings.settings.update { it.copy(alarmsTab = false) }
+        compose.waitForIdle()
+
+        tab("Stations").assertIsSelected()
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(Destination.Stations.toString()).assertIsDisplayed()
+    }
+
+    private fun addAlarm() = runBlocking {
+        graph.alarms.save(Alarm(stationId = SampleData.harbourJazz.id, hour = 7, minute = 0))
     }
 
     /** A switch changed while its page shows: the tab goes, and the page with it. */

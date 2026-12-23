@@ -44,8 +44,23 @@ class TabsTest {
                 ) to Tab.History,
             )
         table.forEach { (backStack, tab) ->
-            assertEquals("$backStack", tab, selectedTab(backStack))
+            assertEquals("$backStack", tab, Features().selectedTab(backStack))
         }
+    }
+
+    /** A tab while its switch is on; else a page of the menu's, which keeps the tab under it. */
+    @Test
+    fun alarmsIsATabOnlyWhileItsSwitchIsOn() {
+        val backStack = listOf(Destination.Stations, Destination.Favourites, Destination.Alarms)
+        val form = backStack + Destination.AlarmForm()
+
+        for ((alarms, selected) in listOf(false to Tab.Favourites, true to Tab.Alarms)) {
+            val features = Features(alarms = alarms)
+            assertEquals(alarms, Tab.Alarms in features.tabs)
+            assertEquals(selected, features.selectedTab(backStack))
+            assertEquals(selected, features.selectedTab(form))
+        }
+        assertEquals(Tab.Alarms, Features(alarms = true).tabs.last())
     }
 
     @Test

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
-/** The three tabs, in order, with each one's first page, label and icons. */
+/** The tabs, in order, with each one's first page, label and icons. */
 enum class Tab(
     val root: Destination,
     @StringRes val label: Int,
@@ -40,20 +40,39 @@ enum class Tab(
         R.drawable.ic_history,
         R.drawable.ic_history_filled,
     ),
+    Alarms(
+        Destination.Alarms,
+        R.string.alarms_title,
+        R.drawable.ic_alarm,
+        R.drawable.ic_alarm_filled,
+    ),
 }
 
 /**
- * Which of History and Recording are switched on (docs/features/settings-and-menu.md, settings),
- * and what follows from it for the tabs (docs/features/frame-and-navigation.md, what it shows). The
- * frame reads the settings and provides it to every page as [LocalFeatures].
+ * Which of History, Recording and the Alarms tab are switched on
+ * (docs/features/settings-and-menu.md, settings), and what follows from it for the tabs
+ * (docs/features/frame-and-navigation.md, what it shows). The frame reads the settings and provides
+ * it to every page as [LocalFeatures].
  */
-data class Features(val history: Boolean = true, val recording: Boolean = true) {
+data class Features(
+    val history: Boolean = true,
+    val recording: Boolean = true,
+    val alarms: Boolean = false,
+) {
     /**
      * The tabs shown, in order: the third, History, stands for Recordings alone while only
-     * Recording is on, and is gone with both off.
+     * Recording is on, and is gone with both off. Alarms is last, while its switch is on.
      */
     val tabs: List<Tab>
-        get() = if (history || recording) Tab.entries else listOf(Tab.Stations, Tab.Favourites)
+        get() =
+            Tab.entries.filter {
+                when (it) {
+                    Tab.Stations,
+                    Tab.Favourites -> true
+                    Tab.History -> history || recording
+                    Tab.Alarms -> alarms
+                }
+            }
 
     /** The tabs inside the History page: Listening and Tracks with History, Recordings with it. */
     val historyTabs: List<HistoryTab>
@@ -90,14 +109,41 @@ data class Features(val history: Boolean = true, val recording: Boolean = true) 
             StartPage.Stations -> Tab.Stations
             StartPage.Favourites -> Tab.Favourites
             StartPage.History -> if (Tab.History in tabs) Tab.History else Tab.Stations
+            StartPage.Alarms -> if (Tab.Alarms in tabs) Tab.Alarms else Tab.Stations
         }
+
+    /**
+     * The tab [key] belongs to, or null for a page any tab can open (Now playing, Settings), as
+     * Alarms is while it is no tab.
+     */
+    fun tabOf(key: NavKey): Tab? =
+        when (key) {
+            Destination.Stations,
+            Destination.Genres,
+            Destination.Countries,
+            Destination.YourStations,
+            is Destination.StationList -> Tab.Stations
+            Destination.Favourites -> Tab.Favourites
+            is Destination.History,
+            is Destination.Session,
+            is Destination.RecordingDetails -> Tab.History
+            Destination.Alarms -> Tab.Alarms.takeIf { alarms }
+            else -> null
+        }
+
+    /**
+     * The selected tab for [backStack]: the tab of the topmost page that belongs to one, so a page
+     * any tab can open keeps the tab it was opened from selected.
+     */
+    fun selectedTab(backStack: List<NavKey>): Tab =
+        backStack.asReversed().firstNotNullOfOrNull(::tabOf) ?: Tab.Stations
 }
 
-/** Which of History and Recording the settings switch on. */
+/** Which of History, Recording and the Alarms tab the settings switch on. */
 val Settings.features: Features
-    get() = Features(history, recording)
+    get() = Features(history, recording, alarmsTab == true)
 
-/** The History and Recording switches, as the frame read them; every page reads them here. */
+/** The switches the tabs follow, as the frame read them; every page reads them here. */
 val LocalFeatures = staticCompositionLocalOf { Features() }
 
 /**
@@ -126,28 +172,6 @@ fun TabReselectHandler(tab: Tab, action: suspend () -> Unit) {
         reselections.collect { if (it == tab) launch { currentAction() } }
     }
 }
-
-/** The tab [key] belongs to, or null for a page any tab can open (Now playing, Settings). */
-fun tabOf(key: NavKey): Tab? =
-    when (key) {
-        Destination.Stations,
-        Destination.Genres,
-        Destination.Countries,
-        Destination.YourStations,
-        is Destination.StationList -> Tab.Stations
-        Destination.Favourites -> Tab.Favourites
-        is Destination.History,
-        is Destination.Session,
-        is Destination.RecordingDetails -> Tab.History
-        else -> null
-    }
-
-/**
- * The selected tab for [backStack]: the tab of the topmost page that belongs to one, so a page any
- * tab can open keeps the tab it was opened from selected.
- */
-fun selectedTab(backStack: List<NavKey>): Tab =
-    backStack.asReversed().firstNotNullOfOrNull(::tabOf) ?: Tab.Stations
 
 /**
  * Opens [tab]: its first page on top of Stations, which is the first page of the app, so Back from

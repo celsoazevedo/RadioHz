@@ -184,9 +184,8 @@ class AlarmsInTheAppTest {
         compose.waitForIdle()
         compose.onNodeWithText("Delete alarm").performScrollTo().performClick()
         compose.waitUntil(5_000) { shows("Alarm deleted") }
-        // Away from the page of alarms, which has a card for it.
-        compose.onNode(hasContentDescription("Back")).performClick()
-        compose.waitForIdle()
+        // Away from the page of alarms, a tab since the alarm, which has a card for it.
+        tap("Stations")
 
         compose.onNodeWithText("Undo").performClick()
 

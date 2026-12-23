@@ -143,8 +143,6 @@ import com.celsoazevedo.radiohz.ui.navigation.pageTransition
 import com.celsoazevedo.radiohz.ui.navigation.rememberBackPreview
 import com.celsoazevedo.radiohz.ui.navigation.selectTab
 import com.celsoazevedo.radiohz.ui.navigation.selectTabUnderPlayer
-import com.celsoazevedo.radiohz.ui.navigation.selectedTab
-import com.celsoazevedo.radiohz.ui.navigation.tabOf
 import com.celsoazevedo.radiohz.ui.navigation.withTab
 import com.celsoazevedo.radiohz.ui.player.NowPlayingPane
 import com.celsoazevedo.radiohz.ui.player.playerEntries
@@ -284,7 +282,7 @@ fun appEntries(graph: AppGraph, navigator: Navigator): (NavKey) -> NavEntry<NavK
  * The frame: the tabs in a bottom bar or a rail, the pages, the mini player or the Now playing
  * pane, the player's messages and the app menu, laid out for the window (docs/design-system.md,
  * adaptive layout). Exit goes through [LocalPlayerActions], which asks first while recording. The
- * tabs follow the History and Recording switches, [features], which every page reads as
+ * tabs follow the History, Recording and Alarms tab switches, [features], which every page reads as
  * [LocalFeatures]; the app opens on [startTab], unless it brings back the pages it had. Each value
  * of [showAlarms] opens Alarms, or leaves or brings up an alarm's form that is open. A ringing
  * alarm shows over all of it ([RingingBar]).
@@ -304,15 +302,16 @@ private fun Frame(
         )
     // A tab switched off takes its pages with it: History's while neither of its parts is on, a
     // session's songs while History is off, as Listening is hidden, and a recording's details
-    // while Recording is off, as Recordings is.
+    // while Recording is off, as Recordings is. Alarms stays, as a page the menu opened.
     LaunchedEffect(features) {
         backStack.removeAll {
-            tabOf(it) == Tab.History && Tab.History !in features.tabs ||
+            it is Destination.History && Tab.History !in features.tabs ||
                 it is Destination.Session && !features.history ||
                 it is Destination.RecordingDetails && !features.recording
         }
     }
     val navigator = remember(backStack) { BackStackNavigator(backStack) }
+    val currentFeatures by rememberUpdatedState(features)
     // Built once: a new provider on each recomposition would recompose the visible screen. Each
     // page carries its tab, from which the move between two pages is chosen ([withTab]), and is
     // told its place on the back stack, which tells it at once whether it is on top.
@@ -320,7 +319,7 @@ private fun Frame(
         remember(graph, navigator) {
             val pages = appEntries(graph, navigator)
             val entries = { key: NavKey ->
-                val page = pages(key).withTab(key, tabOf(key))
+                val page = pages(key).withTab(key, currentFeatures.tabOf(key))
                 PagePlace.onBackStack(page, key, backStack, navigator::back)
             }
             entries
@@ -384,7 +383,7 @@ private fun Frame(
         }
     }
     val alarmsFrame = viewModel {
-        AlarmsFrameViewModel(graph.alarms, graph.alarmControls, graph.backup)
+        AlarmsFrameViewModel(graph.alarms, graph.alarmControls, graph.settings, graph.backup)
     }
     // While the window is on screen the pages under the one shown keep their state current, so
     // that one coming back shows what changed while it was away (docs/architecture.md).
@@ -412,7 +411,7 @@ private fun Frame(
     val navigation = !(layout.tabletop && playerShown)
     val bottomBar = !layout.rail && navigation
     val miniPlayer = !pane && !playerAlone
-    val selected = selectedTab(backStack)
+    val selected = features.selectedTab(backStack)
     // A tab tapped while its first page is shown: the page goes back to its top. Not kept for a
     // page that is not collecting, as one still coming in, which shows from where it was.
     val tabReselections = remember {
