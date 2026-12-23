@@ -546,9 +546,14 @@ internal class ExoRadioPlayer(
      * audio focus itself, since Media3 handles it only for media: headphones unplugged do not pause
      * it. Otherwise the sound is media again, with Media3's focus handling (docs/playback.md,
      * alarms).
+     *
+     * Each has an audio session of its own: Android keeps a session to one stream, and refuses
+     * sound on the other for as long as the old output lingers, which a station that plays on
+     * through the change would be heard to stop for.
      */
     fun ringOnAlarmStream(ringing: Boolean) {
         exo.setAudioAttributes(if (ringing) ALARM_AUDIO else MEDIA_AUDIO, !ringing)
+        exo.audioSessionId = C.AUDIO_SESSION_ID_UNSET
         exo.setHandleAudioBecomingNoisy(!ringing)
         exo.volume = 1f
     }
