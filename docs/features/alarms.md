@@ -198,7 +198,7 @@ While the device is in use Android shows the alarm's notification at the top of 
 | Pages opening and closing, states of the list | As everywhere ([design-system.md](../design-system.md#motion)) |
 | A card opening or closing alone | Its room is there at once; its content fades in once the cards below have moved, by the list's own move |
 | A card opening as another closes | Both rooms change on one spring, so that the cards move with them and never apart (`Motion.openInStep`, `Motion.closeInStep`) |
-| A card's colour, and its station and arrow changing places | They fade (`Motion.effects`, `Motion.fastEffects`) |
+| A card's colour, and the arrow in its station's place | They change at once |
 | An alarm added or deleted, or taking another place with its time | The cards move apart or together (`Modifier.movesInTheList`); the open one is scrolled into view (`Motion.spatial`) |
 | The bar coming and going | It opens and closes its room, the page moving with its edge (`Motion.expand`, `Motion.collapse`) |
 | A switch, a day, Vibrate, the windows, the snackbar | Material's own |

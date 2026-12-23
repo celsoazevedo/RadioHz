@@ -12,22 +12,28 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.BackupType
 import com.celsoazevedo.radiohz.data.ReadResult
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
+import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.RingingAlarm
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.UiDispatcherReset
+import com.celsoazevedo.radiohz.ui.FrameTags
 import com.celsoazevedo.radiohz.ui.RadioHzApp
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import java.io.ByteArrayInputStream
@@ -45,7 +51,8 @@ import org.robolectric.annotation.Config
 
 /**
  * The pages of alarms in the frame (docs/features/alarms.md), against the app graph's fakes: a
- * second tap that lands while a page leaves, and what the frame says of alarms from elsewhere.
+ * second tap that lands while a page leaves, Set alarm and the way back from it, and what the frame
+ * says of alarms.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
@@ -165,6 +172,111 @@ class AlarmsInTheAppTest {
         compose.waitUntil(30_000) { shows("Your alarms cannot ring") }
     }
 
+    /** What followed Save follows a new alarm: when it rings, in the snackbar. */
+    @Test
+    fun aNewAlarmAnotherTimeAndTheSwitchSayWhenItRings() {
+        addAlarm()
+        tap(station.name)
+        compose.waitUntil(5_000) { shows("Alarm set") }
+        dismissMessage()
+
+        tap("07:00")
+        inWindow("Save").performClick()
+        compose.waitForIdle()
+        assertEquals("The same time says nothing", false, shows("Alarm set"))
+
+        compose.onNode(hasContentDescription("Monday")).performClick()
+        compose.waitForIdle()
+        assertEquals("A day says nothing", false, shows("Alarm set"))
+
+        compose.onNode(isToggleable() and hasContentDescription("Alarm at 07:00")).performClick()
+        compose.waitForIdle()
+        assertEquals("Off says nothing", false, shows("Alarm set"))
+        compose.onNode(isToggleable() and hasContentDescription("Alarm at 07:00")).performClick()
+        compose.waitUntil(5_000) { shows("Alarm set") }
+    }
+
+    /** From a station's menu, over its page, though Alarms is a tab further down by then. */
+    @Test
+    fun setAlarmReturnsToThePageItWasOpenedOver() {
+        runBlocking { graph.alarms.save(alarm()) }
+        show()
+        tap("Alarms")
+        tap("Favourites")
+
+        setAlarm()
+        page(Destination.SetAlarm(station.id)).assertIsDisplayed()
+        inWindow("Cancel").performClick()
+        compose.waitForIdle()
+        page(Destination.Favourites).assertIsDisplayed()
+        assertEquals(1, graph.alarms.current.value.size)
+
+        setAlarm()
+        inWindow("Save").performClick()
+        compose.waitForIdle()
+        page(Destination.SetAlarm(station.id)).assertIsDisplayed()
+        node("Delete").assertIsDisplayed()
+        assertEquals(2, graph.alarms.current.value.size)
+        back()
+        page(Destination.Favourites).assertIsDisplayed()
+    }
+
+    /** Back on the time window is its Cancel. */
+    @Test
+    fun backFromTheTimeWindowOfSetAlarmLeavesItsPageToo() {
+        show()
+        tap("Favourites")
+        setAlarm()
+
+        Espresso.pressBack()
+        compose.waitForIdle()
+
+        page(Destination.Favourites).assertIsDisplayed()
+        assertEquals(emptyList<Alarm>(), graph.alarms.current.value)
+    }
+
+    /** Its page is on the back stack once: brought up from under the player, it asks again. */
+    @Test
+    fun setAlarmAgainForTheSameStationAsksAgain() {
+        graph.player.state.value = SampleData.playing
+        val playing = (SampleData.playing.item as PlayerItem.LiveStation).station
+        show()
+        compose.onNodeWithTag(FrameTags.MINI_PLAYER).performClick()
+        setAlarmInThePlayer()
+        inWindow("Save").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(FrameTags.MINI_PLAYER).performClick()
+        page(Destination.NowPlaying).assertIsDisplayed()
+
+        setAlarmInThePlayer()
+        page(Destination.SetAlarm(playing.id)).assertIsDisplayed()
+        inWindow("Cancel").performClick()
+        compose.waitForIdle()
+
+        page(Destination.NowPlaying).assertIsDisplayed()
+        assertEquals(1, graph.alarms.current.value.size)
+    }
+
+    @Test
+    fun undoPutsADeletedAlarmBackAsItWas() {
+        runBlocking { graph.alarms.save(alarm(setOf(DayOfWeek.MONDAY)).copy(vibrate = true)) }
+        val before = graph.alarms.current.value
+        show()
+        asked.tryEmit(Unit)
+        compose.waitForIdle()
+        tap("07:00")
+
+        compose.onNodeWithText("Delete").performScrollTo().performClick()
+        compose.waitUntil(5_000) { shows("Alarm deleted") }
+        assertEquals(emptyList<Alarm>(), graph.alarms.current.value)
+        assertEquals(true, shows("No alarms yet"))
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitForIdle()
+
+        assertEquals(before, graph.alarms.current.value)
+        node("07:00").assertIsDisplayed()
+    }
+
     private fun alarm(days: Set<DayOfWeek> = emptySet()) =
         Alarm(stationId = station.id, hour = 7, minute = 0, days = days)
 
@@ -179,8 +291,35 @@ class AlarmsInTheAppTest {
         asked.tryEmit(Unit)
         compose.waitForIdle()
         tap("Add alarm")
-        compose.onNode(hasText("Save") and hasAnyAncestor(isDialog())).performClick()
+        inWindow("Save").performClick()
         compose.waitForIdle()
+    }
+
+    /** Set alarm, in the menu of a station of Favourites. */
+    private fun setAlarm() {
+        node(station.name).performTouchInput { longClick() }
+        compose.onNode(hasText("Set alarm") and hasAnyAncestor(isPopup())).performClick()
+        compose.waitForIdle()
+    }
+
+    private fun setAlarmInThePlayer() {
+        compose.onNode(hasContentDescription("More options for Now playing")).performClick()
+        compose.onNode(hasText("Set alarm") and hasAnyAncestor(isPopup())).performClick()
+        compose.waitForIdle()
+    }
+
+    private fun inWindow(text: String) =
+        compose.onNode(hasText(text) and hasClickAction() and hasAnyAncestor(isDialog()))
+
+    private fun back() {
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+    }
+
+    /** Waits for the message shown to go by itself. */
+    private fun dismissMessage() {
+        compose.mainClock.advanceTimeBy(20_000)
+        compose.waitUntil(5_000) { !shows("Alarm set") }
     }
 
     private fun page(destination: Destination) = compose.onNode(hasTestTag(destination.toString()))

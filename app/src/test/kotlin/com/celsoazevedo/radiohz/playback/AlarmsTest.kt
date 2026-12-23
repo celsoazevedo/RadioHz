@@ -88,6 +88,12 @@ class AlarmsTest {
 
     private fun plan() = AlarmStore(rig.context).read()
 
+    /** Changes the choices of the alarm with [id] as its card does, and waits for the plan. */
+    private fun change(id: Long, change: (Alarm) -> Alarm) {
+        runBlocking { table.change(id, change) }
+        rig.runUntil { plan().times.any { it.alarm == stored().copy(stationId = "") } }
+    }
+
     /** Waits for the ringing to end and the table to be told all. */
     private fun ends() = rig.runUntil {
         alarms.ringing.value == null && plan().guard == null && plan().untold.isEmpty()
@@ -178,6 +184,59 @@ class AlarmsTest {
         assertEquals(9, stored().hour)
         assertNull(stored().snoozedUntil)
         assertEquals(listOf(seven.withHour(9)), set())
+    }
+
+    /** Any choice but its time leaves it the alarm that rings: Snooze stays, and is kept. */
+    @Test
+    fun anAlarmWhoseChoicesChangeWhileItRingsOrIsSnoozedCanStillBeSnoozed() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        val id = save(alarm())
+        ringAtSeven()
+
+        change(id) { it.copy(snoozeMinutes = 30, vibrate = true) }
+        assertTrue(alarms.ringing.value!!.canSnooze)
+        assertNotNull(plan().guard)
+        alarms.snooze()
+        ends()
+        // As long as it was when the alarm began to ring.
+        val until = seven.plusMinutes(10)
+        assertEquals(until.atZone(zone).toInstant(), stored().snoozedUntil)
+        assertEquals(listOf(until), set())
+
+        change(id) { it.copy(days = DayOfWeek.entries.toSet(), snoozeLimit = 1) }
+        assertEquals(until.atZone(zone).toInstant(), stored().snoozedUntil)
+        assertEquals(listOf(until), set())
+        now = stored().snoozedUntil!!
+        alarms.ring(null)
+        rings()
+        assertFalse(alarms.ringing.value!!.canSnooze)
+        alarms.stop()
+        ends()
+        assertTrue(stored().on)
+        rig.runUntil { set() == listOf(seven.plusDays(1)) }
+    }
+
+    /** What it has by the end decides whether it rings again. */
+    @Test
+    fun theDaysChangedWhileAnAlarmRingsSayWhetherItRingsAgain() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        val everyDay = DayOfWeek.entries.toSet()
+        for ((before, after) in listOf(everyDay to emptySet(), emptySet<DayOfWeek>() to everyDay)) {
+            now = seven.minusHours(1).atZone(zone).toInstant()
+            table.current.value = emptyList()
+            rig.runUntil { plan().times.isEmpty() }
+            val id = save(alarm(before))
+            ringAtSeven()
+
+            change(id) { it.copy(days = after) }
+            alarms.stop()
+            ends()
+
+            assertEquals(after.isNotEmpty(), stored().on)
+            val next = listOfNotNull(seven.plusDays(1).takeIf { after.isNotEmpty() })
+            rig.runUntil { set() == next }
+            assertEquals(next.size, plan().times.size)
+        }
     }
 
     /** The page over the lock screen closes on null: it is set before the notification shows. */

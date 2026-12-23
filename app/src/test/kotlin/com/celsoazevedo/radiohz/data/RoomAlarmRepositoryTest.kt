@@ -9,6 +9,9 @@ import com.celsoazevedo.radiohz.data.image.OwnLogos
 import com.celsoazevedo.radiohz.data.model.Alarm
 import java.time.DayOfWeek
 import java.time.Duration
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -157,6 +160,110 @@ class RoomAlarmRepositoryTest {
         assertEquals(time.now, savedAt())
         repository.restore(checkNotNull(repository.delete(id)))
         assertEquals(time.now, savedAt())
+    }
+
+    /** Each starts from what the one before it stored, however close they come. */
+    @Test
+    fun changesMadeAtTheSameTimeAreAllKept() = runTest {
+        store(1)
+        val id = repository.save(alarm(1))
+
+        val days =
+            DayOfWeek.entries.map { day ->
+                async(Dispatchers.IO) { repository.change(id) { it.copy(days = it.days + day) } }
+            }
+        val snooze = async(Dispatchers.IO) { repository.change(id) { it.copy(snoozeMinutes = 5) } }
+        val time = async(Dispatchers.IO) { repository.setTime(id, hour = 9, minute = 15) }
+        (days + snooze + time).awaitAll()
+
+        assertEquals(
+            listOf(
+                alarm(1, hour = 9, minute = 15)
+                    .copy(id = id, days = DayOfWeek.entries.toSet(), snoozeMinutes = 5),
+            ),
+            stored(),
+        )
+    }
+
+    /** A tap on a day must not turn off an alarm that is snoozed, nor make it the last saved. */
+    @Test
+    fun aChangeOfAChoiceKeepsTheSnoozeAndDoesNotCountAsASave() = runTest {
+        store(1, 2)
+        val id = repository.save(alarm(1))
+        time.advance(Duration.ofMinutes(1))
+        val last = repository.save(alarm(1).copy(on = false))
+        repository.snoozed(checkNotNull(repository.alarm(id)).alarm, time.now.plusSeconds(600))
+        val snoozed = checkNotNull(repository.alarm(id)).alarm
+        time.advance(Duration.ofMinutes(1))
+        val change = { it: Alarm ->
+            it.copy(
+                stationId = testStationId(2),
+                days = setOf(DayOfWeek.MONDAY),
+                riseSeconds = 0,
+                snoozeMinutes = 5,
+                snoozeLimit = 3,
+                playMinutes = null,
+                vibrate = true,
+            )
+        }
+
+        repository.change(id, change)
+        repository.change(last) { it.copy(vibrate = true) }
+
+        assertEquals(change(snoozed), repository.alarm(id)?.alarm)
+        assertEquals(false, repository.alarm(last)?.alarm?.on)
+        assertEquals(last, repository.savedLast()?.id)
+    }
+
+    @Test
+    fun aNewTimeTurnsTheAlarmOnEndsItsSnoozeAndMakesItTheLastSaved() = runTest {
+        store(1)
+        val id = repository.save(alarm(1).copy(days = setOf(DayOfWeek.MONDAY)))
+        repository.save(alarm(1))
+        val rang = checkNotNull(repository.alarm(id)).alarm
+        repository.snoozed(rang, time.now.plusSeconds(600))
+        time.advance(Duration.ofMinutes(1))
+
+        val set = repository.setTime(id, hour = 6, minute = 5)
+
+        assertEquals(rang.copy(hour = 6, minute = 5, savedAt = time.now), set)
+        assertEquals(set, repository.alarm(id)?.alarm)
+        assertEquals(id, repository.savedLast()?.id)
+
+        repository.setOn(id, false)
+        assertEquals(true, repository.setTime(id, hour = 6, minute = 6)?.on)
+    }
+
+    /** As it rings, its days as they are by the end say whether it is over for good. */
+    @Test
+    fun anAlarmWhoseDaysChangedSinceItRangEndsByThoseItHas() = runTest {
+        store(1)
+        val weekly = repository.save(alarm(1).copy(days = setOf(DayOfWeek.FRIDAY)))
+        val once = repository.save(alarm(1))
+        val (rangWeekly, rangOnce) =
+            listOf(weekly, once).map { checkNotNull(repository.alarm(it)).alarm }
+
+        repository.change(weekly) { it.copy(days = emptySet()) }
+        repository.change(once) { it.copy(days = setOf(DayOfWeek.FRIDAY)) }
+
+        assertTrue(repository.snoozed(rangWeekly, time.now))
+        assertTrue(repository.rang(rangWeekly))
+        assertTrue(repository.rang(rangOnce))
+        assertEquals(false, repository.alarm(weekly)?.alarm?.on)
+        assertEquals(true, repository.alarm(once)?.alarm?.on)
+    }
+
+    /** One deleted as its card was tapped is not brought back. */
+    @Test
+    fun aChangeOfAnAlarmThatHasGoneDoesNothing() = runTest {
+        store(1)
+        val id = repository.save(alarm(1))
+        repository.delete(id)
+
+        repository.change(id) { it.copy(vibrate = true) }
+
+        assertNull(repository.setTime(id, hour = 9, minute = 0))
+        assertEquals(emptyList<Alarm>(), stored())
     }
 
     /** Undo puts back the alarm and its station's row, as its source had it, not as edited. */

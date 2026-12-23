@@ -1,0 +1,96 @@
+package com.celsoazevedo.radiohz.ui.alarms
+
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.testing.AFTER_MOVE_MILLIS
+import com.celsoazevedo.radiohz.testing.MotionRule
+import com.celsoazevedo.radiohz.testing.RecordingNavigator
+import com.celsoazevedo.radiohz.testing.SampleData
+import com.celsoazevedo.radiohz.testing.TestAppGraph
+import com.celsoazevedo.radiohz.testing.assertMotion
+import com.celsoazevedo.radiohz.ui.components.showComponents
+import com.celsoazevedo.radiohz.ui.navigation.Destination
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/**
+ * The cards of the page of alarms keep the motion rules (docs/features/alarms.md, motion), each
+ * change checked with the motion check ([assertMotion]): a card opened alone and closed, one opened
+ * as another closes, below it and above it, and an alarm deleted and put back.
+ */
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
+class AlarmsMotionTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val graph = TestAppGraph().withSampleData()
+
+    @Before
+    fun showAlarms() {
+        for (hour in listOf(7, 9, 11)) save(hour)
+        compose.showComponents(logos = graph.logoStore) {
+            val model = viewModel { AlarmsViewModel(graph.alarms, graph.alarmControls) }
+            AlarmsScreen(model, Destination.Alarms, StationChoice(), RecordingNavigator())
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun aCardOpeningAndClosingMovesTheCardsBelowSteadily() {
+        walk("Opening") { open("07:00") }
+        walk("Closing") {
+            compose
+                .onNode(
+                    hasContentDescription("Alarm at 07:00") and
+                        hasClickAction() and
+                        !isToggleable(),
+                )
+                .performClick()
+        }
+    }
+
+    @Test
+    fun aCardOpeningAsAnotherClosesMovesTheCardsWithTheRooms() {
+        open("07:00")
+        compose.waitForIdle()
+
+        walk("Opening the one two below") { open("11:00") }
+        walk("Opening the one two above") { open("07:00") }
+    }
+
+    @Test
+    fun anAlarmDeletedAndPutBackMovesTheCardsBelowSteadily() {
+        val first = graph.alarms.current.value.first()
+
+        walk("Deleted") { runBlocking { graph.alarms.delete(first.id) } }
+        walk("Put back") { graph.alarms.current.value = listOf(first) + graph.alarms.current.value }
+    }
+
+    private fun save(hour: Int) = runBlocking {
+        graph.alarms.save(Alarm(stationId = SampleData.harbourJazz.id, hour = hour, minute = 0))
+    }
+
+    private fun open(time: String) {
+        compose.onNode(hasText(time) and hasClickAction()).performClick()
+    }
+
+    private fun walk(what: String, change: () -> Unit) {
+        try {
+            compose.assertMotion(MotionRule(AFTER_MOVE_MILLIS, mayMove = hasScrollAction()), change)
+        } catch (failure: AssertionError) {
+            throw AssertionError("$what: ${failure.message}", failure)
+        }
+    }
+}

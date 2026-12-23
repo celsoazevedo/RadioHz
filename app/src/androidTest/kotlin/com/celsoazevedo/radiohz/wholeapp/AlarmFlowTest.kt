@@ -4,11 +4,13 @@ import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.os.Build
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.db.StationEntity
@@ -21,7 +23,10 @@ import com.celsoazevedo.radiohz.testing.string
 import com.celsoazevedo.radiohz.testing.tapWhenShown
 import com.celsoazevedo.radiohz.testing.waitForNode
 import com.celsoazevedo.radiohz.ui.navigation.Destination
+import java.time.DayOfWeek
 import java.time.LocalTime
+import java.time.format.TextStyle
+import java.util.Locale
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -70,6 +75,8 @@ class AlarmFlowTest {
 
     /**
      * The menu's Alarms, Add alarm, its time and a favourite: the alarm is set, and the tab comes.
+     * Its card is open: a day chosen there is stored, and Delete takes Android's alarm with it
+     * until Undo.
      */
     @Test
     fun theFirstAlarmMadeInTheAppIsSetAndBringsTheTab() {
@@ -95,6 +102,15 @@ class AlarmFlowTest {
             hasText(app.string(R.string.alarms_title)) and
                 SemanticsMatcher.expectValue(SemanticsProperties.Selected, true),
         )
+
+        val monday = DayOfWeek.MONDAY.getDisplayName(TextStyle.FULL, Locale.getDefault())
+        compose.tapWhenShown(hasContentDescription(monday) and hasClickAction())
+        app.waitFor("the day") { alarm(saved.alarm.id).days == setOf(DayOfWeek.MONDAY) }
+        compose.tapWhenShown(button(R.string.delete))
+        app.waitFor("no alarm of Android's") { nextAlarm() == null }
+        compose.tapWhenShown(button(R.string.undo))
+        app.waitFor("Android's alarm again") { nextAlarm() != null }
+        assertEquals(setOf(DayOfWeek.MONDAY), alarm(saved.alarm.id).days)
     }
 
     /**
@@ -122,6 +138,29 @@ class AlarmFlowTest {
         app.waitFor("Android's alarm at the end of the snooze") {
             nextAlarm() == alarm(id).snoozedUntil?.toEpochMilli()
         }
+    }
+
+    /**
+     * Stop on the page over the lock screen takes more than a touch: one tap leaves the alarm
+     * ringing, and a slide to its end stops it and its station.
+     */
+    @Test
+    fun aSlideOfStopEndsTheAlarmAndItsStation() {
+        val id = ringsSoon(app.givenStation(1, "Tone FM"))
+        waitForPlaying()
+        val stop = button(R.string.stop)
+
+        compose.tapWhenShown(stop, millis = 20_000)
+        app.holdsFor("ringing after one tap", seconds = 5) { ringing != null }
+        compose.onNode(stop).performTouchInput {
+            down(center)
+            repeat(20) { moveBy(Offset(width / 20f, 0f)) }
+            up()
+        }
+
+        waitForQuiet()
+        assertFalse(app.status() == PlayerStatus.Playing)
+        app.waitFor("the alarm to be off") { !alarm(id).on }
     }
 
     /**

@@ -1,0 +1,605 @@
+package com.celsoazevedo.radiohz.ui.alarms
+
+import android.view.accessibility.AccessibilityNodeInfo.ACTION_COLLAPSE
+import android.view.accessibility.AccessibilityNodeInfo.ACTION_EXPAND
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.SavedStateHandle
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.AlarmRepository
+import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.Mode
+import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.model.StationAlarm
+import com.celsoazevedo.radiohz.playback.RingingAlarm
+import com.celsoazevedo.radiohz.testing.RecordingNavigator
+import com.celsoazevedo.radiohz.testing.SampleData
+import com.celsoazevedo.radiohz.testing.TestAppGraph
+import com.celsoazevedo.radiohz.testing.assertAccessible
+import com.celsoazevedo.radiohz.testing.menuActions
+import com.celsoazevedo.radiohz.testing.performServiceAction
+import com.celsoazevedo.radiohz.testing.screenReaderStops
+import com.celsoazevedo.radiohz.testing.throughAParcel
+import com.celsoazevedo.radiohz.ui.components.LocalSnackbarHostState
+import com.celsoazevedo.radiohz.ui.components.TEST_CLOCK
+import com.celsoazevedo.radiohz.ui.format.LocalClock
+import com.celsoazevedo.radiohz.ui.navigation.Destination
+import com.celsoazevedo.radiohz.ui.theme.RadioHzTheme
+import java.io.IOException
+import java.time.DayOfWeek
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/** The page of alarms (docs/features/alarms.md), against the app graph's fakes. */
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
+class AlarmsScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val graph = TestAppGraph().withSampleData()
+    private val jazz = SampleData.harbourJazz
+    private val talk = SampleData.meadowTalk
+    private val alarms = FailingAlarms(graph.alarms)
+    private val navigator = RecordingNavigator()
+    private val choice = StationChoice()
+    private val snackbars = SnackbarHostState()
+    private val weekdays =
+        setOf(
+            DayOfWeek.MONDAY,
+            DayOfWeek.TUESDAY,
+            DayOfWeek.WEDNESDAY,
+            DayOfWeek.THURSDAY,
+            DayOfWeek.FRIDAY,
+        )
+
+    /** The time typed, the rest as the alarm saved last has it, though that one is off. */
+    @Test
+    fun addAlarmStartsFromTheAlarmSavedLastAndOpensItsCard() {
+        val last =
+            alarm(6, talk.id, setOf(DayOfWeek.MONDAY), on = false)
+                .copy(minute = 30, riseSeconds = 0, snoozeLimit = 3, playMinutes = 120)
+        save(alarm(5))
+        save(last)
+        show()
+
+        tapAdd()
+        type("06", "08")
+        type("30", "15")
+        tapInWindow("Save")
+
+        val added = stored().last()
+        assertEquals(
+            last.copy(id = added.id, hour = 8, minute = 15, on = true, savedAt = added.savedAt),
+            added,
+        )
+        assertEquals(3, stored().size)
+        compose.onNodeWithText("Delete").assertIsDisplayed()
+        top("08:15").assertIsDisplayed()
+        assertEquals(emptyList<Any>(), navigator.calls)
+    }
+
+    @Test
+    fun theFirstAlarmIsForSevenAndTakesTheStationChosen() {
+        show()
+
+        tapAdd()
+        tapInWindow("Save")
+        assertEquals(listOf<Any>(Destination.AlarmStation()), navigator.calls)
+        assertEquals(emptyList<Alarm>(), stored())
+        choose(jazz)
+
+        assertEquals(alarm(7), stored().single().asChosen())
+        top("07:00").assertIsDisplayed()
+    }
+
+    /** Set alarm is for the station whose menu it was in, with the last one's other choices. */
+    @Test
+    fun setAlarmAsksForATimeForItsStation() {
+        save(alarm(6, talk.id).copy(vibrate = true))
+        show(station = jazz.id)
+
+        window("Add alarm")
+        tapInWindow("Save")
+
+        assertEquals(alarm(6).copy(vibrate = true), stored().last().asChosen())
+        assertEquals(emptyList<Any>(), navigator.calls)
+    }
+
+    @Test
+    fun cancelAddsNothingAndOnlySetAlarmLeavesThePage() {
+        save(alarm(6))
+        show(station = jazz.id)
+
+        tapInWindow("Cancel")
+        assertEquals(listOf<Any>(RecordingNavigator.BACK), navigator.calls)
+
+        // Add alarm on Set alarm's page is the page's own.
+        tapAdd()
+        tapInWindow("Cancel")
+        assertEquals(1, navigator.calls.size)
+        assertEquals(1, stored().size)
+    }
+
+    /** The time input keeps the last time that is one behind what it shows, which must not ring. */
+    @Test
+    fun aTimeThatIsNotOneCannotBeSaved() {
+        save(alarm(7))
+        show()
+        tapAdd()
+
+        type("07", "25")
+        compose.onNodeWithText("Save").assertIsNotEnabled()
+
+        type("25", "08")
+        compose.onNodeWithText("Save").assertIsEnabled()
+    }
+
+    /** Material's hour field, while it is the one chosen, moves on to the minutes when touched. */
+    @Test
+    fun touchingTheHourAndTypingChangesTheHour() {
+        save(alarm(7))
+        show()
+        tap(hasText("07:00"))
+        tap(hasText("07:00"))
+        window("Edit alarm")
+
+        compose.onAllNodes(hasText("07") and inWindow)[0].performClick()
+        compose.waitForIdle()
+        compose.onNode(hasSetTextAction() and isFocused()).performTextInput("1")
+        compose.onNode(hasSetTextAction() and isFocused()).performTextInput("0")
+        tapInWindow("Save")
+
+        assertEquals(listOf(10 to 0), stored().map { it.hour to it.minute })
+    }
+
+    @Test
+    fun aNewTimeTurnsAnAlarmOnAndTheSameTimeChangesNothing() {
+        save(alarm(7, on = false))
+        val before = stored()
+        show()
+        tap(hasText("07:00"))
+
+        tap(hasText("07:00"))
+        tapInWindow("Save")
+        assertEquals(before, stored())
+
+        tap(hasText("07:00"))
+        type("07", "08")
+        tapInWindow("Save")
+        assertEquals(alarm(8), stored().single().asChosen())
+        top("08:00").assertIsDisplayed()
+    }
+
+    /** Every choice in the card, one after another, and the alarm stays off and as last saved. */
+    @Test
+    fun eachChoiceIsStoredAtOnceAndLeavesTheAlarmOff() {
+        val id = save(alarm(7, days = setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY), on = false))
+        val savedAt = stored().single().savedAt
+        show()
+        tap(hasText("07:00"))
+
+        tap(hasContentDescription("Monday"))
+        tap(hasContentDescription("Friday"))
+        compose.onNodeWithText("Tue and Fri").assertIsDisplayed()
+        choose("Snooze", "5\u00A0minutes")
+        choose("Snooze at most", "3 times")
+        choose("Volume rises over", "Off")
+        choose("Play for", "Until I stop it")
+        tap(hasText("Vibrate"))
+        tap(hasText("Harbour Jazz") and hasText("Station"))
+        assertEquals(listOf<Any>(Destination.AlarmStation(jazz.id)), navigator.calls)
+        choose(talk)
+
+        assertEquals(
+            Alarm(
+                id = id,
+                stationId = talk.id,
+                hour = 7,
+                minute = 0,
+                days = setOf(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY),
+                on = false,
+                riseSeconds = 0,
+                snoozeMinutes = 5,
+                snoozeLimit = 3,
+                playMinutes = null,
+                vibrate = true,
+                savedAt = savedAt,
+            ),
+            stored().single(),
+        )
+    }
+
+    /** Taps the card has not been drawn again between: each counts from what is stored. */
+    @Test
+    fun quickTapsAllCount() {
+        save(alarm(7))
+        show()
+        tap(hasText("07:00"))
+
+        compose.mainClock.autoAdvance = false
+        listOf("Monday", "Tuesday", "Tuesday", "Friday").forEach {
+            compose.onNode(hasContentDescription(it)).performClick()
+        }
+        compose.onNodeWithText("Vibrate").performClick()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+
+        assertEquals(
+            alarm(7, days = setOf(DayOfWeek.MONDAY, DayOfWeek.FRIDAY)).copy(vibrate = true),
+            stored().single().asChosen(),
+        )
+    }
+
+    @Test
+    fun oneCardIsOpenAtATime() {
+        save(alarm(7))
+        save(alarm(9))
+        show()
+
+        tap(hasText("07:00"))
+        tap(hasText("09:00"))
+        compose.onAllNodesWithText("Delete").assertCountEquals(1)
+        top("09:00").assertIsDisplayed()
+
+        top("09:00").performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithText("Delete").assertCountEquals(0)
+    }
+
+    /** Down to its last button, though it opens under the window's foot or another place. */
+    @Test
+    fun aCardThatOpensOrMovesIsScrolledIntoView() {
+        (8..18).forEach { save(alarm(it)) }
+        save(alarm(6))
+        show()
+
+        tapAdd()
+        type("06", "23")
+        tapInWindow("Save")
+        top("23:00").assertIsDisplayed()
+        compose.onNodeWithText("Try it").assertIsDisplayed()
+
+        tap(hasText("23:00"))
+        type("23", "05")
+        tapInWindow("Save")
+        top("05:00").assertIsDisplayed()
+        compose.onNodeWithText("Try it").assertIsDisplayed()
+    }
+
+    /** The card shows what is stored, and the snackbar says that it failed. */
+    @Test
+    fun aWriteThatFailsSaysSoAndTheCardStaysAsStored() {
+        save(alarm(7))
+        val before = stored()
+        show()
+        tap(hasText("07:00"))
+        alarms.fails = true
+
+        listOf<() -> Unit>(
+                { tap(hasContentDescription("Monday")) },
+                { compose.onNode(switch("07:00")).performClick() },
+                {
+                    tap(hasText("07:00"))
+                    type("07", "08")
+                    tapInWindow("Save")
+                },
+                {
+                    tapAdd()
+                    tapInWindow("Save")
+                },
+                { tap(hasText("Delete")) },
+            )
+            .forEach { change ->
+                change()
+                compose.waitForIdle()
+                val said = checkNotNull(snackbars.currentSnackbarData)
+                assertEquals(
+                    "Could not make the change. Please try again.",
+                    said.visuals.message,
+                )
+                said.dismiss()
+                compose.waitForIdle()
+                assertEquals(before, stored())
+                compose.onNode(hasContentDescription("Monday")).assertIsOff()
+                compose.onNode(switch("07:00")).assertIsOn()
+                top("07:00").assertIsDisplayed()
+            }
+    }
+
+    @Test fun whatIsOpenStaysThroughARotation() = whatIsOpenComesBack(processEnds = false)
+
+    @Test fun whatIsOpenComesBackAfterTheProcessEnds() = whatIsOpenComesBack(processEnds = true)
+
+    private fun whatIsOpenComesBack(processEnds: Boolean) {
+        save(alarm(7))
+        val page = show(processEnds)
+        tap(hasText("07:00"))
+        tap(hasText("Snooze"))
+
+        page.emulateSavedInstanceStateRestore()
+        window("Snooze")
+        tapInWindow("5\u00A0minutes")
+        assertEquals(5, stored().single().snoozeMinutes)
+
+        tap(hasText("07:00"))
+        type("07", "09")
+        page.emulateSavedInstanceStateRestore()
+        window("Edit alarm")
+        tapInWindow("Save")
+
+        assertEquals(listOf(9), stored().map { it.hour })
+        top("09:00").assertIsDisplayed()
+    }
+
+    @Test fun aNewAlarmKeepsItsTimeThroughARotation() = aNewAlarmKeepsItsTime(processEnds = false)
+
+    @Test fun aNewAlarmKeepsItsTimeAfterTheProcessEnds() = aNewAlarmKeepsItsTime(processEnds = true)
+
+    /** The alarm waits, with the time typed, for Choose a station, which is over its page. */
+    private fun aNewAlarmKeepsItsTime(processEnds: Boolean) {
+        val page = show(processEnds)
+        tapAdd()
+        type("07", "05")
+        tapInWindow("Save")
+
+        page.emulateSavedInstanceStateRestore()
+        choose(jazz)
+
+        assertEquals(alarm(5), stored().single().asChosen())
+    }
+
+    /** Set alarm asks once: not again as its page comes back with the time given. */
+    @Test
+    fun setAlarmDoesNotAskAgainAfterTheProcessEnds() {
+        val page = show(processEnds = true, station = jazz.id)
+        page.emulateSavedInstanceStateRestore()
+        window("Add alarm")
+        tapInWindow("Save")
+
+        page.emulateSavedInstanceStateRestore()
+
+        compose.onAllNodes(isDialog()).assertCountEquals(0)
+        top("07:00").assertIsDisplayed()
+        assertEquals(1, stored().size)
+    }
+
+    /** A closed card is one stop with all it shows, its days in words; its switch is another. */
+    @Test
+    fun aClosedCardReadsAsOneItemWithItsSwitchApart() {
+        save(alarm(7, days = weekdays))
+        val snoozed = save(alarm(9, talk.id))
+        save(alarm(10, talk.id, on = false))
+        val ringing = save(alarm(11, days = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)))
+        runBlocking {
+            graph.alarms.snoozed(
+                stored().single { it.id == snoozed },
+                SampleData.NOW.plusSeconds(600),
+            )
+        }
+        graph.alarmControls.ringing.value = RingingAlarm(stored().single { it.id == ringing }, jazz)
+        show()
+
+        assertEquals(
+            listOf(
+                "Back [button] {click}",
+                "Alarms [heading]",
+                "Add alarm [button] {click}",
+                "Next alarm in 10\u00A0mins",
+                "07:00, Harbour Jazz, Weekdays {click: Edit}",
+                "Alarm at 07:00 [switch, on] {click}",
+                "09:00, Meadow Talk, Once, today, Snoozed until 18:40 {click: Edit}",
+                "Alarm at 09:00 [switch, on] {click}",
+                "10:00, Meadow Talk, Once {click: Edit}",
+                "Alarm at 10:00 [switch, off] {click}",
+                "11:00, Harbour Jazz, Mon and Thu, Ringing now {click: Edit}",
+                "Alarm at 11:00 [switch, on] {click}",
+            ),
+            compose.screenReaderStops(),
+        )
+        compose.assertAccessible()
+    }
+
+    @Test
+    fun anOpenCardReadsEachChoiceInFull() {
+        save(alarm(7, days = weekdays))
+        show()
+        tap(hasText("07:00"))
+
+        assertEquals(
+            listOf(
+                "Alarm at 07:00 {click}",
+                "07:00 {click: Edit}",
+                "Alarm at 07:00 [switch, on] {click}",
+                "Monday [checkbox, checked] {click}",
+                "Tuesday [checkbox, checked] {click}",
+                "Wednesday [checkbox, checked] {click}",
+                "Thursday [checkbox, checked] {click}",
+                "Friday [checkbox, checked] {click}",
+                "Saturday [checkbox, not checked] {click}",
+                "Sunday [checkbox, not checked] {click}",
+                "Weekdays",
+                "Harbour Jazz, Station {click: Choose}",
+                "Snooze, 10\u00A0minutes [button] {click}",
+                "Snooze at most, No limit [button] {click}",
+                "Volume rises over, 1\u00A0minute [button] {click}",
+                "Play for, 30\u00A0minutes [button] {click}",
+                "Vibrate [checkbox, not selected] {click}",
+                "Delete [button] {click}",
+                "Try it [button] {click}",
+            ),
+            compose.screenReaderStops().drop(4),
+        )
+        compose.assertAccessible()
+    }
+
+    /** TalkBack says "collapsed" of what can expand, and "expanded" of what can collapse. */
+    @Test
+    fun aCardTellsAccessibilityServicesWhetherItIsOpen() {
+        save(alarm(7))
+        show()
+
+        val closed = compose.onNode(hasText("07:00") and hasClickAction())
+        assertEquals(listOf(ACTION_EXPAND), closed.menuActions())
+        compose.performServiceAction(closed, ACTION_EXPAND)
+
+        assertEquals(listOf(ACTION_COLLAPSE), top("07:00").menuActions())
+        compose.performServiceAction(top("07:00"), ACTION_COLLAPSE)
+        compose.onAllNodesWithText("Delete").assertCountEquals(0)
+    }
+
+    private fun alarm(
+        hour: Int,
+        station: String = jazz.id,
+        days: Set<DayOfWeek> = emptySet(),
+        on: Boolean = true,
+    ) = Alarm(stationId = station, hour = hour, minute = 0, days = days, on = on)
+
+    private fun save(alarm: Alarm) = runBlocking { graph.alarms.save(alarm) }
+
+    private fun stored() = graph.alarms.current.value
+
+    /** Without its ID and when it was saved. */
+    private fun Alarm.asChosen() = copy(id = Alarm.NEW, savedAt = null)
+
+    /** Add alarm, in the header, or in the page while there are no alarms. */
+    private fun tapAdd() {
+        val add =
+            if (stored().isEmpty()) hasText("Add alarm") else hasContentDescription("Add alarm")
+        compose.onNode(add and hasClickAction()).performClick()
+        compose.waitForIdle()
+    }
+
+    private val inWindow = hasAnyAncestor(isDialog())
+
+    private fun switch(time: String) = hasContentDescription("Alarm at $time") and isToggleable()
+
+    /** The top of the open card of the alarm at [time], which closes it. */
+    private fun top(time: String) =
+        compose.onNode(
+            hasContentDescription("Alarm at $time") and hasClickAction() and !isToggleable(),
+        )
+
+    private fun window(title: String) =
+        compose.onNode(hasText(title) and isHeading() and inWindow).assertIsDisplayed()
+
+    private fun tapInWindow(text: String) {
+        compose.onNode(hasText(text) and hasClickAction() and inWindow).performClick()
+        compose.waitForIdle()
+    }
+
+    /** Types [to] in the field of the time window that shows [from]. */
+    private fun type(from: String, to: String) =
+        compose.onNode(hasSetTextAction() and hasText(from)).performTextReplacement(to)
+
+    /** Opens the window of the chip named [chip] and taps [value] in it. */
+    private fun choose(chip: String, value: String) {
+        tap(hasText(chip))
+        tapInWindow(value)
+    }
+
+    /** [station] was tapped on Choose a station. */
+    private fun choose(station: Station) {
+        choice.stationId = station.id
+        compose.waitForIdle()
+    }
+
+    private fun tap(matcher: SemanticsMatcher) {
+        compose.onNode(matcher and hasClickAction() and !inWindow).performScrollTo().performClick()
+        compose.waitForIdle()
+    }
+
+    /**
+     * Shows the page through a [StateRestorationTester]. Across a restore it keeps its view model,
+     * as after a rotation, or with [processEnds] gets one with what a parcel kept of its state.
+     */
+    private fun show(
+        processEnds: Boolean = false,
+        station: String? = null,
+    ): StateRestorationTester {
+        var state = SavedStateHandle()
+        fun model() = AlarmsViewModel(alarms, graph.alarmControls, state, station)
+        val kept = model()
+        var shown = false
+        val tester = StateRestorationTester(compose)
+        tester.setContent {
+            RadioHzTheme(mode = Mode.Light, pureBlack = false) {
+                CompositionLocalProvider(
+                    LocalClock provides TEST_CLOCK,
+                    LocalSnackbarHostState provides snackbars,
+                ) {
+                    val model = remember {
+                        if (shown && processEnds) {
+                            state = throughAParcel(state)
+                            model()
+                        } else {
+                            shown = true
+                            kept
+                        }
+                    }
+                    Surface {
+                        AlarmsScreen(
+                            model,
+                            station?.let { Destination.SetAlarm(it) } ?: Destination.Alarms,
+                            choice,
+                            navigator,
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        return tester
+    }
+
+    /** [real], whose writes fail while [fails]. */
+    private class FailingAlarms(private val real: AlarmRepository) : AlarmRepository by real {
+        var fails = false
+
+        private suspend fun <T> write(write: suspend () -> T): T =
+            if (fails) throw IOException("The disk is full") else write()
+
+        override suspend fun save(alarm: Alarm) = write { real.save(alarm) }
+
+        override suspend fun setTime(id: Long, hour: Int, minute: Int) = write {
+            real.setTime(id, hour, minute)
+        }
+
+        override suspend fun change(id: Long, change: (Alarm) -> Alarm) = write {
+            real.change(id, change)
+        }
+
+        override suspend fun setOn(id: Long, on: Boolean) = write { real.setOn(id, on) }
+
+        override suspend fun delete(id: Long): StationAlarm? = write { real.delete(id) }
+    }
+}

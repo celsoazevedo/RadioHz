@@ -4,9 +4,7 @@ import android.content.res.Resources
 import android.icu.text.MeasureFormat.FormatWidth
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,7 +19,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -129,11 +126,6 @@ internal fun AlarmCard(
 ) {
     val colours = MaterialTheme.colorScheme
     val open = place.open
-    val card by
-        animateColorAsState(
-            if (open) colours.surfaceContainerHigh else colours.surfaceContainer,
-            Motion.effects(),
-        )
     val words = words(alarm.alarm, ringing, now, formats)
     val toggle = { actions.onOpen(!open) }
     val edit = stringResource(R.string.alarms_row_edit)
@@ -143,7 +135,7 @@ internal fun AlarmCard(
             .padding(horizontal = Dimens.groupMargin)
             .padding(top = 8.dp)
             .clip(MaterialTheme.shapes.largeIncreased)
-            .background(card)
+            .background(if (open) colours.surfaceContainerHigh else colours.surfaceContainer)
             .then(
                 if (open) Modifier
                 else
@@ -216,7 +208,6 @@ private fun CardTop(
     val name = stringResource(R.string.alarms_switch, time)
     val edit = stringResource(R.string.alarms_row_edit)
     val text = if (on) colours.onSurface else colours.onSurfaceVariant
-    val opened by animateFloatAsState(if (open) 1f else 0f, Motion.fastEffects())
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -251,9 +242,7 @@ private fun CardTop(
                                         onClick = actions.onTime,
                                     )
                                 else Modifier,
-                            )
-                            .heightIn(min = 48.dp)
-                            .wrapContentHeight(),
+                            ),
                 )
             },
             // Kept while the card is open, unseen, so that nothing beside it moves.
@@ -262,7 +251,7 @@ private fun CardTop(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier =
-                        Modifier.alpha(1f - opened)
+                        Modifier.alpha(if (open) 0f else 1f)
                             .then(if (open) Modifier.clearAndSetSemantics {} else Modifier),
                 ) {
                     StationLogo(
@@ -278,7 +267,7 @@ private fun CardTop(
                     )
                 }
             },
-            arrow = { Arrow(Modifier.rotate(180f).alpha(opened)) },
+            arrow = { if (open) Arrow(Modifier.rotate(180f)) },
             modifier = Modifier.weight(1f),
         )
         Switch(
@@ -291,7 +280,7 @@ private fun CardTop(
 
 /**
  * The [time], and the [station] at the other end beside it, or under it when its longest word does
- * not fit there; the [arrow] is at the end of the station's line, in the same room.
+ * not fit there; the [arrow], if any, is at the end of the station's line, in the same room.
  */
 @Composable
 private fun BesideOrUnder(
@@ -307,14 +296,14 @@ private fun BesideOrUnder(
         val left = width - first.width - 12.dp.roundToPx()
         val under = stations.single().minIntrinsicWidth(Constraints.Infinity) > left
         val second = stations.single().measure(if (under) loose else Constraints(maxWidth = left))
-        val turned = arrows.single().measure(loose)
-        val line = maxOf(second.height, turned.height)
+        val turned = arrows.singleOrNull()?.measure(loose)
+        val line = maxOf(second.height, turned?.height ?: 0)
         val height = if (under) first.height + line else maxOf(first.height, line)
         layout(width, height) {
             fun middle(of: Int) = if (under) first.height + (line - of) / 2 else (height - of) / 2
             first.placeRelative(0, if (under) 0 else middle(first.height))
             second.placeRelative(if (under) 0 else width - second.width, middle(second.height))
-            turned.placeRelative(width - turned.width, middle(turned.height))
+            turned?.let { it.placeRelative(width - it.width, middle(it.height)) }
         }
     }
 }
@@ -527,10 +516,11 @@ private fun DayButtons(chosen: Set<DayOfWeek>, onToggle: (DayOfWeek) -> Unit) {
                                 checkedContentColor = colours.onPrimary,
                             ),
                         border = BorderStroke(1.dp, colours.outline).takeIf { day !in chosen },
-                        modifier = Modifier.semantics { contentDescription = full },
                     ) {
+                        // The day in place of its letter: the button's own would be read before it.
                         Text(
                             day.getDisplayName(TextStyle.NARROW, locale),
+                            modifier = Modifier.semantics { contentDescription = full },
                             style = MaterialTheme.typography.labelLarge,
                             maxLines = 1,
                         )
