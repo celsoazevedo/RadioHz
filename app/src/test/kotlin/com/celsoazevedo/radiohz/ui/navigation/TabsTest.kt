@@ -52,13 +52,11 @@ class TabsTest {
     @Test
     fun alarmsIsATabOnlyWhileItsSwitchIsOn() {
         val backStack = listOf(Destination.Stations, Destination.Favourites, Destination.Alarms)
-        val station = backStack + Destination.AlarmStation()
 
         for ((alarms, selected) in listOf(false to Tab.Favourites, true to Tab.Alarms)) {
             val features = Features(alarms = alarms)
             assertEquals(alarms, Tab.Alarms in features.tabs)
             assertEquals(selected, features.selectedTab(backStack))
-            assertEquals(selected, features.selectedTab(station))
         }
         assertEquals(Tab.Alarms, Features(alarms = true).tabs.last())
     }

@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">زنگ</string>
     <string name="alarms_station">ایستگاه</string>
-    <string name="alarms_choose_station">انتخاب ایستگاه</string>
     <string name="alarms_choose">انتخاب</string>
     <string name="alarms_snooze">تعویق</string>
     <string name="alarms_snooze_limit">حداکثر دفعات تعویق</string>

@@ -83,9 +83,6 @@ sealed interface Destination : NavKey {
      */
     @Serializable data class SetAlarm(val stationId: String) : Destination
 
-    /** Alarms › Choose a station, with the station with [stationId] marked as the one chosen. */
-    @Serializable data class AlarmStation(val stationId: String? = null) : Destination
-
     @Serializable data object Settings : Destination
 
     /** Settings › Appearance. */
@@ -159,11 +156,11 @@ sealed interface Destination : NavKey {
  * station › the form of a station to add; About › Open-source licences › a licence's text, which
  * About's Licence row also opens; History › a session's songs, and a recording's details, whichever
  * tab and station History shows; Now playing › a station's details; Stations › Genres, Countries
- * and Your stations; Alarms and Set alarm › Choose a station; Stations › a full list, also by way
- * of Genres for a genre's and Countries for a country's. A page any page can open, as Now playing,
- * Settings, Set alarm, Add a station and Edit station, and the tabs' first pages, Tracks that Now
- * playing opens among them, are opened from none. A page brought up from further down the back
- * stack comes without the pages opened from it ([BackStackNavigator]).
+ * and Your stations; Stations › a full list, also by way of Genres for a genre's and Countries for
+ * a country's. A page any page can open, as Now playing, Settings, Set alarm, Add a station and
+ * Edit station, and the tabs' first pages, Tracks that Now playing opens among them, are opened
+ * from none. A page brought up from further down the back stack comes without the pages opened from
+ * it ([BackStackNavigator]).
  */
 fun Destination.isOpenedFrom(page: Destination): Boolean =
     when (this) {
@@ -178,7 +175,6 @@ fun Destination.isOpenedFrom(page: Destination): Boolean =
         is Destination.StationForm ->
             if (stationId == null) page == Destination.AddStation
             else page == Destination.Sources || page == Destination.Settings
-        is Destination.AlarmStation -> page == Destination.Alarms || page is Destination.SetAlarm
         Destination.Licences -> page == Destination.About
         is Destination.LicenceText -> page == Destination.Licences || page == Destination.About
         is Destination.Session,

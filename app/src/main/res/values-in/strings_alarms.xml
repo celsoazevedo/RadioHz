@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">Alarm</string>
     <string name="alarms_station">Stasiun</string>
-    <string name="alarms_choose_station">Pilih stasiun</string>
     <string name="alarms_choose">Pilih</string>
     <string name="alarms_snooze">Tunda</string>
     <string name="alarms_snooze_limit">Tunda paling banyak</string>

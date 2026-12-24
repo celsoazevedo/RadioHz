@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Alarm
@@ -14,6 +15,7 @@ import com.celsoazevedo.radiohz.playback.AlarmObstacle
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
+import com.celsoazevedo.radiohz.testing.UiDispatcherReset
 import com.celsoazevedo.radiohz.testing.assertNoTextCutOff
 import com.celsoazevedo.radiohz.ui.components.showComponents
 import com.celsoazevedo.radiohz.ui.navigation.Destination
@@ -26,6 +28,7 @@ import java.time.Duration
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
@@ -38,7 +41,10 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-mdpi")
 class AlarmsScreenshotTest {
-    @get:Rule val compose = createComposeRule()
+    private val compose = createComposeRule()
+
+    /** The search results in the sheet of stations are a paged list ([UiDispatcherReset]). */
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(UiDispatcherReset()).around(compose)
 
     private val graph = TestAppGraph().withSampleData()
 
@@ -151,6 +157,40 @@ class AlarmsScreenshotTest {
         capture("open_snooze")
     }
 
+    @Test
+    fun stations() {
+        showStations()
+        captureScreenRoboImage("alarms/stations.png")
+    }
+
+    @Test
+    fun stationsDark() {
+        showStations(SchemeStyle.Dark)
+        captureScreenRoboImage("alarms/stations_dark.png")
+    }
+
+    /** The narrowest phone at the largest text: the title and the names wrap. */
+    @Test
+    @Config(qualifiers = "+w320dp-h891dp", fontScale = 2f)
+    fun stationsNarrowLargeText() {
+        showStations()
+        captureScreenRoboImage("alarms/stations_320_200.png")
+    }
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun stationsRightToLeft() {
+        showStations()
+        captureScreenRoboImage("alarms/stations_rtl.png")
+    }
+
+    /** The first alarm's sheet of stations. */
+    private fun showStations(style: SchemeStyle = SchemeStyle.Light) {
+        showOpen(style)
+        compose.onNode(hasText("Station") and hasClickAction()).performScrollTo().performClick()
+        compose.waitForIdle()
+    }
+
     private fun showList(style: SchemeStyle = SchemeStyle.Light) {
         addAlarms()
         show(style) { Page() }
@@ -194,8 +234,11 @@ class AlarmsScreenshotTest {
 
     @Composable
     private fun Page() {
-        val model = viewModel { AlarmsViewModel(graph.alarms, graph.alarmControls) }
-        AlarmsScreen(model, Destination.Alarms, StationChoice(), RecordingNavigator())
+        val model = viewModel { AlarmsViewModel(graph.alarms, graph.alarmControls, graph.stations) }
+        val stations = viewModel {
+            AlarmStationViewModel(graph.stations, graph.ownStations, graph.favourites)
+        }
+        AlarmsScreen(model, stations, Destination.Alarms, RecordingNavigator())
     }
 
     private fun show(

@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">鬧鐘</string>
     <string name="alarms_station">電台</string>
-    <string name="alarms_choose_station">選擇電台</string>
     <string name="alarms_choose">選擇</string>
     <string name="alarms_snooze">延後</string>
     <string name="alarms_snooze_limit">最多延後次數</string>

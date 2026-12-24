@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui.alarms
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.lifecycle.createSavedStateHandle
@@ -11,22 +12,26 @@ import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 
 /**
- * Registers the pages of alarms (docs/features/alarms.md): Alarms, the same page for Set alarm, and
- * Choose a station, whose choice the page under it takes as it shows again.
+ * Registers the pages of alarms (docs/features/alarms.md): Alarms, and the same page for Set alarm.
  */
 fun EntryProviderScope<NavKey>.alarmsEntries(graph: AppGraph, navigator: Navigator) {
-    val choice = StationChoice()
     entry<Destination.Alarms> { key ->
         val model = viewModel {
-            AlarmsViewModel(graph.alarms, graph.alarmControls, createSavedStateHandle())
+            AlarmsViewModel(
+                graph.alarms,
+                graph.alarmControls,
+                graph.stations,
+                createSavedStateHandle(),
+            )
         }
-        AlarmsScreen(model, key, choice, navigator)
+        AlarmsScreen(model, stationChoices(graph), key, navigator)
     }
     entry<Destination.SetAlarm> { key ->
         val model = viewModel {
             AlarmsViewModel(
                 graph.alarms,
                 graph.alarmControls,
+                graph.stations,
                 createSavedStateHandle(),
                 key.stationId,
             )
@@ -34,12 +39,12 @@ fun EntryProviderScope<NavKey>.alarmsEntries(graph: AppGraph, navigator: Navigat
         // Set alarm again for the same station, as from Now playing opened over the page.
         val reopened = remember(key) { navigator.reopened(key) }
         LaunchedEffect(reopened) { reopened.collect { model.add(again = true) } }
-        AlarmsScreen(model, key, choice, navigator)
+        AlarmsScreen(model, stationChoices(graph), key, navigator)
     }
-    entry<Destination.AlarmStation> { key ->
-        val model = viewModel {
-            AlarmStationViewModel(graph.stations, graph.ownStations, graph.favourites)
-        }
-        AlarmStationScreen(model, key, choice, navigator)
-    }
+}
+
+/** What the page's sheet of stations shows. */
+@Composable
+private fun stationChoices(graph: AppGraph): AlarmStationViewModel = viewModel {
+    AlarmStationViewModel(graph.stations, graph.ownStations, graph.favourites)
 }

@@ -127,7 +127,6 @@ A database of a version Room has no migration for, newer than the app's or older
 | `NowPlaying` | | `ui/player/PlayerEntries.kt` |
 | `Alarms` | | `ui/alarms/AlarmsEntries.kt` |
 | `SetAlarm` | `stationId`: the station of the new alarm whose time the page of alarms asks for, from a station's menu | `ui/alarms/AlarmsEntries.kt` |
-| `AlarmStation` | `stationId`: the station chosen so far, which the page ticks | `ui/alarms/AlarmsEntries.kt` |
 | `Settings`, `Appearance`, `Country`, `Sources`, `Help`, `About`, `Licences` | | `ui/settings/SettingsEntries.kt` |
 | `StationForm` | `stationId`: the station the user added that the form edits; none for a station to add | `ui/settings/SettingsEntries.kt` |
 | `LicenceText` | `licence`: the SPDX identifier of the licence whose text the page shows | `ui/settings/SettingsEntries.kt` |

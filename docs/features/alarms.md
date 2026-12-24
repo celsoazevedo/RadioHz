@@ -28,7 +28,7 @@ What the user is promised, wherever the code for it is:
 | Android's own next alarm, on the lock screen, in the clock and in quick settings; a tap on "Missed alarm" | Alarms |
 | Set alarm, in Now playing's menu, in the press-and-hold menu of a station in Stations and in Favourites, and at the foot of the sleep timer's sheet | Alarms, asking for the time of a new alarm with the station |
 
-Set alarm opens the page of alarms over the page shown, with a back button and [the time window](#the-time-window) open. Cancel goes back to the page shown at once; after Save the new alarm's card is open, and Back returns there. Android's own next alarm and "Missed alarm" open Alarms over the page the app shows, or over the start page; Choose a station, when it is open from Alarms, closes. The launcher's shortcut starts the app's pages afresh, on the start page with Alarms over it, as Android starts every shortcut of its kind: pages open then are closed, and what plays goes on. Every change of an alarm is stored as it is made, so none of these loses more than the time of a new alarm still waiting for its station.
+Set alarm opens the page of alarms over the page shown, with a back button and [the time window](#the-time-window) open. Cancel goes back to the page shown at once; after Save the new alarm's card is open, and Back returns there. Android's own next alarm and "Missed alarm" open Alarms over the page the app shows, or over the start page. The launcher's shortcut starts the app's pages afresh, on the start page with Alarms over it, as Android starts every shortcut of its kind: pages open then are closed, and what plays goes on. Every change of an alarm is stored as it is made, so none of these loses more than the time of a new alarm still waiting for its station.
 
 ## Alarms
 
@@ -61,7 +61,7 @@ An alarm that is off is in the quieter colour, its logo dimmed.
 
 1. **The time**, which opens [the time window](#the-time-window); an arrow that points up; and the switch. A tap on the rest of this line closes the card.
 2. **The days**: seven round buttons, each with its day's letter, from the first day of the week, any number of them chosen. Under them, in words, when it rings: "Weekdays", "Mon and Thu", "Every day", "Once, tomorrow", or the snooze's end or "Ringing now" in their place. The weekend is that of the user's region.
-3. **Station**, with its logo and name. Opens [Choose a station](#choose-a-station).
+3. **Station**, with its logo and name. Opens [the sheet of stations](#the-sheet-of-stations).
 4. In the same group (`Group`, on `surface`), the other choices, a row each, with its icon, its name and, at the row's end, what is chosen, as "Snooze" and "10 mins"; what is chosen goes under the name when the two do not fit on a line. A tap on one of the first four opens its choices under the row, as tiles (`ChoiceTiles`), and closes any other's; they stay open as one is chosen, until another tap on the row:
    - **Snooze**: 5, 10, 15, 20 or 30 minutes. 10 at first.
    - **Snooze at most**: Once, 3 times, 5 times or No limit. No limit at first.
@@ -90,7 +90,7 @@ Taps on the choices in quick succession each count: a change is made to the alar
 
 Both ask for the time first, in [the time window](#the-time-window). It starts at the time of the alarm set last, by adding it, giving it a new time or turning it on; the first starts at 07:00. Save adds the alarm, on, with every other choice of the alarm set last; the first rings once. Its station is that of the alarm set last or, for Set alarm, the one whose menu was used. Its card opens, scrolled into view, for the rest to be changed there, and [what follows](#after-an-alarm-is-set) follows.
 
-With no alarm to take a station from, Save opens [Choose a station](#choose-a-station), and the station chosen there adds the alarm. Cancel in the window, or Back from Choose a station, adds nothing.
+With no alarm to take a station from, Save opens [the sheet of stations](#the-sheet-of-stations), and the station chosen there adds the alarm. Cancel in the window, or closing the sheet without a choice, adds nothing; after the second, Add alarm starts at the time that was chosen.
 
 ### The time window
 
@@ -111,9 +111,11 @@ After an alarm is added, given a new time or turned on, on whichever page shows:
 
 A window or a page still takes taps as it leaves the screen, so a second tap does nothing: Save adds one alarm, and a station tapped twice is chosen once. The window for a permission comes 400 ms after what it follows, so that a second tap neither refuses it nor answers it unread.
 
-### Choose a station
+### The sheet of stations
 
-A page with a back button and a search bar. Without a search it lists the favourites, in Your order, and the stations the user added, by name. What is typed keeps those whose names hold it, and, from as many characters as Stations' own search needs, adds "Search results", what the directories find under the same rules ([data.md](../data.md#search)). The station chosen so far is ticked. A tap chooses, goes back and plays nothing.
+A sheet over the page of alarms, which stays in sight above it, dimmed, so that it is clear that an alarm is being set: a page of its own looked like Favourites. It is titled by the alarm's time, "Station for 07:00", and closes with its close button, Back, a tap above it or a swipe down.
+
+Under the title is a search bar. Without a search it lists the favourites, in Your order, and the stations the user added, by name. What is typed keeps those whose names hold it, and, from as many characters as Stations' own search needs, adds "Search results", what the directories find under the same rules ([data.md](../data.md#search)). Each station is a radio button, on for the one chosen so far, on plain rows as the choices of Stations' filters are. A tap chooses, closes the sheet and plays nothing. While it slides away, a tap on another station does nothing. The sheet takes its whole height however few the stations, so that the keyboard rising moves nothing.
 
 Without favourites, stations of the user's own or a search: "No favourites yet", "Search for a station by its name." A search still loading, finding nothing or failing says so under its heading, as Stations does.
 
@@ -185,7 +187,7 @@ While the device is in use Android shows the alarm's notification at the top of 
 
 | Window | What changes |
 |---|---|
-| All | Alarms and Choose a station are one column across the page, as Settings' pages are. The day buttons are no further apart than on a phone |
+| All | Alarms are one column across the page, as Settings' pages are. The sheet of stations is at most 640 dp wide, as every sheet. The day buttons are no further apart than on a phone |
 | Under 600 dp tall, for the time window | The time is typed; there is no clock |
 | Short, for the ringing page (under 480 dp tall and wider than tall) | Snooze and Stop beside the time and the station's card, each side scrolling when it does not fit, with the sky and no sun, moon or cloud |
 
@@ -219,10 +221,10 @@ While the device is in use Android shows the alarm's notification at the top of 
 
 ## How it is built
 
-- `AlarmsEntries.kt` registers `Alarms`, `SetAlarm` and `AlarmStation` ([architecture.md](../architecture.md#navigation)). `SetAlarm` is the same page (`AlarmsScreen`) under a key of its own, as Alarms may be a tab further down the back stack, where Back would not return to the page the user was on. The station chosen goes back through `StationChoice`, which the entries share: the page under the one that chooses takes it once it shows again.
+- `AlarmsEntries.kt` registers `Alarms` and `SetAlarm` ([architecture.md](../architecture.md#navigation)). `SetAlarm` is the same page (`AlarmsScreen`) under a key of its own, as Alarms may be a tab further down the back stack, where Back would not return to the page the user was on. The sheet of stations (`AlarmStationSheet`) has a view model of its own, `AlarmStationViewModel`, for its lists and its search; what is chosen goes to the page's, `AlarmsViewModel`.
 - `AlarmCard.kt` draws a card, closed and open. Each change goes to `AlarmsViewModel` as what to do to an alarm, and to `AlarmRepository.change`, which does it to the one stored, in one transaction; a new time goes by `setTime` ([data.md](../data.md#alarms)).
 - `AlarmsFrame` is the frame's part: the windows before the permissions, the messages, and the check at each opening. Its view model lives as long as the activity, so that what follows a new alarm outlasts the page. It hears of an import from the backups' own outcomes.
-- The view model keeps in its saved state the ID of the card open and, as JSON, what the time window and Choose a station were opened for. What another version of the app left there and cannot be read is taken for nothing.
+- The view model keeps in its saved state the ID of the card open and, as JSON, what the time window and the sheet of stations were opened for. What another version of the app left there and cannot be read is taken for nothing.
 - The pages set, try and end alarms only through `AlarmControls` (`playback`), and keep them only through `AlarmRepository` (`data`).
 - `Sky` (`RingingSky.kt`) holds the skies' colours, the only ones in the app that no theme gives; `RingingScreenTest` checks their contrast.
 - `RingingActivity` is opened only by the app's own notification: it is not exported. It is a task of its own (`singleInstance`, with no affinity). `MainActivity` is `singleTop`, so that `SHOW_ALARMS` reaches the app as it is while it is in front.

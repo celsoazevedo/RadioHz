@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">Alarm</string>
     <string name="alarms_station">İstasyon</string>
-    <string name="alarms_choose_station">İstasyon seçin</string>
     <string name="alarms_choose">Seç</string>
     <string name="alarms_snooze">Ertele</string>
     <string name="alarms_snooze_limit">En fazla erteleme</string>

@@ -93,7 +93,7 @@ internal class AlarmCardActions(
     val onSwitch: (Boolean) -> Unit,
     /** Asks for another time. */
     val onTime: () -> Unit,
-    /** Opens Choose a station. */
+    /** Opens the sheet that chooses the station. */
     val onStation: () -> Unit,
     /** Changes the alarm's choices, from those stored. */
     val onChange: ((Alarm) -> Alarm) -> Unit,
@@ -573,10 +573,10 @@ private enum class AlarmChoice(val title: Int, @DrawableRes val icon: Int) {
 }
 
 /**
- * The alarm's [station], which opens Choose a station, and its other choices, a group of rows on
- * the card, each choice with what is chosen at its end. A tap on one opens what there is to choose
- * from under it, as tiles, and closes any other; it stays open as one is chosen. Vibrate is a
- * switch. [onResizing] hears as the rows begin and end to move.
+ * The alarm's [station], which opens the sheet that chooses it, and its other choices, a group of
+ * rows on the card, each choice with what is chosen at its end. A tap on one opens what there is to
+ * choose from under it, as tiles, and closes any other; it stays open as one is chosen. Vibrate is
+ * a switch. [onResizing] hears as the rows begin and end to move.
  */
 @Composable
 private fun AlarmChoices(

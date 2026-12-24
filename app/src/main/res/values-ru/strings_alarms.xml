@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">Будильник</string>
     <string name="alarms_station">Станция</string>
-    <string name="alarms_choose_station">Выберите станцию</string>
     <string name="alarms_choose">Выбрать</string>
     <string name="alarms_snooze">Отложить</string>
     <string name="alarms_snooze_limit">Сколько раз можно отложить</string>

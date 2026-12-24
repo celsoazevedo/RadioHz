@@ -70,14 +70,14 @@ import java.time.ZonedDateTime
  * ring, with Allow, in its place; a card for each other thing in the way of them; then a card for
  * each alarm, by time of day, which a tap opens, to change it where it is. Add alarm is in the
  * header. With no alarm, the page says what they are for. As a tab, it has the main pages' header
- * in place of the back button, and its tab tapped while it shows scrolls it to its top. [choice]
- * holds the station chosen on Choose a station.
+ * in place of the back button, and its tab tapped while it shows scrolls it to its top. An alarm's
+ * station is chosen from [stations], in a sheet over the page.
  */
 @Composable
 fun AlarmsScreen(
     model: AlarmsViewModel,
+    stations: AlarmStationViewModel,
     destination: Destination,
-    choice: StationChoice,
     navigator: Navigator,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
@@ -99,11 +99,6 @@ fun AlarmsScreen(
         frame?.set(alarm, first)
         Unit
     }
-    LaunchedEffect(choice.stationId) {
-        val chosen = choice.stationId ?: return@LaunchedEffect
-        choice.stationId = null
-        model.stationChosen(chosen, onSet)
-    }
     AlarmsPage(destination, navigator, { model.add() }) { padding ->
         ListStateContent(
             state = state.alarms,
@@ -114,10 +109,7 @@ fun AlarmsScreen(
             emptyDetail = stringResource(R.string.alarms_empty_detail),
             emptyAction = { AddFirst { model.add() } },
         ) { alarms ->
-            Alarms(alarms, state, model, wasEmpty, padding.calculateBottomPadding()) { alarm ->
-                model.chooseStation(alarm)
-                navigator.navigate(Destination.AlarmStation(alarm.stationId))
-            }
+            Alarms(alarms, state, model, wasEmpty, padding.calculateBottomPadding())
         }
     }
     state.timeFor?.let { asked ->
@@ -134,15 +126,19 @@ fun AlarmsScreen(
             minute = asked.minute,
             detail = { hour, minute -> timeText(resources, formats, now, asked, hour, minute) },
             confirmLabel = stringResource(R.string.alarms_save),
-            onConfirm = { hour, minute ->
-                if (model.timeChosen(hour, minute, onSet)) {
-                    navigator.navigate(Destination.AlarmStation())
-                }
-            },
+            onConfirm = { hour, minute -> model.timeChosen(hour, minute, onSet) },
             onDismiss = {
                 model.timeNotChosen()
                 if (asked.setAlarm && place.onTop) navigator.back()
             },
+        )
+    }
+    state.stationFor?.let { asked ->
+        AlarmStationSheet(
+            stations,
+            asked,
+            onChosen = { model.stationChosen(it, onSet) },
+            onDismiss = model::stationNotChosen,
         )
     }
 }
@@ -204,7 +200,6 @@ private fun Alarms(
     model: AlarmsViewModel,
     first: Boolean,
     bottom: Dp,
-    onStation: (Alarm) -> Unit,
 ) {
     val clock = LocalClock.current
     val now = rememberNow(clock).atZone(clock.zone)
@@ -269,7 +264,7 @@ private fun Alarms(
                     },
                     onSwitch = { on -> model.setOn(set.id, on) { frame?.set(it) } },
                     onTime = { model.changeTime(set) },
-                    onStation = { onStation(set) },
+                    onStation = { model.changeStation(set) },
                     onChange = { model.change(set.id, it) },
                     onTry = { frame?.tryIt(set) },
                     onDelete = { model.delete(set.id) { frame?.deleted(it) } },

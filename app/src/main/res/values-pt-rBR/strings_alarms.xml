@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">Alarme</string>
     <string name="alarms_station">Estação</string>
-    <string name="alarms_choose_station">Escolha uma estação</string>
     <string name="alarms_choose">Escolher</string>
     <!-- "Soneca" is the usual Brazilian word on a ringing alarm; used consistently in all Snooze
          strings. -->

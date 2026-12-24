@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">المنبّه</string>
     <string name="alarms_station">المحطة</string>
-    <string name="alarms_choose_station">اختيار محطة</string>
     <string name="alarms_choose">اختيار</string>
     <string name="alarms_snooze">غفوة</string>
     <string name="alarms_snooze_limit">الحد الأقصى للغفوات</string>

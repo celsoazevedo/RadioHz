@@ -90,7 +90,6 @@ class AlarmFlowTest {
         compose.showsPage(Destination.Alarms)
         compose.tapWhenShown(button(R.string.alarms_add))
         compose.tapWhenShown(button(R.string.alarms_save))
-        compose.showsPage(Destination.AlarmStation())
         compose.tapWhenShown(hasText("Tone FM") and hasClickAction())
 
         compose.showsPage(Destination.Alarms)

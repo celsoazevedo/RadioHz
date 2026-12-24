@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -320,6 +321,10 @@ private val SelectedShape =
  * screen readers whether it is selected, as [ListRow] does. In a [GroupItem] the playing station is
  * highlighted in the playing colour, which fills the item, as a ticked row's highlight does.
  *
+ * With [chosen], not null in a list that one station is chosen from, the row is a choice, as
+ * [ChoiceRow] is: a radio button comes before the logo, a tap chooses it, screen readers read a
+ * radio button, chosen or not, and there is no heart nor its room.
+ *
  * [beside] is the station of the row beside this one in a list of two columns ([besideIndex]), as
  * on the Stations page: the row keeps the room of that row's lines too, so that the two rows of a
  * line are as tall as each other, the taller one's lines setting the height of both and the shorter
@@ -347,6 +352,7 @@ fun StationRow(
     showSource: Boolean = false,
     beside: Station? = null,
     tallest: Boolean = false,
+    chosen: Boolean? = null,
 ) {
     val text = rememberRowText(station, showSource)
     // A highlighted row's text and icons take the highlight's own colour.
@@ -359,31 +365,39 @@ fun StationRow(
         }
     RowFrame(
         modifier =
-            modifier.then(selectedRow(ticked == true, ticked)).then(playingRow(playingHighlight)),
+            modifier
+                .then(selectedRow(ticked == true, ticked))
+                .then(playingRow(playingHighlight))
+                .then(if (chosen != null) Modifier.radioButton(chosen) else Modifier),
         minHeight = StationRowMinHeight,
         onClick = onClick,
-        onClickLabel = onClickLabel ?: stringResource(R.string.play),
+        onClickLabel = onClickLabel ?: if (chosen == null) stringResource(R.string.play) else null,
         onLongClick = onLongClick,
         onLongClickLabel = onLongClickLabel,
-        leading = { StationLogo(station, Modifier.size(Dimens.stationRowLogo)) },
-        trailing = {
-            TrailingOrTick(ticked) {
-                CrossfadeContent(
-                    isFavourite,
-                    contentKey = { it != null },
-                    room = { FavouriteButton(false, {}, stationName = station.name) },
-                ) {
-                    if (it != null) {
-                        FavouriteButton(
-                            it,
-                            onFavouriteClick,
-                            stationName = station.name,
-                            tint = textColour,
-                        )
-                    }
-                }
-            }
+        leading = {
+            RadioAndLogo(chosen) { StationLogo(station, Modifier.size(Dimens.stationRowLogo)) }
         },
+        trailing =
+            if (chosen != null) null
+            else
+                ({
+                    TrailingOrTick(ticked) {
+                        CrossfadeContent(
+                            isFavourite,
+                            contentKey = { it != null },
+                            room = { FavouriteButton(false, {}, stationName = station.name) },
+                        ) {
+                            if (it != null) {
+                                FavouriteButton(
+                                    it,
+                                    onFavouriteClick,
+                                    stationName = station.name,
+                                    tint = textColour,
+                                )
+                            }
+                        }
+                    }
+                }),
     ) {
         // The row's lines, centred in the room of all of them, which the row keeps whatever it
         // shows.
@@ -419,6 +433,17 @@ fun StationRow(
                 if (showLabels) Labels(text.labels, textColour)
             }
         }
+    }
+}
+
+/** A station row's [logo], after a radio button while [chosen] is not null. */
+@Composable
+private fun RadioAndLogo(chosen: Boolean?, logo: @Composable () -> Unit) {
+    if (chosen == null) return logo()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        RadioButton(selected = chosen, onClick = null)
+        Spacer(Modifier.width(Dimens.rowGap))
+        logo()
     }
 }
 
@@ -517,13 +542,15 @@ private fun SourceAndLine(source: String, line: String, colour: Color = Color.Un
  * not move when the row loads. It is empty for screen readers, which pass over it, and takes no
  * focus. With [beside], the station of the row beside it in a list of two columns, it keeps the
  * room of that row's lines too, as [StationRow] does, laid out at a row's width, its logo's and its
- * heart's rooms kept, so that it is as tall as that row; [showSource] as that row has it.
+ * heart's rooms kept, so that it is as tall as that row; [showSource] as that row has it. With
+ * [choice] it is the place of a row that is a choice, with a radio button and no heart.
  */
 @Composable
 fun StationRowPlaceholder(
     modifier: Modifier = Modifier,
     beside: Station? = null,
     showSource: Boolean = false,
+    choice: Boolean = false,
 ) {
     RowFrame(
         modifier = modifier.clearAndSetSemantics {},
@@ -532,8 +559,12 @@ fun StationRowPlaceholder(
         onClickLabel = null,
         onLongClick = null,
         onLongClickLabel = null,
-        leading = { Spacer(Modifier.size(Dimens.stationRowLogo)) },
-        trailing = { KeptRoom(room = { FavouriteButton(false, {}) }) {} },
+        leading = {
+            RadioAndLogo(if (choice) false else null) {
+                Spacer(Modifier.size(Dimens.stationRowLogo))
+            }
+        },
+        trailing = if (choice) null else ({ KeptRoom(room = { FavouriteButton(false, {}) }) {} }),
     ) {
         KeptRoom(
             room = {

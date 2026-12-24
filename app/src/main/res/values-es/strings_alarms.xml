@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">Alarma</string>
     <string name="alarms_station">Emisora</string>
-    <string name="alarms_choose_station">Elegir una emisora</string>
     <string name="alarms_choose">Elegir</string>
     <string name="alarms_snooze">Posponer</string>
     <string name="alarms_snooze_limit">Posponer como máximo</string>

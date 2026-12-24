@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">שעון מעורר</string>
     <string name="alarms_station">תחנה</string>
-    <string name="alarms_choose_station">בחירת תחנה</string>
     <string name="alarms_choose">בחירה</string>
     <string name="alarms_snooze">נודניק</string>
     <string name="alarms_snooze_limit">מספר נודניקים מרבי</string>

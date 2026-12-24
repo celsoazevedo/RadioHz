@@ -52,7 +52,6 @@ Which page is opened from which is the app's own structure, written once beside 
 - Settings › Appearance, Language, Country, Sources, Playback, Recording options, Export backup and Import backup.
 - Settings › Sources › a station's form, to edit one the user added, which leaves with Settings too.
 - Add a station › a station's form, to add one. Add a station itself, which the app menu opens from any page, is opened from none.
-- Alarms › Choose a station, and so from Set alarm: the page of alarms that a station's menu opens over the page shown, apart from Alarms, and opened from none.
 - About › Open-source licences › a licence's text, which About's Licence row also opens. About brought up comes without both.
 - History › a session's songs, and History › Recordings › a recording's details, whichever tab and station History shows.
 - Now playing › a station's details, which the player's menu opens ([player.md](player.md#station-details)).

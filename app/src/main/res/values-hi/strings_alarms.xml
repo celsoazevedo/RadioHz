@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">अलार्म</string>
     <string name="alarms_station">स्टेशन</string>
-    <string name="alarms_choose_station">स्टेशन चुनें</string>
     <string name="alarms_choose">चुनें</string>
     <string name="alarms_snooze">स्नूज़</string>
     <string name="alarms_snooze_limit">ज़्यादा से ज़्यादा स्नूज़</string>

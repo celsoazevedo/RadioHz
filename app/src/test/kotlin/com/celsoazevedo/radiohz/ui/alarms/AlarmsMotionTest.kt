@@ -42,8 +42,13 @@ class AlarmsMotionTest {
     fun showAlarms() {
         for (hour in listOf(7, 9, 11)) save(hour)
         compose.showComponents(logos = graph.logoStore) {
-            val model = viewModel { AlarmsViewModel(graph.alarms, graph.alarmControls) }
-            AlarmsScreen(model, Destination.Alarms, StationChoice(), RecordingNavigator())
+            val model = viewModel {
+                AlarmsViewModel(graph.alarms, graph.alarmControls, graph.stations)
+            }
+            val stations = viewModel {
+                AlarmStationViewModel(graph.stations, graph.ownStations, graph.favourites)
+            }
+            AlarmsScreen(model, stations, Destination.Alarms, RecordingNavigator())
         }
         compose.waitForIdle()
     }

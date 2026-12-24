@@ -117,7 +117,6 @@ class DestinationTest {
                 Destination.StationDetails("960e57c5-0601-11e8-ae97-52543be04c81"),
                 Destination.Alarms,
                 Destination.SetAlarm("960e57c5-0601-11e8-ae97-52543be04c81"),
-                Destination.AlarmStation("960e57c5-0601-11e8-ae97-52543be04c81"),
                 Destination.Settings,
                 Destination.Appearance,
                 Destination.Language,

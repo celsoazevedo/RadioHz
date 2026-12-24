@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">Sveglia</string>
     <string name="alarms_station">Stazione</string>
-    <string name="alarms_choose_station">Scelga una stazione</string>
     <string name="alarms_choose">Scegli</string>
     <string name="alarms_snooze">Posticipa</string>
     <string name="alarms_snooze_limit">Posticipa al massimo</string>

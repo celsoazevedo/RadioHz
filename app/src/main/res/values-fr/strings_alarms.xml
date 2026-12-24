@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">Alarme</string>
     <string name="alarms_station">Station</string>
-    <string name="alarms_choose_station">Choisir une station</string>
     <string name="alarms_choose">Choisir</string>
     <!-- 'Répéter' as on the ringing-alarm button of French Android clock apps; used for both row
          and button. -->

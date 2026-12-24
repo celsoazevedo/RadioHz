@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Alarms: the page of alarms, Choose a station, the ringing alarm, and what each says when
+<!-- Alarms: the page of alarms, the sheet of stations, the ringing alarm, and what each says when
      something stops alarms (docs/features/alarms.md). -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <!-- The page that lists the user's alarms, the app menu's item that opens it, and the shortcut
@@ -50,9 +50,10 @@
     <string name="alarms_alarm">Alarm</string>
     <!-- Under the name of an alarm's station. -->
     <string name="alarms_station">Station</string>
-    <!-- The title of the page that chooses the alarm's station. -->
-    <string name="alarms_choose_station">Choose a station</string>
-    <!-- What a tap on a station of that page does, read by screen readers. -->
+    <!-- The title of the sheet that chooses the station of the alarm at a time. %1$s: the time, for
+         example "07:00". -->
+    <string name="alarms_station_for">Station for %1$s</string>
+    <!-- What a tap on an alarm's station does, read by screen readers. -->
     <string name="alarms_choose">Choose</string>
     <!-- How long Snooze waits, followed by that length, as "10 mins"; and the button on a ringing
          alarm. -->
@@ -95,9 +96,9 @@
     <string name="alarms_saved_in">Alarm set. It rings in %1$s.</string>
     <!-- The same, when it rings in a day or more. %1$s: when, for example "Mon 28 Dec, 07:00". -->
     <string name="alarms_saved_at">Alarm set for %1$s</string>
-    <!-- Choose a station: the heading over the stations that match what was typed. -->
+    <!-- The sheet of stations: the heading over the stations that match what was typed. -->
     <string name="alarms_results">Search results</string>
-    <!-- Choose a station, under "No favourites yet". -->
+    <!-- The sheet of stations, under "No favourites yet". -->
     <string name="alarms_search_hint">Search for a station by its name.</string>
 
     <!-- What stops alarms, or keeps them from being heard or seen: each on a card with the button

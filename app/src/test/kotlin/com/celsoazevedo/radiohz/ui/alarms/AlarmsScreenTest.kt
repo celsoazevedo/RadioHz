@@ -23,6 +23,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -38,6 +40,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.AlarmRepository
 import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.Mode
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationAlarm
@@ -46,6 +49,7 @@ import com.celsoazevedo.radiohz.playback.RingingAlarm
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
+import com.celsoazevedo.radiohz.testing.UiDispatcherReset
 import com.celsoazevedo.radiohz.testing.assertAccessible
 import com.celsoazevedo.radiohz.testing.menuActions
 import com.celsoazevedo.radiohz.testing.performServiceAction
@@ -55,6 +59,8 @@ import com.celsoazevedo.radiohz.ui.components.LocalSnackbarHostState
 import com.celsoazevedo.radiohz.ui.components.TEST_CLOCK
 import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.navigation.Destination
+import com.celsoazevedo.radiohz.ui.stations.SearchFilters
+import com.celsoazevedo.radiohz.ui.stations.searchFor
 import com.celsoazevedo.radiohz.ui.theme.RadioHzTheme
 import java.io.IOException
 import java.time.DayOfWeek
@@ -62,6 +68,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
@@ -69,14 +76,16 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
 class AlarmsScreenTest {
-    @get:Rule val compose = createComposeRule()
+    private val compose = createComposeRule()
+
+    /** The search results in the sheet of stations are a paged list ([UiDispatcherReset]). */
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(UiDispatcherReset()).around(compose)
 
     private val graph = TestAppGraph().withSampleData()
     private val jazz = SampleData.harbourJazz
     private val talk = SampleData.meadowTalk
     private val alarms = FailingAlarms(graph.alarms)
     private val navigator = RecordingNavigator()
-    private val choice = StationChoice()
     private val snackbars = SnackbarHostState()
     private val weekdays =
         setOf(
@@ -119,12 +128,73 @@ class AlarmsScreenTest {
 
         tapAdd()
         tapInWindow("Save")
-        assertEquals(listOf<Any>(Destination.AlarmStation()), navigator.calls)
+        window("Station for 07:00")
         assertEquals(emptyList<Alarm>(), stored())
         choose(jazz)
 
         assertEquals(alarm(7), stored().single().asChosen())
         top("07:00").assertIsDisplayed()
+    }
+
+    /** Closing the sheet adds nothing; Add alarm then starts at the time that was chosen. */
+    @Test
+    fun aNewAlarmLeftWithoutAStationKeepsItsTimeForTheNextTry() {
+        show()
+        tapAdd()
+        type("07", "05")
+        type("00", "40")
+        tapInWindow("Save")
+
+        compose.onNode(hasContentDescription("Close") and inWindow).performClick()
+        compose.waitForIdle()
+        compose.onAllNodes(isDialog()).assertCountEquals(0)
+        assertEquals(emptyList<Alarm>(), stored())
+
+        tapAdd()
+        tapInWindow("Save")
+        choose(jazz)
+        assertEquals(alarm(5).copy(minute = 40), stored().single().asChosen())
+    }
+
+    /** What the directories find joins the favourites, and can be chosen as they are. */
+    @Test
+    fun aStationFoundBySearchCanBeChosen() {
+        val found = SampleData.riversideClassical
+        val search = checkNotNull(searchFor(found.name, SearchFilters()))
+        graph.stations.setList(search, ListState.Showing(listOf(found)))
+        save(alarm(7))
+        show()
+        tap(hasText("07:00"))
+        tap(hasText(jazz.name) and hasText("Station"))
+        compose.onAllNodes(hasText(found.name) and inWindow).assertCountEquals(0)
+
+        compose.onNode(hasSetTextAction() and inWindow).performTextInput(found.name)
+        compose.waitUntil(5_000) {
+            compose
+                .onAllNodes(hasText(found.name) and isSelectable() and inWindow)
+                .fetchSemanticsNodes()
+                .size == 1
+        }
+        choose(found)
+
+        assertEquals(found.id, stored().single().stationId)
+        compose.onAllNodes(isDialog()).assertCountEquals(0)
+    }
+
+    /** The sheet is named by the alarm's time, and each station is a radio button. */
+    @Test
+    fun theSheetOfStationsReadsAsOneChoice() {
+        runBlocking { graph.favourites.add(talk.id) }
+        save(alarm(7))
+        show()
+        tap(hasText("07:00"))
+        tap(hasText(jazz.name) and hasText("Station"))
+
+        val stops = compose.screenReaderStops()
+        assertEquals("Station for 07:00 [heading]", stops.single { "Station for" in it })
+        assertEquals(1, stops.count { jazz.name in it && "[radio button, selected]" in it })
+        assertEquals(1, stops.count { talk.name in it && "[radio button, not selected]" in it })
+        compose.assertAccessible()
     }
 
     /** Set alarm is for the station whose menu it was in, with the last one's other choices. */
@@ -275,6 +345,7 @@ class AlarmsScreenTest {
     /** Every choice in the card, one after another, and the alarm stays off and as last saved. */
     @Test
     fun eachChoiceIsStoredAtOnceAndLeavesTheAlarmOff() {
+        runBlocking { graph.favourites.add(talk.id) }
         val id = save(alarm(7, days = setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY), on = false))
         val savedAt = stored().single().savedAt
         show()
@@ -289,7 +360,7 @@ class AlarmsScreenTest {
         choose("Play for", "Until I stop it")
         tap(hasText("Vibrate"))
         tap(hasText("Harbour Jazz") and hasText("Station"))
-        assertEquals(listOf<Any>(Destination.AlarmStation(jazz.id)), navigator.calls)
+        compose.onNode(hasText(jazz.name) and isSelected() and inWindow).assertExists()
         choose(talk)
 
         assertEquals(
@@ -496,7 +567,7 @@ class AlarmsScreenTest {
 
     @Test fun aNewAlarmKeepsItsTimeAfterTheProcessEnds() = aNewAlarmKeepsItsTime(processEnds = true)
 
-    /** The alarm waits, with the time typed, for Choose a station, which is over its page. */
+    /** The alarm waits, with the time typed, for its station, with the sheet open over the page. */
     private fun aNewAlarmKeepsItsTime(processEnds: Boolean) {
         val page = show(processEnds)
         tapAdd()
@@ -682,9 +753,9 @@ class AlarmsScreenTest {
         tap(hasContentDescription(value))
     }
 
-    /** [station] was tapped on Choose a station. */
+    /** Chooses [station], a favourite, in the sheet of stations. */
     private fun choose(station: Station) {
-        choice.stationId = station.id
+        compose.onNode(hasText(station.name) and isSelectable() and inWindow).performClick()
         compose.waitForIdle()
     }
 
@@ -702,8 +773,9 @@ class AlarmsScreenTest {
         station: String? = null,
     ): StateRestorationTester {
         var state = SavedStateHandle()
-        fun model() = AlarmsViewModel(alarms, graph.alarmControls, state, station)
+        fun model() = AlarmsViewModel(alarms, graph.alarmControls, graph.stations, state, station)
         val kept = model()
+        val stations = AlarmStationViewModel(graph.stations, graph.ownStations, graph.favourites)
         var shown = false
         val tester = StateRestorationTester(compose)
         tester.setContent {
@@ -724,8 +796,8 @@ class AlarmsScreenTest {
                     Surface {
                         AlarmsScreen(
                             model,
+                            stations,
                             station?.let { Destination.SetAlarm(it) } ?: Destination.Alarms,
-                            choice,
                             navigator,
                         )
                     }

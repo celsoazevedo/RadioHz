@@ -25,7 +25,6 @@
 
     <string name="alarms_alarm">Alarm</string>
     <string name="alarms_station">Stacja</string>
-    <string name="alarms_choose_station">Wybierz stację</string>
     <string name="alarms_choose">Wybierz</string>
     <string name="alarms_snooze">Drzemka</string>
     <string name="alarms_snooze_limit">Maksymalna liczba drzemek</string>

@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">Wekker</string>
     <string name="alarms_station">Zender</string>
-    <string name="alarms_choose_station">Een zender kiezen</string>
     <string name="alarms_choose">Kiezen</string>
     <string name="alarms_snooze">Snoozen</string>
     <string name="alarms_snooze_limit">Maximaal snoozen</string>

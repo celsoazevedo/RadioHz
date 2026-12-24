@@ -2,31 +2,56 @@ package com.celsoazevedo.radiohz.ui.components
 
 import android.view.KeyEvent
 import android.view.View
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.SemanticsModifierNode
 import androidx.compose.ui.node.invalidateSemantics
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.celsoazevedo.radiohz.ui.theme.Dimens
+import kotlinx.coroutines.launch
 
 /**
  * Every bottom sheet of the app (docs/design-system.md, states, messages and dialogs): Material's
@@ -38,7 +63,8 @@ import androidx.compose.ui.unit.Dp
  * ([sheetSpaceAbove]); content taller than that scrolls in it. Back, a tap outside and a swipe down
  * call [onDismissRequest]; so does Escape once it is let go, which Material's sheet ignores, or
  * [onEscape] when given. With [dragHandle], Material's drag handle heads it. The caller removes it
- * to close it.
+ * to close it; [content] can have it slide away first, as those do, with the function it is given,
+ * which then calls [onDismissRequest].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,13 +74,19 @@ fun Sheet(
     modifier: Modifier = Modifier,
     onEscape: () -> Unit = onDismissRequest,
     dragHandle: Boolean = false,
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.(hide: () -> Unit) -> Unit,
 ) {
     val sheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
+    val scope = rememberCoroutineScope()
+    val hide: () -> Unit = {
+        scope
+            .launch { sheetState.hide() }
+            .invokeOnCompletion { if (!sheetState.isVisible) onDismissRequest() }
+    }
     // Escape its dialog takes as cancel(), which the sheet ignores (Dialog.onKeyDown, Android 16;
     // ModalBottomSheetDialogWrapper.cancel, Material3 1.5.0).
     ModalBottomSheet(
@@ -67,7 +99,45 @@ fun Sheet(
         modifier = modifier.sheetPaneTitle(title).padding(top = sheetSpaceAbove()),
     ) {
         OnEscape(onEscape)
-        content()
+        content(hide)
+    }
+}
+
+/**
+ * The top of a sheet, or of a page of one: [icon], a button labelled [iconLabel], then the [title].
+ * With a keyboard, the button takes the focus as its page opens, so that Tab and Enter go on from
+ * there.
+ */
+@Composable
+fun SheetHeader(
+    title: String,
+    @DrawableRes icon: Int,
+    iconLabel: String,
+    onIconClick: () -> Unit,
+) {
+    val inputMode = LocalInputModeManager.current
+    val button = remember { FocusRequester() }
+    LaunchedEffect(Unit) { if (inputMode.inputMode == InputMode.Keyboard) button.requestFocus() }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier.fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .padding(start = Dimens.iconButtonEnd, end = Dimens.pageMargin, top = 8.dp),
+    ) {
+        IconButton(
+            onClick = onIconClick,
+            shapes = IconButtonDefaults.shapes(),
+            modifier = Modifier.focusRequester(button),
+        ) {
+            Icon(painterResource(icon), iconLabel)
+        }
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
     }
 }
 

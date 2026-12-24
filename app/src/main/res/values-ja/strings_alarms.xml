@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">アラーム</string>
     <string name="alarms_station">放送局</string>
-    <string name="alarms_choose_station">放送局を選択</string>
     <string name="alarms_choose">選択</string>
     <string name="alarms_snooze">スヌーズ</string>
     <string name="alarms_snooze_limit">スヌーズの上限</string>

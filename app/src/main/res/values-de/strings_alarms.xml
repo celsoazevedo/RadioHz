@@ -24,7 +24,6 @@
 
     <string name="alarms_alarm">Wecker</string>
     <string name="alarms_station">Sender</string>
-    <string name="alarms_choose_station">Sender wählen</string>
     <string name="alarms_choose">Wählen</string>
     <string name="alarms_snooze">Schlummern</string>
     <string name="alarms_snooze_limit">Schlummern höchstens</string>

@@ -2,10 +2,8 @@ package com.celsoazevedo.radiohz.ui.alarms
 
 import android.os.Looper
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -13,12 +11,12 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -27,6 +25,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.BackupType
 import com.celsoazevedo.radiohz.data.ReadResult
 import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
 import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.RingingAlarm
@@ -59,7 +58,7 @@ import org.robolectric.annotation.Config
 class AlarmsInTheAppTest {
     private val compose = createAndroidComposeRule<ComponentActivity>()
 
-    /** Choose a station's results are a paged list ([UiDispatcherReset]). */
+    /** The search results in the sheet of stations are a paged list ([UiDispatcherReset]). */
     @get:Rule val rules: RuleChain = RuleChain.outerRule(UiDispatcherReset()).around(compose)
 
     private val graph = TestAppGraph().withSampleData()
@@ -67,22 +66,24 @@ class AlarmsInTheAppTest {
     private val asked = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     @Test
-    fun twoTapsOnAStationAddOneAlarmAndLeaveThePageOpen() {
+    fun twoTapsOnStationsAddOneAlarmWithTheFirst() {
         addAlarm()
 
-        tapTwice(station.name)
+        chooseStation(thenTap = SampleData.nowherePop)
 
-        assertEquals(1, graph.alarms.current.value.size)
+        assertEquals(listOf(station.id), graph.alarms.current.value.map { it.stationId })
         page(Destination.Alarms).assertIsDisplayed()
     }
 
-    /** Back from Choose a station, once however often it is tapped, adds nothing. */
+    /** Back closes the sheet of stations alone, and adds nothing. */
     @Test
-    fun twoTapsOnBackLeaveOnePageAndAddNothing() {
+    fun backFromTheSheetOfStationsStaysOnThePageAndAddsNothing() {
         addAlarm()
 
-        tapTwice(compose.onNode(hasContentDescription("Back")), after = 100)
+        Espresso.pressBack()
+        compose.waitForIdle()
 
+        compose.onAllNodes(isDialog()).assertCountEquals(0)
         page(Destination.Alarms).assertIsDisplayed()
         assertEquals(emptyList<Alarm>(), graph.alarms.current.value)
     }
@@ -97,7 +98,7 @@ class AlarmsInTheAppTest {
             setOf(AlarmObstacle.NotAllowed, AlarmObstacle.NoNotifications)
         addAlarm()
 
-        tapTwice(station.name)
+        chooseStation(thenTap = SampleData.nowherePop)
         window("Allow alarms")
         compose.mainClock.autoAdvance = false
         compose.onNodeWithText("Cancel").performClick()
@@ -176,7 +177,7 @@ class AlarmsInTheAppTest {
     @Test
     fun aNewAlarmAnotherTimeAndTheSwitchSayWhenItRings() {
         addAlarm()
-        tap(station.name)
+        chooseStation()
         compose.waitUntil(5_000) { shows("Alarm set") }
         dismissMessage()
 
@@ -200,7 +201,7 @@ class AlarmsInTheAppTest {
     @Test
     fun whenItRingsIsNotSaidAnyMoreOnceThatChanges() {
         addAlarm()
-        tap(station.name)
+        chooseStation()
         compose.waitUntil(5_000) { shows("Alarm set") }
         compose.onNode(hasText("Vibrate") and hasClickAction()).performScrollTo().performClick()
         compose.waitForIdle()
@@ -310,13 +311,31 @@ class AlarmsInTheAppTest {
         compose.waitForIdle()
     }
 
-    /** Add alarm, up to Choose a station: no alarm has one to start from. */
+    /** Add alarm, up to the sheet of stations: no alarm has one to start from. */
     private fun addAlarm() {
         show()
         asked.tryEmit(Unit)
         compose.waitForIdle()
         tap("Add alarm")
         inWindow("Save").performClick()
+        compose.waitForIdle()
+    }
+
+    /** Chooses the station in the sheet, and [thenTap] while the sheet slides away. */
+    private fun chooseStation(thenTap: Station? = null) {
+        fun row(station: Station) =
+            compose.onNode(
+                hasText(station.name) and isSelectable() and hasAnyAncestor(isDialog()),
+            )
+        val second = thenTap?.let(::row)
+        compose.mainClock.autoAdvance = second == null
+        row(station).performClick()
+        if (second != null) {
+            pass(50)
+            second.performClick()
+            pass(1_000)
+            compose.mainClock.autoAdvance = true
+        }
         compose.waitForIdle()
     }
 
@@ -364,22 +383,6 @@ class AlarmsInTheAppTest {
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText(title)).fetchSemanticsNodes().isNotEmpty()
         }
-
-    /** Taps [text] and, [after] that many milliseconds, the same place, whatever is there then. */
-    private fun tapTwice(text: String, after: Long = 100) =
-        tapTwice(node(text).performScrollTo(), after)
-
-    private fun tapTwice(node: SemanticsNodeInteraction, after: Long) {
-        val at = node.fetchSemanticsNode().boundsInRoot.center
-        compose.mainClock.autoAdvance = false
-        node.performClick()
-        pass(after)
-        compose.onAllNodes(isDialog()).assertCountEquals(0)
-        compose.onRoot().performTouchInput { click(at) }
-        pass(1_000)
-        compose.mainClock.autoAdvance = true
-        compose.waitForIdle()
-    }
 
     /** Lets [ms] pass a frame at a time, with what the main thread has to do between them. */
     private fun pass(ms: Long) {
