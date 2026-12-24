@@ -5,6 +5,7 @@
     <string name="alarms_add">新增鬧鐘</string>
     <string name="alarms_edit">編輯鬧鐘</string>
     <string name="alarms_empty">尚無鬧鐘</string>
+    <string name="alarms_empty_detail">讓電台喚醒您。</string>
     <string name="alarms_unread">無法載入鬧鐘</string>
     <string name="alarms_next_in">下一個鬧鐘將在 %1$s後響鈴</string>
     <string name="alarms_next_at">下一個鬧鐘：%1$s</string>
@@ -18,11 +19,15 @@
     <string name="alarms_weekends">週末</string>
     <string name="alarms_every_day">每天</string>
     <string name="alarms_once">僅一次</string>
+    <string name="alarms_once_today">今天</string>
+    <string name="alarms_once_tomorrow">明天</string>
 
     <string name="alarms_alarm">鬧鐘</string>
     <string name="alarms_station">電台</string>
+    <string name="alarms_station_for">%1$s 鬧鐘的電台</string>
     <string name="alarms_choose">選擇</string>
     <string name="alarms_snooze">延後</string>
+    <string name="alarms_snooze_limit">延後次數上限</string>
     <string name="alarms_snooze_once">1 次</string>
     <plurals name="alarms_snooze_times">
         <item quantity="other">%1$s 次</item>
@@ -31,22 +36,43 @@
     <string name="alarms_rise">音量漸強時間</string>
     <string name="alarms_rise_off">關閉</string>
     <string name="alarms_play_for">播放時間長度</string>
+    <string name="alarms_play_until_stopped">直到停止</string>
     <string name="alarms_vibrate">震動</string>
     <string name="alarms_try">試試看</string>
+    <string name="alarms_trying">將在 1 分鐘後響鈴。您可以關閉螢幕。</string>
+    <string name="alarms_rings_in">%1$s後響鈴</string>
+    <string name="alarms_rings_at">%1$s 響鈴</string>
     <string name="alarms_save">儲存</string>
     <string name="alarms_deleted">已刪除鬧鐘</string>
+    <string name="alarms_saved_in">鬧鐘將在 %1$s後響鈴</string>
     <string name="alarms_saved_at">鬧鐘已設定為 %1$s</string>
     <string name="alarms_results">搜尋結果</string>
+    <string name="alarms_search_hint">搜尋電台。</string>
 
+    <string name="alarms_not_allowed">取得您的允許後，鬧鐘才能響鈴。</string>
     <string name="alarms_allow">允許</string>
+    <string name="alarms_do_not_disturb">零打擾模式正在將鬧鐘靜音。</string>
+    <string name="alarms_low_volume">鬧鐘音量很小。</string>
     <string name="alarms_change_volume">變更音量</string>
+    <string name="alarms_paused">如果您幾個月未開啟 RadioHz，Android 會停用它的鬧鐘。若要避免，請關閉針對未使用應用程式的設定。</string>
+    <string name="alarms_no_notifications">通知已關閉，鬧鐘無法顯示在螢幕鎖定畫面上。</string>
+    <string name="alarms_no_full_screen">若要在螢幕鎖定畫面上顯示鬧鐘，請允許全螢幕通知。</string>
     <string name="alarms_open_settings">開啟設定</string>
     <string name="alarms_cannot_ring">您的鬧鐘無法響鈴</string>
 
     <string name="alarms_allow_title">允許鬧鐘</string>
+    <string name="alarms_allow_text">未經允許，鬧鐘無法響鈴。\n\n請在下一個畫面中開啟「允許設定鬧鐘和提醒」。</string>
     <string name="alarms_notifications_title">允許通知</string>
+    <string name="alarms_notifications_text">通知可讓您延後或停止鬧鐘。</string>
+    <string name="alarms_full_screen_title">在螢幕鎖定畫面上顯示鬧鐘</string>
+    <string name="alarms_full_screen_text">不必解鎖即可延後或停止鬧鐘。\n\n請在下一個畫面中開啟「允許這個應用程式顯示全螢幕通知」。</string>
     <string name="alarms_continue">繼續</string>
 
+    <string name="alarms_trial">測試鬧鐘</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">滑動即可停止</string>
+    <string name="alarms_let_go">放開即停止</string>
+    <string name="alarms_tap_again">再次輕觸即可停止</string>
     <string name="alarms_keep_listening">繼續收聽</string>
     <string name="alarms_could_not_play">無法播放 %1$s</string>
     <string name="alarms_device_sound">已改為播放鬧鐘鈴聲</string>
@@ -56,5 +82,7 @@
     </plurals>
 
     <string name="help_alarms_title">鬧鐘</string>
+    <string name="help_alarms">讓電台喚醒您。若要新增鬧鐘，請在選單中選擇「鬧鐘」，或在電台的選單中選擇「設定鬧鐘」。\n\n鬧鐘使用鬧鐘音量，螢幕關閉時也會響鈴。響鈴時會停止正在播放的內容。如果正在錄製其他電台，該錄音會結束，檔案會保留。如果電台無法播放，則改為響起此裝置的鬧鐘鈴聲。\n\n使用「試試看」可測試鬧鐘。</string>
     <string name="help_alarms_missed_title">如果鬧鐘沒有響鈴</string>
+    <string name="help_alarms_missed">裝置關機時，或在「強制停止」之後、再次開啟 RadioHz 之前，鬧鐘無法響鈴。重新啟動後，在您解鎖裝置之前，鬧鐘會使用此裝置的鬧鐘鈴聲。\n\n部分裝置會停止應用程式以節省電力。如果鬧鐘延遲或沒有響鈴，請在裝置的設定中找到 RadioHz：\n\nSamsung：在「電池」中，將其加入「永不休眠應用程式」。\n\nXiaomi：在「應用程式」中開啟「自動啟動」，並將「省電策略」設為「無限制」。\n\nHuawei：在「電池」的「應用程式啟動管理」中改為手動管理，並開啟全部三個開關。\n\nOnePlus 和 Oppo：在「電池」中允許自動啟動和背景活動。</string>
 </resources>

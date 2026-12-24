@@ -5,6 +5,7 @@
     <string name="alarms_add">Añadir alarma</string>
     <string name="alarms_edit">Editar alarma</string>
     <string name="alarms_empty">Aún no hay alarmas</string>
+    <string name="alarms_empty_detail">Despierte con una emisora de radio.</string>
     <string name="alarms_unread">No se han podido cargar las alarmas</string>
     <string name="alarms_next_in">Próxima alarma dentro de %1$s</string>
     <string name="alarms_next_at">Próxima alarma: %1$s</string>
@@ -18,11 +19,15 @@
     <string name="alarms_weekends">Fines de semana</string>
     <string name="alarms_every_day">Todos los días</string>
     <string name="alarms_once">Una vez</string>
+    <string name="alarms_once_today">Hoy</string>
+    <string name="alarms_once_tomorrow">Mañana</string>
 
     <string name="alarms_alarm">Alarma</string>
     <string name="alarms_station">Emisora</string>
+    <string name="alarms_station_for">Emisora para las %1$s</string>
     <string name="alarms_choose">Elegir</string>
     <string name="alarms_snooze">Posponer</string>
+    <string name="alarms_snooze_limit">Límite de aplazamientos</string>
     <string name="alarms_snooze_once">Una vez</string>
     <plurals name="alarms_snooze_times">
         <item quantity="one">%1$s vez</item>
@@ -33,22 +38,43 @@
     <string name="alarms_rise">El volumen sube durante</string>
     <string name="alarms_rise_off">Desactivado</string>
     <string name="alarms_play_for">Reproducir durante</string>
+    <string name="alarms_play_until_stopped">Hasta detenerla</string>
     <string name="alarms_vibrate">Vibrar</string>
     <string name="alarms_try">Probar</string>
+    <string name="alarms_trying">Sonará dentro de 1 minuto. Puede apagar la pantalla.</string>
+    <string name="alarms_rings_in">Sonará dentro de %1$s</string>
+    <string name="alarms_rings_at">Sonará el %1$s</string>
     <string name="alarms_save">Guardar</string>
     <string name="alarms_deleted">Alarma eliminada</string>
+    <string name="alarms_saved_in">La alarma sonará dentro de %1$s</string>
     <string name="alarms_saved_at">Alarma programada para el %1$s</string>
     <string name="alarms_results">Resultados de la búsqueda</string>
+    <string name="alarms_search_hint">Busque una emisora.</string>
 
+    <string name="alarms_not_allowed">Las alarmas no pueden sonar hasta que las permita.</string>
     <string name="alarms_allow">Permitir</string>
+    <string name="alarms_do_not_disturb">El modo No molestar está silenciando las alarmas.</string>
+    <string name="alarms_low_volume">El volumen de alarma está muy bajo.</string>
     <string name="alarms_change_volume">Cambiar volumen</string>
+    <string name="alarms_paused">Si no abre RadioHz durante unos meses, Android desactiva sus alarmas. Para evitarlo, desactive el ajuste para aplicaciones no utilizadas.</string>
+    <string name="alarms_no_notifications">Las notificaciones están desactivadas, así que las alarmas no pueden mostrarse en la pantalla de bloqueo.</string>
+    <string name="alarms_no_full_screen">Para mostrar las alarmas en la pantalla de bloqueo, permita las notificaciones a pantalla completa.</string>
     <string name="alarms_open_settings">Abrir ajustes</string>
     <string name="alarms_cannot_ring">Sus alarmas no pueden sonar</string>
 
     <string name="alarms_allow_title">Permitir alarmas</string>
+    <string name="alarms_allow_text">Sin esto, las alarmas no pueden sonar.\n\nEn la siguiente pantalla, active Permitir la programación de alarmas y recordatorios.</string>
     <string name="alarms_notifications_title">Permitir notificaciones</string>
+    <string name="alarms_notifications_text">Las notificaciones permiten posponer o detener una alarma.</string>
+    <string name="alarms_full_screen_title">Mostrar alarmas en la pantalla de bloqueo</string>
+    <string name="alarms_full_screen_text">Posponga o detenga una alarma sin desbloquear.\n\nEn la siguiente pantalla, active Permitir notificaciones a pantalla completa de esta aplicación.</string>
     <string name="alarms_continue">Continuar</string>
 
+    <string name="alarms_trial">Alarma de prueba</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Deslice para detener</string>
+    <string name="alarms_let_go">Suelte para detener</string>
+    <string name="alarms_tap_again">Toque otra vez para detener</string>
     <string name="alarms_keep_listening">Seguir escuchando</string>
     <string name="alarms_could_not_play">No se ha podido reproducir %1$s</string>
     <string name="alarms_device_sound">En su lugar está sonando el sonido de alarma</string>
@@ -60,5 +86,7 @@
     </plurals>
 
     <string name="help_alarms_title">Alarmas</string>
+    <string name="help_alarms">Despierte con una emisora de radio. Para añadir una alarma, elija Alarmas en el menú, o Poner alarma en el menú de una emisora.\n\nLas alarmas usan el volumen de alarma y suenan incluso con la pantalla apagada. Detienen lo que se esté reproduciendo. La grabación de otra emisora termina y su archivo se conserva. Si la emisora no se reproduce, suena en su lugar el sonido de alarma de este dispositivo.\n\nUse Probar para comprobar una alarma.</string>
     <string name="help_alarms_missed_title">Si una alarma no suena</string>
+    <string name="help_alarms_missed">Las alarmas no pueden sonar con el dispositivo apagado, ni después de usar Forzar detención hasta que vuelva a abrir RadioHz. Después de un reinicio, las alarmas usan el sonido de alarma de este dispositivo hasta que lo desbloquee.\n\nAlgunos dispositivos detienen las aplicaciones para ahorrar energía. Si las alarmas se retrasan o no suenan, busque RadioHz en los ajustes del dispositivo:\n\nSamsung: en Batería, añádala a Aplicaciones que nunca entran en suspensión.\n\nXiaomi: en Aplicaciones, active Inicio automático y ponga Ahorro de batería en Sin restricciones.\n\nHuawei: en Batería, Inicio de aplicaciones, gestiónela manualmente y active los tres interruptores.\n\nOnePlus y Oppo: en Batería, permita el inicio automático y la actividad en segundo plano.</string>
 </resources>

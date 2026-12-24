@@ -32,4 +32,4 @@ fun AlarmsShortcut(on: Boolean) {
 }
 
 /** The shortcut's ID, which the launcher keeps it by. */
-internal const val SHORTCUT_ID = "alarms"
+internal const val SHORTCUT_ID = "show_alarms"

@@ -29,7 +29,12 @@
     <string name="playback_keep_trying_until_stopped">Jusqu\'à ce que vous l\'arrêtiez</string>
     <string name="playback_keep_trying_until_stopped_detail">Après 2 minutes, l\'application n\'essaie que lorsque l\'appareil est actif, pour économiser la batterie.</string>
     <string name="settings_start_page">Page de démarrage</string>
+    <string name="settings_alarms_note">Si cette option est désactivée, vos alarmes sont conservées mais ne sonnent pas.</string>
     <string name="settings_alarms_tab">Onglet Alarmes</string>
+    <string name="settings_alarms_tab_note">Si cette option est désactivée, ouvrez Alarmes depuis le menu.</string>
+    <!-- Kept short; it sits among the alarm settings. -->
+    <string name="settings_alarm_defaults">Paramètres d\'alarme par défaut</string>
+    <string name="settings_alarm_defaults_summary">Les réglages de départ des nouvelles alarmes</string>
     <string name="settings_start_page_automatic">Automatique · %1$s</string>
     <string name="start_page_automatic">Automatique</string>
     <string name="start_page_automatic_detail">Favoris si vous en avez, sinon Stations</string>

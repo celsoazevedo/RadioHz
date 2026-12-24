@@ -5,6 +5,7 @@
     <string name="alarms_add">अलार्म जोड़ें</string>
     <string name="alarms_edit">अलार्म संपादित करें</string>
     <string name="alarms_empty">अभी कोई अलार्म नहीं है</string>
+    <string name="alarms_empty_detail">किसी रेडियो स्टेशन के साथ जागें।</string>
     <string name="alarms_unread">अलार्म लोड नहीं हो सके</string>
     <string name="alarms_next_in">अगला अलार्म %1$s में</string>
     <string name="alarms_next_at">अगला अलार्म: %1$s</string>
@@ -18,11 +19,15 @@
     <string name="alarms_weekends">सप्ताहांत</string>
     <string name="alarms_every_day">हर दिन</string>
     <string name="alarms_once">एक बार</string>
+    <string name="alarms_once_today">आज</string>
+    <string name="alarms_once_tomorrow">कल</string>
 
     <string name="alarms_alarm">अलार्म</string>
     <string name="alarms_station">स्टेशन</string>
+    <string name="alarms_station_for">%1$s के लिए स्टेशन</string>
     <string name="alarms_choose">चुनें</string>
     <string name="alarms_snooze">स्नूज़</string>
+    <string name="alarms_snooze_limit">स्नूज़ सीमा</string>
     <string name="alarms_snooze_once">एक बार</string>
     <plurals name="alarms_snooze_times">
         <item quantity="one">%1$s बार</item>
@@ -32,22 +37,43 @@
     <string name="alarms_rise">वॉल्यूम बढ़ने की अवधि</string>
     <string name="alarms_rise_off">बंद</string>
     <string name="alarms_play_for">कितनी देर चलाएं</string>
+    <string name="alarms_play_until_stopped">रोकने तक</string>
     <string name="alarms_vibrate">वाइब्रेट</string>
     <string name="alarms_try">आज़माएं</string>
+    <string name="alarms_trying">1 मिनट में बजेगा। आप स्क्रीन बंद कर सकते हैं।</string>
+    <string name="alarms_rings_in">%1$s में बजेगा</string>
+    <string name="alarms_rings_at">बजेगा: %1$s</string>
     <string name="alarms_save">सेव करें</string>
     <string name="alarms_deleted">अलार्म मिटा दिया गया</string>
+    <string name="alarms_saved_in">अलार्म %1$s में बजेगा</string>
     <string name="alarms_saved_at">अलार्म %1$s के लिए सेट हो गया</string>
     <string name="alarms_results">खोज के नतीजे</string>
+    <string name="alarms_search_hint">कोई स्टेशन खोजें।</string>
 
+    <string name="alarms_not_allowed">जब तक आप अनुमति नहीं देते, अलार्म नहीं बज सकते।</string>
     <string name="alarms_allow">अनुमति दें</string>
+    <string name="alarms_do_not_disturb">परेशान न करें मोड अलार्म को म्यूट कर रहा है।</string>
+    <string name="alarms_low_volume">अलार्म का वॉल्यूम बहुत कम है।</string>
     <string name="alarms_change_volume">वॉल्यूम बदलें</string>
+    <string name="alarms_paused">अगर आप कुछ महीनों तक RadioHz नहीं खोलते, तो Android इसके अलार्म बंद कर देता है। इसे रोकने के लिए, इस्तेमाल न होने वाले ऐप वाली सेटिंग बंद करें।</string>
+    <string name="alarms_no_notifications">सूचनाएं बंद हैं, इसलिए अलार्म लॉक स्क्रीन पर नहीं दिख सकते।</string>
+    <string name="alarms_no_full_screen">लॉक स्क्रीन पर अलार्म दिखाने के लिए, पूरी स्क्रीन वाली सूचनाओं की अनुमति दें।</string>
     <string name="alarms_open_settings">सेटिंग खोलें</string>
     <string name="alarms_cannot_ring">आपके अलार्म नहीं बज सकते</string>
 
     <string name="alarms_allow_title">अलार्म की अनुमति दें</string>
+    <string name="alarms_allow_text">इसके बिना अलार्म नहीं बज सकते।\n\nअगली स्क्रीन पर, अलार्म और रिमाइंडर सेट करने की अनुमति दें को चालू करें।</string>
     <string name="alarms_notifications_title">सूचनाओं की अनुमति दें</string>
+    <string name="alarms_notifications_text">सूचनाओं से आप अलार्म को स्नूज़ कर सकते हैं या रोक सकते हैं।</string>
+    <string name="alarms_full_screen_title">लॉक स्क्रीन पर अलार्म दिखाएं</string>
+    <string name="alarms_full_screen_text">बिना अनलॉक किए अलार्म को स्नूज़ करें या रोकें।\n\nअगली स्क्रीन पर, इस ऐप्लिकेशन को पूरी स्क्रीन पर सूचनाएं दिखाने की अनुमति दें को चालू करें।</string>
     <string name="alarms_continue">जारी रखें</string>
 
+    <string name="alarms_trial">टेस्ट अलार्म</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">रोकने के लिए स्लाइड करें</string>
+    <string name="alarms_let_go">रोकने के लिए छोड़ें</string>
+    <string name="alarms_tap_again">रोकने के लिए फिर टैप करें</string>
     <string name="alarms_keep_listening">सुनते रहें</string>
     <string name="alarms_could_not_play">%1$s को चलाया नहीं जा सका</string>
     <string name="alarms_device_sound">इसके बजाय अलार्म ध्वनि बज रही है</string>
@@ -58,5 +84,7 @@
     </plurals>
 
     <string name="help_alarms_title">अलार्म</string>
+    <string name="help_alarms">किसी रेडियो स्टेशन के साथ जागें। अलार्म जोड़ने के लिए, मेन्यू में अलार्म चुनें, या किसी स्टेशन के मेन्यू में अलार्म सेट करें चुनें।\n\nअलार्म, अलार्म वॉल्यूम का उपयोग करते हैं और स्क्रीन बंद होने पर भी बजते हैं। जो चल रहा हो, उसे वे रोक देते हैं। किसी दूसरे स्टेशन की रिकॉर्डिंग खत्म हो जाती है और उसकी फ़ाइल रखी जाती है। अगर स्टेशन नहीं चलता, तो इसकी जगह इस डिवाइस की अलार्म ध्वनि बजती है।\n\nकिसी अलार्म को जांचने के लिए आज़माएं का उपयोग करें।</string>
     <string name="help_alarms_missed_title">अगर कोई अलार्म न बजे</string>
+    <string name="help_alarms_missed">डिवाइस बंद होने पर अलार्म नहीं बज सकते, और ज़बरदस्ती रोकें के बाद भी तब तक नहीं बज सकते, जब तक आप RadioHz दोबारा नहीं खोलते। रीस्टार्ट के बाद, जब तक आप डिवाइस अनलॉक नहीं करते, अलार्म इस डिवाइस की अलार्म ध्वनि का इस्तेमाल करते हैं।\n\nकुछ डिवाइस बैटरी बचाने के लिए ऐप बंद कर देते हैं। अगर अलार्म देर से बजते हैं या नहीं बजते, तो डिवाइस की सेटिंग में RadioHz ढूंढें:\n\nSamsung: बैटरी में, इसे कभी स्लीप मोड में न जाने वाले ऐप में जोड़ें।\n\nXiaomi: ऐप में, ऑटोस्टार्ट चालू करें, और बैटरी सेवर को कोई प्रतिबंध नहीं पर सेट करें।\n\nHuawei: बैटरी में, ऐप लॉन्च में, इसे मैन्युअल रूप से मैनेज करें और तीनों स्विच चालू करें।\n\nOnePlus और Oppo: बैटरी में, ऑटो लॉन्च और बैकग्राउंड गतिविधि की अनुमति दें।</string>
 </resources>

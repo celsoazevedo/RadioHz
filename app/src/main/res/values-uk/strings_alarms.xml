@@ -5,6 +5,7 @@
     <string name="alarms_add">Додати будильник</string>
     <string name="alarms_edit">Редагувати будильник</string>
     <string name="alarms_empty">Будильників ще немає</string>
+    <string name="alarms_empty_detail">Прокидайтеся під радіостанцію.</string>
     <string name="alarms_unread">Не вдалося завантажити будильники</string>
     <string name="alarms_next_in">Наступний будильник через %1$s</string>
     <string name="alarms_next_at">Наступний будильник: %1$s</string>
@@ -18,11 +19,15 @@
     <string name="alarms_weekends">Вихідні</string>
     <string name="alarms_every_day">Щодня</string>
     <string name="alarms_once">Один раз</string>
+    <string name="alarms_once_today">Сьогодні</string>
+    <string name="alarms_once_tomorrow">Завтра</string>
 
     <string name="alarms_alarm">Будильник</string>
     <string name="alarms_station">Станція</string>
+    <string name="alarms_station_for">Станція на %1$s</string>
     <string name="alarms_choose">Вибрати</string>
     <string name="alarms_snooze">Відкласти</string>
+    <string name="alarms_snooze_limit">Ліміт відкладань</string>
     <string name="alarms_snooze_once">Один раз</string>
     <plurals name="alarms_snooze_times">
         <item quantity="one">%1$s раз</item>
@@ -34,22 +39,43 @@
     <string name="alarms_rise">Наростання гучності</string>
     <string name="alarms_rise_off">Вимкнено</string>
     <string name="alarms_play_for">Тривалість відтворення</string>
+    <string name="alarms_play_until_stopped">До зупинки</string>
     <string name="alarms_vibrate">Вібрація</string>
     <string name="alarms_try">Перевірити</string>
+    <string name="alarms_trying">Задзвонить через 1 хвилину. Можна вимкнути екран.</string>
+    <string name="alarms_rings_in">Задзвонить через %1$s</string>
+    <string name="alarms_rings_at">Задзвонить %1$s</string>
     <string name="alarms_save">Зберегти</string>
     <string name="alarms_deleted">Будильник видалено</string>
+    <string name="alarms_saved_in">Будильник задзвонить через %1$s</string>
     <string name="alarms_saved_at">Будильник встановлено на %1$s</string>
     <string name="alarms_results">Результати пошуку</string>
+    <string name="alarms_search_hint">Знайдіть станцію.</string>
 
+    <string name="alarms_not_allowed">Будильники не зможуть дзвонити, доки ви їх не дозволите.</string>
     <string name="alarms_allow">Дозволити</string>
+    <string name="alarms_do_not_disturb">Режим \"Не турбувати\" вимикає звук будильників.</string>
+    <string name="alarms_low_volume">Гучність будильника дуже низька.</string>
     <string name="alarms_change_volume">Змінити гучність</string>
+    <string name="alarms_paused">Якщо не відкривати RadioHz кілька місяців, Android вимкне його будильники. Щоб цього не сталося, вимкніть налаштування для невикористовуваних застосунків.</string>
+    <string name="alarms_no_notifications">Сповіщення вимкнено, тому будильники не з\'являться на заблокованому екрані.</string>
+    <string name="alarms_no_full_screen">Щоб будильники з\'являлися на заблокованому екрані, дозвольте сповіщення на весь екран.</string>
     <string name="alarms_open_settings">Відкрити налаштування</string>
     <string name="alarms_cannot_ring">Ваші будильники не можуть дзвонити</string>
 
     <string name="alarms_allow_title">Дозвольте будильники</string>
+    <string name="alarms_allow_text">Без цього будильники не зможуть дзвонити.\n\nНа наступному екрані ввімкніть \"Дозволити встановлювати будильники й нагадування\".</string>
     <string name="alarms_notifications_title">Дозвольте сповіщення</string>
+    <string name="alarms_notifications_text">Сповіщення дають змогу відкласти або зупинити будильник.</string>
+    <string name="alarms_full_screen_title">Будильники на заблокованому екрані</string>
+    <string name="alarms_full_screen_text">Відкладайте або зупиняйте будильник без розблокування.\n\nНа наступному екрані ввімкніть \"Дозволити сповіщення на весь екран із цього додатка\".</string>
     <string name="alarms_continue">Продовжити</string>
 
+    <string name="alarms_trial">Перевірка будильника</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Посуньте, щоб зупинити</string>
+    <string name="alarms_let_go">Відпустіть, щоб зупинити</string>
+    <string name="alarms_tap_again">Торкніться ще раз, щоб зупинити</string>
     <string name="alarms_keep_listening">Слухати далі</string>
     <string name="alarms_could_not_play">Не вдалося відтворити %1$s</string>
     <string name="alarms_device_sound">Натомість грає сигнал будильника</string>
@@ -62,5 +88,7 @@
     </plurals>
 
     <string name="help_alarms_title">Будильники</string>
+    <string name="help_alarms">Прокидайтеся під радіостанцію. Щоб додати будильник, виберіть \"Будильники\" в меню або \"Встановити будильник\" у меню станції.\n\nБудильники дзвонять з гучністю будильника, навіть із вимкненим екраном. Вони зупиняють те, що відтворюється. Запис іншої станції завершується, а його файл зберігається. Якщо станція не грає, натомість лунає сигнал будильника цього пристрою.\n\nЩоб перевірити будильник, скористайтеся пунктом \"Перевірити\".</string>
     <string name="help_alarms_missed_title">Якщо будильник не дзвонить</string>
+    <string name="help_alarms_missed">Будильники не можуть дзвонити, поки пристрій вимкнено, а після натискання \"Зупинити\" в налаштуваннях застосунку - доки ви знову не відкриєте RadioHz. Після перезапуску, доки ви не розблокуєте пристрій, будильники використовують його власний сигнал.\n\nДеякі пристрої зупиняють застосунки, щоб заощаджувати заряд. Якщо будильники запізнюються або не дзвонять, знайдіть RadioHz у налаштуваннях пристрою:\n\nSamsung: у розділі \"Акумулятор\" додайте його до застосунків, які ніколи не переходять у режим сну.\n\nXiaomi: у налаштуваннях застосунків увімкніть \"Автозапуск\", а в пункті \"Контроль активності\" виберіть варіант без обмежень.\n\nHuawei: у налаштуваннях акумулятора знайдіть запуск застосунків, виберіть керування вручну та ввімкніть усі три перемикачі.\n\nOnePlus і Oppo: у розділі \"Акумулятор\" дозвольте автозапуск і роботу у фоновому режимі.</string>
 </resources>

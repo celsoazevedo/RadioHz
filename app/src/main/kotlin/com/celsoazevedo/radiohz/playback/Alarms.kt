@@ -140,16 +140,13 @@ internal class Alarms(
     /**
      * Follows the alarms' table and the switch in Settings, at each start of the process and each
      * change of an alarm, now that the app's data can be read. An alarm ringing since before then
-     * rings on. Alarms switched off end the ringing as Stop does, and then none is set.
+     * rings on. Once they are switched off none is set.
      */
     fun connect(sources: AlarmSources) {
         this.sources = sources
         sources.scope.launch {
             sources.toRing().readAgainAfterStorageFailures().collect { alarms ->
-                if (alarms == null) {
-                    scheduler.cancelTrial()
-                    stop()
-                }
+                if (alarms == null) endAll()
                 follow(alarms.orEmpty())
             }
         }
@@ -174,6 +171,18 @@ internal class Alarms(
                 done()
             }
         }
+    }
+
+    /**
+     * Alarms were switched off: what rings or is snoozed ends as Stop ends it, so that an alarm for
+     * once that has rung does not ring again when they are on, and Try it does not come.
+     */
+    private fun endAll() {
+        scheduler.cancelTrial()
+        stop()
+        val plan = store.read()
+        val snoozed = plan.times.map { it.alarm }.filter { it.snoozedUntil != null }
+        if (snoozed.isNotEmpty()) keep(plan.over(snoozed, now(), ZoneId.systemDefault()))
     }
 
     /** The user's alarms, or null while alarms are off in Settings. */

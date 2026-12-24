@@ -28,7 +28,11 @@
     <string name="playback_keep_trying_until_stopped">Totdat u stopt</string>
     <string name="playback_keep_trying_until_stopped_detail">Na 2 minuten wordt alleen geprobeerd terwijl het apparaat actief is, om batterij te besparen.</string>
     <string name="settings_start_page">Startpagina</string>
+    <string name="settings_alarms_note">Als dit uitstaat, blijven uw wekkers bewaard maar gaan ze niet af.</string>
     <string name="settings_alarms_tab">Tabblad Wekkers</string>
+    <string name="settings_alarms_tab_note">Als dit uitstaat, opent u Wekkers via het menu.</string>
+    <string name="settings_alarm_defaults">Standaardwaarden wekkers</string>
+    <string name="settings_alarm_defaults_summary">Instellingen voor nieuwe wekkers</string>
     <string name="settings_start_page_automatic">Automatisch · %1$s</string>
     <string name="start_page_automatic">Automatisch</string>
     <string name="start_page_automatic_detail">Favorieten als u die hebt, anders Zenders</string>

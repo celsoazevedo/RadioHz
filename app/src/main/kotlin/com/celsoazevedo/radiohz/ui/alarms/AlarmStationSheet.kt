@@ -38,6 +38,8 @@ import com.celsoazevedo.radiohz.ui.components.couldNotLoadMore
 import com.celsoazevedo.radiohz.ui.components.listState
 import com.celsoazevedo.radiohz.ui.format.namesHolding
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
+import com.celsoazevedo.radiohz.ui.stations.SearchFilters
+import com.celsoazevedo.radiohz.ui.stations.searchFor
 import java.time.LocalTime
 
 /**
@@ -95,7 +97,9 @@ private fun Stations(
     val yours = remember(state.yourStations, query) { state.yourStations.holding(query) }
     val favouritesTitle = stringResource(R.string.tab_favourites)
     val yoursTitle = stringResource(R.string.sources_your_stations)
-    if (!state.searching && favourites.isEmpty() && yours.isEmpty()) {
+    // Typing goes on a while before a search starts: nothing is found or missing until then.
+    val soon = !state.searching && searchFor(query.trim(), SearchFilters()) != null
+    if (!state.searching && !soon && favourites.isEmpty() && yours.isEmpty()) {
         val none = query.isBlank()
         EmptyState(
             stringResource(if (none) R.string.favourites_empty else R.string.stations_empty),
@@ -109,7 +113,7 @@ private fun Stations(
     // The headings and the rows above the results.
     val before = listOf(favourites, yours).sumOf { if (it.isEmpty()) 0 else it.size + 1 } + 1
     if (state.searching) AskForRowsOnScreen(results, listState, before)
-    val found = results.listState
+    val found = if (soon) ListState.Loading else results.listState
     val loadMore = results.couldNotLoadMore()
     LazyColumn(
         state = listState,
@@ -117,7 +121,7 @@ private fun Stations(
     ) {
         stations(favouritesTitle, favourites, chosen, onChoose)
         stations(yoursTitle, yours, chosen, onChoose)
-        if (!state.searching) return@LazyColumn
+        if (!state.searching && !soon) return@LazyColumn
         item(key = "results") {
             GroupHeader(stringResource(R.string.alarms_results))
         }

@@ -5,6 +5,7 @@
     <string name="alarms_add">Wecker hinzufügen</string>
     <string name="alarms_edit">Wecker bearbeiten</string>
     <string name="alarms_empty">Noch keine Wecker</string>
+    <string name="alarms_empty_detail">Lassen Sie sich von einem Radiosender wecken.</string>
     <string name="alarms_unread">Wecker konnten nicht geladen werden</string>
     <string name="alarms_next_in">Nächster Wecker in %1$s</string>
     <string name="alarms_next_at">Nächster Wecker: %1$s</string>
@@ -18,11 +19,15 @@
     <string name="alarms_weekends">Am Wochenende</string>
     <string name="alarms_every_day">Täglich</string>
     <string name="alarms_once">Einmalig</string>
+    <string name="alarms_once_today">Heute</string>
+    <string name="alarms_once_tomorrow">Morgen</string>
 
     <string name="alarms_alarm">Wecker</string>
     <string name="alarms_station">Sender</string>
+    <string name="alarms_station_for">Sender für %1$s</string>
     <string name="alarms_choose">Wählen</string>
     <string name="alarms_snooze">Schlummern</string>
+    <string name="alarms_snooze_limit">Schlummerlimit</string>
     <string name="alarms_snooze_once">Einmal</string>
     <plurals name="alarms_snooze_times">
         <item quantity="one">%1$s Mal</item>
@@ -32,22 +37,43 @@
     <string name="alarms_rise">Ansteigende Lautstärke</string>
     <string name="alarms_rise_off">Aus</string>
     <string name="alarms_play_for">Wiedergabedauer</string>
+    <string name="alarms_play_until_stopped">Bis zum Beenden</string>
     <string name="alarms_vibrate">Vibrieren</string>
     <string name="alarms_try">Testen</string>
+    <string name="alarms_trying">Klingelt in 1 Minute. Sie können den Bildschirm ausschalten.</string>
+    <string name="alarms_rings_in">Klingelt in %1$s</string>
+    <string name="alarms_rings_at">Klingelt %1$s</string>
     <string name="alarms_save">Speichern</string>
     <string name="alarms_deleted">Wecker gelöscht</string>
+    <string name="alarms_saved_in">Wecker klingelt in %1$s</string>
     <string name="alarms_saved_at">Wecker gestellt für %1$s</string>
     <string name="alarms_results">Suchergebnisse</string>
+    <string name="alarms_search_hint">Suchen Sie einen Sender.</string>
 
+    <string name="alarms_not_allowed">Wecker klingeln erst, wenn Sie sie erlauben.</string>
     <string name="alarms_allow">Erlauben</string>
+    <string name="alarms_do_not_disturb">Bitte nicht stören schaltet Wecker stumm.</string>
+    <string name="alarms_low_volume">Die Weckerlautstärke ist sehr niedrig.</string>
     <string name="alarms_change_volume">Lautstärke ändern</string>
+    <string name="alarms_paused">Wenn Sie RadioHz einige Monate nicht öffnen, deaktiviert Android die Wecker der App. Um das zu verhindern, deaktivieren Sie die Einstellung für nicht verwendete Apps.</string>
+    <string name="alarms_no_notifications">Benachrichtigungen sind deaktiviert, daher können Wecker nicht auf dem Sperrbildschirm angezeigt werden.</string>
+    <string name="alarms_no_full_screen">Um Wecker auf dem Sperrbildschirm anzuzeigen, erlauben Sie Vollbildbenachrichtigungen.</string>
     <string name="alarms_open_settings">Einstellungen öffnen</string>
     <string name="alarms_cannot_ring">Ihre Wecker können nicht klingeln</string>
 
     <string name="alarms_allow_title">Wecker erlauben</string>
+    <string name="alarms_allow_text">Ohne diese Berechtigung können Wecker nicht klingeln.\n\nAktivieren Sie auf dem nächsten Bildschirm Erlauben, Wecker und Erinnerungen einzurichten.</string>
     <string name="alarms_notifications_title">Benachrichtigungen erlauben</string>
+    <string name="alarms_notifications_text">Mit Benachrichtigungen können Sie einen Wecker schlummern lassen oder beenden.</string>
+    <string name="alarms_full_screen_title">Wecker auf dem Sperrbildschirm anzeigen</string>
+    <string name="alarms_full_screen_text">Wecker ohne Entsperren schlummern lassen oder beenden.\n\nAktivieren Sie auf dem nächsten Bildschirm Vollbildbenachrichtigungen von dieser App erlauben.</string>
     <string name="alarms_continue">Weiter</string>
 
+    <string name="alarms_trial">Testwecker</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Zum Beenden schieben</string>
+    <string name="alarms_let_go">Zum Beenden loslassen</string>
+    <string name="alarms_tap_again">Zum Beenden erneut tippen</string>
     <string name="alarms_keep_listening">Weiterhören</string>
     <string name="alarms_could_not_play">%1$s konnte nicht abgespielt werden</string>
     <string name="alarms_device_sound">Stattdessen ertönt der Weckton</string>
@@ -58,5 +84,7 @@
     </plurals>
 
     <string name="help_alarms_title">Wecker</string>
+    <string name="help_alarms">Lassen Sie sich von einem Radiosender wecken. Um einen Wecker hinzuzufügen, wählen Sie im Menü Wecker oder im Menü eines Senders Wecker stellen.\n\nWecker nutzen die Weckerlautstärke und klingeln auch bei ausgeschaltetem Bildschirm. Die laufende Wiedergabe wird beendet. Die Aufnahme eines anderen Senders endet, und ihre Datei bleibt erhalten. Wird der Sender nicht abgespielt, ertönt stattdessen der Weckton dieses Geräts.\n\nMit Testen können Sie einen Wecker ausprobieren.</string>
     <string name="help_alarms_missed_title">Wenn ein Wecker nicht klingelt</string>
+    <string name="help_alarms_missed">Wecker können nicht klingeln, solange das Gerät ausgeschaltet ist. Nach Beenden erzwingen klingeln sie erst wieder, wenn Sie RadioHz öffnen. Nach einem Neustart nutzen Wecker den Weckton dieses Geräts, bis Sie es entsperren.\n\nManche Geräte beenden Apps, um Strom zu sparen. Wenn Wecker zu spät oder gar nicht klingeln, suchen Sie RadioHz in den Einstellungen des Geräts:\n\nSamsung: Fügen Sie die App unter Akku zu den Apps hinzu, die nie in den Standby versetzt werden.\n\nXiaomi: Aktivieren Sie unter Apps den Autostart und stellen Sie den Energiesparmodus auf Keine Beschränkungen.\n\nHuawei: Verwalten Sie die App unter Akku, App-Start, manuell und aktivieren Sie alle drei Schalter.\n\nOnePlus und Oppo: Erlauben Sie unter Akku den automatischen Start und die Hintergrundaktivität.</string>
 </resources>

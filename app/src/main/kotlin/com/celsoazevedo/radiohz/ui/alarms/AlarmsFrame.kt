@@ -95,10 +95,11 @@ data class AlarmsFrameState(
 
 /**
  * The frame's part of alarms (docs/features/alarms.md): what follows an alarm that is set, turned
- * on, tried or deleted, whose page may have gone by then, and the check, each time the app opens
- * and after an import or Undo brings alarms, that those which are on can ring. It also makes Alarms
- * a tab once there is an alarm, unless the user has chosen whether it is. The frame keeps one for
- * the activity, so that it outlasts a page and a rotation.
+ * on, tried or deleted, whose page may have gone by then, and the check, each time the app opens,
+ * after an import or Undo brings alarms, and as alarms are switched on in Settings, that those
+ * which are on can ring. It also makes Alarms a tab once there is an alarm, unless the user has
+ * chosen whether it is. The frame keeps one for the activity, so that it outlasts a page and a
+ * rotation.
  */
 class AlarmsFrameViewModel(
     private val alarms: AlarmRepository,
@@ -157,6 +158,23 @@ class AlarmsFrameViewModel(
                         if (said == null || now == null || now.on && now.days == said.days) state
                         else state.copy(notice = null)
                     }
+                }
+        }
+        // Off in Settings, no alarm rings, whatever was said of one; on again, whether they can.
+        viewModelScope.launch {
+            var wereOn = true
+            settings.settings
+                .map { it.alarms }
+                .distinctUntilChanged()
+                .catch {}
+                .collect { on ->
+                    if (on && !wereOn) check()
+                    if (!on) {
+                        local.update {
+                            if (it.notice is AlarmNotice.Deleted) it else it.copy(notice = null)
+                        }
+                    }
+                    wereOn = on
                 }
         }
         // A backup's alarms come while the app is open, past the check as it opened.

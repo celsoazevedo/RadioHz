@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui.alarms
 
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
@@ -19,6 +20,7 @@ import com.celsoazevedo.radiohz.testing.assertMotion
 import com.celsoazevedo.radiohz.ui.components.showComponents
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -76,6 +78,26 @@ class AlarmsMotionTest {
         walk("Opening Snooze") { open("Snooze") }
         walk("Opening Play for as Snooze closes") { open("Play for") }
         walk("Closing Play for") { open("Play for") }
+    }
+
+    /** The card below keeps its distance: it does not slide over a card whose height changes. */
+    @Test
+    fun aRowTappedAsAnotherOpensKeepsTheNextCardBelow() {
+        open("07:00")
+        compose.waitForIdle()
+        fun gap() =
+            compose.onNode(hasText("09:00") and hasClickAction()).getUnclippedBoundsInRoot().top -
+                compose.onNode(hasText("Try it")).getUnclippedBoundsInRoot().bottom
+        val before = gap()
+
+        compose.mainClock.autoAdvance = false
+        open("Snooze")
+        compose.mainClock.advanceTimeBy(96)
+        open("Play for")
+        repeat(60) {
+            compose.mainClock.advanceTimeByFrame()
+            assertEquals("Frame $it", before.value, gap().value, 1f)
+        }
     }
 
     @Test

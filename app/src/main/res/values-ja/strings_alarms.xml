@@ -5,6 +5,7 @@
     <string name="alarms_add">アラームを追加</string>
     <string name="alarms_edit">アラームを編集</string>
     <string name="alarms_empty">アラームはまだありません</string>
+    <string name="alarms_empty_detail">放送局の音で目覚めます。</string>
     <string name="alarms_unread">アラームを読み込めませんでした</string>
     <string name="alarms_next_in">次のアラームまで%1$s</string>
     <string name="alarms_next_at">次のアラーム: %1$s</string>
@@ -18,11 +19,15 @@
     <string name="alarms_weekends">週末</string>
     <string name="alarms_every_day">毎日</string>
     <string name="alarms_once">1回のみ</string>
+    <string name="alarms_once_today">今日</string>
+    <string name="alarms_once_tomorrow">明日</string>
 
     <string name="alarms_alarm">アラーム</string>
     <string name="alarms_station">放送局</string>
+    <string name="alarms_station_for">%1$sのアラームの放送局</string>
     <string name="alarms_choose">選択</string>
     <string name="alarms_snooze">スヌーズ</string>
+    <string name="alarms_snooze_limit">スヌーズの上限</string>
     <string name="alarms_snooze_once">1回</string>
     <plurals name="alarms_snooze_times">
         <item quantity="other">%1$s回</item>
@@ -31,22 +36,43 @@
     <string name="alarms_rise">音量を徐々に上げる時間</string>
     <string name="alarms_rise_off">オフ</string>
     <string name="alarms_play_for">再生時間</string>
+    <string name="alarms_play_until_stopped">停止するまで</string>
     <string name="alarms_vibrate">バイブレーション</string>
     <string name="alarms_try">試す</string>
+    <string name="alarms_trying">1分後に鳴ります。画面をオフにできます。</string>
+    <string name="alarms_rings_in">%1$s後に鳴ります</string>
+    <string name="alarms_rings_at">%1$sに鳴ります</string>
     <string name="alarms_save">保存</string>
     <string name="alarms_deleted">アラームを削除しました</string>
+    <string name="alarms_saved_in">アラームは%1$s後に鳴ります</string>
     <string name="alarms_saved_at">アラームを%1$sに設定しました</string>
     <string name="alarms_results">検索結果</string>
+    <string name="alarms_search_hint">放送局を検索してください。</string>
 
+    <string name="alarms_not_allowed">アラームを鳴らすには許可が必要です。</string>
     <string name="alarms_allow">許可</string>
+    <string name="alarms_do_not_disturb">サイレント モードによりアラームが消音されています。</string>
+    <string name="alarms_low_volume">アラームの音量がとても小さくなっています。</string>
     <string name="alarms_change_volume">音量を変更</string>
+    <string name="alarms_paused">RadioHzを数か月間開かないと、Androidがアラームをオフにします。これを防ぐには、使用していないアプリ向けの設定をオフにしてください。</string>
+    <string name="alarms_no_notifications">通知がオフのため、アラームをロック画面に表示できません。</string>
+    <string name="alarms_no_full_screen">ロック画面にアラームを表示するには、全画面通知を許可してください。</string>
     <string name="alarms_open_settings">設定を開く</string>
     <string name="alarms_cannot_ring">アラームを鳴らせません</string>
 
     <string name="alarms_allow_title">アラームを許可</string>
+    <string name="alarms_allow_text">許可しないと、アラームは鳴りません。\n\n次の画面で「アラームとリマインダーの設定を許可する」をオンにしてください。</string>
     <string name="alarms_notifications_title">通知を許可</string>
+    <string name="alarms_notifications_text">通知を使うと、アラームのスヌーズや停止ができます。</string>
+    <string name="alarms_full_screen_title">ロック画面にアラームを表示</string>
+    <string name="alarms_full_screen_text">ロックを解除せずにアラームのスヌーズや停止ができます。\n\n次の画面で「このアプリからの全画面通知を許可する」をオンにしてください。</string>
     <string name="alarms_continue">続行</string>
 
+    <string name="alarms_trial">テストアラーム</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">スライドして停止</string>
+    <string name="alarms_let_go">指を離すと停止</string>
+    <string name="alarms_tap_again">もう一度タップして停止</string>
     <string name="alarms_keep_listening">聴き続ける</string>
     <string name="alarms_could_not_play">%1$sを再生できませんでした</string>
     <string name="alarms_device_sound">代わりにアラーム音を鳴らしています</string>
@@ -56,5 +82,7 @@
     </plurals>
 
     <string name="help_alarms_title">アラーム</string>
+    <string name="help_alarms">放送局の音で目覚めます。アラームを追加するには、メニューの「アラーム」、または放送局のメニューの「アラームを設定」を選択してください。\n\nアラームはアラーム音量を使い、画面がオフでも鳴ります。再生中の音声は停止します。別の放送局の録音は終了し、ファイルは保持されます。放送局を再生できない場合は、代わりにこのデバイスのアラーム音が鳴ります。\n\n「試す」でアラームをテストできます。</string>
     <string name="help_alarms_missed_title">アラームが鳴らない場合</string>
+    <string name="help_alarms_missed">デバイスの電源がオフの間や、「強制停止」の後にRadioHzをもう一度開くまでは、アラームは鳴りません。再起動後は、ロックを解除するまで、アラームにこのデバイスのアラーム音が使われます。\n\n一部のデバイスは、省電力のためにアプリを停止します。アラームが遅れる、または鳴らない場合は、デバイスの設定でRadioHzを探してください。\n\nSamsung: 「バッテリー」で、スリープ状態にしないアプリに追加します。\n\nXiaomi: 「アプリ」で自動起動をオンにし、バッテリーセーバーを「制限なし」に設定します。\n\nHuawei: 「電池」の「アプリ起動」で手動管理にし、3つのスイッチをすべてオンにします。\n\nOnePlusとOppo: 「バッテリー」で、自動起動とバックグラウンドでの動作を許可します。</string>
 </resources>

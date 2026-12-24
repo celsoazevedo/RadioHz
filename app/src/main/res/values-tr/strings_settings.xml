@@ -28,7 +28,11 @@
     <string name="playback_keep_trying_until_stopped">Siz durdurana kadar</string>
     <string name="playback_keep_trying_until_stopped_detail">2 dakikadan sonra, pilden tasarruf etmek için yalnızca cihaz uyanıkken dener.</string>
     <string name="settings_start_page">Başlangıç sayfası</string>
+    <string name="settings_alarms_note">Kapalıyken alarmlarınız saklanır ama çalmaz.</string>
     <string name="settings_alarms_tab">Alarmlar sekmesi</string>
+    <string name="settings_alarms_tab_note">Kapalıyken Alarmlar\'ı menüden açın.</string>
+    <string name="settings_alarm_defaults">Alarm varsayılanları</string>
+    <string name="settings_alarm_defaults_summary">Yeni alarmların başlangıç ayarları</string>
     <string name="settings_start_page_automatic">Otomatik · %1$s</string>
     <string name="start_page_automatic">Otomatik</string>
     <string name="start_page_automatic_detail">Varsa Favoriler, yoksa İstasyonlar</string>

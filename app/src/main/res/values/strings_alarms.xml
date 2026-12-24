@@ -84,11 +84,11 @@
     <string name="alarms_try">Try it</string>
     <!-- The message after Try it. -->
     <string name="alarms_trying">Rings in 1 minute. You can turn off the screen.</string>
-    <!-- The button that takes the time chosen for an alarm. -->
     <!-- In the time window, under its title: when the alarm would ring, as the time is changed. %1$s is a length of time, as "7 hrs, 12 mins". -->
     <string name="alarms_rings_in">Rings in %1$s</string>
     <!-- The same a day away or more. %1$s is a day and a time, as "Mon 28 Dec, 07:00". -->
     <string name="alarms_rings_at">Rings %1$s</string>
+    <!-- The button that takes the time chosen for an alarm. -->
     <string name="alarms_save">Save</string>
     <!-- The message after an alarm is deleted, with Undo. -->
     <string name="alarms_deleted">Alarm deleted</string>
@@ -100,7 +100,7 @@
     <!-- The sheet of stations: the heading over the stations that match what was typed. -->
     <string name="alarms_results">Search results</string>
     <!-- The sheet of stations, under "No favourites yet". -->
-    <string name="alarms_search_hint">Search for a station</string>
+    <string name="alarms_search_hint">Search for a station.</string>
 
     <!-- What stops alarms, or keeps them from being heard or seen: each on a card with the button
          that opens Android's setting for it. "Do Not Disturb" is the name of Android's feature. -->
@@ -163,5 +163,5 @@
     <string name="help_alarms_missed_title">If an alarm does not ring</string>
     <!-- Help: what no app can change, then where makers keep the setting that stops apps in the
          background. Samsung, Xiaomi, Huawei, OnePlus and Oppo are names and are not translated. -->
-    <string name="help_alarms_missed">Alarms cannot ring while the device is off, or after Force stop until you open RadioHz again. After a restart, this device\'s alarm sound rings until you unlock it.\n\nSome devices stop apps to save power. If alarms are late or do not ring, find RadioHz in the device\'s settings:\n\nSamsung: in Battery, add it to Never sleeping apps.\n\nXiaomi: in Apps, turn on Autostart, and set Battery saver to No restrictions.\n\nHuawei: in Battery, App launch, manage it manually and turn on all three switches.\n\nOnePlus and Oppo: in Battery, allow auto launch and background activity.</string>
+    <string name="help_alarms_missed">Alarms cannot ring while the device is off, or after Force stop until you open RadioHz again. After a restart, alarms use this device\'s alarm sound until you unlock it.\n\nSome devices stop apps to save power. If alarms are late or do not ring, find RadioHz in the device\'s settings:\n\nSamsung: in Battery, add it to Never sleeping apps.\n\nXiaomi: in Apps, turn on Autostart, and set Battery saver to No restrictions.\n\nHuawei: in Battery, App launch, manage it manually and turn on all three switches.\n\nOnePlus and Oppo: in Battery, allow auto launch and background activity.</string>
 </resources>

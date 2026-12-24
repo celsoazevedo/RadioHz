@@ -39,6 +39,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.time.DayOfWeek
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -173,6 +174,32 @@ class AlarmsInTheAppTest {
         compose.waitUntil(30_000) { shows("Your alarms cannot ring") }
     }
 
+    /** Off, an alarm that cannot ring is nothing to warn of; on again, it is. */
+    @Test
+    fun alarmsSwitchedOnThatCannotRingSaySo() {
+        graph.alarmControls.obstacles = setOf(AlarmObstacle.NotAllowed)
+        runBlocking { graph.alarms.save(alarm()) }
+        switchAlarms(on = false)
+        show()
+        assertEquals(false, shows("Your alarms cannot ring"))
+
+        switchAlarms(on = true)
+
+        compose.waitUntil(30_000) { shows("Your alarms cannot ring") }
+    }
+
+    @Test
+    fun whenAnAlarmRingsIsNotSaidAnyMoreOnceAlarmsAreOff() {
+        addAlarm()
+        chooseStation()
+        compose.waitUntil(5_000) { saysWhen() }
+
+        switchAlarms(on = false)
+        compose.waitForIdle()
+
+        assertEquals(false, saysWhen())
+    }
+
     /** What followed Save follows a new alarm: when it rings, in the snackbar. */
     @Test
     fun aNewAlarmAnotherTimeAndTheSwitchSayWhenItRings() {
@@ -305,6 +332,9 @@ class AlarmsInTheAppTest {
 
     private fun alarm(days: Set<DayOfWeek> = emptySet()) =
         Alarm(stationId = station.id, hour = 7, minute = 0, days = days)
+
+    /** The Alarms switch in Settings. */
+    private fun switchAlarms(on: Boolean) = graph.settings.settings.update { it.copy(alarms = on) }
 
     private fun show() {
         compose.setContent { RadioHzApp(graph, asked) }

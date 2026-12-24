@@ -28,7 +28,11 @@
     <string name="playback_keep_trying_until_stopped">Пока вы не остановите</string>
     <string name="playback_keep_trying_until_stopped_detail">Через 2 минуты попытки продолжаются, только когда устройство не в спящем режиме, чтобы экономить заряд.</string>
     <string name="settings_start_page">Начальная страница</string>
+    <string name="settings_alarms_note">Если выключено, будильники сохраняются, но не звонят.</string>
     <string name="settings_alarms_tab">Вкладка \"Будильники\"</string>
+    <string name="settings_alarms_tab_note">Если выключено, открывайте \"Будильники\" из меню.</string>
+    <string name="settings_alarm_defaults">Настройки новых будильников</string>
+    <string name="settings_alarm_defaults_summary">Что задано в новом будильнике</string>
     <string name="settings_start_page_automatic">Автоматически · %1$s</string>
     <string name="start_page_automatic">Автоматически</string>
     <string name="start_page_automatic_detail">Избранное, если оно есть, иначе Станции</string>

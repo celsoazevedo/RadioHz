@@ -403,6 +403,51 @@ class AlarmsTest {
         assertFalse(stored().on)
     }
 
+    /** Its snooze ends as Stop ends a ring: one for once is over, and the count starts again. */
+    @Test
+    fun alarmsSwitchedOffEndASnooze() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        for (days in listOf(emptySet(), DayOfWeek.entries.toSet())) {
+            now = seven.minusHours(1).atZone(zone).toInstant()
+            table.current.value = emptyList()
+            rig.runUntil { plan().times.isEmpty() }
+            save(alarm(days).copy(snoozeLimit = 1))
+            ringAtSeven()
+            alarms.snooze()
+            ends()
+            assertEquals(1, stored().snoozes)
+
+            now += Duration.ofMinutes(5)
+            on.value = false
+            rig.runUntil { plan().times.isEmpty() && plan().untold.isEmpty() }
+            assertNull(stored().snoozedUntil)
+            assertEquals(0, stored().snoozes)
+            assertEquals(days.isNotEmpty(), stored().on)
+
+            now += Duration.ofHours(12)
+            on.value = true
+            val next = listOfNotNull(seven.plusDays(1).takeIf { days.isNotEmpty() })
+            rig.runUntil { plan().times.size == next.size }
+            assertEquals(next, set())
+        }
+    }
+
+    /** As after a restart or a new clock, which work it all out again. */
+    @Test
+    fun aCheckWhileAlarmsAreOffSetsNone() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        save(alarm())
+        on.value = false
+        rig.runUntil { plan().times.isEmpty() }
+
+        var checked = false
+        alarms.check(clockSet = true) { checked = true }
+        rig.runUntil { checked }
+
+        assertEquals(emptyList<LocalDateTime>(), set())
+        assertTrue(stored().on)
+    }
+
     /** The player shows such a station as connecting until Keep trying for has run out. */
     @Test
     fun thePhonesSoundComesSoonerForAStationWhoseTriesFail() {

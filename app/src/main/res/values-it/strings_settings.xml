@@ -30,7 +30,11 @@
     <string name="playback_keep_trying_until_stopped">Fino all\'interruzione</string>
     <string name="playback_keep_trying_until_stopped_detail">Dopo 2 minuti riprova solo mentre il dispositivo è attivo, per risparmiare batteria.</string>
     <string name="settings_start_page">Pagina iniziale</string>
+    <string name="settings_alarms_note">Se disattivate, le sveglie vengono conservate ma non suonano.</string>
     <string name="settings_alarms_tab">Scheda Sveglie</string>
+    <string name="settings_alarms_tab_note">Se disattivata, apra Sveglie dal menu.</string>
+    <string name="settings_alarm_defaults">Valori predefiniti sveglie</string>
+    <string name="settings_alarm_defaults_summary">Scelte iniziali delle nuove sveglie</string>
     <string name="settings_start_page_automatic">Automatica · %1$s</string>
     <string name="start_page_automatic">Automatica</string>
     <string name="start_page_automatic_detail">Preferiti se ce ne sono, altrimenti Stazioni</string>

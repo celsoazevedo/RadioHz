@@ -104,16 +104,16 @@ With no alarm to take a station from, Save opens [the sheet of stations](#the-sh
 2. Beside it, Material's own switch between its clock and typing, a keyboard or a clock.
 3. Material's clock (`TimePicker`), following the device's 12 or 24-hour setting: a tap or a drag chooses the hour, then the minutes. A tap chooses every fifth minute, a drag any.
 
-The window opens with the clock. Typing puts Material's time input in its place, as the sleep timer's At a time has ([player.md](player.md#the-sleep-timer)). It comes without the keyboard, and with the minutes chosen, so that touching the hour chooses it: Material's hour field moves on to the minutes when it is touched while chosen. While what is typed is not a time, such as 25 for the hour, Save is unavailable: the time input shows the error. A window under 600 dp tall, as a phone held sideways, has no room for the clock: it has the time input alone, and no switch.
+The window opens with the clock. Typing puts Material's time input in its place, as the sleep timer's At a time has ([player.md](player.md#the-sleep-timer)). It comes without the keyboard, and with the minutes chosen, so that touching the hour chooses it: Material's hour field moves on to the minutes when it is touched while chosen. While what is typed is not a time, such as 25 for the hour, Save is unavailable: the time input shows the error. Back on the clock, the last time that was one is chosen. Where the clock has no room there is the time input alone, and no switch: in a window under 600 dp tall, as a phone held sideways, and, with 12-hour times, in one under 360 dp wide or with text over 130%, where AM and PM would not fit beside the time or hold their text.
 
 ### After an alarm is set
 
 After an alarm is added, given a new time or turned on, on whichever page shows:
 
 1. Any permission needed is asked for ([Permissions](#permissions)).
-2. The snackbar says when it rings: "Alarm rings in 7 hrs, 12 mins", or "Alarm set for Mon 28 Dec, 07:00" a day away or more. It goes as soon as the alarm is turned off or its days change. If alarms are still not allowed, "Your alarms cannot ring" takes its place, so that the app never promises an alarm that will not come.
+2. The snackbar says when it rings: "Alarm rings in 7 hrs, 12 mins", or "Alarm set for Mon 28 Dec, 07:00" a day away or more. It goes as soon as the alarm is turned off, its days change, or alarms are switched off in Settings. If alarms are still not allowed, "Your alarms cannot ring" takes its place, so that the app never promises an alarm that will not come.
 
-A window or a page still takes taps as it leaves the screen, so a second tap does nothing: Save adds one alarm, and a station tapped twice is chosen once. The window for a permission comes 400 ms after what it follows, so that a second tap neither refuses it nor answers it unread.
+A window or a page still takes taps as it leaves the screen, so a second tap does nothing: Save adds one alarm, and a station tapped twice is chosen once. Nor does it on a card or a row: what opens or closes in it takes no tap until it is still, so that a double tap opens the card and changes nothing in it. The window for a permission comes 400 ms after what it follows, so that a second tap neither refuses it nor answers it unread.
 
 ### The sheet of stations
 
@@ -121,7 +121,7 @@ A sheet over the page of alarms, which stays in sight above it, dimmed, so that 
 
 Under the title is a search bar. Without a search it lists the favourites, in Your order, and the stations the user added, by name. What is typed keeps those whose names hold it, and, from as many characters as Stations' own search needs, adds "Search results", what the directories find under the same rules ([data.md](../data.md#search)). Each station is a radio button, on for the one chosen so far, on plain rows as the choices of Stations' filters are. A tap chooses, closes the sheet and plays nothing. While it slides away, a tap on another station does nothing. The sheet takes its whole height however few the stations, so that the keyboard rising moves nothing.
 
-Without favourites, stations of the user's own or a search: "No favourites yet", "Search for a station". A search still loading, finding nothing or failing says so under its heading, as Stations does.
+Without favourites, stations of the user's own or a search: "No favourites yet", "Search for a station." A search about to start or still loading, finding nothing or failing says so under its heading, as Stations does.
 
 ## Permissions
 
@@ -135,7 +135,7 @@ Each is asked for only when it is needed, after a window that says why in a few 
 
 The two that an alarm can ring without are asked for once, after the first alarm; the page of alarms says what is missing from then on.
 
-**At each opening of the app**, not at a rotation, when an alarm is on and alarms are not allowed to ring: the snackbar says "Your alarms cannot ring", with **Allow**, which asks for the permission. The same is checked after an import, and after Undo puts an alarm back. Not over the page of alarms, which has a card for it. Only this one is said so, as it is the only one that stops every alarm.
+**At each opening of the app**, not at a rotation, when an alarm is on and alarms are not allowed to ring: the snackbar says "Your alarms cannot ring", with **Allow**, which asks for the permission. The same is checked after an import, after Undo puts an alarm back, and as alarms are switched on in Settings. Not over the page of alarms, which has a card for it. Only this one is said so, as it is the only one that stops every alarm.
 
 ## What is in the way
 
@@ -192,7 +192,7 @@ While the device is in use Android shows the alarm's notification at the top of 
 | Window | What changes |
 |---|---|
 | All | Alarms are one column across the page, as Settings' pages are. The sheet of stations is at most 640 dp wide, as every sheet. The day buttons are no further apart than on a phone |
-| Under 600 dp tall, for the time window | The time is typed; there is no clock |
+| Under 600 dp tall, for the time window; with 12-hour times, also under 360 dp wide or with text over 130% | The time is typed; there is no clock |
 | Short, for the ringing page (under 480 dp tall and wider than tall) | Snooze and Stop beside the time and the station's card, each side scrolling when it does not fit, with the sky and no sun, moon or cloud |
 
 ## Accessibility

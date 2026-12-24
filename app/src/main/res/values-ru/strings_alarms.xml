@@ -5,6 +5,7 @@
     <string name="alarms_add">Добавить будильник</string>
     <string name="alarms_edit">Изменить будильник</string>
     <string name="alarms_empty">Будильников пока нет</string>
+    <string name="alarms_empty_detail">Просыпайтесь под радиостанцию.</string>
     <string name="alarms_unread">Не удалось загрузить будильники</string>
     <string name="alarms_next_in">Следующий будильник через %1$s</string>
     <string name="alarms_next_at">Следующий будильник: %1$s</string>
@@ -18,11 +19,15 @@
     <string name="alarms_weekends">Выходные</string>
     <string name="alarms_every_day">Каждый день</string>
     <string name="alarms_once">Один раз</string>
+    <string name="alarms_once_today">Сегодня</string>
+    <string name="alarms_once_tomorrow">Завтра</string>
 
     <string name="alarms_alarm">Будильник</string>
     <string name="alarms_station">Станция</string>
+    <string name="alarms_station_for">Станция на %1$s</string>
     <string name="alarms_choose">Выбрать</string>
     <string name="alarms_snooze">Отложить</string>
+    <string name="alarms_snooze_limit">Лимит откладываний</string>
     <string name="alarms_snooze_once">Один раз</string>
     <plurals name="alarms_snooze_times">
         <item quantity="one">%1$s раз</item>
@@ -34,22 +39,43 @@
     <string name="alarms_rise">Нарастание громкости</string>
     <string name="alarms_rise_off">Выключено</string>
     <string name="alarms_play_for">Длительность воспроизведения</string>
+    <string name="alarms_play_until_stopped">До остановки</string>
     <string name="alarms_vibrate">Вибрация</string>
     <string name="alarms_try">Проверить</string>
+    <string name="alarms_trying">Зазвонит через 1 минуту. Можно выключить экран.</string>
+    <string name="alarms_rings_in">Зазвонит через %1$s</string>
+    <string name="alarms_rings_at">Зазвонит %1$s</string>
     <string name="alarms_save">Сохранить</string>
     <string name="alarms_deleted">Будильник удален</string>
+    <string name="alarms_saved_in">Будильник зазвонит через %1$s</string>
     <string name="alarms_saved_at">Будильник установлен на %1$s</string>
     <string name="alarms_results">Результаты поиска</string>
+    <string name="alarms_search_hint">Найдите станцию.</string>
 
+    <string name="alarms_not_allowed">Будильники не смогут звонить, пока вы их не разрешите.</string>
     <string name="alarms_allow">Разрешить</string>
+    <string name="alarms_do_not_disturb">Режим \"Не беспокоить\" отключает звук будильников.</string>
+    <string name="alarms_low_volume">Громкость будильника очень низкая.</string>
     <string name="alarms_change_volume">Изменить громкость</string>
+    <string name="alarms_paused">Если не открывать RadioHz несколько месяцев, Android отключит его будильники. Чтобы этого не произошло, отключите настройку для неиспользуемых приложений.</string>
+    <string name="alarms_no_notifications">Уведомления выключены, поэтому будильники не появятся на заблокированном экране.</string>
+    <string name="alarms_no_full_screen">Чтобы будильники появлялись на заблокированном экране, разрешите полноэкранные уведомления.</string>
     <string name="alarms_open_settings">Открыть настройки</string>
     <string name="alarms_cannot_ring">Ваши будильники не могут звонить</string>
 
     <string name="alarms_allow_title">Разрешите будильники</string>
+    <string name="alarms_allow_text">Без этого будильники не смогут звонить.\n\nНа следующем экране включите \"Разрешить установку будильников и напоминаний\".</string>
     <string name="alarms_notifications_title">Разрешите уведомления</string>
+    <string name="alarms_notifications_text">Уведомления позволяют отложить или остановить будильник.</string>
+    <string name="alarms_full_screen_title">Будильники на заблокированном экране</string>
+    <string name="alarms_full_screen_text">Откладывайте или останавливайте будильник без разблокировки.\n\nНа следующем экране включите \"Разрешить этому приложению отправлять уведомления в полноэкранном режиме\".</string>
     <string name="alarms_continue">Продолжить</string>
 
+    <string name="alarms_trial">Проверка будильника</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Сдвиньте, чтобы остановить</string>
+    <string name="alarms_let_go">Отпустите, чтобы остановить</string>
+    <string name="alarms_tap_again">Нажмите еще раз, чтобы остановить</string>
     <string name="alarms_keep_listening">Слушать дальше</string>
     <string name="alarms_could_not_play">Не удалось воспроизвести %1$s</string>
     <string name="alarms_device_sound">Вместо этого играет сигнал будильника</string>
@@ -62,5 +88,7 @@
     </plurals>
 
     <string name="help_alarms_title">Будильники</string>
+    <string name="help_alarms">Просыпайтесь под радиостанцию. Чтобы добавить будильник, выберите \"Будильники\" в меню или \"Установить будильник\" в меню станции.\n\nБудильники звонят на громкости будильника, даже при выключенном экране. Они останавливают то, что играет. Запись другой станции завершается, а ее файл сохраняется. Если станция не играет, вместо нее звучит сигнал будильника этого устройства.\n\nЧтобы проверить будильник, используйте \"Проверить\".</string>
     <string name="help_alarms_missed_title">Если будильник не звонит</string>
+    <string name="help_alarms_missed">Будильники не могут звонить, пока устройство выключено, а после нажатия \"Остановить\" в настройках приложения - пока вы снова не откроете RadioHz. После перезагрузки, пока вы не разблокируете устройство, будильники используют его собственный сигнал.\n\nНекоторые устройства останавливают приложения для экономии заряда. Если будильники опаздывают или не звонят, найдите RadioHz в настройках устройства:\n\nSamsung: в разделе \"Батарея\" добавьте его в список приложений, никогда не переходящих в спящий режим.\n\nXiaomi: в разделе \"Приложения\" включите \"Автозапуск\", а в пункте \"Контроль активности\" выберите \"Нет ограничений\".\n\nHuawei: в разделе \"Батарея\", \"Запуск приложений\" выберите управление вручную и включите все три переключателя.\n\nOnePlus и Oppo: в разделе \"Батарея\" разрешите автозапуск и работу в фоновом режиме.</string>
 </resources>

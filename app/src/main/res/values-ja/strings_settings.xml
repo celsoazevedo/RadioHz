@@ -28,7 +28,11 @@
     <string name="playback_keep_trying_until_stopped">停止するまで</string>
     <string name="playback_keep_trying_until_stopped_detail">2分後は、電池を節約するため、デバイスが起動している間だけ再接続します。</string>
     <string name="settings_start_page">開始ページ</string>
+    <string name="settings_alarms_note">オフにすると、アラームは保持されますが鳴りません。</string>
     <string name="settings_alarms_tab">アラームタブ</string>
+    <string name="settings_alarms_tab_note">オフの場合は、メニューから「アラーム」を開きます。</string>
+    <string name="settings_alarm_defaults">アラームのデフォルト設定</string>
+    <string name="settings_alarm_defaults_summary">新しいアラームの初期設定</string>
     <string name="settings_start_page_automatic">自動 · %1$s</string>
     <string name="start_page_automatic">自動</string>
     <string name="start_page_automatic_detail">お気に入りがあればお気に入り、なければ放送局</string>

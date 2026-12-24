@@ -1,5 +1,7 @@
 package com.celsoazevedo.radiohz.ui.alarms
 
+import android.content.Context
+import android.provider.Settings
 import android.view.accessibility.AccessibilityNodeInfo.ACTION_COLLAPSE
 import android.view.accessibility.AccessibilityNodeInfo.ACTION_EXPAND
 import androidx.compose.material3.SnackbarHostState
@@ -7,13 +9,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -31,12 +37,14 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.SavedStateHandle
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.AlarmRepository
 import com.celsoazevedo.radiohz.data.model.Alarm
@@ -97,7 +105,6 @@ class AlarmsScreenTest {
             DayOfWeek.FRIDAY,
         )
 
-    /** The time typed, the rest as the alarm saved last has it, though that one is off. */
     /** Its time, days and station come from the last alarm, the rest from Settings. */
     @Test
     fun addAlarmStartsFromTheAlarmSavedLastAndRingsAsSettingsSay() {
@@ -184,6 +191,29 @@ class AlarmsScreenTest {
 
         assertEquals(found.id, stored().single().stationId)
         compose.onAllNodes(isDialog()).assertCountEquals(0)
+    }
+
+    /** Typing goes on for a while before a search starts, when nothing is known to be missing. */
+    @Test
+    fun noStationIsSaidToBeMissingBeforeTheSearch() {
+        graph.stations.setList(
+            checkNotNull(searchFor("Riverside", SearchFilters())),
+            ListState.Empty,
+        )
+        save(alarm(7))
+        show()
+        tap(hasText("07:00"))
+        tap(hasText(jazz.name) and hasText("Station"))
+        val none = hasText("No stations found") and inWindow
+
+        compose.mainClock.autoAdvance = false
+        compose.onNode(hasSetTextAction() and inWindow).performTextInput("Riverside")
+        repeat(10) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.onAllNodes(none).assertCountEquals(0)
+        }
+        compose.mainClock.autoAdvance = true
+        compose.waitUntil(5_000) { compose.onAllNodes(none).fetchSemanticsNodes().size == 1 }
     }
 
     /** The sheet is named by the alarm's time, and each station is a radio button. */
@@ -280,6 +310,122 @@ class AlarmsScreenTest {
         compose.onAllNodes(rings).assertCountEquals(0)
         type("25", "08")
         compose.onAllNodes(rings).assertCountEquals(1)
+    }
+
+    /** The clock shows the last time that was one, and Save takes it. */
+    @Test
+    fun theClockAfterAMistypedHourHasATimeToSave() {
+        save(alarm(7))
+        show()
+        tap(hasText("07:00"))
+        tap(hasText("07:00"))
+        type("07", "25")
+        compose.onNode(hasText("Save") and inWindow).assertIsNotEnabled()
+
+        compose.onNodeWithContentDescription("Switch to", substring = true).performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Rings in", substring = true).assertIsDisplayed()
+        tapInWindow("Save")
+        assertEquals(1, stored().size)
+        compose.onAllNodes(isDialog()).assertCountEquals(0)
+    }
+
+    /** Material's own AM and PM are too small a target. */
+    @Test fun theClockWithTwelveHourTimesCanBeTappedAndRead() = twelveHours(clock = true)
+
+    @Test
+    @Config(qualifiers = "+w360dp-h740dp", fontScale = 1.3f)
+    fun theClockWithTwelveHourTimesFitsANarrowPhone() = twelveHours(clock = true)
+
+    /** Where AM and PM would not fit, the time is typed. */
+    @Test
+    @Config(qualifiers = "+w320dp-h640dp")
+    fun theNarrowestPhoneTypesTwelveHourTimes() = twelveHours(clock = false)
+
+    @Test @Config(fontScale = 2f) fun largeTextTypesTwelveHourTimes() = twelveHours(clock = false)
+
+    private fun twelveHours(clock: Boolean) {
+        Settings.System.putString(
+            ApplicationProvider.getApplicationContext<Context>().contentResolver,
+            Settings.System.TIME_12_24,
+            "12",
+        )
+        save(alarm(7))
+        show(station = jazz.id)
+
+        compose
+            .onAllNodes(hasContentDescription("Switch to text", substring = true))
+            .assertCountEquals(if (clock) 1 else 0)
+        compose.assertAccessible()
+        compose.onNode(hasText("p.m.") and hasClickAction() and inWindow).performClick()
+        tapInWindow("Save")
+        assertEquals(19, stored().last().hour)
+    }
+
+    /**
+     * The second tap of a double tap lands on what has come under the finger, not yet seen: the
+     * days of the card it opens, or, as another closes above it, Vibrate and Delete.
+     */
+    @Test
+    fun aDoubleTapOnACardChangesNothingInIt() {
+        listOf(7, 9, 11).forEach { save(alarm(it)) }
+        show()
+        val before = stored()
+        for (open in listOf(false, true)) {
+            for (at in listOf(0.2f, 0.5f, 0.8f)) {
+                for (apart in listOf(96L, 144L, 200L, 300L)) {
+                    if (open) tap(hasText("07:00"))
+                    val card = compose.onNode(hasText("09:00") and hasClickAction()).bounds()
+                    val finger = Offset(card.left + card.width * 0.2f, card.top + card.height * at)
+                    doubleTap(finger, apart)
+
+                    assertEquals("At $at, $apart ms apart, one open: $open", before, stored())
+                    // A second tap on the card's time asks for another, which changes nothing.
+                    if (compose.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty()) {
+                        tapInWindow("Cancel")
+                    }
+                    collapse(hasContentDescription("Alarm at", substring = true))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aDoubleTapOnAChoiceOnlyOpensIt() {
+        save(alarm(7))
+        show()
+        tap(hasText("07:00"))
+        val before = stored()
+        for ((open, tapped) in
+            listOf("Snooze" to "Play for", "Snooze" to "Snooze limit", "Play for" to "Snooze")) {
+            for (apart in listOf(96L, 144L, 200L, 300L)) {
+                tap(hasText(open))
+                val row = compose.onNode(hasText(tapped) and hasClickAction()).bounds()
+                doubleTap(row.center, apart)
+                assertEquals("$tapped, $apart ms apart", before, stored())
+                collapse(!hasContentDescription("Alarm at 07:00"))
+            }
+        }
+    }
+
+    private fun SemanticsNodeInteraction.bounds(): Rect = fetchSemanticsNode().boundsInRoot
+
+    private fun doubleTap(at: Offset, apartMillis: Long) {
+        compose.mainClock.autoAdvance = false
+        compose.onRoot().performTouchInput { click(at) }
+        compose.mainClock.advanceTimeBy(apartMillis)
+        compose.onRoot().performTouchInput { click(at) }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+    }
+
+    /** Closes the one of [what] that is open, if any. */
+    private fun collapse(what: SemanticsMatcher) {
+        val open =
+            compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse) and what)
+        if (open.fetchSemanticsNodes().isNotEmpty()) open[0].performClick()
+        compose.waitForIdle()
     }
 
     /** Held sideways, a phone has no room for the clock. */

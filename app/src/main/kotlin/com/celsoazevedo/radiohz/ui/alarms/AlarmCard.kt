@@ -35,6 +35,7 @@ import androidx.compose.material3.OutlinedIconToggleButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +50,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDown
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -191,6 +195,7 @@ private fun Room(
         }
         AnimatedVisibility(
             shown,
+            modifier = Modifier.pressedOnceStill(shown),
             enter = Motion.openInStep(inStep),
             exit = Motion.closeInStep,
         ) {
@@ -199,6 +204,21 @@ private fun Room(
     }
     SideEffect { drawn[0] = true }
 }
+
+/**
+ * Keeps presses from what is in a room until it has opened or closed ([room]): the second tap of a
+ * double tap would land on what came under the finger, unseen, as Delete. A drag still scrolls.
+ */
+private fun Modifier.pressedOnceStill(room: MutableTransitionState<Boolean>): Modifier =
+    pointerInput(room) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (!room.isIdle)
+                    event.changes.filter { it.changedToDown() }.forEach { it.consume() }
+            }
+        }
+    }
 
 /**
  * The card's top, the same closed and open but for its end: the [time], the station or, open, the
@@ -598,12 +618,11 @@ private fun AlarmChoices(
         }
     val intoView = remember { BringIntoViewRequester() }
     val first = remember { booleanArrayOf(true) }
+    // Not as another row is tapped before the rooms are still, which goes on resizing the card.
+    DisposableEffect(Unit) { onDispose { onResizing(false) } }
     LaunchedEffect(open) {
-        try {
-            snapshotFlow { rooms.all { it.isIdle } }.first { it }
-        } finally {
-            onResizing(false)
-        }
+        snapshotFlow { rooms.all { it.isIdle } }.first { it }
+        onResizing(false)
         if (open != null && !first[0]) intoView.bringIntoView()
         first[0] = false
     }
@@ -633,6 +652,7 @@ private fun AlarmChoices(
                     }
                     AnimatedVisibility(
                         rooms[index],
+                        modifier = Modifier.pressedOnceStill(rooms[index]),
                         enter = Motion.openInStep(true),
                         exit = Motion.closeInStep,
                     ) {

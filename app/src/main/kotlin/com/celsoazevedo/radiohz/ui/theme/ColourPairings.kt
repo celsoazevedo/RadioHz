@@ -176,7 +176,8 @@ internal val ColourPairings: List<ColourPairing> =
             "outline of a switch that is off in a group, and the edge of a theme swatch (shapes)",
             SHAPE_CONTRAST,
             { it.outline },
-            listOf { it.surfaceContainer },
+            // An alarm's open card and a window are a step above a group's item.
+            listOf({ it.surfaceContainer }, { it.surfaceContainerHigh }),
         ),
     )
 

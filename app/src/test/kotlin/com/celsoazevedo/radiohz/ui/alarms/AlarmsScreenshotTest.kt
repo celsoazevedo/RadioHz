@@ -130,6 +130,17 @@ class AlarmsScreenshotTest {
         captureScreenRoboImage("alarms/open_time.png")
     }
 
+    /** The least room 12-hour times have the clock in, with AM and PM beside the hour. */
+    @Test
+    @Config(qualifiers = "en-rUS-w360dp-h740dp", fontScale = 1.3f)
+    fun timeWindowTwelveHours() {
+        showOpen()
+        compose.onNode(hasText("7:00", substring = true) and hasClickAction()).performClick()
+        compose.waitForIdle()
+        captureScreenRoboImage("alarms/open_time_360_130.png")
+        compose.assertNoTextCutOff()
+    }
+
     /** The narrowest phone, with 12-hour times and large text: the hour, the minute, AM and PM. */
     @Test
     @Config(qualifiers = "en-rUS-w320dp-h640dp", fontScale = 2f)
