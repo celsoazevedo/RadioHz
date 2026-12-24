@@ -30,7 +30,7 @@ There is no search on this page.
 | Menu › Select | Starts selecting, with this station selected ([Selecting](#selecting)) |
 | Menu › Play | Plays the station, as a tap does |
 | Menu › Edit station | Opens the page that edits the station, as Now playing's Menu › Edit station does: the form of a station the user added, or the Edit station page of one from radio-browser or the Icecast directory ([player.md](player.md#actions)). Its icon is `ic_edit` |
-| Menu › Set alarm | Asks for the time of an alarm with the station, on the page of alarms ([alarms.md](alarms.md#add-alarm-and-set-alarm)). Its icon is `ic_alarm` |
+| Menu › Set alarm | Asks for the time of an alarm with the station, on the page of alarms ([alarms.md](alarms.md#add-alarm-and-set-alarm)). Not there while Alarms is off in Settings. Its icon is `ic_alarm` |
 | Menu › Remove from favourites | Asks first, as the heart does, then removes it, with Undo |
 | Menu › Reorder | Puts the page in reorder mode ([Reorder mode](#reorder-mode)) |
 | Done or Back (reorder mode) | Finishes reorder mode; the order made so far is kept. Only a second Back leaves the page |

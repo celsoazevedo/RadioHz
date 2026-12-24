@@ -174,15 +174,6 @@ fun SettingsScreen(
                     }
                 }
                 item {
-                    SwitchRow(
-                        label = stringResource(R.string.settings_alarms_tab),
-                        checked = features.alarms,
-                        onCheckedChange = model::setAlarmsTab,
-                        description = stringResource(R.string.settings_alarms_tab_note),
-                        icon = R.drawable.ic_alarm,
-                    )
-                }
-                item {
                     OptionRow(
                         R.string.settings_sources,
                         stringResource(R.string.settings_sources_summary),
@@ -269,6 +260,38 @@ fun SettingsScreen(
                         supportingChanges = true,
                         modifier = Modifier.semantics { if (!any) disabled() },
                     )
+                }
+            }
+
+            Group(heading = stringResource(R.string.alarms_title)) {
+                item {
+                    SwitchRow(
+                        label = stringResource(R.string.alarms_title),
+                        checked = settings.alarms,
+                        onCheckedChange = model::setAlarms,
+                        description = stringResource(R.string.settings_alarms_note),
+                        icon = R.drawable.ic_alarm,
+                    )
+                }
+                // Neither means anything while there are no alarms.
+                item(visible = settings.alarms) {
+                    SwitchRow(
+                        label = stringResource(R.string.settings_alarms_tab),
+                        checked = features.alarmsTab,
+                        onCheckedChange = model::setAlarmsTab,
+                        description = stringResource(R.string.settings_alarms_tab_note),
+                        icon = R.drawable.ic_bottom_navigation,
+                    )
+                }
+                item(visible = settings.alarms) {
+                    OptionRow(
+                        R.string.settings_alarm_defaults,
+                        stringResource(R.string.settings_alarm_defaults_summary),
+                        R.drawable.ic_instant_mix,
+                        changes = false,
+                    ) {
+                        navigator.navigate(Destination.AlarmDefaults)
+                    }
                 }
             }
 

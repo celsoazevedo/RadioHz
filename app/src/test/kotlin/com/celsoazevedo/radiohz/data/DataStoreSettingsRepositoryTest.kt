@@ -11,6 +11,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.AlarmChoices
 import com.celsoazevedo.radiohz.data.model.BufferBeforePlaying
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.Country
@@ -108,7 +110,10 @@ class DataStoreSettingsRepositoryTest {
                 history = false,
                 recording = false,
                 continueAfterPause = true,
+                alarms = false,
                 alarmsTab = false,
+                newAlarms =
+                    AlarmChoices(15, snoozeLimit = null, 0, playMinutes = 120, vibrate = true),
                 startPage = StartPage.Favourites,
                 keepHistory = KeepFor.OneYear,
                 keepRecordings = KeepFor.SixMonths,
@@ -139,7 +144,13 @@ class DataStoreSettingsRepositoryTest {
                 "favourites_view" to "grid",
                 "history" to false,
                 "recording" to false,
+                "alarms" to false,
                 "alarms_tab" to false,
+                "alarm_snooze_minutes" to 15,
+                "alarm_snooze_limit" to 0,
+                "alarm_rise_seconds" to 0,
+                "alarm_play_minutes" to 120,
+                "alarm_vibrate" to true,
                 "continue_after_pause" to true,
                 "start_page" to "favourites",
                 "keep_history" to "one_year",
@@ -256,6 +267,24 @@ class DataStoreSettingsRepositoryTest {
             assertEquals(string, stored("keep_trying"))
             assertEquals(keepTrying, repository().settings.first().keepTrying)
         }
+    }
+
+    /** Each choice of a new alarm, the two endless ones too; one not offered is the default. */
+    @Test
+    fun whatANewAlarmStartsWithIsReadBackAsChosen() = runTest {
+        assertEquals(AlarmChoices(5, null, 30, 30, false), repository().settings.first().newAlarms)
+        val offered =
+            Alarm.SNOOZES.map { AlarmChoices(snoozeMinutes = it) } +
+                Alarm.SNOOZE_LIMITS.map { AlarmChoices(snoozeLimit = it) } +
+                Alarm.RISES.map { AlarmChoices(riseSeconds = it) } +
+                Alarm.LENGTHS.map { AlarmChoices(playMinutes = it) }
+        for (choices in offered) {
+            repository().update { it.copy(newAlarms = choices) }
+            assertEquals(choices, repository().settings.first().newAlarms)
+        }
+
+        repository().update { it.copy(newAlarms = AlarmChoices(7, 2, 45, 31, vibrate = true)) }
+        assertEquals(AlarmChoices(vibrate = true), repository().settings.first().newAlarms)
     }
 
     /** docs/settings.md: the bitrates offered, and the defaults, Opus 128 and AAC 96 kbit/s. */

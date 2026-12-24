@@ -45,7 +45,7 @@ internal class AlarmNotifications(private val context: Context) {
             .setContentTitle(title)
             .setContentText(
                 if (ringing?.phoneSound == true && ringing.station != null) {
-                    context.getString(R.string.playback_alarm_phone_sound, ringing.station.name)
+                    context.getString(R.string.alarms_could_not_play, ringing.station.name)
                 } else {
                     ringing?.station?.name
                 },

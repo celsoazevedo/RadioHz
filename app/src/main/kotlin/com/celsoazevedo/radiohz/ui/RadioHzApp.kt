@@ -97,6 +97,7 @@ import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.SongState
 import com.celsoazevedo.radiohz.ui.alarms.AlarmsFrame
 import com.celsoazevedo.radiohz.ui.alarms.AlarmsFrameViewModel
+import com.celsoazevedo.radiohz.ui.alarms.AlarmsShortcut
 import com.celsoazevedo.radiohz.ui.alarms.LocalAlarmsFrame
 import com.celsoazevedo.radiohz.ui.alarms.RingingBar
 import com.celsoazevedo.radiohz.ui.alarms.alarmsEntries
@@ -282,10 +283,10 @@ fun appEntries(graph: AppGraph, navigator: Navigator): (NavKey) -> NavEntry<NavK
  * The frame: the tabs in a bottom bar or a rail, the pages, the mini player or the Now playing
  * pane, the player's messages and the app menu, laid out for the window (docs/design-system.md,
  * adaptive layout). Exit goes through [LocalPlayerActions], which asks first while recording. The
- * tabs follow the History, Recording and Alarms tab switches, [features], which every page reads as
- * [LocalFeatures]; the app opens on [startTab], unless it brings back the pages it had. Each value
- * of [showAlarms] opens Alarms, or leaves or brings up an alarm's form that is open. A ringing
- * alarm shows over all of it ([RingingBar]).
+ * tabs follow the History, Recording, Alarms and Alarms tab switches, [features], which every page
+ * reads as [LocalFeatures]; the app opens on [startTab], unless it brings back the pages it had.
+ * Each value of [showAlarms] opens Alarms, while they are on, or leaves or brings up an alarm's
+ * form that is open. A ringing alarm shows over all of it ([RingingBar]).
  */
 @Composable
 private fun Frame(
@@ -302,12 +303,14 @@ private fun Frame(
         )
     // A tab switched off takes its pages with it: History's while neither of its parts is on, a
     // session's songs while History is off, as Listening is hidden, and a recording's details
-    // while Recording is off, as Recordings is. Alarms stays, as a page the menu opened.
+    // while Recording is off, as Recordings is. The pages of alarms go with Alarms, not with its
+    // tab, as the menu opens them too.
     LaunchedEffect(features) {
         backStack.removeAll {
             it is Destination.History && Tab.History !in features.tabs ||
                 it is Destination.Session && !features.history ||
-                it is Destination.RecordingDetails && !features.recording
+                it is Destination.RecordingDetails && !features.recording ||
+                (it == Destination.Alarms || it is Destination.SetAlarm) && !features.alarms
         }
     }
     val navigator = remember(backStack) { BackStackNavigator(backStack) }
@@ -372,8 +375,11 @@ private fun Frame(
     TransferMessages(graph.backup, snackbars)
     DatabaseResetMessage(graph.databaseReset, snackbars)
     LaunchedEffect(showAlarms, navigator) {
-        showAlarms.collect { navigator.navigate(Destination.Alarms) }
+        showAlarms.collect {
+            if (currentFeatures.alarms) navigator.navigate(Destination.Alarms)
+        }
     }
+    AlarmsShortcut(features.alarms)
     val alarmsFrame = viewModel {
         AlarmsFrameViewModel(graph.alarms, graph.alarmControls, graph.settings, graph.backup)
     }

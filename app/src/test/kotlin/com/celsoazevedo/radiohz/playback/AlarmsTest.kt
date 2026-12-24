@@ -19,6 +19,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -46,6 +47,8 @@ class AlarmsTest {
     private val rig = PlayerRig()
     private val station = rig.station("/missing.aac")
     private val table = FakeAlarmRepository(rig.stations)
+    /** Whether alarms are on in Settings. */
+    private val on = MutableStateFlow(true)
     private val zone = ZoneId.systemDefault()
     private val seven = SampleData.NOW.atZone(zone).toLocalDate().plusDays(1).atTime(7, 0)
     private var now: Instant = SampleData.NOW
@@ -61,6 +64,7 @@ class AlarmsTest {
         connect(
             AlarmSources(
                 table,
+                on,
                 rig.stations,
                 player = { rig.player },
                 playerIfBuilt = { rig.player },
@@ -355,6 +359,48 @@ class AlarmsTest {
         rig.runUntil { plan().guard == null }
 
         assertNull(alarms.ringing.value)
+    }
+
+    /**
+     * Alarms off in Settings: Android has none to deliver, and the alarm stays as it was, for when
+     * they are on again. What was set just before does not ring either.
+     */
+    @Test
+    fun alarmsSwitchedOffSetNoneAndComeBackAsTheyWere() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        save(alarm(setOf(seven.dayOfWeek)))
+        val fired = Fired(plan().times.single().alarm, seven.atZone(zone).toInstant())
+        val saved = stored()
+        alarms.tryIt(alarm())
+        assertEquals(2, set().size)
+
+        on.value = false
+        rig.runUntil { plan().times.isEmpty() }
+        assertEquals(emptyList<LocalDateTime>(), set())
+        assertEquals(saved, stored())
+        now = seven.atZone(zone).toInstant()
+        alarms.ring(fired)
+        rig.runUntil { alarms.ringing.value == null }
+        assertEquals(0, missed())
+
+        now += Duration.ofHours(1)
+        on.value = true
+        rig.runUntil { plan().times.isNotEmpty() }
+        assertEquals(listOf(seven.plusWeeks(1)), set())
+        assertEquals(0, missed())
+    }
+
+    /** As Stop ends it: an alarm for once is over with it. */
+    @Test
+    fun alarmsSwitchedOffEndTheOneThatRings() {
+        save(alarm())
+        ringAtSeven()
+
+        on.value = false
+        ends()
+
+        assertFalse(rig.player.wantsToPlay.value)
+        assertFalse(stored().on)
     }
 
     /** The player shows such a station as connecting until Keep trying for has run out. */

@@ -16,6 +16,7 @@ import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.image.OwnLogos
 import com.celsoazevedo.radiohz.data.image.TestImages
 import com.celsoazevedo.radiohz.data.image.isOwnLogo
+import com.celsoazevedo.radiohz.data.model.AlarmChoices
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.CountryChoice
@@ -246,7 +247,9 @@ class BackupAtScaleDeviceTest {
                 history = false,
                 recording = false,
                 continueAfterPause = true,
+                alarms = false,
                 alarmsTab = true,
+                newAlarms = AlarmChoices(20, 3, 300, playMinutes = null, vibrate = true),
                 startPage = StartPage.History,
                 keepHistory = KeepFor.OneMonth,
                 keepRecordings = KeepFor.OneYear,

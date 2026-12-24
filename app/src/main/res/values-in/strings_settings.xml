@@ -29,7 +29,6 @@
     <string name="playback_keep_trying_until_stopped_detail">Setelah 2 menit, aplikasi hanya mencoba saat perangkat aktif, untuk menghemat baterai.</string>
     <string name="settings_start_page">Halaman awal</string>
     <string name="settings_alarms_tab">Tab Alarm</string>
-    <string name="settings_alarms_tab_note">Menampilkan Alarm di samping tab lainnya. Aktif dengan sendirinya saat Anda membuat alarm pertama.</string>
     <string name="settings_start_page_automatic">Otomatis · %1$s</string>
     <string name="start_page_automatic">Otomatis</string>
     <string name="start_page_automatic_detail">Favorit jika Anda memilikinya, jika tidak Stasiun</string>

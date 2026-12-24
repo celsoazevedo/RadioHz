@@ -103,7 +103,7 @@ data class AlarmsFrameState(
 class AlarmsFrameViewModel(
     private val alarms: AlarmRepository,
     private val controls: AlarmControls,
-    settings: SettingsRepository,
+    private val settings: SettingsRepository,
     backup: BackupRepository,
 ) : ViewModel() {
     private val local = MutableStateFlow(AlarmsFrameState())
@@ -194,9 +194,15 @@ class AlarmsFrameViewModel(
         }
     }
 
-    /** Says that alarms cannot ring, when one is on and Android does not allow it. */
+    /**
+     * Says that alarms cannot ring, when one is on, alarms are on in Settings, and Android does not
+     * allow it.
+     */
     private suspend fun check() {
-        val on = readOrNull { alarms.alarms.first().any { it.alarm.on } } ?: return
+        val on =
+            readOrNull {
+                settings.settings.first().alarms && alarms.alarms.first().any { it.alarm.on }
+            } ?: return
         if (on && AlarmObstacle.NotAllowed in obstacles()) {
             local.update {
                 if (it.notice == null || it.notice is AlarmNotice.Set) {

@@ -43,8 +43,8 @@ internal fun weekDays(locale: Locale): List<DayOfWeek> {
 
 /**
  * The days an alarm rings on: "Every day", "Weekdays", "Weekends", by [locale]'s own weekend, or
- * their names, "Mon, Wed and Fri". With none it rings once: "Once, today" or "Once, tomorrow", by
- * when it rings [next] after [now], and "Once" while it is off, when [next] is null.
+ * their names, "Mon, Wed and Fri". With none it rings once: "Today" or "Tomorrow", by when it rings
+ * [next] after [now], and "Once" while it is off, when [next] is null.
  */
 internal fun daysText(
     resources: Resources,
@@ -132,7 +132,7 @@ internal fun timeText(
 internal fun snoozeText(resources: Resources, minutes: Int, width: FormatWidth): String =
     formatDuration(resources, minutes.minutes, width)
 
-/** A choice of Snooze at most: "Once", "3 times" or "No limit". */
+/** A choice of Snooze limit: "Once", "3 times" or "No limit". */
 internal fun snoozeLimitText(resources: Resources, limit: Int?): String =
     when (limit) {
         null -> resources.getString(R.string.alarms_snooze_no_limit)
@@ -150,7 +150,7 @@ internal fun riseText(resources: Resources, seconds: Int, width: FormatWidth): S
     if (seconds == 0) resources.getString(R.string.alarms_rise_off)
     else formatDuration(resources, seconds.seconds, width)
 
-/** A choice of Play for: "30 minutes" or "Until I stop it". */
+/** A choice of Play for: "30 minutes" or "Until stopped". */
 internal fun lengthText(resources: Resources, minutes: Int?, width: FormatWidth): String =
     if (minutes == null) resources.getString(R.string.alarms_play_until_stopped)
     else formatDuration(resources, minutes.minutes, width)

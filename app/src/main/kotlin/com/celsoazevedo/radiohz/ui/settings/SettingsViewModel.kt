@@ -63,9 +63,9 @@ sealed interface SettingsMessage {
 }
 
 /**
- * The logic of the Settings page: the History, Recording and Alarms tab switches, Keep history and
- * Start page, written at once, with what the Automatic start page gives by the [favourites]; what
- * the [player] offers for recordings, which the Recording options item sums up
+ * The logic of the Settings page: the History, Recording, Alarms and Alarms tab switches, Keep
+ * history and Start page, written at once, with what the Automatic start page gives by the
+ * [favourites]; what the [player] offers for recordings, which the Recording options item sums up
  * ([readRecordingOffers]); Delete recordings, which deletes every saved recording of [recordings]
  * through the [player], which owns the files and stops one that plays, keeping the recording in
  * progress; clearing the cache, which says when it deleted the [icecast] list; and the backup
@@ -125,6 +125,9 @@ class SettingsViewModel(
 
     /** The Recording switch: off, a recording in progress stops (the player sees to it). */
     fun setRecording(on: Boolean) = change { it.copy(recording = on) }
+
+    /** The Alarms switch: off, none rings, and the user's are kept (Alarms sees to it). */
+    fun setAlarms(on: Boolean) = change { it.copy(alarms = on) }
 
     /** The Alarms tab switch: the user's choice, which a first alarm then leaves as it is. */
     fun setAlarmsTab(on: Boolean) = change { it.copy(alarmsTab = on) }

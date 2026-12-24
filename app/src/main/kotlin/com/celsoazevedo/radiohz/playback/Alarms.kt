@@ -23,9 +23,11 @@ import java.time.temporal.ChronoUnit
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -57,6 +59,8 @@ private const val BROADCAST_MS = 8_000L
 /** What the alarms use of the rest of the app, each read on the main thread. */
 internal class AlarmSources(
     val alarms: AlarmRepository,
+    /** Whether alarms are on in Settings. */
+    val on: Flow<Boolean>,
     val stations: StationRepository,
     val player: () -> ExoRadioPlayer,
     /** The player if anything has used it yet. */
@@ -134,13 +138,20 @@ internal class Alarms(
     private val untouched = Runnable { stop() }
 
     /**
-     * Follows the alarms' table, at each start of the process and each change of an alarm, now that
-     * the app's data can be read. An alarm ringing since before then rings on.
+     * Follows the alarms' table and the switch in Settings, at each start of the process and each
+     * change of an alarm, now that the app's data can be read. An alarm ringing since before then
+     * rings on. Alarms switched off end the ringing as Stop does, and then none is set.
      */
     fun connect(sources: AlarmSources) {
         this.sources = sources
         sources.scope.launch {
-            sources.alarms.alarms.readAgainAfterStorageFailures().collect { follow(it) }
+            sources.toRing().readAgainAfterStorageFailures().collect { alarms ->
+                if (alarms == null) {
+                    scheduler.cancelTrial()
+                    stop()
+                }
+                follow(alarms.orEmpty())
+            }
         }
         ring?.let { it.job = sources.scope.launch { endOncePlayed(sources) } }
     }
@@ -165,10 +176,14 @@ internal class Alarms(
         }
     }
 
-    /** The user's alarms, or null when they cannot be read. */
+    /** The user's alarms, or null while alarms are off in Settings. */
+    private fun AlarmSources.toRing(): Flow<List<StationAlarm>?> =
+        combine(alarms.alarms, on) { alarms, on -> alarms.takeIf { on } }
+
+    /** The alarms to follow, none while they are off, or null when they cannot be read. */
     private suspend fun alarmsOf(sources: AlarmSources): List<StationAlarm>? =
         try {
-            sources.alarms.alarms.first()
+            sources.toRing().first().orEmpty()
         } catch (e: Exception) {
             if (!isStorageFailure(e)) throw e
             logStorageFailure(e)
@@ -341,7 +356,8 @@ internal class Alarms(
 
     /**
      * Reads the row of [next]'s station and starts its sound. An alarm deleted or turned off as its
-     * time came does not ring; one whose row cannot be read rings with the phone's alarm sound.
+     * time came, or with alarms off in Settings, does not ring; one whose row cannot be read rings
+     * with the phone's alarm sound.
      */
     private suspend fun sound(next: Ring, sources: AlarmSources) {
         var read = false
@@ -389,6 +405,7 @@ internal class Alarms(
 
     private suspend fun station(next: Ring, sources: AlarmSources): Station? {
         if (!next.trial) {
+            if (!sources.on.first()) return null
             return sources.alarms.alarm(next.alarm.id)?.takeIf { it.alarm.on }?.station
         }
         // Its row can go within the minute, as when the alarm is given another station.

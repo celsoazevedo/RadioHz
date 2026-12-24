@@ -77,6 +77,7 @@ import com.celsoazevedo.radiohz.ui.format.formatClock
 import com.celsoazevedo.radiohz.ui.format.formatDuration
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
 import com.celsoazevedo.radiohz.ui.navigation.Destination
+import com.celsoazevedo.radiohz.ui.navigation.LocalFeatures
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
@@ -150,10 +151,10 @@ internal fun SleepTimerSheetWhenOpen(
  * Material's drag handle. While the timer is [set], it shows the time left, when it stops while it
  * is [counting] (or that it holds), +5, +15 and +30 minutes, and Turn off, Change and Done;
  * otherwise, or after Change, the two ways to set it, After and At a time, with Start. Its choices
- * are kept across rotation, and after Android ends the process; under them all, Set alarm closes it
- * and asks for the time of an alarm with the station ([onSetAlarm]), for who falls asleep to it; it
- * starts at After, with the length the timer was last started with after a time chosen. [onClose]
- * closes it.
+ * are kept across rotation, and after Android ends the process; under them all, while alarms are
+ * on, Set alarm closes it and asks for the time of an alarm with the station ([onSetAlarm]), for
+ * who falls asleep to it; it starts at After, with the length the timer was last started with after
+ * a time chosen. [onClose] closes it.
  *
  * It keeps the room of the tallest of what it can show, laid out and not drawn, so that it never
  * changes height: Material's sheet follows a change of its content's height a frame late, which
@@ -227,7 +228,7 @@ private fun SleepTimerSheet(
                     }
                 }
             }
-            SetAlarm(onSetAlarm)
+            if (LocalFeatures.current.alarms) SetAlarm(onSetAlarm)
         }
     }
 }

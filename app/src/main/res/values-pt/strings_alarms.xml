@@ -5,7 +5,6 @@
     <string name="alarms_add">Adicionar alarme</string>
     <string name="alarms_edit">Editar alarme</string>
     <string name="alarms_empty">Ainda não há alarmes</string>
-    <string name="alarms_empty_detail">Acorde com uma estação à hora que escolher.</string>
     <string name="alarms_unread">Não foi possível carregar os alarmes</string>
     <string name="alarms_next_in">Próximo alarme daqui a %1$s</string>
     <string name="alarms_next_at">Próximo alarme: %1$s</string>
@@ -19,14 +18,11 @@
     <string name="alarms_weekends">Fins de semana</string>
     <string name="alarms_every_day">Todos os dias</string>
     <string name="alarms_once">Uma vez</string>
-    <string name="alarms_once_today">Uma vez, hoje</string>
-    <string name="alarms_once_tomorrow">Uma vez, amanhã</string>
 
     <string name="alarms_alarm">Alarme</string>
     <string name="alarms_station">Estação</string>
     <string name="alarms_choose">Escolher</string>
     <string name="alarms_snooze">Suspender</string>
-    <string name="alarms_snooze_limit">Suspender no máximo</string>
     <string name="alarms_snooze_once">Uma vez</string>
     <plurals name="alarms_snooze_times">
         <item quantity="one">%1$s vez</item>
@@ -37,37 +33,22 @@
     <string name="alarms_rise">O volume aumenta durante</string>
     <string name="alarms_rise_off">Desativado</string>
     <string name="alarms_play_for">Reproduzir durante</string>
-    <string name="alarms_play_until_stopped">Até eu parar</string>
     <string name="alarms_vibrate">Vibrar</string>
     <string name="alarms_try">Testar</string>
-    <string name="alarms_trying">O alarme toca daqui a 1 minuto. Pode desligar o ecrã.</string>
     <string name="alarms_save">Guardar</string>
     <string name="alarms_deleted">Alarme eliminado</string>
-    <string name="alarms_saved_in">Alarme definido. Toca daqui a %1$s.</string>
     <string name="alarms_saved_at">Alarme definido para %1$s</string>
     <string name="alarms_results">Resultados da pesquisa</string>
-    <string name="alarms_search_hint">Pesquise uma estação pelo nome.</string>
 
-    <string name="alarms_not_allowed">Os alarmes não vão tocar até os permitir nas definições do Android.</string>
     <string name="alarms_allow">Permitir</string>
-    <string name="alarms_do_not_disturb">O modo Não incomodar está agora a silenciar os alarmes. Pode permitir alarmes nas definições desse modo.</string>
-    <string name="alarms_low_volume">O volume do alarme está muito baixo, pelo que pode não o ouvir.</string>
     <string name="alarms_change_volume">Alterar volume</string>
-    <string name="alarms_paused">O Android desativa os alarmes de uma aplicação que não é aberta há alguns meses. Para manter os seus ativos, desative a definição para aplicações não utilizadas na página do RadioHz nas definições do Android.</string>
-    <string name="alarms_no_notifications">As notificações estão desativadas, pelo que um alarme a tocar não pode aparecer sobre o ecrã de bloqueio nem há aviso de um alarme perdido.</string>
-    <string name="alarms_no_full_screen">Um alarme a tocar não pode aparecer sobre o ecrã de bloqueio até permitir notificações em ecrã inteiro.</string>
     <string name="alarms_open_settings">Abrir definições</string>
     <string name="alarms_cannot_ring">Os seus alarmes não podem tocar</string>
 
     <string name="alarms_allow_title">Permitir alarmes</string>
-    <string name="alarms_allow_text">Para tocar à hora exata, o RadioHz precisa da autorização do Android para alarmes e lembretes.\n\nNo ecrã seguinte, ative Permitir alarmes e lembretes.</string>
     <string name="alarms_notifications_title">Permitir notificações</string>
-    <string name="alarms_notifications_text">Um alarme mostra uma notificação com Suspender e Parar. Para os poder utilizar, permita as notificações a seguir.</string>
-    <string name="alarms_full_screen_title">Mostrar alarmes sobre o ecrã de bloqueio</string>
-    <string name="alarms_full_screen_text">Um alarme a tocar pode aparecer sobre o ecrã de bloqueio, com Suspender e Parar.\n\nNo ecrã seguinte, ative Permitir notificações desta app em ecrã inteiro.</string>
     <string name="alarms_continue">Continuar</string>
 
-    <string name="alarms_trial">A testar o alarme</string>
     <string name="alarms_keep_listening">Continuar a ouvir</string>
     <string name="alarms_could_not_play">Não foi possível reproduzir %1$s</string>
     <string name="alarms_device_sound">Está a tocar o som de alarme em vez disso</string>
@@ -79,7 +60,5 @@
     </plurals>
 
     <string name="help_alarms_title">Alarmes</string>
-    <string name="help_alarms">Um alarme acorda-o com uma estação. Escolha Alarmes no menu, ou Definir alarme no menu de uma estação. Toca com o volume de alarme, mesmo com o ecrã desligado, e substitui o que estiver a ser reproduzido. Se outra estação estiver a ser gravada, essa gravação para e o respetivo ficheiro é mantido. Se a estação não for reproduzida, toca o som de alarme deste dispositivo. Use Testar para verificar um alarme antes de contar com ele.</string>
     <string name="help_alarms_missed_title">Se um alarme não tocar</string>
-    <string name="help_alarms_missed">Um alarme não pode tocar enquanto o dispositivo estiver desligado, nem depois de usar Forçar paragem, até abrir novamente o RadioHz. Após um reinício, toca o som de alarme deste dispositivo em vez da estação até desbloquear o dispositivo.\n\nAlguns fabricantes param aplicações em segundo plano para poupar energia. Se os seus alarmes se atrasarem ou não tocarem, procure o RadioHz nas definições do dispositivo:\n\nSamsung: em Bateria, adicione-o a Aplicações que nunca são colocadas em suspensão.\n\nXiaomi: em Aplicações, ative Arranque automático e defina Poupança de bateria como Sem restrições.\n\nHuawei: em Bateria, Iniciação de aplicações, faça a gestão manual e ative os três interruptores.\n\nOnePlus e Oppo: em Bateria, permita o arranque automático e a atividade em segundo plano.</string>
 </resources>

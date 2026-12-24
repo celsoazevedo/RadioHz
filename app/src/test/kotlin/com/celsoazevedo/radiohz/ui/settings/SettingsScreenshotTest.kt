@@ -138,6 +138,14 @@ class SettingsScreenshotTest {
         capture("settings_recording_200")
     }
 
+    /** The Alarms group, scrolled to. */
+    @Test
+    fun settingsAlarms() {
+        show(Destination.Settings)
+        compose.onNode(hasClickAction() and hasText("Import backup")).performScrollTo()
+        capture("settings_alarms")
+    }
+
     /** An export under way: how far it has gone, over its progress indicator. */
     @Test
     fun settingsExporting() {
@@ -405,6 +413,26 @@ class SettingsScreenshotTest {
     private fun showPlaybackWindow(row: String, style: SchemeStyle = SchemeStyle.Light) {
         show(Destination.Playback, style)
         compose.onNode(hasClickAction() and hasText(row)).performClick()
+    }
+
+    @Test
+    fun alarmDefaults() {
+        show(Destination.AlarmDefaults)
+        capture("alarm_defaults")
+    }
+
+    @Test
+    fun alarmDefaultsDark() {
+        graph.settings.settings.value = Settings(mode = Mode.Dark)
+        show(Destination.AlarmDefaults, SchemeStyle.Dark)
+        capture("alarm_defaults_dark")
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun alarmDefaultsLargeText() {
+        show(Destination.AlarmDefaults)
+        capture("alarm_defaults_200")
     }
 
     @Test

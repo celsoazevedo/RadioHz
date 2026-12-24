@@ -8,7 +8,6 @@
     <string name="playback_alarm_channel">المنبّهات</string>
     <string name="playback_alarm">منبّه</string>
     <string name="playback_alarm_at">منبّه: %1$s</string>
-    <string name="playback_alarm_phone_sound">تعذر تشغيل %1$s، لذلك يرنّ صوت المنبّه في هذا الجهاز.</string>
     <string name="playback_alarm_missed">منبّه فائت: %1$s</string>
     <string name="playback_alarm_snooze">غفوة</string>
     <string name="playback_alarm_stop">إيقاف</string>

@@ -234,7 +234,9 @@ class AlarmsScreenshotTest {
 
     @Composable
     private fun Page() {
-        val model = viewModel { AlarmsViewModel(graph.alarms, graph.alarmControls, graph.stations) }
+        val model = viewModel {
+            AlarmsViewModel(graph.alarms, graph.alarmControls, graph.stations, graph.settings)
+        }
         val stations = viewModel {
             AlarmStationViewModel(graph.stations, graph.ownStations, graph.favourites)
         }

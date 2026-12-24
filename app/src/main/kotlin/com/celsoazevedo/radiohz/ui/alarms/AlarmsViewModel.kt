@@ -4,8 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.celsoazevedo.radiohz.data.AlarmRepository
+import com.celsoazevedo.radiohz.data.SettingsRepository
 import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.AlarmChoices
 import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.playback.AlarmControls
@@ -78,6 +80,7 @@ class AlarmsViewModel(
     private val alarms: AlarmRepository,
     private val controls: AlarmControls,
     private val stations: StationRepository,
+    private val settings: SettingsRepository,
     private val savedState: SavedStateHandle = SavedStateHandle(),
     private val stationId: String? = null,
 ) : ViewModel() {
@@ -223,8 +226,8 @@ class AlarmsViewModel(
     }
 
     /**
-     * Adds an alarm at [chosen]'s time with the station with [stationId], on, and with the other
-     * choices of the alarm saved last, and opens its card. An entry of the Icecast directory is
+     * Adds an alarm at [chosen]'s time and days with the station with [stationId], on, which rings
+     * as Settings has new alarms ring, and opens its card. An entry of the Icecast directory is
      * copied into the stations first, as playing it does.
      */
     private fun add(
@@ -233,19 +236,16 @@ class AlarmsViewModel(
         onSet: (Alarm, first: Boolean) -> Unit,
     ) = write {
         stations.copyIcecastEntry(stationId)
-        // Only a start: when it cannot be read, Alarm's own choices are one too.
-        val last =
-            readOrNull { alarms.savedLast() } ?: Alarm(stationId = stationId, hour = 0, minute = 0)
+        // Only a start: when they cannot be read, the app's own choices are one too.
+        val choices = readOrNull { settings.settings.first().newAlarms } ?: AlarmChoices()
         val alarm =
-            last.copy(
-                id = Alarm.NEW,
-                stationId = stationId,
-                hour = chosen.hour,
-                minute = chosen.minute,
-                on = true,
-                snoozedUntil = null,
-                snoozes = 0,
-            )
+            Alarm(
+                    stationId = stationId,
+                    hour = chosen.hour,
+                    minute = chosen.minute,
+                    days = chosen.days,
+                )
+                .with(choices)
         val first = alarms.alarms.first().isEmpty()
         val id = alarms.save(alarm)
         left = null

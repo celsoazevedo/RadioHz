@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui
 
+import android.content.pm.ShortcutManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
@@ -38,6 +40,7 @@ import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.HistoryTab
 import java.util.Locale
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -360,6 +363,40 @@ class TabsFollowTheSwitchesTest {
         compose.waitForIdle()
         compose.onNodeWithTag(Destination.Stations.toString()).assertIsDisplayed()
     }
+
+    /** Alarms off: its tab and its page go, and nothing in the app or its shortcut leads there. */
+    @Test
+    fun alarmsSwitchedOffLeaveTheTabsTheMenusAndTheLauncher() {
+        val show = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        graph.settings.settings.value = Settings(alarmsTab = true, startPage = StartPage.Alarms)
+        compose.setContent { RadioHzApp(graph, show) }
+        assertOpenOn(Destination.Alarms, "Alarms")
+        assertEquals(listOf("Alarms"), shortcuts())
+
+        graph.settings.settings.update { it.copy(alarms = false) }
+        compose.waitForIdle()
+
+        assertEquals(listOf("Stations", "Favourites", "History"), tabs())
+        assertOpenOn(Destination.Stations, "Stations")
+        assertEquals(emptyList<String>(), shortcuts())
+        show.tryEmit(Unit)
+        compose.waitForIdle()
+        compose.onNodeWithTag(Destination.Alarms.toString()).assertDoesNotExist()
+        compose.onNodeWithContentDescription("More options").performClick()
+        compose.onNode(hasText("Settings") and hasAnyAncestor(isPopup())).assertExists()
+        compose.onNode(hasText("Alarms") and hasAnyAncestor(isPopup())).assertDoesNotExist()
+
+        graph.settings.settings.update { it.copy(alarms = true) }
+        compose.waitForIdle()
+        assertEquals(listOf("Stations", "Favourites", "History", "Alarms"), tabs())
+        assertEquals(listOf("Alarms"), shortcuts())
+    }
+
+    /** What the launcher offers on the app's icon. */
+    private fun shortcuts() =
+        compose.activity.getSystemService(ShortcutManager::class.java).dynamicShortcuts.map {
+            it.shortLabel.toString()
+        }
 
     private fun addAlarm() = runBlocking {
         graph.alarms.save(Alarm(stationId = SampleData.harbourJazz.id, hour = 7, minute = 0))

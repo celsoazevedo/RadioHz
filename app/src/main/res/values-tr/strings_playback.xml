@@ -7,7 +7,6 @@
     <string name="playback_alarm_channel">Alarmlar</string>
     <string name="playback_alarm">Alarm</string>
     <string name="playback_alarm_at">Alarm: %1$s</string>
-    <string name="playback_alarm_phone_sound">%1$s oynatılamadığı için bu cihazın alarm sesi çalıyor.</string>
     <string name="playback_alarm_missed">Kaçırılan alarm: %1$s</string>
     <string name="playback_alarm_snooze">Ertele</string>
     <string name="playback_alarm_stop">Durdur</string>

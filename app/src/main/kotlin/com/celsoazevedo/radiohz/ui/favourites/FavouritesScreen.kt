@@ -88,6 +88,7 @@ import com.celsoazevedo.radiohz.ui.components.rememberMenuPlace
 import com.celsoazevedo.radiohz.ui.components.withoutBottom
 import com.celsoazevedo.radiohz.ui.format.formatCount
 import com.celsoazevedo.radiohz.ui.navigation.Destination
+import com.celsoazevedo.radiohz.ui.navigation.LocalFeatures
 import com.celsoazevedo.radiohz.ui.navigation.LocalSelectTab
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.navigation.PageBackHandler
@@ -727,7 +728,7 @@ private fun LazyGridItemScope.FavouriteItem(
             place = menuPlace,
             sections =
                 listOf(
-                    listOf(
+                    listOfNotNull(
                         MenuEntry(stringResource(R.string.select), R.drawable.ic_check_circle) {
                             onMenu(false)
                             model.select(station.id)
@@ -740,9 +741,13 @@ private fun LazyGridItemScope.FavouriteItem(
                             onMenu(false)
                             navigator.navigate(editStationPage(station))
                         },
-                        MenuEntry(stringResource(R.string.alarms_set), R.drawable.ic_alarm) {
-                            onMenu(false)
-                            navigator.navigate(Destination.SetAlarm(station.id))
+                        if (LocalFeatures.current.alarms) {
+                            MenuEntry(stringResource(R.string.alarms_set), R.drawable.ic_alarm) {
+                                onMenu(false)
+                                navigator.navigate(Destination.SetAlarm(station.id))
+                            }
+                        } else {
+                            null
                         },
                         MenuEntry(
                             stringResource(R.string.favourites_reorder),

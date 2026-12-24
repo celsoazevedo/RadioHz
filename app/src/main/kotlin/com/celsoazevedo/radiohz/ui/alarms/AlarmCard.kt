@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.AlarmChoices
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.ui.components.ChoiceTiles
@@ -545,24 +546,28 @@ private fun DayButtons(chosen: Set<DayOfWeek>, onToggle: (DayOfWeek) -> Unit) {
     }
 }
 
-/** A choice of an alarm among a few, with its [title] and [icon]. */
-private enum class AlarmChoice(val title: Int, @DrawableRes val icon: Int) {
+/** One of the choices of how an alarm rings, with its [title] and [icon]. */
+internal enum class AlarmChoice(val title: Int, @DrawableRes val icon: Int) {
     Snooze(R.string.alarms_snooze, R.drawable.ic_snooze),
     SnoozeLimit(R.string.alarms_snooze_limit, R.drawable.ic_event_repeat),
     Rise(R.string.alarms_rise, R.drawable.ic_volume_up),
     Length(R.string.alarms_play_for, R.drawable.ic_timer);
 
-    /** What [alarm] has chosen, its length of time as long as [width] says. */
-    fun text(resources: Resources, alarm: Alarm, width: FormatWidth = FormatWidth.WIDE): String =
+    /** What [chosen] says of it, a length of time as long as [width] says. */
+    fun text(
+        resources: Resources,
+        chosen: AlarmChoices,
+        width: FormatWidth = FormatWidth.WIDE,
+    ): String =
         when (this) {
-            Snooze -> snoozeText(resources, alarm.snoozeMinutes, width)
-            SnoozeLimit -> snoozeLimitText(resources, alarm.snoozeLimit)
-            Rise -> riseText(resources, alarm.riseSeconds, width)
-            Length -> lengthText(resources, alarm.playMinutes, width)
+            Snooze -> snoozeText(resources, chosen.snoozeMinutes, width)
+            SnoozeLimit -> snoozeLimitText(resources, chosen.snoozeLimit)
+            Rise -> riseText(resources, chosen.riseSeconds, width)
+            Length -> lengthText(resources, chosen.playMinutes, width)
         }
 
-    /** What there is to choose from, each as it changes an alarm. */
-    val changes: List<(Alarm) -> Alarm>
+    /** What there is to choose from, each as it changes the choices. */
+    val changes: List<(AlarmChoices) -> AlarmChoices>
         get() =
             when (this) {
                 Snooze -> Alarm.SNOOZES.map { value -> { it.copy(snoozeMinutes = value) } }
@@ -667,7 +672,7 @@ private fun ChoiceHead(
     onToggle: () -> Unit,
 ) {
     val resources = LocalResources.current
-    val spoken = choice.text(resources, alarm)
+    val spoken = choice.text(resources, alarm.choices)
     CardRow(
         choice.icon,
         Modifier.clickable(role = Role.Button, onClick = onToggle).semantics {
@@ -689,7 +694,7 @@ private fun ChoiceHead(
                 modifier = Modifier.padding(end = 12.dp),
             )
             Text(
-                choice.text(resources, alarm, FormatWidth.SHORT),
+                choice.text(resources, alarm.choices, FormatWidth.SHORT),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.semantics { contentDescription = spoken },
@@ -706,12 +711,12 @@ private fun ChoiceValues(
     onChange: ((Alarm) -> Alarm) -> Unit,
 ) {
     val resources = LocalResources.current
-    val offered = choice.changes.map { change -> change(alarm) }
+    val offered = choice.changes.map { change -> change(alarm.choices) }
     ChoiceTiles(
         forms = listOf(offered.map { choice.text(resources, it, FormatWidth.SHORT) }),
         descriptions = offered.map { choice.text(resources, it) },
-        selected = offered.indexOf(alarm),
-        onSelect = { onChange(choice.changes[it]) },
+        selected = offered.indexOf(alarm.choices),
+        onSelect = { chosen -> onChange { it.with(choice.changes[chosen](it.choices)) } },
         modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 12.dp),
     )
 }

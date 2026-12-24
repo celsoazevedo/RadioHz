@@ -54,6 +54,7 @@ import com.celsoazevedo.radiohz.ui.components.listState
 import com.celsoazevedo.radiohz.ui.components.loaded
 import com.celsoazevedo.radiohz.ui.components.menuPlace
 import com.celsoazevedo.radiohz.ui.components.rememberMenuPlace
+import com.celsoazevedo.radiohz.ui.navigation.LocalFeatures
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.movesInTheList
 import kotlin.math.roundToInt
@@ -68,9 +69,9 @@ import kotlin.math.roundToInt
  *
  * Press and hold, right-click, the keyboard's menu key and screen readers' "Open menu" open its
  * menu, as a favourite's opens (docs/features/stations.md, actions): Play; Edit station, which
- * calls [onEdit]; Set alarm, which calls [onSetAlarm]; and Add to favourites or Remove from
- * favourites, as the heart does, while the heart shows. Remove from favourites is in a section of
- * its own, in the error colour, as in Favourites.
+ * calls [onEdit]; Set alarm, while alarms are on, which calls [onSetAlarm]; and Add to favourites
+ * or Remove from favourites, as the heart does, while the heart shows. Remove from favourites is in
+ * a section of its own, in the error colour, as in Favourites.
  */
 @Composable
 private fun StationsPageRow(
@@ -126,8 +127,12 @@ private fun StationsPageRow(
                         entry(stringResource(R.string.edit_station), R.drawable.ic_edit) {
                             onEdit(station)
                         },
-                        entry(stringResource(R.string.alarms_set), R.drawable.ic_alarm) {
-                            onSetAlarm(station)
+                        if (LocalFeatures.current.alarms) {
+                            entry(stringResource(R.string.alarms_set), R.drawable.ic_alarm) {
+                                onSetAlarm(station)
+                            }
+                        } else {
+                            null
                         },
                         if (isFavourite == false) {
                             entry(

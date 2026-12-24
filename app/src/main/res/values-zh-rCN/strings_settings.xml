@@ -29,7 +29,6 @@
     <string name="playback_keep_trying_until_stopped_detail">2 分钟后，为节省电量，仅在设备处于唤醒状态时重试。</string>
     <string name="settings_start_page">起始页</string>
     <string name="settings_alarms_tab">\"闹钟\"标签页</string>
-    <string name="settings_alarms_tab_note">在其他标签页旁显示\"闹钟\"。设定第一个闹钟后会自动开启。</string>
     <string name="settings_start_page_automatic">自动 · %1$s</string>
     <string name="start_page_automatic">自动</string>
     <string name="start_page_automatic_detail">有收藏时显示收藏，否则显示电台</string>

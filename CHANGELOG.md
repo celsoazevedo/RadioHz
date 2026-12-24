@@ -6,9 +6,9 @@ The changes in each version of RadioHz, newest first. Each version has a heading
 
 ### Added
 
-- Alarms: wake up to a station, once or on the days you choose. Open Alarms from the menu, or press and hold a station and choose Set alarm. Each alarm has its own snooze, a volume that can rise slowly, how long it plays and vibration. Backups carry your alarms.
-- A ringing alarm shows over the lock screen, with Snooze, Stop and Keep listening. If the station does not play, the device's alarm sound rings instead.
-- With your first alarm, Alarms joins the tabs at the bottom of the screen. Settings has a switch for it.
+- Alarms: wake up to a station, once or on the days you choose. Open Alarms from the menu, or press and hold a station and choose Set alarm. Each alarm has its own snooze, volume rise, length and vibration. Backups include your alarms.
+- A ringing alarm shows on the lock screen, with Snooze, Stop and Keep listening. If the station does not play, the device's alarm sound rings instead.
+- Settings has a section for alarms: turn them off, show or hide their tab, and choose what new alarms start with. The tab appears with your first alarm.
 - Help says what to do if an alarm does not ring.
 
 ### Fixed

@@ -106,6 +106,9 @@ sealed interface Destination : NavKey {
      */
     @Serializable data object RecordingOptions : Destination
 
+    /** Settings › Alarm defaults: what a new alarm starts with. */
+    @Serializable data object AlarmDefaults : Destination
+
     /** Settings › Export backup: what a backup can hold, each ticked or not, and Export backup. */
     @Serializable data object ExportBackup : Destination
 
@@ -170,6 +173,7 @@ fun Destination.isOpenedFrom(page: Destination): Boolean =
         Destination.Sources,
         Destination.Playback,
         Destination.RecordingOptions,
+        Destination.AlarmDefaults,
         Destination.ExportBackup,
         Destination.ImportBackup -> page == Destination.Settings
         is Destination.StationForm ->

@@ -5,7 +5,6 @@
     <string name="alarms_add">添加闹钟</string>
     <string name="alarms_edit">编辑闹钟</string>
     <string name="alarms_empty">还没有闹钟</string>
-    <string name="alarms_empty_detail">在您选定的时间，用电台唤醒您。</string>
     <string name="alarms_unread">无法加载闹钟</string>
     <string name="alarms_next_in">下一个闹钟将在 %1$s后响铃</string>
     <string name="alarms_next_at">下一个闹钟：%1$s</string>
@@ -19,14 +18,11 @@
     <string name="alarms_weekends">周末</string>
     <string name="alarms_every_day">每天</string>
     <string name="alarms_once">仅一次</string>
-    <string name="alarms_once_today">仅一次，今天</string>
-    <string name="alarms_once_tomorrow">仅一次，明天</string>
 
     <string name="alarms_alarm">闹钟</string>
     <string name="alarms_station">电台</string>
     <string name="alarms_choose">选择</string>
     <string name="alarms_snooze">稍后提醒</string>
-    <string name="alarms_snooze_limit">稍后提醒次数上限</string>
     <string name="alarms_snooze_once">1 次</string>
     <plurals name="alarms_snooze_times">
         <item quantity="other">%1$s 次</item>
@@ -35,37 +31,22 @@
     <string name="alarms_rise">音量渐强时间</string>
     <string name="alarms_rise_off">关闭</string>
     <string name="alarms_play_for">播放时长</string>
-    <string name="alarms_play_until_stopped">直到我停止</string>
     <string name="alarms_vibrate">振动</string>
     <string name="alarms_try">试一下</string>
-    <string name="alarms_trying">闹钟将在 1 分钟后响铃。您可以关闭屏幕。</string>
     <string name="alarms_save">保存</string>
     <string name="alarms_deleted">闹钟已删除</string>
-    <string name="alarms_saved_in">闹钟已设定，将在 %1$s后响铃。</string>
     <string name="alarms_saved_at">闹钟已设定为 %1$s</string>
     <string name="alarms_results">搜索结果</string>
-    <string name="alarms_search_hint">按名称搜索电台。</string>
 
-    <string name="alarms_not_allowed">在您于 Android 设置中授予权限之前，闹钟不会响铃。</string>
     <string name="alarms_allow">允许</string>
-    <string name="alarms_do_not_disturb">勿扰模式目前会将闹钟静音。您可以在其设置中允许闹钟。</string>
-    <string name="alarms_low_volume">闹钟音量很低，您可能听不到闹钟。</string>
     <string name="alarms_change_volume">更改音量</string>
-    <string name="alarms_paused">对于您数月未打开的应用，Android 会停用其闹钟。如需保持闹钟有效，请在 Android 设置中的 RadioHz 页面上，关闭针对未使用应用的设置。</string>
-    <string name="alarms_no_notifications">通知已关闭，因此响铃中的闹钟无法显示在锁定屏幕上，错过闹钟时您也不会收到提示。</string>
-    <string name="alarms_no_full_screen">在您允许全屏通知之前，响铃中的闹钟无法显示在锁定屏幕上。</string>
     <string name="alarms_open_settings">打开设置</string>
     <string name="alarms_cannot_ring">您的闹钟无法响铃</string>
 
     <string name="alarms_allow_title">允许闹钟</string>
-    <string name="alarms_allow_text">为了准时响铃，RadioHz 需要 Android 的闹钟和提醒权限。\n\n在下一个屏幕上，请开启\"允许设置闹钟和提醒\"。</string>
     <string name="alarms_notifications_title">允许通知</string>
-    <string name="alarms_notifications_text">闹钟会显示带有\"稍后提醒\"和\"停止\"的通知。为了能使用这些按钮，请在接下来的步骤中允许通知。</string>
-    <string name="alarms_full_screen_title">在锁定屏幕上显示闹钟</string>
-    <string name="alarms_full_screen_text">响铃中的闹钟可显示在锁定屏幕上，并带有\"稍后提醒\"和\"停止\"。\n\n在下一个屏幕上，请开启\"允许此应用显示全屏通知\"。</string>
     <string name="alarms_continue">继续</string>
 
-    <string name="alarms_trial">正在试用闹钟</string>
     <string name="alarms_keep_listening">继续收听</string>
     <string name="alarms_could_not_play">无法播放 %1$s</string>
     <string name="alarms_device_sound">已改为播放闹钟铃声</string>
@@ -75,7 +56,5 @@
     </plurals>
 
     <string name="help_alarms_title">闹钟</string>
-    <string name="help_alarms">闹钟会用电台唤醒您。请在菜单中选择\"闹钟\"，或在电台的菜单中选择\"设定闹钟\"。电台以闹钟音量播放，即使屏幕已关闭也是如此，并会取代正在播放的内容。如果正在录制另一个电台，该录音会停止，文件会保留。如果电台无法播放，则改为响起此设备的闹钟铃声。在依赖某个闹钟之前，请先用\"试一下\"进行检查。</string>
     <string name="help_alarms_missed_title">如果闹钟没有响铃</string>
-    <string name="help_alarms_missed">设备关机时，或在您使用\"强行停止\"之后、再次打开 RadioHz 之前，闹钟无法响铃。重启后，在您解锁设备之前，会响起此设备的闹钟铃声，而不是播放电台。\n\n部分厂商会停止后台应用以省电。如果您的闹钟延迟或没有响铃，请在设备的设置中找到 RadioHz：\n\nSamsung：在\"电池\"中，将其添加到\"从不自动休眠的应用程序\"。\n\nXiaomi：在\"应用\"中开启\"自启动\"，并将\"省电策略\"设为\"无限制\"。\n\nHuawei：在\"电池\"的\"应用启动管理\"中改为手动管理，并开启全部三个开关。\n\nOnePlus 和 Oppo：在\"电池\"中允许自启动和后台活动。</string>
 </resources>

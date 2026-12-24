@@ -104,6 +104,7 @@ import com.celsoazevedo.radiohz.ui.format.songTitle
 import com.celsoazevedo.radiohz.ui.format.stationDetails
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Features
+import com.celsoazevedo.radiohz.ui.navigation.LocalFeatures
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.navigation.editStationPage
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
@@ -1039,12 +1040,12 @@ internal fun SongsPlayedLink(stationName: String, onClick: () -> Unit) {
 
 /**
  * The player's three-dot menu for [item], what is loaded: in a section of their own, Visit website,
- * when the station has a website the app may open, then Station details, Edit station and Set
- * alarm, which asks for the time of an alarm with it, for a live station, or Recording details for
- * a saved recording, each opened with [navigator]; then the app menu's sections. With nothing
- * loaded, only the app menu's: a section left empty is not shown. Open while [expanded] is true.
- * Its button is labelled "More options for Now playing", so that it reads apart from the three-dot
- * button of the page beside the pane.
+ * when the station has a website the app may open, then Station details, Edit station and, while
+ * alarms are on, Set alarm, which asks for the time of an alarm with it, for a live station, or
+ * Recording details for a saved recording, each opened with [navigator]; then the app menu's
+ * sections. With nothing loaded, only the app menu's: a section left empty is not shown. Open while
+ * [expanded] is true. Its button is labelled "More options for Now playing", so that it reads apart
+ * from the three-dot button of the page beside the pane.
  */
 @Composable
 internal fun PlayerMenu(
@@ -1053,6 +1054,7 @@ internal fun PlayerMenu(
     navigator: Navigator,
 ) {
     val openPage = rememberWebPageOpener()
+    val alarms = LocalFeatures.current.alarms
     MoreOptionsButton(
         contentDescription = stringResource(R.string.player_more_options),
         expanded = expanded,
@@ -1087,12 +1089,14 @@ internal fun PlayerMenu(
                             navigator.navigate(editStationPage(station))
                         }
                     },
-                    (item as? PlayerItem.LiveStation)?.let {
-                        MenuEntry(stringResource(R.string.alarms_set), R.drawable.ic_alarm) {
-                            close()
-                            navigator.navigate(Destination.SetAlarm(station.id))
-                        }
-                    },
+                    (item as? PlayerItem.LiveStation)
+                        ?.takeIf { alarms }
+                        ?.let {
+                            MenuEntry(stringResource(R.string.alarms_set), R.drawable.ic_alarm) {
+                                close()
+                                navigator.navigate(Destination.SetAlarm(station.id))
+                            }
+                        },
                     (item as? PlayerItem.SavedRecording)?.let {
                         MenuEntry(
                             stringResource(R.string.recording_details_title),

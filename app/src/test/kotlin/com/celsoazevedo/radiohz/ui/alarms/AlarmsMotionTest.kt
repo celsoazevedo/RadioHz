@@ -43,7 +43,7 @@ class AlarmsMotionTest {
         for (hour in listOf(7, 9, 11)) save(hour)
         compose.showComponents(logos = graph.logoStore) {
             val model = viewModel {
-                AlarmsViewModel(graph.alarms, graph.alarmControls, graph.stations)
+                AlarmsViewModel(graph.alarms, graph.alarmControls, graph.stations, graph.settings)
             }
             val stations = viewModel {
                 AlarmStationViewModel(graph.stations, graph.ownStations, graph.favourites)

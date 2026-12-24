@@ -21,6 +21,7 @@ fun EntryProviderScope<NavKey>.alarmsEntries(graph: AppGraph, navigator: Navigat
                 graph.alarms,
                 graph.alarmControls,
                 graph.stations,
+                graph.settings,
                 createSavedStateHandle(),
             )
         }
@@ -32,6 +33,7 @@ fun EntryProviderScope<NavKey>.alarmsEntries(graph: AppGraph, navigator: Navigat
                 graph.alarms,
                 graph.alarmControls,
                 graph.stations,
+                graph.settings,
                 createSavedStateHandle(),
                 key.stationId,
             )

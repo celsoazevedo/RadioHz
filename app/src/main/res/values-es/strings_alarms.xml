@@ -5,7 +5,6 @@
     <string name="alarms_add">Añadir alarma</string>
     <string name="alarms_edit">Editar alarma</string>
     <string name="alarms_empty">Aún no hay alarmas</string>
-    <string name="alarms_empty_detail">Despierte con una emisora a la hora que elija.</string>
     <string name="alarms_unread">No se han podido cargar las alarmas</string>
     <string name="alarms_next_in">Próxima alarma dentro de %1$s</string>
     <string name="alarms_next_at">Próxima alarma: %1$s</string>
@@ -19,14 +18,11 @@
     <string name="alarms_weekends">Fines de semana</string>
     <string name="alarms_every_day">Todos los días</string>
     <string name="alarms_once">Una vez</string>
-    <string name="alarms_once_today">Una vez, hoy</string>
-    <string name="alarms_once_tomorrow">Una vez, mañana</string>
 
     <string name="alarms_alarm">Alarma</string>
     <string name="alarms_station">Emisora</string>
     <string name="alarms_choose">Elegir</string>
     <string name="alarms_snooze">Posponer</string>
-    <string name="alarms_snooze_limit">Posponer como máximo</string>
     <string name="alarms_snooze_once">Una vez</string>
     <plurals name="alarms_snooze_times">
         <item quantity="one">%1$s vez</item>
@@ -37,37 +33,22 @@
     <string name="alarms_rise">El volumen sube durante</string>
     <string name="alarms_rise_off">Desactivado</string>
     <string name="alarms_play_for">Reproducir durante</string>
-    <string name="alarms_play_until_stopped">Hasta que yo la detenga</string>
     <string name="alarms_vibrate">Vibrar</string>
     <string name="alarms_try">Probar</string>
-    <string name="alarms_trying">La alarma sonará dentro de 1 minuto. Puede apagar la pantalla.</string>
     <string name="alarms_save">Guardar</string>
     <string name="alarms_deleted">Alarma eliminada</string>
-    <string name="alarms_saved_in">Alarma programada. Sonará dentro de %1$s.</string>
     <string name="alarms_saved_at">Alarma programada para el %1$s</string>
     <string name="alarms_results">Resultados de la búsqueda</string>
-    <string name="alarms_search_hint">Busque una emisora por su nombre.</string>
 
-    <string name="alarms_not_allowed">Las alarmas no sonarán hasta que las permita en los ajustes de Android.</string>
     <string name="alarms_allow">Permitir</string>
-    <string name="alarms_do_not_disturb">El modo No molestar silencia las alarmas en este momento. Puede permitir las alarmas en sus ajustes.</string>
-    <string name="alarms_low_volume">El volumen de alarma está muy bajo, por lo que es posible que no oiga una alarma.</string>
     <string name="alarms_change_volume">Cambiar volumen</string>
-    <string name="alarms_paused">Android desactiva las alarmas de las aplicaciones que no se abren durante unos meses. Para mantener activas las suyas, desactive el ajuste para aplicaciones no utilizadas en la página de RadioHz de los ajustes de Android.</string>
-    <string name="alarms_no_notifications">Las notificaciones están desactivadas, por lo que una alarma que suene no puede mostrarse sobre la pantalla de bloqueo y no se le avisa de las alarmas perdidas.</string>
-    <string name="alarms_no_full_screen">Una alarma que suene no podrá mostrarse sobre la pantalla de bloqueo hasta que permita las notificaciones a pantalla completa.</string>
     <string name="alarms_open_settings">Abrir ajustes</string>
     <string name="alarms_cannot_ring">Sus alarmas no pueden sonar</string>
 
     <string name="alarms_allow_title">Permitir alarmas</string>
-    <string name="alarms_allow_text">Para sonar a la hora exacta, RadioHz necesita el permiso de Android para alarmas y recordatorios.\n\nEn la siguiente pantalla, active Permitir la programación de alarmas y recordatorios.</string>
     <string name="alarms_notifications_title">Permitir notificaciones</string>
-    <string name="alarms_notifications_text">Una alarma muestra una notificación con Posponer y Detener. Para poder usarlos, permita las notificaciones a continuación.</string>
-    <string name="alarms_full_screen_title">Mostrar alarmas sobre la pantalla de bloqueo</string>
-    <string name="alarms_full_screen_text">Una alarma que suene puede mostrarse sobre la pantalla de bloqueo, con Posponer y Detener.\n\nEn la siguiente pantalla, active Permitir notificaciones a pantalla completa de esta aplicación.</string>
     <string name="alarms_continue">Continuar</string>
 
-    <string name="alarms_trial">Probando la alarma</string>
     <string name="alarms_keep_listening">Seguir escuchando</string>
     <string name="alarms_could_not_play">No se ha podido reproducir %1$s</string>
     <string name="alarms_device_sound">En su lugar está sonando el sonido de alarma</string>
@@ -79,7 +60,5 @@
     </plurals>
 
     <string name="help_alarms_title">Alarmas</string>
-    <string name="help_alarms">Una alarma le despierta con una emisora. Elija Alarmas en el menú, o Poner alarma en el menú de una emisora. Suena con el volumen de alarma, incluso con la pantalla apagada, y sustituye a lo que se esté reproduciendo. Si se está grabando otra emisora, esa grabación se detiene y su archivo se conserva. Si la emisora no se reproduce, suena en su lugar el sonido de alarma de este dispositivo. Use Probar para comprobar una alarma antes de confiar en ella.</string>
     <string name="help_alarms_missed_title">Si una alarma no suena</string>
-    <string name="help_alarms_missed">Una alarma no puede sonar mientras el dispositivo está apagado, ni después de usar Forzar detención, hasta que vuelva a abrir RadioHz. Después de un reinicio, suena el sonido de alarma de este dispositivo en lugar de la emisora hasta que desbloquee el dispositivo.\n\nAlgunos fabricantes detienen las aplicaciones en segundo plano para ahorrar energía. Si sus alarmas se retrasan o no suenan, busque RadioHz en los ajustes del dispositivo:\n\nSamsung: en Batería, añádala a Aplicaciones que nunca entran en suspensión.\n\nXiaomi: en Aplicaciones, active Inicio automático y ponga Ahorro de batería en Sin restricciones.\n\nHuawei: en Batería, Inicio de aplicaciones, gestiónela manualmente y active los tres interruptores.\n\nOnePlus y Oppo: en Batería, permita el inicio automático y la actividad en segundo plano.</string>
 </resources>

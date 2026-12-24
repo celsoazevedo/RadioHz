@@ -178,23 +178,23 @@ class AlarmsInTheAppTest {
     fun aNewAlarmAnotherTimeAndTheSwitchSayWhenItRings() {
         addAlarm()
         chooseStation()
-        compose.waitUntil(5_000) { shows("Alarm set") }
+        compose.waitUntil(5_000) { saysWhen() }
         dismissMessage()
 
         tap("07:00")
         inWindow("Save").performClick()
         compose.waitForIdle()
-        assertEquals("The same time says nothing", false, shows("Alarm set"))
+        assertEquals("The same time says nothing", false, saysWhen())
 
         compose.onNode(hasContentDescription("Monday")).performClick()
         compose.waitForIdle()
-        assertEquals("A day says nothing", false, shows("Alarm set"))
+        assertEquals("A day says nothing", false, saysWhen())
 
         compose.onNode(isToggleable() and hasContentDescription("Alarm at 07:00")).performClick()
         compose.waitForIdle()
-        assertEquals("Off says nothing", false, shows("Alarm set"))
+        assertEquals("Off says nothing", false, saysWhen())
         compose.onNode(isToggleable() and hasContentDescription("Alarm at 07:00")).performClick()
-        compose.waitUntil(5_000) { shows("Alarm set") }
+        compose.waitUntil(5_000) { saysWhen() }
     }
 
     /** The time it says would be wrong once the alarm rings on another day, or not at all. */
@@ -202,24 +202,24 @@ class AlarmsInTheAppTest {
     fun whenItRingsIsNotSaidAnyMoreOnceThatChanges() {
         addAlarm()
         chooseStation()
-        compose.waitUntil(5_000) { shows("Alarm set") }
+        compose.waitUntil(5_000) { saysWhen() }
         compose.onNode(hasText("Vibrate") and hasClickAction()).performScrollTo().performClick()
         compose.waitForIdle()
-        assertEquals("Vibrate changes no time", true, shows("Alarm set"))
+        assertEquals("Vibrate changes no time", true, saysWhen())
 
         compose.onNode(hasContentDescription("Monday")).performScrollTo().performClick()
         compose.waitForIdle()
-        assertEquals("Another day", false, shows("Alarm set"))
+        assertEquals("Another day", false, saysWhen())
 
         val switch = isToggleable() and hasContentDescription("Alarm at 07:00")
         repeat(2) {
             compose.onNode(switch).performScrollTo().performClick()
             compose.waitForIdle()
         }
-        compose.waitUntil(5_000) { shows("Alarm set") }
+        compose.waitUntil(5_000) { saysWhen() }
         compose.onNode(switch).performClick()
         compose.waitForIdle()
-        assertEquals("Off", false, shows("Alarm set"))
+        assertEquals("Off", false, saysWhen())
     }
 
     /** From a station's menu, over its page, though Alarms is a tab further down by then. */
@@ -363,10 +363,13 @@ class AlarmsInTheAppTest {
     /** Waits for the message shown to go by itself. */
     private fun dismissMessage() {
         compose.mainClock.advanceTimeBy(20_000)
-        compose.waitUntil(5_000) { !shows("Alarm set") }
+        compose.waitUntil(5_000) { !saysWhen() }
     }
 
     private fun page(destination: Destination) = compose.onNode(hasTestTag(destination.toString()))
+
+    /** The message of when an alarm rings, within a day or later. */
+    private fun saysWhen() = shows("Alarm rings in") || shows("Alarm set for")
 
     private fun shows(text: String) =
         compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()

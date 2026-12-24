@@ -8,7 +8,6 @@
     <string name="playback_alarm_channel">Wecker</string>
     <string name="playback_alarm">Wecker</string>
     <string name="playback_alarm_at">Wecker: %1$s</string>
-    <string name="playback_alarm_phone_sound">%1$s kann nicht abgespielt werden, daher ertönt der Weckton dieses Geräts.</string>
     <string name="playback_alarm_missed">Verpasster Wecker: %1$s</string>
     <string name="playback_alarm_snooze">Schlummern</string>
     <string name="playback_alarm_stop">Beenden</string>

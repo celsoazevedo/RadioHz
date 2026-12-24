@@ -209,6 +209,7 @@ internal constructor(
         alarms.connect(
             AlarmSources(
                 data.alarms,
+                data.settings.settings.map { it.alarms }.distinctUntilChanged(),
                 data.stations,
                 player = { radioPlayer },
                 playerIfBuilt = { if (builtPlayer.isInitialized()) radioPlayer else null },

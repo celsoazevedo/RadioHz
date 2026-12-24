@@ -124,6 +124,7 @@ class DestinationTest {
                 Destination.Sources,
                 Destination.Playback,
                 Destination.RecordingOptions,
+                Destination.AlarmDefaults,
                 Destination.ExportBackup,
                 Destination.ImportBackup,
                 Destination.AddStation,

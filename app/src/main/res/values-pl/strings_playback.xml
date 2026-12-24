@@ -7,7 +7,6 @@
     <string name="playback_alarm_channel">Alarmy</string>
     <string name="playback_alarm">Alarm</string>
     <string name="playback_alarm_at">Alarm: %1$s</string>
-    <string name="playback_alarm_phone_sound">Nie można odtworzyć stacji %1$s, więc rozlega się dźwięk alarmu tego urządzenia.</string>
     <string name="playback_alarm_missed">Pominięty alarm: %1$s</string>
     <string name="playback_alarm_snooze">Drzemka</string>
     <string name="playback_alarm_stop">Zatrzymaj</string>

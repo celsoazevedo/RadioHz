@@ -105,6 +105,11 @@ fun ComposeContentTestRule.showSettingsPage(
                         },
                         navigator,
                     )
+                Destination.AlarmDefaults ->
+                    AlarmDefaultsScreen(
+                        viewModel { AlarmDefaultsViewModel(graph.settings) },
+                        navigator,
+                    )
                 Destination.ExportBackup ->
                     ExportBackupScreen(
                         viewModel { ExportBackupViewModel(backup, documents, io) },

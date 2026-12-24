@@ -18,8 +18,8 @@ interface AlarmRepository {
     suspend fun alarm(id: Long): StationAlarm?
 
     /**
-     * The alarm saved, given a new time or turned on last, whose choices a new one starts with, or
-     * null when there is none.
+     * The alarm saved, given a new time or turned on last, whose time, days and station a new one
+     * starts with, or null when there is none.
      */
     suspend fun savedLast(): Alarm?
 

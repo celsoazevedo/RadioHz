@@ -12,6 +12,8 @@ import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.celsoazevedo.radiohz.data.api.countryCodeOrEmpty
+import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.AlarmChoices
 import com.celsoazevedo.radiohz.data.model.BufferBeforePlaying
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.Country
@@ -54,7 +56,13 @@ internal data class StoredSettings(
     val history: Boolean? = null,
     val recording: Boolean? = null,
     @SerialName("continue_after_pause") val continueAfterPause: Boolean? = null,
+    val alarms: Boolean? = null,
     @SerialName("alarms_tab") val alarmsTab: Boolean? = null,
+    @SerialName("alarm_snooze_minutes") val alarmSnoozeMinutes: Int? = null,
+    @SerialName("alarm_snooze_limit") val alarmSnoozeLimit: Int? = null,
+    @SerialName("alarm_rise_seconds") val alarmRiseSeconds: Int? = null,
+    @SerialName("alarm_play_minutes") val alarmPlayMinutes: Int? = null,
+    @SerialName("alarm_vibrate") val alarmVibrate: Boolean? = null,
     @SerialName("start_page") val startPage: String? = null,
     @SerialName("keep_history") val keepHistory: String? = null,
     @SerialName("keep_recordings") val keepRecordings: String? = null,
@@ -90,7 +98,9 @@ internal fun StoredSettings.toSettings(wallpaperAvailable: Boolean): Settings {
         history = history ?: defaults.history,
         recording = recording ?: defaults.recording,
         continueAfterPause = continueAfterPause ?: defaults.continueAfterPause,
+        alarms = alarms ?: defaults.alarms,
         alarmsTab = alarmsTab,
+        newAlarms = newAlarms(defaults.newAlarms),
         startPage = START_PAGES.parse(startPage) ?: defaults.startPage,
         keepHistory = KEEP_FOR.parse(keepHistory) ?: defaults.keepHistory,
         keepRecordings = KEEP_FOR.parse(keepRecordings) ?: defaults.keepRecordings,
@@ -116,6 +126,23 @@ internal fun StoredSettings.toSettings(wallpaperAvailable: Boolean): Settings {
     )
 }
 
+/** What a new alarm starts with; each choice not stored, or not offered, is that of [defaults]. */
+private fun StoredSettings.newAlarms(defaults: AlarmChoices) =
+    AlarmChoices(
+        snoozeMinutes = alarmSnoozeMinutes.takeIf { it in Alarm.SNOOZES } ?: defaults.snoozeMinutes,
+        snoozeLimit = endless(alarmSnoozeLimit, Alarm.SNOOZE_LIMITS, defaults.snoozeLimit),
+        riseSeconds = alarmRiseSeconds.takeIf { it in Alarm.RISES } ?: defaults.riseSeconds,
+        playMinutes = endless(alarmPlayMinutes, Alarm.LENGTHS, defaults.playMinutes),
+        vibrate = alarmVibrate ?: defaults.vibrate,
+    )
+
+/** The one of [offered] that [stored] says, 0 for the endless one, null; or else [default]. */
+private fun endless(stored: Int?, offered: List<Int?>, default: Int?): Int? {
+    if (stored == null) return default
+    val choice = stored.takeIf { it != 0 }
+    return if (choice in offered) choice else default
+}
+
 /** The stored values of [Settings]; Automatic is stored as no country. */
 internal fun Settings.toStored() =
     StoredSettings(
@@ -129,7 +156,13 @@ internal fun Settings.toStored() =
         history = history,
         recording = recording,
         continueAfterPause = continueAfterPause,
+        alarms = alarms,
         alarmsTab = alarmsTab,
+        alarmSnoozeMinutes = newAlarms.snoozeMinutes,
+        alarmSnoozeLimit = newAlarms.snoozeLimit ?: 0,
+        alarmRiseSeconds = newAlarms.riseSeconds,
+        alarmPlayMinutes = newAlarms.playMinutes ?: 0,
+        alarmVibrate = newAlarms.vibrate,
         startPage = START_PAGES.stored(startPage),
         keepHistory = KEEP_FOR.stored(keepHistory),
         keepRecordings = KEEP_FOR.stored(keepRecordings),
@@ -241,7 +274,13 @@ internal class DataStoreSettingsRepository(
             history = this[HISTORY],
             recording = this[RECORDING],
             continueAfterPause = this[CONTINUE_AFTER_PAUSE],
+            alarms = this[ALARMS],
             alarmsTab = this[ALARMS_TAB],
+            alarmSnoozeMinutes = this[ALARM_SNOOZE_MINUTES],
+            alarmSnoozeLimit = this[ALARM_SNOOZE_LIMIT],
+            alarmRiseSeconds = this[ALARM_RISE_SECONDS],
+            alarmPlayMinutes = this[ALARM_PLAY_MINUTES],
+            alarmVibrate = this[ALARM_VIBRATE],
             startPage = this[START_PAGE],
             keepHistory = this[KEEP_HISTORY],
             keepRecordings = this[KEEP_RECORDINGS],
@@ -271,7 +310,13 @@ internal class DataStoreSettingsRepository(
         set(HISTORY, stored.history)
         set(RECORDING, stored.recording)
         set(CONTINUE_AFTER_PAUSE, stored.continueAfterPause)
+        set(ALARMS, stored.alarms)
         set(ALARMS_TAB, stored.alarmsTab)
+        set(ALARM_SNOOZE_MINUTES, stored.alarmSnoozeMinutes)
+        set(ALARM_SNOOZE_LIMIT, stored.alarmSnoozeLimit)
+        set(ALARM_RISE_SECONDS, stored.alarmRiseSeconds)
+        set(ALARM_PLAY_MINUTES, stored.alarmPlayMinutes)
+        set(ALARM_VIBRATE, stored.alarmVibrate)
         set(START_PAGE, stored.startPage)
         set(KEEP_HISTORY, stored.keepHistory)
         set(KEEP_RECORDINGS, stored.keepRecordings)
@@ -305,7 +350,13 @@ internal class DataStoreSettingsRepository(
         val HISTORY = booleanPreferencesKey("history")
         val RECORDING = booleanPreferencesKey("recording")
         val CONTINUE_AFTER_PAUSE = booleanPreferencesKey("continue_after_pause")
+        val ALARMS = booleanPreferencesKey("alarms")
         val ALARMS_TAB = booleanPreferencesKey("alarms_tab")
+        val ALARM_SNOOZE_MINUTES = intPreferencesKey("alarm_snooze_minutes")
+        val ALARM_SNOOZE_LIMIT = intPreferencesKey("alarm_snooze_limit")
+        val ALARM_RISE_SECONDS = intPreferencesKey("alarm_rise_seconds")
+        val ALARM_PLAY_MINUTES = intPreferencesKey("alarm_play_minutes")
+        val ALARM_VIBRATE = booleanPreferencesKey("alarm_vibrate")
         val START_PAGE = stringPreferencesKey("start_page")
         val KEEP_HISTORY = stringPreferencesKey("keep_history")
         val KEEP_RECORDINGS = stringPreferencesKey("keep_recordings")

@@ -49,7 +49,7 @@ enum class Tab(
 }
 
 /**
- * Which of History, Recording and the Alarms tab are switched on
+ * Which of History, Recording, Alarms and the Alarms tab are switched on
  * (docs/features/settings-and-menu.md, settings), and what follows from it for the tabs
  * (docs/features/frame-and-navigation.md, what it shows). The frame reads the settings and provides
  * it to every page as [LocalFeatures].
@@ -57,11 +57,12 @@ enum class Tab(
 data class Features(
     val history: Boolean = true,
     val recording: Boolean = true,
-    val alarms: Boolean = false,
+    val alarms: Boolean = true,
+    val alarmsTab: Boolean = false,
 ) {
     /**
      * The tabs shown, in order: the third, History, stands for Recordings alone while only
-     * Recording is on, and is gone with both off. Alarms is last, while its switch is on.
+     * Recording is on, and is gone with both off. Alarms is last, while both its switches are on.
      */
     val tabs: List<Tab>
         get() =
@@ -70,7 +71,7 @@ data class Features(
                     Tab.Stations,
                     Tab.Favourites -> true
                     Tab.History -> history || recording
-                    Tab.Alarms -> alarms
+                    Tab.Alarms -> alarms && alarmsTab
                 }
             }
 
@@ -127,7 +128,7 @@ data class Features(
             is Destination.History,
             is Destination.Session,
             is Destination.RecordingDetails -> Tab.History
-            Destination.Alarms -> Tab.Alarms.takeIf { alarms }
+            Destination.Alarms -> Tab.Alarms.takeIf { it in tabs }
             else -> null
         }
 
@@ -139,9 +140,9 @@ data class Features(
         backStack.asReversed().firstNotNullOfOrNull(::tabOf) ?: Tab.Stations
 }
 
-/** Which of History, Recording and the Alarms tab the settings switch on. */
+/** Which of History, Recording, Alarms and the Alarms tab the settings switch on. */
 val Settings.features: Features
-    get() = Features(history, recording, alarmsTab == true)
+    get() = Features(history, recording, alarms, alarmsTab == true)
 
 /** The switches the tabs follow, as the frame read them; every page reads them here. */
 val LocalFeatures = staticCompositionLocalOf { Features() }

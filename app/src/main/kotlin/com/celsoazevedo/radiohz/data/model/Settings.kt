@@ -24,11 +24,15 @@ data class Settings(
      * user's pause ends it (docs/playback.md, ending a recording).
      */
     val continueAfterPause: Boolean = false,
+    /** Whether the app has alarms; off, none rings and the user's are kept (docs/settings.md). */
+    val alarms: Boolean = true,
     /**
      * Whether Alarms is a tab: as the user chose, or true once there was an alarm; null until
      * either, when it is not (docs/features/frame-and-navigation.md, what it shows).
      */
     val alarmsTab: Boolean? = null,
+    /** What a new alarm starts with. */
+    val newAlarms: AlarmChoices = AlarmChoices(),
     val startPage: StartPage = StartPage.Automatic,
     val keepHistory: KeepFor = KeepFor.ThreeMonths,
     val keepRecordings: KeepFor = KeepFor.Forever,

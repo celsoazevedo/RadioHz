@@ -4,6 +4,8 @@ An alarm plays a station at a time the user sets, once or on chosen days of the 
 
 The code is in `ui/alarms`.
 
+Alarms can be switched off in Settings ([settings-and-menu.md](settings-and-menu.md#actions)): none rings then, and nothing on this page is in the app. The user's alarms are kept for when it is on again.
+
 ## The rules
 
 What the user is promised, wherever the code for it is:
@@ -28,7 +30,7 @@ What the user is promised, wherever the code for it is:
 | Android's own next alarm, on the lock screen, in the clock and in quick settings; a tap on "Missed alarm" | Alarms |
 | Set alarm, in Now playing's menu, in the press-and-hold menu of a station in Stations and in Favourites, and at the foot of the sleep timer's sheet | Alarms, asking for the time of a new alarm with the station |
 
-Set alarm opens the page of alarms over the page shown, with a back button and [the time window](#the-time-window) open. Cancel goes back to the page shown at once; after Save the new alarm's card is open, and Back returns there. Android's own next alarm and "Missed alarm" open Alarms over the page the app shows, or over the start page. The launcher's shortcut starts the app's pages afresh, on the start page with Alarms over it, as Android starts every shortcut of its kind: pages open then are closed, and what plays goes on. Every change of an alarm is stored as it is made, so none of these loses more than the time of a new alarm still waiting for its station.
+Set alarm opens the page of alarms over the page shown, with a back button and [the time window](#the-time-window) open. Cancel goes back to the page shown at once; after Save the new alarm's card is open, and Back returns there. Android's own next alarm and "Missed alarm" open Alarms over the page the app shows, or over the start page. The launcher's shortcut does the same. It is there once the app has been opened, while Alarms is on in Settings; one the user put on the home screen stays when Alarms is switched off, and then only opens the app. Every change of an alarm is stored as it is made, so none of these loses more than the time of a new alarm still waiting for its station.
 
 ## Alarms
 
@@ -41,7 +43,7 @@ A page with the title "Alarms", and a back button, or, as a tab, the app menu as
 | State | What it shows |
 |---|---|
 | Reading | The loading indicator |
-| No alarms | "No alarms yet", "Wake up to a station at a time you choose.", and Add alarm, a tonal button with the alarm icon |
+| No alarms | "No alarms yet", "Wake up to a radio station.", and Add alarm, a tonal button with the alarm icon |
 | Alarms that cannot be read | "Could not load alarms", with Retry |
 | A change that cannot be saved | The card shows the alarm as it is stored, and the snackbar says so |
 
@@ -52,7 +54,7 @@ A tap on a card opens it where it is, with every choice inside. One card is open
 **Closed**, it is for reading, but for its switch:
 
 - The time, large; the station's logo, small, and its name; and the switch. The name takes two lines at most, and goes under the time, with its logo, when its longest word does not fit beside it.
-- The seven days as letters, from the first day of the week where the user is, those it rings on in a circle. Beside them, or under them when there is no room, what the letters do not say: "Once, today" or "Once, tomorrow" ("Once" while it is off) with no day chosen; "Snoozed until 07:10", or "Ringing now", in the accent colour.
+- The seven days as letters, from the first day of the week where the user is, those it rings on in a circle. Beside them, or under them when there is no room, what the letters do not say: "Today" or "Tomorrow" ("Once" while it is off) with no day chosen; "Snoozed until 07:10", or "Ringing now", in the accent colour.
 - An arrow, which says that it opens.
 
 An alarm that is off is in the quieter colour, its logo dimmed.
@@ -60,14 +62,16 @@ An alarm that is off is in the quieter colour, its logo dimmed.
 **Open**, from the top:
 
 1. **The time**, which opens [the time window](#the-time-window); an arrow that points up; and the switch. A tap on the rest of this line closes the card.
-2. **The days**: seven round buttons, each with its day's letter, from the first day of the week, any number of them chosen. Under them, in words, when it rings: "Weekdays", "Mon and Thu", "Every day", "Once, tomorrow", or the snooze's end or "Ringing now" in their place. The weekend is that of the user's region.
+2. **The days**: seven round buttons, each with its day's letter, from the first day of the week, any number of them chosen. Under them, in words, when it rings: "Weekdays", "Mon and Thu", "Every day", "Tomorrow", or the snooze's end or "Ringing now" in their place. The weekend is that of the user's region.
 3. **Station**, with its logo and name. Opens [the sheet of stations](#the-sheet-of-stations).
 4. In the same group (`Group`, on `surface`), the other choices, a row each, with its icon, its name and, at the row's end, what is chosen, as "Snooze" and "10 mins"; what is chosen goes under the name when the two do not fit on a line. A tap on one of the first four opens its choices under the row, as tiles (`ChoiceTiles`), and closes any other's; they stay open as one is chosen, until another tap on the row:
-   - **Snooze**: 5, 10, 15, 20 or 30 minutes. 10 at first.
-   - **Snooze at most**: Once, 3 times, 5 times or No limit. No limit at first.
-   - **Volume rises over**: Off, 30 seconds, 1 minute or 5 minutes. 1 minute at first.
-   - **Play for**: 15 minutes, 30 minutes, 1 hour, 2 hours or Until I stop it. 30 minutes at first.
-   - **Vibrate**, a switch. Off at first.
+   - **Snooze**: 5, 10, 15, 20 or 30 minutes.
+   - **Snooze limit**: Once, 3 times, 5 times or No limit.
+   - **Volume rises over**: Off, 30 seconds, 1 minute or 5 minutes.
+   - **Play for**: 15 minutes, 30 minutes, 1 hour, 2 hours or Until stopped.
+   - **Vibrate**, a switch.
+
+   A new alarm starts with those of [Settings › Alarm defaults](settings-and-menu.md#settings--alarm-defaults).
 5. **Delete** and **Try it**, two tonal buttons side by side, or one above the other when a label does not fit its half on a line: Delete in the error colour (`errorContainer`), Try it in the accent colour (`primaryContainer`).
    - **Delete** deletes at once, and "Alarm deleted" offers Undo, which puts the alarm back as it was.
    - **Try it** rings the alarm one minute later, on or off, so that the user can check it with the screen off. A message says that it is coming. It needs the permission for alarms, and asks for it when it is missing.
@@ -88,7 +92,7 @@ Taps on the choices in quick succession each count: a change is made to the alar
 
 ## Add alarm and Set alarm
 
-Both ask for the time first, in [the time window](#the-time-window). It starts at the time of the alarm set last, by adding it, giving it a new time or turning it on; the first starts at 07:00. Save adds the alarm, on, with every other choice of the alarm set last; the first rings once. Its station is that of the alarm set last or, for Set alarm, the one whose menu was used. Its card opens, scrolled into view, for the rest to be changed there, and [what follows](#after-an-alarm-is-set) follows.
+Both ask for the time first, in [the time window](#the-time-window). It starts at the time of the alarm set last, by adding it, giving it a new time or turning it on; the first starts at 07:00. Save adds the alarm, on, on the days of the alarm set last, the first ringing once, and with the choices of [Settings › Alarm defaults](settings-and-menu.md#settings--alarm-defaults). Its station is that of the alarm set last or, for Set alarm, the one whose menu was used. Its card opens, scrolled into view, for the rest to be changed there, and [what follows](#after-an-alarm-is-set) follows.
 
 With no alarm to take a station from, Save opens [the sheet of stations](#the-sheet-of-stations), and the station chosen there adds the alarm. Cancel in the window, or closing the sheet without a choice, adds nothing; after the second, Add alarm starts at the time that was chosen.
 
@@ -107,7 +111,7 @@ The window opens with the clock. Typing puts Material's time input in its place,
 After an alarm is added, given a new time or turned on, on whichever page shows:
 
 1. Any permission needed is asked for ([Permissions](#permissions)).
-2. The snackbar says when it rings: "Alarm set. It rings in 7 hrs, 12 mins.", or "Alarm set for Mon 28 Dec, 07:00" a day away or more. It goes as soon as the alarm is turned off or its days change. If alarms are still not allowed, "Your alarms cannot ring" takes its place, so that the app never promises an alarm that will not come.
+2. The snackbar says when it rings: "Alarm rings in 7 hrs, 12 mins", or "Alarm set for Mon 28 Dec, 07:00" a day away or more. It goes as soon as the alarm is turned off or its days change. If alarms are still not allowed, "Your alarms cannot ring" takes its place, so that the app never promises an alarm that will not come.
 
 A window or a page still takes taps as it leaves the screen, so a second tap does nothing: Save adds one alarm, and a station tapped twice is chosen once. The window for a permission comes 400 ms after what it follows, so that a second tap neither refuses it nor answers it unread.
 
@@ -117,7 +121,7 @@ A sheet over the page of alarms, which stays in sight above it, dimmed, so that 
 
 Under the title is a search bar. Without a search it lists the favourites, in Your order, and the stations the user added, by name. What is typed keeps those whose names hold it, and, from as many characters as Stations' own search needs, adds "Search results", what the directories find under the same rules ([data.md](../data.md#search)). Each station is a radio button, on for the one chosen so far, on plain rows as the choices of Stations' filters are. A tap chooses, closes the sheet and plays nothing. While it slides away, a tap on another station does nothing. The sheet takes its whole height however few the stations, so that the keyboard rising moves nothing.
 
-Without favourites, stations of the user's own or a search: "No favourites yet", "Search for a station by its name." A search still loading, finding nothing or failing says so under its heading, as Stations does.
+Without favourites, stations of the user's own or a search: "No favourites yet", "Search for a station". A search still loading, finding nothing or failing says so under its heading, as Stations does.
 
 ## Permissions
 
@@ -139,12 +143,12 @@ A card for each, on the page of alarms in this order, with a button that opens A
 
 | What | The card says | Button |
 |---|---|---|
-| Alarms not allowed | "Alarms will not ring until you allow them in Android's settings.", in the error colours | Allow |
-| Do Not Disturb silences alarms, or the alarm volume is muted | "Do Not Disturb silences alarms now. You can allow alarms in its settings." | Open settings |
-| The alarm volume is very low | "The alarm volume is very low, so you may not hear an alarm." | Change volume, which shows Android's volumes over the page |
-| Android stops apps not opened for months, and an alarm repeats | "Android turns off the alarms of an app you do not open for a few months." and where to turn that off | Open settings |
-| Notifications off | "Notifications are off, so a ringing alarm cannot show over the lock screen, and you are not told of a missed alarm." | Open settings |
-| Full-screen notifications not allowed | "A ringing alarm cannot show over the lock screen until you allow full-screen notifications." | Open settings |
+| Alarms not allowed | "Alarms cannot ring until you allow them.", in the error colours | Allow |
+| Do Not Disturb silences alarms, or the alarm volume is muted | "Do Not Disturb is silencing alarms." | Open settings |
+| The alarm volume is very low | "The alarm volume is very low." | Change volume, which shows Android's volumes over the page |
+| Android stops apps not opened for months, and an alarm repeats | "If you do not open RadioHz for a few months, Android turns off its alarms. To stop this, turn off the setting for unused apps." | Open settings |
+| Notifications off | "Notifications are off, so alarms cannot show on the lock screen." | Open settings |
+| Full-screen notifications not allowed | "To show alarms on the lock screen, allow full-screen notifications." | Open settings |
 
 A device without the page for one opens the app's own page in Android's settings.
 
@@ -152,7 +156,7 @@ A device without the page for one opens the app's own page in Android's settings
 
 The same three choices everywhere, the notification included:
 
-- **Snooze** stops the sound, and the alarm rings again after its snooze. Not offered once it has been snoozed as often as Snooze at most allows, for Try it, nor for an alarm given a new time, turned off or deleted as it rings: its snooze would show nowhere, and could not be turned off.
+- **Snooze** stops the sound, and the alarm rings again after its snooze. Not offered once it has been snoozed as often as Snooze limit allows, for Try it, nor for an alarm given a new time, turned off or deleted as it rings: its snooze would show nowhere, and could not be turned off.
 - **Stop** ends the alarm and the station with it.
 - **Keep listening** ends the alarm and leaves the station playing as usual, at the media volume. Offered while the station plays, not while the device's alarm sound does.
 
@@ -160,10 +164,10 @@ The same three choices everywhere, the notification included:
 
 With the screen off or locked, a page of its own turns the screen on and keeps it on. From the top it shows:
 
-1. "Alarm" ("Trying the alarm" for Try it) with the day, and the time now, very large, with "am" or "pm" small beside it.
+1. "Alarm" ("Test alarm" for Try it) with the day, and the time now, very large, with "am" or "pm" small beside it.
 2. The station's card: its logo, its name, the song when the station sends it, and Keep listening. When the station does not play it says "Could not play Harbour Jazz" and "The alarm sound is playing instead", with no song and no Keep listening. Until the station, or that the device's sound plays, is known, the card is empty.
 3. **Snooze**, a tall button across the page: one tap.
-4. **Stop**, as tall, a button in the middle of a track, which slides to the left or to the right; arrows on both sides glide the way it goes. Let go after 80% of the way to an end it stops the alarm; before that it goes back, and so it does when Android takes the touch away. Past that point the button and its track exchange their colours, with a short vibration, and the line under them says "Let go to stop" in place of "Slide either way to stop". A tap does not stop the alarm: the line says "Tap again to stop" for 3 seconds, in which a second tap does.
+4. **Stop**, as tall, a button in the middle of a track, which slides to the left or to the right; arrows on both sides glide the way it goes. Let go after 80% of the way to an end it stops the alarm; before that it goes back, and so it does when Android takes the touch away. Past that point the button and its track exchange their colours, with a short vibration, and the line under them says "Let go to stop" in place of "Slide to stop". A tap does not stop the alarm: the line says "Tap again to stop" for 3 seconds, in which a second tap does.
 
 Behind them is a sky for the time of day, the same in light and dark mode and in every theme:
 
@@ -228,4 +232,4 @@ While the device is in use Android shows the alarm's notification at the top of 
 - The pages set, try and end alarms only through `AlarmControls` (`playback`), and keep them only through `AlarmRepository` (`data`).
 - `Sky` (`RingingSky.kt`) holds the skies' colours, the only ones in the app that no theme gives; `RingingScreenTest` checks their contrast.
 - `RingingActivity` is opened only by the app's own notification: it is not exported. It is a task of its own (`singleInstance`, with no affinity). `MainActivity` is `singleTop`, so that `SHOW_ALARMS` reaches the app as it is while it is in front.
-- The shortcut is in `res/xml/shortcuts.xml`. It names the package it opens, which differs between builds, so the build makes that string from its own app ID (`application_id`, in `app/build.gradle.kts`).
+- The shortcut is a dynamic one (`AlarmsShortcut`), which the frame adds or takes away as it opens and as the switch in Settings or the app's language changes: Android lets no app take away a shortcut its manifest declares.

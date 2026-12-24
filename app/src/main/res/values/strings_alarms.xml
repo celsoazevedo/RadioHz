@@ -15,7 +15,7 @@
     <string name="alarms_edit">Edit alarm</string>
     <!-- The Alarms page with no alarm on it, over alarms_empty_detail. -->
     <string name="alarms_empty">No alarms yet</string>
-    <string name="alarms_empty_detail">Wake up to a station at a time you choose.</string>
+    <string name="alarms_empty_detail">Wake up to a radio station.</string>
     <!-- The alarms could not be read. Shown with Retry. -->
     <string name="alarms_unread">Could not load alarms</string>
     <!-- Over the list, when the next alarm is less than a day away. %1$s: how long until it rings,
@@ -41,10 +41,11 @@
     <!-- When an alarm rings: on the days of the weekend. -->
     <string name="alarms_weekends">Weekends</string>
     <string name="alarms_every_day">Every day</string>
-    <!-- When an alarm with no days rings: a single time. -->
+    <!-- An alarm with no days, which rings a single time, while it is off; then, while it is on,
+         the day it rings. -->
     <string name="alarms_once">Once</string>
-    <string name="alarms_once_today">Once, today</string>
-    <string name="alarms_once_tomorrow">Once, tomorrow</string>
+    <string name="alarms_once_today">Today</string>
+    <string name="alarms_once_tomorrow">Tomorrow</string>
 
     <!-- The label over the time while an alarm rings. -->
     <string name="alarms_alarm">Alarm</string>
@@ -59,10 +60,10 @@
          alarm. -->
     <string name="alarms_snooze">Snooze</string>
     <!-- How many times an alarm can be snoozed, followed by the number, as "3 times". -->
-    <string name="alarms_snooze_limit">Snooze at most</string>
-    <!-- A choice of Snooze at most: a single time. -->
+    <string name="alarms_snooze_limit">Snooze limit</string>
+    <!-- A choice of Snooze limit: a single time. -->
     <string name="alarms_snooze_once">Once</string>
-    <!-- A choice of Snooze at most. %1$s: the number, in the language's own digits. -->
+    <!-- A choice of Snooze limit. %1$s: the number, in the language's own digits. -->
     <plurals name="alarms_snooze_times">
         <item quantity="one">%1$s time</item>
         <item quantity="other">%1$s times</item>
@@ -76,13 +77,13 @@
     <!-- How long the station plays before it stops by itself, followed by that length, as
          "30 mins". -->
     <string name="alarms_play_for">Play for</string>
-    <string name="alarms_play_until_stopped">Until I stop it</string>
+    <string name="alarms_play_until_stopped">Until stopped</string>
     <!-- A switch: whether the device vibrates while the alarm rings. -->
     <string name="alarms_vibrate">Vibrate</string>
     <!-- The button that rings the alarm a minute from now, to check it. -->
     <string name="alarms_try">Try it</string>
     <!-- The message after Try it. -->
-    <string name="alarms_trying">The alarm rings in 1 minute. You can turn off the screen.</string>
+    <string name="alarms_trying">Rings in 1 minute. You can turn off the screen.</string>
     <!-- The button that takes the time chosen for an alarm. -->
     <!-- In the time window, under its title: when the alarm would ring, as the time is changed. %1$s is a length of time, as "7 hrs, 12 mins". -->
     <string name="alarms_rings_in">Rings in %1$s</string>
@@ -93,26 +94,26 @@
     <string name="alarms_deleted">Alarm deleted</string>
     <!-- The message after an alarm is added, given another time or turned on, when it rings within
          a day. %1$s: how long until it rings, for example "7 hrs, 12 mins". -->
-    <string name="alarms_saved_in">Alarm set. It rings in %1$s.</string>
+    <string name="alarms_saved_in">Alarm rings in %1$s</string>
     <!-- The same, when it rings in a day or more. %1$s: when, for example "Mon 28 Dec, 07:00". -->
     <string name="alarms_saved_at">Alarm set for %1$s</string>
     <!-- The sheet of stations: the heading over the stations that match what was typed. -->
     <string name="alarms_results">Search results</string>
     <!-- The sheet of stations, under "No favourites yet". -->
-    <string name="alarms_search_hint">Search for a station by its name.</string>
+    <string name="alarms_search_hint">Search for a station</string>
 
     <!-- What stops alarms, or keeps them from being heard or seen: each on a card with the button
          that opens Android's setting for it. "Do Not Disturb" is the name of Android's feature. -->
-    <string name="alarms_not_allowed">Alarms will not ring until you allow them in Android\'s settings.</string>
+    <string name="alarms_not_allowed">Alarms cannot ring until you allow them.</string>
     <string name="alarms_allow">Allow</string>
-    <string name="alarms_do_not_disturb">Do Not Disturb silences alarms now. You can allow alarms in its settings.</string>
-    <string name="alarms_low_volume">The alarm volume is very low, so you may not hear an alarm.</string>
+    <string name="alarms_do_not_disturb">Do Not Disturb is silencing alarms.</string>
+    <string name="alarms_low_volume">The alarm volume is very low.</string>
     <string name="alarms_change_volume">Change volume</string>
     <!-- Android 12 and later stop an app that is not opened for months; the setting's name differs
          between versions of Android. -->
-    <string name="alarms_paused">Android turns off the alarms of an app you do not open for a few months. To keep yours on, turn off the setting for unused apps on RadioHz\'s page in Android\'s settings.</string>
-    <string name="alarms_no_notifications">Notifications are off, so a ringing alarm cannot show over the lock screen, and you are not told of a missed alarm.</string>
-    <string name="alarms_no_full_screen">A ringing alarm cannot show over the lock screen until you allow full-screen notifications.</string>
+    <string name="alarms_paused">If you do not open RadioHz for a few months, Android turns off its alarms. To stop this, turn off the setting for unused apps.</string>
+    <string name="alarms_no_notifications">Notifications are off, so alarms cannot show on the lock screen.</string>
+    <string name="alarms_no_full_screen">To show alarms on the lock screen, allow full-screen notifications.</string>
     <string name="alarms_open_settings">Open settings</string>
     <!-- The message as the app opens while an alarm is on and Android does not allow it to ring,
          with Allow. -->
@@ -121,20 +122,20 @@
     <!-- The windows shown before Android asks for a permission. "Allow setting alarms and
          reminders" and "Allow full-screen notifications from this app" are the names of Android's switches. -->
     <string name="alarms_allow_title">Allow alarms</string>
-    <string name="alarms_allow_text">To ring at the exact time, RadioHz needs Android\'s permission for alarms and reminders.\n\nOn the next screen, turn on Allow setting alarms and reminders.</string>
+    <string name="alarms_allow_text">Without this, alarms cannot ring.\n\nOn the next screen, turn on Allow setting alarms and reminders.</string>
     <string name="alarms_notifications_title">Allow notifications</string>
-    <string name="alarms_notifications_text">An alarm shows a notification with Snooze and Stop. So that you can use them, allow notifications next.</string>
-    <string name="alarms_full_screen_title">Show alarms over the lock screen</string>
-    <string name="alarms_full_screen_text">A ringing alarm can show over the lock screen, with Snooze and Stop.\n\nOn the next screen, turn on Allow full-screen notifications from this app.</string>
+    <string name="alarms_notifications_text">Notifications let you snooze or stop an alarm.</string>
+    <string name="alarms_full_screen_title">Show alarms on the lock screen</string>
+    <string name="alarms_full_screen_text">Snooze or stop an alarm without unlocking.\n\nOn the next screen, turn on Allow full-screen notifications from this app.</string>
     <string name="alarms_continue">Continue</string>
 
     <!-- A ringing alarm: under the time, when it is one started with Try it. -->
-    <string name="alarms_trial">Trying the alarm</string>
+    <string name="alarms_trial">Test alarm</string>
     <!-- A ringing alarm, over the time. %1$s: "Alarm" or alarms_trial. %2$s: the day, for example
          "Thu 24 Dec". -->
     <string name="alarms_ringing_day">%1$s · %2$s</string>
     <!-- A ringing alarm, under the Stop button, which slides left or right to stop the alarm. -->
-    <string name="alarms_slide">Slide either way to stop</string>
+    <string name="alarms_slide">Slide to stop</string>
     <!-- In place of alarms_slide, while the button is held at an end. -->
     <string name="alarms_let_go">Let go to stop</string>
     <!-- In place of alarms_slide, for a moment after a tap on the button. -->
@@ -158,9 +159,9 @@
     <!-- Help. -->
     <string name="help_alarms_title">Alarms</string>
     <!-- Help: Alarms and Set alarm are items of the menus; Snooze and Stop are buttons. -->
-    <string name="help_alarms">An alarm wakes you with a station. Choose Alarms in the menu, or Set alarm in the menu of a station. It plays at the alarm volume, even with the screen off, and takes the place of what is playing. If another station is being recorded, that recording stops and its file is kept. If the station does not play, this device\'s alarm sound rings instead. Use Try it to check an alarm before you rely on it.</string>
+    <string name="help_alarms">Wake up to a radio station. To add an alarm, choose Alarms in the menu, or Set alarm in a station\'s menu.\n\nAlarms use the alarm volume and ring with the screen off. They stop what is playing. A recording of another station ends, and its file is kept. If the station does not play, this device\'s alarm sound rings instead.\n\nUse Try it to test an alarm.</string>
     <string name="help_alarms_missed_title">If an alarm does not ring</string>
     <!-- Help: what no app can change, then where makers keep the setting that stops apps in the
          background. Samsung, Xiaomi, Huawei, OnePlus and Oppo are names and are not translated. -->
-    <string name="help_alarms_missed">An alarm cannot ring while the device is off, or after you use Force stop, until you open RadioHz again. After a restart, this device\'s alarm sound rings in place of the station until you unlock the device.\n\nSome makers stop apps in the background to save power. If your alarms are late or do not ring, find RadioHz in the device\'s settings:\n\nSamsung: in Battery, add it to Never sleeping apps.\n\nXiaomi: in Apps, turn on Autostart, and set Battery saver to No restrictions.\n\nHuawei: in Battery, App launch, manage it manually and turn on all three switches.\n\nOnePlus and Oppo: in Battery, allow auto launch and background activity.</string>
+    <string name="help_alarms_missed">Alarms cannot ring while the device is off, or after Force stop until you open RadioHz again. After a restart, this device\'s alarm sound rings until you unlock it.\n\nSome devices stop apps to save power. If alarms are late or do not ring, find RadioHz in the device\'s settings:\n\nSamsung: in Battery, add it to Never sleeping apps.\n\nXiaomi: in Apps, turn on Autostart, and set Battery saver to No restrictions.\n\nHuawei: in Battery, App launch, manage it manually and turn on all three switches.\n\nOnePlus and Oppo: in Battery, allow auto launch and background activity.</string>
 </resources>

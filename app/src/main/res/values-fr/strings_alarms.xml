@@ -5,7 +5,6 @@
     <string name="alarms_add">Ajouter une alarme</string>
     <string name="alarms_edit">Modifier l\'alarme</string>
     <string name="alarms_empty">Aucune alarme pour l\'instant</string>
-    <string name="alarms_empty_detail">Réveillez-vous avec une station à l\'heure de votre choix.</string>
     <string name="alarms_unread">Impossible de charger les alarmes</string>
     <string name="alarms_next_in">Prochaine alarme dans %1$s</string>
     <string name="alarms_next_at">Prochaine alarme\u00A0: %1$s</string>
@@ -19,8 +18,6 @@
     <string name="alarms_weekends">Le week-end</string>
     <string name="alarms_every_day">Tous les jours</string>
     <string name="alarms_once">Une fois</string>
-    <string name="alarms_once_today">Une fois, aujourd\'hui</string>
-    <string name="alarms_once_tomorrow">Une fois, demain</string>
 
     <string name="alarms_alarm">Alarme</string>
     <string name="alarms_station">Station</string>
@@ -28,7 +25,6 @@
     <!-- 'Répéter' as on the ringing-alarm button of French Android clock apps; used for both row
          and button. -->
     <string name="alarms_snooze">Répéter</string>
-    <string name="alarms_snooze_limit">Répéter au maximum</string>
     <string name="alarms_snooze_once">Une fois</string>
     <plurals name="alarms_snooze_times">
         <item quantity="one">%1$s fois</item>
@@ -39,38 +35,23 @@
     <string name="alarms_rise">Montée progressive du volume</string>
     <string name="alarms_rise_off">Désactivée</string>
     <string name="alarms_play_for">Durée de lecture</string>
-    <string name="alarms_play_until_stopped">Jusqu\'à ce que je l\'arrête</string>
     <string name="alarms_vibrate">Vibreur</string>
     <string name="alarms_try">Essayer</string>
-    <string name="alarms_trying">L\'alarme sonnera dans 1 minute. Vous pouvez éteindre l\'écran.</string>
     <string name="alarms_save">Sauvegarder</string>
     <string name="alarms_deleted">Alarme supprimée</string>
-    <string name="alarms_saved_in">Alarme réglée. Elle sonnera dans %1$s.</string>
     <string name="alarms_saved_at">Alarme réglée pour %1$s</string>
     <string name="alarms_results">Résultats de recherche</string>
-    <string name="alarms_search_hint">Recherchez une station par son nom.</string>
 
-    <string name="alarms_not_allowed">Les alarmes ne sonneront pas tant que vous ne les aurez pas autorisées dans les paramètres d\'Android.</string>
     <string name="alarms_allow">Autoriser</string>
-    <string name="alarms_do_not_disturb">Le mode Ne pas déranger coupe actuellement les alarmes. Vous pouvez les autoriser dans ses paramètres.</string>
-    <string name="alarms_low_volume">Le volume des alarmes est très faible\u00A0: vous risquez de ne pas les entendre.</string>
     <string name="alarms_change_volume">Modifier le volume</string>
-    <string name="alarms_paused">Android désactive les alarmes d\'une application que vous n\'ouvrez pas pendant quelques mois. Pour conserver les vôtres, désactivez le paramètre des applications inutilisées sur la page de RadioHz dans les paramètres d\'Android.</string>
     <!-- Space before colon, per French typography. -->
-    <string name="alarms_no_notifications">Les notifications sont désactivées\u00A0: une alarme qui sonne ne peut pas s\'afficher sur l\'écran de verrouillage et les alarmes manquées ne vous sont pas signalées.</string>
-    <string name="alarms_no_full_screen">Une alarme qui sonne ne peut pas s\'afficher sur l\'écran de verrouillage tant que vous n\'autorisez pas les notifications en plein écran.</string>
     <string name="alarms_open_settings">Ouvrir les paramètres</string>
     <string name="alarms_cannot_ring">Vos alarmes ne peuvent pas sonner</string>
 
     <string name="alarms_allow_title">Autoriser les alarmes</string>
-    <string name="alarms_allow_text">Pour sonner à l\'heure exacte, RadioHz a besoin de l\'autorisation d\'Android pour les alarmes et les rappels.\n\nSur l\'écran suivant, activez Autoriser à définir des alarmes et des rappels.</string>
     <string name="alarms_notifications_title">Autoriser les notifications</string>
-    <string name="alarms_notifications_text">Une alarme affiche une notification avec les boutons Répéter et Arrêter. Pour pouvoir les utiliser, autorisez les notifications à l\'étape suivante.</string>
-    <string name="alarms_full_screen_title">Afficher les alarmes sur l\'écran de verrouillage</string>
-    <string name="alarms_full_screen_text">Une alarme qui sonne peut s\'afficher sur l\'écran de verrouillage, avec les boutons Répéter et Arrêter.\n\nSur l\'écran suivant, activez Autoriser l\'appli à afficher les notifications en plein écran.</string>
     <string name="alarms_continue">Continuer</string>
 
-    <string name="alarms_trial">Essai de l\'alarme</string>
     <string name="alarms_keep_listening">Continuer l\'écoute</string>
     <string name="alarms_could_not_play">Impossible de lire %1$s</string>
     <string name="alarms_device_sound">Le son d\'alarme est diffusé à la place</string>
@@ -82,7 +63,5 @@
     </plurals>
 
     <string name="help_alarms_title">Alarmes</string>
-    <string name="help_alarms">Une alarme vous réveille avec une station. Choisissez Alarmes dans le menu, ou Définir une alarme dans le menu d\'une station. Elle est diffusée au volume des alarmes, même avec l\'écran éteint, et remplace ce qui est en cours de lecture. Si une autre station est en cours d\'enregistrement, cet enregistrement s\'arrête et son fichier est conservé. Si la station ne peut pas être lue, le son d\'alarme de cet appareil retentit à la place. Utilisez Essayer pour vérifier une alarme avant de compter dessus.</string>
     <string name="help_alarms_missed_title">Si une alarme ne sonne pas</string>
-    <string name="help_alarms_missed">Une alarme ne peut pas sonner lorsque l\'appareil est éteint, ou après l\'utilisation de Forcer l\'arrêt, tant que vous n\'avez pas rouvert RadioHz. Après un redémarrage, le son d\'alarme de cet appareil retentit à la place de la station tant que vous n\'avez pas déverrouillé l\'appareil.\n\nCertains fabricants arrêtent les applications en arrière-plan pour économiser la batterie. Si vos alarmes sont en retard ou ne sonnent pas, cherchez RadioHz dans les paramètres de l\'appareil\u00A0:\n\nSamsung\u00A0: dans Batterie, ajoutez-la aux Applications jamais en veille.\n\nXiaomi\u00A0: dans Applications, activez Démarrage automatique et réglez Économiseur de batterie sur Aucune restriction.\n\nHuawei\u00A0: dans Batterie, Lancement d\'application, gérez-la manuellement et activez les trois options.\n\nOnePlus et Oppo\u00A0: dans Batterie, autorisez le lancement automatique et l\'activité en arrière-plan.</string>
 </resources>

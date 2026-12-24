@@ -8,6 +8,7 @@ import com.celsoazevedo.radiohz.data.api.ServerDns
 import com.celsoazevedo.radiohz.data.api.ServerList
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.StationEntity
+import com.celsoazevedo.radiohz.data.model.AlarmChoices
 import com.celsoazevedo.radiohz.data.model.BufferBeforePlaying
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.Country
@@ -193,7 +194,9 @@ val EVERY_SETTING_CHANGED =
         history = false,
         recording = false,
         continueAfterPause = true,
+        alarms = false,
         alarmsTab = true,
+        newAlarms = AlarmChoices(20, snoozeLimit = 3, 300, playMinutes = null, vibrate = true),
         startPage = StartPage.History,
         keepHistory = KeepFor.OneMonth,
         keepRecordings = KeepFor.OneYear,

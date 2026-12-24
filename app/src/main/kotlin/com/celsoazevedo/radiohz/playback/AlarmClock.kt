@@ -87,6 +87,9 @@ internal class AlarmScheduler(
     /** Rings [alarm] at [at] for Try it, with its choices and its station carried along. */
     fun setTrial(alarm: Alarm, at: Instant) = set(at, Intent(ACTION_TRY).putAlarm(alarm))
 
+    /** Takes back what [setTrial] set. */
+    fun cancelTrial() = set(null, Intent(ACTION_TRY))
+
     /**
      * Sets [ring] for [at], or cancels it for null. Without its flag, Android 13 and earlier
      * deliver it after the background broadcasts of every other app, each of which can take a
@@ -112,23 +115,19 @@ internal class AlarmScheduler(
     }
 }
 
-/**
- * Opens the page of alarms, in the app's open screen when there is one: a tap on the phone's next
- * alarm, or on Missed alarm.
- */
+/** A tap on the phone's next alarm, or on Missed alarm: [showAlarmsIntent]. */
 internal fun showAlarms(context: Context): PendingIntent =
-    PendingIntent.getActivity(
-        context,
-        0,
-        Intent(ACTION_SHOW_ALARMS)
-            .setPackage(context.packageName)
-            .addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP,
-            ),
-        PendingIntent.FLAG_IMMUTABLE,
-    )
+    PendingIntent.getActivity(context, 0, showAlarmsIntent(context), PendingIntent.FLAG_IMMUTABLE)
+
+/** Opens the page of alarms, in the app's open screen when there is one. */
+internal fun showAlarmsIntent(context: Context): Intent =
+    Intent(ACTION_SHOW_ALARMS)
+        .setPackage(context.packageName)
+        .addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP,
+        )
 
 // What only the app's own alarms and notifications send, to its receiver, which no other app can
 // reach (`AlarmReceiver`).

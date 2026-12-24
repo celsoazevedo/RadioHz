@@ -5,7 +5,6 @@
     <string name="alarms_add">Wekker toevoegen</string>
     <string name="alarms_edit">Wekker bewerken</string>
     <string name="alarms_empty">Nog geen wekkers</string>
-    <string name="alarms_empty_detail">Word wakker met een zender op een tijdstip dat u kiest.</string>
     <string name="alarms_unread">Kan wekkers niet laden</string>
     <string name="alarms_next_in">Volgende wekker over %1$s</string>
     <string name="alarms_next_at">Volgende wekker: %1$s</string>
@@ -19,14 +18,11 @@
     <string name="alarms_weekends">Weekenden</string>
     <string name="alarms_every_day">Elke dag</string>
     <string name="alarms_once">Eenmalig</string>
-    <string name="alarms_once_today">Eenmalig, vandaag</string>
-    <string name="alarms_once_tomorrow">Eenmalig, morgen</string>
 
     <string name="alarms_alarm">Wekker</string>
     <string name="alarms_station">Zender</string>
     <string name="alarms_choose">Kiezen</string>
     <string name="alarms_snooze">Snoozen</string>
-    <string name="alarms_snooze_limit">Maximaal snoozen</string>
     <string name="alarms_snooze_once">Eén keer</string>
     <plurals name="alarms_snooze_times">
         <item quantity="one">%1$s keer</item>
@@ -36,37 +32,22 @@
     <string name="alarms_rise">Volume loopt op in</string>
     <string name="alarms_rise_off">Uit</string>
     <string name="alarms_play_for">Afspeelduur</string>
-    <string name="alarms_play_until_stopped">Totdat ik stop</string>
     <string name="alarms_vibrate">Trillen</string>
     <string name="alarms_try">Uitproberen</string>
-    <string name="alarms_trying">De wekker gaat over 1 minuut af. U kunt het scherm uitschakelen.</string>
     <string name="alarms_save">Opslaan</string>
     <string name="alarms_deleted">Wekker verwijderd</string>
-    <string name="alarms_saved_in">Wekker ingesteld. Hij gaat over %1$s af.</string>
     <string name="alarms_saved_at">Wekker ingesteld voor %1$s</string>
     <string name="alarms_results">Zoekresultaten</string>
-    <string name="alarms_search_hint">Zoek een zender op naam.</string>
 
-    <string name="alarms_not_allowed">Wekkers gaan pas af als u ze toestaat in de instellingen van Android.</string>
     <string name="alarms_allow">Toestaan</string>
-    <string name="alarms_do_not_disturb">Niet storen dempt nu de wekkers. U kunt wekkers toestaan in de instellingen ervan.</string>
-    <string name="alarms_low_volume">Het wekkervolume is erg laag, waardoor u een wekker mogelijk niet hoort.</string>
     <string name="alarms_change_volume">Volume wijzigen</string>
-    <string name="alarms_paused">Android schakelt de wekkers uit van een app die u enkele maanden niet opent. Om uw wekkers ingeschakeld te houden, schakelt u op de pagina van RadioHz in de instellingen van Android de instelling voor ongebruikte apps uit.</string>
-    <string name="alarms_no_notifications">Meldingen staan uit. Daardoor kan een afgaande wekker niet over het vergrendelscherm worden weergegeven en krijgt u geen bericht over een gemiste wekker.</string>
-    <string name="alarms_no_full_screen">Een afgaande wekker kan pas over het vergrendelscherm worden weergegeven als u meldingen op volledig scherm toestaat.</string>
     <string name="alarms_open_settings">Instellingen openen</string>
     <string name="alarms_cannot_ring">Uw wekkers kunnen niet afgaan</string>
 
     <string name="alarms_allow_title">Wekkers toestaan</string>
-    <string name="alarms_allow_text">Om precies op tijd af te gaan, heeft RadioHz de toestemming van Android voor wekkers en herinneringen nodig.\n\nSchakel op het volgende scherm Instellen van wekkers en herinneringen toestaan in.</string>
     <string name="alarms_notifications_title">Meldingen toestaan</string>
-    <string name="alarms_notifications_text">Een wekker toont een melding met Snoozen en Stoppen. Sta hierna meldingen toe, zodat u deze kunt gebruiken.</string>
-    <string name="alarms_full_screen_title">Wekkers over het vergrendelscherm weergeven</string>
-    <string name="alarms_full_screen_text">Een afgaande wekker kan met Snoozen en Stoppen over het vergrendelscherm worden weergegeven.\n\nSchakel op het volgende scherm Meldingen op volledig scherm van deze app toestaan in.</string>
     <string name="alarms_continue">Doorgaan</string>
 
-    <string name="alarms_trial">Wekker wordt uitgeprobeerd</string>
     <string name="alarms_keep_listening">Blijven luisteren</string>
     <string name="alarms_could_not_play">Kan %1$s niet afspelen</string>
     <string name="alarms_device_sound">In plaats daarvan klinkt het wekkergeluid</string>
@@ -77,7 +58,5 @@
     </plurals>
 
     <string name="help_alarms_title">Wekkers</string>
-    <string name="help_alarms">Een wekker wekt u met een zender. Kies Wekkers in het menu, of Wekker instellen in het menu van een zender. De wekker speelt op het wekkervolume, ook met het scherm uit, en neemt de plaats in van wat er wordt afgespeeld. Als een andere zender wordt opgenomen, stopt die opname en wordt het bestand bewaard. Als de zender niet speelt, klinkt in plaats daarvan het wekkergeluid van dit apparaat. Gebruik Uitproberen om een wekker te controleren voordat u erop vertrouwt.</string>
     <string name="help_alarms_missed_title">Als een wekker niet afgaat</string>
-    <string name="help_alarms_missed">Een wekker kan niet afgaan terwijl het apparaat uitstaat, of nadat u Gedwongen stoppen hebt gebruikt, totdat u RadioHz weer opent. Na een herstart klinkt in plaats van de zender het wekkergeluid van dit apparaat, totdat u het apparaat ontgrendelt.\n\nSommige fabrikanten stoppen apps op de achtergrond om energie te besparen. Als uw wekkers te laat of niet afgaan, zoek dan RadioHz in de instellingen van het apparaat:\n\nSamsung: voeg de app bij Batterij toe aan Apps die nooit in slaapstand gaan.\n\nXiaomi: schakel bij Apps Automatisch starten in en zet Accubesparing op Geen beperkingen.\n\nHuawei: beheer de app bij Batterij, Apps starten, handmatig en schakel alle drie de schakelaars in.\n\nOnePlus en Oppo: sta bij Batterij automatisch starten en activiteit op de achtergrond toe.</string>
 </resources>

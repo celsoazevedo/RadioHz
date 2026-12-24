@@ -12,7 +12,9 @@ Every setting the app stores, its default and its effect. Settings are kept with
 | Country | Settings › Country | Automatic, or any country the phone knows (the list comes from the phone, not from radio-browser) | Automatic: from the SIM or network, then the phone's region | The country of the first section on the Stations page, and the first of its countries |
 | Start page | Settings | Automatic, Stations, Favourites, and the third tab by its name: History, or Recordings while only Recording is on; Alarms, while it is a tab | Automatic | The page the app opens on, when it does not bring back the pages it had ([frame-and-navigation.md](features/frame-and-navigation.md#what-it-shows)). Automatic opens on Favourites while there is at least one favourite, and on Stations while there is none; a page chosen opens whatever the favourites. A page whose tab is hidden, as History with both History and Recording off, gives Stations; the choice is kept, and comes back with its tab |
 | History | Settings | On, off | On | Off: no listening sessions or tracks are saved, Listening and Tracks are hidden, and Now playing's song opens nothing. What is saved is kept and shows again when it is switched back on ([data.md](data.md#history)) |
-| Alarms tab | Settings | On, off | Off, until there is an alarm: the first turns it on, unless the user has used the switch | On: Alarms is a tab, after History ([frame-and-navigation.md](features/frame-and-navigation.md#what-it-shows)). Off: it is opened from the menu |
+| Alarms | Settings | On, off | On | Off: no alarm rings, the one ringing ends as Stop ends it, and Alarms, Set alarm, the Alarms tab and the launcher's shortcut are hidden. The user's alarms are kept, and ring again from their next time once it is on ([playback.md](playback.md#setting-them-with-android)) |
+| Alarms tab | Settings, while Alarms is on | On, off | Off, until there is an alarm: the first turns it on, unless the user has used the switch | On: Alarms is a tab, after History ([frame-and-navigation.md](features/frame-and-navigation.md#what-it-shows)). Off: it is opened from the menu |
+| Alarm defaults | Settings › Alarm defaults, while Alarms is on | Snooze, Snooze limit, Volume rises over, Play for and Vibrate, each as on [an alarm's card](features/alarms.md#an-alarms-card) | 5 minutes; No limit; 30 seconds; 30 minutes; off | What an alarm starts with when it is added. The alarms there are do not change |
 | Keep history | Settings, under History while it is on | Forever, 1 year, 6 months, 3 months, 1 month | 3 months | Older listening sessions and their tracks are deleted at each start ([data.md](data.md#retention)) |
 | Recording | Settings | On, off | On | Off: Record is hidden, the Recordings tab is hidden, Settings' Recording options is hidden, and a recording in progress stops and keeps its file. Recordings stay in their folder ([playback.md](playback.md#recording)) |
 | Keep recordings | Settings › Recording options | Forever, 1 year, 6 months, 3 months, 1 month | Forever | Older recordings are deleted with their files at each start, and at once when a period is chosen, after asking ([data.md](data.md#retention)). An import never makes it shorter ([data.md](data.md#import)) |
@@ -52,7 +54,13 @@ A setting that is not stored has its default, and so has a stored value the app 
 | `favourites_sort` | String | `your_order`, `name`, `recently_played`, `recently_added` |
 | `favourites_view` | String | `list`, `grid` |
 | `start_page` | String | `automatic`, `stations`, `favourites`, `history` (the third tab, whatever its name), `alarms` |
+| `alarms` | Boolean | |
 | `alarms_tab` | Boolean | Absent until the user has used the switch or there has been an alarm |
+| `alarm_snooze_minutes` | Int | The minutes: `5`, `10`, `15`, `20`, `30` |
+| `alarm_snooze_limit` | Int | The times: `1`, `3`, `5`, or `0` for no limit |
+| `alarm_rise_seconds` | Int | The seconds: `0`, `30`, `60`, `300` |
+| `alarm_play_minutes` | Int | The minutes: `15`, `30`, `60`, `120`, or `0` until stopped |
+| `alarm_vibrate` | Boolean | |
 | `history` | Boolean | |
 | `keep_history` | String | `forever`, `one_year`, `six_months`, `three_months`, `one_month` |
 | `recording` | Boolean | |

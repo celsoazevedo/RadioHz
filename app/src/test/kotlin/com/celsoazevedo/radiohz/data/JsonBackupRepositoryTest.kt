@@ -1685,7 +1685,7 @@ class JsonBackupRepositoryTest {
         )
 
         assertEquals(
-            listOf("6|60|10|null|30|1|0"),
+            listOf("6|30|5|null|30|1|0"),
             rows(
                 "SELECT hour || '|' || rise_seconds || '|' || snooze_minutes || '|' || ifnull(snooze_limit, 'null') || '|' || play_minutes || '|' || is_on || '|' || saved_at FROM alarms",
             ),

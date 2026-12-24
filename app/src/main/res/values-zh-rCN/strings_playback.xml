@@ -7,7 +7,6 @@
     <string name="playback_alarm_channel">闹钟</string>
     <string name="playback_alarm">闹钟</string>
     <string name="playback_alarm_at">闹钟：%1$s</string>
-    <string name="playback_alarm_phone_sound">无法播放 %1$s，因此响起此设备的闹钟铃声。</string>
     <string name="playback_alarm_missed">错过的闹钟：%1$s</string>
     <string name="playback_alarm_snooze">稍后提醒</string>
     <string name="playback_alarm_stop">停止</string>

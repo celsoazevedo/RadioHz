@@ -40,6 +40,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.AlarmRepository
 import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.AlarmChoices
 import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.Mode
 import com.celsoazevedo.radiohz.data.model.Station
@@ -97,13 +98,16 @@ class AlarmsScreenTest {
         )
 
     /** The time typed, the rest as the alarm saved last has it, though that one is off. */
+    /** Its time, days and station come from the last alarm, the rest from Settings. */
     @Test
-    fun addAlarmStartsFromTheAlarmSavedLastAndOpensItsCard() {
+    fun addAlarmStartsFromTheAlarmSavedLastAndRingsAsSettingsSay() {
         val last =
             alarm(6, talk.id, setOf(DayOfWeek.MONDAY), on = false)
                 .copy(minute = 30, riseSeconds = 0, snoozeLimit = 3, playMinutes = 120)
         save(alarm(5))
         save(last)
+        val choices = AlarmChoices(15, snoozeLimit = 1, 300, playMinutes = null, vibrate = true)
+        runBlocking { graph.settings.update { it.copy(newAlarms = choices) } }
         show()
 
         tapAdd()
@@ -113,7 +117,8 @@ class AlarmsScreenTest {
 
         val added = stored().last()
         assertEquals(
-            last.copy(id = added.id, hour = 8, minute = 15, on = true, savedAt = added.savedAt),
+            Alarm(added.id, talk.id, 8, 15, setOf(DayOfWeek.MONDAY), savedAt = added.savedAt)
+                .with(choices),
             added,
         )
         assertEquals(3, stored().size)
@@ -197,16 +202,16 @@ class AlarmsScreenTest {
         compose.assertAccessible()
     }
 
-    /** Set alarm is for the station whose menu it was in, with the last one's other choices. */
+    /** Set alarm is for the station whose menu it was in, at the last one's time. */
     @Test
     fun setAlarmAsksForATimeForItsStation() {
-        save(alarm(6, talk.id).copy(vibrate = true))
+        save(alarm(6, talk.id))
         show(station = jazz.id)
 
         window("Add alarm")
         tapInWindow("Save")
 
-        assertEquals(alarm(6).copy(vibrate = true), stored().last().asChosen())
+        assertEquals(alarm(6), stored().last().asChosen())
         assertEquals(emptyList<Any>(), navigator.calls)
     }
 
@@ -354,10 +359,10 @@ class AlarmsScreenTest {
         tap(hasContentDescription("Monday"))
         tap(hasContentDescription("Friday"))
         compose.onNodeWithText("Tue and Fri").assertIsDisplayed()
-        choose("Snooze", "5\u00A0minutes")
-        choose("Snooze at most", "3 times")
+        choose("Snooze", "20\u00A0minutes")
+        choose("Snooze limit", "3 times")
         choose("Volume rises over", "Off")
-        choose("Play for", "Until I stop it")
+        choose("Play for", "Until stopped")
         tap(hasText("Vibrate"))
         tap(hasText("Harbour Jazz") and hasText("Station"))
         compose.onNode(hasText(jazz.name) and isSelected() and inWindow).assertExists()
@@ -372,7 +377,7 @@ class AlarmsScreenTest {
                 days = setOf(DayOfWeek.TUESDAY, DayOfWeek.FRIDAY),
                 on = false,
                 riseSeconds = 0,
-                snoozeMinutes = 5,
+                snoozeMinutes = 20,
                 snoozeLimit = 3,
                 playMinutes = null,
                 vibrate = true,
@@ -487,7 +492,7 @@ class AlarmsScreenTest {
         save(alarm(7))
         show()
         tap(hasText("07:00"))
-        val warning = hasText("Android turns off the alarms", substring = true)
+        val warning = hasText("Android turns off its alarms", substring = true)
         compose.onNode(warning).assertDoesNotExist()
 
         graph.alarmControls.obstacles = setOf(AlarmObstacle.PausedWhenUnused)
@@ -550,8 +555,8 @@ class AlarmsScreenTest {
         tap(hasText("Snooze"))
 
         page.emulateSavedInstanceStateRestore()
-        tap(hasContentDescription("5\u00A0minutes"))
-        assertEquals(5, stored().single().snoozeMinutes)
+        tap(hasContentDescription("15\u00A0minutes"))
+        assertEquals(15, stored().single().snoozeMinutes)
 
         tap(hasText("07:00"))
         type("07", "09")
@@ -619,7 +624,7 @@ class AlarmsScreenTest {
                 "Next alarm in 10\u00A0mins",
                 "07:00, Harbour Jazz, Weekdays {click: Edit}",
                 "Alarm at 07:00 [switch, on] {click}",
-                "09:00, Meadow Talk, Once, today, Snoozed until 18:40 {click: Edit}",
+                "09:00, Meadow Talk, Today, Snoozed until 18:40 {click: Edit}",
                 "Alarm at 09:00 [switch, on] {click}",
                 "10:00, Meadow Talk, Once {click: Edit}",
                 "Alarm at 10:00 [switch, off] {click}",
@@ -636,7 +641,7 @@ class AlarmsScreenTest {
         save(alarm(7, days = weekdays))
         show()
         tap(hasText("07:00"))
-        tap(hasText("Snooze at most"))
+        tap(hasText("Snooze limit"))
 
         assertEquals(
             listOf(
@@ -652,13 +657,13 @@ class AlarmsScreenTest {
                 "Sunday [checkbox, not checked] {click}",
                 "Weekdays",
                 "Harbour Jazz, Station {click: Choose}",
-                "Snooze, 10\u00A0minutes [button] {click}",
-                "Snooze at most, No limit [button] {click}",
+                "Snooze, 5\u00A0minutes [button] {click}",
+                "Snooze limit, No limit [button] {click}",
                 "Once [radio button, not selected] {click}",
                 "3 times [radio button, not selected] {click}",
                 "5 times [radio button, not selected] {click}",
                 "No limit [radio button, selected] {click}",
-                "Volume rises over, 1\u00A0minute [button] {click}",
+                "Volume rises over, 30\u00A0seconds [button] {click}",
                 "Play for, 30\u00A0minutes [button] {click}",
                 "Vibrate [switch, off] {click}",
                 "Delete [button] {click}",
@@ -773,7 +778,15 @@ class AlarmsScreenTest {
         station: String? = null,
     ): StateRestorationTester {
         var state = SavedStateHandle()
-        fun model() = AlarmsViewModel(alarms, graph.alarmControls, graph.stations, state, station)
+        fun model() =
+            AlarmsViewModel(
+                alarms,
+                graph.alarmControls,
+                graph.stations,
+                graph.settings,
+                state,
+                station,
+            )
         val kept = model()
         val stations = AlarmStationViewModel(graph.stations, graph.ownStations, graph.favourites)
         var shown = false

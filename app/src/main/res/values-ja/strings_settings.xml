@@ -29,7 +29,6 @@
     <string name="playback_keep_trying_until_stopped_detail">2分後は、電池を節約するため、デバイスが起動している間だけ再接続します。</string>
     <string name="settings_start_page">開始ページ</string>
     <string name="settings_alarms_tab">アラームタブ</string>
-    <string name="settings_alarms_tab_note">他のタブと並べて「アラーム」を表示します。最初のアラームを作成すると自動的にオンになります。</string>
     <string name="settings_start_page_automatic">自動 · %1$s</string>
     <string name="start_page_automatic">自動</string>
     <string name="start_page_automatic_detail">お気に入りがあればお気に入り、なければ放送局</string>

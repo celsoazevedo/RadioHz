@@ -241,7 +241,8 @@ class DatabaseRescueTest {
         damageLeaf("list_entries")
 
         open().run {
-            assertEquals(listOf(alarm(2, testId(1))), alarmDao().alarms().first().map { it.alarm })
+            val asNew = alarm(2, testId(1)).copy(riseSeconds = 30, snoozeMinutes = 5)
+            assertEquals(listOf(asNew), alarmDao().alarms().first().map { it.alarm })
             close()
         }
         assertEquals(listOf(Rescued(Kept.Some, Kept.All)), told)

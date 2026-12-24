@@ -5,7 +5,6 @@
     <string name="alarms_add">Wecker hinzufügen</string>
     <string name="alarms_edit">Wecker bearbeiten</string>
     <string name="alarms_empty">Noch keine Wecker</string>
-    <string name="alarms_empty_detail">Lassen Sie sich zu einer Zeit Ihrer Wahl von einem Sender wecken.</string>
     <string name="alarms_unread">Wecker konnten nicht geladen werden</string>
     <string name="alarms_next_in">Nächster Wecker in %1$s</string>
     <string name="alarms_next_at">Nächster Wecker: %1$s</string>
@@ -19,14 +18,11 @@
     <string name="alarms_weekends">Am Wochenende</string>
     <string name="alarms_every_day">Täglich</string>
     <string name="alarms_once">Einmalig</string>
-    <string name="alarms_once_today">Einmalig, heute</string>
-    <string name="alarms_once_tomorrow">Einmalig, morgen</string>
 
     <string name="alarms_alarm">Wecker</string>
     <string name="alarms_station">Sender</string>
     <string name="alarms_choose">Wählen</string>
     <string name="alarms_snooze">Schlummern</string>
-    <string name="alarms_snooze_limit">Schlummern höchstens</string>
     <string name="alarms_snooze_once">Einmal</string>
     <plurals name="alarms_snooze_times">
         <item quantity="one">%1$s Mal</item>
@@ -36,37 +32,22 @@
     <string name="alarms_rise">Ansteigende Lautstärke</string>
     <string name="alarms_rise_off">Aus</string>
     <string name="alarms_play_for">Wiedergabedauer</string>
-    <string name="alarms_play_until_stopped">Bis ich ihn beende</string>
     <string name="alarms_vibrate">Vibrieren</string>
     <string name="alarms_try">Testen</string>
-    <string name="alarms_trying">Der Wecker klingelt in 1 Minute. Sie können den Bildschirm ausschalten.</string>
     <string name="alarms_save">Speichern</string>
     <string name="alarms_deleted">Wecker gelöscht</string>
-    <string name="alarms_saved_in">Wecker gestellt, klingelt in %1$s</string>
     <string name="alarms_saved_at">Wecker gestellt für %1$s</string>
     <string name="alarms_results">Suchergebnisse</string>
-    <string name="alarms_search_hint">Suchen Sie einen Sender anhand seines Namens.</string>
 
-    <string name="alarms_not_allowed">Wecker klingeln erst, wenn Sie sie in den Android-Einstellungen erlauben.</string>
     <string name="alarms_allow">Erlauben</string>
-    <string name="alarms_do_not_disturb">Bitte nicht stören schaltet Wecker derzeit stumm. Sie können Wecker in den zugehörigen Einstellungen zulassen.</string>
-    <string name="alarms_low_volume">Die Weckerlautstärke ist sehr niedrig, sodass Sie einen Wecker überhören könnten.</string>
     <string name="alarms_change_volume">Lautstärke ändern</string>
-    <string name="alarms_paused">Android deaktiviert die Wecker einer App, die Sie einige Monate lang nicht öffnen. Damit Ihre Wecker aktiv bleiben, deaktivieren Sie in den Android-Einstellungen auf der Seite von RadioHz die Einstellung für nicht verwendete Apps.</string>
-    <string name="alarms_no_notifications">Benachrichtigungen sind deaktiviert. Daher kann ein klingelnder Wecker nicht über dem Sperrbildschirm angezeigt werden, und Sie werden nicht über einen verpassten Wecker informiert.</string>
-    <string name="alarms_no_full_screen">Ein klingelnder Wecker kann erst über dem Sperrbildschirm angezeigt werden, wenn Sie Vollbildbenachrichtigungen erlauben.</string>
     <string name="alarms_open_settings">Einstellungen öffnen</string>
     <string name="alarms_cannot_ring">Ihre Wecker können nicht klingeln</string>
 
     <string name="alarms_allow_title">Wecker erlauben</string>
-    <string name="alarms_allow_text">Um zur genauen Zeit zu klingeln, benötigt RadioHz die Android-Berechtigung für Wecker und Erinnerungen.\n\nAktivieren Sie auf dem nächsten Bildschirm Erlauben, Wecker und Erinnerungen einzurichten.</string>
     <string name="alarms_notifications_title">Benachrichtigungen erlauben</string>
-    <string name="alarms_notifications_text">Ein Wecker zeigt eine Benachrichtigung mit Schlummern und Beenden. Erlauben Sie als Nächstes Benachrichtigungen, damit Sie diese nutzen können.</string>
-    <string name="alarms_full_screen_title">Wecker über dem Sperrbildschirm anzeigen</string>
-    <string name="alarms_full_screen_text">Ein klingelnder Wecker kann mit Schlummern und Beenden über dem Sperrbildschirm angezeigt werden.\n\nAktivieren Sie auf dem nächsten Bildschirm Vollbildbenachrichtigungen von dieser App erlauben.</string>
     <string name="alarms_continue">Weiter</string>
 
-    <string name="alarms_trial">Wecker wird getestet</string>
     <string name="alarms_keep_listening">Weiterhören</string>
     <string name="alarms_could_not_play">%1$s konnte nicht abgespielt werden</string>
     <string name="alarms_device_sound">Stattdessen ertönt der Weckton</string>
@@ -77,7 +58,5 @@
     </plurals>
 
     <string name="help_alarms_title">Wecker</string>
-    <string name="help_alarms">Ein Wecker weckt Sie mit einem Sender. Wählen Sie im Menü Wecker oder im Menü eines Senders Wecker stellen. Er wird mit der Weckerlautstärke abgespielt, auch bei ausgeschaltetem Bildschirm, und ersetzt die laufende Wiedergabe. Wird gerade ein anderer Sender aufgenommen, wird diese Aufnahme beendet und die Datei bleibt erhalten. Wird der Sender nicht abgespielt, ertönt stattdessen der Weckton dieses Geräts. Prüfen Sie einen Wecker mit Testen, bevor Sie sich auf ihn verlassen.</string>
     <string name="help_alarms_missed_title">Wenn ein Wecker nicht klingelt</string>
-    <string name="help_alarms_missed">Ein Wecker kann nicht klingeln, solange das Gerät ausgeschaltet ist, oder nachdem Sie Beenden erzwingen verwendet haben, bis Sie RadioHz wieder öffnen. Nach einem Neustart ertönt anstelle des Senders der Weckton dieses Geräts, bis Sie das Gerät entsperren.\n\nManche Hersteller beenden Apps im Hintergrund, um Strom zu sparen. Wenn Ihre Wecker zu spät oder gar nicht klingeln, suchen Sie RadioHz in den Einstellungen des Geräts:\n\nSamsung: Fügen Sie die App unter Akku zu den Apps hinzu, die nie in den Standby versetzt werden.\n\nXiaomi: Aktivieren Sie unter Apps den Autostart und stellen Sie den Energiesparmodus auf Keine Beschränkungen.\n\nHuawei: Verwalten Sie die App unter Akku, App-Start, manuell und aktivieren Sie alle drei Schalter.\n\nOnePlus und Oppo: Erlauben Sie unter Akku den automatischen Start und die Hintergrundaktivität.</string>
 </resources>

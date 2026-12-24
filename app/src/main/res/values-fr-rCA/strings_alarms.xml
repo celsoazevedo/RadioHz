@@ -4,10 +4,7 @@
     <!-- 'Vibreur' is France usage. -->
     <string name="alarms_vibrate">Vibration</string>
     <!-- Canadian French Android switch name. -->
-    <string name="alarms_allow_text">Pour sonner à l\'heure exacte, RadioHz a besoin de l\'autorisation d\'Android pour les alarmes et les rappels.\n\nSur l\'écran suivant, activez Autoriser la création d\'alarmes et de rappels.</string>
     <!-- Canadian French Android switch name. -->
-    <string name="alarms_full_screen_text">Une alarme qui sonne peut s\'afficher sur l\'écran de verrouillage, avec les boutons Répéter et Arrêter.\n\nSur l\'écran suivant, activez Autoriser les notifications en plein écran de cette appli.</string>
     <!-- Canadian French phone settings say 'Pile' for Battery. Elsewhere the app still says
          'batterie' (playback_keep_trying_until_stopped_detail). -->
-    <string name="help_alarms_missed">Une alarme ne peut pas sonner lorsque l\'appareil est éteint, ou après l\'utilisation de Forcer l\'arrêt, tant que vous n\'avez pas rouvert RadioHz. Après un redémarrage, le son d\'alarme de cet appareil retentit à la place de la station tant que vous n\'avez pas déverrouillé l\'appareil.\n\nCertains fabricants arrêtent les applications en arrière-plan pour économiser la pile. Si vos alarmes sont en retard ou ne sonnent pas, cherchez RadioHz dans les paramètres de l\'appareil\u00A0:\n\nSamsung\u00A0: dans Pile, ajoutez-la aux Applications jamais en veille.\n\nXiaomi\u00A0: dans Applications, activez Démarrage automatique et réglez Économiseur de pile sur Aucune restriction.\n\nHuawei\u00A0: dans Batterie, Lancement d\'application, gérez-la manuellement et activez les trois options.\n\nOnePlus et Oppo\u00A0: dans Pile, autorisez le lancement automatique et l\'activité en arrière-plan.</string>
 </resources>

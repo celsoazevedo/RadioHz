@@ -12,6 +12,7 @@ import com.celsoazevedo.radiohz.data.api.toEntity
 import com.celsoazevedo.radiohz.data.editOf
 import com.celsoazevedo.radiohz.data.image.isOwnLogo
 import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.AlarmChoices
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.recordingPlaceOrNull
 import com.celsoazevedo.radiohz.data.songOf
@@ -107,7 +108,7 @@ internal class RecordChecks(now: Instant) {
      */
     fun alarm(alarm: AlarmEntity): AlarmEntity? {
         if (alarm.hour !in 0..23 || alarm.minute !in 0..59 || alarm.days !in EVERY_DAYS) return null
-        val defaults = Alarm(stationId = alarm.stationId, hour = alarm.hour, minute = alarm.minute)
+        val defaults = AlarmChoices()
         val snoozedUntil = alarm.snoozedUntil?.takeIf { dated(it.toEpochMilli()) }
         return alarm.copy(
             riseSeconds = alarm.riseSeconds.takeIf { it in Alarm.RISES } ?: defaults.riseSeconds,

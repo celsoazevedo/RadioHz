@@ -8,7 +8,6 @@
     <string name="playback_alarm_channel">Sveglie</string>
     <string name="playback_alarm">Sveglia</string>
     <string name="playback_alarm_at">Sveglia: %1$s</string>
-    <string name="playback_alarm_phone_sound">Impossibile riprodurre %1$s, quindi suona la suoneria della sveglia di questo dispositivo.</string>
     <string name="playback_alarm_missed">Sveglia persa: %1$s</string>
     <string name="playback_alarm_snooze">Posticipa</string>
     <string name="playback_alarm_stop">Interrompi</string>
