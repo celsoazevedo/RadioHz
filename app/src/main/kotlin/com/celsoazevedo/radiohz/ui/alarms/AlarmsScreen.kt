@@ -121,6 +121,10 @@ fun AlarmsScreen(
         }
     }
     state.timeFor?.let { asked ->
+        val clock = LocalClock.current
+        val now = rememberNow(clock).atZone(clock.zone)
+        val formats = rememberTimeFormats()
+        val resources = LocalResources.current
         TimeDialog(
             title =
                 stringResource(
@@ -128,6 +132,7 @@ fun AlarmsScreen(
                 ),
             hour = asked.hour,
             minute = asked.minute,
+            detail = { hour, minute -> timeText(resources, formats, now, asked, hour, minute) },
             confirmLabel = stringResource(R.string.alarms_save),
             onConfirm = { hour, minute ->
                 if (model.timeChosen(hour, minute, onSet)) {
@@ -214,6 +219,9 @@ private fun Alarms(
     // The alarm whose card is closing as another opens, until it has closed.
     var closing by remember { mutableStateOf<Long?>(null) }
     val inStep = alarms.any { it.alarm.id == closing }
+    // Whether the open card changes its height by itself, as its choices open and close: the cards
+    // below then move with its edge.
+    var resizing by remember { mutableStateOf(false) }
     val list = rememberLazyListState()
     TabReselectHandler(Tab.Alarms) { Motion.scrollToTop(list) }
     val open = alarms.indexOfFirst { it.alarm.id == state.open }
@@ -250,6 +258,7 @@ private fun Alarms(
                     closing = set.id == closing,
                     inStep = inStep,
                     onClosed = { if (closing == set.id) closing = null },
+                    onResizing = { resizing = it },
                 ),
                 AlarmCardActions(
                     onOpen = { opens ->
@@ -265,7 +274,7 @@ private fun Alarms(
                     onTry = { frame?.tryIt(set) },
                     onDelete = { model.delete(set.id) { frame?.deleted(it) } },
                 ),
-                movesInTheList(!inStep),
+                movesInTheList(!inStep && !resizing),
             )
         }
     }

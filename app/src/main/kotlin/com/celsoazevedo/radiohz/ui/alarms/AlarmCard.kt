@@ -13,26 +13,27 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconToggleButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -54,6 +55,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
@@ -70,8 +72,10 @@ import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationAlarm
-import com.celsoazevedo.radiohz.ui.components.ChoiceDialog
+import com.celsoazevedo.radiohz.ui.components.ChoiceTiles
+import com.celsoazevedo.radiohz.ui.components.Group
 import com.celsoazevedo.radiohz.ui.components.ListRow
+import com.celsoazevedo.radiohz.ui.components.SideBySideOrElse
 import com.celsoazevedo.radiohz.ui.components.StationLogo
 import com.celsoazevedo.radiohz.ui.format.TimeFormats
 import com.celsoazevedo.radiohz.ui.theme.DISABLED_ALPHA
@@ -106,6 +110,8 @@ internal class CardPlace(
     val inStep: Boolean,
     /** The card that was [closing] has closed, or has gone from the page. */
     val onClosed: () -> Unit,
+    /** The open card begins, or has ended, to change its height as its choices open and close. */
+    val onResizing: (Boolean) -> Unit,
 )
 
 /**
@@ -150,7 +156,7 @@ internal fun AlarmCard(
         CardTop(alarm, formats.time(alarm.alarm.time), open, actions, toggle)
         Room(!open, place.inStep) { DaysToRead(alarm.alarm, words) }
         Room(open, place.inStep, onGone = place.onClosed.takeIf { place.closing }) {
-            Inside(alarm, words, actions)
+            Inside(alarm, words, place.onResizing, actions)
         }
     }
 }
@@ -424,11 +430,16 @@ private fun DaysToRead(alarm: Alarm, words: Words) {
 }
 
 /**
- * What an open card holds under its top: the days, as buttons, and when it rings, in words; its
- * station; its other choices; Delete and Try it.
+ * What an open card holds under its top: the days, as buttons, and when it rings, in words; a group
+ * of its station and its other choices; Delete and Try it.
  */
 @Composable
-private fun Inside(alarm: StationAlarm, words: Words, actions: AlarmCardActions) {
+private fun Inside(
+    alarm: StationAlarm,
+    words: Words,
+    onResizing: (Boolean) -> Unit,
+    actions: AlarmCardActions,
+) {
     val colours = MaterialTheme.colorScheme
     val (set, station) = alarm
     Column(Modifier.fillMaxWidth()) {
@@ -442,51 +453,50 @@ private fun Inside(alarm: StationAlarm, words: Words, actions: AlarmCardActions)
             style = MaterialTheme.typography.bodyMedium,
             color = if (words.now != null) colours.primary else colours.onSurfaceVariant,
             modifier =
-                Modifier.padding(horizontal = CardPadding).padding(top = 6.dp, bottom = 10.dp),
+                Modifier.padding(horizontal = CardPadding).padding(top = 6.dp, bottom = 2.dp),
         )
-        StationChoiceRow(station, actions.onStation)
-        AlarmChoices(set, actions.onChange)
-        FlowRow(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            // The buttons' own padding ends where the card's does.
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
-        ) {
-            TextButton(
-                onClick = actions.onDelete,
-                shapes = ButtonDefaults.shapes(),
-                contentPadding = ButtonDefaults.TextButtonContentPadding,
-                colors = ButtonDefaults.textButtonColors(contentColor = colours.error),
-            ) {
-                Text(stringResource(R.string.delete))
-            }
-            TextButton(
-                onClick = actions.onTry,
-                shapes = ButtonDefaults.shapes(),
-                contentPadding = ButtonDefaults.TextButtonContentPadding,
-            ) {
-                Text(stringResource(R.string.alarms_try))
-            }
-        }
+        AlarmChoices(set, station, onResizing, actions)
+        CardButtons(actions.onDelete, actions.onTry)
     }
 }
 
-/** The alarm's station, which opens Choose a station, on a surface of its own. */
+/**
+ * Delete and Try it, tonal, each half the card, or one above the other when a label does not fit
+ * its half on one line, as at large text sizes.
+ */
 @Composable
-private fun StationChoiceRow(station: Station, onClick: () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = MaterialTheme.shapes.large,
-        modifier = Modifier.padding(horizontal = CardPadding).padding(bottom = 8.dp),
-    ) {
-        ListRow(
-            headline = station.name,
-            supporting = stringResource(R.string.alarms_station),
-            leading = { StationLogo(station, Modifier.size(Dimens.listRowLogo)) },
-            trailing = { Icon(painterResource(R.drawable.ic_chevron_right), null) },
-            onClick = onClick,
-            onClickLabel = stringResource(R.string.alarms_choose),
-        )
-    }
+private fun CardButtons(onDelete: () -> Unit, onTry: () -> Unit) {
+    val colours = MaterialTheme.colorScheme
+    val button =
+        @Composable { index: Int, modifier: Modifier ->
+            val delete = index == 0
+            Button(
+                onClick = if (delete) onDelete else onTry,
+                shapes = ButtonDefaults.shapes(),
+                contentPadding = ButtonDefaults.ContentPadding,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        if (delete) colours.errorContainer else colours.primaryContainer,
+                        if (delete) colours.onErrorContainer else colours.onPrimaryContainer,
+                    ),
+                modifier = modifier,
+            ) {
+                Text(stringResource(if (delete) R.string.delete else R.string.alarms_try))
+            }
+        }
+    SideBySideOrElse(
+        count = 2,
+        // Measured at the width of its label on one line.
+        item = { button(it, Modifier.width(IntrinsicSize.Max)) },
+        gap = ButtonGap,
+        modifier = Modifier.padding(horizontal = CardPadding).padding(top = 8.dp, bottom = 12.dp),
+        sideBySide = {
+            Row(horizontalArrangement = Arrangement.spacedBy(ButtonGap)) {
+                repeat(2) { button(it, Modifier.weight(1f)) }
+            }
+        },
+        otherwise = { Column { repeat(2) { button(it, Modifier.fillMaxWidth()) } } },
+    )
 }
 
 /**
@@ -535,7 +545,7 @@ private fun DayButtons(chosen: Set<DayOfWeek>, onToggle: (DayOfWeek) -> Unit) {
     }
 }
 
-/** A choice of an alarm that opens a window, with its [title] and [icon]. */
+/** A choice of an alarm among a few, with its [title] and [icon]. */
 private enum class AlarmChoice(val title: Int, @DrawableRes val icon: Int) {
     Snooze(R.string.alarms_snooze, R.drawable.ic_snooze),
     SnoozeLimit(R.string.alarms_snooze_limit, R.drawable.ic_event_repeat),
@@ -551,7 +561,7 @@ private enum class AlarmChoice(val title: Int, @DrawableRes val icon: Int) {
             Length -> lengthText(resources, alarm.playMinutes, width)
         }
 
-    /** What the window offers, each as it changes an alarm. */
+    /** What there is to choose from, each as it changes an alarm. */
     val changes: List<(Alarm) -> Alarm>
         get() =
             when (this) {
@@ -563,94 +573,176 @@ private enum class AlarmChoice(val title: Int, @DrawableRes val icon: Int) {
 }
 
 /**
- * The alarm's other choices, as chips: those with a window, each its name and what is chosen, and
- * Vibrate, turned on and off by a tap. [onChange] changes the alarm.
+ * The alarm's [station], which opens Choose a station, and its other choices, a group of rows on
+ * the card, each choice with what is chosen at its end. A tap on one opens what there is to choose
+ * from under it, as tiles, and closes any other; it stays open as one is chosen. Vibrate is a
+ * switch. [onResizing] hears as the rows begin and end to move.
  */
 @Composable
-private fun AlarmChoices(alarm: Alarm, onChange: ((Alarm) -> Alarm) -> Unit) {
-    val resources = LocalResources.current
-    val colours = MaterialTheme.colorScheme
-    var asking by rememberSaveable { mutableStateOf<AlarmChoice?>(null) }
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(horizontal = CardPadding),
+private fun AlarmChoices(
+    alarm: Alarm,
+    station: Station,
+    onResizing: (Boolean) -> Unit,
+    actions: AlarmCardActions,
+) {
+    var open by rememberSaveable { mutableStateOf<AlarmChoice?>(null) }
+    val rooms =
+        AlarmChoice.entries.map { choice ->
+            val room = remember { MutableTransitionState(open == choice) }
+            room.apply { targetState = open == choice }
+        }
+    val intoView = remember { BringIntoViewRequester() }
+    val first = remember { booleanArrayOf(true) }
+    LaunchedEffect(open) {
+        try {
+            snapshotFlow { rooms.all { it.isIdle } }.first { it }
+        } finally {
+            onResizing(false)
+        }
+        if (open != null && !first[0]) intoView.bringIntoView()
+        first[0] = false
+    }
+    Group(
+        Modifier.padding(horizontal = CardPadding),
+        margin = 0.dp,
+        colour = MaterialTheme.colorScheme.surface,
     ) {
-        AlarmChoice.entries.forEach { choice ->
-            AssistChip(
-                onClick = { asking = choice },
-                label = {
-                    ChipLabel(
-                        stringResource(choice.title),
-                        choice.text(resources, alarm, FormatWidth.SHORT),
-                        choice.text(resources, alarm),
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        painterResource(choice.icon),
-                        contentDescription = null,
-                        modifier = Modifier.size(AssistChipDefaults.IconSize),
-                    )
-                },
-                colors =
-                    AssistChipDefaults.assistChipColors(
-                        leadingIconContentColor = colours.onSurfaceVariant,
-                    ),
-                modifier = Modifier.heightIn(min = ChipHeight),
+        item {
+            ListRow(
+                headline = station.name,
+                supporting = stringResource(R.string.alarms_station),
+                leading = { StationLogo(station, Modifier.size(Dimens.listRowLogo)) },
+                trailing = { Icon(painterResource(R.drawable.ic_chevron_right), null) },
+                onClick = actions.onStation,
+                onClickLabel = stringResource(R.string.alarms_choose),
             )
         }
-        FilterChip(
-            selected = alarm.vibrate,
-            onClick = { onChange { it.copy(vibrate = !it.vibrate) } },
-            label = { Text(stringResource(R.string.alarms_vibrate)) },
-            leadingIcon = {
-                Icon(
-                    painterResource(
-                        if (alarm.vibrate) R.drawable.ic_check else R.drawable.ic_vibration,
-                    ),
-                    contentDescription = null,
-                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+        AlarmChoice.entries.forEachIndexed { index, choice ->
+            item {
+                Column(
+                    if (open == choice) Modifier.bringIntoViewRequester(intoView) else Modifier,
+                ) {
+                    ChoiceHead(choice, alarm, open == choice) {
+                        onResizing(true)
+                        open = choice.takeIf { it != open }
+                    }
+                    AnimatedVisibility(
+                        rooms[index],
+                        enter = Motion.openInStep(true),
+                        exit = Motion.closeInStep,
+                    ) {
+                        ChoiceValues(choice, alarm, actions.onChange)
+                    }
+                }
+            }
+        }
+        item {
+            CardRow(
+                R.drawable.ic_vibration,
+                Modifier.toggleable(alarm.vibrate, role = Role.Switch) {
+                    actions.onChange { it.copy(vibrate = !it.vibrate) }
+                },
+            ) {
+                Text(
+                    stringResource(R.string.alarms_vibrate),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
                 )
-            },
-            colors = FilterChipDefaults.filterChipColors(iconColor = colours.onSurfaceVariant),
-            modifier = Modifier.heightIn(min = ChipHeight),
-        )
-    }
-    asking?.let { choice ->
-        val offered = choice.changes.map { change -> change(alarm) }
-        ChoiceDialog(
-            title = stringResource(choice.title),
-            choices = offered.map { choice.text(resources, it) },
-            selected = offered.indexOf(alarm),
-            onSelect = {
-                asking = null
-                onChange(choice.changes[it])
-            },
-            onDismiss = { asking = null },
-        )
+                Switch(checked = alarm.vibrate, onCheckedChange = null)
+            }
+        }
     }
 }
 
 /**
- * A chip's label: the choice's [name], quieter, then the [value] chosen, under it when the two do
- * not fit on a line. The value is read in full, as [spoken].
+ * The row of a [choice]: its name, and what [alarm] has chosen at the row's end, read in full, or
+ * under the name when the two do not fit on a line. A tap calls [onToggle], which opens it or, when
+ * it is [open], closes it, as screen readers hear.
  */
 @Composable
-private fun ChipLabel(name: String, value: String, spoken: String) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            name,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.semantics { contentDescription = name },
+private fun ChoiceHead(
+    choice: AlarmChoice,
+    alarm: Alarm,
+    open: Boolean,
+    onToggle: () -> Unit,
+) {
+    val resources = LocalResources.current
+    val spoken = choice.text(resources, alarm)
+    CardRow(
+        choice.icon,
+        Modifier.clickable(role = Role.Button, onClick = onToggle).semantics {
+            val toggle = {
+                onToggle()
+                true
+            }
+            if (open) collapse(action = toggle) else expand(action = toggle)
+        },
+    ) {
+        FlowRow(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f),
+        ) {
+            Text(
+                stringResource(choice.title),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(end = 12.dp),
+            )
+            Text(
+                choice.text(resources, alarm, FormatWidth.SHORT),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { contentDescription = spoken },
+            )
+        }
+    }
+}
+
+/** What there is to choose from for [choice], as tiles, the one [alarm] has chosen. */
+@Composable
+private fun ChoiceValues(
+    choice: AlarmChoice,
+    alarm: Alarm,
+    onChange: ((Alarm) -> Alarm) -> Unit,
+) {
+    val resources = LocalResources.current
+    val offered = choice.changes.map { change -> change(alarm) }
+    ChoiceTiles(
+        forms = listOf(offered.map { choice.text(resources, it, FormatWidth.SHORT) }),
+        descriptions = offered.map { choice.text(resources, it) },
+        selected = offered.indexOf(alarm),
+        onSelect = { onChange(choice.changes[it]) },
+        modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 12.dp),
+    )
+}
+
+/** A row of the card's group: [icon], then [content]; [modifier] says what a tap does. */
+@Composable
+private fun CardRow(
+    @DrawableRes icon: Int,
+    modifier: Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+    ) {
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(value, Modifier.semantics { contentDescription = spoken })
+        content()
     }
 }
 
 /** The padding of a card's sides. */
 private val CardPadding = 16.dp
 
-/**
- * The height of a chip, in a 48 dp target: taller than Material's, as they are lines of their own.
- */
-private val ChipHeight = 40.dp
+/** The space between Delete and Try it. */
+private val ButtonGap = 8.dp

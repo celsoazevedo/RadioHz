@@ -27,6 +27,7 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -154,6 +155,72 @@ class AlarmsScreenTest {
         assertEquals(1, stored().size)
     }
 
+    /** The clock takes the hour, then the minutes, and the window says when that rings. */
+    @Test
+    fun theClockSetsTheTimeAndSaysWhenItRings() {
+        save(alarm(7, days = weekdays))
+        show()
+        tap(hasText("07:00"))
+        tap(hasText("07:00"))
+        compose.onNodeWithText("Rings in 12\u00A0hrs, 30\u00A0mins").assertIsDisplayed()
+
+        tapOnClock("19 hours")
+        // Material shows the minutes a moment after the hour is let go.
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasContentDescription("45 minutes")).fetchSemanticsNodes().size == 1
+        }
+        compose.waitForIdle()
+        // Not with the hours, whose two rings Material puts closer than 48 dp: typing is for whom
+        // they are too close.
+        compose.assertAccessible()
+        tapOnClock("45 minutes")
+        // It is Sunday evening, past the last of its days before Monday.
+        compose.onNodeWithText("Rings Mon 7 Dec, 19:45").assertIsDisplayed()
+        tapInWindow("Save")
+
+        assertEquals(listOf(19 to 45), stored().map { it.hour to it.minute })
+    }
+
+    /** A new alarm has the days of the one saved last, so its first ring can be days away. */
+    @Test
+    fun theWindowOfANewAlarmCountsTheDaysItWillHave() {
+        save(alarm(7, days = setOf(DayOfWeek.TUESDAY)))
+        show()
+        tapAdd()
+
+        compose.onNodeWithText("Rings Tue 8 Dec, 07:00").assertIsDisplayed()
+    }
+
+    /** Saving the time it has leaves an alarm that is off as it is, so no ring is promised. */
+    @Test
+    fun theWindowPromisesNoRingThatWouldNotCome() {
+        save(alarm(7, on = false))
+        show()
+        tap(hasText("07:00"))
+        tap(hasText("07:00"))
+        val rings = hasText("Rings in", substring = true)
+        compose.onAllNodes(rings).assertCountEquals(0)
+
+        type("07", "25")
+        compose.onAllNodes(rings).assertCountEquals(0)
+        type("25", "08")
+        compose.onAllNodes(rings).assertCountEquals(1)
+    }
+
+    /** Held sideways, a phone has no room for the clock. */
+    @Test
+    @Config(qualifiers = "+w891dp-h411dp")
+    fun aShortWindowTakesTheTimeTyped() {
+        save(alarm(7))
+        show()
+        tapAdd()
+        compose.onAllNodes(hasContentDescription("Switch", substring = true)).assertCountEquals(0)
+
+        type("07", "09")
+        tapInWindow("Save")
+        assertEquals(9, stored().last().hour)
+    }
+
     /** The time input keeps the last time that is one behind what it shows, which must not ring. */
     @Test
     fun aTimeThatIsNotOneCannotBeSaved() {
@@ -177,6 +244,7 @@ class AlarmsScreenTest {
         tap(hasText("07:00"))
         window("Edit alarm")
 
+        typeInstead()
         compose.onAllNodes(hasText("07") and inWindow)[0].performClick()
         compose.waitForIdle()
         compose.onNode(hasSetTextAction() and isFocused()).performTextInput("1")
@@ -411,8 +479,7 @@ class AlarmsScreenTest {
         tap(hasText("Snooze"))
 
         page.emulateSavedInstanceStateRestore()
-        window("Snooze")
-        tapInWindow("5\u00A0minutes")
+        tap(hasContentDescription("5\u00A0minutes"))
         assertEquals(5, stored().single().snoozeMinutes)
 
         tap(hasText("07:00"))
@@ -498,6 +565,7 @@ class AlarmsScreenTest {
         save(alarm(7, days = weekdays))
         show()
         tap(hasText("07:00"))
+        tap(hasText("Snooze at most"))
 
         assertEquals(
             listOf(
@@ -515,9 +583,13 @@ class AlarmsScreenTest {
                 "Harbour Jazz, Station {click: Choose}",
                 "Snooze, 10\u00A0minutes [button] {click}",
                 "Snooze at most, No limit [button] {click}",
+                "Once [radio button, not selected] {click}",
+                "3 times [radio button, not selected] {click}",
+                "5 times [radio button, not selected] {click}",
+                "No limit [radio button, selected] {click}",
                 "Volume rises over, 1\u00A0minute [button] {click}",
                 "Play for, 30\u00A0minutes [button] {click}",
-                "Vibrate [checkbox, not selected] {click}",
+                "Vibrate [switch, off] {click}",
                 "Delete [button] {click}",
                 "Try it [button] {click}",
             ),
@@ -537,6 +609,11 @@ class AlarmsScreenTest {
         compose.performServiceAction(closed, ACTION_EXPAND)
 
         assertEquals(listOf(ACTION_COLLAPSE), top("07:00").menuActions())
+        val snooze = compose.onNode(hasText("Snooze") and hasClickAction())
+        assertEquals(listOf(ACTION_EXPAND), snooze.menuActions())
+        compose.performServiceAction(snooze, ACTION_EXPAND)
+        assertEquals(listOf(ACTION_COLLAPSE), snooze.menuActions())
+
         compose.performServiceAction(top("07:00"), ACTION_COLLAPSE)
         compose.onAllNodesWithText("Delete").assertCountEquals(0)
     }
@@ -581,14 +658,28 @@ class AlarmsScreenTest {
         compose.waitForIdle()
     }
 
-    /** Types [to] in the field of the time window that shows [from]. */
-    private fun type(from: String, to: String) =
-        compose.onNode(hasSetTextAction() and hasText(from)).performTextReplacement(to)
+    /** Has the time window take the time typed, in place of its clock. */
+    private fun typeInstead() {
+        compose.onNodeWithContentDescription("Switch to text input mode").performClick()
+        compose.waitForIdle()
+    }
 
-    /** Opens the window of the chip named [chip] and taps [value] in it. */
-    private fun choose(chip: String, value: String) {
-        tap(hasText(chip))
-        tapInWindow(value)
+    /** Types [to] in the field of the time window that shows [from]. */
+    private fun type(from: String, to: String) {
+        if (compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty()) typeInstead()
+        compose.onNode(hasSetTextAction() and hasText(from)).performTextReplacement(to)
+    }
+
+    /** Taps the number read as [number] on the time window's clock. */
+    private fun tapOnClock(number: String) {
+        compose.onNode(hasContentDescription(number) and inWindow).performClick()
+        compose.waitForIdle()
+    }
+
+    /** Opens the choices of the row named [row] and taps the one read as [value]. */
+    private fun choose(row: String, value: String) {
+        tap(hasText(row))
+        tap(hasContentDescription(value))
     }
 
     /** [station] was tapped on Choose a station. */

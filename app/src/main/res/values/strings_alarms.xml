@@ -83,6 +83,10 @@
     <!-- The message after Try it. -->
     <string name="alarms_trying">The alarm rings in 1 minute. You can turn off the screen.</string>
     <!-- The button that takes the time chosen for an alarm. -->
+    <!-- In the time window, under its title: when the alarm would ring, as the time is changed. %1$s is a length of time, as "7 hrs, 12 mins". -->
+    <string name="alarms_rings_in">Rings in %1$s</string>
+    <!-- The same a day away or more. %1$s is a day and a time, as "Mon 28 Dec, 07:00". -->
+    <string name="alarms_rings_at">Rings %1$s</string>
     <string name="alarms_save">Save</string>
     <!-- The message after an alarm is deleted, with Undo. -->
     <string name="alarms_deleted">Alarm deleted</string>

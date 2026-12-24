@@ -13,6 +13,7 @@ import com.celsoazevedo.radiohz.ui.components.asListState
 import com.celsoazevedo.radiohz.ui.components.launchWrite
 import com.celsoazevedo.radiohz.ui.components.readOrNull
 import com.celsoazevedo.radiohz.ui.components.stateForPage
+import java.time.DayOfWeek
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,6 +58,10 @@ data class AskedFor(
     val minute: Int,
     /** Whether it comes from Set alarm, so that Cancel returns to where the user was. */
     val setAlarm: Boolean = false,
+    /** The days it rings on, so that the time window can say when. */
+    val days: Set<DayOfWeek> = emptySet(),
+    /** Whether the time it has already leaves it off, or snoozed: it would not ring then next. */
+    val waits: Boolean = false,
 )
 
 /**
@@ -132,6 +137,7 @@ class AlarmsViewModel(
                     hour = last?.hour ?: FIRST_HOUR,
                     minute = last?.minute ?: 0,
                     setAlarm = setAlarm,
+                    days = last?.days.orEmpty(),
                 ),
             )
         }
@@ -139,7 +145,16 @@ class AlarmsViewModel(
 
     /** Asks for another time for [alarm]. */
     fun changeTime(alarm: Alarm) =
-        askTime(AskedFor(alarm.id, alarm.stationId, alarm.hour, alarm.minute))
+        askTime(
+            AskedFor(
+                alarm.id,
+                alarm.stationId,
+                alarm.hour,
+                alarm.minute,
+                days = alarm.days,
+                waits = !alarm.on || alarm.snoozedUntil != null,
+            ),
+        )
 
     /** The time window was left without a time. */
     fun timeNotChosen() = askTime(null)

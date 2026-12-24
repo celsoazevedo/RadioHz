@@ -2,9 +2,9 @@ package com.celsoazevedo.radiohz.ui.alarms
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -124,12 +124,31 @@ class AlarmsScreenshotTest {
         captureScreenRoboImage("alarms/open_time.png")
     }
 
+    /** The narrowest phone, with 12-hour times and large text: the hour, the minute, AM and PM. */
     @Test
-    fun snoozeWindow() {
+    @Config(qualifiers = "en-rUS-w320dp-h640dp", fontScale = 2f)
+    fun timeWindowNarrowLargeText() {
         showOpen()
-        compose.onNode(hasContentDescription("Snooze") and hasClickAction()).performClick()
+        compose.onNode(hasText("7:00", substring = true) and hasClickAction()).performClick()
         compose.waitForIdle()
-        captureScreenRoboImage("alarms/open_snooze.png")
+        captureScreenRoboImage("alarms/open_time_320_200.png")
+    }
+
+    /** Typed in place of the clock, by Material's own switch. */
+    @Test
+    fun timeWindowTyped() {
+        showOpen()
+        tap("07:00")
+        compose.onNodeWithContentDescription("Switch to text input mode").performClick()
+        compose.waitForIdle()
+        captureScreenRoboImage("alarms/open_time_typed.png")
+    }
+
+    @Test
+    fun snoozeChoices() {
+        showOpen()
+        tap("Snooze")
+        capture("open_snooze")
     }
 
     private fun showList(style: SchemeStyle = SchemeStyle.Light) {
@@ -164,7 +183,8 @@ class AlarmsScreenshotTest {
     private fun showOpen(style: SchemeStyle = SchemeStyle.Light) {
         showList(style)
         compose.waitForIdle()
-        tap("07:00")
+        compose.onNode(hasText(":00", substring = true) and hasClickAction()).performClick()
+        compose.waitForIdle()
     }
 
     private fun tap(text: String) {

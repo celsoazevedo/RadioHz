@@ -103,6 +103,31 @@ internal fun ringText(
     else resources.getString(later, formats.dayAndTime(next.toInstant()))
 }
 
+/**
+ * What the time window says of [hour]:[minute] for the alarm [asked] about: "Rings in 7 hrs, 12
+ * mins", or, a day away or more, "Rings Mon 28 Dec, 07:00". Nothing when that would not be so, as
+ * for the time an alarm that is off has already, which leaves it off.
+ */
+internal fun timeText(
+    resources: Resources,
+    formats: TimeFormats,
+    now: ZonedDateTime,
+    asked: AskedFor,
+    hour: Int,
+    minute: Int,
+): String {
+    if (asked.waits && hour == asked.hour && minute == asked.minute) return ""
+    val next = nextTimeOfDay(now, LocalTime.of(hour, minute), asked.days)
+    return ringText(
+        resources,
+        formats,
+        now,
+        next,
+        R.string.alarms_rings_in,
+        R.string.alarms_rings_at,
+    )
+}
+
 /** A choice of Snooze: "10 minutes", or as short as [width] says. */
 internal fun snoozeText(resources: Resources, minutes: Int, width: FormatWidth): String =
     formatDuration(resources, minutes.minutes, width)

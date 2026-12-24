@@ -28,7 +28,8 @@ import org.robolectric.annotation.Config
 /**
  * The cards of the page of alarms keep the motion rules (docs/features/alarms.md, motion), each
  * change checked with the motion check ([assertMotion]): a card opened alone and closed, one opened
- * as another closes, below it and above it, and an alarm deleted and put back.
+ * as another closes, below it and above it, the choices inside an open one, and an alarm deleted
+ * and put back.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
@@ -59,6 +60,17 @@ class AlarmsMotionTest {
                 )
                 .performClick()
         }
+    }
+
+    /** The choices of an open card: the rows and the cards below move with the edge of the room. */
+    @Test
+    fun choicesOpeningAndClosingMoveWhatIsBelowSteadily() {
+        open("07:00")
+        compose.waitForIdle()
+
+        walk("Opening Snooze") { open("Snooze") }
+        walk("Opening Play for as Snooze closes") { open("Play for") }
+        walk("Closing Play for") { open("Play for") }
     }
 
     @Test

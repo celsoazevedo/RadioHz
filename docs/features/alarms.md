@@ -62,16 +62,17 @@ An alarm that is off is in the quieter colour, its logo dimmed.
 1. **The time**, which opens [the time window](#the-time-window); an arrow that points up; and the switch. A tap on the rest of this line closes the card.
 2. **The days**: seven round buttons, each with its day's letter, from the first day of the week, any number of them chosen. Under them, in words, when it rings: "Weekdays", "Mon and Thu", "Every day", "Once, tomorrow", or the snooze's end or "Ringing now" in their place. The weekend is that of the user's region.
 3. **Station**, with its logo and name. Opens [Choose a station](#choose-a-station).
-4. The other choices, as chips, each with its icon, its name and what is chosen, as "Snooze 10 mins". A tap on one of the first four opens its window, the shared `ChoiceDialog`, where a choice sets it and closes the window:
+4. In the same group (`Group`, on `surface`), the other choices, a row each, with its icon, its name and, at the row's end, what is chosen, as "Snooze" and "10 mins"; what is chosen goes under the name when the two do not fit on a line. A tap on one of the first four opens its choices under the row, as tiles (`ChoiceTiles`), and closes any other's; they stay open as one is chosen, until another tap on the row:
    - **Snooze**: 5, 10, 15, 20 or 30 minutes. 10 at first.
    - **Snooze at most**: Once, 3 times, 5 times or No limit. No limit at first.
    - **Volume rises over**: Off, 30 seconds, 1 minute or 5 minutes. 1 minute at first.
    - **Play for**: 15 minutes, 30 minutes, 1 hour, 2 hours or Until I stop it. 30 minutes at first.
-   - **Vibrate**, which a tap turns on and off, with a tick while it is on. Off at first.
-5. **Delete**, in the error colour. It deletes at once, and "Alarm deleted" offers Undo, which puts the alarm back as it was.
-6. **Try it**: rings the alarm one minute later, on or off, so that the user can check it with the screen off. A message says that it is coming. It needs the permission for alarms, and asks for it when it is missing.
+   - **Vibrate**, a switch. Off at first.
+5. **Delete** and **Try it**, two tonal buttons side by side, or one above the other when a label does not fit its half on a line: Delete in the error colour (`errorContainer`), Try it in the accent colour (`primaryContainer`).
+   - **Delete** deletes at once, and "Alarm deleted" offers Undo, which puts the alarm back as it was.
+   - **Try it** rings the alarm one minute later, on or off, so that the user can check it with the screen off. A message says that it is coming. It needs the permission for alarms, and asks for it when it is missing.
 
-The card open, a window open and what it asks for stay through a rotation, and come back after Android ends the app in the background. A card that opens, or takes another place with its new time, is scrolled into view.
+The card open, the choices open in it, a window open and what it asks for stay through a rotation, and come back after Android ends the app in the background. A card that opens, or takes another place with its new time, is scrolled into view.
 
 ### What a change does
 
@@ -93,7 +94,13 @@ With no alarm to take a station from, Save opens [Choose a station](#choose-a-st
 
 ### The time window
 
-"Add alarm", or "Edit alarm" for one there is, with Cancel and Save. It has Material's time input, as the sleep timer's At a time has ([player.md](player.md#the-sleep-timer)), following the device's 12 or 24-hour setting. It opens without the keyboard, and with the minutes chosen, so that touching the hour chooses it: Material's hour field moves on to the minutes when it is touched while chosen. While what is typed is not a time, such as 25 for the hour, Save is unavailable: the time input shows the error.
+"Add alarm", or "Edit alarm" for one there is, with Cancel and Save. From the top:
+
+1. When the time chosen would ring, on the alarm's days: "Rings in 7 hrs, 12 mins", or, a day away or more, "Rings Mon 28 Dec, 07:00". It changes with the time. It is empty where it would not be so: while what is typed is not a time, and at the time an alarm that is off or snoozed has already, which Save leaves as it is.
+2. Beside it, Material's own switch between its clock and typing, a keyboard or a clock.
+3. Material's clock (`TimePicker`), following the device's 12 or 24-hour setting: a tap or a drag chooses the hour, then the minutes. A tap chooses every fifth minute, a drag any.
+
+The window opens with the clock. Typing puts Material's time input in its place, as the sleep timer's At a time has ([player.md](player.md#the-sleep-timer)). It comes without the keyboard, and with the minutes chosen, so that touching the hour chooses it: Material's hour field moves on to the minutes when it is touched while chosen. While what is typed is not a time, such as 25 for the hour, Save is unavailable: the time input shows the error. A window under 600 dp tall, as a phone held sideways, has no room for the clock: it has the time input alone, and no switch.
 
 ### After an alarm is set
 
@@ -179,6 +186,7 @@ While the device is in use Android shows the alarm's notification at the top of 
 | Window | What changes |
 |---|---|
 | All | Alarms and Choose a station are one column across the page, as Settings' pages are. The day buttons are no further apart than on a phone |
+| Under 600 dp tall, for the time window | The time is typed; there is no clock |
 | Short, for the ringing page (under 480 dp tall and wider than tall) | Snooze and Stop beside the time and the station's card, each side scrolling when it does not fit, with the sky and no sun, moon or cloud |
 
 ## Accessibility
@@ -186,9 +194,11 @@ While the device is in use Android shows the alarm's notification at the top of 
 - A closed card reads as one item, its time, its station, its days in words, and that it is snoozed or rings; it says that it is closed, and that a tap edits it. Its switch is a control of its own, named by the time: "Alarm at 07:00".
 - An open card says so on its top line, named by the time too, which closes it. The time is a control of its own there, and so is everything under it.
 - The day buttons read their days in full ("Monday"), and whether each is chosen; they change shape as well as colour when chosen.
-- Lengths are read in full, on the chips too: "10 minutes", not "10 mins".
+- The rows of the choices say whether their choices are open, and these read as one group of radio buttons.
+- The clock's numbers are read as hours and minutes ("7 hours", "45 minutes"). With 24-hour times Material puts its two rings of hours closer than 48 dp apart, and the minutes between two numbers need a drag: the time can be typed instead.
+- Lengths are read in full, in the rows and the tiles too: "10 minutes", not "10 mins".
 - The ringing page is named by its title as it opens. What plays, on the page and in the bar, is a polite live region, so that the station failing is said. The song is not: it would talk over the alarm.
-- Every button and chip is a target at least 48 dp tall, and the ringing page's two main ones 96 dp. Stop needs no dragging: a second tap stops too, and a screen reader or a switch stops with one press of a plain button "Stop". The time and all text keep their contrast on every sky. At 200% text a card's parts go to further lines, and no word is cut; the ringing page scrolls, and the bar's buttons go to another line.
+- Every other button and row is a target at least 48 dp tall, and the ringing page's two main ones 96 dp. Stop needs no dragging: a second tap stops too, and a screen reader or a switch stops with one press of a plain button "Stop". The time and all text keep their contrast on every sky. At 200% text a card's parts go to further lines, and no word is cut; the ringing page scrolls, and the bar's buttons go to another line.
 - Right to left, the cards and the bar mirror. The hour stays on the left of the minute, as Material has it.
 
 ## Motion
@@ -198,6 +208,7 @@ While the device is in use Android shows the alarm's notification at the top of 
 | Pages opening and closing, states of the list | As everywhere ([design-system.md](../design-system.md#motion)) |
 | A card opening or closing alone | Its room is there at once; its content fades in once the cards below have moved, by the list's own move |
 | A card opening as another closes | Both rooms change on one spring, so that the cards move with them and never apart (`Motion.openInStep`, `Motion.closeInStep`) |
+| The choices of a row opening and closing | The rows and the cards below move with the edge of their room, on one spring when another row's close; they fade in once it has opened (`Motion.openInStep`, `Motion.closeInStep`). Then they are scrolled into view |
 | A card's colour, and the arrow in its station's place | They change at once |
 | An alarm added or deleted, or taking another place with its time | The cards move apart or together (`Modifier.movesInTheList`); the open one is scrolled into view (`Motion.spatial`) |
 | The bar coming and going | It opens and closes its room, the page moving with its edge (`Motion.expand`, `Motion.collapse`) |
