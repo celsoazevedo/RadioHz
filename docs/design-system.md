@@ -196,6 +196,7 @@ The one home of how anything changes on screen. The motion is Material 3's own, 
 | `expandUnder`, `collapseUnder` | As `expand` and `collapse`, the line keeping to the top of its room | A line under another that moves as it opens: a row's second line coming or going, while the row's lines move to their new centre |
 | `expandAcross`, `collapseAcross` | As `expand` and `collapse`, across | Something opening its room in a row: the mini player's recording timer, Favourites' Done beside the title |
 | `equaliser()` | None: Material has no motion for an icon that moves by itself. A turn from 0 to 1, evenly over 2.4 s, again and again, each bar rising and falling a whole number of times in it, so each turn ends where the next begins; at a duration scale of 0 Compose ends it at the end of a turn, at rest, and asks for no more frames | The playing icon's bars while the player has sound (`PlayingIcon`) |
+| `arrows()` | None, as `equaliser()`. A turn from 0 to 1, evenly over 0.8 s, again and again, each arrow moving on to the next one's place, so each turn ends where the next begins | The arrows beside a ringing alarm's Stop ([alarms.md](features/alarms.md#over-the-lock-screen)) |
 | `withTheVolume(millis)` | None: its length is the alarm's own. Evenly over what is left until the alarm's volume has risen | The sun or the moon over a ringing alarm ([alarms.md](features/alarms.md#over-the-lock-screen)) |
 
 ### The changes

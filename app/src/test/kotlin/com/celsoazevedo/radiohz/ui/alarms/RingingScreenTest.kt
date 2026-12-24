@@ -5,8 +5,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.TouchInjectionScope
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -28,6 +30,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneOffset
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -85,6 +88,26 @@ class RingingScreenTest {
         compose.mainClock.autoAdvance = false
         show("06:30", ringing.copy(since = at("06:30").minusSeconds(20)))
         compose.onRoot().captureRoboImage("alarms/ringing_rising.png")
+    }
+
+    /** From the button to the right edge, but for the step back in the loop, which is not seen. */
+    @Test
+    fun theArrowsGlideTowardsTheEdge() {
+        compose.mainClock.autoAdvance = false
+        show("09:00")
+        val stop = compose.onNodeWithText("Stop").fetchSemanticsNode().boundsInRoot
+        val strongest =
+            List(8) {
+                compose.mainClock.advanceTimeBy(80)
+                val page = compose.onRoot().captureToImage().toPixelMap()
+                val y = stop.center.y.toInt()
+                val track = page[page.width - 28, y]
+                (stop.right.toInt() + 4 until page.width - 28).maxBy { x ->
+                    abs(page[x, y].luminance() - track.luminance())
+                }
+            }
+        val outwards = strongest.zipWithNext().count { (before, after) -> after > before }
+        assertTrue("The strongest arrow is at $strongest", outwards >= 5)
     }
 
     @Test

@@ -438,6 +438,17 @@ object Motion {
     fun withTheVolume(millis: Int): FiniteAnimationSpec<Float> =
         tween(millis, easing = LinearEasing)
 
+    /**
+     * The arrows beside a ringing alarm's Stop, gliding the way it slides: a turn from 0 to 1,
+     * evenly over [ARROWS_MILLIS], again and again, each arrow moving on to the next one's place in
+     * a turn, so that each turn ends where the next begins. Not a Material token, as [equaliser].
+     */
+    fun arrows(): InfiniteRepeatableSpec<Float> =
+        infiniteRepeatable(tween(ARROWS_MILLIS, easing = LinearEasing))
+
+    /** The length of one turn of [arrows]: seen at once, and calm. */
+    private const val ARROWS_MILLIS = 800
+
     /** The length of one turn of [equaliser]: slow enough to be calm, quick enough to read. */
     private const val EQUALISER_MILLIS = 2_400
 

@@ -1,7 +1,10 @@
 package com.celsoazevedo.radiohz.ui.alarms
 
+import android.animation.ValueAnimator
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -17,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,16 +37,21 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.preferredFrameRate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,6 +64,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.ui.theme.Motion
 import kotlin.math.abs
@@ -181,33 +190,58 @@ internal fun StopSlider(onStop: () -> Unit, hintColour: Color, modifier: Modifie
     }
 }
 
-/** The arrows at both ends, fading outwards; they point the same way in every language. */
+/**
+ * The arrows at both ends, which glide from the button towards the edges, the way it slides, and
+ * are still with Android's animations off. They point the same way in every language.
+ */
 @Composable
 private fun Arrows(colour: Color) {
+    val moves = ValueAnimator.areAnimatorsEnabled()
+    val turn =
+        if (moves) rememberInfiniteTransition().animateFloat(0f, 1f, Motion.arrows()) else null
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            modifier =
+                Modifier.fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .preferredFrameRate(if (moves) 30f else 0f)
+                    .graphicsLayer(),
         ) {
-            ArrowsRight(colour, Modifier.rotate(180f))
-            ArrowsRight(colour)
+            ArrowsRight(colour, { turn?.value ?: 0f }, Modifier.rotate(180f))
+            ArrowsRight(colour, { turn?.value ?: 0f })
         }
     }
 }
 
+/**
+ * Three arrows to the right, each fainter than the one before. In a [turn], from 0 to 1, each moves
+ * on to the next one's place as another appears behind them and the last fades out, so that a turn
+ * ends where the next begins. The turn is read only as they are drawn.
+ */
 @Composable
-private fun ArrowsRight(colour: Color, modifier: Modifier = Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy((-12).dp)) {
-        listOf(1f, 0.65f, 0.35f).forEach { alpha ->
-            Icon(
-                painterResource(R.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = colour,
-                modifier = Modifier.size(24.dp).alpha(alpha),
-            )
-        }
-    }
+private fun ArrowsRight(colour: Color, turn: () -> Float, modifier: Modifier = Modifier) {
+    val arrow = painterResource(R.drawable.ic_chevron_right)
+    Spacer(
+        modifier.size(width = ArrowSize + ArrowStep * 2, height = ArrowSize).drawBehind {
+            val tint = ColorFilter.tint(colour)
+            repeat(ArrowAlphas.size - 1) {
+                val alpha = lerp(ArrowAlphas[it], ArrowAlphas[it + 1], turn())
+                translate(left = ArrowStep.toPx() * (it - 1 + turn())) {
+                    with(arrow) { draw(Size(size.height, size.height), alpha, tint) }
+                }
+            }
+        },
+    )
 }
+
+private val ArrowSize = 36.dp
+
+/** From one arrow to the next. */
+private val ArrowStep = 16.dp
+
+/** How strong an arrow is at each place, from behind the first to past the last. */
+private val ArrowAlphas = floatArrayOf(0f, 1f, 0.65f, 0.35f, 0f)
 
 private val TrackHeight = 96.dp
 

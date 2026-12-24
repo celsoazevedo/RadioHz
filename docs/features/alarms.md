@@ -154,7 +154,7 @@ With the screen off or locked, a page of its own turns the screen on and keeps i
 1. "Alarm" ("Trying the alarm" for Try it) with the day, and the time now, very large, with "am" or "pm" small beside it.
 2. The station's card: its logo, its name, the song when the station sends it, and Keep listening. When the station does not play it says "Could not play Harbour Jazz" and "The alarm sound is playing instead", with no song and no Keep listening. Until the station, or that the device's sound plays, is known, the card is empty.
 3. **Snooze**, a tall button across the page: one tap.
-4. **Stop**, as tall, a button in the middle of a track, which slides to the left or to the right. Let go after 80% of the way to an end it stops the alarm; before that it goes back, and so it does when Android takes the touch away. Past that point the button and its track exchange their colours, with a short vibration, and the line under them says "Let go to stop" in place of "Slide either way to stop". A tap does not stop the alarm: the line says "Tap again to stop" for 3 seconds, in which a second tap does.
+4. **Stop**, as tall, a button in the middle of a track, which slides to the left or to the right; arrows on both sides glide the way it goes. Let go after 80% of the way to an end it stops the alarm; before that it goes back, and so it does when Android takes the touch away. Past that point the button and its track exchange their colours, with a short vibration, and the line under them says "Let go to stop" in place of "Slide either way to stop". A tap does not stop the alarm: the line says "Tap again to stop" for 3 seconds, in which a second tap does.
 
 Behind them is a sky for the time of day, the same in light and dark mode and in every theme:
 
@@ -203,6 +203,7 @@ While the device is in use Android shows the alarm's notification at the top of 
 | The bar coming and going | It opens and closes its room, the page moving with its edge (`Motion.expand`, `Motion.collapse`) |
 | A switch, a day, Vibrate, the windows, the snackbar | Material's own |
 | The sun and the moon of the ringing page | Evenly, over what is left of the time the volume takes to rise (`Motion.withTheVolume`) |
+| The arrows at both ends of Stop's track | They glide from the button towards the edges, 16 dp in 0.8 s, again and again, coming up beside the button and fading out before the edge (`Motion.arrows`); still with animations removed |
 | Stop, let go too soon | Back to the middle at `Motion.spatial`; its colours change at `Motion.fastEffects` |
 
 ## How it is built
