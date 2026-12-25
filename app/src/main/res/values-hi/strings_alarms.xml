@@ -55,7 +55,6 @@
     <string name="alarms_do_not_disturb">परेशान न करें मोड अलार्म को म्यूट कर रहा है।</string>
     <string name="alarms_low_volume">अलार्म का वॉल्यूम बहुत कम है।</string>
     <string name="alarms_change_volume">वॉल्यूम बदलें</string>
-    <string name="alarms_paused">अगर आप कुछ महीनों तक RadioHz नहीं खोलते, तो Android इसके अलार्म बंद कर देता है। इसे रोकने के लिए, इस्तेमाल न होने वाले ऐप वाली सेटिंग बंद करें।</string>
     <string name="alarms_no_notifications">सूचनाएं बंद हैं, इसलिए अलार्म लॉक स्क्रीन पर नहीं दिख सकते।</string>
     <string name="alarms_no_full_screen">लॉक स्क्रीन पर अलार्म दिखाने के लिए, पूरी स्क्रीन वाली सूचनाओं की अनुमति दें।</string>
     <string name="alarms_open_settings">सेटिंग खोलें</string>

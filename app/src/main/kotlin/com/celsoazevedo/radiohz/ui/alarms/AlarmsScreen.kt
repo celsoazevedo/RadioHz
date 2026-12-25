@@ -87,10 +87,6 @@ fun AlarmsScreen(
         model.readObstacles()
         onPauseOrDispose {}
     }
-    // What stands in the way depends on whether an alarm repeats, which changes on the page.
-    val stored = state.alarms as? ListState.Showing
-    val repeats = stored?.items.orEmpty().any { it.alarm.on && it.alarm.days.isNotEmpty() }
-    LaunchedEffect(model, repeats) { model.readObstacles() }
     // Whether the page has been without alarms, so that the first to come is a new one.
     var wasEmpty by remember { mutableStateOf(false) }
     if (state.alarms == ListState.Empty) SideEffect { wasEmpty = true }

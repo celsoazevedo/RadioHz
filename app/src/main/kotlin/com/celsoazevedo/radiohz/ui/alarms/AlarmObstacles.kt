@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
@@ -33,7 +32,6 @@ private val AlarmObstacle.text: Int
             AlarmObstacle.NotAllowed -> R.string.alarms_not_allowed
             AlarmObstacle.DoNotDisturb -> R.string.alarms_do_not_disturb
             AlarmObstacle.LowVolume -> R.string.alarms_low_volume
-            AlarmObstacle.PausedWhenUnused -> R.string.alarms_paused
             AlarmObstacle.NoNotifications -> R.string.alarms_no_notifications
             AlarmObstacle.NoFullScreen -> R.string.alarms_no_full_screen
         }
@@ -118,8 +116,6 @@ private fun AlarmObstacle.settings(context: Context): Intent {
             }
         AlarmObstacle.DoNotDisturb -> Intent(Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS)
         AlarmObstacle.LowVolume -> Intent(Settings.Panel.ACTION_VOLUME)
-        AlarmObstacle.PausedWhenUnused ->
-            IntentCompat.createManageUnusedAppRestrictionsIntent(context, context.packageName)
         AlarmObstacle.NoNotifications ->
             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)

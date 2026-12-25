@@ -57,7 +57,6 @@
     <string name="alarms_do_not_disturb">Режим \"Не турбувати\" вимикає звук будильників.</string>
     <string name="alarms_low_volume">Гучність будильника дуже низька.</string>
     <string name="alarms_change_volume">Змінити гучність</string>
-    <string name="alarms_paused">Якщо не відкривати RadioHz кілька місяців, Android вимкне його будильники. Щоб цього не сталося, вимкніть налаштування для невикористовуваних застосунків.</string>
     <string name="alarms_no_notifications">Сповіщення вимкнено, тому будильники не з\'являться на заблокованому екрані.</string>
     <string name="alarms_no_full_screen">Щоб будильники з\'являлися на заблокованому екрані, дозвольте сповіщення на весь екран.</string>
     <string name="alarms_open_settings">Відкрити налаштування</string>

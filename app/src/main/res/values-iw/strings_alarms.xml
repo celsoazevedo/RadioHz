@@ -56,7 +56,6 @@
     <string name="alarms_do_not_disturb">מצב נא לא להפריע משתיק שעונים מעוררים.</string>
     <string name="alarms_low_volume">עוצמת הקול של השעון המעורר נמוכה מאוד.</string>
     <string name="alarms_change_volume">שינוי עוצמת הקול</string>
-    <string name="alarms_paused">אם RadioHz לא נפתחת במשך כמה חודשים, Android מכבה את השעונים המעוררים שלה. כדי למנוע זאת, יש לכבות את ההגדרה לאפליקציות שאינן בשימוש.</string>
     <string name="alarms_no_notifications">ההתראות כבויות, ולכן שעונים מעוררים לא יכולים להופיע על מסך הנעילה.</string>
     <string name="alarms_no_full_screen">להצגת שעונים מעוררים על מסך הנעילה, יש לאשר התראות במסך מלא.</string>
     <string name="alarms_open_settings">פתיחת ההגדרות</string>

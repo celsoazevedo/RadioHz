@@ -670,24 +670,6 @@ class AlarmsScreenTest {
         top("23:00").assertIsDisplayed()
     }
 
-    /** Android stops only alarms that repeat after months: the days decide, as they change. */
-    @Test
-    fun whatStandsInTheWayFollowsTheDays() {
-        save(alarm(7))
-        show()
-        tap(hasText("07:00"))
-        val warning = hasText("Android turns off its alarms", substring = true)
-        compose.onNode(warning).assertDoesNotExist()
-
-        graph.alarmControls.obstacles = setOf(AlarmObstacle.PausedWhenUnused)
-        tap(hasContentDescription("Monday"))
-        compose.onNode(warning).assertExists()
-
-        graph.alarmControls.obstacles = emptySet()
-        tap(hasContentDescription("Monday"))
-        compose.onNode(warning).assertDoesNotExist()
-    }
-
     /** The card shows what is stored, and the snackbar says that it failed. */
     @Test
     fun aWriteThatFailsSaysSoAndTheCardStaysAsStored() {

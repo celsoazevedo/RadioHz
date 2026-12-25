@@ -58,7 +58,6 @@
     <string name="alarms_do_not_disturb">O Não perturbe está silenciando os alarmes.</string>
     <string name="alarms_low_volume">O volume do alarme está muito baixo.</string>
     <string name="alarms_change_volume">Alterar volume</string>
-    <string name="alarms_paused">Se você não abrir o RadioHz por alguns meses, o Android desativa os alarmes do app. Para evitar isso, desative a configuração para apps não usados.</string>
     <string name="alarms_no_notifications">As notificações estão desativadas, então os alarmes não podem aparecer na tela de bloqueio.</string>
     <string name="alarms_no_full_screen">Para mostrar alarmes na tela de bloqueio, permita notificações em tela cheia.</string>
     <string name="alarms_open_settings">Abrir configurações</string>

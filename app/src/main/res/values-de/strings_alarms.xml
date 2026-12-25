@@ -55,7 +55,6 @@
     <string name="alarms_do_not_disturb">Bitte nicht stören schaltet Wecker stumm.</string>
     <string name="alarms_low_volume">Die Weckerlautstärke ist sehr niedrig.</string>
     <string name="alarms_change_volume">Lautstärke ändern</string>
-    <string name="alarms_paused">Wenn Sie RadioHz einige Monate nicht öffnen, deaktiviert Android die Wecker der App. Um das zu verhindern, deaktivieren Sie die Einstellung für nicht verwendete Apps.</string>
     <string name="alarms_no_notifications">Benachrichtigungen sind deaktiviert, daher können Wecker nicht auf dem Sperrbildschirm angezeigt werden.</string>
     <string name="alarms_no_full_screen">Um Wecker auf dem Sperrbildschirm anzuzeigen, erlauben Sie Vollbildbenachrichtigungen.</string>
     <string name="alarms_open_settings">Einstellungen öffnen</string>

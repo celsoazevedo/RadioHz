@@ -59,7 +59,6 @@
     <string name="alarms_do_not_disturb">وضع \"عدم الإزعاج\" يكتم المنبّهات.</string>
     <string name="alarms_low_volume">مستوى صوت المنبّه منخفض جدًا.</string>
     <string name="alarms_change_volume">تغيير مستوى الصوت</string>
-    <string name="alarms_paused">إذا لم تفتح RadioHz لبضعة أشهر، يوقف Android منبّهات التطبيق. لمنع ذلك، أوقف الإعداد الخاص بالتطبيقات غير المستخدمة.</string>
     <string name="alarms_no_notifications">الإشعارات متوقفة، لذلك لا يمكن للمنبّهات أن تظهر على شاشة القفل.</string>
     <string name="alarms_no_full_screen">لعرض المنبّهات على شاشة القفل، اسمح بإشعارات ملء الشاشة.</string>
     <string name="alarms_open_settings">فتح الإعدادات</string>

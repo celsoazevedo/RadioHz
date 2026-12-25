@@ -18,7 +18,6 @@ import com.celsoazevedo.radiohz.ui.components.readOrNull
 import com.celsoazevedo.radiohz.ui.components.stateForPage
 import java.time.DayOfWeek
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -85,7 +84,6 @@ class AlarmsViewModel(
     private val stationId: String? = null,
 ) : ViewModel() {
     private val retries = MutableStateFlow(0)
-    private var reading: Job? = null
 
     /** The time of a new alarm whose station was not chosen, for Add alarm to start at. */
     private var left: AskedFor? = null
@@ -120,17 +118,8 @@ class AlarmsViewModel(
         retries.value++
     }
 
-    /**
-     * Reads what stands in the way again: as the page shows, on coming back from a setting, and as
-     * an alarm begins to repeat or none does any more.
-     */
-    fun readObstacles() {
-        reading?.cancel()
-        reading = viewModelScope.launch {
-            val found = readOrNull { controls.obstacles() }.orEmpty()
-            local.update { it.copy(obstacles = found) }
-        }
-    }
+    /** Reads what stands in the way again: as the page shows, and on coming back from a setting. */
+    fun readObstacles() = local.update { it.copy(obstacles = controls.obstacles()) }
 
     /** Opens the card of the alarm with [id], closing any other, or for null closes it. */
     fun open(id: Long?) {

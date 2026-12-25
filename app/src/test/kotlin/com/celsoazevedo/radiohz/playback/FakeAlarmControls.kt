@@ -27,7 +27,7 @@ class FakeAlarmControls : AlarmControls {
         tried += alarm
     }
 
-    override suspend fun obstacles() = obstacles
+    override fun obstacles() = obstacles
 
     private fun end(call: String) {
         calls += call

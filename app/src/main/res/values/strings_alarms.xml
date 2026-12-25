@@ -109,9 +109,6 @@
     <string name="alarms_do_not_disturb">Do Not Disturb is silencing alarms.</string>
     <string name="alarms_low_volume">The alarm volume is very low.</string>
     <string name="alarms_change_volume">Change volume</string>
-    <!-- Android 12 and later stop an app that is not opened for months; the setting's name differs
-         between versions of Android. -->
-    <string name="alarms_paused">If you do not open RadioHz for a few months, Android turns off its alarms. To stop this, turn off the setting for unused apps.</string>
     <string name="alarms_no_notifications">Notifications are off, so alarms cannot show on the lock screen.</string>
     <string name="alarms_no_full_screen">To show alarms on the lock screen, allow full-screen notifications.</string>
     <string name="alarms_open_settings">Open settings</string>

@@ -54,7 +54,6 @@
     <string name="alarms_do_not_disturb">サイレント モードによりアラームが消音されています。</string>
     <string name="alarms_low_volume">アラームの音量がとても小さくなっています。</string>
     <string name="alarms_change_volume">音量を変更</string>
-    <string name="alarms_paused">RadioHzを数か月間開かないと、Androidがアラームをオフにします。これを防ぐには、使用していないアプリ向けの設定をオフにしてください。</string>
     <string name="alarms_no_notifications">通知がオフのため、アラームをロック画面に表示できません。</string>
     <string name="alarms_no_full_screen">ロック画面にアラームを表示するには、全画面通知を許可してください。</string>
     <string name="alarms_open_settings">設定を開く</string>

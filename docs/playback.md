@@ -278,7 +278,6 @@ What an alarm does for the user is in [features/alarms.md](features/alarms.md); 
 | Alarms not allowed | Android 12 and later, without Alarms & reminders |
 | Do Not Disturb | It lets no alarm through now, or the alarm stream is muted |
 | Low volume | The alarm volume is at a quarter of its highest or less |
-| Paused when unused | Android 12 and later: an alarm with days is on, and Android may take the permissions of an app not opened for months, which removes its alarms |
 | No notifications | They are off for the app or for the channel |
 | No full screen | Android 14 and later, without the leave for full-screen notifications |
 

@@ -54,7 +54,6 @@
     <string name="alarms_do_not_disturb">零打擾模式正在將鬧鐘靜音。</string>
     <string name="alarms_low_volume">鬧鐘音量很小。</string>
     <string name="alarms_change_volume">變更音量</string>
-    <string name="alarms_paused">如果您幾個月未開啟 RadioHz，Android 會停用它的鬧鐘。若要避免，請關閉針對未使用應用程式的設定。</string>
     <string name="alarms_no_notifications">通知已關閉，鬧鐘無法顯示在螢幕鎖定畫面上。</string>
     <string name="alarms_no_full_screen">若要在螢幕鎖定畫面上顯示鬧鐘，請允許全螢幕通知。</string>
     <string name="alarms_open_settings">開啟設定</string>

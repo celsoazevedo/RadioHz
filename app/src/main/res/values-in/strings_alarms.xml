@@ -54,7 +54,6 @@
     <string name="alarms_do_not_disturb">Mode Jangan Ganggu sedang membisukan alarm.</string>
     <string name="alarms_low_volume">Volume alarm sangat rendah.</string>
     <string name="alarms_change_volume">Ubah volume</string>
-    <string name="alarms_paused">Jika Anda tidak membuka RadioHz selama beberapa bulan, Android menonaktifkan alarmnya. Untuk mencegahnya, matikan setelan untuk aplikasi yang tidak digunakan.</string>
     <string name="alarms_no_notifications">Notifikasi nonaktif, sehingga alarm tidak dapat tampil di layar kunci.</string>
     <string name="alarms_no_full_screen">Untuk menampilkan alarm di layar kunci, izinkan notifikasi layar penuh.</string>
     <string name="alarms_open_settings">Buka setelan</string>

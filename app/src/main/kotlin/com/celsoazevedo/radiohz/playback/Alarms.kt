@@ -494,18 +494,7 @@ internal class Alarms(
     override fun tryIt(alarm: Alarm) =
         scheduler.setTrial(alarm.copy(snoozedUntil = null, snoozes = 0), now() + TRY_AFTER)
 
-    override suspend fun obstacles(): Set<AlarmObstacle> =
-        obstacles(
-            context,
-            allowed = scheduler.allowed,
-            repeats =
-                sources
-                    ?.let { alarmsOf(it) }
-                    .orEmpty()
-                    .any {
-                        it.alarm.on && it.alarm.days.isNotEmpty()
-                    },
-        )
+    override fun obstacles(): Set<AlarmObstacle> = obstacles(context, allowed = scheduler.allowed)
 
     /**
      * The foreground service started: it shows [notification] and says whether anything rings. If

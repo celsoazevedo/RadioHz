@@ -58,7 +58,6 @@
     <string name="alarms_do_not_disturb">La modalità Non disturbare silenzia le sveglie.</string>
     <string name="alarms_low_volume">Il volume della sveglia è molto basso.</string>
     <string name="alarms_change_volume">Cambia volume</string>
-    <string name="alarms_paused">Se non apre RadioHz per alcuni mesi, Android ne disattiva le sveglie. Per evitarlo, disattivi l\'impostazione per le app inutilizzate.</string>
     <string name="alarms_no_notifications">Le notifiche sono disattivate, quindi le sveglie non possono apparire sulla schermata di blocco.</string>
     <string name="alarms_no_full_screen">Per mostrare le sveglie sulla schermata di blocco, consenta le notifiche a schermo intero.</string>
     <string name="alarms_open_settings">Apri impostazioni</string>

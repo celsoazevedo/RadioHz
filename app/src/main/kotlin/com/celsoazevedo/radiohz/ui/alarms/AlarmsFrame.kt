@@ -197,19 +197,15 @@ class AlarmsFrameViewModel(
     fun set(alarm: Alarm, first: Boolean = false) {
         if (alarm.id == controls.ringing.value.realId) mutableSetAnew.value = alarm.id
         val rings = alarm.nextRing(ZonedDateTime.now(PhoneClock))
-        viewModelScope.launch {
-            val obstacles = obstacles()
-            val asking = buildList {
-                if (AlarmObstacle.NotAllowed in obstacles) add(AlarmPermission.Alarms)
-                if (first && AlarmObstacle.NoNotifications in obstacles) {
-                    add(AlarmPermission.Notifications)
-                }
-                if (first && AlarmObstacle.NoFullScreen in obstacles) {
-                    add(AlarmPermission.FullScreen)
-                }
+        val obstacles = controls.obstacles()
+        val asking = buildList {
+            if (AlarmObstacle.NotAllowed in obstacles) add(AlarmPermission.Alarms)
+            if (first && AlarmObstacle.NoNotifications in obstacles) {
+                add(AlarmPermission.Notifications)
             }
-            local.value = AlarmsFrameState(asking, AlarmNotice.Set(alarm, rings))
+            if (first && AlarmObstacle.NoFullScreen in obstacles) add(AlarmPermission.FullScreen)
         }
+        local.value = AlarmsFrameState(asking, AlarmNotice.Set(alarm, rings))
     }
 
     /**
@@ -221,7 +217,7 @@ class AlarmsFrameViewModel(
             readOrNull {
                 settings.settings.first().alarms && alarms.alarms.first().any { it.alarm.on }
             } ?: return
-        if (on && AlarmObstacle.NotAllowed in obstacles()) {
+        if (on && AlarmObstacle.NotAllowed in controls.obstacles()) {
             local.update {
                 if (it.notice == null || it.notice is AlarmNotice.Set) {
                     it.copy(notice = AlarmNotice.CannotRing)
@@ -234,13 +230,11 @@ class AlarmsFrameViewModel(
 
     /** Try it: rings [alarm] in a minute, once Android allows it. */
     fun tryIt(alarm: Alarm) {
-        viewModelScope.launch {
-            if (AlarmObstacle.NotAllowed in obstacles()) {
-                local.value = AlarmsFrameState(listOf(AlarmPermission.Alarms))
-            } else {
-                controls.tryIt(alarm)
-                local.value = AlarmsFrameState(notice = AlarmNotice.Text(R.string.alarms_trying))
-            }
+        if (AlarmObstacle.NotAllowed in controls.obstacles()) {
+            local.value = AlarmsFrameState(listOf(AlarmPermission.Alarms))
+        } else {
+            controls.tryIt(alarm)
+            local.value = AlarmsFrameState(notice = AlarmNotice.Text(R.string.alarms_trying))
         }
     }
 
@@ -264,7 +258,7 @@ class AlarmsFrameViewModel(
      * opens their settings, while they are still off.
      */
     fun notificationsNotAsked(open: () -> Unit) {
-        viewModelScope.launch { if (AlarmObstacle.NoNotifications in obstacles()) open() }
+        if (AlarmObstacle.NoNotifications in controls.obstacles()) open()
     }
 
     /**
@@ -304,11 +298,6 @@ class AlarmsFrameViewModel(
     fun shown(notice: AlarmNotice) = local.update {
         if (it.notice == notice) it.copy(notice = null) else it
     }
-
-    private suspend fun obstacles(): Set<AlarmObstacle> = readOrNull {
-        controls.obstacles()
-    }
-        .orEmpty()
 }
 
 /** Longer than the longest wait between the two taps of a double tap, 300 ms. */

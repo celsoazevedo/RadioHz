@@ -145,7 +145,6 @@ A card for each, on the page of alarms in this order, with a button that opens A
 | Alarms not allowed | "Alarms cannot ring until you allow them.", in the error colours | Allow |
 | Do Not Disturb silences alarms, or the alarm volume is muted | "Do Not Disturb is silencing alarms." | Open settings |
 | The alarm volume is very low | "The alarm volume is very low." | Change volume, which shows Android's volumes over the page |
-| Android stops apps not opened for months, and an alarm repeats | "If you do not open RadioHz for a few months, Android turns off its alarms. To stop this, turn off the setting for unused apps." | Open settings |
 | Notifications off | "Notifications are off, so alarms cannot show on the lock screen." | Open settings |
 | Full-screen notifications not allowed | "To show alarms on the lock screen, allow full-screen notifications." | Open settings |
 

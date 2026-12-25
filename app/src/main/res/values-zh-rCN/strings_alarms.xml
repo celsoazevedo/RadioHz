@@ -54,7 +54,6 @@
     <string name="alarms_do_not_disturb">勿扰模式正在将闹钟静音。</string>
     <string name="alarms_low_volume">闹钟音量很低。</string>
     <string name="alarms_change_volume">更改音量</string>
-    <string name="alarms_paused">如果您数月未打开 RadioHz，Android 会停用其闹钟。如需避免，请关闭针对未使用应用的设置。</string>
     <string name="alarms_no_notifications">通知已关闭，闹钟无法显示在锁定屏幕上。</string>
     <string name="alarms_no_full_screen">如需在锁定屏幕上显示闹钟，请允许全屏通知。</string>
     <string name="alarms_open_settings">打开设置</string>

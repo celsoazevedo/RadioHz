@@ -58,7 +58,6 @@
     <string name="alarms_do_not_disturb">Tryb Nie przeszkadzać wycisza alarmy.</string>
     <string name="alarms_low_volume">Głośność alarmu jest bardzo niska.</string>
     <string name="alarms_change_volume">Zmień głośność</string>
-    <string name="alarms_paused">Jeśli nie otworzysz RadioHz przez kilka miesięcy, Android wyłączy alarmy tej aplikacji. Aby temu zapobiec, wyłącz ustawienie dotyczące nieużywanych aplikacji.</string>
     <string name="alarms_no_notifications">Powiadomienia są wyłączone, więc alarmy nie mogą wyświetlać się na ekranie blokady.</string>
     <string name="alarms_no_full_screen">Aby pokazywać alarmy na ekranie blokady, zezwól na powiadomienia pełnoekranowe.</string>
     <string name="alarms_open_settings">Otwórz ustawienia</string>

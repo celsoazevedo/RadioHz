@@ -36,7 +36,7 @@ interface AlarmControls {
     fun tryIt(alarm: Alarm)
 
     /** What stands in the way of alarms on this phone now, read anew at each call. */
-    suspend fun obstacles(): Set<AlarmObstacle>
+    fun obstacles(): Set<AlarmObstacle>
 }
 
 /** An alarm as it rings. */
@@ -71,9 +71,6 @@ enum class AlarmObstacle {
 
     /** The phone's alarm volume is too low to wake anyone. */
     LowVolume,
-
-    /** Android cancels the alarms of the app once it has not been opened for some months. */
-    PausedWhenUnused,
 
     /** No notifications: no full-screen alarm and no Missed alarm. */
     NoNotifications,

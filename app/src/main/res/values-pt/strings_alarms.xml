@@ -56,7 +56,6 @@
     <string name="alarms_do_not_disturb">O modo Não incomodar está a silenciar os alarmes.</string>
     <string name="alarms_low_volume">O volume do alarme está muito baixo.</string>
     <string name="alarms_change_volume">Alterar volume</string>
-    <string name="alarms_paused">Se não abrir o RadioHz durante alguns meses, o Android desativa os alarmes da aplicação. Para o evitar, desative a definição para aplicações não utilizadas.</string>
     <string name="alarms_no_notifications">As notificações estão desativadas, pelo que os alarmes não podem aparecer no ecrã de bloqueio.</string>
     <string name="alarms_no_full_screen">Para mostrar alarmes no ecrã de bloqueio, permita notificações em ecrã inteiro.</string>
     <string name="alarms_open_settings">Abrir definições</string>

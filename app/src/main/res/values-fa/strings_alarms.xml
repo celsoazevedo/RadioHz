@@ -55,7 +55,6 @@
     <string name="alarms_do_not_disturb">حالت مزاحم نشوید زنگ‌ها را بی‌صدا می‌کند.</string>
     <string name="alarms_low_volume">بلندی صدای زنگ ساعت بسیار کم است.</string>
     <string name="alarms_change_volume">تغییر بلندی صدا</string>
-    <string name="alarms_paused">اگر چند ماه RadioHz را باز نکنید، Android زنگ‌های آن را خاموش می‌کند. برای جلوگیری از این کار، تنظیم مربوط به برنامه‌های استفاده‌نشده را خاموش کنید.</string>
     <string name="alarms_no_notifications">اعلان‌ها خاموش‌اند، بنابراین زنگ‌ها روی صفحه قفل نمایش داده نمی‌شوند.</string>
     <string name="alarms_no_full_screen">برای نمایش زنگ‌ها روی صفحه قفل، اعلان‌های تمام‌صفحه را مجاز کنید.</string>
     <string name="alarms_open_settings">باز کردن تنظیمات</string>

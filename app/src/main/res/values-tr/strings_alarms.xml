@@ -55,7 +55,6 @@
     <string name="alarms_do_not_disturb">Rahatsız Etmeyin modu alarmları susturuyor.</string>
     <string name="alarms_low_volume">Alarm ses düzeyi çok düşük.</string>
     <string name="alarms_change_volume">Ses düzeyini değiştir</string>
-    <string name="alarms_paused">RadioHz uygulamasını birkaç ay açmazsanız Android, uygulamanın alarmlarını kapatır. Bunu önlemek için kullanılmayan uygulamalarla ilgili ayarı kapatın.</string>
     <string name="alarms_no_notifications">Bildirimler kapalı olduğu için alarmlar kilit ekranında gösterilemez.</string>
     <string name="alarms_no_full_screen">Alarmların kilit ekranında gösterilmesi için tam ekran bildirimlere izin verin.</string>
     <string name="alarms_open_settings">Ayarları aç</string>

@@ -55,7 +55,6 @@
     <string name="alarms_do_not_disturb">Niet storen dempt de wekkers.</string>
     <string name="alarms_low_volume">Het wekkervolume is erg laag.</string>
     <string name="alarms_change_volume">Volume wijzigen</string>
-    <string name="alarms_paused">Als u RadioHz enkele maanden niet opent, schakelt Android de wekkers van de app uit. Schakel de instelling voor ongebruikte apps uit om dit te voorkomen.</string>
     <string name="alarms_no_notifications">Meldingen staan uit, dus wekkers kunnen niet op het vergrendelscherm verschijnen.</string>
     <string name="alarms_no_full_screen">Sta meldingen op volledig scherm toe om wekkers op het vergrendelscherm te tonen.</string>
     <string name="alarms_open_settings">Instellingen openen</string>

@@ -58,7 +58,6 @@
     <string name="alarms_do_not_disturb">Le mode Ne pas déranger coupe les alarmes.</string>
     <string name="alarms_low_volume">Le volume des alarmes est très faible.</string>
     <string name="alarms_change_volume">Modifier le volume</string>
-    <string name="alarms_paused">Si vous n\'ouvrez pas RadioHz pendant quelques mois, Android désactive ses alarmes. Pour l\'éviter, désactivez le paramètre des applications inutilisées.</string>
     <string name="alarms_no_notifications">Les notifications sont désactivées\u00A0: les alarmes ne peuvent pas s\'afficher sur l\'écran de verrouillage.</string>
     <string name="alarms_no_full_screen">Pour afficher les alarmes sur l\'écran de verrouillage, autorisez les notifications en plein écran.</string>
     <!-- Space before colon, per French typography. -->
