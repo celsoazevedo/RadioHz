@@ -22,6 +22,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.lifecycle.Lifecycle.State.CREATED
+import androidx.lifecycle.Lifecycle.State.RESUMED
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.BackupType
@@ -227,6 +229,37 @@ class AlarmsInTheAppTest {
         assertEquals("Off says nothing", false, saysWhen())
         compose.onNode(isToggleable() and hasContentDescription("Alarm at 07:00")).performClick()
         compose.waitUntil(5_000) { saysWhen() }
+    }
+
+    /**
+     * The message says that the screen can be turned off. Off at once, it hides before its time,
+     * and comes back with the screen, unless the alarm has rung by then.
+     */
+    @Test
+    fun thatTryItRingsInAMinuteIsNotSaidAnyMoreOnceItHasRung() {
+        fun tried() = shows("Rings in 1 minute")
+        fun screen(on: Boolean) {
+            compose.activityRule.scenario.moveToState(if (on) RESUMED else CREATED)
+            compose.waitForIdle()
+        }
+        runBlocking { graph.alarms.save(alarm()) }
+        showAlarms()
+        tap("07:00")
+        compose.onNode(hasText("Try it") and hasClickAction()).performScrollTo().performClick()
+        compose.waitUntil(5_000) { tried() }
+
+        screen(on = false)
+        screen(on = true)
+        compose.waitUntil(5_000) { tried() }
+
+        screen(on = false)
+        val alarm = graph.alarms.current.value.single()
+        graph.alarmControls.ringing.value = RingingAlarm(alarm, station, trial = true)
+        compose.waitForIdle()
+        graph.alarmControls.ringing.value = null
+        screen(on = true)
+
+        assertEquals(false, tried())
     }
 
     /** The time it says would be wrong once the alarm rings on another day, or not at all. */

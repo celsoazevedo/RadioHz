@@ -73,7 +73,7 @@ An alarm that is off is in the quieter colour, its logo dimmed.
    A new alarm starts with those of [Settings › Alarm defaults](settings-and-menu.md#settings--alarm-defaults).
 5. **Delete** and **Try it**, two tonal buttons side by side, or one above the other when a label does not fit its half on a line: Delete in the error colour (`errorContainer`), Try it in the accent colour (`primaryContainer`).
    - **Delete** deletes at once, and "Alarm deleted" offers Undo, which puts the alarm back as it was.
-   - **Try it** rings the alarm one minute later, on or off, so that the user can check it with the screen off. A message says that it is coming. It needs the permission for alarms, and asks for it when it is missing.
+   - **Try it** rings the alarm one minute later, on or off, so that the user can check it with the screen off. A message says that it is coming, until it rings. It needs the permission for alarms, and asks for it when it is missing.
 
 The card open, the choices open in it, a window open and what it asks for stay through a rotation, and come back after Android ends the app in the background. A card that opens, or takes another place with its new time, is scrolled into view.
 
