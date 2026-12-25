@@ -186,7 +186,7 @@ internal class ConvertingWriter(
     override fun headerAtEnd(): Overwrite? = header
 
     /** Releases the codecs; the writer cannot be used after. */
-    fun release() {
+    override fun release() {
         decoder?.release()
         encoder?.release()
         decoder = null

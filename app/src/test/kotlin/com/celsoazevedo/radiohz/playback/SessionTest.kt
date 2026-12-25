@@ -38,6 +38,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.plus
+import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -64,7 +65,7 @@ class SessionTest {
     private val rig = PlayerRig()
     private val player = rig.player
     private val sessionPlayer =
-        SessionPlayer(rig.context, player, rig.scope) { station, stream ->
+        SessionPlayer(rig.context, player, rig.scope, { it }) { station, stream ->
             stationDetails(rig.context.resources, station, stream)
         }
     private val alarm = FakeAlarmControls()
@@ -867,6 +868,17 @@ class SessionTest {
         val bitmap = await(artwork.loadBitmap(artworkUri(station)))
 
         assertEquals(FakeLogoStore.LOGO_COLOUR, bitmap.getPixel(0, 0))
+        assertEquals(listOf(station), logos.requested)
+    }
+
+    /** A device gets the same image, as a JPEG, with a station cast through the phone. */
+    @Test
+    fun theArtworkOfADeviceIsTheSameLogoAsAJpeg() {
+        val station = rig.station("/live.aac")
+
+        val jpeg = checkNotNull(runBlocking { artwork.jpeg(station) })
+
+        assertEquals(listOf(0xFF, 0xD8), jpeg.take(2).map { it.toInt() and 0xFF })
         assertEquals(listOf(station), logos.requested)
     }
 

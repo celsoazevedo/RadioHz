@@ -68,6 +68,11 @@ data class Settings(
     /** How long the player tries to reconnect without sound before it stops with an error. */
     val keepTrying: KeepTrying = KeepTrying.TwoMinutes,
     /**
+     * Whether a station cast to another device plays through the phone, which converts it and sends
+     * it on, instead of being fetched by the device itself.
+     */
+    val castThroughPhone: Boolean = false,
+    /**
      * The length the sleep timer was last set to after a time, in minutes, one of
      * [SLEEP_TIMER_MINUTES]: the choice its sheet starts with.
      */

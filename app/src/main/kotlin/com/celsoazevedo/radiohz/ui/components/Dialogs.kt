@@ -34,6 +34,7 @@ import androidx.compose.material3.isInputValid
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -92,8 +93,8 @@ fun ConfirmDialog(
 /**
  * Asks before an action would end the recording in progress (docs/playback.md, ending a recording):
  * Exit, playing another station or playing a saved recording, when `PlayerState.wouldEndRecording`
- * says so, and Stop. [confirmLabel] names the action: "Exit", "Play", "Stop". Cancelling leaves
- * everything as it was.
+ * says so, Stop, and casting ([endingRecording]). [confirmLabel] names the action: "Exit", "Play",
+ * "Stop", "Cast", "Turn off". Cancelling leaves everything as it was.
  */
 @Composable
 fun EndRecordingDialog(confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
@@ -104,6 +105,30 @@ fun EndRecordingDialog(confirmLabel: String, onConfirm: () -> Unit, onDismiss: (
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     )
+}
+
+/**
+ * [act], which asks first with [EndRecordingDialog] while it [ends] the recording in progress, and
+ * otherwise acts at once. The question stays through a rotation, and goes without acting once there
+ * is no recording for [act] to end. For what casting ends; the player's own commands ask through
+ * [PlayerActions].
+ */
+@Composable
+fun endingRecording(ends: Boolean, confirmLabel: String, act: () -> Unit): () -> Unit {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    if (asking && ends) {
+        EndRecordingDialog(
+            confirmLabel = confirmLabel,
+            onConfirm = {
+                asking = false
+                act()
+            },
+            onDismiss = { asking = false },
+        )
+    } else if (asking) {
+        SideEffect { asking = false }
+    }
+    return { if (ends) asking = true else act() }
 }
 
 /**

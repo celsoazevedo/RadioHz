@@ -49,6 +49,7 @@ import androidx.media3.extractor.metadata.id3.Id3Decoder
 import com.celsoazevedo.radiohz.data.AddressRefusedException
 import com.celsoazevedo.radiohz.data.model.BufferBeforePlaying
 import com.celsoazevedo.radiohz.data.validation.TooLargeException
+import com.celsoazevedo.radiohz.playback.cast.CastRelay
 import com.celsoazevedo.radiohz.playback.recording.Recorder
 import com.celsoazevedo.radiohz.playback.recording.isFolderAddress
 import java.io.IOException
@@ -71,6 +72,7 @@ internal fun buildExoPlayer(
     recorder: Recorder,
     connections: StreamConnections,
     loadControl: StationLoadControl,
+    relay: CastRelay? = null,
     configure: ExoPlayer.Builder.() -> Unit = {},
 ): ExoPlayer {
     if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) {
@@ -100,7 +102,7 @@ internal fun buildExoPlayer(
     return ExoPlayer.Builder(
             context,
             renderers,
-            StreamSources(context, connections, recorder),
+            StreamSources(context, connections, recorder, relay),
         )
         .setTrackSelector(tracks)
         .setLoadControl(loadControl)
@@ -250,14 +252,16 @@ private const val MEDIA_STORE_AUTHORITY = "media"
  * works in MP3 and ADTS files; anything else is a station, read only through OkHttp, as HLS when
  * its MIME type says so, otherwise with chained Ogg Opus played through ([StationExtractors]) and
  * opened again underneath when it drops ([ReconnectingDataSource], steered by [connections]), and
- * wrapped by [recorder] so that it sees the station's frames. A progressive load fails at the first
- * error ([FailAtOnce]); HLS loads each playlist and segment again a few times ([RetryHls]).
+ * wrapped by [recorder] and [relay] so that they see the station's frames. A progressive load fails
+ * at the first error ([FailAtOnce]); HLS loads each playlist and segment again a few times
+ * ([RetryHls]).
  */
 @OptIn(UnstableApi::class)
 private class StreamSources(
     context: Context,
     connections: StreamConnections,
     private val recorder: Recorder,
+    private val relay: CastRelay?,
 ) : MediaSource.Factory {
     private val network = OkHttpDataSource.Factory(connections.client)
     private val progressive =
@@ -305,10 +309,13 @@ private class StreamSources(
         return when {
             item.uri.scheme == ContentResolver.SCHEME_CONTENT -> saved.createMediaSource(mediaItem)
             item.mimeType == MimeTypes.APPLICATION_M3U8 ->
-                recorder.capture(hls.createMediaSource(mediaItem))
-            else -> recorder.capture(progressive.createMediaSource(mediaItem))
+                captured(hls.createMediaSource(mediaItem))
+            else -> captured(progressive.createMediaSource(mediaItem))
         }
     }
+
+    private fun captured(source: MediaSource): MediaSource =
+        recorder.capture(source).let { relay?.capture(it) ?: it }
 }
 
 /**

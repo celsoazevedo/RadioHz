@@ -8,7 +8,9 @@ import java.net.Proxy
 import java.util.concurrent.TimeUnit.MINUTES
 import java.util.concurrent.TimeUnit.SECONDS
 import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Dns
@@ -140,18 +142,39 @@ internal constructor(
 class AddressRefusedException(message: String) : IOException(message)
 
 /**
- * Looks names up with [delegate] and keeps only the addresses the rule allows. It must not override
- * [Dns.newCall]: OkHttp asks a [Dns] that keeps the default through [lookup].
+ * Looks names up with [delegate], numeric hosts for [refuses] standing for themselves, and keeps
+ * only the addresses the rule allows. It must not override [Dns.newCall]: OkHttp asks a [Dns] that
+ * keeps the default through [lookup].
  */
 private class AllowedDns(
     private val delegate: Dns,
     private val isAllowed: (InetAddress) -> Boolean,
 ) : Dns {
     override fun lookup(hostname: String): List<InetAddress> =
-        delegate.lookup(hostname).filter(isAllowed).ifEmpty {
-            throw AddressRefusedException("$hostname has no address the app may contact")
-        }
+        (numericHost(hostname)?.let(::listOf) ?: delegate.lookup(hostname))
+            .filter(isAllowed)
+            .ifEmpty {
+                throw AddressRefusedException("$hostname has no address the app may contact")
+            }
 }
+
+/**
+ * Whether this client's address rule refuses [url], which another device is to contact by itself.
+ * That device looks names up afresh and follows redirects as it likes, so this catches only what
+ * the address itself says. A name that cannot be looked up here is not refused: the device may know
+ * it.
+ */
+internal suspend fun OkHttpClient.refuses(url: HttpUrl): Boolean =
+    withContext(Dispatchers.IO) {
+        try {
+            dns.lookup(url.host)
+            false
+        } catch (_: AddressRefusedException) {
+            true
+        } catch (_: IOException) {
+            false
+        }
+    }
 
 /**
  * Gives the body of a response that is not a success, after redirects, as empty, closing it unread

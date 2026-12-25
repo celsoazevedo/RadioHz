@@ -808,6 +808,8 @@ class RadioHzAppTest {
                 PlayerMessage.ConvertedToFlac to
                     "This station's audio format cannot be saved as it is, so its recordings " +
                         "are converted to FLAC.",
+                PlayerMessage.CastingFailed to "Could not connect to the device you cast to",
+                PlayerMessage.CastingLost to "The connection to the device you cast to was lost",
                 PlayerMessage.SettingsReset to "Your settings could not be read and were reset.",
             )
         assertEquals(PlayerMessage.entries.toSet(), texts.keys)

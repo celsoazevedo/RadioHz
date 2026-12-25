@@ -220,6 +220,12 @@ enum class PlayerMessage {
      * it is kept and shown with the player's messages.
      */
     SettingsReset,
+
+    /** The Cast device chosen could not be connected; the station is paused on the phone. */
+    CastingFailed,
+
+    /** The connection to the Cast device was lost for good; the station is paused on the phone. */
+    CastingLost,
 }
 
 /**

@@ -212,6 +212,7 @@ val EVERY_SETTING_CHANGED =
         icecastWifiOnly = true,
         bufferBeforePlaying = BufferBeforePlaying.Longer,
         keepTrying = KeepTrying.UntilStopped,
+        castThroughPhone = true,
         sleepTimerMinutes = 50,
     )
 

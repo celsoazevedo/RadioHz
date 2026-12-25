@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.C
+import androidx.media3.common.DeviceInfo
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -12,8 +13,11 @@ import androidx.media3.common.util.UnstableApi
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.validation.stationIdOrNull
+import com.celsoazevedo.radiohz.playback.cast.CAST_VOLUME_STEPS
+import com.celsoazevedo.radiohz.playback.cast.CastState
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -27,13 +31,15 @@ import kotlinx.coroutines.launch
  * recording, and setting an item only by a station ID, which the session callback has already
  * checked against the database. [stationDetails] gives a station's details as the player shows them
  * under its name, with the stream's format once the player has read it, from the code that shows
- * them there, which the app graph passes in, since it is the screens'.
+ * them there, and [playingOn] the line that names the Cast device; the app graph passes both in,
+ * since they are the screens'.
  */
 @OptIn(UnstableApi::class)
 internal class SessionPlayer(
     private val context: Context,
     private val player: ExoRadioPlayer,
     scope: CoroutineScope,
+    private val playingOn: (String) -> String,
     private val stationDetails: (Station, StreamFormat?) -> String,
 ) : SimpleBasePlayer(Looper.getMainLooper()) {
     /** Where the player last seeked to, until the session's next state has shown it. */
@@ -42,6 +48,7 @@ internal class SessionPlayer(
     init {
         scope.launch { player.state.collect { invalidateState() } }
         scope.launch { player.wantsToPlay.collect { invalidateState() } }
+        player.cast?.let { cast -> scope.launch { cast.state.collect { invalidateState() } } }
         scope.launch {
             player.seeks.collect {
                 seekedToMs = it
@@ -83,6 +90,10 @@ internal class SessionPlayer(
             )
             .setContentPositionMs { player.positionMs }
             .apply {
+                castState()?.let {
+                    setDeviceInfo(castDeviceInfo(it))
+                    setDeviceVolume(((it.volume ?: 0f) * CAST_VOLUME_STEPS).roundToInt())
+                }
                 seekedTo?.let { setPositionDiscontinuity(Player.DISCONTINUITY_REASON_SEEK, it) }
             }
             .build()
@@ -119,6 +130,40 @@ internal class SessionPlayer(
         return Futures.immediateVoidFuture()
     }
 
+    /** Casting, while a device is chosen; null while the phone plays, as a saved recording does. */
+    private fun castState(): CastState? =
+        player.cast?.state?.value?.takeIf {
+            it.device != null && player.state.value.item !is PlayerItem.SavedRecording
+        }
+
+    /** A remote device, whose volume Android's volume buttons then change. */
+    private fun castDeviceInfo(cast: CastState): DeviceInfo =
+        DeviceInfo.Builder(DeviceInfo.PLAYBACK_TYPE_REMOTE)
+            .setMaxVolume(if (cast.volume == null) 0 else CAST_VOLUME_STEPS)
+            .apply { cast.routingControllerId?.let(::setRoutingControllerId) }
+            .build()
+
+    override fun handleSetDeviceVolume(deviceVolume: Int, flags: Int): ListenableFuture<*> {
+        player.cast?.setVolume((deviceVolume.toFloat() / CAST_VOLUME_STEPS).coerceIn(0f, 1f))
+        return Futures.immediateVoidFuture()
+    }
+
+    override fun handleIncreaseDeviceVolume(flags: Int): ListenableFuture<*> = volumeBy(1)
+
+    override fun handleDecreaseDeviceVolume(flags: Int): ListenableFuture<*> = volumeBy(-1)
+
+    /** Nothing to do: the device's volume can be 0, and Media3 asks for this with the volume. */
+    override fun handleSetDeviceMuted(muted: Boolean, flags: Int): ListenableFuture<*> =
+        Futures.immediateVoidFuture()
+
+    private fun volumeBy(steps: Int): ListenableFuture<*> {
+        castState()?.volume?.let {
+            val step = (it * CAST_VOLUME_STEPS).roundToInt() + steps
+            player.cast?.setVolume((step.toFloat() / CAST_VOLUME_STEPS).coerceIn(0f, 1f))
+        }
+        return Futures.immediateVoidFuture()
+    }
+
     private fun commands(item: PlayerItem?): Player.Commands =
         Player.Commands.Builder()
             .addAll(
@@ -127,6 +172,9 @@ internal class SessionPlayer(
                 Player.COMMAND_GET_METADATA,
                 Player.COMMAND_GET_TIMELINE,
             )
+            .addIf(Player.COMMAND_GET_DEVICE_VOLUME, castState() != null)
+            .addIf(Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS, castState()?.volume != null)
+            .addIf(Player.COMMAND_ADJUST_DEVICE_VOLUME_WITH_FLAGS, castState()?.volume != null)
             .addIf(Player.COMMAND_PLAY_PAUSE, item != null)
             .addIf(Player.COMMAND_PREPARE, item != null)
             .addIf(Player.COMMAND_STOP, item != null)
@@ -171,9 +219,10 @@ internal class SessionPlayer(
      * "is playing", and never absent, which they read as "by null". For a live station, the
      * player's status while it connects, reconnects, waits for the network or has failed, as the
      * player shows it under the song, even where a song of the last connection is still known;
-     * otherwise the song, "No song info" for a station that sends none, or, before song
-     * information, the station's details, "Live radio" when none is known. A saved recording says
-     * so, or, once it cannot be played, the player's message for that.
+     * otherwise the song; while casting without one, the device; "No song info" for a station that
+     * sends none, or, before song information, the station's details, "Live radio" when none is
+     * known. A saved recording says so, or, once it cannot be played, the player's message for
+     * that.
      */
     private fun secondLine(state: PlayerState, item: PlayerItem): String {
         val live =
@@ -191,9 +240,11 @@ internal class SessionPlayer(
                 PlayerStatus.Playing,
                 PlayerStatus.Paused -> null
             }
+        val device = castState()?.device
         return when {
             status != null -> context.getString(status)
             state.song is SongState.Known -> state.song.song.text
+            device != null -> playingOn(device.name)
             state.song == SongState.None -> context.getString(R.string.no_song_info)
             else ->
                 stationDetails(live.station, state.streamFormat).ifBlank {

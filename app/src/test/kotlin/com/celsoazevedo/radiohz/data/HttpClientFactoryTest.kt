@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
+import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.CookieJar
@@ -633,6 +634,32 @@ class HttpClientFactoryTest {
                 "router.test" to listOf(V4_LOOPBACK),
             )
         return HttpClientFactory({ TEST_USER_AGENT }, MapDns(names), ::isV6Loopback)
+    }
+
+    /** For an address that a device to cast to would ask for by itself. */
+    @Test
+    fun theRuleIsAskedWithoutContactingAnyone() = runBlocking {
+        val names =
+            mapOf(
+                "radio.example" to listOf(InetAddress.getByName("8.8.8.8")),
+                "router.example" to listOf(InetAddress.getByName("192.168.1.1")),
+            )
+        val client =
+            HttpClientFactory({ TEST_USER_AGENT }, MapDns(names), ::isGloballyRoutable)
+                .streamClient()
+        suspend fun refused(url: String) = client.refuses(url.toHttpUrl())
+        for (url in
+            listOf(
+                "http://192.168.1.1/reboot",
+                "http://127.0.0.1/",
+                "http://[fd00::1]/",
+                "http://3232235777/",
+                "https://router.example/",
+            )) assertTrue(url, refused(url))
+        for (url in
+            listOf("http://8.8.8.8/", "https://radio.example/live", "http://unknown.example/")) {
+            assertFalse(url, refused(url))
+        }
     }
 
     /**

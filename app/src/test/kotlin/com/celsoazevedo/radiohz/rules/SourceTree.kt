@@ -40,8 +40,8 @@ object SourceTree {
     val mainSources: List<String> by lazy {
         files.filter {
             it.startsWith("app/src/") &&
-                !it.startsWith("app/src/test/") &&
-                !it.startsWith("app/src/androidTest/") &&
+                !it.startsWith("app/src/test") &&
+                !it.startsWith("app/src/androidTest") &&
                 (it.endsWith(".kt") || it.endsWith(".java"))
         }
     }

@@ -94,6 +94,8 @@ fun ComposeContentTestRule.showSettingsPage(
                     )
                 Destination.Playback ->
                     PlaybackScreen(viewModel { PlaybackViewModel(graph.settings) }, navigator)
+                Destination.Cast ->
+                    CastScreen(viewModel { CastViewModel(graph.settings, graph.player) }, navigator)
                 Destination.RecordingOptions ->
                     RecordingOptionsScreen(
                         viewModel {

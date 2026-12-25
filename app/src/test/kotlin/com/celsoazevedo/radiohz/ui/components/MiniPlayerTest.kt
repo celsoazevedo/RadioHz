@@ -11,6 +11,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -65,6 +66,7 @@ class MiniPlayerTest {
         item: PlayerItem = PlayerItem.LiveStation(SampleData.longName),
         song: SongState = SongState.Known(longSong),
         recorded: Duration? = 10.hours + 2.minutes,
+        castingTo: String? = null,
     ) {
         compose.showComponents {
             MiniPlayer(
@@ -74,8 +76,31 @@ class MiniPlayerTest {
                 recorded,
                 {},
                 {},
+                castingTo = castingTo,
             )
         }
+    }
+
+    /** While casting, the device takes the song's place, and is heard as what it is. */
+    @Test
+    fun whileCastingTheSecondLineNamesTheDevice() {
+        show(castingTo = "Television")
+
+        compose.onNodeWithText("Television", useUnmergedTree = true).assertDoesNotExist()
+        compose
+            .onNode(hasClickAction() and hasText(SampleData.longName.name))
+            .assert(hasContentDescription("Casting to Television"))
+            .assert(!hasText(longSong.title.orEmpty(), substring = true))
+    }
+
+    /** A saved recording plays on the phone, whatever device is chosen. */
+    @Test
+    fun aSavedRecordingNamesNoDevice() {
+        show(item = SampleData.playingRecording.item!!, castingTo = "Television")
+
+        compose
+            .onNodeWithContentDescription("Casting to Television", useUnmergedTree = true)
+            .assertDoesNotExist()
     }
 
     /** A screen reader says what a tap does: it opens the player. */

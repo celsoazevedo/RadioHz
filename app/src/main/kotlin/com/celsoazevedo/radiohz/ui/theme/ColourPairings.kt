@@ -72,6 +72,7 @@ internal val ColourPairings: List<ColourPairing> =
             // The design audited onSurface and onSurfaceVariant on the gradient's top; at
             // medium and high contrast that is dark, so text there uses onPrimaryContainer.
             "mini player text, the playing station or session highlighted in its group, " +
+                "the Cast sheet's card, its slider, and its Pause the other way round, " +
                 "player title and subtitle over the colour gradient",
             TEXT_CONTRAST,
             { it.onPrimaryContainer },

@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.playback
 
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
+import com.celsoazevedo.radiohz.playback.cast.CastOutput
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.flow.StateFlow
@@ -41,6 +42,10 @@ interface RadioPlayer {
      * ends, shows the next time the app is on screen.
      */
     val messages: StateFlow<Set<PlayerMessage>>
+
+    /** Playing on a Cast device instead of the phone; null where there is none, as in tests. */
+    val cast: CastOutput?
+        get() = null
 
     /** Removes [message] from [messages] once a screen has shown it. */
     fun messageShown(message: PlayerMessage)

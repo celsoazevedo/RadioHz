@@ -54,4 +54,6 @@ internal val PlayerMessage.key: String
             PlayerMessage.ConvertedToAac -> "converted_to_aac"
             PlayerMessage.ConvertedToFlac -> "converted_to_flac"
             PlayerMessage.SettingsReset -> SETTINGS_RESET_MESSAGE
+            PlayerMessage.CastingFailed -> "casting_failed"
+            PlayerMessage.CastingLost -> "casting_lost"
         }

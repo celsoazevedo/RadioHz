@@ -68,6 +68,9 @@ internal sealed class FrameWriter {
         return headerAtEnd()
     }
 
+    /** Lets go of what the writer holds besides memory, as when it is dropped without [end]. */
+    open fun release() = Unit
+
     /** Writes one frame and returns the number of bytes it put in the file. */
     protected abstract fun writeFrame(frame: ByteArray, output: OutputStream): Int
 

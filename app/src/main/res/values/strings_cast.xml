@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prototype: casting to another device, over Google Cast or DLNA. English only until it is
+     decided. "This device" is always the one the app runs on; the other is "the device you cast
+     to", or its name. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation" tools:locale="en">
+    <!-- The Cast button on Now playing, as screen readers read it, while this device plays. -->
+    <string name="cast_button">Cast</string>
+    <!-- The same button while another device plays. %1$s: that device's name, for example "Living
+         room television". -->
+    <string name="cast_button_on">Casting to %1$s</string>
+    <!-- Title of the sheet the Cast button opens, and of Settings › Cast; also that page's row in
+         Settings. -->
+    <string name="cast_title">Cast</string>
+    <!-- Under Cast in Settings: what the page is for. -->
+    <string name="settings_cast_summary">Playing on other devices</string>
+    <!-- What a tap on a device in the list does, which TalkBack reads after the row: "double-tap
+         to cast". -->
+    <string name="cast_choose">Cast</string>
+    <!-- The two ways of casting, as each is named under a device's name and over its settings.
+         Names of technologies. -->
+    <string name="cast_kind_google" translatable="false">Google Cast</string>
+    <string name="cast_kind_dlna" translatable="false">DLNA</string>
+    <!-- In the sheet, over the devices to cast to: "Cast to" and then the list. -->
+    <string name="cast_to">Cast to</string>
+    <!-- The same while casting, over the other devices: "Move to" and then the list. -->
+    <string name="cast_move_to">Move to</string>
+    <!-- In the sheet, while no device to cast to has been found; the line under it says what they
+         need to be found. -->
+    <string name="cast_searching">Looking for devices</string>
+    <string name="cast_none_yet">They must be on, and on the same Wi-Fi network as this device.</string>
+    <!-- In the sheet, under the devices found so far. -->
+    <string name="cast_searching_more">Looking for more devices</string>
+    <!-- In the sheet, when the app may not look for devices. "Nearby devices" is Android's name
+         for the permission. -->
+    <string name="cast_permission">To find devices to cast to, the app needs the Nearby devices permission. You can allow it in the Android settings.</string>
+    <!-- Button under it, which opens this app's page in the Android settings. -->
+    <string name="cast_open_android_settings">Open Android settings</string>
+    <!-- On the card at the sheet's top, under the station's name: where it plays, while no other
+         device is chosen. The last is for when it neither plays nor is paused, as while it
+         connects. -->
+    <string name="cast_playing_here">Playing on this device</string>
+    <string name="cast_paused_here">Paused on this device</string>
+    <string name="cast_here">On this device</string>
+    <!-- The same while casting, with "Playing on" the device. %1$s: that device's name. -->
+    <string name="cast_connecting_to">Connecting to %1$s</string>
+    <string name="cast_reconnecting_to">Reconnecting to %1$s</string>
+    <string name="cast_connected_to">Connected to %1$s</string>
+    <string name="cast_paused_on">Paused on %1$s</string>
+    <!-- Over the slider of the volume of the device cast to. -->
+    <string name="cast_volume">Volume</string>
+    <!-- Button in the sheet, which stops the device cast to; the station is then paused here. -->
+    <string name="cast_stop_casting">Stop casting</string>
+    <!-- The switch in the sheet and in Settings › Cast: this device receives the station, converts
+         it and sends it on to the device cast to, which otherwise plays it by itself. -->
+    <string name="cast_through_phone">Play through this device</string>
+    <!-- Under that switch in the sheet, in short: what it does, what it is for, and its cost. "The
+         other device" is the one cast to. -->
+    <string name="cast_through_phone_detail">This device converts the station and sends it on. For stations the other device cannot play, or when this device uses a VPN. Uses more battery.</string>
+    <!-- Under that switch in Settings › Cast, in full. "The other device" is the one cast to. -->
+    <string name="cast_through_phone_explained">When off, the device you cast to plays the station directly from the internet. When on, this device receives the station, converts it and sends it on. Use it for stations the other device cannot play, or when this device uses a VPN, which the other device does not share. It uses more battery.</string>
+    <!-- In the sheet, when the device cast to could not play the station and Play through this
+         device is off. %1$s: that device's name. The second line is under the first, over a button
+         labelled cast_through_phone. -->
+    <string name="cast_could_not_play">%1$s could not play this station</string>
+    <string name="cast_could_not_play_hint">This device can convert the station and send it on.</string>
+    <!-- The last item in the sheet, which opens a page of it, and that page's title; the line
+         under the item says what the page holds. -->
+    <string name="cast_options">Options and connection</string>
+    <string name="cast_options_summary">Play through this device, details</string>
+    <!-- On that page, over what there is to know: while casting, and while not. -->
+    <string name="cast_about_connection">About this connection</string>
+    <string name="cast_while">While casting</string>
+    <!-- On that page, when a Google Cast device proved that it is one. "Google Cast" is a name. -->
+    <string name="cast_verified">Genuine Google Cast device</string>
+    <string name="cast_encrypted">The connection is encrypted</string>
+    <!-- On that page and in the sheet, when a Google Cast device did not prove that it is one.
+         "Google Cast" is a name. -->
+    <string name="cast_not_verified">Could not confirm that this is a genuine Google Cast device</string>
+    <!-- On that page while casting to a DLNA device, under "DLNA". -->
+    <string name="cast_dlna_open">The connection is not encrypted, as DLNA has no encryption</string>
+    <!-- On that page, unless the station plays through this device: what casting leaves out. -->
+    <string name="cast_limits">Recording and song titles</string>
+    <string name="cast_limits_detail">Not available while casting</string>
+    <!-- On that page: saved recordings are never cast. -->
+    <string name="cast_recordings">Saved recordings</string>
+    <string name="cast_recordings_detail">Play on this device</string>
+    <!-- In Settings › Cast, under the heading DLNA. "DLNA" is a name. -->
+    <string name="cast_dlna_not_encrypted">Connections are not encrypted</string>
+    <string name="cast_dlna_not_encrypted_detail">DLNA has no encryption, so others on your network could see which station plays.</string>
+    <!-- As a message on any page: casting did not start. -->
+    <string name="cast_could_not_connect">Could not connect to the device you cast to</string>
+    <!-- In the sheet: casting did not start, or ended by itself. %1$s: the name of the device. -->
+    <string name="cast_could_not_connect_to">Could not connect to %1$s</string>
+    <string name="cast_connection_to_lost">The connection to %1$s was lost</string>
+    <!-- In the sheet under "Could not connect", while a VPN is on. "The local network" is the home
+         network that both devices are on; "this app" is the one the text is shown in. -->
+    <string name="cast_vpn">A VPN is on and may be blocking the connection. In the VPN app, allow access to the local network, or leave this app out of the VPN.</string>
+    <!-- As a message on any page: casting ended by itself. -->
+    <string name="cast_connection_lost">The connection to the device you cast to was lost</string>
+    <!-- In the sheet, on a device without Google Play services; DLNA devices are still found.
+         "Google Cast" and "Google Play services" are names. -->
+    <string name="cast_not_available">Google Cast needs Google Play services, which this device does not have.</string>
+    <!-- In the playback notification while casting. %1$s: the name of the device cast to. -->
+    <string name="cast_playing_on">Playing on %1$s</string>
+    <!-- Prototype only: hands the log of casting to an app the tester chooses. -->
+    <string name="cast_share_log">Share test log</string>
+</resources>

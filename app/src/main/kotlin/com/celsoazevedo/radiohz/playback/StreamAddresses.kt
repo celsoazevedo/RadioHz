@@ -2,8 +2,10 @@ package com.celsoazevedo.radiohz.playback
 
 import com.celsoazevedo.radiohz.data.fetch
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.refuses
 import com.celsoazevedo.radiohz.data.validation.capped
 import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
+import com.celsoazevedo.radiohz.playback.cast.HlsSegments
 import java.io.IOException
 import okhttp3.HttpUrl
 import okhttp3.MediaType
@@ -74,6 +76,26 @@ internal class StreamResolver(private val client: OkHttpClient) {
     }
 
     /**
+     * What the segments of the HLS stream at [address] are, which a Cast device must be told
+     * ([hlsSegmentsOf]); null when its playlists do not say or cannot be read.
+     */
+    suspend fun hlsSegments(address: HttpUrl): HlsSegments? =
+        try {
+            val text = fetch(address, onlyPlaylist = false).orEmpty()
+            // A master playlist names the playlists of its variants; the first stands for all.
+            val variant = if ("#EXT-X-STREAM-INF" in text) playlistEntries(text, address) else null
+            hlsSegmentsOf(
+                if (variant == null) text
+                else variant.firstOrNull()?.let { fetch(it, onlyPlaylist = false) }.orEmpty(),
+            )
+        } catch (_: IOException) {
+            null
+        }
+
+    /** Whether a device must not be sent to [address], by the rule for the app's own requests. */
+    suspend fun refuses(address: HttpUrl): Boolean = client.refuses(address)
+
+    /**
      * The playlist at [address] as text, failing past [MAX_PLAYLIST_BYTES]. With [onlyPlaylist],
      * null without reading the body when the response's content type names no playlist.
      * Cancellable.
@@ -84,6 +106,22 @@ internal class StreamResolver(private val client: OkHttpClient) {
             if (onlyPlaylist && !isPlaylistType(it.body.contentType())) null
             else it.body.source().capped(MAX_PLAYLIST_BYTES).readUtf8()
         }
+}
+
+/** What the segments of the HLS media [playlist] are, by the names of their files. */
+internal fun hlsSegmentsOf(playlist: String): HlsSegments? {
+    val lines = playlist.lines().map { it.trim() }
+    // Fragmented MP4 has its header in a file of its own.
+    if (lines.any { it.startsWith("#EXT-X-MAP") }) return HlsSegments.Fmp4
+    val segment = lines.firstOrNull { it.isNotEmpty() && !it.startsWith("#") } ?: return null
+    return when (segment.substringBefore('?').substringAfterLast('.').lowercase()) {
+        "aac" -> HlsSegments.Aac
+        "mp3" -> HlsSegments.Mp3
+        "ts" -> HlsSegments.MpegTs
+        "m4s",
+        "mp4" -> HlsSegments.Fmp4
+        else -> null
+    }
 }
 
 /**

@@ -40,6 +40,8 @@ class PlayerMessagesTest {
                 "converted_to_aac",
                 "converted_to_flac",
                 "settings_reset",
+                "casting_failed",
+                "casting_lost",
             ),
             settings.pendingMessages.value,
         )

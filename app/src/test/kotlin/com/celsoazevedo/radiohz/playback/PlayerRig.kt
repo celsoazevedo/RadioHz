@@ -26,6 +26,8 @@ import com.celsoazevedo.radiohz.data.RecordingRepository
 import com.celsoazevedo.radiohz.data.StationEditRepository
 import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.playback.cast.CastOutput
+import com.celsoazevedo.radiohz.playback.cast.CastRelay
 import com.celsoazevedo.radiohz.playback.recording.FakeRecorder
 import com.celsoazevedo.radiohz.playback.recording.Recorder
 import com.celsoazevedo.radiohz.testing.SampleData
@@ -104,9 +106,11 @@ internal class SleepingClock(bootTimeMs: Long) :
 
 /** The rig with the recorder seam's fake, for the player's own tests. */
 @OptIn(UnstableApi::class)
-internal fun PlayerRig(): PlayerRig<FakeRecorder> = PlayerRig { context, clock, index, _, _ ->
-    FakeRecorder(context, clock, index)
-}
+internal fun PlayerRig(
+    cast: CastOutput? = null,
+    relay: CastRelay? = null,
+): PlayerRig<FakeRecorder> =
+    PlayerRig(cast, relay) { context, clock, index, _, _ -> FakeRecorder(context, clock, index) }
 
 /**
  * The real player for JVM tests, under Robolectric, with the shared data fakes, the recorder
@@ -120,7 +124,14 @@ internal fun PlayerRig(): PlayerRig<FakeRecorder> = PlayerRig { context, clock, 
  * stops the player's and the recorder's work and releases Media3's player.
  */
 @OptIn(UnstableApi::class)
-internal class PlayerRig<R : Recorder>(makeRecorder: MakeRecorder<R>) {
+internal class PlayerRig<R : Recorder>(
+    cast: CastOutput?,
+    relay: CastRelay?,
+    makeRecorder: MakeRecorder<R>,
+) {
+    /** Without a Cast output, as every test but casting's. */
+    constructor(makeRecorder: MakeRecorder<R>) : this(null, null, makeRecorder)
+
     val context: Context = ApplicationProvider.getApplicationContext()
     val server = StreamServer()
     val timers = SleepingClock(SampleData.NOW.toEpochMilli())
@@ -152,6 +163,9 @@ internal class PlayerRig<R : Recorder>(makeRecorder: MakeRecorder<R>) {
 
     var screensClosed = 0
         private set
+
+    /** The picture of a station that a relay serves; none unless a test gives one. */
+    var castPicture: suspend (Station) -> ByteArray? = { null }
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val messages = PlayerMessages(settings, scope)
@@ -279,6 +293,11 @@ internal class PlayerRig<R : Recorder>(makeRecorder: MakeRecorder<R>) {
             startService = { serviceStarts++ },
             onExit = { screensClosed++ },
             scope = scope,
+            cast = cast,
+            relay = relay,
+            castThroughPhone = settings.settings.map { it.castThroughPhone },
+            castDetails = { "About ${it.name}" },
+            castPicture = { castPicture(it) },
         )
 
     init {

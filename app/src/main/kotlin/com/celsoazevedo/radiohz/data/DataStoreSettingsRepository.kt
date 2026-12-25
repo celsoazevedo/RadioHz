@@ -78,6 +78,7 @@ internal data class StoredSettings(
     @SerialName("icecast_wifi_only") val icecastWifiOnly: Boolean? = null,
     @SerialName("buffer_before_playing") val bufferBeforePlaying: String? = null,
     @SerialName("keep_trying") val keepTrying: String? = null,
+    @SerialName("cast_through_phone") val castThroughPhone: Boolean? = null,
     @SerialName("sleep_timer_minutes") val sleepTimerMinutes: Int? = null,
 )
 
@@ -121,6 +122,7 @@ internal fun StoredSettings.toSettings(wallpaperAvailable: Boolean): Settings {
         icecastWifiOnly = icecastWifiOnly ?: defaults.icecastWifiOnly,
         bufferBeforePlaying = BUFFERS.parse(bufferBeforePlaying) ?: defaults.bufferBeforePlaying,
         keepTrying = KEEP_TRYING.parse(keepTrying) ?: defaults.keepTrying,
+        castThroughPhone = castThroughPhone ?: defaults.castThroughPhone,
         sleepTimerMinutes =
             sleepTimerMinutes.takeIf { it in SLEEP_TIMER_MINUTES } ?: defaults.sleepTimerMinutes,
     )
@@ -178,6 +180,7 @@ internal fun Settings.toStored() =
         icecastWifiOnly = icecastWifiOnly,
         bufferBeforePlaying = BUFFERS.stored(bufferBeforePlaying),
         keepTrying = KEEP_TRYING.stored(keepTrying),
+        castThroughPhone = castThroughPhone,
         sleepTimerMinutes = sleepTimerMinutes,
     )
 
@@ -296,6 +299,7 @@ internal class DataStoreSettingsRepository(
             icecastWifiOnly = this[ICECAST_WIFI_ONLY],
             bufferBeforePlaying = this[BUFFER_BEFORE_PLAYING],
             keepTrying = this[KEEP_TRYING_KEY],
+            castThroughPhone = this[CAST_THROUGH_PHONE],
             sleepTimerMinutes = this[SLEEP_TIMER_MINUTES_KEY],
         )
 
@@ -332,6 +336,7 @@ internal class DataStoreSettingsRepository(
         set(ICECAST_WIFI_ONLY, stored.icecastWifiOnly)
         set(BUFFER_BEFORE_PLAYING, stored.bufferBeforePlaying)
         set(KEEP_TRYING_KEY, stored.keepTrying)
+        set(CAST_THROUGH_PHONE, stored.castThroughPhone)
         set(SLEEP_TIMER_MINUTES_KEY, stored.sleepTimerMinutes)
     }
 
@@ -372,6 +377,7 @@ internal class DataStoreSettingsRepository(
         val ICECAST_WIFI_ONLY = booleanPreferencesKey("icecast_wifi_only")
         val BUFFER_BEFORE_PLAYING = stringPreferencesKey("buffer_before_playing")
         val KEEP_TRYING_KEY = stringPreferencesKey("keep_trying")
+        val CAST_THROUGH_PHONE = booleanPreferencesKey("cast_through_phone")
         val SLEEP_TIMER_MINUTES_KEY = intPreferencesKey("sleep_timer_minutes")
         val PENDING_MESSAGES = stringSetPreferencesKey(PENDING_MESSAGES_KEY)
     }

@@ -874,7 +874,7 @@ class ExoRadioPlayerTest {
      */
     @Test
     fun aCallIsShownAsHeldNotAsAPause() {
-        val session = SessionPlayer(rig.context, player, rig.scope) { _, _ -> "" }
+        val session = SessionPlayer(rig.context, player, rig.scope, { it }) { _, _ -> "" }
         val station = rig.station("/live.aac")
         rig.server.answer("/live.aac", audio(live))
         player.playStation(station.id)

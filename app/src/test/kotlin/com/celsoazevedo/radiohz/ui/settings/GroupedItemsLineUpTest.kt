@@ -101,6 +101,7 @@ class GroupedItemsLineUpTest(private val state: PageState) {
                         showSettingsPage(it.withOwnStation(), Destination.Sources)
                     },
                     PageState("playback") { showSettingsPage(it, Destination.Playback) },
+                    PageState("cast") { showSettingsPage(it, Destination.Cast) },
                     PageState("recording options") {
                         showSettingsPage(it, Destination.RecordingOptions)
                     },

@@ -193,6 +193,16 @@ fun SettingsScreen(
                         navigator.navigate(Destination.Playback)
                     }
                 }
+                item {
+                    OptionRow(
+                        R.string.cast_title,
+                        stringResource(R.string.settings_cast_summary),
+                        R.drawable.ic_cast,
+                        changes = false,
+                    ) {
+                        navigator.navigate(Destination.Cast)
+                    }
+                }
             }
 
             Group(heading = stringResource(R.string.settings_history)) {

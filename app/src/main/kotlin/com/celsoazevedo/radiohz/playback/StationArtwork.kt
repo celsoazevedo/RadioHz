@@ -17,15 +17,19 @@ import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.validation.stationIdOrNull
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * The media session's only bitmap loader (docs/playback.md, notification and lock screen): the
  * station's stored logo, or the radio icon, from the logo store's [imageLoader]. It reads only
  * [artworkUri] addresses, which [SessionPlayer] gives every item, and never decodes artwork bytes,
- * so artwork sent inside a stream never shows and nothing is fetched by Media3.
+ * so artwork sent inside a stream never shows and nothing is fetched by Media3. The same picture is
+ * what a device gets with a station cast through the phone ([jpeg]).
  */
 @OptIn(UnstableApi::class)
 internal class StationArtwork(
@@ -41,12 +45,23 @@ internal class StationArtwork(
     override fun loadBitmap(uri: Uri): ListenableFuture<Bitmap> {
         val stationId = stationIdOf(uri) ?: return refused()
         return scope.future {
-            val station = stations.station(stationId).first()
-            val image = station?.let {
-                imageLoader.execute(ImageRequest.Builder(context).data(it).artwork().build())
-            }
-            (image as? SuccessResult)?.image?.toBitmap()
+            stations.station(stationId).first()?.let { bitmap(it) }
                 ?: throw IOException("No artwork for $stationId")
+        }
+    }
+
+    private suspend fun bitmap(station: Station): Bitmap? {
+        val request = ImageRequest.Builder(context).data(station).artwork().build()
+        return (imageLoader.execute(request) as? SuccessResult)?.image?.toBitmap()
+    }
+
+    /** [station]'s artwork as a JPEG, which every Cast device and DLNA renderer reads. */
+    suspend fun jpeg(station: Station): ByteArray? {
+        val bitmap = bitmap(station) ?: return null
+        return withContext(Dispatchers.Default) {
+            val out = ByteArrayOutputStream()
+            if (bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)) out.toByteArray()
+            else null
         }
     }
 
@@ -77,6 +92,9 @@ private fun stationIdOf(uri: Uri): String? =
     } else {
         null
     }
+
+/** The quality of the JPEG a Cast device is given, from 0 to 100. */
+private const val JPEG_QUALITY = 90
 
 private const val ARTWORK_SCHEME = "radiohz"
 private const val ARTWORK_AUTHORITY = "artwork"

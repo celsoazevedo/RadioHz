@@ -105,6 +105,7 @@ import com.celsoazevedo.radiohz.ui.alarms.AlarmsShortcut
 import com.celsoazevedo.radiohz.ui.alarms.LocalAlarmsFrame
 import com.celsoazevedo.radiohz.ui.alarms.RingingBar
 import com.celsoazevedo.radiohz.ui.alarms.alarmsEntries
+import com.celsoazevedo.radiohz.playback.cast.CastState
 import com.celsoazevedo.radiohz.ui.components.AppMenuActions
 import com.celsoazevedo.radiohz.ui.components.AppShown
 import com.celsoazevedo.radiohz.ui.components.ErrorState
@@ -945,9 +946,9 @@ private fun TabIcon(features: Features, tab: Tab, selected: Boolean) {
 }
 
 /**
- * The mini player, reading only what it shows: what is loaded, its status and song, whether it is
- * recording, and the recorded time only while recording. Once nothing is loaded it keeps showing
- * what was, while it goes.
+ * The mini player, reading only what it shows: what is loaded, its status and song, the device it
+ * plays on while casting, whether it is recording, and the recorded time only while recording. Once
+ * nothing is loaded it keeps showing what was, while it goes.
  */
 @Composable
 private fun MiniPlayerHost(
@@ -977,6 +978,10 @@ private fun MiniPlayerHost(
         } else {
             null
         }
+    val casting = remember(player) { player.cast?.state ?: MutableStateFlow(CastState()) }
+    val castingTo by
+        remember(casting) { casting.map { it.device?.name }.distinctUntilChanged() }
+            .collectAsStateWithLifecycle(casting.value.device?.name)
     MiniPlayer(
         item = item,
         status = current.status,
@@ -986,6 +991,7 @@ private fun MiniPlayerHost(
         onPlayPause = player::playOrPause,
         modifier = modifier,
         windowInsets = windowInsets,
+        castingTo = castingTo,
     )
 }
 
@@ -1111,6 +1117,8 @@ private val PlayerMessage.text: Int
             PlayerMessage.ConvertedToAac -> R.string.message_converted_to_aac
             PlayerMessage.ConvertedToFlac -> R.string.message_converted_to_flac
             PlayerMessage.SettingsReset -> R.string.message_settings_reset
+            PlayerMessage.CastingFailed -> R.string.cast_could_not_connect
+            PlayerMessage.CastingLost -> R.string.cast_connection_lost
         }
 
 /** Whether a player message says that a station's recordings are converted. */

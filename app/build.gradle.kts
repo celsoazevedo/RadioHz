@@ -40,6 +40,22 @@ android {
         assets.directories.add("src/test/resources/radio-browser")
     }
 
+    // Prototype: casting with the app's own client, and with Google's library, as two apps that
+    // install side by side.
+    flavorDimensions += "cast"
+    productFlavors {
+        create("own") {
+            dimension = "cast"
+            applicationIdSuffix = ".castown"
+            versionNameSuffix = "-cast-own"
+        }
+        create("google") {
+            dimension = "cast"
+            applicationIdSuffix = ".castgoogle"
+            versionNameSuffix = "-cast-google"
+        }
+    }
+
     buildTypes {
         // The pseudo-locales en-XA (long, accented text) and ar-XB (right to left), for checking
         // that layouts take translations. Both are listed as translations in the generated locale
@@ -144,6 +160,9 @@ licensee {
     allow("Apache-2.0")
     // The protobuf runtime bundled in datastore-preferences-external-protobuf.
     allow("BSD-3-Clause")
+    // Prototype, for the google flavour only: Google's Cast library, under Google's own terms. It
+    // must never be allowed on main.
+    allowUrl("https://developer.android.com/studio/terms.html")
     // Ships the list of libraries and their licences in the APK, as the asset
     // app/cash/licensee/artifacts.json, for the About page's open-source licences.
     bundleAndroidAsset = true
@@ -431,6 +450,8 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
+    "googleImplementation"(libs.play.services.cast.framework)
+    "googleImplementation"(libs.androidx.mediarouter)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     constraints {

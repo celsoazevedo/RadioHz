@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.playback
 
 import com.celsoazevedo.radiohz.data.AddressRefusedException
 import com.celsoazevedo.radiohz.data.validation.TooLargeException
+import com.celsoazevedo.radiohz.playback.cast.HlsSegments
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.testHttpClientFactory
 import java.io.IOException
@@ -192,6 +193,42 @@ class StreamAddressesTest {
             StreamAddress(server.url("/listen.m3u").toHttpUrl(), true),
             resolve("/listen.m3u"),
         )
+    }
+
+    /** A Cast device assumes MPEG-TS unless it is told what the segments are. */
+    @Test
+    fun theSegmentsOfAnHlsStreamAreToldByTheirNames() {
+        fun segments(playlist: String) =
+            hlsSegmentsOf("#EXTM3U\n#EXT-X-TARGETDURATION:6\n$playlist")
+        assertEquals(HlsSegments.Aac, segments("#EXTINF:6,\nseg0.AAC?token=a.ts\n"))
+        assertEquals(HlsSegments.MpegTs, segments("#EXTINF:6,\r\nhttps://a.example/seg0.ts\r\n"))
+        assertEquals(HlsSegments.Mp3, segments("#EXTINF:6,\nseg0.mp3\n"))
+        assertEquals(HlsSegments.Fmp4, segments("#EXTINF:6,\nseg0.m4s\n"))
+        assertEquals(
+            HlsSegments.Fmp4,
+            segments("#EXT-X-MAP:URI=\"init.bin\"\n#EXTINF:6,\nseg0.bin\n"),
+        )
+        assertEquals(null, segments("#EXTINF:6,\nsegment/0\n"))
+        assertEquals(null, segments(""))
+    }
+
+    @Test
+    fun theSegmentsAreReadThroughAMasterPlaylist() = runBlocking {
+        server.answer(
+            "/hls/master.m3u8",
+            text("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000\nlow/live.m3u8\n"),
+        )
+        server.answer("/hls/low/live.m3u8", text("#EXTM3U\n#EXTINF:6,\nseg0.aac\n"))
+        val address = server.url("/hls/master.m3u8").toHttpUrl()
+
+        assertEquals(HlsSegments.Aac, resolver.hlsSegments(address))
+    }
+
+    @Test
+    fun aPlaylistThatCannotBeReadSaysNothingOfItsSegments() = runBlocking {
+        server.answer("/live.m3u8", MockResponse.Builder().code(404).build())
+
+        assertEquals(null, resolver.hlsSegments(server.url("/live.m3u8").toHttpUrl()))
     }
 
     /** An entry ending in .m3u8 is played as HLS. */

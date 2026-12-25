@@ -215,6 +215,7 @@ class SettingsPageKeyboardTest {
                 "Start page",
                 "Sources",
                 "Playback",
+                "Cast",
                 "History",
                 "Keep history",
                 "Delete history",

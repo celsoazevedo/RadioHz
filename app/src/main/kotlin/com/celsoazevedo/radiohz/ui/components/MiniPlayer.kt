@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.ZeroCornerSize
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -42,6 +44,7 @@ import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.playback.SongState
 import com.celsoazevedo.radiohz.playback.station
 import com.celsoazevedo.radiohz.ui.format.formatClock
+import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
 import com.celsoazevedo.radiohz.ui.format.songLine
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
@@ -79,10 +82,12 @@ fun RadioPlayer.playOrPause() {
  * station, its song as "Artist · Title" once known; the recording timer while [recorded] is not
  * null; and Play or Pause. A saved recording shows "Saved recording" and its date instead of a
  * song. The name and the second line take one line each, ending in an ellipsis when longer; screen
- * readers get them in full. Tapping it calls [onClick], which opens Now playing; it reads as one
- * item, and its button is labelled with the action it performs. It is attached to what lies below
- * it, the bottom bar or the window's edge, so only its top corners are rounded; its colour reaches
- * under [windowInsets], which its content keeps clear of, and a tap there does not open the player.
+ * readers get them in full. While the station plays on another device, the second line is that
+ * device's name, [castingTo], with the icon of casting. Tapping it calls [onClick], which opens Now
+ * playing; it reads as one item, and its button is labelled with the action it performs. It is
+ * attached to what lies below it, the bottom bar or the window's edge, so only its top corners are
+ * rounded; its colour reaches under [windowInsets], which its content keeps clear of, and a tap
+ * there does not open the player.
  */
 @Composable
 fun MiniPlayer(
@@ -94,6 +99,7 @@ fun MiniPlayer(
     onPlayPause: () -> Unit,
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = WindowInsets(0),
+    castingTo: String? = null,
 ) {
     val resources = LocalResources.current
     val times = rememberTimeFormats()
@@ -105,11 +111,13 @@ fun MiniPlayer(
                     times.dayAndTime(item.recording.startedAt),
                 )
             is PlayerItem.LiveStation ->
-                when (song) {
-                    SongState.NotKnownYet -> null
-                    SongState.None -> stringResource(R.string.no_song_info)
-                    is SongState.Known -> songLine(resources, song.song)
-                }
+                if (castingTo != null) castingTo
+                else
+                    when (song) {
+                        SongState.NotKnownYet -> null
+                        SongState.None -> stringResource(R.string.no_song_info)
+                        is SongState.Known -> songLine(resources, song.song)
+                    }
         }
     Surface(
         color = MaterialTheme.colorScheme.primaryContainer,
@@ -137,7 +145,11 @@ fun MiniPlayer(
             // that one station's name never shows with another's song; what leaves is drawn from
             // what it showed. Within it, a new song replaces the last in place.
             FadeThroughContent(
-                Shown(item, subtitle),
+                Shown(
+                    item,
+                    subtitle,
+                    casting = castingTo != null && item is PlayerItem.LiveStation,
+                ),
                 Modifier.weight(1f),
                 contentKey = { it.item.identity },
                 alignment = Alignment.CenterStart,
@@ -158,8 +170,8 @@ fun MiniPlayer(
                         // The second line keeps its room until the song is known, so that the mini
                         // player keeps its height, and a new song replaces the last in place.
                         LineInRoom(MaterialTheme.typography.bodyMedium) {
-                            FadeThroughContent(shown.subtitle) { line ->
-                                if (line != null) SecondLine(line)
+                            FadeThroughContent(shown.subtitle to shown.casting) { (line, casting) ->
+                                if (line != null) SecondLine(line, casting)
                             }
                         }
                     }
@@ -198,8 +210,11 @@ val PlayerItem.identity: Any
             is PlayerItem.SavedRecording -> recording.id
         }
 
-/** What the mini player shows of [item]: its name and logo, and the [subtitle] under them. */
-private data class Shown(val item: PlayerItem, val subtitle: String?)
+/**
+ * What the mini player shows of [item]: its name and logo, and the [subtitle] under them, which
+ * while [casting] is the device's name.
+ */
+private data class Shown(val item: PlayerItem, val subtitle: String?, val casting: Boolean)
 
 /**
  * [line] in the room of a line of [style], a space laid out in it and never drawn nor read, centred
@@ -225,16 +240,34 @@ private fun LineInRoom(style: TextStyle, line: @Composable () -> Unit) {
     }
 }
 
-/** The mini player's second line: the song, or a saved recording's date, on one line. */
+/**
+ * The mini player's second line, on one line: the song, or a saved recording's date; or while
+ * [casting], the device's name after the icon of casting, which screen readers hear as "Casting to"
+ * it.
+ */
 @Composable
-private fun SecondLine(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = LocalContentColor.current,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+private fun SecondLine(text: String, casting: Boolean) {
+    val line: @Composable (Modifier) -> Unit = {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = LocalContentColor.current,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = it,
+        )
+    }
+    if (!casting) return line(Modifier)
+    val label = stringResource(R.string.cast_button_on, isolated(text))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            painterResource(R.drawable.ic_cast_connected),
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        line(Modifier.clearAndSetSemantics { contentDescription = label })
+    }
 }
 
 /**

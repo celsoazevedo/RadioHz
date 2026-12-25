@@ -41,6 +41,7 @@ class SettingsTapLabelsTest {
         assertSays("Appearance", "Open")
         assertSays("Country", "Open")
         assertSays("Playback", "Open")
+        assertSays("Cast", "Open")
     }
 
     @Test
@@ -124,6 +125,8 @@ class SettingsTapLabelsTest {
     @Test fun onCountry() = assertEveryRowSaysWhatATapDoes(Destination.Country)
 
     @Test fun onPlayback() = assertEveryRowSaysWhatATapDoes(Destination.Playback)
+
+    @Test fun onCast() = assertEveryRowSaysWhatATapDoes(Destination.Cast)
 
     @Test fun onRecordingOptions() = assertEveryRowSaysWhatATapDoes(Destination.RecordingOptions)
 

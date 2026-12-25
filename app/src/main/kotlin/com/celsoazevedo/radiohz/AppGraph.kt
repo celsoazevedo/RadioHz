@@ -20,6 +20,8 @@ import com.celsoazevedo.radiohz.playback.AlarmControls
 import com.celsoazevedo.radiohz.playback.PlaybackGraph
 import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.playback.StreamCheck
+import com.celsoazevedo.radiohz.ui.format.isolated
+import com.celsoazevedo.radiohz.ui.format.placeAndTags
 import com.celsoazevedo.radiohz.ui.format.stationDetails
 
 /**
@@ -79,9 +81,17 @@ class RadioHzGraph internal constructor(context: Context, private val data: Data
             context,
             data,
             (context.applicationContext as? RadioHzApplication)?.alarms ?: alarmsIn(context),
-        ) { station, stream ->
-            stationDetails(context.resources, station, stream)
-        }
+            playingOn = { device ->
+                val locale = context.resources.configuration.locales[0]
+                context.getString(R.string.cast_playing_on, isolated(device, locale))
+            },
+            stationDetails = { station, stream ->
+                stationDetails(context.resources, station, stream)
+            },
+            castDetails = { station ->
+                placeAndTags(station, context.resources.configuration.locales[0]).ifEmpty { null }
+            },
+        )
 
     override val stations
         get() = data.stations

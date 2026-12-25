@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -120,7 +121,7 @@ import kotlinx.coroutines.flow.Flow
  * on the page, screen readers announce each new song; not in the pane, beside the page the user is
  * in. [sleepTimerOpen] and [menuOpen] say whether the sleep timer's sheet and the three-dot menu
  * are open, kept above the layouts so that they stay open when the window changes from one to
- * another.
+ * another; so is [castSheet], which the Cast button opens, null where there is no casting.
  */
 internal class PlayerParts(
     val item: PlayerItem,
@@ -129,6 +130,7 @@ internal class PlayerParts(
     val announceSong: Boolean,
     val sleepTimerOpen: MutableState<Boolean>,
     val menuOpen: MutableState<Boolean>,
+    val castSheet: CastSheetState?,
     val features: Features,
     private val openTracks: () -> Unit,
 ) {
@@ -250,13 +252,15 @@ private fun LiveOrRecordingChip(live: Boolean) {
 
 /**
  * The station's name and its line, with the heart for a live station; then, for a live station, the
- * song; and the status under them.
+ * device it is cast to, if any, and the song; and the status under them.
  */
 @Composable
 internal fun StationAndSong(parts: PlayerParts) {
     StationLine(parts)
     val live = parts.liveStation
     if (live != null) {
+        parts.castSheet?.let { CastChip(it) }
+        val songComes = songComes(parts)
         // A polite live region, always there, so that each new song is announced once as it
         // replaces the last, as the status line's changes are.
         val announce =
@@ -268,27 +272,43 @@ internal fun StationAndSong(parts: PlayerParts) {
         // changes the room smoothly.
         val held = remember(live.id) { IntArray(1) }
         val song = parts.state.song
-        Box(
-            Modifier.testTag(PLAYER_SONG_TAG)
-                .fillMaxWidth()
-                .animateContentSize(Motion.spatial())
-                .keepHeightWhile(song == SongState.NotKnownYet, held)
-                .then(announce),
-        ) {
-            FadeThroughContent(
-                song,
-                Modifier.fillMaxWidth(),
-                room = {
-                    Box(Modifier.padding(bottom = 8.dp)) {
-                        Song(SongState.Known(OneLineSong), live.name) {}
-                    }
-                },
+        // Laid out in no more or less than its own height, whatever room the parts above it leave:
+        // as that changed, with the chip coming or going, the song would be announced again.
+        Box(Modifier.wrapContentHeight(Alignment.Top, unbounded = true)) {
+            Box(
+                Modifier.testTag(PLAYER_SONG_TAG)
+                    .fillMaxWidth()
+                    .animateContentSize(Motion.spatial())
+                    .keepHeightWhile(song == SongState.NotKnownYet, held, none = !songComes)
+                    .then(announce),
             ) {
-                Song(it, live.name, parts.onOpenTracks)
+                FadeThroughContent(
+                    song,
+                    Modifier.fillMaxWidth(),
+                    room = {
+                        Box(Modifier.padding(bottom = 8.dp)) {
+                            Song(SongState.Known(OneLineSong), live.name) {}
+                        }
+                    },
+                ) {
+                    Song(it, live.name, parts.onOpenTracks)
+                }
             }
         }
     }
     Status(parts.state.status, live?.name, parts.model::retry)
+}
+
+/**
+ * Whether songs may come: not while another device plays the station by itself, when the app never
+ * reads its stream, and the chip that names the device takes the place of the song's room.
+ */
+@Composable
+private fun songComes(parts: PlayerParts): Boolean {
+    val sheet = parts.castSheet ?: return true
+    val casting by sheet.cast.state.collectAsStateWithLifecycle()
+    val throughPhone by parts.model.castThroughPhone.on.collectAsStateWithLifecycle()
+    return casting.device == null || throughPhone == true
 }
 
 /** A song of one line of title and one of artist, laid out for the song's room. */
@@ -296,13 +316,19 @@ private val OneLineSong = Song(text = " ", artist = " ", title = " ")
 
 /**
  * Keeps the height it was last measured at, in [held], while [hold], if that is more than its
- * content's, so that what is above it in a column laid out from the bottom stays where it is.
+ * content's, so that what is above it in a column laid out from the bottom stays where it is; or
+ * with [none], no height at all while [hold].
  */
-private fun Modifier.keepHeightWhile(hold: Boolean, held: IntArray): Modifier =
+private fun Modifier.keepHeightWhile(hold: Boolean, held: IntArray, none: Boolean): Modifier =
     layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
         if (!hold) held[0] = placeable.height
-        val height = if (hold) maxOf(held[0], placeable.height) else placeable.height
+        val height =
+            when {
+                !hold -> placeable.height
+                none -> 0
+                else -> maxOf(held[0], placeable.height)
+            }
         layout(placeable.width, constraints.constrainHeight(height)) { placeable.place(0, 0) }
     }
 

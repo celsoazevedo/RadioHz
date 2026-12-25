@@ -11,6 +11,7 @@ import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.SongState
 import com.celsoazevedo.radiohz.playback.StreamFormat
+import com.celsoazevedo.radiohz.ui.components.CastThroughPhone
 import com.celsoazevedo.radiohz.ui.components.RecordedSoFar
 import com.celsoazevedo.radiohz.ui.components.heartIds
 import com.celsoazevedo.radiohz.ui.components.launchWrite
@@ -58,6 +59,12 @@ class NowPlayingViewModel(
     favourites: FavouriteRepository,
     private val settings: SettingsRepository,
 ) : ViewModel() {
+    /** Playing on another device instead of the phone; null where there is no casting. */
+    val cast = player.cast
+
+    /** Play through this device, which the Cast sheet shows, as Settings › Cast does. */
+    val castThroughPhone = CastThroughPhone(this, settings, player)
+
     /** Null until the player's state is first read. */
     val state: StateFlow<NowPlayingState?> =
         combine(player.state, favourites.heartIds()) { player, ids ->

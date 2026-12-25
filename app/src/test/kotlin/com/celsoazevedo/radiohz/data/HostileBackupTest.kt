@@ -710,6 +710,7 @@ class HostileBackupTest {
                 "icecast_wifi_only",
                 "buffer_before_playing",
                 "keep_trying",
+                "cast_through_phone",
                 "sleep_timer_minutes",
             ),
             records.nested("settings").flatMap { it.keys }.toSortedSet(),

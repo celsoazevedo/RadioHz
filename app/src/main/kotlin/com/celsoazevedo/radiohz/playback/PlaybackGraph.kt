@@ -11,6 +11,12 @@ import com.celsoazevedo.radiohz.data.DataGraph
 import com.celsoazevedo.radiohz.data.StorageFailures
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.readAgainAfterStorageFailures
+import com.celsoazevedo.radiohz.playback.cast.CombinedCastOutput
+import com.celsoazevedo.radiohz.playback.cast.PhoneCastRelay
+import com.celsoazevedo.radiohz.playback.cast.createCastOutput
+import com.celsoazevedo.radiohz.playback.cast.dlna.DlnaOutput
+import com.celsoazevedo.radiohz.playback.cast.keepAwakeWhileCasting
+import com.celsoazevedo.radiohz.playback.cast.logTheWayToDevices
 import com.celsoazevedo.radiohz.playback.recording.MediaStoreRecorder
 import com.celsoazevedo.radiohz.playback.recording.PhoneRecordingPlaces
 import com.celsoazevedo.radiohz.playback.recording.Recorder
@@ -36,7 +42,8 @@ import kotlinx.coroutines.withContext
  * first used, on the main thread, and nothing starts the service until something plays. It gives
  * [alarms], which may ring before there is a graph, the app's data, and they are set for Android
  * again. [stationDetails] gives a station's details as the player shows them under its name, with
- * the stream's format once known, for the media session ([SessionPlayer]).
+ * the stream's format once known, and [playingOn] the line that names the Cast device, both for the
+ * media session ([SessionPlayer]).
  */
 @OptIn(UnstableApi::class)
 class PlaybackGraph
@@ -44,7 +51,9 @@ internal constructor(
     private val context: Context,
     private val data: DataGraph,
     internal val alarms: Alarms,
+    private val playingOn: (String) -> String,
     private val stationDetails: (Station, StreamFormat?) -> String,
+    castDetails: (Station) -> String?,
 ) {
     /**
      * Where the player, its messages and the media session's parts run: the main thread. A failure
@@ -112,7 +121,8 @@ internal constructor(
         val streamClient = data.httpClients.streamClient()
         val connections = StreamConnections(streamClient)
         val loadControl = StationLoadControl()
-        val exo = buildExoPlayer(context, recorder, connections, loadControl)
+        val relay = PhoneCastRelay(context)
+        val exo = buildExoPlayer(context, recorder, connections, loadControl, relay)
         // Buffer before playing applies from Media3's next start (docs/playback.md, live
         // behaviour).
         scope.launch {
@@ -122,6 +132,11 @@ internal constructor(
                 .readAgainAfterStorageFailures()
                 .collect { loadControl.startAfterMs = it.millis }
         }
+        val cast =
+            CombinedCastOutput(
+                listOf(createCastOutput(context, scope), DlnaOutput(context, scope)),
+                scope,
+            )
         val player =
             ExoRadioPlayer(
                 exo = exo,
@@ -160,8 +175,9 @@ internal constructor(
                         context.startService(Intent(context, PlaybackService::class.java))
                     } catch (_: IllegalStateException) {
                         // Android refuses to start a service from the background. Playing is
-                        // asked for from the background only through the media session, whose
-                        // service runs.
+                        // asked for from there through the media session, whose service runs, or
+                        // on the Cast device after a long pause, when the service may have ended:
+                        // the station then plays there without the notification.
                     }
                 },
                 // An alarm that rings with the phone's sound alone is nothing to the player.
@@ -172,7 +188,18 @@ internal constructor(
                     }
                 },
                 scope = scope,
+                cast = cast,
+                relay = relay,
+                castDetails = castDetails,
+                castPicture = { artwork.jpeg(it) },
+                castThroughPhone =
+                    data.settings.settings
+                        .map { it.castThroughPhone }
+                        .distinctUntilChanged()
+                        .readAgainAfterStorageFailures(),
             )
+        keepAwakeWhileCasting(context, cast.state, scope)
+        scope.launch { logTheWayToDevices(context, cast.state) }
         keepAwakeWhileReconnecting(context, player.awakeUntilMs, Clock.DEFAULT, scope)
         // Recording switched off stops a recording in progress, keeping its file
         // (docs/features/settings-and-menu.md, settings).
@@ -198,7 +225,7 @@ internal constructor(
     val streamCheck: StreamCheck by lazy { HttpStreamCheck(data.httpClients.streamClient()) }
 
     internal val sessionPlayer by lazy {
-        SessionPlayer(context, radioPlayer, scope, stationDetails)
+        SessionPlayer(context, radioPlayer, scope, playingOn, stationDetails)
     }
 
     internal val sessionCallback by lazy {

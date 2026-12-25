@@ -45,8 +45,11 @@ fun ComposeTestRule.announcedWhile(change: () -> Unit): List<List<String>> {
     val before = shadowOf(accessibility()).sentAccessibilityEvents.size
     change()
     settle()
-    val root = onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().first()
-    val provider = checkNotNull((root.root as ViewRootForTest).view.accessibilityNodeProvider)
+    // One for each window, as a sheet has its own; a node's ID is of one window alone.
+    val providers =
+        onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().map {
+            checkNotNull((it.root as ViewRootForTest).view.accessibilityNodeProvider)
+        }
     // The source's virtual view ID is the upper 32 bits of its node ID, which is hidden.
     val sourceId = AccessibilityRecord::class.java.getMethod("getSourceNodeId")
     return shadowOf(accessibility())
@@ -55,7 +58,9 @@ fun ComposeTestRule.announcedWhile(change: () -> Unit): List<List<String>> {
         .filter { it.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED }
         .map { ((sourceId.invoke(it) as Long) shr 32).toInt() }
         .distinct()
-        .filter { (provider.createAccessibilityNodeInfo(it)?.liveRegion ?: 0) != 0 }
+        .filter { id ->
+            providers.any { (it.createAccessibilityNodeInfo(id)?.liveRegion ?: 0) != 0 }
+        }
         .map { id -> texts(semanticsNode(id)) }
 }
 
