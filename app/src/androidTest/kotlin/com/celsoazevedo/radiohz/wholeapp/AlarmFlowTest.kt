@@ -116,7 +116,7 @@ class AlarmFlowTest {
         compose.waitForNode(card)
         compose.onNode(card).performTouchInput { longClick() }
         compose.tapWhenShown(button(R.string.select))
-        compose.waitForNode(button(R.string.selection_close))
+        compose.waitForNode(hasContentDescription(app.string(R.string.selection_close)))
         compose.tapWhenShown(hasContentDescription(app.string(R.string.more_options)))
         compose.tapWhenShown(button(R.string.alarms_turn_off))
         app.waitFor("no alarm of Android's while it is off") { nextAlarm() == null }
