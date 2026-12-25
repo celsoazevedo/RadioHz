@@ -28,6 +28,11 @@
     <string name="playback_keep_trying_until_stopped">Hasta que usted lo detenga</string>
     <string name="playback_keep_trying_until_stopped_detail">Después de 2 minutos, lo intenta solo mientras el dispositivo está activo, para ahorrar batería.</string>
     <string name="settings_start_page">Página de inicio</string>
+    <string name="settings_alarms_note">Si está desactivado, sus alarmas se conservan, pero no suenan.</string>
+    <string name="settings_alarms_tab">Pestaña Alarmas</string>
+    <string name="settings_alarms_tab_note">Si está desactivada, abra Alarmas desde el menú.</string>
+    <string name="settings_alarm_defaults">Valores predeterminados de alarma</string>
+    <string name="settings_alarm_defaults_summary">Opciones iniciales de las alarmas nuevas</string>
     <string name="settings_start_page_automatic">Automática · %1$s</string>
     <string name="start_page_automatic">Automática</string>
     <string name="start_page_automatic_detail">Favoritos si tiene alguno; de lo contrario, Estaciones</string>
@@ -73,9 +78,15 @@
     <string name="backup_type_own_stations">Estaciones que agregó</string>
     <string name="backup_type_station_edits">Ediciones de estaciones</string>
     <string name="backup_type_station_edits_detail">Nombres, logotipos y sitios web que cambió</string>
+    <string name="backup_type_alarms">Alarmas</string>
     <string name="backup_type_history">Historial de escuchas</string>
     <string name="backup_type_tracks">Canciones</string>
     <string name="backup_type_settings">Configuración</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s alarma</item>
+        <item quantity="many">%1$s de alarmas</item>
+        <item quantity="other">%1$s alarmas</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">%1$s elemento</item>
         <item quantity="many">%1$s de elementos</item>
@@ -179,7 +190,7 @@
     <string name="help_not_recordable_title">Estaciones que no se pueden grabar</string>
     <string name="help_not_recordable">La mayoría de las estaciones se pueden grabar. Algunas usan un formato que este dispositivo no puede manejar, y Reproduciendo ahora lo indica.</string>
     <string name="help_backup_title">Copias de seguridad</string>
-    <string name="help_backup">Configuración › Exportar copia de seguridad guarda en un archivo sus favoritos, las estaciones que agregó, su historial y su configuración. Use Importar copia de seguridad, en este dispositivo o en uno nuevo, para recuperarlos. Las grabaciones no se incluyen.</string>
+    <string name="help_backup">Configuración › Exportar copia de seguridad guarda en un archivo sus favoritos, las estaciones que agregó, sus alarmas, su historial y su configuración. Use Importar copia de seguridad, en este dispositivo o en uno nuevo, para recuperarlos. Las grabaciones no se incluyen.</string>
     <string name="help_exit_title">Salir</string>
     <string name="help_exit">Salir, en el menú, detiene la radio y cualquier grabación, y cierra la aplicación. Si sale de la aplicación de cualquier otra forma, la radio sigue sonando.</string>
 

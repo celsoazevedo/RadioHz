@@ -104,9 +104,14 @@ fun StationsScreen(model: StationsViewModel, navigator: Navigator, modifier: Mod
     LaunchedEffect(model, locale) { model.showIn(locale) }
     val state by model.state.collectAsStateWithLifecycle()
     val open = { list: ListKey -> navigator.navigate(Destination.StationList(list)) }
-    // A row's menu's Edit station, on the home page and in the search results alike.
+    // A row's menu's Edit station and Set alarm, on the home page and in the search results alike.
     val edit = { station: Station ->
-        model.edit(station) { navigator.navigate(editStationPage(station)) }
+        model.openStored(station) { navigator.navigate(editStationPage(station)) }
+    }
+    val setAlarm = { station: Station ->
+        model.openStored(station) {
+            navigator.navigate(Destination.SetAlarm(station.id))
+        }
     }
     val text = rememberTextFieldState()
     // How many times Back has cleared a search. Each time the home page is a new one, shown from
@@ -216,8 +221,9 @@ fun StationsScreen(model: StationsViewModel, navigator: Navigator, modifier: Mod
                         open,
                         navigator::navigate,
                         edit,
+                        setAlarm,
                     )
-                Content.Results -> SearchResults(shown, model, edit)
+                Content.Results -> SearchResults(shown, model, edit, setAlarm)
             }
         }
     }
@@ -284,7 +290,7 @@ private fun StationsSearchBar(
  * a header that opens the page of them all ([openPage]), then the sections, each with a header that
  * opens its full list, and last, while the user has added stations, theirs, whose header opens Your
  * stations. The Stations tab tapped while it shows scrolls it to its top. A row's menu's Edit
- * station calls [onEdit].
+ * station calls [onEdit], and its Set alarm [onSetAlarm].
  */
 @Composable
 private fun HomePage(
@@ -294,6 +300,7 @@ private fun HomePage(
     open: (ListKey) -> Unit,
     openPage: (Destination) -> Unit,
     onEdit: (Station) -> Unit,
+    onSetAlarm: (Station) -> Unit,
 ) {
     // Inside the Scaffold's padding, not given it as content padding: the list is clipped at its
     // own bounds, so its rows never show under the header, the status bar or what is below the
@@ -363,6 +370,7 @@ private fun HomePage(
                     state.favouriteIds,
                     state.playingStationId,
                     onEdit,
+                    onSetAlarm,
                 )
             }
         }
@@ -381,6 +389,7 @@ private fun HomePage(
                 state.favouriteIds,
                 state.playingStationId,
                 onEdit,
+                onSetAlarm,
             )
         }
     }
@@ -450,13 +459,15 @@ private fun SectionRoom() {
  * it, and the sort button. The chips and the button stay as they are while the results change under
  * them, and scroll away with the results, so that at large text sizes they leave the results room;
  * a filter set or cleared replaces the chips in place. Each search opens at its first row, with its
- * chips and the button shown. A row's menu's Edit station calls [onEdit].
+ * chips and the button shown. A row's menu's Edit station calls [onEdit], and its Set alarm
+ * [onSetAlarm].
  */
 @Composable
 private fun SearchResults(
     state: StationsState,
     model: StationsViewModel,
     onEdit: (Station) -> Unit,
+    onSetAlarm: (Station) -> Unit,
 ) {
     val items = model.results.collectAsLazyPagingItemsWhileStarted()
     val locale = LocalConfiguration.current.locales[0]
@@ -499,6 +510,7 @@ private fun SearchResults(
         state.favouriteIds,
         state.playingStationId,
         onEdit,
+        onSetAlarm,
         state = place,
         header = header,
         headerScroll = headerScroll,

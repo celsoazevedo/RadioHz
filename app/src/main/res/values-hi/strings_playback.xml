@@ -4,4 +4,8 @@
     <string name="playback_close">बंद करें</string>
     <string name="playback_saved_recording">सेव की गई रिकॉर्डिंग</string>
     <string name="playback_live_radio">लाइव रेडियो</string>
+    <string name="playback_alarm_channel">अलार्म</string>
+    <string name="playback_alarm">अलार्म</string>
+    <string name="playback_alarm_at">अलार्म: %1$s</string>
+    <string name="playback_alarm_missed">छूटा हुआ अलार्म: %1$s</string>
 </resources>

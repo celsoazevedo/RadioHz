@@ -4,4 +4,8 @@
     <string name="playback_close">Sluiten</string>
     <string name="playback_saved_recording">Opgeslagen opname</string>
     <string name="playback_live_radio">Live radio</string>
+    <string name="playback_alarm_channel">Wekkers</string>
+    <string name="playback_alarm">Wekker</string>
+    <string name="playback_alarm_at">Wekker: %1$s</string>
+    <string name="playback_alarm_missed">Gemiste wekker: %1$s</string>
 </resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_weekends">La fin de semaine</string>
+    <!-- 'Vibreur' is France usage. -->
+    <string name="alarms_vibrate">Vibration</string>
+    <!-- Canadian French Android switch name. -->
+    <string name="alarms_allow_text">Sans cela, les alarmes ne peuvent pas sonner.\n\nSur l\'écran suivant, activez Autoriser la création d\'alarmes et de rappels.</string>
+    <!-- Canadian French Android switch name, so 'appli' is kept. -->
+    <string name="alarms_full_screen_text">Répétez ou arrêtez une alarme sans déverrouiller.\n\nSur l\'écran suivant, activez Autoriser les notifications en plein écran de cette appli.</string>
+    <!-- Quebec 'pile'; Huawei's 'Batterie' kept as in the previous translation. -->
+    <string name="help_alarms_missed">Les alarmes ne peuvent pas sonner lorsque l\'appareil est éteint, ou après Forcer l\'arrêt tant que vous n\'avez pas rouvert RadioHz. Après un redémarrage, les alarmes utilisent le son d\'alarme de cet appareil tant que vous ne l\'avez pas déverrouillé.\n\nCertains appareils arrêtent les applications pour économiser la pile. Si les alarmes sont en retard ou ne sonnent pas, cherchez RadioHz dans les paramètres de l\'appareil\u00A0:\n\nSamsung\u00A0: dans Pile, ajoutez-la aux Applications jamais en veille.\n\nXiaomi\u00A0: dans Applications, activez Démarrage automatique et réglez Économiseur de pile sur Aucune restriction.\n\nHuawei\u00A0: dans Batterie, Lancement d\'application, gérez-la manuellement et activez les trois options.\n\nOnePlus et Oppo\u00A0: dans Pile, autorisez le lancement automatique et l\'activité en arrière-plan.</string>
+    <!-- Canadian French Android switch name. -->
+    <!-- Canadian French Android switch name. -->
+    <!-- Canadian French phone settings say 'Pile' for Battery. Elsewhere the app still says
+         'batterie' (playback_keep_trying_until_stopped_detail). -->
+</resources>

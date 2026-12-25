@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Alarmes</string>
+    <string name="alarms_set">Definir alarme</string>
+    <string name="alarms_add">Adicionar alarme</string>
+    <string name="alarms_edit">Editar alarme</string>
+    <string name="alarms_empty">Ainda não há alarmes</string>
+    <string name="alarms_empty_detail">Acorde com uma estação de rádio.</string>
+    <string name="alarms_unread">Não foi possível carregar os alarmes</string>
+    <string name="alarms_next_in">Próximo alarme daqui a %1$s</string>
+    <string name="alarms_next_at">Próximo alarme: %1$s</string>
+    <string name="alarms_all_off">Todos os alarmes estão desativados</string>
+    <string name="alarms_ringing">A tocar agora</string>
+    <string name="alarms_snoozed">Suspenso até às %1$s</string>
+    <string name="alarms_switch">Alarme das %1$s</string>
+    <string name="alarms_row_edit">Editar</string>
+
+    <string name="alarms_weekdays">Dias úteis</string>
+    <string name="alarms_weekends">Fins de semana</string>
+    <string name="alarms_every_day">Todos os dias</string>
+    <string name="alarms_once">Uma vez</string>
+    <string name="alarms_once_today">Hoje</string>
+    <string name="alarms_once_tomorrow">Amanhã</string>
+
+    <string name="alarms_alarm">Alarme</string>
+    <string name="alarms_station">Estação</string>
+    <string name="alarms_station_for">Estação para as %1$s</string>
+    <string name="alarms_choose">Escolher</string>
+    <string name="alarms_snooze">Suspender</string>
+    <string name="alarms_snooze_limit">Limite de suspensões</string>
+    <string name="alarms_snooze_once">Uma vez</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s vez</item>
+        <item quantity="many">%1$s de vezes</item>
+        <item quantity="other">%1$s vezes</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Sem limite</string>
+    <string name="alarms_rise">O volume aumenta durante</string>
+    <string name="alarms_rise_off">Desativado</string>
+    <string name="alarms_play_for">Reproduzir durante</string>
+    <string name="alarms_play_until_stopped">Até ser parado</string>
+    <string name="alarms_vibrate">Vibrar</string>
+    <string name="alarms_try">Testar</string>
+    <string name="alarms_trying">Toca daqui a 1 minuto. Pode desligar o ecrã.</string>
+    <string name="alarms_rings_in">Toca daqui a %1$s</string>
+    <string name="alarms_rings_at">Toca %1$s</string>
+    <string name="alarms_save">Guardar</string>
+    <string name="alarms_deleted">Alarme eliminado</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s alarme eliminado</item>
+        <item quantity="many">%1$s alarmes eliminados</item>
+        <item quantity="other">%1$s alarmes eliminados</item>
+    </plurals>
+    <string name="alarms_turn_on">Ativar</string>
+    <string name="alarms_turn_off">Desativar</string>
+    <string name="alarms_saved_in">O alarme toca daqui a %1$s</string>
+    <string name="alarms_saved_at">Alarme definido para %1$s</string>
+    <string name="alarms_results">Resultados da pesquisa</string>
+    <string name="alarms_search_hint">Pesquise uma estação.</string>
+
+    <string name="alarms_not_allowed">Os alarmes não podem tocar até os permitir.</string>
+    <string name="alarms_allow">Permitir</string>
+    <string name="alarms_do_not_disturb">O modo Não incomodar está a silenciar os alarmes.</string>
+    <string name="alarms_low_volume">O volume do alarme está muito baixo.</string>
+    <string name="alarms_change_volume">Alterar volume</string>
+    <string name="alarms_no_notifications">As notificações estão desativadas, pelo que os alarmes não podem aparecer no ecrã de bloqueio.</string>
+    <string name="alarms_no_full_screen">Para mostrar alarmes no ecrã de bloqueio, permita notificações em ecrã inteiro.</string>
+    <string name="alarms_open_settings">Abrir definições</string>
+    <string name="alarms_cannot_ring">Os seus alarmes não podem tocar</string>
+
+    <string name="alarms_allow_title">Permitir alarmes</string>
+    <string name="alarms_allow_text">Sem isto, os alarmes não podem tocar.\n\nNo ecrã seguinte, ative Permitir alarmes e lembretes.</string>
+    <string name="alarms_notifications_title">Permitir notificações</string>
+    <string name="alarms_notifications_text">As notificações permitem suspender ou parar um alarme.</string>
+    <string name="alarms_full_screen_title">Mostrar alarmes no ecrã de bloqueio</string>
+    <string name="alarms_full_screen_text">Suspenda ou pare um alarme sem desbloquear.\n\nNo ecrã seguinte, ative Permitir notificações desta app em ecrã inteiro.</string>
+    <string name="alarms_continue">Continuar</string>
+
+    <string name="alarms_trial">Alarme de teste</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Deslize para parar</string>
+    <string name="alarms_let_go">Largue para parar</string>
+    <string name="alarms_tap_again">Toque novamente para parar</string>
+    <string name="alarms_keep_listening">Continuar a ouvir</string>
+    <string name="alarms_could_not_play">Não foi possível reproduzir %1$s</string>
+    <string name="alarms_device_sound">Está a tocar o som de alarme em vez disso</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">O respetivo alarme das %1$s também será eliminado.</item>
+        <item quantity="many">Os respetivos alarmes das %1$s também serão eliminados.</item>
+        <item quantity="other">Os respetivos alarmes das %1$s também serão eliminados.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Alarmes</string>
+    <string name="help_alarms">Acorde com uma estação de rádio. Para adicionar um alarme, escolha Alarmes no menu, ou Definir alarme no menu de uma estação.\n\nOs alarmes usam o volume de alarme e tocam mesmo com o ecrã desligado. Param o que estiver a tocar. A gravação de outra estação termina e o ficheiro é mantido. Se a estação não tocar, toca em vez dela o som de alarme deste dispositivo.\n\nUse Testar para experimentar um alarme.</string>
+    <string name="help_alarms_missed_title">Se um alarme não tocar</string>
+    <string name="help_alarms_missed">Os alarmes não podem tocar com o dispositivo desligado, nem após Forçar paragem até abrir novamente o RadioHz. Após um reinício, os alarmes usam o som de alarme deste dispositivo até o desbloquear.\n\nAlguns dispositivos param aplicações para poupar energia. Se os alarmes se atrasarem ou não tocarem, procure o RadioHz nas definições do dispositivo:\n\nSamsung: em Bateria, adicione-o a Aplicações que nunca são colocadas em suspensão.\n\nXiaomi: em Aplicações, ative Arranque automático e defina Poupança de bateria como Sem restrições.\n\nHuawei: em Bateria, Iniciação de aplicações, faça a gestão manual e ative os três interruptores.\n\nOnePlus e Oppo: em Bateria, permita o arranque automático e a atividade em segundo plano.</string>
+</resources>

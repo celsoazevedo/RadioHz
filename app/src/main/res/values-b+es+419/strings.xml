@@ -149,14 +149,14 @@
     <string name="message_converted_to_opus">El formato de audio de esta estación no se puede guardar tal como está, por lo que sus grabaciones se convierten a Opus.</string>
     <string name="message_converted_to_aac">El formato de audio de esta estación no se puede guardar tal como está, por lo que sus grabaciones se convierten a AAC.</string>
     <string name="message_converted_to_flac">El formato de audio de esta estación no se puede guardar tal como está, por lo que sus grabaciones se convierten a FLAC.</string>
-    <string name="message_data_lost_some_history">No se pudo leer una parte de su historial y se perdió. Se conservaron sus favoritos.</string>
-    <string name="message_data_lost_history">No se pudo leer su historial y se perdió. Se conservaron sus favoritos.</string>
-    <string name="message_data_lost_some_favourites">No se pudo leer una parte de sus favoritos y se perdió. Se conservó su historial.</string>
-    <string name="message_data_lost_some_of_both">No se pudo leer una parte de sus favoritos y de su historial, y se perdió. Se conservó el resto.</string>
-    <string name="message_data_lost_some_favourites_and_history">No se pudo leer su historial ni una parte de sus favoritos, y se perdieron.</string>
-    <string name="message_data_lost_favourites">No se pudieron leer sus favoritos y se perdieron. Se conservó su historial.</string>
-    <string name="message_data_lost_favourites_and_some_history">No se pudieron leer sus favoritos ni una parte de su historial, y se perdieron.</string>
-    <string name="message_data_lost_all">No se pudieron leer sus favoritos ni su historial, y se perdieron.</string>
+    <string name="message_data_lost_some_history">No se pudo leer una parte de su historial y se perdió. Se conservaron sus favoritos y sus alarmas.</string>
+    <string name="message_data_lost_history">No se pudo leer su historial y se perdió. Se conservaron sus favoritos y sus alarmas.</string>
+    <string name="message_data_lost_some_favourites">No se pudo leer una parte de sus favoritos o alarmas y se perdió. Se conservó su historial.</string>
+    <string name="message_data_lost_some_of_both">No se pudo leer una parte de sus favoritos o alarmas y de su historial, y se perdió. Se conservó el resto.</string>
+    <string name="message_data_lost_some_favourites_and_history">No se pudo leer su historial ni una parte de sus favoritos o alarmas, y se perdieron.</string>
+    <string name="message_data_lost_favourites">No se pudieron leer sus favoritos ni sus alarmas, y se perdieron. Se conservó su historial.</string>
+    <string name="message_data_lost_favourites_and_some_history">No se pudieron leer sus favoritos, sus alarmas ni una parte de su historial, y se perdieron.</string>
+    <string name="message_data_lost_all">No se pudieron leer sus favoritos, sus alarmas ni su historial, y se perdieron.</string>
     <string name="settings_unread">No se pudo leer su configuración</string>
     <string name="message_settings_reset">No se pudo leer su configuración y se restableció.</string>
 </resources>

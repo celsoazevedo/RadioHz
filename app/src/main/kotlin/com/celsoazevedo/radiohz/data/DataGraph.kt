@@ -210,6 +210,11 @@ internal constructor(
         )
     }
 
+    /** The user's alarms. */
+    val alarms: AlarmRepository by lazy {
+        RoomAlarmRepository(database, { stationInUse }, now)
+    }
+
     /** The Icecast directory's list, downloaded only while the app's window is on screen. */
     val icecast: IcecastRepository
         get() = icecastRepository

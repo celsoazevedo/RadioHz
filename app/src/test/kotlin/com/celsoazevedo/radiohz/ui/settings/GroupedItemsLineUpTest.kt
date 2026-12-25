@@ -104,6 +104,7 @@ class GroupedItemsLineUpTest(private val state: PageState) {
                     PageState("recording options") {
                         showSettingsPage(it, Destination.RecordingOptions)
                     },
+                    PageState("alarm defaults") { showSettingsPage(it, Destination.AlarmDefaults) },
                     PageState("add a station") { showSettingsPage(it, Destination.AddStation) },
                     PageState("about") { showSettingsPage(it, Destination.About) },
                 )

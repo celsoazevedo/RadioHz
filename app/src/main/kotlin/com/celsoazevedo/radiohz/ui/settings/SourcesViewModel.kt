@@ -4,9 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.data.AlarmRepository
 import com.celsoazevedo.radiohz.data.IcecastRepository
 import com.celsoazevedo.radiohz.data.OwnStationRepository
 import com.celsoazevedo.radiohz.data.SettingsRepository
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.IcecastStatus
 import com.celsoazevedo.radiohz.data.model.IcecastUpdate
 import com.celsoazevedo.radiohz.data.model.ListState
@@ -19,6 +21,7 @@ import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -42,6 +45,11 @@ data class SourcesState(
     val icecastUpdated: Boolean = false,
     /** A one-off message for the snackbar; null once it has shown. */
     val message: SourcesMessage? = null,
+    /**
+     * The alarms of the stations the user added, by station ID: they go with their station, so the
+     * question before it is deleted names them.
+     */
+    val alarms: Map<String, List<Alarm>> = emptyMap(),
 )
 
 /** The settings of the Icecast directory. */
@@ -72,6 +80,7 @@ class SourcesViewModel(
     private val ownStations: OwnStationRepository,
     private val settings: SettingsRepository,
     private val icecast: IcecastRepository,
+    alarms: AlarmRepository,
     private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     private val retries = MutableStateFlow(0)
@@ -93,8 +102,12 @@ class SourcesViewModel(
                     if (updating) status.copy(updating = true) else status
                 },
                 message,
-            ) { stations, icecast, status, message ->
-                SourcesState(stations, icecast, status, updatedSinceOpened(status), message)
+                // Alarms that cannot be read are not named, and the station can still be deleted.
+                alarms.alarms
+                    .map { all -> all.groupBy({ it.station.id }, { it.alarm }) }
+                    .catch { emit(emptyMap()) },
+            ) { stations, icecast, status, message, alarms ->
+                SourcesState(stations, icecast, status, updatedSinceOpened(status), message, alarms)
             }
             .stateForPage(viewModelScope, SourcesState())
 

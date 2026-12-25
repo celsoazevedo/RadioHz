@@ -150,7 +150,7 @@ internal fun StreamFormat.withMeasuredBitrate(listed: Int, measured: Int): Strea
  * @param setStationInUse tells the data layer which station is in use: the one loaded, or one
  *   chosen, from before its row is read.
  * @param startService starts the playback service, so that playing goes on outside the app.
- * @param closeScreens closes the app's screens, for Exit.
+ * @param onExit does what Exit does besides stopping the player.
  */
 @OptIn(UnstableApi::class)
 internal class ExoRadioPlayer(
@@ -169,8 +169,8 @@ internal class ExoRadioPlayer(
     keepTrying: Flow<KeepTrying>,
     private val connections: StreamConnections,
     private val setStationInUse: (String?) -> Unit,
-    private val startService: () -> Unit,
-    private val closeScreens: () -> Unit,
+    val startService: () -> Unit,
+    private val onExit: () -> Unit,
     private val scope: CoroutineScope,
 ) : RadioPlayer {
     private sealed interface Loaded {
@@ -541,9 +541,31 @@ internal class ExoRadioPlayer(
         publish()
     }
 
+    /**
+     * While an alarm rings ([ringing]), the sound plays on the alarm stream, and the alarm holds
+     * audio focus itself, since Media3 handles it only for media: headphones unplugged do not pause
+     * it. Otherwise the sound is media again, with Media3's focus handling (docs/playback.md,
+     * alarms).
+     *
+     * Each has an audio session of its own: Android keeps a session to one stream, and refuses
+     * sound on the other for as long as the old output lingers, which a station that plays on
+     * through the change would be heard to stop for.
+     */
+    fun ringOnAlarmStream(ringing: Boolean) {
+        exo.setAudioAttributes(if (ringing) ALARM_AUDIO else MEDIA_AUDIO, !ringing)
+        exo.audioSessionId = C.AUDIO_SESSION_ID_UNSET
+        exo.setHandleAudioBecomingNoisy(!ringing)
+        exo.volume = 1f
+    }
+
+    /** How loud the station sounds while an alarm rings, from 0 to 1 of the alarm volume. */
+    fun setAlarmVolume(volume: Float) {
+        exo.volume = volume
+    }
+
     override fun exit() {
         stop()
-        closeScreens()
+        onExit()
     }
 
     /**

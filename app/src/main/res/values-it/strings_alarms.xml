@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Sveglie</string>
+    <string name="alarms_set">Imposta sveglia</string>
+    <string name="alarms_add">Aggiungi sveglia</string>
+    <string name="alarms_edit">Modifica sveglia</string>
+    <string name="alarms_empty">Ancora nessuna sveglia</string>
+    <string name="alarms_empty_detail">Si svegli con una stazione radio.</string>
+    <string name="alarms_unread">Impossibile caricare le sveglie</string>
+    <string name="alarms_next_in">Prossima sveglia tra %1$s</string>
+    <string name="alarms_next_at">Prossima sveglia: %1$s</string>
+    <string name="alarms_all_off">Tutte le sveglie sono disattivate</string>
+    <string name="alarms_ringing">Sta suonando</string>
+    <string name="alarms_snoozed">Posticipata fino alle %1$s</string>
+    <string name="alarms_switch">Sveglia alle %1$s</string>
+    <string name="alarms_row_edit">Modifica</string>
+
+    <string name="alarms_weekdays">Giorni feriali</string>
+    <string name="alarms_weekends">Fine settimana</string>
+    <string name="alarms_every_day">Ogni giorno</string>
+    <string name="alarms_once">Una volta</string>
+    <string name="alarms_once_today">Oggi</string>
+    <string name="alarms_once_tomorrow">Domani</string>
+
+    <string name="alarms_alarm">Sveglia</string>
+    <string name="alarms_station">Stazione</string>
+    <string name="alarms_station_for">Stazione per le %1$s</string>
+    <string name="alarms_choose">Scegli</string>
+    <string name="alarms_snooze">Posticipa</string>
+    <string name="alarms_snooze_limit">Limite di posticipi</string>
+    <string name="alarms_snooze_once">Una volta</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s volta</item>
+        <item quantity="many">%1$s volte</item>
+        <item quantity="other">%1$s volte</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Nessun limite</string>
+    <string name="alarms_rise">Aumento graduale del volume</string>
+    <!-- 'No' as a choice of a gradual rise setting. -->
+    <string name="alarms_rise_off">No</string>
+    <string name="alarms_play_for">Durata della riproduzione</string>
+    <string name="alarms_play_until_stopped">Fino all\'interruzione</string>
+    <!-- 'la' refers to the station/alarm. -->
+    <string name="alarms_vibrate">Vibrazione</string>
+    <string name="alarms_try">Prova</string>
+    <string name="alarms_trying">Suona tra 1 minuto. Può spegnere lo schermo.</string>
+    <string name="alarms_rings_in">Suona tra %1$s</string>
+    <string name="alarms_rings_at">Suona %1$s</string>
+    <string name="alarms_save">Salva</string>
+    <string name="alarms_deleted">Sveglia eliminata</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s sveglia eliminata</item>
+        <item quantity="many">%1$s sveglie eliminate</item>
+        <item quantity="other">%1$s sveglie eliminate</item>
+    </plurals>
+    <string name="alarms_turn_on">Attiva</string>
+    <string name="alarms_turn_off">Disattiva</string>
+    <string name="alarms_saved_in">La sveglia suona tra %1$s</string>
+    <string name="alarms_saved_at">Sveglia impostata per %1$s</string>
+    <string name="alarms_results">Risultati della ricerca</string>
+    <string name="alarms_search_hint">Cerchi una stazione.</string>
+
+    <string name="alarms_not_allowed">Le sveglie non possono suonare finché non le consente.</string>
+    <string name="alarms_allow">Consenti</string>
+    <string name="alarms_do_not_disturb">La modalità Non disturbare silenzia le sveglie.</string>
+    <string name="alarms_low_volume">Il volume della sveglia è molto basso.</string>
+    <string name="alarms_change_volume">Cambia volume</string>
+    <string name="alarms_no_notifications">Le notifiche sono disattivate, quindi le sveglie non possono apparire sulla schermata di blocco.</string>
+    <string name="alarms_no_full_screen">Per mostrare le sveglie sulla schermata di blocco, consenta le notifiche a schermo intero.</string>
+    <string name="alarms_open_settings">Apri impostazioni</string>
+    <string name="alarms_cannot_ring">Le sveglie non possono suonare</string>
+
+    <string name="alarms_allow_title">Consenti le sveglie</string>
+    <string name="alarms_allow_text">Senza questa autorizzazione, le sveglie non possono suonare.\n\nNella schermata successiva, attivi Consenti l\'impostazione di sveglie e promemoria.</string>
+    <string name="alarms_notifications_title">Consenti le notifiche</string>
+    <string name="alarms_notifications_text">Con le notifiche può posticipare o interrompere una sveglia.</string>
+    <string name="alarms_full_screen_title">Mostra le sveglie sulla schermata di blocco</string>
+    <string name="alarms_full_screen_text">Posticipi o interrompa una sveglia senza sbloccare lo schermo.\n\nNella schermata successiva, attivi Consenti notifiche a schermo intero di questa app.</string>
+    <string name="alarms_continue">Continua</string>
+
+    <string name="alarms_trial">Sveglia di prova</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Scorra per interrompere</string>
+    <string name="alarms_let_go">Rilasci per interrompere</string>
+    <string name="alarms_tap_again">Tocchi di nuovo per interrompere</string>
+    <string name="alarms_keep_listening">Continua ad ascoltare</string>
+    <string name="alarms_could_not_play">Impossibile riprodurre %1$s</string>
+    <string name="alarms_device_sound">Al suo posto suona la suoneria della sveglia</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Verrà eliminata anche la relativa sveglia delle %1$s.</item>
+        <item quantity="many">Verranno eliminate anche le relative sveglie delle %1$s.</item>
+        <item quantity="other">Verranno eliminate anche le relative sveglie delle %1$s.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Sveglie</string>
+    <string name="help_alarms">Si svegli con una stazione radio. Per aggiungere una sveglia, scelga Sveglie nel menu, oppure Imposta sveglia nel menu di una stazione.\n\nLe sveglie usano il volume della sveglia e suonano anche con lo schermo spento. Interrompono ciò che è in riproduzione. La registrazione di un\'altra stazione termina e il file viene conservato. Se la stazione non si riproduce, suona invece la suoneria della sveglia di questo dispositivo.\n\nUsi Prova per controllare una sveglia.</string>
+    <string name="help_alarms_missed_title">Se una sveglia non suona</string>
+    <string name="help_alarms_missed">Le sveglie non possono suonare mentre il dispositivo è spento, o dopo Forza interruzione finché non riapre RadioHz. Dopo un riavvio, le sveglie usano la suoneria della sveglia di questo dispositivo finché non lo sblocca.\n\nAlcuni dispositivi arrestano le app per risparmiare energia. Se le sveglie sono in ritardo o non suonano, cerchi RadioHz nelle impostazioni del dispositivo:\n\nSamsung: in Batteria, aggiunga l\'app ad App mai in sospensione.\n\nXiaomi: in App, attivi Avvio automatico e imposti Risparmio batteria su Nessuna restrizione.\n\nHuawei: in Batteria, Avvio app, scelga la gestione manuale e attivi tutti e tre gli interruttori.\n\nOnePlus e Oppo: in Batteria, consenta l\'avvio automatico e l\'attività in background.</string>
+</resources>

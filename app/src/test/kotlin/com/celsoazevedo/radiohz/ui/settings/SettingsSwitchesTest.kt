@@ -106,7 +106,7 @@ class SettingsSwitchesTest {
     fun eachSwitchReadsAsASwitch() {
         show()
 
-        for (name in listOf("History", "Recording")) {
+        for (name in listOf("History", "Recording", "Alarms", "Alarms tab")) {
             switch(name)
                 .performScrollTo()
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
@@ -144,6 +144,42 @@ class SettingsSwitchesTest {
         item("Delete recordings").performScrollTo().assertIsDisplayed()
         assertEquals(SampleData.recordings, graph.recordingIndex.current)
         compose.onNodeWithText("Forever · On this device · Automatic").assertIsDisplayed()
+    }
+
+    /** Off until chosen or a first alarm; on, Alarms is a start page too, as every tab is. */
+    @Test
+    fun theAlarmsTabIsOffUntilSwitchedOn() {
+        show()
+        switch("Alarms tab").performScrollTo().assertIsOff().performClick()
+        compose.waitForIdle()
+
+        assertEquals(true, settings.alarmsTab)
+        item("Start page").performScrollTo().performClick()
+        choice("Alarms").performClick()
+        compose.waitForIdle()
+
+        assertEquals(StartPage.Alarms, settings.startPage)
+    }
+
+    /**
+     * With Alarms off there is no tab to show and no alarm to add: their rows go, and come back.
+     */
+    @Test
+    fun alarmsOffTakesItsTabAndItsDefaultsAwayAndKeepsTheirChoices() {
+        show(Settings(alarmsTab = true))
+
+        switch("Alarms").performScrollTo().assertIsOn().performClick()
+        compose.waitForIdle()
+
+        assertFalse(settings.alarms)
+        switch("Alarms").assertIsOff()
+        switch("Alarms tab").assertDoesNotExist()
+        item("Alarm defaults").assertDoesNotExist()
+
+        switch("Alarms").performClick()
+        compose.waitForIdle()
+        switch("Alarms tab").performScrollTo().assertIsOn()
+        item("Alarm defaults").assertExists()
     }
 
     @Test

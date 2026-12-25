@@ -38,6 +38,7 @@ class RecordedMenuActions {
         AppMenuActions(
             addStation = { calls += "add station" },
             searchDirectory = { calls += "search directory" },
+            openAlarms = { calls += "alarms" },
             openSettings = { calls += "settings" },
             openHelp = { calls += "help" },
             openAbout = { calls += "about" },

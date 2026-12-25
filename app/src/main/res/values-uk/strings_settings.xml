@@ -28,6 +28,11 @@
     <string name="playback_keep_trying_until_stopped">Доки ви не зупините</string>
     <string name="playback_keep_trying_until_stopped_detail">Після 2 хвилин спроби триватимуть лише тоді, коли пристрій активний, щоб заощадити заряд.</string>
     <string name="settings_start_page">Початкова сторінка</string>
+    <string name="settings_alarms_note">Якщо вимкнено, будильники зберігаються, але не дзвонять.</string>
+    <string name="settings_alarms_tab">Вкладка \"Будильники\"</string>
+    <string name="settings_alarms_tab_note">Якщо вимкнено, відкривайте \"Будильники\" з меню.</string>
+    <string name="settings_alarm_defaults">Налаштування нових будильників</string>
+    <string name="settings_alarm_defaults_summary">Що задано в новому будильнику</string>
     <string name="settings_start_page_automatic">Автоматично · %1$s</string>
     <string name="start_page_automatic">Автоматично</string>
     <string name="start_page_automatic_detail">Обране, якщо воно є, інакше Станції</string>
@@ -73,9 +78,16 @@
     <string name="backup_type_own_stations">Додані вами станції</string>
     <string name="backup_type_station_edits">Зміни станцій</string>
     <string name="backup_type_station_edits_detail">Назви, логотипи та вебсайти, які ви змінили</string>
+    <string name="backup_type_alarms">Будильники</string>
     <string name="backup_type_history">Історія прослуховування</string>
     <string name="backup_type_tracks">Треки</string>
     <string name="backup_type_settings">Налаштування</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s будильник</item>
+        <item quantity="few">%1$s будильники</item>
+        <item quantity="many">%1$s будильників</item>
+        <item quantity="other">%1$s будильника</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">%1$s елемент</item>
         <item quantity="few">%1$s елементи</item>
@@ -90,7 +102,7 @@
     <string name="settings_recording_limit">Обмеження запису</string>
     <string name="recording_limit_6_hours">6 годин</string>
     <string name="recording_limit_12_hours">12 годин</string>
-    <string name="recording_limit_24_hours">24 годин</string>
+    <string name="recording_limit_24_hours">24 години</string>
     <string name="recording_limit_48_hours">48 годин</string>
     <string name="recording_limit_none">Без обмеження</string>
     <string name="recording_place_phone">На цьому пристрої</string>
@@ -180,7 +192,7 @@
     <string name="help_not_recordable_title">Станції, які не можна записати</string>
     <string name="help_not_recordable">Більшість станцій можна записувати. Деякі використовують формат, який цей пристрій не обробляє, і Зараз грає повідомляє про це.</string>
     <string name="help_backup_title">Резервні копії</string>
-    <string name="help_backup">Налаштування › Експортувати резервну копію зберігає у файл ваше обране, додані вами станції, історію та налаштування. Скористайтеся пунктом Імпортувати резервну копію на цьому або новому пристрої, щоб повернути їх. Записи не включаються.</string>
+    <string name="help_backup">Налаштування › Експортувати резервну копію зберігає у файл ваше обране, додані вами станції, будильники, історію та налаштування. Скористайтеся пунктом Імпортувати резервну копію на цьому або новому пристрої, щоб повернути їх. Записи не включаються.</string>
     <string name="help_exit_title">Вихід</string>
     <string name="help_exit">Пункт Вийти в меню зупиняє радіо та будь-який запис і закриває застосунок. Якщо вийти із застосунку іншим способом, радіо гратиме далі.</string>
 

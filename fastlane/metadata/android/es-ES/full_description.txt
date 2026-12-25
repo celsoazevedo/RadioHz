@@ -5,6 +5,7 @@ RadioHz reproduce emisoras de radio por internet de radio-browser.info, un direc
 - Historial de lo que ha escuchado y de las canciones que han sonado.
 - Grabación, en el formato propio de la emisora o convertida a otro formato.
 - Temporizador.
+- Alarmas para despertar con una emisora.
 - Añada sus propias emisoras, guardadas en el dispositivo.
 - Emisoras opcionales del directorio Icecast.
 - Temas de color, claro y oscuro.

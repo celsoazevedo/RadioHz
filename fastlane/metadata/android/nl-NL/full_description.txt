@@ -5,6 +5,7 @@ RadioHz speelt internetradiozenders af van radio-browser.info, een vrije directo
 - Geschiedenis van wat u hebt beluisterd en van de nummers die voorbijkwamen.
 - Opnemen, in het eigen formaat van de zender of geconverteerd naar een ander formaat.
 - Timer.
+- Wekkers die u wekken met een zender.
 - Voeg uw eigen zenders toe, bewaard op het apparaat.
 - Optionele zenders uit de Icecast-directory.
 - Kleurthema's, licht en donker.

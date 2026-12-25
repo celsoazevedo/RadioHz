@@ -4,4 +4,8 @@
     <string name="playback_close">Закрыть</string>
     <string name="playback_saved_recording">Сохраненная запись</string>
     <string name="playback_live_radio">Прямой эфир</string>
+    <string name="playback_alarm_channel">Будильники</string>
+    <string name="playback_alarm">Будильник</string>
+    <string name="playback_alarm_at">Будильник: %1$s</string>
+    <string name="playback_alarm_missed">Пропущенный будильник: %1$s</string>
 </resources>

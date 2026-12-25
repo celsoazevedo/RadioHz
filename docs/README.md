@@ -33,6 +33,7 @@ One document per area. Each gives what the screen shows, every action, its state
 | [features/stations.md](features/stations.md) | Stations: sections, chips, search, filters |
 | [features/player.md](features/player.md) | Now playing, the Now playing pane, sleep timer, recording controls |
 | [features/favourites.md](features/favourites.md) | Favourites: list, grid, sort, reorder |
+| [features/alarms.md](features/alarms.md) | Alarms: the page and its cards, Add alarm and Set alarm, the ringing alarm, permissions and warnings |
 | [features/history.md](features/history.md) | History: Listening and Tracks |
 | [features/recordings.md](features/recordings.md) | History › Recordings |
 | [features/settings-and-menu.md](features/settings-and-menu.md) | Settings, Appearance, Language, Country, Help, About, Open-source licences, a licence's text |

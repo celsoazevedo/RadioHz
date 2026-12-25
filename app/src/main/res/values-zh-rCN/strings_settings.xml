@@ -28,6 +28,11 @@
     <string name="playback_keep_trying_until_stopped">直到您停止</string>
     <string name="playback_keep_trying_until_stopped_detail">2 分钟后，为节省电量，仅在设备处于唤醒状态时重试。</string>
     <string name="settings_start_page">起始页</string>
+    <string name="settings_alarms_note">关闭后，您的闹钟会保留，但不会响铃。</string>
+    <string name="settings_alarms_tab">\"闹钟\"标签页</string>
+    <string name="settings_alarms_tab_note">关闭后，请从菜单打开\"闹钟\"。</string>
+    <string name="settings_alarm_defaults">闹钟默认设置</string>
+    <string name="settings_alarm_defaults_summary">新闹钟的初始设置</string>
     <string name="settings_start_page_automatic">自动 · %1$s</string>
     <string name="start_page_automatic">自动</string>
     <string name="start_page_automatic_detail">有收藏时显示收藏，否则显示电台</string>
@@ -73,9 +78,13 @@
     <string name="backup_type_own_stations">您添加的电台</string>
     <string name="backup_type_station_edits">电台编辑</string>
     <string name="backup_type_station_edits_detail">您更改过的名称、台标和网站</string>
+    <string name="backup_type_alarms">闹钟</string>
     <string name="backup_type_history">收听记录</string>
     <string name="backup_type_tracks">曲目</string>
     <string name="backup_type_settings">设置</string>
+    <plurals name="backup_alarms">
+        <item quantity="other">%1$s 个闹钟</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="other">%1$s 项</item>
     </plurals>
@@ -177,7 +186,7 @@
     <string name="help_not_recordable_title">无法录制的电台</string>
     <string name="help_not_recordable">大多数电台都可以录音。少数电台使用此设备无法处理的格式，\"正在播放\"会对此作出提示。</string>
     <string name="help_backup_title">备份</string>
-    <string name="help_backup">\"设置 › 导出备份\"会将您的收藏、您添加的电台、历史记录和设置保存到文件中。在此设备或新设备上使用\"导入备份\"即可恢复。录音不包括在内。</string>
+    <string name="help_backup">\"设置 › 导出备份\"会将您的收藏、您添加的电台、闹钟、历史记录和设置保存到文件中。在此设备或新设备上使用\"导入备份\"即可恢复。录音不包括在内。</string>
     <string name="help_exit_title">退出</string>
     <string name="help_exit">菜单中的\"退出\"会停止电台和所有录音，并关闭应用。若以其他方式离开应用，电台会继续播放。</string>
 

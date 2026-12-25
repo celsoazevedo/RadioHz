@@ -33,14 +33,17 @@ import kotlinx.coroutines.withContext
  * Builds playback: the player the screens use and what the playback service needs. Creating the
  * graph builds the recorder, which starts recovering recordings a killed app left in progress, in
  * the background, then deletes those Keep recordings no longer keeps; each other part is built when
- * first used, on the main thread, and nothing starts the service until something plays.
- * [stationDetails] gives a station's details as the player shows them under its name, with the
- * stream's format once known, for the media session ([SessionPlayer]).
+ * first used, on the main thread, and nothing starts the service until something plays. It gives
+ * [alarms], which may ring before there is a graph, the app's data, and they are set for Android
+ * again. [stationDetails] gives a station's details as the player shows them under its name, with
+ * the stream's format once known, for the media session ([SessionPlayer]).
  */
 @OptIn(UnstableApi::class)
-class PlaybackGraph(
+class PlaybackGraph
+internal constructor(
     private val context: Context,
     private val data: DataGraph,
+    internal val alarms: Alarms,
     private val stationDetails: (Station, StreamFormat?) -> String,
 ) {
     /**
@@ -161,7 +164,9 @@ class PlaybackGraph(
                         // service runs.
                     }
                 },
-                closeScreens = {
+                // An alarm that rings with the phone's sound alone is nothing to the player.
+                onExit = {
+                    alarms.stop()
                     context.getSystemService(ActivityManager::class.java).appTasks.forEach {
                         it.finishAndRemoveTask()
                     }
@@ -196,7 +201,25 @@ class PlaybackGraph(
         SessionPlayer(context, radioPlayer, scope, stationDetails)
     }
 
-    internal val sessionCallback by lazy { SessionCallback(radioPlayer, data.stations, scope) }
+    internal val sessionCallback by lazy {
+        SessionCallback(radioPlayer, alarms, data.stations, scope)
+    }
+
+    init {
+        alarms.connect(
+            AlarmSources(
+                data.alarms,
+                data.settings.settings.map { it.alarms }.distinctUntilChanged(),
+                data.stations,
+                player = { radioPlayer },
+                playerIfBuilt = { if (builtPlayer.isInitialized()) radioPlayer else null },
+                scope,
+            ),
+        )
+    }
+
+    val alarmControls: AlarmControls
+        get() = alarms
 
     internal val artwork by lazy {
         StationArtwork(context, data.stations, data.logos.imageLoader, scope)

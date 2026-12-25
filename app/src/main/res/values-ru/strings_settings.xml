@@ -28,6 +28,11 @@
     <string name="playback_keep_trying_until_stopped">Пока вы не остановите</string>
     <string name="playback_keep_trying_until_stopped_detail">Через 2 минуты попытки продолжаются, только когда устройство не в спящем режиме, чтобы экономить заряд.</string>
     <string name="settings_start_page">Начальная страница</string>
+    <string name="settings_alarms_note">Если выключено, будильники сохраняются, но не звонят.</string>
+    <string name="settings_alarms_tab">Вкладка \"Будильники\"</string>
+    <string name="settings_alarms_tab_note">Если выключено, открывайте \"Будильники\" из меню.</string>
+    <string name="settings_alarm_defaults">Настройки новых будильников</string>
+    <string name="settings_alarm_defaults_summary">Что задано в новом будильнике</string>
     <string name="settings_start_page_automatic">Автоматически · %1$s</string>
     <string name="start_page_automatic">Автоматически</string>
     <string name="start_page_automatic_detail">Избранное, если оно есть, иначе Станции</string>
@@ -73,9 +78,16 @@
     <string name="backup_type_own_stations">Добавленные вами станции</string>
     <string name="backup_type_station_edits">Изменения станций</string>
     <string name="backup_type_station_edits_detail">Названия, логотипы и сайты, которые вы изменили</string>
+    <string name="backup_type_alarms">Будильники</string>
     <string name="backup_type_history">История прослушивания</string>
     <string name="backup_type_tracks">Треки</string>
     <string name="backup_type_settings">Настройки</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">%1$s будильник</item>
+        <item quantity="few">%1$s будильника</item>
+        <item quantity="many">%1$s будильников</item>
+        <item quantity="other">%1$s будильника</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">%1$s элемент</item>
         <item quantity="few">%1$s элемента</item>
@@ -180,7 +192,7 @@
     <string name="help_not_recordable_title">Станции, которые нельзя записать</string>
     <string name="help_not_recordable">Большинство станций можно записывать. Некоторые используют формат, который это устройство не поддерживает, и экран \"Сейчас играет\" сообщает об этом.</string>
     <string name="help_backup_title">Резервные копии</string>
-    <string name="help_backup">Настройки › Экспорт резервной копии сохраняет в файл ваше избранное, добавленные вами станции, историю и настройки. Чтобы вернуть их, используйте пункт \"Импорт резервной копии\" на этом или новом устройстве. Записи в копию не входят.</string>
+    <string name="help_backup">Настройки › Экспорт резервной копии сохраняет в файл ваше избранное, добавленные вами станции, будильники, историю и настройки. Чтобы вернуть их, используйте пункт \"Импорт резервной копии\" на этом или новом устройстве. Записи в копию не входят.</string>
     <string name="help_exit_title">Выход</string>
     <string name="help_exit">Пункт \"Выйти\" в меню останавливает радио и любую запись и закрывает приложение. Если вы покидаете приложение иначе, радио продолжает играть.</string>
 

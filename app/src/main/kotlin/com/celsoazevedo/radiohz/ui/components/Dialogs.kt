@@ -1,7 +1,9 @@
 package com.celsoazevedo.radiohz.ui.components
 
 import android.icu.text.NumberFormat
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -21,6 +23,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
+import androidx.compose.material3.TimePickerDialogDefaults
+import androidx.compose.material3.TimePickerDisplayMode
+import androidx.compose.material3.TimePickerLayoutType
+import androidx.compose.material3.TimePickerSelectionMode
+import androidx.compose.material3.TimePickerState
+import androidx.compose.material3.isInputValid
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,9 +39,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -188,6 +203,133 @@ fun NumberDialog(
         )
     }
 }
+
+/**
+ * A time of day, as a window: [title], marked as a heading, then [detail] of the time chosen, in
+ * words, then Material's clock, starting at [hour]:[minute], the hour first; then Cancel, which
+ * calls [onDismiss], as Back and a tap outside do, and a button labelled [confirmLabel], which
+ * calls [onConfirm] with the time. Material's switch, beside [detail], puts its time input in the
+ * clock's place, for typing: the clock's numbers are five minutes apart, and the minutes between
+ * them need a drag. A window without the room for the clock ([clockFits]) has the input alone.
+ * While what is typed is not a time, the input shows the error, [detail] is empty and the button is
+ * unavailable; the clock then starts from the last time that was one. The time and the way it is
+ * given are kept across rotation and when Android ends the app in the background. The page of
+ * alarms uses it.
+ */
+@Composable
+fun TimeDialog(
+    title: String,
+    hour: Int,
+    minute: Int,
+    detail: (hour: Int, minute: Int) -> String,
+    confirmLabel: String,
+    onConfirm: (hour: Int, minute: Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val time = rememberTimePickerState(initialHour = hour, initialMinute = minute)
+    var typing by rememberSaveable { mutableStateOf(false) }
+    val clockFits = clockFits(time.is24hour)
+    DialogFrame(
+        title = title,
+        onDismiss = onDismiss,
+        confirmButton = {
+            DialogButton(confirmLabel, { onConfirm(time.hour, time.minute) }, time.isInputValid)
+        },
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        ) {
+            Text(
+                if (time.isInputValid) detail(time.hour, time.minute) else "",
+                Modifier.weight(1f),
+            )
+            if (clockFits) {
+                TimePickerDialogDefaults.DisplayModeToggle(
+                    onDisplayModeChange = {
+                        // Material keeps what was typed apart from the time its clock shows, and
+                        // it would still be no time: setting the time puts it in its place.
+                        time.hour = time.hour
+                        time.minute = time.minute
+                        typing = !typing
+                    },
+                    displayMode =
+                        if (typing) TimePickerDisplayMode.Input else TimePickerDisplayMode.Picker,
+                )
+            }
+        }
+        // Into the window's own padding: on the narrowest phone AM and PM would not fit beside the
+        // hour and the minute between it.
+        Box(
+            Modifier.layout { input, constraints ->
+                val more = 12.dp.roundToPx()
+                val wider = constraints.copy(maxWidth = constraints.maxWidth + 2 * more)
+                val placed = input.measure(wider)
+                layout(constraints.maxWidth, placed.height) { placed.place(-more, 0) }
+            },
+        ) {
+            if (clockFits && !typing) {
+                CentredClock(time)
+            } else {
+                TypedTime(time)
+            }
+        }
+    }
+}
+
+/** Material's time input for [time], which comes without the keyboard, the minutes chosen. */
+@Composable
+private fun TypedTime(time: TimePickerState) {
+    // Material's hour field, while it is chosen, moves on to the minutes when it is touched, and
+    // what is typed for the hour would go into the minutes (Material 3 1.5.0,
+    // `TimeInputTransformation`). With the minutes chosen first, touching the hour chooses it.
+    remember(time) { time.also { it.selection = TimePickerSelectionMode.Minute } }
+    // Material's time input takes the focus as it is composed, which would raise the keyboard over
+    // the window: it can take it once it is there.
+    var there by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withFrameNanos {}
+        there = true
+    }
+    Box(Modifier.focusProperties { canFocus = there }) { CentredTimeInput(time) }
+}
+
+/**
+ * Material's clock for [state], centred, in its standard colours. With 12-hour times in the form
+ * whose AM and PM are 56 by 56 dp: in the standard one they are 52 by 38 dp, too small a target
+ * (Material 3 1.5.0, `VerticalClockDisplay`).
+ */
+@Composable
+private fun CentredClock(state: TimePickerState) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        if (state.is24hour) {
+            TimePicker(state, layoutType = TimePickerLayoutType.Vertical)
+        } else {
+            TimePicker(
+                state,
+                TimePickerDefaults.shapes(),
+                colors = TimePickerDefaults.colors(),
+                layoutType = TimePickerLayoutType.Vertical,
+            )
+        }
+    }
+}
+
+/**
+ * Whether the window has room for the whole clock between its title and its buttons and, with
+ * 12-hour times, for AM and PM beside the hour and the minute, and for their text in them.
+ */
+@Composable
+private fun clockFits(is24hour: Boolean): Boolean {
+    val window = LocalConfiguration.current
+    return window.screenHeightDp >= CLOCK_HEIGHT_DP &&
+        (is24hour ||
+            window.screenWidthDp >= CLOCK_12_WIDTH_DP && window.fontScale <= CLOCK_12_FONT_SCALE)
+}
+
+private const val CLOCK_HEIGHT_DP = 600
+private const val CLOCK_12_WIDTH_DP = 360
+private const val CLOCK_12_FONT_SCALE = 1.3f
 
 /**
  * A web address, as a window: [title], marked as a heading, then Material's outlined field labelled

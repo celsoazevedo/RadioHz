@@ -72,6 +72,17 @@ sealed interface Destination : NavKey {
      */
     @Serializable data class StationDetails(val stationId: String) : Destination
 
+    /** Alarms, from the app menu, the launcher's shortcut and the device's own next alarm. */
+    @Serializable data object Alarms : Destination
+
+    /**
+     * Set alarm, from a station's menu and the sleep timer's sheet: the page of alarms, over the
+     * page shown, asking for the time of a new alarm that plays the station with [stationId]. Apart
+     * from [Alarms], which can be a tab's first page further down, so that Back returns to the page
+     * the user was on.
+     */
+    @Serializable data class SetAlarm(val stationId: String) : Destination
+
     @Serializable data object Settings : Destination
 
     /** Settings › Appearance. */
@@ -94,6 +105,9 @@ sealed interface Destination : NavKey {
      * the converted format and its bitrate.
      */
     @Serializable data object RecordingOptions : Destination
+
+    /** Settings › Alarm defaults: what a new alarm starts with. */
+    @Serializable data object AlarmDefaults : Destination
 
     /** Settings › Export backup: what a backup can hold, each ticked or not, and Export backup. */
     @Serializable data object ExportBackup : Destination
@@ -146,10 +160,10 @@ sealed interface Destination : NavKey {
  * About's Licence row also opens; History › a session's songs, and a recording's details, whichever
  * tab and station History shows; Now playing › a station's details; Stations › Genres, Countries
  * and Your stations; Stations › a full list, also by way of Genres for a genre's and Countries for
- * a country's. A page any page can open, as Now playing, Settings, Add a station and Edit station,
- * and the tabs' first pages, Tracks that Now playing opens among them, are opened from none. A page
- * brought up from further down the back stack comes without the pages opened from it
- * ([BackStackNavigator]).
+ * a country's. A page any page can open, as Now playing, Settings, Set alarm, Add a station and
+ * Edit station, and the tabs' first pages, Tracks that Now playing opens among them, are opened
+ * from none. A page brought up from further down the back stack comes without the pages opened from
+ * it ([BackStackNavigator]).
  */
 fun Destination.isOpenedFrom(page: Destination): Boolean =
     when (this) {
@@ -159,6 +173,7 @@ fun Destination.isOpenedFrom(page: Destination): Boolean =
         Destination.Sources,
         Destination.Playback,
         Destination.RecordingOptions,
+        Destination.AlarmDefaults,
         Destination.ExportBackup,
         Destination.ImportBackup -> page == Destination.Settings
         is Destination.StationForm ->
@@ -180,6 +195,8 @@ fun Destination.isOpenedFrom(page: Destination): Boolean =
         Destination.Favourites,
         is Destination.History,
         Destination.NowPlaying,
+        Destination.Alarms,
+        is Destination.SetAlarm,
         Destination.Settings,
         Destination.AddStation,
         is Destination.EditStation,

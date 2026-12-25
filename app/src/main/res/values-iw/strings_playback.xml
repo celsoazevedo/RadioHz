@@ -5,4 +5,8 @@
     <string name="playback_close">סגירה</string>
     <string name="playback_saved_recording">הקלטה שמורה</string>
     <string name="playback_live_radio">רדיו בשידור חי</string>
+    <string name="playback_alarm_channel">שעונים מעוררים</string>
+    <string name="playback_alarm">שעון מעורר</string>
+    <string name="playback_alarm_at">שעון מעורר: %1$s</string>
+    <string name="playback_alarm_missed">שעון מעורר שהוחמץ: %1$s</string>
 </resources>

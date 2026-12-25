@@ -58,6 +58,7 @@ class SettingsTapLabelsTest {
         assertSays("Delete history", "Open")
         assertSays("Recording options", "Open")
         assertSays("Delete recordings", "Open")
+        assertSays("Alarm defaults", "Open")
     }
 
     @Test
@@ -125,6 +126,8 @@ class SettingsTapLabelsTest {
     @Test fun onPlayback() = assertEveryRowSaysWhatATapDoes(Destination.Playback)
 
     @Test fun onRecordingOptions() = assertEveryRowSaysWhatATapDoes(Destination.RecordingOptions)
+
+    @Test fun onAlarmDefaults() = assertEveryRowSaysWhatATapDoes(Destination.AlarmDefaults)
 
     @Test fun onStationForm() = assertEveryRowSaysWhatATapDoes(Destination.StationForm())
 

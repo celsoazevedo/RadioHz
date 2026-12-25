@@ -11,11 +11,13 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.InfiniteRepeatableSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateTo
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
@@ -291,7 +293,7 @@ object Motion {
      */
     fun openInStep(inStep: Boolean): EnterTransition =
         if (inStep) {
-            expandVertically(spatial(), expandFrom = Alignment.Top) + fadeIn(fadeInAfterMove())
+            expandVertically(roomSpring, expandFrom = Alignment.Top) + fadeIn(fadeInAfterMove())
         } else {
             comeAfterMove
         }
@@ -300,7 +302,21 @@ object Motion {
      * The room of what closes as another's opens ([openInStep]), on the same spring; its content
      * keeps to the top and is cut by the room as it closes, so that nothing in it moves.
      */
-    val closeInStep: ExitTransition = shrinkVertically(spatial(), shrinkTowards = Alignment.Top)
+    val closeInStep: ExitTransition
+        get() = shrinkVertically(roomSpring, shrinkTowards = Alignment.Top)
+
+    /**
+     * What a line beside those rooms has of its height, from 0 to 1, as it comes or goes with them:
+     * changed at once, or, while [inStep], on their spring, as a station under its alarm's time.
+     */
+    fun lineInStep(inStep: Boolean): FiniteAnimationSpec<Float> = if (inStep) spatial() else snap()
+
+    /**
+     * [spatial] for a room, ended once less than a pixel of it is left: by itself the spring goes
+     * on to a hundredth of one, and a tall room would be there for frames after it looks closed.
+     */
+    private val roomSpring =
+        spring(dampingRatio = 0.9f, stiffness = 700f, IntSize.VisibilityThreshold)
 
     /**
      * A page that rises over the one shown, which stays where it is, as Now playing opening from
@@ -426,6 +442,24 @@ object Motion {
      */
     fun equaliser(): InfiniteRepeatableSpec<Float> =
         infiniteRepeatable(tween(EQUALISER_MILLIS, easing = LinearEasing))
+
+    /**
+     * The sun over the page of a ringing alarm, coming up evenly in the [millis] that are left
+     * until the alarm's volume has risen. Not a Material token: its length is the alarm's own.
+     */
+    fun withTheVolume(millis: Int): FiniteAnimationSpec<Float> =
+        tween(millis, easing = LinearEasing)
+
+    /**
+     * The arrows beside a ringing alarm's Stop, gliding the way it slides: a turn from 0 to 1,
+     * evenly over [ARROWS_MILLIS], again and again, each arrow moving on to the next one's place in
+     * a turn, so that each turn ends where the next begins. Not a Material token, as [equaliser].
+     */
+    fun arrows(): InfiniteRepeatableSpec<Float> =
+        infiniteRepeatable(tween(ARROWS_MILLIS, easing = LinearEasing))
+
+    /** The length of one turn of [arrows]: seen at once, and calm. */
+    private const val ARROWS_MILLIS = 800
 
     /** The length of one turn of [equaliser]: slow enough to be calm, quick enough to read. */
     private const val EQUALISER_MILLIS = 2_400

@@ -32,6 +32,7 @@ import com.celsoazevedo.radiohz.data.DataGraph
 import com.celsoazevedo.radiohz.data.HttpClientFactory
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.discoveryDns
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.networkCapabilities
 import com.celsoazevedo.radiohz.data.toEntity
@@ -183,6 +184,19 @@ class PlaybackServiceTest {
         start(shadowOf(action.actionIntent).savedIntent)
 
         runMainLooperUntil { player.state.value.item == null }
+    }
+
+    /**
+     * An alarm that rings with the phone's sound alone, with nothing loaded, ends with Exit too.
+     */
+    @Test
+    fun exitEndsTheAlarm() {
+        app.alarms.ringTrial(Alarm(stationId = "gone", hour = 7, minute = 0))
+        runMainLooperUntil { app.alarms.ringing.value?.phoneSound == true }
+
+        app.graph.player.exit()
+
+        assertNull(app.alarms.ringing.value)
     }
 
     /**

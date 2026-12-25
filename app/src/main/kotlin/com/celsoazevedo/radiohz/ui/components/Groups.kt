@@ -21,6 +21,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
@@ -89,13 +90,15 @@ internal val LocalGroupItemShape = compositionLocalOf<Shape> { RectangleShape }
  * item drawn for one place to another as it scrolls; either changes only its corners, and moves
  * nothing. When its place changes, as an item before or after it comes or goes, its corners change
  * steadily (docs/design-system.md, motion). Rows in it fill it with their highlight. [margin] is
- * its inset from the sides: none inside a window, whose own padding insets it.
+ * its inset from the sides: none inside a window, whose own padding insets it. [colour] is the
+ * item's own, for a group on a card of the group's colour.
  */
 @Composable
 fun GroupItem(
     place: GroupPlace,
     modifier: Modifier = Modifier,
     margin: Dp = Dimens.groupMargin,
+    colour: Color = MaterialTheme.colorScheme.surfaceContainer,
     content: @Composable () -> Unit,
 ) {
     // How round each end is, from 0 to 1: a share of the way rather than a size, so that the spring
@@ -114,7 +117,7 @@ fun GroupItem(
             .padding(horizontal = margin)
             .padding(bottom = ListItemDefaults.SegmentedGap)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainer),
+            .background(colour),
     ) {
         CompositionLocalProvider(
             LocalInGroup provides true,
@@ -151,13 +154,15 @@ internal class GroupEntry(val visible: Boolean?, val content: @Composable () -> 
 /**
  * A group of items in a column, under its [heading] when given: the items of [content], each a
  * [GroupItem] at its place among those shown. An item that goes keeps its place while it closes its
- * room. Settings and its pages, and the choices inside a window, which gives a [margin] of none.
+ * room. Settings and its pages, the choices inside a window, which gives a [margin] of none, and
+ * the choices of an alarm, on its card, with a [colour] of their own.
  */
 @Composable
 fun Group(
     modifier: Modifier = Modifier,
     heading: String? = null,
     margin: Dp = Dimens.groupMargin,
+    colour: Color = MaterialTheme.colorScheme.surfaceContainer,
     content: GroupScope.() -> Unit,
 ) {
     val entries = GroupScope().apply(content).items
@@ -168,10 +173,10 @@ fun Group(
             val among = entries.filter { it.shown || it === entry }
             val place = GroupPlace.of(among.indexOf(entry), among.size)
             if (entry.visible == null) {
-                GroupItem(place, margin = margin, content = entry.content)
+                GroupItem(place, margin = margin, colour = colour, content = entry.content)
             } else {
                 AnimatedVisibility(entry.visible, enter = Motion.expand, exit = Motion.collapse) {
-                    GroupItem(place, margin = margin, content = entry.content)
+                    GroupItem(place, margin = margin, colour = colour, content = entry.content)
                 }
             }
         }

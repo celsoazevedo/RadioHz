@@ -49,6 +49,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(graph: AppGraph, navigator: Navig
                 graph.ownStations,
                 graph.settings,
                 graph.icecast,
+                graph.alarms,
                 createSavedStateHandle(),
             )
         }
@@ -63,6 +64,10 @@ fun EntryProviderScope<NavKey>.settingsEntries(graph: AppGraph, navigator: Navig
             RecordingOptionsViewModel(graph.settings, graph.recordings, graph.player)
         }
         RecordingOptionsScreen(model, navigator)
+    }
+    entry<Destination.AlarmDefaults> {
+        val model = viewModel { AlarmDefaultsViewModel(graph.settings) }
+        AlarmDefaultsScreen(model, navigator)
     }
     entry<Destination.ExportBackup> {
         val resolver = LocalContext.current.applicationContext.contentResolver

@@ -83,6 +83,18 @@ class RightToLeftTranslationRuleTest {
     }
 
     @Test
+    fun paragraphsStartInTheirOwnDirection() {
+        assertNoViolations(
+            rule =
+                "In a right-to-left translation, a Latin word that starts a paragraph stands " +
+                    "between the left-to-right isolate and the pop directional isolate: a " +
+                    "paragraph takes the direction of its first letter outside them.",
+            fix = "Write &#x2066;Android&#x2069; at the start of the paragraph.",
+            violations = violations(::paragraphsStartingInLatin),
+        )
+    }
+
+    @Test
     fun theChecksFindTheirFaults() {
         val path = "app/src/main/res/values-ar/strings.xml"
         val text =
@@ -94,6 +106,8 @@ class RightToLeftTranslationRuleTest {
                 <string name="c">الإعدادات &#x2066;‹&#x2069; المصادر</string>
                 <string name="d">%1${'$'}s بعد 6 ساعات، ٦ ساعات &#x2066;</string>
                 <string name="e">%1${'$'}s · %2${'$'}s</string>
+                <string name="f">المصادر\n\nIcecast: المصادر</string>
+                <string name="g">%1${'$'}s المصادر\n\n&#x2066;Icecast&#x2069;: المصادر\n\nIcecast</string>
             </resources>
             """
                 .trimIndent()
@@ -101,6 +115,7 @@ class RightToLeftTranslationRuleTest {
         assertEquals(listOf(4), pathMarksNotLeftPointing(path, text).map { it.line })
         assertEquals(listOf(6), westernDigits(path, text).map { it.line })
         assertEquals(listOf(7), middleDots(path, text).map { it.line })
+        assertEquals(listOf(8), paragraphsStartingInLatin(path, text).map { it.line })
     }
 
     companion object {
@@ -125,6 +140,9 @@ class RightToLeftTranslationRuleTest {
          */
         private val NOT_TEXT = Regex("""%\d+\$[a-z]|%[a-z%]|&#x?[0-9a-fA-F]+;""")
 
+        /** Text between the left-to-right isolate and its pop. */
+        private val ISOLATED = Regex("$LRI.*?$PDI")
+
         private fun itemLines(path: String, text: String, fault: (String) -> Boolean) =
             text.lines().mapIndexedNotNull { index, line ->
                 val item = ITEM.find(line)?.groupValues?.get(2) ?: return@mapIndexedNotNull null
@@ -143,6 +161,19 @@ class RightToLeftTranslationRuleTest {
             itemLines(path, text) { item ->
                 '›' in item || item.replace("$LRI‹$PDI", "").contains('‹')
             }
+
+        /** Paragraphs with right-to-left letters whose first letter outside an isolate is Latin. */
+        fun paragraphsStartingInLatin(path: String, text: String): List<Violation> =
+            itemLines(path, text) { item ->
+                item.replace(ISOLATED, "").replace(NOT_TEXT, "").split("\\n").any { paragraph ->
+                    paragraph.any(::isRightToLeft) &&
+                        paragraph.first { it.isLetter() }.let { !isRightToLeft(it) }
+                }
+            }
+
+        private fun isRightToLeft(char: Char) =
+            char.directionality == CharDirectionality.RIGHT_TO_LEFT ||
+                char.directionality == CharDirectionality.RIGHT_TO_LEFT_ARABIC
 
         fun westernDigits(path: String, text: String): List<Violation> =
             itemLines(path, text) { item -> item.replace(NOT_TEXT, "").any { it in '0'..'9' } }

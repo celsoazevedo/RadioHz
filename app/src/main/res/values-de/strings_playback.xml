@@ -5,4 +5,8 @@
     <string name="playback_close">Schließen</string>
     <string name="playback_saved_recording">Gespeicherte Aufnahme</string>
     <string name="playback_live_radio">Live-Radio</string>
+    <string name="playback_alarm_channel">Wecker</string>
+    <string name="playback_alarm">Wecker</string>
+    <string name="playback_alarm_at">Wecker: %1$s</string>
+    <string name="playback_alarm_missed">Verpasster Wecker: %1$s</string>
 </resources>

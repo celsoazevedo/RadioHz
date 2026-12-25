@@ -58,7 +58,7 @@ import com.celsoazevedo.radiohz.testing.waitForNode
 import com.celsoazevedo.radiohz.ui.FrameTags
 import com.celsoazevedo.radiohz.ui.format.countryName
 import com.celsoazevedo.radiohz.ui.navigation.Destination
-import com.celsoazevedo.radiohz.ui.navigation.Tab
+import com.celsoazevedo.radiohz.ui.navigation.Features
 import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
@@ -469,7 +469,7 @@ class NavigationFlowTest {
                 R.string.menu_help to Destination.Help,
                 R.string.menu_about to Destination.About,
             )
-        Tab.entries.forEach { tab ->
+        Features().tabs.forEach { tab ->
             compose.tapTab(app, tab.label)
             compose.showsPage(tab.root)
             pages.forEach { (item, page) ->

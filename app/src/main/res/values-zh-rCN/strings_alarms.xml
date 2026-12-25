@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">闹钟</string>
+    <string name="alarms_set">设定闹钟</string>
+    <string name="alarms_add">添加闹钟</string>
+    <string name="alarms_edit">编辑闹钟</string>
+    <string name="alarms_empty">还没有闹钟</string>
+    <string name="alarms_empty_detail">让电台唤醒您。</string>
+    <string name="alarms_unread">无法加载闹钟</string>
+    <string name="alarms_next_in">下一个闹钟将在 %1$s后响铃</string>
+    <string name="alarms_next_at">下一个闹钟：%1$s</string>
+    <string name="alarms_all_off">所有闹钟均已关闭</string>
+    <string name="alarms_ringing">正在响铃</string>
+    <string name="alarms_snoozed">已延后至 %1$s</string>
+    <string name="alarms_switch">%1$s 的闹钟</string>
+    <string name="alarms_row_edit">编辑</string>
+
+    <string name="alarms_weekdays">工作日</string>
+    <string name="alarms_weekends">周末</string>
+    <string name="alarms_every_day">每天</string>
+    <string name="alarms_once">仅一次</string>
+    <string name="alarms_once_today">今天</string>
+    <string name="alarms_once_tomorrow">明天</string>
+
+    <string name="alarms_alarm">闹钟</string>
+    <string name="alarms_station">电台</string>
+    <string name="alarms_station_for">%1$s 闹钟的电台</string>
+    <string name="alarms_choose">选择</string>
+    <string name="alarms_snooze">稍后提醒</string>
+    <string name="alarms_snooze_limit">稍后提醒次数</string>
+    <string name="alarms_snooze_once">1 次</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="other">%1$s 次</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">不限次数</string>
+    <string name="alarms_rise">音量渐强时间</string>
+    <string name="alarms_rise_off">关闭</string>
+    <string name="alarms_play_for">播放时长</string>
+    <string name="alarms_play_until_stopped">直到停止</string>
+    <string name="alarms_vibrate">振动</string>
+    <string name="alarms_try">试一下</string>
+    <string name="alarms_trying">将在 1 分钟后响铃。您可以关闭屏幕。</string>
+    <string name="alarms_rings_in">%1$s后响铃</string>
+    <string name="alarms_rings_at">%1$s 响铃</string>
+    <string name="alarms_save">保存</string>
+    <string name="alarms_deleted">闹钟已删除</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="other">已删除 %1$s 个闹钟</item>
+    </plurals>
+    <string name="alarms_turn_on">开启</string>
+    <string name="alarms_turn_off">关闭</string>
+    <string name="alarms_saved_in">闹钟将在 %1$s后响铃</string>
+    <string name="alarms_saved_at">闹钟已设定为 %1$s</string>
+    <string name="alarms_results">搜索结果</string>
+    <string name="alarms_search_hint">搜索电台。</string>
+
+    <string name="alarms_not_allowed">获得您的允许后，闹钟才能响铃。</string>
+    <string name="alarms_allow">允许</string>
+    <string name="alarms_do_not_disturb">勿扰模式正在将闹钟静音。</string>
+    <string name="alarms_low_volume">闹钟音量很低。</string>
+    <string name="alarms_change_volume">更改音量</string>
+    <string name="alarms_no_notifications">通知已关闭，闹钟无法显示在锁定屏幕上。</string>
+    <string name="alarms_no_full_screen">如需在锁定屏幕上显示闹钟，请允许全屏通知。</string>
+    <string name="alarms_open_settings">打开设置</string>
+    <string name="alarms_cannot_ring">您的闹钟无法响铃</string>
+
+    <string name="alarms_allow_title">允许闹钟</string>
+    <string name="alarms_allow_text">未经允许，闹钟无法响铃。\n\n在下一个屏幕上，请开启\"允许设置闹钟和提醒\"。</string>
+    <string name="alarms_notifications_title">允许通知</string>
+    <string name="alarms_notifications_text">通知可让您延后或停止闹钟。</string>
+    <string name="alarms_full_screen_title">在锁定屏幕上显示闹钟</string>
+    <string name="alarms_full_screen_text">无需解锁即可延后或停止闹钟。\n\n在下一个屏幕上，请开启\"允许此应用显示全屏通知\"。</string>
+    <string name="alarms_continue">继续</string>
+
+    <string name="alarms_trial">测试闹钟</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">滑动即可停止</string>
+    <string name="alarms_let_go">松开即停止</string>
+    <string name="alarms_tap_again">再次点按即可停止</string>
+    <string name="alarms_keep_listening">继续收听</string>
+    <string name="alarms_could_not_play">无法播放 %1$s</string>
+    <string name="alarms_device_sound">已改为播放闹钟铃声</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="other">其 %1$s 的闹钟也将被删除。</item>
+    </plurals>
+
+    <string name="help_alarms_title">闹钟</string>
+    <string name="help_alarms">让电台唤醒您。如需添加闹钟，请在菜单中选择\"闹钟\"，或在电台的菜单中选择\"设定闹钟\"。\n\n闹钟使用闹钟音量，屏幕关闭时也会响铃。响铃时会停止正在播放的内容。如果正在录制其他电台，该录音会结束，文件会保留。如果电台无法播放，则改为响起此设备的闹钟铃声。\n\n使用\"试一下\"可测试闹钟。</string>
+    <string name="help_alarms_missed_title">如果闹钟没有响铃</string>
+    <string name="help_alarms_missed">设备关机时，或在\"强行停止\"之后、再次打开 RadioHz 之前，闹钟无法响铃。重启后，在您解锁设备之前，闹钟会使用此设备的闹钟铃声。\n\n部分设备会停止应用以省电。如果闹钟延迟或没有响铃，请在设备的设置中找到 RadioHz：\n\nSamsung：在\"电池\"中，将其添加到\"从不自动休眠的应用程序\"。\n\nXiaomi：在\"应用\"中开启\"自启动\"，并将\"省电策略\"设为\"无限制\"。\n\nHuawei：在\"电池\"的\"应用启动管理\"中改为手动管理，并开启全部三个开关。\n\nOnePlus 和 Oppo：在\"电池\"中允许自启动和后台活动。</string>
+</resources>

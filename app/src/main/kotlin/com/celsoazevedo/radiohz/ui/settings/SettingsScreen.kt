@@ -56,9 +56,10 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
  * more than one, Country, Start page, Sources and Playback; History, with its switch, Keep history
  * while it is on, and Delete history, which opens the window [deleteHistory] shows, as History's
  * title bar does; Recording, with its switch, Recording options while it is on, which opens its
- * page, and Delete recordings, asked first; App data, with Clear cache, which does not ask, and
- * Export backup and Import backup, which open their pages and show a backup transfer running.
- * Language opens its page; Start page and Keep history each open a window of their choices.
+ * page, and Delete recordings, asked first; Alarms, with its switch, and the Alarms tab switch and
+ * Alarm defaults while it is on; App data, with Clear cache, which does not ask, and Export backup
+ * and Import backup, which open their pages and show a backup transfer running. Language opens its
+ * page; Start page and Keep history each open a window of their choices.
  */
 @Composable
 fun SettingsScreen(
@@ -262,6 +263,38 @@ fun SettingsScreen(
                 }
             }
 
+            Group(heading = stringResource(R.string.alarms_title)) {
+                item {
+                    SwitchRow(
+                        label = stringResource(R.string.alarms_title),
+                        checked = settings.alarms,
+                        onCheckedChange = model::setAlarms,
+                        description = stringResource(R.string.settings_alarms_note),
+                        icon = R.drawable.ic_alarm,
+                    )
+                }
+                // Neither means anything while there are no alarms.
+                item(visible = settings.alarms) {
+                    SwitchRow(
+                        label = stringResource(R.string.settings_alarms_tab),
+                        checked = features.alarmsTab,
+                        onCheckedChange = model::setAlarmsTab,
+                        description = stringResource(R.string.settings_alarms_tab_note),
+                        icon = R.drawable.ic_bottom_navigation,
+                    )
+                }
+                item(visible = settings.alarms) {
+                    OptionRow(
+                        R.string.settings_alarm_defaults,
+                        stringResource(R.string.settings_alarm_defaults_summary),
+                        R.drawable.ic_instant_mix,
+                        changes = false,
+                    ) {
+                        navigator.navigate(Destination.AlarmDefaults)
+                    }
+                }
+            }
+
             Group(heading = stringResource(R.string.settings_app_data)) {
                 item {
                     ListRow(
@@ -387,6 +420,7 @@ private val Tab.startPage: StartPage
             Tab.Stations -> StartPage.Stations
             Tab.Favourites -> StartPage.Favourites
             Tab.History -> StartPage.History
+            Tab.Alarms -> StartPage.Alarms
         }
 
 /** Each period's name. */

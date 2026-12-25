@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">زنگ ساعت</string>
+    <string name="alarms_set">تنظیم زنگ ساعت</string>
+    <string name="alarms_add">افزودن زنگ</string>
+    <string name="alarms_edit">ویرایش زنگ</string>
+    <string name="alarms_empty">هنوز زنگی ندارید</string>
+    <string name="alarms_empty_detail">با یک ایستگاه رادیویی بیدار شوید.</string>
+    <string name="alarms_unread">زنگ‌ها بارگیری نشدند</string>
+    <string name="alarms_next_in">زنگ بعدی %1$s دیگر</string>
+    <string name="alarms_next_at">زنگ بعدی: %1$s</string>
+    <string name="alarms_all_off">همه زنگ‌ها خاموش‌اند</string>
+    <string name="alarms_ringing">در حال زنگ زدن</string>
+    <string name="alarms_snoozed">تا %1$s به تعویق افتاد</string>
+    <string name="alarms_switch">زنگ ساعت %1$s</string>
+    <string name="alarms_row_edit">ویرایش</string>
+
+    <string name="alarms_weekdays">روزهای کاری</string>
+    <string name="alarms_weekends">آخر هفته</string>
+    <string name="alarms_every_day">هر روز</string>
+    <string name="alarms_once">یک بار</string>
+    <string name="alarms_once_today">امروز</string>
+    <string name="alarms_once_tomorrow">فردا</string>
+
+    <string name="alarms_alarm">زنگ</string>
+    <string name="alarms_station">ایستگاه</string>
+    <string name="alarms_station_for">ایستگاه زنگ %1$s</string>
+    <string name="alarms_choose">انتخاب</string>
+    <string name="alarms_snooze">تعویق</string>
+    <string name="alarms_snooze_limit">حداکثر دفعات تعویق</string>
+    <string name="alarms_snooze_once">یک بار</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s بار</item>
+        <item quantity="other">%1$s بار</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">بدون حد</string>
+    <string name="alarms_rise">مدت افزایش صدا</string>
+    <string name="alarms_rise_off">خاموش</string>
+    <string name="alarms_play_for">مدت پخش</string>
+    <string name="alarms_play_until_stopped">تا زمان توقف</string>
+    <string name="alarms_vibrate">لرزش</string>
+    <string name="alarms_try">امتحان کردن</string>
+    <string name="alarms_trying">یک دقیقه دیگر زنگ می‌زند. می‌توانید صفحه را خاموش کنید.</string>
+    <string name="alarms_rings_in">%1$s دیگر زنگ می‌زند</string>
+    <string name="alarms_rings_at">%1$s زنگ می‌زند</string>
+    <string name="alarms_save">ذخیره</string>
+    <string name="alarms_deleted">زنگ حذف شد</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s زنگ حذف شد</item>
+        <item quantity="other">%1$s زنگ حذف شد</item>
+    </plurals>
+    <string name="alarms_turn_on">روشن کردن</string>
+    <string name="alarms_turn_off">خاموش کردن</string>
+    <string name="alarms_saved_in">زنگ %1$s دیگر به صدا درمی‌آید</string>
+    <string name="alarms_saved_at">زنگ برای %1$s تنظیم شد</string>
+    <string name="alarms_results">نتایج جستجو</string>
+    <string name="alarms_search_hint">یک ایستگاه جستجو کنید.</string>
+
+    <string name="alarms_not_allowed">تا اجازه ندهید، زنگ‌ها به صدا درنمی‌آیند.</string>
+    <string name="alarms_allow">اجازه دادن</string>
+    <string name="alarms_do_not_disturb">حالت مزاحم نشوید زنگ‌ها را بی‌صدا می‌کند.</string>
+    <string name="alarms_low_volume">بلندی صدای زنگ ساعت بسیار کم است.</string>
+    <string name="alarms_change_volume">تغییر بلندی صدا</string>
+    <string name="alarms_no_notifications">اعلان‌ها خاموش‌اند، بنابراین زنگ‌ها روی صفحه قفل نمایش داده نمی‌شوند.</string>
+    <string name="alarms_no_full_screen">برای نمایش زنگ‌ها روی صفحه قفل، اعلان‌های تمام‌صفحه را مجاز کنید.</string>
+    <string name="alarms_open_settings">باز کردن تنظیمات</string>
+    <string name="alarms_cannot_ring">زنگ‌های ساعت شما نمی‌توانند به صدا درآیند</string>
+
+    <string name="alarms_allow_title">اجازه دادن به زنگ‌ها</string>
+    <string name="alarms_allow_text">بدون این اجازه، زنگ‌ها به صدا درنمی‌آیند.\n\nدر صفحه بعد، مجاز کردن تنظیم زنگ ساعت و یادآوری را روشن کنید.</string>
+    <string name="alarms_notifications_title">اجازه دادن به اعلان‌ها</string>
+    <string name="alarms_notifications_text">با اعلان‌ها می‌توانید زنگ را به تعویق بیندازید یا متوقف کنید.</string>
+    <string name="alarms_full_screen_title">نمایش زنگ‌ها روی صفحه قفل</string>
+    <string name="alarms_full_screen_text">بدون باز کردن قفل، زنگ را به تعویق بیندازید یا متوقف کنید.\n\nدر صفحه بعد، مجاز کردن اعلان‌های تمام‌صفحه از این برنامه را روشن کنید.</string>
+    <string name="alarms_continue">ادامه</string>
+
+    <string name="alarms_trial">زنگ آزمایشی</string>
+    <string name="alarms_ringing_day">%1$s • %2$s</string>
+    <string name="alarms_slide">برای توقف بکشید</string>
+    <string name="alarms_let_go">برای توقف رها کنید</string>
+    <string name="alarms_tap_again">برای توقف، دوباره ضربه بزنید</string>
+    <string name="alarms_keep_listening">ادامه شنیدن</string>
+    <string name="alarms_could_not_play">%1$s پخش نشد</string>
+    <string name="alarms_device_sound">به‌جای ایستگاه، صدای زنگ ساعت پخش می‌شود</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">زنگ ساعت %1$s آن نیز حذف خواهد شد.</item>
+        <item quantity="other">زنگ‌های ساعت %1$s آن نیز حذف خواهند شد.</item>
+    </plurals>
+
+    <string name="help_alarms_title">زنگ ساعت</string>
+    <string name="help_alarms">با یک ایستگاه رادیویی بیدار شوید. برای افزودن زنگ، زنگ ساعت را در منو انتخاب کنید، یا تنظیم زنگ ساعت را در منوی یک ایستگاه.\n\nزنگ‌ها با بلندی صدای زنگ ساعت و حتی با صفحه خاموش به صدا درمی‌آیند. آنچه در حال پخش است متوقف می‌شود. ضبط ایستگاهی دیگر پایان می‌یابد و فایل آن نگه داشته می‌شود. اگر ایستگاه پخش نشود، به‌جای آن صدای زنگ ساعت این دستگاه پخش می‌شود.\n\nبرای آزمایش زنگ، از امتحان کردن استفاده کنید.</string>
+    <string name="help_alarms_missed_title">اگر زنگ به صدا درنیاید</string>
+    <string name="help_alarms_missed">وقتی دستگاه خاموش است، یا پس از توقف اجباری تا زمانی که RadioHz را دوباره باز نکنید، زنگ‌ها به صدا درنمی‌آیند. پس از راه‌اندازی مجدد، تا قفل دستگاه را باز نکنید، زنگ‌ها از صدای زنگ ساعت این دستگاه استفاده می‌کنند.\n\nبرخی دستگاه‌ها برای صرفه‌جویی در باتری، برنامه‌ها را متوقف می‌کنند. اگر زنگ‌ها دیر به صدا درمی‌آیند یا اصلاً به صدا درنمی‌آیند، RadioHz را در تنظیمات دستگاه پیدا کنید:\n\n&#x2066;Samsung&#x2069;: در باتری، آن را به برنامه‌هایی که هرگز به خواب نمی‌روند بیفزایید.\n\n&#x2066;Xiaomi&#x2069;: در برنامه‌ها، شروع خودکار را روشن کنید و صرفه‌جویی در باتری را روی بدون محدودیت بگذارید.\n\n&#x2066;Huawei&#x2069;: در باتری، راه‌اندازی برنامه، آن را دستی مدیریت کنید و هر سه کلید را روشن کنید.\n\n&#x2066;OnePlus&#x2069; و Oppo: در باتری، راه‌اندازی خودکار و فعالیت در پس‌زمینه را مجاز کنید.</string>
+</resources>

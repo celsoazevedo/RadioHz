@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui
 
+import android.content.Intent
 import android.net.ConnectivityManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -17,6 +18,7 @@ import com.celsoazevedo.radiohz.data.HttpClientFactory
 import com.celsoazevedo.radiohz.data.api.ServerDns
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.networkCapabilities
+import com.celsoazevedo.radiohz.playback.ACTION_SHOW_ALARMS
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TEST_USER_AGENT
 import com.celsoazevedo.radiohz.ui.navigation.Destination
@@ -116,6 +118,24 @@ class AppStartTest {
         assertTrue(app.tries.toString(), "look up all.api.radio-browser.info" in app.tries)
     }
 
+    /**
+     * What opens Alarms, as the launcher's shortcut does, opens the first page when recent apps
+     * sends it again.
+     */
+    @Test
+    fun recentAppsDoesNotOpenAlarmsAgain() {
+        setOnline(false)
+        val shortcut = Intent(app, MainActivity::class.java).setAction(ACTION_SHOW_ALARMS)
+
+        ActivityScenario.launch<MainActivity>(shortcut).use { showsPage(Destination.Alarms) }
+        shortcut.addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+        ActivityScenario.launch<MainActivity>(shortcut).use {
+            showsPage(Destination.Stations)
+            compose.waitForIdle()
+            compose.onNodeWithTag(Destination.Alarms.toString()).assertDoesNotExist()
+        }
+    }
+
     private fun setOnline(internet: Boolean) {
         online = internet
         val connectivity = app.getSystemService(ConnectivityManager::class.java)
@@ -124,15 +144,18 @@ class AppStartTest {
     }
 
     private fun startAndShowTheFirstPage() {
-        val firstPage = Destination.Stations.toString()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { assertEquals(Lifecycle.State.RESUMED, it.lifecycle.currentState) }
             // The frame draws once the settings are read, which happens off the main thread.
-            compose.waitUntil(FIRST_PAGE_GUARD) {
-                compose.onAllNodesWithTag(firstPage).fetchSemanticsNodes().isNotEmpty()
-            }
-            compose.onNodeWithTag(firstPage).assertIsDisplayed()
+            showsPage(Destination.Stations)
         }
+    }
+
+    private fun showsPage(page: Destination) {
+        compose.waitUntil(FIRST_PAGE_GUARD) {
+            compose.onAllNodesWithTag(page.toString()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag(page.toString()).assertIsDisplayed()
     }
 
     companion object {

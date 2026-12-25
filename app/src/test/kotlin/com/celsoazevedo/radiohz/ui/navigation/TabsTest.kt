@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.ui.navigation
 import androidx.navigation3.runtime.NavKey
 import com.celsoazevedo.radiohz.data.model.ListKey
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /** Which tab is selected, and what choosing a tab does to the back stack. */
@@ -44,8 +45,22 @@ class TabsTest {
                 ) to Tab.History,
             )
         table.forEach { (backStack, tab) ->
-            assertEquals("$backStack", tab, selectedTab(backStack))
+            assertEquals("$backStack", tab, Features().selectedTab(backStack))
         }
+    }
+
+    /** A tab while both its switches are on; else a page of the menu's, over the tab under it. */
+    @Test
+    fun alarmsIsATabOnlyWhileItsSwitchesAreOn() {
+        val backStack = listOf(Destination.Stations, Destination.Favourites, Destination.Alarms)
+
+        for ((alarms, selected) in listOf(false to Tab.Favourites, true to Tab.Alarms)) {
+            val features = Features(alarmsTab = alarms)
+            assertEquals(alarms, Tab.Alarms in features.tabs)
+            assertEquals(selected, features.selectedTab(backStack))
+        }
+        assertEquals(Tab.Alarms, Features(alarmsTab = true).tabs.last())
+        assertFalse(Tab.Alarms in Features(alarms = false, alarmsTab = true).tabs)
     }
 
     @Test

@@ -5,4 +5,8 @@
     <string name="playback_close">إغلاق</string>
     <string name="playback_saved_recording">تسجيل محفوظ</string>
     <string name="playback_live_radio">راديو مباشر</string>
+    <string name="playback_alarm_channel">المنبّهات</string>
+    <string name="playback_alarm">منبّه</string>
+    <string name="playback_alarm_at">منبّه: %1$s</string>
+    <string name="playback_alarm_missed">منبّه فائت: %1$s</string>
 </resources>

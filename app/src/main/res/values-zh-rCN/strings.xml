@@ -139,14 +139,14 @@
     <string name="message_converted_to_opus">该电台的音频格式无法按原样保存，因此其录音会转换为 Opus。</string>
     <string name="message_converted_to_aac">该电台的音频格式无法按原样保存，因此其录音会转换为 AAC。</string>
     <string name="message_converted_to_flac">该电台的音频格式无法按原样保存，因此其录音会转换为 FLAC。</string>
-    <string name="message_data_lost_some_history">您的部分历史记录无法读取，已丢失。您的收藏已保留。</string>
-    <string name="message_data_lost_history">您的历史记录无法读取，已丢失。您的收藏已保留。</string>
-    <string name="message_data_lost_some_favourites">您的部分收藏无法读取，已丢失。您的历史记录已保留。</string>
-    <string name="message_data_lost_some_of_both">您的部分收藏和历史记录无法读取，已丢失。其余部分已保留。</string>
-    <string name="message_data_lost_some_favourites_and_history">您的历史记录和部分收藏无法读取，已丢失。</string>
-    <string name="message_data_lost_favourites">您的收藏无法读取，已丢失。您的历史记录已保留。</string>
-    <string name="message_data_lost_favourites_and_some_history">您的收藏和部分历史记录无法读取，已丢失。</string>
-    <string name="message_data_lost_all">您的收藏和历史记录无法读取，已丢失。</string>
+    <string name="message_data_lost_some_history">您的部分历史记录无法读取，已丢失。您的收藏和闹钟已保留。</string>
+    <string name="message_data_lost_history">您的历史记录无法读取，已丢失。您的收藏和闹钟已保留。</string>
+    <string name="message_data_lost_some_favourites">您的部分收藏或闹钟无法读取，已丢失。您的历史记录已保留。</string>
+    <string name="message_data_lost_some_of_both">您的部分收藏或闹钟以及部分历史记录无法读取，已丢失。其余部分已保留。</string>
+    <string name="message_data_lost_some_favourites_and_history">您的历史记录以及部分收藏或闹钟无法读取，已丢失。</string>
+    <string name="message_data_lost_favourites">您的收藏和闹钟无法读取，已丢失。您的历史记录已保留。</string>
+    <string name="message_data_lost_favourites_and_some_history">您的收藏、闹钟和部分历史记录无法读取，已丢失。</string>
+    <string name="message_data_lost_all">您的收藏、闹钟和历史记录无法读取，已丢失。</string>
     <string name="settings_unread">无法读取您的设置</string>
     <string name="message_settings_reset">您的设置无法读取，已重置。</string>
 </resources>

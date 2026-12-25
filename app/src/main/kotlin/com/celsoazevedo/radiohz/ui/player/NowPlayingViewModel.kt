@@ -32,8 +32,8 @@ import kotlinx.coroutines.flow.map
 /**
  * What Now playing shows (docs/features/player.md): what the player has loaded, as [item], or null
  * when nothing is; its status, song, record button, the stream's format, whether the sleep timer is
- * set and whether it counts through pauses; whether the station is a favourite, null while that is
- * not known or for a saved recording. The heart adds and removes through the favourite actions.
+ * set and whether it counts through pauses; and whether the station is a favourite, null while that
+ * is not known or for a saved recording. The heart adds and removes through the favourite actions.
  */
 data class NowPlayingState(
     val item: PlayerItem? = null,

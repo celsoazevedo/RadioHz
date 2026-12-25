@@ -139,14 +139,14 @@
     <string name="message_converted_to_opus">この放送局の音声形式はそのままでは保存できないため、録音はOpusに変換されます。</string>
     <string name="message_converted_to_aac">この放送局の音声形式はそのままでは保存できないため、録音はAACに変換されます。</string>
     <string name="message_converted_to_flac">この放送局の音声形式はそのままでは保存できないため、録音はFLACに変換されます。</string>
-    <string name="message_data_lost_some_history">履歴の一部を読み取れず、失われました。お気に入りは保持されています。</string>
-    <string name="message_data_lost_history">履歴を読み取れず、失われました。お気に入りは保持されています。</string>
-    <string name="message_data_lost_some_favourites">お気に入りの一部を読み取れず、失われました。履歴は保持されています。</string>
-    <string name="message_data_lost_some_of_both">お気に入りと履歴の一部を読み取れず、失われました。残りは保持されています。</string>
-    <string name="message_data_lost_some_favourites_and_history">履歴と、お気に入りの一部を読み取れず、失われました。</string>
-    <string name="message_data_lost_favourites">お気に入りを読み取れず、失われました。履歴は保持されています。</string>
-    <string name="message_data_lost_favourites_and_some_history">お気に入りと、履歴の一部を読み取れず、失われました。</string>
-    <string name="message_data_lost_all">お気に入りと履歴を読み取れず、失われました。</string>
+    <string name="message_data_lost_some_history">履歴の一部を読み取れず、失われました。お気に入りとアラームは保持されています。</string>
+    <string name="message_data_lost_history">履歴を読み取れず、失われました。お気に入りとアラームは保持されています。</string>
+    <string name="message_data_lost_some_favourites">お気に入りまたはアラームの一部を読み取れず、失われました。履歴は保持されています。</string>
+    <string name="message_data_lost_some_of_both">お気に入りまたはアラームの一部と、履歴の一部を読み取れず、失われました。残りは保持されています。</string>
+    <string name="message_data_lost_some_favourites_and_history">履歴と、お気に入りまたはアラームの一部を読み取れず、失われました。</string>
+    <string name="message_data_lost_favourites">お気に入りとアラームを読み取れず、失われました。履歴は保持されています。</string>
+    <string name="message_data_lost_favourites_and_some_history">お気に入り、アラーム、履歴の一部を読み取れず、失われました。</string>
+    <string name="message_data_lost_all">お気に入り、アラーム、履歴を読み取れず、失われました。</string>
     <string name="settings_unread">設定を読み取れませんでした</string>
     <string name="message_settings_reset">設定を読み取れなかったため、初期状態に戻しました。</string>
 </resources>

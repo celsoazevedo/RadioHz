@@ -23,24 +23,31 @@ Links (a station's website, Radio Browser, the source code) open in your browser
 |---|---|
 | Internet access | To reach the services above |
 | Network state | To wait for the network instead of failing, and to tell Wi-Fi apart for the Icecast directory |
-| Keep the device awake | So playback and recording continue with the screen off |
-| Foreground service (media playback) | So the station keeps playing while you use other apps |
+| Keep the device awake | So playback, recording and alarms continue with the screen off |
+| Foreground service (media playback) | So the station keeps playing while you use other apps, and an alarm while it rings |
+| Exact alarms (Android's Alarms & reminders) | To ring your alarms on time |
+| Run at start-up | To set your alarms again after the device restarts |
+| Notifications | To show an alarm as it rings, with Snooze and Stop, and to tell you of a missed one. Asked for only once you save an alarm |
+| Full-screen notifications | To show an alarm over the lock screen as it rings |
+| Vibration | For an alarm you set to vibrate |
 | A permission the app defines for itself | Added by Android's libraries, so that other apps cannot call the app's own receivers |
 
-The app asks for no location, storage, microphone, contacts or notification permission.
+The app asks for no location, storage, microphone or contacts permission.
 
 ## What is stored on the device
 
-In the app's private storage: your settings, favourites, the stations you added and their logos, the names, logos and websites you gave stations, listening history and the songs heard (unless History is switched off), saved station lists and logos, the Icecast directory's list while it is switched on, the list of recordings, and, if the database is ever damaged, one copy of it, kept aside only until the app has read your data back from it.
+In the app's private storage: your settings, favourites, the stations you added and their logos, the names, logos and websites you gave stations, your alarms, listening history and the songs heard (unless History is switched off), saved station lists and logos, the Icecast directory's list while it is switched on, the list of recordings, and, if the database is ever damaged, one copy of it, kept aside only until the app has read your data back from it.
 
-In shared storage: recordings, in `Music/RadioHz` on the device, on an SD card or a USB drive, or in a folder you choose. Other apps, such as file managers and music players, can see them, and they stay when the app is uninstalled. The app refuses a folder from a cloud service, so recordings never leave the device and the storage attached to it. Backups are saved only where you choose, with Export backup. They hold what you tick of your settings, favourites, the stations you added, the names, logos and websites you gave stations, listening history and songs heard, but no recordings.
+The times and choices of your alarms, without their stations, are also kept where the app can read them before you first unlock the device after a restart, so that an alarm rings then too.
+
+In shared storage: recordings, in `Music/RadioHz` on the device, on an SD card or a USB drive, or in a folder you choose. Other apps, such as file managers and music players, can see them, and they stay when the app is uninstalled. The app refuses a folder from a cloud service, so recordings never leave the device and the storage attached to it. Backups are saved only where you choose, with Export backup. They hold what you tick of your settings, favourites, the stations you added, the names, logos and websites you gave stations, your alarms, listening history and songs heard, but no recordings.
 
 Android's cloud backup is off. Moving to a new device with Android's device-to-device transfer copies your settings, the app's database and the logos you chose, but not recordings or other logos.
 
 ## How long it is kept, and how to delete it
 
 - Listening history and songs heard: 3 months, or as long as you choose with Keep history in Settings, or until you delete them in History or Settings. Switching History off stops saving them and keeps what was saved, without deleting it by age, until you delete it.
-- Favourites, the stations you added, the names, logos and websites you gave stations, and settings: until you remove or change them.
+- Favourites, the stations you added, the names, logos and websites you gave stations, alarms, and settings: until you remove or change them.
 - Saved station lists: deleted when not opened for 30 days; Settings › Clear cache deletes them at once, with the logos other than those of your favourites and of the stations you added.
 - Recordings: until you delete them, or, while Recording is on, until they are older than the period you choose with Keep recordings. Backups: until you delete them.
 - Uninstalling the app or clearing its data deletes everything in its private storage. Recordings and backups stay.

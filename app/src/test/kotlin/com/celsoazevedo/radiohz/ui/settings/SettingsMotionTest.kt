@@ -61,6 +61,7 @@ import com.celsoazevedo.radiohz.ui.navigation.Destination
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -262,7 +263,7 @@ abstract class SettingsWalks {
     /** Clear cache: the space used changes in place, and the snackbar says what was cleared. */
     // Tall enough that the snackbar leaves Clear cache clear at every text size, as for a transfer.
     @Test
-    @Config(qualifiers = "+h2400dp")
+    @Config(qualifiers = "+h3000dp")
     fun theCacheSizeChangesInPlace() {
         showSettings()
 
@@ -282,10 +283,11 @@ abstract class SettingsWalks {
     // Tall enough that the snackbar, which comes at the bottom of the window, leaves the row clear
     // at every text size: the page's last rows lie under it once scrolled to.
     @Test
-    @Config(qualifiers = "+h1400dp")
+    @Config(qualifiers = "+h3000dp")
     fun anExportInProgressOpensAndClosesItsLine() {
         lateinit var hold: CompletableDeferred<Unit>
-        val scope = CoroutineScope(SupervisorJob())
+        // Let go, the export ends at once, on this thread: another thread could be frames late.
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         showSettings()
         item("Export backup").performScrollTo()
         val transfers = fromTheTopOf(item("Export backup"))

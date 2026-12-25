@@ -101,6 +101,7 @@ class ExportBackupViewModelTest {
                 BackupType.Favourites,
                 BackupType.OwnStations,
                 BackupType.StationEdits,
+                BackupType.Alarms,
                 BackupType.Settings,
             ),
             graph.backup.lastTypes,

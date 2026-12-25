@@ -18,6 +18,7 @@ import com.celsoazevedo.radiohz.data.model.RecordingLimit
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DecimalStyle
@@ -53,6 +54,9 @@ class TimeFormats(
     /** The time of day: "18:20", or "6:20 pm" with the 12-hour setting. */
     fun time(instant: Instant): String = time.format(instant.atZone(zone))
 
+    /** A time of day on no day in particular, as an alarm's: "06:30", or "6:30 am". */
+    fun time(time: LocalTime): String = this.time.format(time)
+
     /** A day heading: "Today", "Yesterday", "Thu 3 Dec", or "Mon, 29 Dec 2025" in another year. */
     fun day(instant: Instant): String {
         val date = instant.atZone(zone).toLocalDate()
@@ -62,6 +66,9 @@ class TimeFormats(
             else -> (if (date.year == today.year) dayThisYear else dayOtherYear).format(date)
         }
     }
+
+    /** The day by its date, today too: "Thu 3 Dec". */
+    fun date(instant: Instant): String = dayThisYear.format(instant.atZone(zone))
 
     /** A day and a time: "Today, 18:32". */
     fun dayAndTime(instant: Instant): String =

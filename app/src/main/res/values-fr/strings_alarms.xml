@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Alarmes</string>
+    <string name="alarms_set">Définir une alarme</string>
+    <string name="alarms_add">Ajouter une alarme</string>
+    <string name="alarms_edit">Modifier l\'alarme</string>
+    <string name="alarms_empty">Aucune alarme pour l\'instant</string>
+    <string name="alarms_empty_detail">Réveillez-vous avec une station de radio.</string>
+    <string name="alarms_unread">Impossible de charger les alarmes</string>
+    <string name="alarms_next_in">Prochaine alarme dans %1$s</string>
+    <string name="alarms_next_at">Prochaine alarme\u00A0: %1$s</string>
+    <string name="alarms_all_off">Toutes les alarmes sont désactivées</string>
+    <string name="alarms_ringing">Sonne en ce moment</string>
+    <string name="alarms_snoozed">Reportée à %1$s</string>
+    <string name="alarms_switch">Alarme de %1$s</string>
+    <string name="alarms_row_edit">Modifier</string>
+
+    <string name="alarms_weekdays">En semaine</string>
+    <string name="alarms_weekends">Le week-end</string>
+    <string name="alarms_every_day">Tous les jours</string>
+    <string name="alarms_once">Une fois</string>
+    <string name="alarms_once_today">Aujourd\'hui</string>
+    <string name="alarms_once_tomorrow">Demain</string>
+
+    <string name="alarms_alarm">Alarme</string>
+    <string name="alarms_station">Station</string>
+    <string name="alarms_station_for">Station pour %1$s</string>
+    <string name="alarms_choose">Choisir</string>
+    <!-- 'Répéter' as on the ringing-alarm button of French Android clock apps; used for both row
+         and button. -->
+    <string name="alarms_snooze">Répéter</string>
+    <string name="alarms_snooze_limit">Limite de répétitions</string>
+    <string name="alarms_snooze_once">Une fois</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s fois</item>
+        <item quantity="many">%1$s de fois</item>
+        <item quantity="other">%1$s fois</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Aucune limite</string>
+    <string name="alarms_rise">Montée progressive du volume</string>
+    <string name="alarms_rise_off">Désactivée</string>
+    <string name="alarms_play_for">Durée de lecture</string>
+    <string name="alarms_play_until_stopped">Jusqu\'à l\'arrêt</string>
+    <string name="alarms_vibrate">Vibreur</string>
+    <string name="alarms_try">Essayer</string>
+    <string name="alarms_trying">Sonnera dans 1 minute. Vous pouvez éteindre l\'écran.</string>
+    <string name="alarms_rings_in">Sonne dans %1$s</string>
+    <string name="alarms_rings_at">Sonne %1$s</string>
+    <string name="alarms_save">Sauvegarder</string>
+    <string name="alarms_deleted">Alarme supprimée</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s alarme supprimée</item>
+        <item quantity="many">%1$s d\'alarmes supprimées</item>
+        <item quantity="other">%1$s alarmes supprimées</item>
+    </plurals>
+    <string name="alarms_turn_on">Activer</string>
+    <string name="alarms_turn_off">Désactiver</string>
+    <string name="alarms_saved_in">L\'alarme sonnera dans %1$s</string>
+    <string name="alarms_saved_at">Alarme réglée pour %1$s</string>
+    <string name="alarms_results">Résultats de recherche</string>
+    <string name="alarms_search_hint">Recherchez une station.</string>
+
+    <string name="alarms_not_allowed">Les alarmes ne peuvent pas sonner tant que vous ne les autorisez pas.</string>
+    <string name="alarms_allow">Autoriser</string>
+    <string name="alarms_do_not_disturb">Le mode Ne pas déranger coupe les alarmes.</string>
+    <string name="alarms_low_volume">Le volume des alarmes est très faible.</string>
+    <string name="alarms_change_volume">Modifier le volume</string>
+    <string name="alarms_no_notifications">Les notifications sont désactivées\u00A0: les alarmes ne peuvent pas s\'afficher sur l\'écran de verrouillage.</string>
+    <string name="alarms_no_full_screen">Pour afficher les alarmes sur l\'écran de verrouillage, autorisez les notifications en plein écran.</string>
+    <!-- Space before colon, per French typography. -->
+    <string name="alarms_open_settings">Ouvrir les paramètres</string>
+    <string name="alarms_cannot_ring">Vos alarmes ne peuvent pas sonner</string>
+
+    <string name="alarms_allow_title">Autoriser les alarmes</string>
+    <string name="alarms_allow_text">Sans cela, les alarmes ne peuvent pas sonner.\n\nSur l\'écran suivant, activez Autoriser à définir des alarmes et des rappels.</string>
+    <string name="alarms_notifications_title">Autoriser les notifications</string>
+    <string name="alarms_notifications_text">Les notifications permettent de répéter ou d\'arrêter une alarme.</string>
+    <string name="alarms_full_screen_title">Afficher les alarmes sur l\'écran de verrouillage</string>
+    <string name="alarms_full_screen_text">Répétez ou arrêtez une alarme sans déverrouiller.\n\nSur l\'écran suivant, activez Autoriser l\'appli à afficher les notifications en plein écran.</string>
+    <string name="alarms_continue">Continuer</string>
+
+    <string name="alarms_trial">Essai d\'alarme</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Glissez pour arrêter</string>
+    <string name="alarms_let_go">Relâchez pour arrêter</string>
+    <string name="alarms_tap_again">Touchez encore pour arrêter</string>
+    <string name="alarms_keep_listening">Continuer l\'écoute</string>
+    <string name="alarms_could_not_play">Impossible de lire %1$s</string>
+    <string name="alarms_device_sound">Le son d\'alarme est diffusé à la place</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Son alarme de %1$s sera également supprimée.</item>
+        <item quantity="many">Ses alarmes de %1$s seront également supprimées.</item>
+        <item quantity="other">Ses alarmes de %1$s seront également supprimées.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Alarmes</string>
+    <string name="help_alarms">Réveillez-vous avec une station de radio. Pour ajouter une alarme, choisissez Alarmes dans le menu, ou Définir une alarme dans le menu d\'une station.\n\nLes alarmes utilisent le volume des alarmes et sonnent même avec l\'écran éteint. Elles arrêtent la lecture en cours. L\'enregistrement d\'une autre station se termine, et son fichier est conservé. Si la station ne peut pas être lue, le son d\'alarme de cet appareil retentit à la place.\n\nUtilisez Essayer pour tester une alarme.</string>
+    <string name="help_alarms_missed_title">Si une alarme ne sonne pas</string>
+    <string name="help_alarms_missed">Les alarmes ne peuvent pas sonner lorsque l\'appareil est éteint, ou après Forcer l\'arrêt tant que vous n\'avez pas rouvert RadioHz. Après un redémarrage, les alarmes utilisent le son d\'alarme de cet appareil tant que vous ne l\'avez pas déverrouillé.\n\nCertains appareils arrêtent les applications pour économiser la batterie. Si les alarmes sont en retard ou ne sonnent pas, cherchez RadioHz dans les paramètres de l\'appareil\u00A0:\n\nSamsung\u00A0: dans Batterie, ajoutez-la aux Applications jamais en veille.\n\nXiaomi\u00A0: dans Applications, activez Démarrage automatique et réglez Économiseur de batterie sur Aucune restriction.\n\nHuawei\u00A0: dans Batterie, Lancement d\'application, gérez-la manuellement et activez les trois options.\n\nOnePlus et Oppo\u00A0: dans Batterie, autorisez le lancement automatique et l\'activité en arrière-plan.</string>
+</resources>

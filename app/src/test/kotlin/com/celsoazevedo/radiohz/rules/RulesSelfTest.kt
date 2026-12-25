@@ -192,6 +192,16 @@ class RulesSelfTest {
             NetworkRouteRuleTest.forbiddenRoutes(NetworkRouteRuleTest.FACTORY, code).size,
         )
 
+        // The phone's own alarm sound plays with MediaPlayer, given only what the phone opened.
+        val phoneSound = { line: String ->
+            NetworkRouteRuleTest.forbiddenRoutes(NetworkRouteRuleTest.PHONE_SOUND, line).size
+        }
+        assertEquals(0, phoneSound("val p = MediaPlayer()"))
+        assertEquals(0, phoneSound("p.setDataSource(checkNotNull(opened))"))
+        assertEquals(1, phoneSound("p.setDataSource(context, sound)"))
+        assertEquals(1, phoneSound("val p = MediaPlayer.create(context, sound)"))
+        assertEquals(1, phoneSound("val c = java.net.Socket(host, 80)"))
+
         // Java's NIO channels open sockets of their own, outside OkHttp.
         val channels =
             listOf(

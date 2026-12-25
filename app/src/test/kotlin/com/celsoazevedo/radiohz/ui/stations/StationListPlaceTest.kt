@@ -127,7 +127,7 @@ class StationListPlaceTest {
         lateinit var items: LazyPagingItems<Station>
         compose.showComponents {
             items = model.stations.collectAsLazyPagingItems()
-            PagedStations(items, emptySet(), null, onEdit = {}, state = grid)
+            PagedStations(items, emptySet(), null, onEdit = {}, onSetAlarm = {}, state = grid)
         }
         compose.waitUntil(TIMEOUT) { rowsShown().isNotEmpty() }
         compose.mainClock.autoAdvance = false
@@ -179,7 +179,13 @@ class StationListPlaceTest {
     fun aRowNotLoadedYetHoldsTheHeightOfARowAndIsNotRead() {
         val rows = rowsAfterPlaceholders(listOf(usualRow(1)), before = 2)
         compose.showComponents {
-            PagedStations(rows.collectAsLazyPagingItems(), emptySet(), null, onEdit = {})
+            PagedStations(
+                rows.collectAsLazyPagingItems(),
+                emptySet(),
+                null,
+                onEdit = {},
+                onSetAlarm = {},
+            )
         }
         compose.waitUntil(TIMEOUT) { rowsShown().isNotEmpty() }
 

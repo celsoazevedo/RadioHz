@@ -31,7 +31,7 @@
     <string name="undo">ביטול</string>
     <string name="edit_station">עריכת תחנה</string>
     <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
-    <string name="edited_radio_browser_none">Radio Browser: אין</string>
+    <string name="edited_radio_browser_none">&#x2066;Radio Browser&#x2069;: אין</string>
     <string name="edited_icecast_value">ספריית Icecast: %1$s</string>
     <string name="edited_icecast_none">ספריית Icecast: אין</string>
     <string name="remove_favourite_title">להסיר מהמועדפים?</string>
@@ -150,14 +150,14 @@
     <string name="message_converted_to_opus">לא ניתן לשמור את פורמט האודיו של התחנה הזו כמות שהוא, ולכן ההקלטות שלה מומרות ל-Opus.</string>
     <string name="message_converted_to_aac">לא ניתן לשמור את פורמט האודיו של התחנה הזו כמות שהוא, ולכן ההקלטות שלה מומרות ל-AAC.</string>
     <string name="message_converted_to_flac">לא ניתן לשמור את פורמט האודיו של התחנה הזו כמות שהוא, ולכן ההקלטות שלה מומרות ל-FLAC.</string>
-    <string name="message_data_lost_some_history">חלק מההיסטוריה שלך לא ניתן לקריאה ואבד. המועדפים שלך נשמרו.</string>
-    <string name="message_data_lost_history">ההיסטוריה שלך לא ניתנה לקריאה ואבדה. המועדפים שלך נשמרו.</string>
-    <string name="message_data_lost_some_favourites">חלק מהמועדפים שלך לא ניתנו לקריאה ואבדו. ההיסטוריה שלך נשמרה.</string>
-    <string name="message_data_lost_some_of_both">חלק מהמועדפים וההיסטוריה שלך לא ניתנו לקריאה ואבדו. השאר נשמר.</string>
-    <string name="message_data_lost_some_favourites_and_history">ההיסטוריה שלך וחלק מהמועדפים שלך לא ניתנו לקריאה ואבדו.</string>
-    <string name="message_data_lost_favourites">המועדפים שלך לא ניתנו לקריאה ואבדו. ההיסטוריה שלך נשמרה.</string>
-    <string name="message_data_lost_favourites_and_some_history">המועדפים שלך וחלק מההיסטוריה שלך לא ניתנו לקריאה ואבדו.</string>
-    <string name="message_data_lost_all">המועדפים וההיסטוריה שלך לא ניתנו לקריאה ואבדו.</string>
+    <string name="message_data_lost_some_history">חלק מההיסטוריה שלך לא ניתן לקריאה ואבד. המועדפים והשעונים המעוררים שלך נשמרו.</string>
+    <string name="message_data_lost_history">ההיסטוריה שלך לא ניתנה לקריאה ואבדה. המועדפים והשעונים המעוררים שלך נשמרו.</string>
+    <string name="message_data_lost_some_favourites">חלק מהמועדפים או מהשעונים המעוררים שלך לא ניתנו לקריאה ואבדו. ההיסטוריה שלך נשמרה.</string>
+    <string name="message_data_lost_some_of_both">חלק מהמועדפים או מהשעונים המעוררים שלך וחלק מההיסטוריה שלך לא ניתנו לקריאה ואבדו. השאר נשמר.</string>
+    <string name="message_data_lost_some_favourites_and_history">ההיסטוריה שלך וחלק מהמועדפים או מהשעונים המעוררים שלך לא ניתנו לקריאה ואבדו.</string>
+    <string name="message_data_lost_favourites">המועדפים והשעונים המעוררים שלך לא ניתנו לקריאה ואבדו. ההיסטוריה שלך נשמרה.</string>
+    <string name="message_data_lost_favourites_and_some_history">המועדפים שלך, השעונים המעוררים שלך וחלק מההיסטוריה שלך לא ניתנו לקריאה ואבדו.</string>
+    <string name="message_data_lost_all">המועדפים, השעונים המעוררים וההיסטוריה שלך לא ניתנו לקריאה ואבדו.</string>
     <string name="settings_unread">לא ניתן לקרוא את ההגדרות שלך</string>
     <string name="message_settings_reset">לא ניתן היה לקרוא את ההגדרות שלך, והן אופסו.</string>
 </resources>

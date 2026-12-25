@@ -144,14 +144,14 @@
     <string name="message_converted_to_opus">Bu istasyonun ses biçimi olduğu gibi kaydedilemez, bu nedenle kayıtları Opus\'a dönüştürülür.</string>
     <string name="message_converted_to_aac">Bu istasyonun ses biçimi olduğu gibi kaydedilemez, bu nedenle kayıtları AAC\'ye dönüştürülür.</string>
     <string name="message_converted_to_flac">Bu istasyonun ses biçimi olduğu gibi kaydedilemez, bu nedenle kayıtları FLAC\'a dönüştürülür.</string>
-    <string name="message_data_lost_some_history">Geçmişinizin bir kısmı okunamadı ve kayboldu. Favorileriniz korundu.</string>
-    <string name="message_data_lost_history">Geçmişiniz okunamadı ve kayboldu. Favorileriniz korundu.</string>
-    <string name="message_data_lost_some_favourites">Favorilerinizin bir kısmı okunamadı ve kayboldu. Geçmişiniz korundu.</string>
-    <string name="message_data_lost_some_of_both">Favorilerinizin ve geçmişinizin bir kısmı okunamadı ve kayboldu. Geri kalanı korundu.</string>
-    <string name="message_data_lost_some_favourites_and_history">Geçmişiniz ve favorilerinizin bir kısmı okunamadı ve kayboldu.</string>
-    <string name="message_data_lost_favourites">Favorileriniz okunamadı ve kayboldu. Geçmişiniz korundu.</string>
-    <string name="message_data_lost_favourites_and_some_history">Favorileriniz ve geçmişinizin bir kısmı okunamadı ve kayboldu.</string>
-    <string name="message_data_lost_all">Favorileriniz ve geçmişiniz okunamadı ve kayboldu.</string>
+    <string name="message_data_lost_some_history">Geçmişinizin bir kısmı okunamadı ve kayboldu. Favorileriniz ve alarmlarınız korundu.</string>
+    <string name="message_data_lost_history">Geçmişiniz okunamadı ve kayboldu. Favorileriniz ve alarmlarınız korundu.</string>
+    <string name="message_data_lost_some_favourites">Favorilerinizin veya alarmlarınızın bir kısmı okunamadı ve kayboldu. Geçmişiniz korundu.</string>
+    <string name="message_data_lost_some_of_both">Favorilerinizin veya alarmlarınızın bir kısmı ile geçmişinizin bir kısmı okunamadı ve kayboldu. Geri kalanı korundu.</string>
+    <string name="message_data_lost_some_favourites_and_history">Geçmişiniz ile favorilerinizin veya alarmlarınızın bir kısmı okunamadı ve kayboldu.</string>
+    <string name="message_data_lost_favourites">Favorileriniz ve alarmlarınız okunamadı ve kayboldu. Geçmişiniz korundu.</string>
+    <string name="message_data_lost_favourites_and_some_history">Favorileriniz, alarmlarınız ve geçmişinizin bir kısmı okunamadı ve kayboldu.</string>
+    <string name="message_data_lost_all">Favorileriniz, alarmlarınız ve geçmişiniz okunamadı ve kayboldu.</string>
     <string name="settings_unread">Ayarlarınız okunamadı</string>
     <string name="message_settings_reset">Ayarlarınız okunamadı ve sıfırlandı.</string>
 </resources>

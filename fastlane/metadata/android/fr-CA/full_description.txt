@@ -5,6 +5,7 @@ RadioHz diffuse des stations de radio web de radio-browser.info, un répertoire 
 - Historique de ce que vous avez écouté et des morceaux entendus.
 - Enregistrement, au format propre à la station ou converti dans un autre format.
 - Minuterie.
+- Alarmes pour vous réveiller avec une station.
 - Ajoutez vos propres stations, conservées sur l'appareil.
 - Stations facultatives du répertoire Icecast.
 - Thèmes de couleur, clair et sombre.

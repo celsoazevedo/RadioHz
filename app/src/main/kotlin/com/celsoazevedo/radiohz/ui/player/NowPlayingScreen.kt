@@ -144,7 +144,7 @@ fun NowPlayingScreen(
     }
     // Above the layouts, as the sleep timer's open state, so that its choices stay as they are
     // when the window changes from one layout to another.
-    SleepTimerSheetWhenOpen(state, model, sleepTimerOpen)
+    SleepTimerSheetWhenOpen(state, model, navigator, sleepTimerOpen)
 }
 
 /**
@@ -172,7 +172,11 @@ fun NowPlayingPaneContent(model: NowPlayingViewModel, navigator: Navigator) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
-            PlayerMenu(current.item, menuOpen, navigator)
+            PlayerMenu(
+                current.item,
+                menuOpen,
+                navigator,
+            )
         }
         ForWhatIsLoaded(current, Modifier.fillMaxSize()) { shown ->
             val item = shown.item
@@ -204,7 +208,7 @@ fun NowPlayingPaneContent(model: NowPlayingViewModel, navigator: Navigator) {
             }
         }
     }
-    SleepTimerSheetWhenOpen(current, model, sleepTimerOpen)
+    SleepTimerSheetWhenOpen(current, model, navigator, sleepTimerOpen)
 }
 
 /**
@@ -363,7 +367,12 @@ private fun TwoColumnPlayer(parts: PlayerParts, navigator: Navigator, modifier: 
                 Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                 // As low as its buttons, to leave the short window's height to the rest.
                 top = {
-                    TopBar(parts.item, parts.menuOpen, navigator, height = 48.dp)
+                    TopBar(
+                        parts.item,
+                        parts.menuOpen,
+                        navigator,
+                        height = 48.dp,
+                    )
                 },
             ) {
                 Column(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 16.dp)) {

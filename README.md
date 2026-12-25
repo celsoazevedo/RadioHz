@@ -16,6 +16,7 @@ Main points:
 - **History** of the stations you listened to, and of the songs you heard when the station sends them.
 - **Recording.** Save your streams: in the station's own format with no loss of quality (MP3, AAC, Opus, Vorbis or FLAC), or converted to the format you prefer (Opus, AAC or FLAC). Recordings are saved to `Music/RadioHz` on the device or to a folder on an SD card/external storage.
 - **Sleep timer**, in case you fall asleep.
+- **Alarms**, to wake up to a station.
 - **Add your own stations** locally, in case they're not on the directory.
 - **Local first**: stations and lists are kept on the device, so they still play if a station leaves the directory, or if Radio Browser or the Icecast directory is offline.
 - **Export and import** of your data.

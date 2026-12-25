@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.playback.PlayerMessage
@@ -26,6 +27,7 @@ import com.celsoazevedo.radiohz.testing.assertNoWordBroken
 import com.celsoazevedo.radiohz.testing.screenReaderOn
 import com.celsoazevedo.radiohz.testing.serviceReadingOrder
 import java.util.Locale
+import kotlinx.coroutines.flow.update
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -116,6 +118,22 @@ class FrameAccessibilityTest {
         assertTrue("$items fit the rail $rail", items.last().bottom <= rail.bottom)
         compose.assertNoWordBroken()
         compose.assertNoTextCutOff()
+        compose.assertAccessible()
+    }
+
+    /** With the Alarms tab the four do not fit: the rail scrolls to the last. */
+    @Test
+    @Config(qualifiers = "en-rGB-w800dp-h360dp-xhdpi", fontScale = 2f)
+    fun onAShortWindowAtLargeTextTheRailScrollsToItsLastItem() {
+        graph.settings.settings.update { it.copy(alarmsTab = true) }
+        showPaused()
+        val rail = compose.onNodeWithTag(FrameTags.RAIL).fetchSemanticsNode().boundsInRoot
+
+        val alarms = tab("Alarms", FrameTags.RAIL).performScrollTo().fetchSemanticsNode()
+
+        val height = alarms.size.height.toFloat()
+        assertEquals("$alarms in $rail", height, alarms.boundsInRoot.height, 1f)
+        assertTrue("$alarms in $rail", alarms.boundsInRoot.bottom <= rail.bottom)
         compose.assertAccessible()
     }
 

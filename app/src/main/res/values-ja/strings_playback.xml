@@ -4,4 +4,8 @@
     <string name="playback_close">閉じる</string>
     <string name="playback_saved_recording">保存した録音</string>
     <string name="playback_live_radio">ライブ放送</string>
+    <string name="playback_alarm_channel">アラーム</string>
+    <string name="playback_alarm">アラーム</string>
+    <string name="playback_alarm_at">アラーム: %1$s</string>
+    <string name="playback_alarm_missed">鳴らせなかったアラーム: %1$s</string>
 </resources>

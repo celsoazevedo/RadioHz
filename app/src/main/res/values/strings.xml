@@ -309,16 +309,17 @@
     <string name="message_converted_to_flac">This station\'s audio format cannot be saved as it is, so its recordings are converted to FLAC.</string>
     <!-- Shown once in a snackbar after the app's stored data was found damaged beyond repair,
          replaced by an empty store, and what could be read of it copied back: each says what
-         could not be read and what was kept. "Favourites" counts the stations the user added.
+         could not be read and what was kept. "Favourites" counts the stations the user added;
+         "favourites or alarms" is said when either lost some, as the app does not tell which.
          "History" is the History tab: listening, tracks and the list of recordings. -->
-    <string name="message_data_lost_some_history">Some of your history could not be read and was lost. Your favourites were kept.</string>
-    <string name="message_data_lost_history">Your history could not be read and was lost. Your favourites were kept.</string>
-    <string name="message_data_lost_some_favourites">Some of your favourites could not be read and were lost. Your history was kept.</string>
-    <string name="message_data_lost_some_of_both">Some of your favourites and history could not be read and were lost. The rest was kept.</string>
-    <string name="message_data_lost_some_favourites_and_history">Your history and some of your favourites could not be read and were lost.</string>
-    <string name="message_data_lost_favourites">Your favourites could not be read and were lost. Your history was kept.</string>
-    <string name="message_data_lost_favourites_and_some_history">Your favourites and some of your history could not be read and were lost.</string>
-    <string name="message_data_lost_all">Your favourites and history could not be read and were lost.</string>
+    <string name="message_data_lost_some_history">Some of your history could not be read and was lost. Your favourites and alarms were kept.</string>
+    <string name="message_data_lost_history">Your history could not be read and was lost. Your favourites and alarms were kept.</string>
+    <string name="message_data_lost_some_favourites">Some of your favourites or alarms could not be read and were lost. Your history was kept.</string>
+    <string name="message_data_lost_some_of_both">Some of your favourites or alarms and some of your history could not be read and were lost. The rest was kept.</string>
+    <string name="message_data_lost_some_favourites_and_history">Your history and some of your favourites or alarms could not be read and were lost.</string>
+    <string name="message_data_lost_favourites">Your favourites and alarms could not be read and were lost. Your history was kept.</string>
+    <string name="message_data_lost_favourites_and_some_history">Your favourites, your alarms and some of your history could not be read and were lost.</string>
+    <string name="message_data_lost_all">Your favourites, alarms and history could not be read and were lost.</string>
     <!-- Shown in place of the app, with Retry, when its settings could not be read from the
          device's storage. -->
     <string name="settings_unread">Could not read your settings</string>

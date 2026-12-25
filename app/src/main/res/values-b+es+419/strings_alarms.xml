@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Alarmas</string>
+    <string name="alarms_set">Programar alarma</string>
+    <string name="alarms_add">Agregar alarma</string>
+    <string name="alarms_edit">Editar alarma</string>
+    <string name="alarms_empty">Aún no hay alarmas</string>
+    <string name="alarms_empty_detail">Despierte con una estación de radio.</string>
+    <string name="alarms_unread">No se pudieron cargar las alarmas</string>
+    <string name="alarms_next_in">Próxima alarma en %1$s</string>
+    <string name="alarms_next_at">Próxima alarma: %1$s</string>
+    <string name="alarms_all_off">Todas las alarmas están desactivadas</string>
+    <string name="alarms_ringing">Sonando ahora</string>
+    <string name="alarms_snoozed">Pospuesta hasta las %1$s</string>
+    <string name="alarms_switch">Alarma a las %1$s</string>
+    <string name="alarms_row_edit">Editar</string>
+
+    <string name="alarms_weekdays">Entre semana</string>
+    <string name="alarms_weekends">Fines de semana</string>
+    <string name="alarms_every_day">Todos los días</string>
+    <string name="alarms_once">Una vez</string>
+    <string name="alarms_once_today">Hoy</string>
+    <string name="alarms_once_tomorrow">Mañana</string>
+
+    <string name="alarms_alarm">Alarma</string>
+    <string name="alarms_station">Estación</string>
+    <string name="alarms_station_for">Estación para las %1$s</string>
+    <string name="alarms_choose">Elegir</string>
+    <string name="alarms_snooze">Posponer</string>
+    <string name="alarms_snooze_limit">Límite de aplazamientos</string>
+    <string name="alarms_snooze_once">Una vez</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s vez</item>
+        <item quantity="many">%1$s de veces</item>
+        <item quantity="other">%1$s veces</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Sin límite</string>
+    <string name="alarms_rise">El volumen sube durante</string>
+    <string name="alarms_rise_off">Desactivado</string>
+    <string name="alarms_play_for">Reproducir durante</string>
+    <string name="alarms_play_until_stopped">Hasta que la detenga</string>
+    <string name="alarms_vibrate">Vibrar</string>
+    <string name="alarms_try">Probar</string>
+    <string name="alarms_trying">Sonará en 1 minuto. Puede apagar la pantalla.</string>
+    <string name="alarms_rings_in">Sonará en %1$s</string>
+    <string name="alarms_rings_at">Sonará el %1$s</string>
+    <string name="alarms_save">Guardar</string>
+    <string name="alarms_deleted">Alarma eliminada</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">Se eliminó %1$s alarma</item>
+        <item quantity="many">Se eliminaron %1$s de alarmas</item>
+        <item quantity="other">Se eliminaron %1$s alarmas</item>
+    </plurals>
+    <string name="alarms_turn_on">Activar</string>
+    <string name="alarms_turn_off">Desactivar</string>
+    <string name="alarms_saved_in">La alarma sonará en %1$s</string>
+    <string name="alarms_saved_at">Alarma programada para el %1$s</string>
+    <string name="alarms_results">Resultados de la búsqueda</string>
+    <string name="alarms_search_hint">Busque una estación.</string>
+
+    <string name="alarms_not_allowed">Las alarmas no pueden sonar hasta que las permita.</string>
+    <string name="alarms_allow">Permitir</string>
+    <string name="alarms_do_not_disturb">El modo No interrumpir está silenciando las alarmas.</string>
+    <string name="alarms_low_volume">El volumen de alarma está muy bajo.</string>
+    <string name="alarms_change_volume">Cambiar volumen</string>
+    <string name="alarms_no_notifications">Las notificaciones están desactivadas, por lo que las alarmas no pueden mostrarse en la pantalla de bloqueo.</string>
+    <string name="alarms_no_full_screen">Para mostrar las alarmas en la pantalla de bloqueo, permita las notificaciones de pantalla completa.</string>
+    <string name="alarms_open_settings">Abrir configuración</string>
+    <string name="alarms_cannot_ring">Sus alarmas no pueden sonar</string>
+
+    <string name="alarms_allow_title">Permitir alarmas</string>
+    <string name="alarms_allow_text">Sin esto, las alarmas no pueden sonar.\n\nEn la siguiente pantalla, active Permitir configuración de alarmas y recordatorios.</string>
+    <string name="alarms_notifications_title">Permitir notificaciones</string>
+    <string name="alarms_notifications_text">Las notificaciones permiten posponer o detener una alarma.</string>
+    <string name="alarms_full_screen_title">Mostrar alarmas en la pantalla de bloqueo</string>
+    <string name="alarms_full_screen_text">Posponga o detenga una alarma sin desbloquear el dispositivo.\n\nEn la siguiente pantalla, active Permitir notificaciones de pantalla completa de esta app.</string>
+    <string name="alarms_continue">Continuar</string>
+
+    <string name="alarms_trial">Alarma de prueba</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Deslice para detener</string>
+    <string name="alarms_let_go">Suelte para detener</string>
+    <string name="alarms_tap_again">Toque de nuevo para detener</string>
+    <string name="alarms_keep_listening">Seguir escuchando</string>
+    <string name="alarms_could_not_play">No se pudo reproducir %1$s</string>
+    <string name="alarms_device_sound">En su lugar está sonando el sonido de alarma</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Su alarma de las %1$s también se eliminará.</item>
+        <item quantity="many">Sus alarmas de las %1$s también se eliminarán.</item>
+        <item quantity="other">Sus alarmas de las %1$s también se eliminarán.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Alarmas</string>
+    <string name="help_alarms">Despierte con una estación de radio. Para agregar una alarma, elija Alarmas en el menú, o Programar alarma en el menú de una estación.\n\nLas alarmas usan el volumen de alarma y suenan incluso con la pantalla apagada. Detienen lo que se esté reproduciendo. La grabación de otra estación termina y su archivo se conserva. Si la estación no se reproduce, suena en su lugar el sonido de alarma de este dispositivo.\n\nUse Probar para verificar una alarma.</string>
+    <string name="help_alarms_missed_title">Si una alarma no suena</string>
+    <string name="help_alarms_missed">Las alarmas no pueden sonar con el dispositivo apagado, ni después de usar Forzar detención hasta que vuelva a abrir RadioHz. Después de un reinicio, las alarmas usan el sonido de alarma de este dispositivo hasta que lo desbloquee.\n\nAlgunos dispositivos detienen las aplicaciones para ahorrar energía. Si las alarmas se retrasan o no suenan, busque RadioHz en la configuración del dispositivo:\n\nSamsung: en Batería, agréguela a Aplicaciones sin autosuspensión.\n\nXiaomi: en Aplicaciones, active Inicio automático y configure Ahorro de batería como Sin restricciones.\n\nHuawei: en Batería, Inicio de aplicaciones, adminístrela manualmente y active los tres interruptores.\n\nOnePlus y Oppo: en Batería, permita el inicio automático y la actividad en segundo plano.</string>
+</resources>

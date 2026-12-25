@@ -45,7 +45,7 @@ Straight apostrophes (') and quotation marks (") only, everywhere in the reposit
 
 - The middle dot (·, U+00B7) separates parts of a line in the app ([Text in the app](#text-in-the-app)). In the Arabic script, Arabic and Persian, where it reads as the zero, "٠", the bullet (•, U+2022) does instead, in code (`separator`) and in the translations.
 - The single right-pointing angle quotation mark (›, U+203A), with a space on each side, joins the steps of a path to a page in documents and in the app: "Settings › Clear cache", "History › Tracks". It is not a quotation mark here. In a right-to-left translation it is the left-pointing mark (‹, U+2039), which points the reading way there, set between the left-to-right isolate and its pop (`&#x2066;‹&#x2069;`), so that it shows as written: the mark is one Unicode mirrors in right-to-left text, but not every font has the mirrored form, and without the isolate it was shown pointing back.
-- Latin text in a right-to-left translation that ends in marks, such as "http://", is set between the left-to-right isolate and its pop (`&#x2066;http://&#x2069;`); otherwise its marks take the sentence's direction and show before its letters, "//:http". A Latin word alone, "Icecast", needs none.
+- Latin text in a right-to-left translation that ends in marks, such as "http://", is set between the left-to-right isolate and its pop (`&#x2066;http://&#x2069;`); otherwise its marks take the sentence's direction and show before its letters, "//:http". A Latin word alone, "Icecast", needs none, unless it starts a paragraph: there it is set between them too (`&#x2066;Samsung&#x2069;`), since a paragraph takes the direction of its first letter outside them.
 - A number typed into a translation is in the digits the app formats numbers in for that language: Arabic-Indic in Arabic ("٦ أشهر"), extended Arabic-Indic in Persian ("۶ ماه"), Western in the others. In Arabic of Morocco, Algeria and Tunisia, whose numbers Android formats in Western digits, those typed in stay Arabic-Indic. `RightToLeftTranslationRuleTest` holds these three rules and the bullet.
 
 ## Text in the app
@@ -150,6 +150,11 @@ The words the app uses, and what they mean. Use these and no others for the same
 | Recording options | The page of the choices about how recordings are kept and saved: Keep recordings, Save recordings to, Recording limit, Recording format, Converted format, Bitrate | Opened from Settings' Recording group |
 | Recording limit | The longest one recording runs before it stops by itself, keeping its file: 6, 12, 24 or 48 hours, or No limit | Counts recorded audio, not pauses. "Recording stopped after 6 hours." when it is reached |
 | Sleep timer | Stops playback and recording after a set time, or at a time of day | Its sheet sets it "After" a length or "At a time", and "Turn off" turns it off |
+| Alarm | Plays a station at a time the user sets, once or on chosen days | "Set alarm" on a station, "Add alarm" and "Edit alarm" for its time. Not "wake-up", "timer" or "schedule" |
+| Snooze | To stop a ringing alarm for some minutes, after which it rings again; also how long that is | "Snoozed until 07:10" |
+| Snooze limit | How many times one ring can be snoozed: once, 3 or 5 times, or No limit | Not "maximum snoozes" |
+| Alarm defaults | The page of what a new alarm starts with: Snooze, Snooze limit, Volume rises over, Play for, Vibrate | Opened from Settings' Alarms group |
+| Alarm sound | The device's own alarm sound, which rings when the station cannot | "this device's alarm sound" |
 | Theme | One of the nine colour sets | The Appearance heading is "Colour" |
 | Wallpaper colours | The device's own colours, from its wallpaper, used instead of a theme (Android 12 and later) | A switch over the themes: "Use your device's colours instead" |
 | Mode | System, Light or Dark | |

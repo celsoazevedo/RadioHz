@@ -29,6 +29,11 @@
     <string name="playback_keep_trying_until_stopped">עד לעצירה ידנית</string>
     <string name="playback_keep_trying_until_stopped_detail">לאחר 2 דקות, הניסיונות נמשכים רק כשהמכשיר ער, כדי לחסוך בסוללה.</string>
     <string name="settings_start_page">דף הפתיחה</string>
+    <string name="settings_alarms_note">במצב כבוי, השעונים המעוררים שלך נשמרים אבל לא מצלצלים.</string>
+    <string name="settings_alarms_tab">לשונית שעונים מעוררים</string>
+    <string name="settings_alarms_tab_note">במצב כבוי, אפשר לפתוח את שעונים מעוררים מהתפריט.</string>
+    <string name="settings_alarm_defaults">ברירות מחדל לשעון מעורר</string>
+    <string name="settings_alarm_defaults_summary">הגדרות התחלתיות לשעונים מעוררים חדשים</string>
     <string name="settings_start_page_automatic">אוטומטי · %1$s</string>
     <string name="start_page_automatic">אוטומטי</string>
     <string name="start_page_automatic_detail">מועדפים אם יש לך, אחרת תחנות</string>
@@ -74,9 +79,15 @@
     <string name="backup_type_own_stations">תחנות שהוספת</string>
     <string name="backup_type_station_edits">עריכות תחנות</string>
     <string name="backup_type_station_edits_detail">שמות, לוגואים ואתרים ששינית</string>
+    <string name="backup_type_alarms">שעונים מעוררים</string>
     <string name="backup_type_history">היסטוריית האזנה</string>
     <string name="backup_type_tracks">רצועות</string>
     <string name="backup_type_settings">הגדרות</string>
+    <plurals name="backup_alarms">
+        <item quantity="one">שעון מעורר אחד</item>
+        <item quantity="two">שני שעונים מעוררים</item>
+        <item quantity="other">%1$s שעונים מעוררים</item>
+    </plurals>
     <plurals name="backup_history_items">
         <item quantity="one">פריט אחד</item>
         <item quantity="two">שני פריטים</item>
@@ -180,7 +191,7 @@
     <string name="help_not_recordable_title">תחנות שלא ניתן להקליט</string>
     <string name="help_not_recordable">ניתן להקליט את רוב התחנות. מעטות משתמשות בפורמט שהמכשיר הזה אינו יכול לטפל בו, ו\"מתנגן עכשיו\" מציין זאת.</string>
     <string name="help_backup_title">גיבויים</string>
-    <string name="help_backup">הגדרות &#x2066;‹&#x2069; ייצוא גיבוי שומר את המועדפים, התחנות שהוספת, ההיסטוריה וההגדרות שלך בקובץ. יש להשתמש בייבוא גיבוי, במכשיר הזה או במכשיר חדש, כדי להחזיר אותם. ההקלטות אינן נכללות.</string>
+    <string name="help_backup">הגדרות &#x2066;‹&#x2069; ייצוא גיבוי שומר את המועדפים, התחנות שהוספת, השעונים המעוררים, ההיסטוריה וההגדרות שלך בקובץ. יש להשתמש בייבוא גיבוי, במכשיר הזה או במכשיר חדש, כדי להחזיר אותם. ההקלטות אינן נכללות.</string>
     <string name="help_exit_title">יציאה</string>
     <string name="help_exit">יציאה, בתפריט, עוצרת את הרדיו ואת כל הקלטה, וסוגרת את האפליקציה. אם יוצאים מהאפליקציה בכל דרך אחרת, הרדיו ממשיך להתנגן.</string>
 

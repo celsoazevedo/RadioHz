@@ -227,7 +227,8 @@ class PagedListResetRuleTest {
 
         /**
          * The pages whose own list is paged, which a whole-app test reaches when it names them.
-         * Stations, the start page, shows its paged list only for a search ([SEARCH]).
+         * Stations, the start page, shows its paged list only for a search ([SEARCH]), and the
+         * pages of alarms only in their sheet of stations, whose tests have the reset by reading.
          */
         val PAGED_PAGES = setOf("History", "StationList", "Session")
 

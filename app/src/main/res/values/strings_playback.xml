@@ -13,4 +13,15 @@
          station plays before its song is known, when neither the station's place nor its format
          and bitrate are known. -->
     <string name="playback_live_radio">Live radio</string>
+    <!-- The name of the alarms' notification channel, shown in Android's notification settings for
+         the app. -->
+    <string name="playback_alarm_channel">Alarms</string>
+    <!-- The title of the notification of an alarm about to ring. -->
+    <string name="playback_alarm">Alarm</string>
+    <!-- The title of the notification of the alarm ringing. %1$s: the alarm's time, for example
+         "07:00". -->
+    <string name="playback_alarm_at">Alarm: %1$s</string>
+    <!-- The title of the notification of an alarm that could not ring, as when the device was off.
+         %1$s: the alarm's time, for example "07:00". -->
+    <string name="playback_alarm_missed">Missed alarm: %1$s</string>
 </resources>

@@ -31,7 +31,7 @@
     <string name="undo">واگرد</string>
     <string name="edit_station">ویرایش ایستگاه</string>
     <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
-    <string name="edited_radio_browser_none">Radio Browser: ندارد</string>
+    <string name="edited_radio_browser_none">&#x2066;Radio Browser&#x2069;: ندارد</string>
     <string name="edited_icecast_value">فهرست Icecast: %1$s</string>
     <string name="edited_icecast_none">فهرست Icecast: ندارد</string>
     <string name="remove_favourite_title">از علاقه‌مندی‌ها حذف شود؟</string>
@@ -145,14 +145,14 @@
     <string name="message_converted_to_opus">قالب صدای این ایستگاه را نمی‌توان همان‌طور که هست ذخیره کرد، بنابراین ضبط‌های آن به Opus تبدیل می‌شوند.</string>
     <string name="message_converted_to_aac">قالب صدای این ایستگاه را نمی‌توان همان‌طور که هست ذخیره کرد، بنابراین ضبط‌های آن به AAC تبدیل می‌شوند.</string>
     <string name="message_converted_to_flac">قالب صدای این ایستگاه را نمی‌توان همان‌طور که هست ذخیره کرد، بنابراین ضبط‌های آن به FLAC تبدیل می‌شوند.</string>
-    <string name="message_data_lost_some_history">بخشی از سابقه شما خوانده نشد و از بین رفت. علاقه‌مندی‌های شما حفظ شد.</string>
-    <string name="message_data_lost_history">سابقه شما خوانده نشد و از بین رفت. علاقه‌مندی‌های شما حفظ شد.</string>
-    <string name="message_data_lost_some_favourites">بخشی از علاقه‌مندی‌های شما خوانده نشد و از بین رفت. سابقه شما حفظ شد.</string>
-    <string name="message_data_lost_some_of_both">بخشی از علاقه‌مندی‌ها و سابقه شما خوانده نشد و از بین رفت. بقیه حفظ شد.</string>
-    <string name="message_data_lost_some_favourites_and_history">سابقه شما و بخشی از علاقه‌مندی‌هایتان خوانده نشد و از بین رفت.</string>
-    <string name="message_data_lost_favourites">علاقه‌مندی‌های شما خوانده نشد و از بین رفت. سابقه شما حفظ شد.</string>
-    <string name="message_data_lost_favourites_and_some_history">علاقه‌مندی‌های شما و بخشی از سابقه‌تان خوانده نشد و از بین رفت.</string>
-    <string name="message_data_lost_all">علاقه‌مندی‌ها و سابقه شما خوانده نشد و از بین رفت.</string>
+    <string name="message_data_lost_some_history">بخشی از سابقه شما خوانده نشد و از بین رفت. علاقه‌مندی‌ها و زنگ‌های ساعت شما حفظ شد.</string>
+    <string name="message_data_lost_history">سابقه شما خوانده نشد و از بین رفت. علاقه‌مندی‌ها و زنگ‌های ساعت شما حفظ شد.</string>
+    <string name="message_data_lost_some_favourites">بخشی از علاقه‌مندی‌ها یا زنگ‌های ساعت شما خوانده نشد و از بین رفت. سابقه شما حفظ شد.</string>
+    <string name="message_data_lost_some_of_both">بخشی از علاقه‌مندی‌ها یا زنگ‌های ساعت و بخشی از سابقه شما خوانده نشد و از بین رفت. بقیه حفظ شد.</string>
+    <string name="message_data_lost_some_favourites_and_history">سابقه شما و بخشی از علاقه‌مندی‌ها یا زنگ‌های ساعتتان خوانده نشد و از بین رفت.</string>
+    <string name="message_data_lost_favourites">علاقه‌مندی‌ها و زنگ‌های ساعت شما خوانده نشد و از بین رفت. سابقه شما حفظ شد.</string>
+    <string name="message_data_lost_favourites_and_some_history">علاقه‌مندی‌ها، زنگ‌های ساعت و بخشی از سابقه شما خوانده نشد و از بین رفت.</string>
+    <string name="message_data_lost_all">علاقه‌مندی‌ها، زنگ‌های ساعت و سابقه شما خوانده نشد و از بین رفت.</string>
     <string name="settings_unread">تنظیمات شما خوانده نشد</string>
     <string name="message_settings_reset">تنظیمات شما خوانده نشد و بازنشانی شد.</string>
 </resources>

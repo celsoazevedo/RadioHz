@@ -144,14 +144,14 @@
     <string name="message_converted_to_opus">De audio-indeling van deze zender kan niet ongewijzigd worden opgeslagen, daarom worden de opnamen geconverteerd naar Opus.</string>
     <string name="message_converted_to_aac">De audio-indeling van deze zender kan niet ongewijzigd worden opgeslagen, daarom worden de opnamen geconverteerd naar AAC.</string>
     <string name="message_converted_to_flac">De audio-indeling van deze zender kan niet ongewijzigd worden opgeslagen, daarom worden de opnamen geconverteerd naar FLAC.</string>
-    <string name="message_data_lost_some_history">Een deel van uw geschiedenis kon niet worden gelezen en is verloren gegaan. Uw favorieten zijn bewaard.</string>
-    <string name="message_data_lost_history">Uw geschiedenis kon niet worden gelezen en is verloren gegaan. Uw favorieten zijn bewaard.</string>
-    <string name="message_data_lost_some_favourites">Een deel van uw favorieten kon niet worden gelezen en is verloren gegaan. Uw geschiedenis is bewaard.</string>
-    <string name="message_data_lost_some_of_both">Een deel van uw favorieten en geschiedenis kon niet worden gelezen en is verloren gegaan. De rest is bewaard.</string>
-    <string name="message_data_lost_some_favourites_and_history">Uw geschiedenis en een deel van uw favorieten konden niet worden gelezen en zijn verloren gegaan.</string>
-    <string name="message_data_lost_favourites">Uw favorieten konden niet worden gelezen en zijn verloren gegaan. Uw geschiedenis is bewaard.</string>
-    <string name="message_data_lost_favourites_and_some_history">Uw favorieten en een deel van uw geschiedenis konden niet worden gelezen en zijn verloren gegaan.</string>
-    <string name="message_data_lost_all">Uw favorieten en geschiedenis konden niet worden gelezen en zijn verloren gegaan.</string>
+    <string name="message_data_lost_some_history">Een deel van uw geschiedenis kon niet worden gelezen en is verloren gegaan. Uw favorieten en wekkers zijn bewaard.</string>
+    <string name="message_data_lost_history">Uw geschiedenis kon niet worden gelezen en is verloren gegaan. Uw favorieten en wekkers zijn bewaard.</string>
+    <string name="message_data_lost_some_favourites">Een deel van uw favorieten of wekkers kon niet worden gelezen en is verloren gegaan. Uw geschiedenis is bewaard.</string>
+    <string name="message_data_lost_some_of_both">Een deel van uw favorieten of wekkers en een deel van uw geschiedenis konden niet worden gelezen en zijn verloren gegaan. De rest is bewaard.</string>
+    <string name="message_data_lost_some_favourites_and_history">Uw geschiedenis en een deel van uw favorieten of wekkers konden niet worden gelezen en zijn verloren gegaan.</string>
+    <string name="message_data_lost_favourites">Uw favorieten en wekkers konden niet worden gelezen en zijn verloren gegaan. Uw geschiedenis is bewaard.</string>
+    <string name="message_data_lost_favourites_and_some_history">Uw favorieten, uw wekkers en een deel van uw geschiedenis konden niet worden gelezen en zijn verloren gegaan.</string>
+    <string name="message_data_lost_all">Uw favorieten, wekkers en geschiedenis konden niet worden gelezen en zijn verloren gegaan.</string>
     <string name="settings_unread">Kan uw instellingen niet lezen</string>
     <string name="message_settings_reset">Uw instellingen konden niet worden gelezen en zijn teruggezet.</string>
 </resources>

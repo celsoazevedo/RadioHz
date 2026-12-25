@@ -27,12 +27,12 @@
     <string name="recordings_delete_title">هل تريد حذف هذا التسجيل؟</string>
     <string name="recordings_delete_text">سيتم حذف تسجيل %1$s (%2$s) من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</string>
     <plurals name="recordings_delete_selected_title">
-        <item quantity="zero">حذف %1$s تسجيلًا؟</item>
+        <item quantity="zero">حذف %1$s تسجيل؟</item>
         <item quantity="one">حذف تسجيل واحد؟</item>
         <item quantity="two">حذف تسجيلين؟</item>
         <item quantity="few">حذف %1$s تسجيلات؟</item>
         <item quantity="many">حذف %1$s تسجيلًا؟</item>
-        <item quantity="other">حذف %1$s تسجيلًا؟</item>
+        <item quantity="other">حذف %1$s تسجيل؟</item>
     </plurals>
     <plurals name="recordings_delete_selected_text">
         <item quantity="zero">سيتم حذفها من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
@@ -44,12 +44,12 @@
     </plurals>
     <string name="recordings_delete_message">تم حذف التسجيل</string>
     <plurals name="recordings_delete_selected_message">
-        <item quantity="zero">تم حذف %1$s تسجيلًا</item>
+        <item quantity="zero">تم حذف %1$s تسجيل</item>
         <item quantity="one">تم حذف تسجيل واحد</item>
         <item quantity="two">تم حذف تسجيلين</item>
         <item quantity="few">تم حذف %1$s تسجيلات</item>
         <item quantity="many">تم حذف %1$s تسجيلًا</item>
-        <item quantity="other">تم حذف %1$s تسجيلًا</item>
+        <item quantity="other">تم حذف %1$s تسجيل</item>
     </plurals>
 
     <string name="recording_details_title">تفاصيل التسجيل</string>

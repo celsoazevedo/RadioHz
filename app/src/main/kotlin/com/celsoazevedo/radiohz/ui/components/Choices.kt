@@ -127,12 +127,14 @@ fun ChoiceRow(
             )
         },
         onClick = onClick,
-        modifier =
-            modifier.semantics {
-                role = Role.RadioButton
-                this.selected = selected
-            },
+        modifier = modifier.radioButton(selected),
     )
+}
+
+/** Reads a row that is one choice of several as a radio button, [selected] or not. */
+internal fun Modifier.radioButton(selected: Boolean): Modifier = semantics {
+    role = Role.RadioButton
+    this.selected = selected
 }
 
 /**

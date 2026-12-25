@@ -83,7 +83,12 @@ fun ComposeContentTestRule.showSettingsPage(
                 Destination.Sources ->
                     SourcesScreen(
                         viewModel {
-                            SourcesViewModel(graph.ownStations, graph.settings, graph.icecast)
+                            SourcesViewModel(
+                                graph.ownStations,
+                                graph.settings,
+                                graph.icecast,
+                                graph.alarms,
+                            )
                         },
                         navigator,
                     )
@@ -98,6 +103,11 @@ fun ComposeContentTestRule.showSettingsPage(
                                 graph.player,
                             )
                         },
+                        navigator,
+                    )
+                Destination.AlarmDefaults ->
+                    AlarmDefaultsScreen(
+                        viewModel { AlarmDefaultsViewModel(graph.settings) },
                         navigator,
                     )
                 Destination.ExportBackup ->

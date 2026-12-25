@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.icu.util.ULocale
@@ -17,12 +18,18 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.RadioHzApplication
+import com.celsoazevedo.radiohz.playback.ACTION_SHOW_ALARMS
 import com.celsoazevedo.radiohz.ui.components.playOrPause
 import java.util.Locale
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import org.xmlpull.v1.XmlPullParser
 
-/** The app's only activity. It draws edge to edge; the frame and the screens handle the insets. */
+/**
+ * The app's activity, apart from the ringing alarm's own (ui/alarms/RingingActivity.kt). It draws
+ * edge to edge; the frame and the screens handle the insets.
+ */
 class MainActivity : ComponentActivity() {
     private val graph
         get() = (application as RadioHzApplication).graph
@@ -37,32 +44,13 @@ class MainActivity : ComponentActivity() {
      */
     private var leftTouchModeAt = Long.MIN_VALUE
 
-    /**
-     * Lays the activity out in the direction of the language it is shown in, not the phone's
-     * (docs/text.md, Translation). Its windows take their direction from its configuration: the
-     * window, the Compose content, and so the dialogs, menus and sheets Compose opens from it. The
-     * activity is created again when the phone's language changes, so this is decided again then.
-     * Before Android 13 the language chosen in Settings › Language is applied here too, as Android
-     * applies its per-app language from Android 13 ([chosenLocales]).
-     *
-     * The override holds the languages too, in the order Android has already put them for the app's
-     * resources. Building the activity's resources from the process's languages and this override,
-     * ResourcesImpl moves first the language its resources serve best, with
-     * Configuration.setLocales, which lays the configuration out in that language's direction over
-     * the override's: with the phone in Central Kurdish then Urdu, it moves Urdu first, as AndroidX
-     * has text in Urdu. Given the languages in that order already, it has nothing to move.
-     * setLocales sets the direction too, so the direction is set after it.
-     */
+    /** Asked to open Alarms, by [ACTION_SHOW_ALARMS]; the frame does once it is there. */
+    private val alarmsAsked = Channel<Unit>(Channel.CONFLATED)
+
+    /** Lays the activity out in the language it is shown in ([shownConfiguration]). */
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
-        val resources = newBase.resources
-        val languages = chosenLocales(newBase, resources) ?: resources.configuration.locales
-        applyOverrideConfiguration(
-            Configuration().apply {
-                setLocales(languages)
-                setLayoutDirection(shownLanguage(languages[0], translations(resources)))
-            },
-        )
+        applyOverrideConfiguration(shownConfiguration(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,10 +61,27 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { graph.icecast.keepUpdated() }
         }
-        setContent { RadioHzApp(graph) }
+        // Not again as Android makes the activity again, for a rotation or after ending the app.
+        if (savedInstanceState == null) openAsAsked(intent)
+        val showAlarms = alarmsAsked.receiveAsFlow()
+        setContent { RadioHzApp(graph, showAlarms) }
         window.decorView.viewTreeObserver.addOnTouchModeChangeListener { inTouchMode ->
             if (!inTouchMode && !inTextField()) leftTouchModeAt = SystemClock.uptimeMillis()
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openAsAsked(intent)
+    }
+
+    /**
+     * The shortcut on the launcher's icon and the device's next alarm open Alarms. Recent apps
+     * sends what opened the app the last time again, which asks for nothing.
+     */
+    private fun openAsAsked(intent: Intent) {
+        val again = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (intent.action == ACTION_SHOW_ALARMS && !again) alarmsAsked.trySend(Unit)
     }
 
     /**
@@ -141,6 +146,31 @@ class MainActivity : ComponentActivity() {
 
     private fun Int.isOurs(event: KeyEvent): Boolean =
         this == KeyEvent.KEYCODE_SPACE || this == KeyEvent.KEYCODE_ESCAPE && event.hasNoModifiers()
+}
+
+/**
+ * The configuration that lays an activity over [base] out in the direction of the language it is
+ * shown in, not the phone's (docs/text.md, Translation). Its windows take their direction from its
+ * configuration: the window, the Compose content, and so the dialogs, menus and sheets Compose
+ * opens from it. The activity is created again when the phone's language changes, so this is
+ * decided again then. Before Android 13 the language chosen in Settings › Language is applied here
+ * too, as Android applies its per-app language from Android 13 ([chosenLocales]).
+ *
+ * The override holds the languages too, in the order Android has already put them for the app's
+ * resources. Building the activity's resources from the process's languages and this override,
+ * ResourcesImpl moves first the language its resources serve best, with Configuration.setLocales,
+ * which lays the configuration out in that language's direction over the override's: with the phone
+ * in Central Kurdish then Urdu, it moves Urdu first, as AndroidX has text in Urdu. Given the
+ * languages in that order already, it has nothing to move. setLocales sets the direction too, so
+ * the direction is set after it.
+ */
+internal fun shownConfiguration(base: Context): Configuration {
+    val resources = base.resources
+    val languages = chosenLocales(base, resources) ?: resources.configuration.locales
+    return Configuration().apply {
+        setLocales(languages)
+        setLayoutDirection(shownLanguage(languages[0], translations(resources)))
+    }
 }
 
 /**

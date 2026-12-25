@@ -1,39 +1,21 @@
 package com.celsoazevedo.radiohz.ui.stations
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.ui.components.ChoiceRow
@@ -44,6 +26,7 @@ import com.celsoazevedo.radiohz.ui.components.ListStateContent
 import com.celsoazevedo.radiohz.ui.components.NameMatches
 import com.celsoazevedo.radiohz.ui.components.NameSearch
 import com.celsoazevedo.radiohz.ui.components.Sheet
+import com.celsoazevedo.radiohz.ui.components.SheetHeader
 import com.celsoazevedo.radiohz.ui.format.countryName
 import com.celsoazevedo.radiohz.ui.format.languageName
 import com.celsoazevedo.radiohz.ui.theme.Dimens
@@ -309,40 +292,3 @@ private const val ANY = "any"
 private const val SUGGESTED_HEADING = "suggestedHeading"
 private const val SUGGESTED = "suggested"
 private const val LIST_HEADING = "listHeading"
-
-/**
- * The top of a page of the sheet: [icon], a button labelled [iconLabel], then the [title]. With a
- * keyboard, the button takes the focus as its page opens, so that Tab and Enter go on from there.
- */
-@Composable
-private fun SheetHeader(
-    title: String,
-    @DrawableRes icon: Int,
-    iconLabel: String,
-    onIconClick: () -> Unit,
-) {
-    val inputMode = LocalInputModeManager.current
-    val button = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (inputMode.inputMode == InputMode.Keyboard) button.requestFocus() }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            Modifier.fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .padding(start = Dimens.iconButtonEnd, end = Dimens.pageMargin, top = 8.dp),
-    ) {
-        IconButton(
-            onClick = onIconClick,
-            shapes = IconButtonDefaults.shapes(),
-            modifier = Modifier.focusRequester(button),
-        ) {
-            Icon(painterResource(icon), iconLabel)
-        }
-        Spacer(Modifier.width(4.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-    }
-}

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Wekkers</string>
+    <string name="alarms_set">Wekker instellen</string>
+    <string name="alarms_add">Wekker toevoegen</string>
+    <string name="alarms_edit">Wekker bewerken</string>
+    <string name="alarms_empty">Nog geen wekkers</string>
+    <string name="alarms_empty_detail">Word wakker met een radiozender.</string>
+    <string name="alarms_unread">Kan wekkers niet laden</string>
+    <string name="alarms_next_in">Volgende wekker over %1$s</string>
+    <string name="alarms_next_at">Volgende wekker: %1$s</string>
+    <string name="alarms_all_off">Alle wekkers staan uit</string>
+    <string name="alarms_ringing">Gaat nu af</string>
+    <string name="alarms_snoozed">Gesnoozed tot %1$s</string>
+    <string name="alarms_switch">Wekker om %1$s</string>
+    <string name="alarms_row_edit">Bewerken</string>
+
+    <string name="alarms_weekdays">Werkdagen</string>
+    <string name="alarms_weekends">Weekenden</string>
+    <string name="alarms_every_day">Elke dag</string>
+    <string name="alarms_once">Eenmalig</string>
+    <string name="alarms_once_today">Vandaag</string>
+    <string name="alarms_once_tomorrow">Morgen</string>
+
+    <string name="alarms_alarm">Wekker</string>
+    <string name="alarms_station">Zender</string>
+    <string name="alarms_station_for">Zender voor %1$s</string>
+    <string name="alarms_choose">Kiezen</string>
+    <string name="alarms_snooze">Snoozen</string>
+    <string name="alarms_snooze_limit">Snoozelimiet</string>
+    <string name="alarms_snooze_once">Eén keer</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s keer</item>
+        <item quantity="other">%1$s keer</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Geen limiet</string>
+    <string name="alarms_rise">Volume loopt op in</string>
+    <string name="alarms_rise_off">Uit</string>
+    <string name="alarms_play_for">Afspeelduur</string>
+    <string name="alarms_play_until_stopped">Tot u stopt</string>
+    <string name="alarms_vibrate">Trillen</string>
+    <string name="alarms_try">Uitproberen</string>
+    <string name="alarms_trying">Gaat over 1 minuut af. U kunt het scherm uitschakelen.</string>
+    <string name="alarms_rings_in">Gaat over %1$s af</string>
+    <string name="alarms_rings_at">Gaat %1$s af</string>
+    <string name="alarms_save">Opslaan</string>
+    <string name="alarms_deleted">Wekker verwijderd</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s wekker verwijderd</item>
+        <item quantity="other">%1$s wekkers verwijderd</item>
+    </plurals>
+    <string name="alarms_turn_on">Inschakelen</string>
+    <string name="alarms_turn_off">Uitschakelen</string>
+    <string name="alarms_saved_in">Wekker gaat over %1$s af</string>
+    <string name="alarms_saved_at">Wekker ingesteld voor %1$s</string>
+    <string name="alarms_results">Zoekresultaten</string>
+    <string name="alarms_search_hint">Zoek een zender.</string>
+
+    <string name="alarms_not_allowed">Wekkers gaan pas af als u ze toestaat.</string>
+    <string name="alarms_allow">Toestaan</string>
+    <string name="alarms_do_not_disturb">Niet storen dempt de wekkers.</string>
+    <string name="alarms_low_volume">Het wekkervolume is erg laag.</string>
+    <string name="alarms_change_volume">Volume wijzigen</string>
+    <string name="alarms_no_notifications">Meldingen staan uit, dus wekkers kunnen niet op het vergrendelscherm verschijnen.</string>
+    <string name="alarms_no_full_screen">Sta meldingen op volledig scherm toe om wekkers op het vergrendelscherm te tonen.</string>
+    <string name="alarms_open_settings">Instellingen openen</string>
+    <string name="alarms_cannot_ring">Uw wekkers kunnen niet afgaan</string>
+
+    <string name="alarms_allow_title">Wekkers toestaan</string>
+    <string name="alarms_allow_text">Zonder deze toestemming kunnen wekkers niet afgaan.\n\nSchakel op het volgende scherm Instellen van wekkers en herinneringen toestaan in.</string>
+    <string name="alarms_notifications_title">Meldingen toestaan</string>
+    <string name="alarms_notifications_text">Met meldingen kunt u een wekker snoozen of stoppen.</string>
+    <string name="alarms_full_screen_title">Wekkers op het vergrendelscherm weergeven</string>
+    <string name="alarms_full_screen_text">Snooze of stop een wekker zonder te ontgrendelen.\n\nSchakel op het volgende scherm Meldingen op volledig scherm van deze app toestaan in.</string>
+    <string name="alarms_continue">Doorgaan</string>
+
+    <string name="alarms_trial">Testwekker</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Schuif om te stoppen</string>
+    <string name="alarms_let_go">Laat los om te stoppen</string>
+    <string name="alarms_tap_again">Tik nogmaals om te stoppen</string>
+    <string name="alarms_keep_listening">Blijven luisteren</string>
+    <string name="alarms_could_not_play">Kan %1$s niet afspelen</string>
+    <string name="alarms_device_sound">In plaats daarvan klinkt het wekkergeluid</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">De bijbehorende wekker om %1$s wordt ook verwijderd.</item>
+        <item quantity="other">De bijbehorende wekkers om %1$s worden ook verwijderd.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Wekkers</string>
+    <string name="help_alarms">Word wakker met een radiozender. Voeg een wekker toe via Wekkers in het menu, of via Wekker instellen in het menu van een zender.\n\nWekkers gebruiken het wekkervolume en gaan ook af met het scherm uit. Ze stoppen wat er wordt afgespeeld. Een opname van een andere zender stopt, en het bestand wordt bewaard. Als de zender niet speelt, klinkt in plaats daarvan het wekkergeluid van dit apparaat.\n\nGebruik Uitproberen om een wekker te testen.</string>
+    <string name="help_alarms_missed_title">Als een wekker niet afgaat</string>
+    <string name="help_alarms_missed">Wekkers kunnen niet afgaan terwijl het apparaat uitstaat, of na Gedwongen stoppen totdat u RadioHz weer opent. Na een herstart gebruiken wekkers het wekkergeluid van dit apparaat totdat u het ontgrendelt.\n\nSommige apparaten stoppen apps om energie te besparen. Als wekkers te laat of niet afgaan, zoek dan RadioHz in de instellingen van het apparaat:\n\nSamsung: voeg de app bij Batterij toe aan Apps die nooit in slaapstand gaan.\n\nXiaomi: schakel bij Apps Automatisch starten in en zet Accubesparing op Geen beperkingen.\n\nHuawei: beheer de app bij Batterij, Apps starten, handmatig en schakel alle drie de schakelaars in.\n\nOnePlus en Oppo: sta bij Batterij automatisch starten en activiteit op de achtergrond toe.</string>
+</resources>

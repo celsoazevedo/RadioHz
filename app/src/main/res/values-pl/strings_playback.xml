@@ -4,4 +4,8 @@
     <string name="playback_close">Zamknij</string>
     <string name="playback_saved_recording">Zapisane nagranie</string>
     <string name="playback_live_radio">Radio na żywo</string>
+    <string name="playback_alarm_channel">Alarmy</string>
+    <string name="playback_alarm">Alarm</string>
+    <string name="playback_alarm_at">Alarm: %1$s</string>
+    <string name="playback_alarm_missed">Pominięty alarm: %1$s</string>
 </resources>

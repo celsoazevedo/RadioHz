@@ -138,6 +138,14 @@ class SettingsScreenshotTest {
         capture("settings_recording_200")
     }
 
+    /** The Alarms group, scrolled to. */
+    @Test
+    fun settingsAlarms() {
+        show(Destination.Settings)
+        compose.onNode(hasClickAction() and hasText("Import backup")).performScrollTo()
+        capture("settings_alarms")
+    }
+
     /** An export under way: how far it has gone, over its progress indicator. */
     @Test
     fun settingsExporting() {
@@ -408,6 +416,26 @@ class SettingsScreenshotTest {
     }
 
     @Test
+    fun alarmDefaults() {
+        show(Destination.AlarmDefaults)
+        capture("alarm_defaults")
+    }
+
+    @Test
+    fun alarmDefaultsDark() {
+        graph.settings.settings.value = Settings(mode = Mode.Dark)
+        show(Destination.AlarmDefaults, SchemeStyle.Dark)
+        capture("alarm_defaults_dark")
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun alarmDefaultsLargeText() {
+        show(Destination.AlarmDefaults)
+        capture("alarm_defaults_200")
+    }
+
+    @Test
     fun keepRecordingsQuestion() {
         show(Destination.RecordingOptions)
         compose.onNode(hasClickAction() and hasText("Keep recordings")).performClick()
@@ -430,6 +458,7 @@ class SettingsScreenshotTest {
                 BackupType.Favourites to 12,
                 BackupType.OwnStations to 3,
                 BackupType.StationEdits to 2,
+                BackupType.Alarms to 2,
                 BackupType.History to 340,
                 BackupType.Tracks to 1_200,
             )

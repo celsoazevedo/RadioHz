@@ -154,14 +154,14 @@
     <string name="message_converted_to_opus">Аудиоформат этой станции нельзя сохранить как есть, поэтому ее записи преобразуются в Opus.</string>
     <string name="message_converted_to_aac">Аудиоформат этой станции нельзя сохранить как есть, поэтому ее записи преобразуются в AAC.</string>
     <string name="message_converted_to_flac">Аудиоформат этой станции нельзя сохранить как есть, поэтому ее записи преобразуются в FLAC.</string>
-    <string name="message_data_lost_some_history">Часть вашей истории не удалось прочитать, и она потеряна. Избранное сохранено.</string>
-    <string name="message_data_lost_history">Вашу историю не удалось прочитать, и она потеряна. Избранное сохранено.</string>
-    <string name="message_data_lost_some_favourites">Часть вашего избранного не удалось прочитать, и она потеряна. История сохранена.</string>
-    <string name="message_data_lost_some_of_both">Часть вашего избранного и истории не удалось прочитать, и она потеряна. Остальное сохранено.</string>
-    <string name="message_data_lost_some_favourites_and_history">Вашу историю и часть избранного не удалось прочитать, и они потеряны.</string>
-    <string name="message_data_lost_favourites">Ваше избранное не удалось прочитать, и оно потеряно. История сохранена.</string>
-    <string name="message_data_lost_favourites_and_some_history">Ваше избранное и часть истории не удалось прочитать, и они потеряны.</string>
-    <string name="message_data_lost_all">Ваше избранное и историю не удалось прочитать, и они потеряны.</string>
+    <string name="message_data_lost_some_history">Часть вашей истории не удалось прочитать, и она потеряна. Избранное и будильники сохранены.</string>
+    <string name="message_data_lost_history">Вашу историю не удалось прочитать, и она потеряна. Избранное и будильники сохранены.</string>
+    <string name="message_data_lost_some_favourites">Часть вашего избранного или будильников не удалось прочитать, и она потеряна. История сохранена.</string>
+    <string name="message_data_lost_some_of_both">Часть вашего избранного или будильников и часть истории не удалось прочитать, и они потеряны. Остальное сохранено.</string>
+    <string name="message_data_lost_some_favourites_and_history">Вашу историю и часть избранного или будильников не удалось прочитать, и они потеряны.</string>
+    <string name="message_data_lost_favourites">Ваше избранное и будильники не удалось прочитать, и они потеряны. История сохранена.</string>
+    <string name="message_data_lost_favourites_and_some_history">Ваше избранное, будильники и часть истории не удалось прочитать, и они потеряны.</string>
+    <string name="message_data_lost_all">Ваше избранное, будильники и историю не удалось прочитать, и они потеряны.</string>
     <string name="settings_unread">Не удалось прочитать ваши настройки</string>
     <string name="message_settings_reset">Ваши настройки не удалось прочитать, и они сброшены.</string>
 </resources>

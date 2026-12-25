@@ -5,4 +5,8 @@
     <string name="playback_close">Chiudi</string>
     <string name="playback_saved_recording">Registrazione salvata</string>
     <string name="playback_live_radio">Radio in diretta</string>
+    <string name="playback_alarm_channel">Sveglie</string>
+    <string name="playback_alarm">Sveglia</string>
+    <string name="playback_alarm_at">Sveglia: %1$s</string>
+    <string name="playback_alarm_missed">Sveglia persa: %1$s</string>
 </resources>

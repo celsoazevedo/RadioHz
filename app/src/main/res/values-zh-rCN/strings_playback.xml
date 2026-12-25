@@ -4,4 +4,8 @@
     <string name="playback_close">关闭</string>
     <string name="playback_saved_recording">已保存的录音</string>
     <string name="playback_live_radio">电台直播</string>
+    <string name="playback_alarm_channel">闹钟</string>
+    <string name="playback_alarm">闹钟</string>
+    <string name="playback_alarm_at">闹钟：%1$s</string>
+    <string name="playback_alarm_missed">错过的闹钟：%1$s</string>
 </resources>
