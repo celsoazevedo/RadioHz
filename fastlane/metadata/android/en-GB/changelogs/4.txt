@@ -1,3 +1,4 @@
 - Alarms: wake up to a station, once or on the days you choose, with snooze and a volume that rises slowly. Open Alarms from the menu, or press and hold a station.
 - A ringing alarm shows over the lock screen. If the station does not play, the device's alarm sound rings instead.
 - Alarms joins the tabs with your first alarm. Settings has a switch for it.
+- Press and hold an alarm to select several, then delete them or turn them on or off.
