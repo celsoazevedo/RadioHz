@@ -53,15 +53,14 @@ A tap on a card opens it where it is, with every choice inside. One card is open
 
 **Closed**, it is for reading, but for its switch:
 
-- The time, large; the station's logo, small, and its name; and the switch. The name takes two lines at most, and goes under the time, with its logo, when its longest word does not fit beside it.
+- The time, large; beside it an arrow, which says that the card opens; the station's logo, small, and its name; and the switch. The arrow keeps to the time, open or closed, away from the switch: a finger that misses it must not turn the alarm off. The name takes two lines at most, and goes under the time, with its logo, when its longest word does not fit beside the arrow.
 - The seven days as letters, from the first day of the week where the user is, those it rings on in a circle. Beside them, or under them when there is no room, what the letters do not say: "Today" or "Tomorrow" ("Once" while it is off) with no day chosen; "Snoozed until 07:10", or "Ringing now", in the accent colour.
-- An arrow, which says that it opens.
 
 An alarm that is off is in the quieter colour, its logo dimmed.
 
 **Open**, from the top:
 
-1. **The time**, which opens [the time window](#the-time-window); an arrow that points up; and the switch. A tap on the rest of this line closes the card.
+1. **The time**, which opens [the time window](#the-time-window); the arrow, in the same place, now pointing up; and the switch. A tap on the rest of this line closes the card.
 2. **The days**: seven round buttons, each with its day's letter, from the first day of the week, any number of them chosen. Under them, in words, when it rings: "Weekdays", "Mon and Thu", "Every day", "Tomorrow", or the snooze's end or "Ringing now" in their place. The weekend is that of the user's region.
 3. **Station**, with its logo and name. Opens [the sheet of stations](#the-sheet-of-stations).
 4. In the same group (`Group`, on `surface`), the other choices, a row each, with its icon, its name and, at the row's end, what is chosen, as "Snooze" and "10 mins"; what is chosen goes under the name when the two do not fit on a line. A tap on one of the first four opens its choices under the row, as tiles (`ChoiceTiles`), and closes any other's; they stay open as one is chosen, until another tap on the row:
@@ -213,9 +212,9 @@ While the device is in use Android shows the alarm's notification at the top of 
 |---|---|
 | Pages opening and closing, states of the list | As everywhere ([design-system.md](../design-system.md#motion)) |
 | A card opening or closing alone | Its room is there at once; its content fades in once the cards below have moved, by the list's own move |
-| A card opening as another closes | Both rooms change on one spring, so that the cards move with them and never apart (`Motion.openInStep`, `Motion.closeInStep`) |
+| A card opening as another closes | Both rooms change on one spring, so that the cards move with them and never apart (`Motion.openInStep`, `Motion.closeInStep`), and so does the line of a station that is under the time (`Motion.lineInStep`) |
 | The choices of a row opening and closing | The rows and the cards below move with the edge of their room, on one spring when another row's close; they fade in once it has opened (`Motion.openInStep`, `Motion.closeInStep`). Then they are scrolled into view |
-| A card's colour, and the arrow in its station's place | They change at once |
+| A card's colour, its arrow turning over, and its station | They change at once |
 | An alarm added or deleted, or taking another place with its time | The cards move apart or together (`Modifier.movesInTheList`); the open one is scrolled into view (`Motion.spatial`) |
 | The bar coming and going | It opens and closes its room, the page moving with its edge (`Motion.expand`, `Motion.collapse`) |
 | A switch, a day, Vibrate, the windows, the snackbar | Material's own |

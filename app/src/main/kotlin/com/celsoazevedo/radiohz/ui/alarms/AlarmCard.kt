@@ -5,6 +5,7 @@ import android.icu.text.MeasureFormat.FormatWidth
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -89,6 +91,7 @@ import com.celsoazevedo.radiohz.ui.theme.Motion
 import java.time.DayOfWeek
 import java.time.ZonedDateTime
 import java.time.format.TextStyle
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 
 /** What the parts of an alarm's card do. */
@@ -158,7 +161,7 @@ internal fun AlarmCard(
                     },
             ),
     ) {
-        CardTop(alarm, formats.time(alarm.alarm.time), open, actions, toggle)
+        CardTop(alarm, formats.time(alarm.alarm.time), place, actions, toggle)
         Room(!open, place.inStep) { DaysToRead(alarm.alarm, words) }
         Room(open, place.inStep, onGone = place.onClosed.takeIf { place.closing }) {
             Inside(alarm, words, place.onResizing, actions)
@@ -221,24 +224,28 @@ private fun Modifier.pressedOnceStill(room: MutableTransitionState<Boolean>): Mo
     }
 
 /**
- * The card's top, the same closed and open but for its end: the [time], the station or, open, the
- * arrow that closes the card, and the switch. Open, the time asks for another, and a tap on the
- * rest closes the card. The station goes under the time when a word of it would not fit beside it,
- * as with large text.
+ * The card's top: the [time], the arrow that says whether the card opens or closes, closed the
+ * station, and the switch. The arrow keeps to the time, away from the switch: a finger that misses
+ * it must not turn the alarm off. Open, the time asks for another, and a tap on the rest closes the
+ * card. The station goes under the time when a word of it would not fit beside it, as with large
+ * text.
  */
 @Composable
 private fun CardTop(
     alarm: StationAlarm,
     time: String,
-    open: Boolean,
+    place: CardPlace,
     actions: AlarmCardActions,
     onClose: () -> Unit,
 ) {
     val colours = MaterialTheme.colorScheme
+    val open = place.open
     val on = alarm.alarm.on
     val name = stringResource(R.string.alarms_switch, time)
     val edit = stringResource(R.string.alarms_row_edit)
     val text = if (on) colours.onSurface else colours.onSurfaceVariant
+    // As the rooms of the card's content, so that the cards below move with this one too.
+    val line = animateFloatAsState(if (open) 0f else 1f, Motion.lineInStep(place.inStep))
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -260,30 +267,38 @@ private fun CardTop(
     ) {
         BesideOrUnder(
             time = {
-                Text(
-                    time,
-                    style = MaterialTheme.typography.displaySmall,
-                    color = text,
-                    modifier =
-                        Modifier.clip(MaterialTheme.shapes.small)
-                            .then(
-                                if (open)
-                                    Modifier.clickable(
-                                        onClickLabel = edit,
-                                        onClick = actions.onTime,
-                                    )
-                                else Modifier,
-                            ),
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        time,
+                        style = MaterialTheme.typography.displaySmall,
+                        color = text,
+                        modifier =
+                            Modifier.weight(1f, fill = false)
+                                .clip(MaterialTheme.shapes.small)
+                                .then(
+                                    if (open)
+                                        Modifier.clickable(
+                                            onClickLabel = edit,
+                                            onClick = actions.onTime,
+                                        )
+                                    else Modifier,
+                                ),
+                    )
+                    Icon(
+                        painterResource(R.drawable.ic_keyboard_arrow_down),
+                        contentDescription = null,
+                        modifier = Modifier.rotate(if (open) 180f else 0f),
+                    )
+                }
             },
-            // Kept while the card is open, unseen, so that nothing beside it moves.
             station = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier =
-                        Modifier.alpha(if (open) 0f else 1f)
-                            .then(if (open) Modifier.clearAndSetSemantics {} else Modifier),
+                    modifier = if (open) Modifier.clearAndSetSemantics {} else Modifier,
                 ) {
                     StationLogo(
                         alarm.station,
@@ -298,7 +313,8 @@ private fun CardTop(
                     )
                 }
             },
-            arrow = { if (open) Arrow(Modifier.rotate(180f)) },
+            stationShown = !open,
+            line = { line.value },
             modifier = Modifier.weight(1f),
         )
         Switch(
@@ -311,38 +327,34 @@ private fun CardTop(
 
 /**
  * The [time], and the [station] at the other end beside it, or under it when its longest word does
- * not fit there; the [arrow], if any, is at the end of the station's line, in the same room.
+ * not fit there. Not [stationShown], it still has its room beside the time, so that the time keeps
+ * its place; under it, its line has as much of its height as [line] says, from 0 to 1.
  */
 @Composable
 private fun BesideOrUnder(
     time: @Composable () -> Unit,
     station: @Composable () -> Unit,
-    arrow: @Composable () -> Unit,
+    stationShown: Boolean,
+    line: () -> Float,
     modifier: Modifier = Modifier,
 ) {
-    Layout(listOf(time, station, arrow), modifier) { (times, stations, arrows), constraints ->
+    Layout(listOf(time, station), modifier.clipToBounds()) { (times, stations), constraints ->
         val width = constraints.maxWidth
         val loose = Constraints(maxWidth = width)
         val first = times.single().measure(loose)
         val left = width - first.width - 12.dp.roundToPx()
         val under = stations.single().minIntrinsicWidth(Constraints.Infinity) > left
         val second = stations.single().measure(if (under) loose else Constraints(maxWidth = left))
-        val turned = arrows.singleOrNull()?.measure(loose)
-        val line = maxOf(second.height, turned?.height ?: 0)
-        val height = if (under) first.height + line else maxOf(first.height, line)
+        val height =
+            if (under) first.height + (second.height * line()).roundToInt()
+            else maxOf(first.height, second.height)
         layout(width, height) {
-            fun middle(of: Int) = if (under) first.height + (line - of) / 2 else (height - of) / 2
-            first.placeRelative(0, if (under) 0 else middle(first.height))
-            second.placeRelative(if (under) 0 else width - second.width, middle(second.height))
-            turned?.let { it.placeRelative(width - it.width, middle(it.height)) }
+            first.placeRelative(0, if (under) 0 else (height - first.height) / 2)
+            if (stationShown && under) second.placeRelative(0, first.height)
+            else if (stationShown)
+                second.placeRelative(width - second.width, (height - second.height) / 2)
         }
     }
-}
-
-/** The arrow that says a card opens, downwards; turned, that it closes. The card itself acts. */
-@Composable
-private fun Arrow(modifier: Modifier = Modifier) {
-    Icon(painterResource(R.drawable.ic_keyboard_arrow_down), contentDescription = null, modifier)
 }
 
 /** What a card says of when its alarm rings, in words. */
@@ -382,8 +394,7 @@ private fun words(
 /**
  * The seven days of a closed card as letters, from the first day of the user's week, those the
  * alarm rings on in a circle, read in words; then what the letters do not say, that it rings once,
- * now or at the end of its snooze, and the arrow. It goes under the letters when it does not fit
- * beside them.
+ * now or at the end of its snooze. It goes under the letters when it does not fit beside them.
  */
 @Composable
 private fun DaysToRead(alarm: Alarm, words: Words) {
@@ -398,7 +409,7 @@ private fun DaysToRead(alarm: Alarm, words: Words) {
         // A letter without its circle starts about where the time does.
         modifier =
             Modifier.fillMaxWidth()
-                .padding(start = CardPadding - 4.dp, end = CardPadding - 4.dp, bottom = 12.dp),
+                .padding(start = CardPadding - 4.dp, end = CardPadding, bottom = 12.dp),
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -433,19 +444,14 @@ private fun DaysToRead(alarm: Alarm, words: Words) {
                 }
             }
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.weight(1f),
-        ) {
+        if (beside != null) {
             Text(
-                beside.orEmpty(),
+                beside,
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (words.now != null) colours.primary else colours.onSurfaceVariant,
                 textAlign = TextAlign.End,
                 modifier = Modifier.weight(1f),
             )
-            Arrow()
         }
     }
 }

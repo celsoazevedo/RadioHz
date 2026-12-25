@@ -310,6 +310,12 @@ object Motion {
         get() = shrinkVertically(roomSpring, shrinkTowards = Alignment.Top)
 
     /**
+     * What a line beside those rooms has of its height, from 0 to 1, as it comes or goes with them:
+     * changed at once, or, while [inStep], on their spring, as a station under its alarm's time.
+     */
+    fun lineInStep(inStep: Boolean): FiniteAnimationSpec<Float> = if (inStep) spatial() else snap()
+
+    /**
      * [spatial] for a room, ended once less than a pixel of it is left: by itself the spring goes
      * on to a hundredth of one, and a tall room would be there for frames after it looks closed.
      */

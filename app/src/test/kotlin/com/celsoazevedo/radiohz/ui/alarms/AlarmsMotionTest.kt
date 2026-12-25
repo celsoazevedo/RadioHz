@@ -109,6 +109,17 @@ class AlarmsMotionTest {
         walk("Opening the one two above") { open("07:00") }
     }
 
+    /** With the station under the time, whose line opens and closes with the rooms. */
+    @Test
+    @Config(qualifiers = "+w320dp-h2600dp-mdpi", fontScale = 2f)
+    fun aCardOpeningAsAnotherClosesAtLargeTextMovesTheCardsWithTheRooms() {
+        open("07:00")
+        compose.waitForIdle()
+
+        walk("Opening the one two below") { open("11:00") }
+        walk("Opening the one two above") { open("07:00") }
+    }
+
     @Test
     fun anAlarmDeletedAndPutBackMovesTheCardsBelowSteadily() {
         val first = graph.alarms.current.value.first()

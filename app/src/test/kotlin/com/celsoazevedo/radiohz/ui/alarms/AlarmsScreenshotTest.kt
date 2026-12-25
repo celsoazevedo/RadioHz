@@ -74,6 +74,14 @@ class AlarmsScreenshotTest {
         capture("list_rtl")
     }
 
+    /** A small phone with 12-hour times: the stations go under them. */
+    @Test
+    @Config(qualifiers = "en-rUS-w360dp-h740dp")
+    fun listTwelveHours() {
+        showList()
+        capture("list_360")
+    }
+
     @Test
     fun empty() {
         show { Page() }

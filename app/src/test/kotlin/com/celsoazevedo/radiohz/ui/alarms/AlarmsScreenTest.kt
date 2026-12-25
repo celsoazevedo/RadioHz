@@ -75,6 +75,7 @@ import java.io.IOException
 import java.time.DayOfWeek
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -361,6 +362,43 @@ class AlarmsScreenTest {
         compose.onNode(hasText("p.m.") and hasClickAction() and inWindow).performClick()
         tapInWindow("Save")
         assertEquals(19, stored().last().hour)
+    }
+
+    /** Where the arrow is, beside the time, nothing but the card answers. */
+    @Test
+    fun theArrowOpensAndClosesACardFromTheSameSpot() {
+        save(alarm(7))
+        show()
+        val before = stored()
+        val time = compose.onNode(hasText("07:00"), useUnmergedTree = true).bounds()
+        // 4 dp after the time, 24 dp wide, two pixels to a dp.
+        val arrow = Offset(time.right + 2 * (4 + 12), time.center.y)
+        val opened = SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse)
+
+        for (open in listOf(true, false)) {
+            compose.onRoot().performTouchInput { click(arrow) }
+            compose.waitForIdle()
+            compose.onAllNodes(opened).assertCountEquals(if (open) 1 else 0)
+            compose.onAllNodes(isDialog()).assertCountEquals(0)
+        }
+        assertEquals(before, stored())
+    }
+
+    /** At this size the station is under the time, and leaves no gap there as the card opens. */
+    @Test
+    @Config(qualifiers = "+w320dp-h1600dp", fontScale = 2f)
+    fun anOpenCardHasNoGapUnderItsTime() {
+        save(alarm(7))
+        show()
+        fun time() = compose.onNode(hasText("07:00"), useUnmergedTree = true).bounds()
+        val station = compose.onNode(hasText(jazz.name), useUnmergedTree = true).bounds()
+        assertTrue("$station is under ${time()}", station.top >= time().bottom)
+
+        tap(hasText("07:00"))
+
+        val day = compose.onNode(hasContentDescription("Monday")).bounds()
+        val gap = (day.top - time().bottom) / 2
+        assertTrue("$gap dp from the time to the days", gap in 0f..16f)
     }
 
     /**
