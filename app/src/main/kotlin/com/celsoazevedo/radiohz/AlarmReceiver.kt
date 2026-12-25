@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import com.celsoazevedo.radiohz.playback.ACTION_KEEP_LISTENING
 import com.celsoazevedo.radiohz.playback.ACTION_NOTIFICATION_GONE
 import com.celsoazevedo.radiohz.playback.ACTION_RING
 import com.celsoazevedo.radiohz.playback.ACTION_RING_AGAIN
@@ -17,7 +16,7 @@ import com.celsoazevedo.radiohz.playback.fired
 
 /**
  * The alarms' receiver (docs/playback.md, alarms), not exported: Android's alarms the app set, and
- * the buttons of the alarm's notification and its being swiped away.
+ * Snooze and Stop of the alarm's notification and its being swiped away.
  */
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -28,7 +27,6 @@ class AlarmReceiver : BroadcastReceiver() {
             ACTION_TRY -> intent.alarm()?.let(alarms::ringTrial)
             ACTION_SNOOZE -> alarms.snooze()
             ACTION_STOP -> alarms.stop()
-            ACTION_KEEP_LISTENING -> alarms.keepListening()
             ACTION_NOTIFICATION_GONE -> alarms.notificationGone()
         }
     }

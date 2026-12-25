@@ -11,6 +11,7 @@ import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.celsoazevedo.radiohz.RadioHzApplication
 import com.celsoazevedo.radiohz.RadioHzGraph
 import com.celsoazevedo.radiohz.data.DataGraph
@@ -19,6 +20,7 @@ import com.celsoazevedo.radiohz.data.api.ServerDns
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.networkCapabilities
 import com.celsoazevedo.radiohz.playback.ACTION_SHOW_ALARMS
+import com.celsoazevedo.radiohz.playback.ACTION_SHOW_NOW_PLAYING
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TEST_USER_AGENT
 import com.celsoazevedo.radiohz.ui.navigation.Destination
@@ -133,6 +135,24 @@ class AppStartTest {
             showsPage(Destination.Stations)
             compose.waitForIdle()
             compose.onNodeWithTag(Destination.Alarms.toString()).assertDoesNotExist()
+        }
+    }
+
+    /** What Keep listening over the lock screen sends, to an app that is closed and an open one. */
+    @Test
+    fun anIntentOpensNowPlayingInAClosedAppAndInAnOpenOne() {
+        setOnline(false)
+        val intent = Intent(app, MainActivity::class.java).setAction(ACTION_SHOW_NOW_PLAYING)
+
+        ActivityScenario.launch<MainActivity>(intent).use { scenario ->
+            showsPage(Destination.NowPlaying)
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            showsPage(Destination.Stations)
+
+            scenario.onActivity {
+                InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, intent)
+            }
+            showsPage(Destination.NowPlaying)
         }
     }
 

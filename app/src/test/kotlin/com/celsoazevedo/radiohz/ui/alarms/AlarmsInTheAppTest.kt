@@ -69,7 +69,7 @@ class AlarmsInTheAppTest {
 
     private val graph = TestAppGraph().withSampleData()
     private val station = SampleData.harbourJazz
-    private val asked = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val asked = MutableSharedFlow<Destination>(extraBufferCapacity = 1)
 
     @Test
     fun twoTapsOnStationsAddOneAlarmWithTheFirst() {
@@ -137,7 +137,7 @@ class AlarmsInTheAppTest {
         graph.alarmControls.ringing.value =
             RingingAlarm(graph.alarms.current.value.single(), station)
         show()
-        asked.tryEmit(Unit)
+        asked.tryEmit(Destination.Alarms)
         compose.waitForIdle()
 
         compose.onNodeWithText("Ringing now").assertIsDisplayed()
@@ -151,7 +151,7 @@ class AlarmsInTheAppTest {
         graph.alarmControls.ringing.value =
             RingingAlarm(graph.alarms.current.value.single(), station)
         show()
-        asked.tryEmit(Unit)
+        asked.tryEmit(Destination.Alarms)
         compose.waitForIdle()
 
         repeat(2) {
@@ -167,7 +167,7 @@ class AlarmsInTheAppTest {
     fun undoOfAnAlarmThatCannotRingSaysSo() {
         runBlocking { graph.alarms.save(alarm()) }
         show()
-        asked.tryEmit(Unit)
+        asked.tryEmit(Destination.Alarms)
         compose.waitForIdle()
         graph.alarmControls.obstacles = setOf(AlarmObstacle.NotAllowed)
         tap("07:00")
@@ -262,6 +262,30 @@ class AlarmsInTheAppTest {
         assertEquals(false, tried())
     }
 
+    /** Keep listening in the bar goes on in Now playing, and Back returns to the page shown. */
+    @Test
+    fun keepListeningOpensNowPlaying() {
+        showAlarms()
+
+        keepListening()
+
+        page(Destination.NowPlaying).assertIsDisplayed()
+        back()
+        page(Destination.Alarms).assertIsDisplayed()
+    }
+
+    /** The pane shows Now playing already. */
+    @Test
+    @Config(qualifiers = "en-rGB-w1280dp-h900dp-xhdpi")
+    fun keepListeningBesideThePaneStaysOnThePage() {
+        showAlarms()
+        compose.onNodeWithTag(FrameTags.PANE).assertIsDisplayed()
+
+        keepListening()
+
+        page(Destination.Alarms).assertIsDisplayed()
+    }
+
     /** The time it says would be wrong once the alarm rings on another day, or not at all. */
     @Test
     fun whenItRingsIsNotSaidAnyMoreOnceThatChanges() {
@@ -353,7 +377,7 @@ class AlarmsInTheAppTest {
         runBlocking { graph.alarms.save(alarm(setOf(DayOfWeek.MONDAY)).copy(vibrate = true)) }
         val before = graph.alarms.current.value
         show()
-        asked.tryEmit(Unit)
+        asked.tryEmit(Destination.Alarms)
         compose.waitForIdle()
         tap("07:00")
 
@@ -488,8 +512,15 @@ class AlarmsInTheAppTest {
 
     private fun showAlarms() {
         show()
-        asked.tryEmit(Unit)
+        asked.tryEmit(Destination.Alarms)
         compose.waitForIdle()
+    }
+
+    private fun keepListening() {
+        graph.alarmControls.ringing.value = RingingAlarm(alarm(), station)
+        compose.waitForIdle()
+        tap("Keep listening")
+        assertEquals(listOf("keepListening"), graph.alarmControls.calls)
     }
 
     private fun select(time: String) {
@@ -518,7 +549,7 @@ class AlarmsInTheAppTest {
     /** Add alarm, up to the sheet of stations: no alarm has one to start from. */
     private fun addAlarm() {
         show()
-        asked.tryEmit(Unit)
+        asked.tryEmit(Destination.Alarms)
         compose.waitForIdle()
         tap("Add alarm")
         inWindow("Save").performClick()

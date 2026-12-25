@@ -8,7 +8,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.celsoazevedo.radiohz.R
-import com.celsoazevedo.radiohz.playback.showAlarmsIntent
+import com.celsoazevedo.radiohz.playback.ACTION_SHOW_ALARMS
+import com.celsoazevedo.radiohz.playback.showIntent
 
 /**
  * Keeps the shortcut to Alarms on the launcher's icon while alarms are [on], and takes it away
@@ -24,7 +25,7 @@ fun AlarmsShortcut(on: Boolean) {
             ShortcutInfo.Builder(context, SHORTCUT_ID)
                 .setShortLabel(label)
                 .setIcon(Icon.createWithResource(context, R.drawable.ic_shortcut_alarms))
-                .setIntent(showAlarmsIntent(context))
+                .setIntent(showIntent(context, ACTION_SHOW_ALARMS))
                 .build()
         context.getSystemService(ShortcutManager::class.java).dynamicShortcuts =
             listOfNotNull(shortcut.takeIf { on })

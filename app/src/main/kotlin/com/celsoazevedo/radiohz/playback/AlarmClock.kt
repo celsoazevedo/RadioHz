@@ -115,13 +115,18 @@ internal class AlarmScheduler(
     }
 }
 
-/** A tap on the phone's next alarm, or on Missed alarm: [showAlarmsIntent]. */
+/** A tap on the phone's next alarm, or on Missed alarm: it opens the page of alarms. */
 internal fun showAlarms(context: Context): PendingIntent =
-    PendingIntent.getActivity(context, 0, showAlarmsIntent(context), PendingIntent.FLAG_IMMUTABLE)
+    PendingIntent.getActivity(
+        context,
+        0,
+        showIntent(context, ACTION_SHOW_ALARMS),
+        PendingIntent.FLAG_IMMUTABLE,
+    )
 
-/** Opens the page of alarms, in the app's open screen when there is one. */
-internal fun showAlarmsIntent(context: Context): Intent =
-    Intent(ACTION_SHOW_ALARMS)
+/** Opens the page that [action] names, in the app's open screen when there is one. */
+internal fun showIntent(context: Context, action: String): Intent =
+    Intent(action)
         .setPackage(context.packageName)
         .addFlags(
             Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -129,8 +134,8 @@ internal fun showAlarmsIntent(context: Context): Intent =
                 Intent.FLAG_ACTIVITY_SINGLE_TOP,
         )
 
-// What only the app's own alarms and notifications send, to its receiver, which no other app can
-// reach (`AlarmReceiver`).
+// What only the app's own alarms and notifications send, to its receiver (`AlarmReceiver`), which
+// no other app can reach.
 
 /** The next alarm's time has come. */
 const val ACTION_RING = "com.celsoazevedo.radiohz.RING_ALARM"
@@ -144,7 +149,6 @@ const val ACTION_TRY = "com.celsoazevedo.radiohz.TRY_ALARM"
 /** The buttons of the alarm's notification. */
 const val ACTION_SNOOZE = "com.celsoazevedo.radiohz.SNOOZE_ALARM"
 const val ACTION_STOP = "com.celsoazevedo.radiohz.STOP_ALARM"
-const val ACTION_KEEP_LISTENING = "com.celsoazevedo.radiohz.KEEP_LISTENING"
 
 /** The user swiped the alarm's notification away. */
 const val ACTION_NOTIFICATION_GONE = "com.celsoazevedo.radiohz.ALARM_NOTIFICATION_GONE"

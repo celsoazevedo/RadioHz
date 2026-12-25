@@ -1,6 +1,8 @@
 package com.celsoazevedo.radiohz.ui.alarms
 
+import android.app.KeyguardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.media.AudioManager
@@ -19,7 +21,10 @@ import androidx.lifecycle.lifecycleScope
 import com.celsoazevedo.radiohz.AppGraph
 import com.celsoazevedo.radiohz.RadioHzApplication
 import com.celsoazevedo.radiohz.data.model.Mode
+import com.celsoazevedo.radiohz.playback.ACTION_KEEP_LISTENING
+import com.celsoazevedo.radiohz.playback.ACTION_SHOW_NOW_PLAYING
 import com.celsoazevedo.radiohz.playback.SongState
+import com.celsoazevedo.radiohz.playback.showIntent
 import com.celsoazevedo.radiohz.ui.components.LocalLogoClears
 import com.celsoazevedo.radiohz.ui.components.LocalLogoLoader
 import com.celsoazevedo.radiohz.ui.components.ProvideFailedLogos
@@ -37,7 +42,8 @@ import kotlinx.coroutines.launch
  * notification opens it, it turns the screen on and keeps it on, and it closes once nothing rings,
  * whatever ended it. It is a task of its own, kept out of the recent apps, so that it never brings
  * the app itself over the lock screen. Leaving it leaves the alarm ringing: only its buttons and
- * the notification's end it. The volume keys set the alarm volume.
+ * the notification's end it, of which Keep listening comes here too ([ACTION_KEEP_LISTENING]). The
+ * volume keys set the alarm volume.
  */
 class RingingActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -45,16 +51,23 @@ class RingingActivity : ComponentActivity() {
         applyOverrideConfiguration(shownConfiguration(newBase))
     }
 
+    private val graph
+        get() = (application as RadioHzApplication).graph
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             SystemBarStyle.dark(Color.TRANSPARENT),
             SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
-        val graph = (application as RadioHzApplication).graph
         val ringing = graph.alarmControls.ringing
         if (ringing.value == null) {
             // Over already, or opened again after Android ended the app.
+            finishAndRemoveTask()
+            return
+        }
+        if (intent.action == ACTION_KEEP_LISTENING) {
+            keepListening()
             finishAndRemoveTask()
             return
         }
@@ -66,13 +79,29 @@ class RingingActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // Dark from the first frame, before the page is drawn: the room may be.
         window.setBackgroundDrawable(ColorDrawable(Color.BLACK))
-        setContent { Ringing(graph) }
+        setContent { Ringing(graph, onKeepListening = ::keepListening) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == ACTION_KEEP_LISTENING) keepListening()
+    }
+
+    /**
+     * The station goes on in Now playing. A locked device asks to be unlocked first, and shows the
+     * lock screen if it is not: the app waits under it. Both are asked for before the alarm ends,
+     * as this activity ends with it.
+     */
+    private fun keepListening() {
+        getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this, null)
+        startActivity(showIntent(this, ACTION_SHOW_NOW_PLAYING))
+        graph.alarmControls.keepListening()
     }
 }
 
 /** The page of the alarm that rings, in the app's theme, always dark. */
 @Composable
-private fun Ringing(graph: AppGraph) {
+private fun Ringing(graph: AppGraph, onKeepListening: () -> Unit) {
     val appearance by
         remember(graph) {
                 graph.settings.settings
@@ -97,7 +126,7 @@ private fun Ringing(graph: AppGraph) {
                     (player.song as? SongState.Known)?.song,
                     onSnooze = graph.alarmControls::snooze,
                     onStop = graph.alarmControls::stop,
-                    onKeepListening = graph.alarmControls::keepListening,
+                    onKeepListening = onKeepListening,
                 )
             }
         }

@@ -367,7 +367,7 @@ class TabsFollowTheSwitchesTest {
     /** Alarms off: its tab and its page go, and nothing in the app or its shortcut leads there. */
     @Test
     fun alarmsSwitchedOffLeaveTheTabsTheMenusAndTheLauncher() {
-        val show = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        val show = MutableSharedFlow<Destination>(extraBufferCapacity = 1)
         graph.settings.settings.value = Settings(alarmsTab = true, startPage = StartPage.Alarms)
         compose.setContent { RadioHzApp(graph, show) }
         assertOpenOn(Destination.Alarms, "Alarms")
@@ -379,7 +379,7 @@ class TabsFollowTheSwitchesTest {
         assertEquals(listOf("Stations", "Favourites", "History"), tabs())
         assertOpenOn(Destination.Stations, "Stations")
         assertEquals(emptyList<String>(), shortcuts())
-        show.tryEmit(Unit)
+        show.tryEmit(Destination.Alarms)
         compose.waitForIdle()
         compose.onNodeWithTag(Destination.Alarms.toString()).assertDoesNotExist()
         compose.onNodeWithContentDescription("More options").performClick()

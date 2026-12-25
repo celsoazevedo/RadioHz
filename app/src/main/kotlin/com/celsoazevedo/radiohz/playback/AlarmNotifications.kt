@@ -29,15 +29,7 @@ internal class AlarmNotifications(private val context: Context) {
     /** The notification of the alarm [ringing], or of one about to, for null. */
     fun ringing(ringing: RingingAlarm?): Notification {
         val alarm = ringing?.alarm
-        val show =
-            PendingIntent.getActivity(
-                context,
-                0,
-                Intent(ACTION_SHOW_RINGING)
-                    .setPackage(context.packageName)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                PendingIntent.FLAG_IMMUTABLE,
-            )
+        val show = activity(ACTION_SHOW_RINGING)
         val title =
             if (alarm == null) context.getString(R.string.playback_alarm)
             else titled(R.string.playback_alarm_at, todayAt(alarm.hour, alarm.minute))
@@ -58,11 +50,13 @@ internal class AlarmNotifications(private val context: Context) {
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .apply {
                 if (ringing?.canSnooze == true) {
-                    addAction(button(R.string.alarms_snooze, ACTION_SNOOZE))
+                    addAction(button(R.string.alarms_snooze, broadcast(ACTION_SNOOZE)))
                 }
-                addAction(button(R.string.stop, ACTION_STOP))
+                addAction(button(R.string.stop, broadcast(ACTION_STOP)))
                 if (ringing?.canKeep == true) {
-                    addAction(button(R.string.alarms_keep_listening, ACTION_KEEP_LISTENING))
+                    addAction(
+                        button(R.string.alarms_keep_listening, activity(ACTION_KEEP_LISTENING)),
+                    )
                 }
             }
             .build()
@@ -104,8 +98,17 @@ internal class AlarmNotifications(private val context: Context) {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
     }
 
-    private fun button(@StringRes label: Int, action: String) =
-        NotificationCompat.Action(0, context.getString(label), broadcast(action))
+    private fun button(@StringRes label: Int, pressed: PendingIntent) =
+        NotificationCompat.Action(0, context.getString(label), pressed)
+
+    /** Sends [action] to the ringing alarm's activity. */
+    private fun activity(action: String) =
+        PendingIntent.getActivity(
+            context,
+            0,
+            Intent(action).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
 
     /** Sends [action] to the alarms' receiver. */
     private fun broadcast(action: String) =
