@@ -8,7 +8,4 @@
     <string name="playback_alarm">Будильник</string>
     <string name="playback_alarm_at">Будильник: %1$s</string>
     <string name="playback_alarm_missed">Пропущений будильник: %1$s</string>
-    <string name="playback_alarm_snooze">Відкласти</string>
-    <string name="playback_alarm_stop">Зупинити</string>
-    <string name="playback_alarm_keep_listening">Слухати далі</string>
 </resources>

@@ -33,6 +33,7 @@ class FakeAlarmRepository(
     override suspend fun savedLast() = current.value.maxByOrNull { it.savedAt ?: Instant.EPOCH }
 
     override suspend fun save(alarm: Alarm): Long {
+        stored.copyIcecastEntry(alarm.stationId)
         val new = alarm.id == Alarm.NEW
         val id = if (new) (current.value.maxOfOrNull { it.id } ?: 0) + 1 else alarm.id
         val saved = alarm.copy(id = id, snoozedUntil = null, snoozes = 0, savedAt = saved())
@@ -48,23 +49,33 @@ class FakeAlarmRepository(
         return alarm(id)?.alarm
     }
 
-    override suspend fun change(id: Long, change: (Alarm) -> Alarm) = replace(id, change)
+    override suspend fun change(id: Long, change: (Alarm) -> Alarm) {
+        replace(id, change)
+        current.value.find { it.id == id }?.let { stored.copyIcecastEntry(it.stationId) }
+    }
 
-    override suspend fun setOn(id: Long, on: Boolean) =
-        replace(id) {
-            it.copy(
-                on = on,
-                snoozedUntil = null,
-                snoozes = 0,
-                savedAt = if (on) saved() else it.savedAt,
-            )
+    override suspend fun setOn(ids: List<Long>, on: Boolean) {
+        val now = saved()
+        ids.forEach { id ->
+            replace(id) {
+                it.copy(
+                    on = on,
+                    snoozedUntil = null,
+                    snoozes = 0,
+                    savedAt = if (on) now else it.savedAt,
+                )
+            }
         }
+    }
 
-    override suspend fun delete(id: Long): StationAlarm? =
-        alarm(id)?.also { current.update { all -> all.filter { it.id != id } } }
+    override suspend fun delete(ids: List<Long>): List<StationAlarm> =
+        alarms
+            .first()
+            .filter { it.alarm.id in ids }
+            .also { current.update { all -> all.filter { it.id !in ids } } }
 
-    override suspend fun restore(alarm: StationAlarm) = current.update { all ->
-        (all + alarm.alarm).sortedBy { it.id }
+    override suspend fun restore(deleted: List<StationAlarm>) = current.update { all ->
+        (all + deleted.map { it.alarm }).sortedBy { it.id }
     }
 
     override suspend fun snoozed(alarm: Alarm, until: Instant) =

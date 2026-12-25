@@ -135,8 +135,9 @@ class AlarmFlowTest {
         compose.waitForNode(button(R.string.alarms_snooze), millis = 20_000)
         compose.waitForNode(hasText("Tone FM", substring = true))
         assertEquals(
-            listOf(R.string.playback_alarm_snooze, R.string.stop, R.string.alarms_keep_listening)
-                .map { app.string(it) },
+            listOf(R.string.alarms_snooze, R.string.stop, R.string.alarms_keep_listening).map {
+                app.string(it)
+            },
             alarmNotification()?.actions?.map { it.title.toString() },
         )
         compose.tapWhenShown(button(R.string.alarms_snooze))
@@ -185,7 +186,7 @@ class AlarmFlowTest {
         app.waitFor("the notification without Keep listening") {
             alarmNotification()?.actions?.size == 2
         }
-        press(R.string.playback_alarm_stop)
+        press(R.string.stop)
 
         waitForQuiet()
         app.waitFor("the alarm to be off") { !alarm(id).on }

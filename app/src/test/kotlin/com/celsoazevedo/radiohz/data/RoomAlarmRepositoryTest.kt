@@ -7,12 +7,16 @@ import com.celsoazevedo.radiohz.data.db.StationEditEntity
 import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.image.OwnLogos
 import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.data.model.StationAlarm
 import java.time.DayOfWeek
 import java.time.Duration
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -131,12 +135,12 @@ class RoomAlarmRepositoryTest {
             assertEquals(alarm, repository.alarm(id)?.alarm)
         }
 
-        repository.setOn(id, false)
+        repository.setOn(listOf(id), false)
         staysAs(rang.copy(on = false))
         time.advance(Duration.ofMinutes(1))
         repository.save(rang)
         staysAs(rang.copy(savedAt = time.now))
-        repository.delete(id)
+        repository.delete(listOf(id))
         assertFalse(repository.rang(rang))
     }
 
@@ -153,12 +157,12 @@ class RoomAlarmRepositoryTest {
         time.advance(Duration.ofMinutes(1))
         repository.snoozed(rang, time.now)
         repository.rang(rang)
-        repository.setOn(id, false)
+        repository.setOn(listOf(id), false)
         assertEquals(saved, savedAt())
 
-        repository.setOn(id, true)
+        repository.setOn(listOf(id), true)
         assertEquals(time.now, savedAt())
-        repository.restore(checkNotNull(repository.delete(id)))
+        repository.restore(repository.delete(listOf(id)))
         assertEquals(time.now, savedAt())
     }
 
@@ -230,7 +234,7 @@ class RoomAlarmRepositoryTest {
         assertEquals(set, repository.alarm(id)?.alarm)
         assertEquals(id, repository.savedLast()?.id)
 
-        repository.setOn(id, false)
+        repository.setOn(listOf(id), false)
         assertEquals(true, repository.setTime(id, hour = 6, minute = 6)?.on)
     }
 
@@ -258,7 +262,7 @@ class RoomAlarmRepositoryTest {
     fun aChangeOfAnAlarmThatHasGoneDoesNothing() = runTest {
         store(1)
         val id = repository.save(alarm(1))
-        repository.delete(id)
+        repository.delete(listOf(id))
 
         repository.change(id) { it.copy(vibrate = true) }
 
@@ -275,9 +279,9 @@ class RoomAlarmRepositoryTest {
         repository.snoozed(checkNotNull(repository.alarm(id)).alarm, time.now)
         val before = repository.alarm(id)
 
-        val deleted = checkNotNull(repository.delete(id))
-        assertEquals(before, deleted)
-        assertNull(repository.delete(id))
+        val deleted = repository.delete(listOf(id))
+        assertEquals(listOf(before), deleted)
+        assertEquals(emptyList<StationAlarm>(), repository.delete(listOf(id)))
         stations.deleteEdit(testStationId(1))
         stations.deleteUnusedStations(null)
         assertNull(stations.stationEntity(testStationId(1)))
@@ -286,9 +290,32 @@ class RoomAlarmRepositoryTest {
         assertEquals(before?.alarm, repository.alarm(id)?.alarm)
         assertEquals(stationRow(1), stations.stationEntity(testStationId(1)))
         // The ID of an alarm deleted for good is never given to another.
-        repository.delete(id)
+        repository.delete(listOf(id))
         store(1)
         assertTrue(repository.save(alarm(1)) > id)
+    }
+
+    /** Several go and come back in one change of the list, also when they share a station. */
+    @OptIn(ExperimentalCoroutinesApi::class) // UnconfinedTestDispatcher.
+    @Test
+    fun alarmsChangeTogether() = runTest {
+        store(1, 2)
+        val ids = listOf(1, 1, 2).map { repository.save(alarm(it)) }
+        val before = repository.alarms.first()
+        val lists = mutableListOf<List<Long>>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            repository.alarms.collect { all -> lists += all.map { it.alarm.id } }
+        }
+
+        val deleted = repository.delete(ids + 99L)
+        assertEquals(ids, deleted.map { it.alarm.id })
+        assertNull(stations.stationEntity(testStationId(1)))
+        repository.restore(deleted)
+        assertEquals(before, repository.alarms.first())
+
+        repository.setOn(ids.take(2), false)
+        assertEquals(listOf(false, false, true), repository.alarms.first().map { it.alarm.on })
+        assertTrue("$lists", lists.all { it.isEmpty() || it.size == 3 })
     }
 
     @Test
@@ -301,7 +328,7 @@ class RoomAlarmRepositoryTest {
         assertNull(stations.stationEntity(testStationId(2)))
 
         inUse = testStationId(1)
-        repository.delete(id)
+        repository.delete(listOf(id))
         assertNotNull(stations.stationEntity(testStationId(1)))
     }
 

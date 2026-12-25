@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.ui
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -20,6 +22,8 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShortNavigationBar
@@ -285,8 +289,8 @@ fun appEntries(graph: AppGraph, navigator: Navigator): (NavKey) -> NavEntry<NavK
  * adaptive layout). Exit goes through [LocalPlayerActions], which asks first while recording. The
  * tabs follow the History, Recording, Alarms and Alarms tab switches, [features], which every page
  * reads as [LocalFeatures]; the app opens on [startTab], unless it brings back the pages it had.
- * Each value of [showAlarms] opens Alarms, while they are on, or leaves or brings up an alarm's
- * form that is open. A ringing alarm shows over all of it ([RingingBar]).
+ * Each value of [showAlarms] opens Alarms, while they are on, over the page shown. A ringing alarm
+ * shows over all of it ([RingingBar]).
  */
 @Composable
 private fun Frame(
@@ -873,21 +877,28 @@ private fun BottomBar(features: Features, selected: Tab, onSelect: (Tab) -> Unit
  * icon. It fades an item's label to its colour as its selection changes, and as the colours
  * themselves change, so its items are made again for each colour scheme, so that a theme, a mode or
  * Pure black chosen gives them their new colours at once, as the rest of the window
- * (docs/design-system.md, motion).
+ * (docs/design-system.md, motion). They scroll in a window too short for them all, as on a phone
+ * held sideways at large text; Material's rail would leave the last ones out of sight.
  */
 @Composable
 private fun Rail(features: Features, selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier) {
-    // The space over the items puts them below the page title, as in the design.
-    WideNavigationRail(modifier = modifier, contentPadding = PaddingValues(top = RailTopSpace)) {
-        key(MaterialTheme.colorScheme) {
-            features.tabs.forEach { tab ->
-                WideNavigationRailItem(
-                    selected = tab == selected,
-                    onClick = { onSelect(tab) },
-                    icon = { TabIcon(features, tab, tab == selected) },
-                    label = { TabLabel(features, tab) },
-                    railExpanded = false,
-                )
+    WideNavigationRail(modifier = modifier, contentPadding = PaddingValues()) {
+        Column(
+            // The space over the items puts them below the page title, as in the design.
+            Modifier.verticalScroll(rememberScrollState()).padding(top = RailTopSpace),
+            verticalArrangement = Arrangement.spacedBy(RailItemSpace),
+        ) {
+            key(MaterialTheme.colorScheme) {
+                features.tabs.forEach { tab ->
+                    WideNavigationRailItem(
+                        selected = tab == selected,
+                        onClick = { onSelect(tab) },
+                        icon = { TabIcon(features, tab, tab == selected) },
+                        label = { TabLabel(features, tab) },
+                        railExpanded = false,
+                        modifier = Modifier.heightIn(min = RailItemHeight),
+                    )
+                }
             }
         }
     }
@@ -898,6 +909,12 @@ private fun Rail(features: Features, selected: Tab, onSelect: (Tab) -> Unit, mod
  * at the default text size its indicator is 36 dp below the status bar.
  */
 private val RailTopSpace = 30.dp
+
+/**
+ * The least height of the rail's items, and the space between them, as Material's rail has them.
+ */
+private val RailItemHeight = 64.dp
+private val RailItemSpace = 4.dp
 
 /**
  * A tab's label, on one line, as the bar's and the rail's items have room for: a label too long for

@@ -45,6 +45,10 @@ internal const val RETAKE_FOCUS_MS = 30_000L
 internal const val QUIETEST = 0.1f
 
 private const val LOOK_AGAIN_MS = 5_000L
+
+/** One buzz of the vibration and the pause after it, and how often it is started again. */
+private val BUZZ_MS = longArrayOf(0, 500, 1_000)
+internal const val VIBRATE_AGAIN_MS = 6_000L
 private const val VOLUME_STEP_MS = 500L
 
 /**
@@ -95,6 +99,8 @@ internal class AlarmRinger(private val context: Context, private val listener: L
     private val retry = Runnable { tryAgain() }
     private val rise = Runnable { showVolume() }
     private val lookAgain = Runnable { whileSilenced() }
+    private val askAgain = Runnable { takeFocus() }
+    private val vibrateAgain = Runnable { vibrate() }
 
     /**
      * Rings [alarm], which began [sinceMs] ago: its station with [player], followed in [scope], or
@@ -237,11 +243,13 @@ internal class AlarmRinger(private val context: Context, private val listener: L
 
     /**
      * Takes audio focus. During a call Android refuses it or gives it once the call ends, and the
-     * alarm is silent until then. Refused for any other reason, it sounds all the same.
+     * alarm is silent until then. Refused for any other reason, as before the alarm's service is in
+     * the foreground, it sounds all the same, and asks again so that other apps pause.
      */
     private fun takeFocus() {
         val given = audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         silence(!given && inCall())
+        if (!given && !silenced) handler.postDelayed(askAgain, LOOK_AGAIN_MS)
     }
 
     /**
@@ -279,8 +287,13 @@ internal class AlarmRinger(private val context: Context, private val listener: L
 
     private fun inCall() = audio.mode != AudioManager.MODE_NORMAL
 
+    /**
+     * Vibrates until [clear], started again every [VIBRATE_AGAIN_MS]: Android ends any vibration
+     * for good as the power button turns the screen off.
+     */
     private fun vibrate() {
-        val pattern = VibrationEffect.createWaveform(longArrayOf(0, 500, 1_000), /* repeat= */ 0)
+        handler.postDelayed(vibrateAgain, VIBRATE_AGAIN_MS)
+        val pattern = VibrationEffect.createWaveform(BUZZ_MS, /* repeat= */ 0)
         if (Build.VERSION.SDK_INT >= 33) {
             vibrator.vibrate(
                 pattern,

@@ -53,13 +53,13 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
  * Settings (docs/features/settings-and-menu.md, settings): Appearance, Language while the app has
- * more than one, Country, Start page, the Alarms tab switch, Sources and Playback; History, with
- * its switch, Keep history while it is on, and Delete history, which opens the window
- * [deleteHistory] shows, as History's title bar does; Recording, with its switch, Recording options
- * while it is on, which opens its page, and Delete recordings, asked first; App data, with Clear
- * cache, which does not ask, and Export backup and Import backup, which open their pages and show a
- * backup transfer running. Language opens its page; Start page and Keep history each open a window
- * of their choices.
+ * more than one, Country, Start page, Sources and Playback; History, with its switch, Keep history
+ * while it is on, and Delete history, which opens the window [deleteHistory] shows, as History's
+ * title bar does; Recording, with its switch, Recording options while it is on, which opens its
+ * page, and Delete recordings, asked first; Alarms, with its switch, and the Alarms tab switch and
+ * Alarm defaults while it is on; App data, with Clear cache, which does not ask, and Export backup
+ * and Import backup, which open their pages and show a backup transfer running. Language opens its
+ * page; Start page and Keep history each open a window of their choices.
  */
 @Composable
 fun SettingsScreen(

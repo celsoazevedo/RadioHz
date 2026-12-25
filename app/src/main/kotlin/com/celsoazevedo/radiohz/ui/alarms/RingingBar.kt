@@ -58,13 +58,14 @@ fun RingingBar(controls: AlarmControls, modifier: Modifier = Modifier) {
         Surface(
             color = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.fillMaxWidth(),
+            // The status bar's icons are in the colour for the page, so it stays behind them.
+            modifier =
+                Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                    .fillMaxWidth(),
         ) {
             Column(
                 Modifier.windowInsetsPadding(
-                        WindowInsets.safeDrawing.only(
-                            WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
-                        ),
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
                     )
                     .padding(horizontal = Dimens.pageMargin, vertical = 8.dp),
             ) {
@@ -132,10 +133,6 @@ private fun Choices(ringing: RingingAlarm, controls: AlarmControls) {
 /** "Alarm", or that it is one started with Try it. */
 internal val RingingAlarm.title: Int
     get() = if (trial) R.string.alarms_trial else R.string.alarms_alarm
-
-/** Whether Keep listening is offered: while the alarm's station plays. */
-internal val RingingAlarm.canKeep: Boolean
-    get() = station != null && !phoneSound
 
 /**
  * The station's name, or that it could not play, and that the device's own sound does. Nothing

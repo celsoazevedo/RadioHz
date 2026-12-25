@@ -8,7 +8,4 @@
     <string name="playback_alarm">鬧鐘</string>
     <string name="playback_alarm_at">鬧鐘：%1$s</string>
     <string name="playback_alarm_missed">錯過的鬧鐘：%1$s</string>
-    <string name="playback_alarm_snooze">延後</string>
-    <string name="playback_alarm_stop">停止</string>
-    <string name="playback_alarm_keep_listening">繼續收聽</string>
 </resources>

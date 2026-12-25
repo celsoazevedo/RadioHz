@@ -49,7 +49,7 @@ class AlarmsMotionTest {
         for (hour in listOf(7, 9, 11)) save(hour)
         compose.showComponents(logos = graph.logoStore) {
             val model = viewModel {
-                AlarmsViewModel(graph.alarms, graph.alarmControls, graph.stations, graph.settings)
+                AlarmsViewModel(graph.alarms, graph.alarmControls, graph.settings)
             }
             val stations = viewModel {
                 AlarmStationViewModel(graph.stations, graph.ownStations, graph.favourites)
@@ -128,7 +128,7 @@ class AlarmsMotionTest {
     fun anAlarmDeletedAndPutBackMovesTheCardsBelowSteadily() {
         val first = graph.alarms.current.value.first()
 
-        walk("Deleted") { runBlocking { graph.alarms.delete(first.id) } }
+        walk("Deleted") { runBlocking { graph.alarms.delete(listOf(first.id)) } }
         walk("Put back") { graph.alarms.current.value = listOf(first) + graph.alarms.current.value }
     }
 
@@ -154,11 +154,11 @@ class AlarmsMotionTest {
     fun whatStandsInTheWayGoesAndComesWithTheAlarmsThatAreOn() {
         graph.alarmControls.obstacles = setOf(AlarmObstacle.NoNotifications)
         val (first, second, third) = graph.alarms.current.value
-        runBlocking { for (alarm in listOf(second, third)) graph.alarms.setOn(alarm.id, false) }
+        runBlocking { graph.alarms.setOn(listOf(second.id, third.id), false) }
         compose.waitForIdle()
 
-        walk("Off") { runBlocking { graph.alarms.setOn(first.id, false) } }
-        walk("On") { runBlocking { graph.alarms.setOn(first.id, true) } }
+        walk("Off") { runBlocking { graph.alarms.setOn(listOf(first.id), false) } }
+        walk("On") { runBlocking { graph.alarms.setOn(listOf(first.id), true) } }
     }
 
     private fun save(hour: Int) = runBlocking {

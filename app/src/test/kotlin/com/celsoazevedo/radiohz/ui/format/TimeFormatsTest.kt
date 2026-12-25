@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.ui.components.rememberNow
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -26,7 +27,8 @@ import org.robolectric.shadows.ShadowSettings
  * The time formats a screen remembers follow what changed while the app was away: the phone's 12 or
  * 24-hour setting, changed in Android's settings, its time zone, and the day, after midnight. None
  * of these changes redraws anything by itself, so the formats are read again when the activity
- * starts again. What is drawn again while the app stays in view follows them too.
+ * starts again. What is drawn again while the app stays in view follows them too. So is the time
+ * now, whose wait for the next minute does not count the time the phone sleeps.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB")
@@ -67,6 +69,17 @@ class TimeFormatsTest {
         compose.waitForIdle()
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         compose.waitForIdle()
+    }
+
+    @Test
+    fun theTimeNowIsReadAgainAsTheAppComesBack() {
+        compose.setContent { Text(rememberNow(clock).toString()) }
+        compose.onNodeWithText("2026-12-06T21:05:00Z").assertExists()
+
+        clock.now = Instant.parse("2026-12-07T06:20:30Z")
+        leaveAndReturn()
+
+        compose.onNodeWithText("2026-12-07T06:20:30Z").assertExists()
     }
 
     @Test

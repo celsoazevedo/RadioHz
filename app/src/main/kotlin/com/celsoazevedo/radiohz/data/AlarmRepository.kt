@@ -45,16 +45,18 @@ interface AlarmRepository {
     suspend fun change(id: Long, change: (Alarm) -> Alarm)
 
     /**
-     * Turns the alarm with [id] on or off, which ends any snooze. Turning it on counts as saving it
-     * ([Alarm.savedAt]).
+     * Turns the alarms with [ids] on or off together, which ends any snooze. Turning one on counts
+     * as saving it ([Alarm.savedAt]).
      */
-    suspend fun setOn(id: Long, on: Boolean)
+    suspend fun setOn(ids: List<Long>, on: Boolean)
 
-    /** Deletes the alarm with [id] and returns it for Undo; null if there is none. */
-    suspend fun delete(id: Long): StationAlarm?
+    /** Deletes the alarms with [ids] together, and returns those there were for Undo. */
+    suspend fun delete(ids: List<Long>): List<StationAlarm>
 
-    /** Puts a deleted alarm back as it was, with its station's row if that went (Undo). */
-    suspend fun restore(alarm: StationAlarm)
+    /**
+     * Puts [deleted] back together as they were, each with its station's row if that went (Undo).
+     */
+    suspend fun restore(deleted: List<StationAlarm>)
 
     /**
      * [alarm], as it rang, was snoozed and rings again at [until]. An alarm turned off, deleted,

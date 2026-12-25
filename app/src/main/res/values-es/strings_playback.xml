@@ -8,7 +8,4 @@
     <string name="playback_alarm">Alarma</string>
     <string name="playback_alarm_at">Alarma: %1$s</string>
     <string name="playback_alarm_missed">Alarma perdida: %1$s</string>
-    <string name="playback_alarm_snooze">Posponer</string>
-    <string name="playback_alarm_stop">Detener</string>
-    <string name="playback_alarm_keep_listening">Seguir escuchando</string>
 </resources>

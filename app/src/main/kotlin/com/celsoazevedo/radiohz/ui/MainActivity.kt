@@ -75,9 +75,13 @@ class MainActivity : ComponentActivity() {
         openAsAsked(intent)
     }
 
-    /** The shortcut on the launcher's icon and the device's next alarm open Alarms. */
+    /**
+     * The shortcut on the launcher's icon and the device's next alarm open Alarms. Recent apps
+     * sends what opened the app the last time again, which asks for nothing.
+     */
     private fun openAsAsked(intent: Intent) {
-        if (intent.action == ACTION_SHOW_ALARMS) alarmsAsked.trySend(Unit)
+        val again = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (intent.action == ACTION_SHOW_ALARMS && !again) alarmsAsked.trySend(Unit)
     }
 
     /**

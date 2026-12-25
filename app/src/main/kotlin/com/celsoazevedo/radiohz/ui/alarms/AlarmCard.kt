@@ -294,7 +294,7 @@ internal fun Room(
         }
         AnimatedVisibility(
             shown,
-            modifier = Modifier.pressedOnceStill(shown),
+            modifier = Modifier.notPressedWhile(shown) { !shown.isIdle },
             enter = Motion.openInStep(inStep),
             exit = Motion.closeInStep,
         ) {
@@ -305,16 +305,15 @@ internal fun Room(
 }
 
 /**
- * Keeps presses from what is in a room until it has opened or closed ([room]): the second tap of a
- * double tap would land on what came under the finger, unseen, as Delete. A drag still scrolls.
+ * Keeps presses from this while [held], which reads the state [of]: the second tap of a double tap
+ * would land on what came under the finger, unseen, as Delete. A drag still scrolls.
  */
-private fun Modifier.pressedOnceStill(room: MutableTransitionState<Boolean>): Modifier =
-    pointerInput(room) {
+internal fun Modifier.notPressedWhile(of: Any, held: () -> Boolean): Modifier =
+    pointerInput(of) {
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (!room.isIdle)
-                    event.changes.filter { it.changedToDown() }.forEach { it.consume() }
+                if (held()) event.changes.filter { it.changedToDown() }.forEach { it.consume() }
             }
         }
     }
@@ -390,9 +389,11 @@ private fun CardTop(
                                 .clip(MaterialTheme.shapes.small)
                                 .then(
                                     if (open)
-                                        Modifier.clickable(
-                                            onClickLabel = edit,
+                                        Modifier.itemClickable(
                                             onClick = actions.onTime,
+                                            onClickLabel = edit,
+                                            onLongClick = onHold,
+                                            onLongClickLabel = menu,
                                         )
                                     else Modifier,
                                 ),
@@ -429,8 +430,7 @@ private fun CardTop(
         CrossfadeContent(
             ticked,
             contentKey = { it != null },
-            // Hidden from services, which would find the switch twice.
-            room = { Switch(on, {}, Modifier.clearAndSetSemantics {}) },
+            room = { Switch(on, {}) },
         ) {
             if (it != null) SelectionTick(it)
             else
@@ -794,7 +794,7 @@ private fun AlarmChoices(
                     }
                     AnimatedVisibility(
                         rooms[index],
-                        modifier = Modifier.pressedOnceStill(rooms[index]),
+                        modifier = Modifier.notPressedWhile(rooms[index]) { !rooms[index].isIdle },
                         enter = Motion.openInStep(true),
                         exit = Motion.closeInStep,
                     ) {

@@ -5,13 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.celsoazevedo.radiohz.data.AlarmRepository
 import com.celsoazevedo.radiohz.data.SettingsRepository
-import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.AlarmChoices
 import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.playback.AlarmControls
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
+import com.celsoazevedo.radiohz.playback.RingingAlarm
+import com.celsoazevedo.radiohz.playback.isAs
 import com.celsoazevedo.radiohz.ui.components.asListState
 import com.celsoazevedo.radiohz.ui.components.keepListed
 import com.celsoazevedo.radiohz.ui.components.launchWrite
@@ -39,7 +40,10 @@ data class AlarmsState(
     val obstacles: Set<AlarmObstacle> = emptySet(),
     /** A failed write's message, for the snackbar; null once it has shown. */
     val message: Int? = null,
-    /** The ID of the alarm that rings, or null while none does. */
+    /**
+     * The ID of the alarm that rings, or null while none does. One given a new time or turned on
+     * since it began to ring is a new alarm, and is not it.
+     */
     val ringing: Long? = null,
     /** The ID of the alarm whose card is open, or null while none is. */
     val open: Long? = null,
@@ -85,7 +89,6 @@ data class AskedFor(
 class AlarmsViewModel(
     private val alarms: AlarmRepository,
     private val controls: AlarmControls,
-    private val stations: StationRepository,
     private val settings: SettingsRepository,
     private val savedState: SavedStateHandle = SavedStateHandle(),
     private val stationId: String? = null,
@@ -109,15 +112,21 @@ class AlarmsViewModel(
     val state: StateFlow<AlarmsState> =
         combine(
                 retries.flatMapLatest { alarms.alarms.asListState() },
-                controls.ringing.map { it.realId },
+                controls.ringing.map { it?.takeUnless(RingingAlarm::trial)?.alarm },
                 local,
-            ) { alarms, ringing, local ->
+            ) { alarms, rings, local ->
                 val selected =
                     local.selected.keepListed(alarms) { list -> list.map { it.alarm.id } }
                 if (selected.size != local.selected.size) {
                     this.local.update { it.copy(selected = selected) }
                 }
-                local.copy(alarms = alarms, ringing = ringing, selected = selected)
+                val stored = (alarms as? ListState.Showing)?.items?.map { it.alarm }.orEmpty()
+                val stands = stored.any { it.id == rings?.id && it.isAs(rings) }
+                local.copy(
+                    alarms = alarms,
+                    ringing = rings?.id.takeIf { stands },
+                    selected = selected,
+                )
             }
             .stateForPage(viewModelScope, local.value)
 
@@ -219,24 +228,18 @@ class AlarmsViewModel(
         // Its time is kept until it is added, which can fail.
         stationNotChosen()
         if (asked.alarmId == null) add(asked, id, onSet)
-        else
-            write {
-                stations.copyIcecastEntry(id)
-                alarms.change(asked.alarmId) { it.copy(stationId = id) }
-            }
+        else write { alarms.change(asked.alarmId) { it.copy(stationId = id) } }
     }
 
     /**
      * Adds an alarm at [chosen]'s time and days with the station with [stationId], on, which rings
-     * as Settings has new alarms ring, and opens its card. An entry of the Icecast directory is
-     * copied into the stations first, as playing it does.
+     * as Settings has new alarms ring, and opens its card.
      */
     private fun add(
         chosen: AskedFor,
         stationId: String,
         onSet: (Alarm, first: Boolean) -> Unit,
     ) = write {
-        stations.copyIcecastEntry(stationId)
         // Only a start: when they cannot be read, the app's own choices are one too.
         val choices = readOrNull { settings.settings.first().newAlarms } ?: AlarmChoices()
         val alarm =
@@ -262,22 +265,15 @@ class AlarmsViewModel(
 
     /** Turns the alarms with [ids] [on] or off; [onSet] hears of those turned on. */
     fun setOn(ids: List<Long>, on: Boolean, onSet: (List<Alarm>) -> Unit) = write {
-        ids.forEach { alarms.setOn(it, on) }
+        alarms.setOn(ids, on)
         if (on) onSet(ids.mapNotNull { id -> readOrNull { alarms.alarm(id) }?.alarm })
     }
 
-    /**
-     * Deletes the alarms with [ids] at once; [onDeleted] hears of them, to offer Undo, also when
-     * another of them could not be deleted.
-     */
+    /** Deletes the alarms with [ids] at once; [onDeleted] hears of them, to offer Undo. */
     fun delete(ids: List<Long>, onDeleted: (List<StationAlarm>) -> Unit) = write {
-        val deleted = mutableListOf<StationAlarm>()
-        try {
-            ids.forEach { id -> alarms.delete(id)?.let(deleted::add) }
-        } finally {
-            if (deleted.isNotEmpty()) onDeleted(deleted)
-            if (deleted.any { it.alarm.id == local.value.open }) open(null)
-        }
+        val deleted = alarms.delete(ids)
+        if (deleted.isNotEmpty()) onDeleted(deleted)
+        if (local.value.open in ids) open(null)
     }
 
     /** Menu › Select: starts selecting, with the alarm with [id] selected; an open card closes. */

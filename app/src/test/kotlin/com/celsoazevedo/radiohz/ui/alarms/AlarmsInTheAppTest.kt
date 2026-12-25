@@ -4,6 +4,7 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -129,8 +131,9 @@ class AlarmsInTheAppTest {
 
     @Test
     fun anAlarmForOnceIsNotTheNextOneWhileItRings() {
-        val id = runBlocking { graph.alarms.save(alarm()) }
-        graph.alarmControls.ringing.value = RingingAlarm(alarm().copy(id = id), station)
+        runBlocking { graph.alarms.save(alarm()) }
+        graph.alarmControls.ringing.value =
+            RingingAlarm(graph.alarms.current.value.single(), station)
         show()
         asked.tryEmit(Unit)
         compose.waitForIdle()
@@ -142,8 +145,9 @@ class AlarmsInTheAppTest {
     /** Turned on again while it rings, it is a new alarm, whose next time counts. */
     @Test
     fun anAlarmForOnceSetAgainWhileItRingsIsTheNextOne() {
-        val id = runBlocking { graph.alarms.save(alarm()) }
-        graph.alarmControls.ringing.value = RingingAlarm(alarm().copy(id = id), station)
+        runBlocking { graph.alarms.save(alarm()) }
+        graph.alarmControls.ringing.value =
+            RingingAlarm(graph.alarms.current.value.single(), station)
         show()
         asked.tryEmit(Unit)
         compose.waitForIdle()
@@ -364,7 +368,43 @@ class AlarmsInTheAppTest {
         page(Destination.Alarms).assertDoesNotExist()
     }
 
-    /** Turned on together, the message is of the next of them, and the question comes once. */
+    /** Whatever order they are told in. */
+    @Test
+    fun ofAlarmsSetTogetherTheMessageIsOfTheNextToRing() {
+        val now = LocalTime.now()
+        val (next, later) =
+            listOf(now.plusHours(2), now.plusHours(5)).map {
+                alarm().copy(hour = it.hour, minute = it.minute)
+            }
+        val frame =
+            AlarmsFrameViewModel(graph.alarms, graph.alarmControls, graph.settings, graph.backup)
+
+        for (told in listOf(listOf(next, later), listOf(later, next))) {
+            frame.set(told)
+            assertEquals(next, (frame.state.value.notice as AlarmNotice.Set).alarm)
+        }
+    }
+
+    /** Add alarm takes the place of Delete, which asks nothing. */
+    @Test
+    fun aDoubleTapOnDeleteAddsNoAlarm() {
+        saveThree()
+        showAlarms()
+        select("07:00")
+        val delete = compose.onNode(hasContentDescription("Delete") and hasClickAction())
+        val at = delete.fetchSemanticsNode().boundsInRoot.center
+
+        compose.mainClock.autoAdvance = false
+        delete.performClick()
+        pass(150)
+        compose.onRoot().performTouchInput { click(at) }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+
+        assertEquals(2, graph.alarms.current.value.size)
+        compose.onAllNodes(isDialog()).assertCountEquals(0)
+    }
+
     @Test
     fun alarmsTurnedOnTogetherSayWhenTheNextOfThemRings() {
         // From the device's clock, as the message is.

@@ -59,6 +59,10 @@ data class RingingAlarm(
      */
     val canSnooze: Boolean
         get() = alarm.canSnooze && !trial && !changed
+
+    /** Whether Keep listening, which leaves the station playing, is offered: while that plays. */
+    val canKeep: Boolean
+        get() = station != null && !phoneSound
 }
 
 /** What can stand in the way of an alarm, the ones that stop it from ringing first. */

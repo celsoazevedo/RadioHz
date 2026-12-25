@@ -333,7 +333,7 @@ class TabsFollowTheSwitchesTest {
         compose.onAllNodes(hasContentDescription("Back")).assertCountEquals(0)
         compose.assertAccessible()
 
-        runBlocking { graph.alarms.delete(id) }
+        runBlocking { graph.alarms.delete(listOf(id)) }
         compose.waitForIdle()
 
         tab("Alarms").assertIsSelected()

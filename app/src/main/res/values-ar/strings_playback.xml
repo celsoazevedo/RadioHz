@@ -9,7 +9,4 @@
     <string name="playback_alarm">منبّه</string>
     <string name="playback_alarm_at">منبّه: %1$s</string>
     <string name="playback_alarm_missed">منبّه فائت: %1$s</string>
-    <string name="playback_alarm_snooze">غفوة</string>
-    <string name="playback_alarm_stop">إيقاف</string>
-    <string name="playback_alarm_keep_listening">مواصلة الاستماع</string>
 </resources>

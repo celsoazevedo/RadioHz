@@ -76,6 +76,8 @@ import com.celsoazevedo.radiohz.ui.stations.searchFor
 import com.celsoazevedo.radiohz.ui.theme.RadioHzTheme
 import java.io.IOException
 import java.time.DayOfWeek
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -99,6 +101,9 @@ class AlarmsScreenTest {
     private val talk = SampleData.meadowTalk
     private val alarms = FailingAlarms(graph.alarms)
     private val navigator = RecordingNavigator()
+
+    /** The page's, but for one made after the process has ended. */
+    private lateinit var model: AlarmsViewModel
     private val snackbars = SnackbarHostState()
     private val weekdays =
         setOf(
@@ -783,8 +788,12 @@ class AlarmsScreenTest {
 
         assertEquals(listOf(other), stored().map { it.id })
         tap(hasText("09:00"))
-        hold(hasContentDescription("Alarm at 09:00") and !isToggleable())
-        inMenu("Select").assertIsDisplayed()
+        for (part in listOf(hasContentDescription("Alarm at 09:00"), hasText("09:00"))) {
+            hold(part and !isToggleable())
+            inMenu("Select").assertIsDisplayed()
+            Espresso.pressBack()
+            compose.waitForIdle()
+        }
     }
 
     /** Selecting closes the open card, and a tap then selects a card and opens none. */
@@ -838,6 +847,42 @@ class AlarmsScreenTest {
         assertEquals(2, stored().size)
     }
 
+    /** Also while the alarms are read again, as when the app comes back after a while. */
+    @Test
+    fun theBarCountsTheAlarmsSelectedWhileTheyAreRead() {
+        listOf(7, 9).forEach { save(alarm(it)) }
+        show()
+        select("07:00")
+        inBar("Select all")
+
+        alarms.reads = emptyFlow()
+        model.retry()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("2 selected").assertIsDisplayed()
+    }
+
+    /** The second tap lands on what took the place of the tick, or of Close. */
+    @Test
+    fun aDoubleTapThatEndsSelectingChangesNothingElse() {
+        listOf(7, 9).forEach { save(alarm(it)) }
+        show()
+        val before = stored()
+        val switch = compose.onAllNodes(isToggleable())[0].bounds().center
+        for (apart in listOf(96L, 144L, 200L, 300L)) {
+            select("07:00")
+            doubleTap(switch, apart)
+            assertEquals("$apart ms apart", before, stored())
+            compose.onNodeWithText("Alarms").assertIsDisplayed()
+
+            select("07:00")
+            val close = compose.onNode(hasContentDescription("Close selection")).bounds().center
+            doubleTap(close, apart)
+            compose.onNodeWithText("Alarms").assertIsDisplayed()
+            assertEquals("$apart ms apart", emptyList<Any>(), navigator.calls)
+        }
+    }
+
     /** One that has gone meanwhile is not selected any more, nor when it comes back. */
     @Test
     fun anAlarmThatGoesLeavesTheSelection() {
@@ -846,7 +891,7 @@ class AlarmsScreenTest {
         show()
         select("07:00")
 
-        runBlocking { graph.alarms.delete(before.first().id) }
+        runBlocking { graph.alarms.delete(listOf(before.first().id)) }
         compose.waitForIdle()
         compose.onNodeWithText("Alarms").assertIsDisplayed()
         graph.alarms.current.value = before
@@ -894,21 +939,6 @@ class AlarmsScreenTest {
         compose.waitForIdle()
 
         assertEquals(listOf(false, false, false), stored().map { it.on })
-    }
-
-    /** Undo is offered for those deleted, whatever becomes of the others. */
-    @Test
-    fun aDeletionThatFailsPartWayTellsOfThoseDeleted() {
-        val (first, second) = listOf(7, 9).map { save(alarm(it)) }
-        val model = AlarmsViewModel(alarms, graph.alarmControls, graph.stations, graph.settings)
-        alarms.keeps = second
-        val deleted = mutableListOf<Long>()
-
-        model.delete(listOf(first, second)) { gone -> deleted += gone.map { it.alarm.id } }
-        compose.waitForIdle()
-
-        assertEquals(listOf(first), deleted)
-        assertEquals(listOf(second), stored().map { it.id })
     }
 
     /** While selecting, a card is one stop that says whether it is selected. */
@@ -1000,7 +1030,7 @@ class AlarmsScreenTest {
         assertEquals(
             listOf(
                 "Alarm at 07:00 {click, long click: Open menu}",
-                "07:00 {click: Edit}",
+                "07:00 {click: Edit, long click: Open menu}",
                 "Alarm at 07:00 [switch, on] {click}",
                 "Monday [checkbox, checked] {click}",
                 "Tuesday [checkbox, checked] {click}",
@@ -1128,6 +1158,9 @@ class AlarmsScreenTest {
 
     /** Starts selecting, with the alarm at [time] selected, from its menu. */
     private fun select(time: String) {
+        // Past the second tap of one that ended selecting.
+        compose.mainClock.advanceTimeBy(SECOND_TAP.inWholeMilliseconds)
+        compose.waitForIdle()
         hold(hasText(time))
         inMenu("Select").performClick()
         compose.waitForIdle()
@@ -1157,12 +1190,12 @@ class AlarmsScreenTest {
             AlarmsViewModel(
                 alarms,
                 graph.alarmControls,
-                graph.stations,
                 graph.settings,
                 state,
                 station,
             )
         val kept = model()
+        model = kept
         val stations = AlarmStationViewModel(graph.stations, graph.ownStations, graph.favourites)
         var shown = false
         val tester = StateRestorationTester(compose)
@@ -1200,8 +1233,11 @@ class AlarmsScreenTest {
     private class FailingAlarms(private val real: AlarmRepository) : AlarmRepository by real {
         var fails = false
 
-        /** The ID of an alarm that cannot be deleted. */
-        var keeps: Long? = null
+        /** What a read of the alarms gives from now on, or null for what is stored. */
+        var reads: Flow<List<StationAlarm>>? = null
+
+        override val alarms
+            get() = reads ?: real.alarms
 
         private suspend fun <T> write(write: suspend () -> T): T =
             if (fails) throw IOException("The disk is full") else write()
@@ -1216,11 +1252,8 @@ class AlarmsScreenTest {
             real.change(id, change)
         }
 
-        override suspend fun setOn(id: Long, on: Boolean) = write { real.setOn(id, on) }
+        override suspend fun setOn(ids: List<Long>, on: Boolean) = write { real.setOn(ids, on) }
 
-        override suspend fun delete(id: Long): StationAlarm? = write {
-            if (id == keeps) throw IOException("The disk is full")
-            real.delete(id)
-        }
+        override suspend fun delete(ids: List<Long>) = write { real.delete(ids) }
     }
 }

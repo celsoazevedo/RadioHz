@@ -9,7 +9,4 @@
     <string name="playback_alarm">שעון מעורר</string>
     <string name="playback_alarm_at">שעון מעורר: %1$s</string>
     <string name="playback_alarm_missed">שעון מעורר שהוחמץ: %1$s</string>
-    <string name="playback_alarm_snooze">נודניק</string>
-    <string name="playback_alarm_stop">עצירה</string>
-    <string name="playback_alarm_keep_listening">להמשיך להאזין</string>
 </resources>

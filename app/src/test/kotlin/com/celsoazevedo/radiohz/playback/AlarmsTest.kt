@@ -6,14 +6,20 @@ import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.os.Looper
 import android.os.SystemClock
+import android.os.Vibrator
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.AlarmReceiver
 import com.celsoazevedo.radiohz.AlarmResetReceiver
+import com.celsoazevedo.radiohz.data.AlarmRepository
 import com.celsoazevedo.radiohz.data.FakeAlarmRepository
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.testing.SampleData
+import java.io.File
+import java.io.IOException
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
@@ -26,12 +32,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowAlarmManager
 
@@ -60,7 +69,7 @@ class AlarmsTest {
     private fun lockedProcess() =
         Alarms(rig.context, ComponentName(rig.context, AlarmResetReceiver::class.java)) { now }
 
-    private fun Alarms.unlock() =
+    private fun Alarms.unlock(table: AlarmRepository = this@AlarmsTest.table) =
         connect(
             AlarmSources(
                 table,
@@ -151,8 +160,8 @@ class AlarmsTest {
                 { table.save(alarm().copy(id = id, hour = 9)) },
                 { table.save(alarm().copy(id = id)) },
                 {
-                    table.setOn(id, false)
-                    table.setOn(id, true)
+                    table.setOn(listOf(id), false)
+                    table.setOn(listOf(id), true)
                 },
             )
             .forEach { change ->
@@ -349,7 +358,7 @@ class AlarmsTest {
     fun anAlarmDeletedAsItsTimeComesDoesNotRing() {
         val id = save(alarm())
         val plan = plan()
-        runBlocking { table.delete(id) }
+        runBlocking { table.delete(listOf(id)) }
         rig.runUntil { plan().times.isEmpty() }
         AlarmStore(rig.context).write(plan)
 
@@ -561,6 +570,91 @@ class AlarmsTest {
         assertTrue(rig.player.wantsToPlay.value)
     }
 
+    /**
+     * A saved recording says that it plays for a moment after the alarm paused it, which is not the
+     * user playing something: the phone's sound, for a station that cannot be read, rings on.
+     */
+    @Test
+    fun aRecordingThatPlaysAsAnAlarmComesDoesNotEndIt() {
+        Robolectric.setupContentProvider(TestMediaStore::class.java, "media")
+        val file = File.createTempFile("recording", ".aac").apply { deleteOnExit() }
+        file.writeBytes(repeated(fixture("lc.aac"), 4))
+        val uri = "content://media/external/audio/media/9"
+        TestMediaStore.files[uri] = file
+        rig.recordings.put(
+            SampleData.recordingAac.copy(id = 9, sizeBytes = file.length(), uri = uri),
+        )
+        save(alarm().copy(playMinutes = null))
+        rig.player.playRecording(9)
+        rig.runUntil { rig.player.state.value.status == PlayerStatus.Playing }
+        val unread =
+            object : AlarmRepository by table {
+                override suspend fun alarm(id: Long) = throw IOException("Damaged")
+            }
+        now = seven.atZone(zone).toInstant()
+        val next = lockedProcess().apply { unlock(unread) }
+
+        next.ring(null)
+        rig.runUntil { next.ringing.value?.phoneSound == true }
+
+        assertFalse(rig.holdsSoon { next.ringing.value == null })
+        assertFalse(rig.player.wantsToPlay.value)
+        TestMediaStore.files.clear()
+    }
+
+    /** Android ends an app's vibration for good as the power button turns the screen off. */
+    @Test
+    fun anAlarmGoesOnVibratingAfterAndroidEndsTheVibration() {
+        val vibrator = rig.context.getSystemService(Vibrator::class.java)
+        save(alarm().copy(vibrate = true))
+        ringAtSeven()
+        assertTrue(shadowOf(vibrator).isVibrating)
+        vibrator.cancel()
+        assertFalse(shadowOf(vibrator).isVibrating)
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(VIBRATE_AGAIN_MS))
+        assertTrue(shadowOf(vibrator).isVibrating)
+
+        alarms.stop()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(VIBRATE_AGAIN_MS))
+        assertFalse(shadowOf(vibrator).isVibrating)
+    }
+
+    /** As before the alarm's service is in the foreground: asked again, so that others pause. */
+    @Test
+    fun audioFocusAndroidRefusesIsAskedForAgain() {
+        val audio = shadowOf(rig.context.getSystemService(AudioManager::class.java))
+        audio.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
+        save(alarm())
+        ringAtSeven()
+        val refused = audio.lastAudioFocusRequest
+        audio.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+        val given = audio.lastAudioFocusRequest
+        assertNotSame(refused, given)
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        assertSame(given, audio.lastAudioFocusRequest)
+    }
+
+    /** From Android 14 it can be swiped away: Android then tells the alarms' receiver. */
+    @Test
+    fun theNotificationSwipedAwayIsHeardOf() {
+        save(alarm())
+        ringAtSeven()
+
+        val gone = shadowOf(alarms.notification().deleteIntent).savedIntent
+
+        assertEquals(ACTION_NOTIFICATION_GONE, gone.action)
+        assertEquals(
+            listOf(AlarmReceiver::class.java.name),
+            rig.context.packageManager.queryBroadcastReceivers(gone, 0).map {
+                it.activityInfo.name
+            },
+        )
+    }
+
     @Test
     fun whatTheUserPlaysEndsAnAlarmThatRangBeforeTheFirstUnlock() {
         save(alarm().copy(playMinutes = null))
@@ -628,11 +722,11 @@ class AlarmsTest {
 
         val id = save(alarm())
         assertTrue(listening())
-        runBlocking { table.setOn(id, false) }
+        runBlocking { table.setOn(listOf(id), false) }
         rig.runUntil { plan().times.isEmpty() }
         assertFalse(listening())
 
-        runBlocking { table.setOn(id, true) }
+        runBlocking { table.setOn(listOf(id), true) }
         rig.runUntil { plan().times.isNotEmpty() }
         assertTrue(listening())
 
@@ -645,10 +739,10 @@ class AlarmsTest {
         alarms.check()
         rig.runUntil { plan().untold.isEmpty() }
         assertFalse(listening())
-        runBlocking { table.setOn(id, true) }
+        runBlocking { table.setOn(listOf(id), true) }
         rig.runUntil { plan().times.isNotEmpty() }
 
-        val deleted = runBlocking { table.delete(id)!! }
+        val deleted = runBlocking { table.delete(listOf(id)) }
         rig.runUntil { plan().times.isEmpty() }
         assertFalse(listening())
         runBlocking { table.restore(deleted) }

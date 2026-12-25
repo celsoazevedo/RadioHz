@@ -53,16 +53,16 @@ internal class AlarmNotifications(private val context: Context) {
             .setContentIntent(show)
             .setFullScreenIntent(show, /* highPriority= */ true)
             .setOngoing(true)
+            .setDeleteIntent(broadcast(ACTION_NOTIFICATION_GONE))
             .setOnlyAlertOnce(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .apply {
                 if (ringing?.canSnooze == true) {
-                    addAction(button(R.string.playback_alarm_snooze, ACTION_SNOOZE))
+                    addAction(button(R.string.alarms_snooze, ACTION_SNOOZE))
                 }
-                addAction(button(R.string.playback_alarm_stop, ACTION_STOP))
-                // It leaves the station playing, so it is offered only while that plays.
-                if (ringing?.station != null && !ringing.phoneSound) {
-                    addAction(button(R.string.playback_alarm_keep_listening, ACTION_KEEP_LISTENING))
+                addAction(button(R.string.stop, ACTION_STOP))
+                if (ringing?.canKeep == true) {
+                    addAction(button(R.string.alarms_keep_listening, ACTION_KEEP_LISTENING))
                 }
             }
             .build()
@@ -105,18 +105,18 @@ internal class AlarmNotifications(private val context: Context) {
     }
 
     private fun button(@StringRes label: Int, action: String) =
-        NotificationCompat.Action(
+        NotificationCompat.Action(0, context.getString(label), broadcast(action))
+
+    /** Sends [action] to the alarms' receiver. */
+    private fun broadcast(action: String) =
+        PendingIntent.getBroadcast(
+            context,
             0,
-            context.getString(label),
-            PendingIntent.getBroadcast(
-                context,
-                0,
-                Intent(action)
-                    .setPackage(context.packageName)
-                    // So that it does not wait for other apps' broadcasts (AlarmScheduler).
-                    .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
-                PendingIntent.FLAG_IMMUTABLE,
-            ),
+            Intent(action)
+                .setPackage(context.packageName)
+                // So that it does not wait for other apps' broadcasts (AlarmScheduler).
+                .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
+            PendingIntent.FLAG_IMMUTABLE,
         )
 
     /** The text [title] with the time of day at [at], as the phone writes times. */

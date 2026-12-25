@@ -8,7 +8,4 @@
     <string name="playback_alarm">Wekker</string>
     <string name="playback_alarm_at">Wekker: %1$s</string>
     <string name="playback_alarm_missed">Gemiste wekker: %1$s</string>
-    <string name="playback_alarm_snooze">Snoozen</string>
-    <string name="playback_alarm_stop">Stoppen</string>
-    <string name="playback_alarm_keep_listening">Blijven luisteren</string>
 </resources>

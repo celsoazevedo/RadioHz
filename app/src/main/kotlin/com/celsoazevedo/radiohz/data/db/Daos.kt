@@ -845,12 +845,12 @@ interface AlarmDao {
     /** Adds [alarm] with its ID; a row that has the ID is left as it is. */
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertIfAbsent(alarm: AlarmEntity)
 
-    /** Turns the alarm [id] on, which counts as saving it [now], or off. */
+    /** Turns the alarms [ids] on, which counts as saving them [now], or off. */
     @Query(
         "UPDATE alarms SET is_on = :on, snoozed_until = NULL, snoozes = 0, " +
-            "saved_at = CASE WHEN :on THEN :now ELSE saved_at END WHERE id = :id",
+            "saved_at = CASE WHEN :on THEN :now ELSE saved_at END WHERE id IN (:ids)",
     )
-    suspend fun setOn(id: Long, on: Boolean, now: Instant)
+    suspend fun setOn(ids: List<Long>, on: Boolean, now: Instant)
 
     /**
      * The alarm [id] rings again at [until], one snooze more counted, unless it was turned off, or

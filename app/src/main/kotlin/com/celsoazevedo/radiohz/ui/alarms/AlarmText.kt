@@ -7,6 +7,7 @@ import android.icu.text.NumberFormat
 import android.icu.util.Calendar
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.playback.nextRing
 import com.celsoazevedo.radiohz.playback.nextTimeOfDay
 import com.celsoazevedo.radiohz.ui.format.TimeFormats
 import com.celsoazevedo.radiohz.ui.format.formatDuration
@@ -29,11 +30,8 @@ internal val Alarm.time: LocalTime
  * When this alarm rings next after [now]: at the end of its snooze, or at its time on the next of
  * its days; null while it is off.
  */
-internal fun Alarm.nextRing(now: ZonedDateTime): ZonedDateTime? {
-    if (!on) return null
-    val snoozed = snoozedUntil?.atZone(now.zone)
-    return if (snoozed != null && snoozed.isAfter(now)) snoozed else nextTimeOfDay(now, time, days)
-}
+internal fun Alarm.nextRing(now: ZonedDateTime): ZonedDateTime? =
+    if (on) nextRing(now.toInstant(), now.zone).atZone(now.zone) else null
 
 /** The seven days, from the first day of the week in [locale]. */
 internal fun weekDays(locale: Locale): List<DayOfWeek> {

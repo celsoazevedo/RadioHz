@@ -24,9 +24,4 @@
     <!-- The title of the notification of an alarm that could not ring, as when the device was off.
          %1$s: the alarm's time, for example "07:00". -->
     <string name="playback_alarm_missed">Missed alarm: %1$s</string>
-    <!-- The buttons of the notifications while an alarm rings: Snooze rings it again after its
-         snooze, Stop ends it, and Keep listening ends it but leaves the station playing. -->
-    <string name="playback_alarm_snooze">Snooze</string>
-    <string name="playback_alarm_stop">Stop</string>
-    <string name="playback_alarm_keep_listening">Keep listening</string>
 </resources>

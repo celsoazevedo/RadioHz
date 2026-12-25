@@ -10,6 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import java.time.Clock
 import java.time.Instant
 import kotlinx.coroutines.delay
@@ -39,15 +42,19 @@ internal fun CentredTimeInput(state: TimePickerState) {
 
 /**
  * The time from [clock], read again as each minute begins, so that what is worked out from it, as
- * when the sleep timer would stop or an alarm rings next, stays current while it is shown.
+ * when the sleep timer would stop or an alarm rings next, stays current while it is shown. Read
+ * again too as the page comes back on screen: the wait does not count the time the device sleeps.
  */
 @Composable
 internal fun rememberNow(clock: Clock): Instant {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val now by
-        produceState(clock.instant(), clock) {
-            while (true) {
-                delay(MINUTE_MS - clock.millis() % MINUTE_MS)
-                value = clock.instant()
+        produceState(clock.instant(), clock, lifecycle) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    value = clock.instant()
+                    delay(MINUTE_MS - clock.millis() % MINUTE_MS)
+                }
             }
         }
     return now

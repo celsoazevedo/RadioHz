@@ -9,7 +9,4 @@
     <string name="playback_alarm">Sveglia</string>
     <string name="playback_alarm_at">Sveglia: %1$s</string>
     <string name="playback_alarm_missed">Sveglia persa: %1$s</string>
-    <string name="playback_alarm_snooze">Posticipa</string>
-    <string name="playback_alarm_stop">Interrompi</string>
-    <string name="playback_alarm_keep_listening">Continua ad ascoltare</string>
 </resources>

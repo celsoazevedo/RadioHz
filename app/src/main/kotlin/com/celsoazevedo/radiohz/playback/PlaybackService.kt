@@ -4,7 +4,6 @@ import android.app.ActivityManager
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Bundle
@@ -124,11 +123,22 @@ class PlaybackService : MediaSessionService() {
         if (player.wantsToPlay.value) {
             stopRefused = false
         } else {
-            if (!playbackServiceInForeground(this)) answerForegroundStart()
+            if (!inForeground()) answerForegroundStart()
             if (stopRefused || player.state.value.item == null) stop()
         }
         return answer
     }
+
+    /**
+     * Whether Android has the service in the foreground. Neither of the plainer answers holds once
+     * Media3 has taken the service out of the foreground, 10 minutes after a pause: Media3's
+     * `isPlaybackOngoing` stays true, and Android 10's `getForegroundServiceType` keeps the type.
+     */
+    private fun inForeground(): Boolean =
+        @Suppress("DEPRECATION") // Still returns the caller's own services, all this needs.
+        getSystemService(ActivityManager::class.java).getRunningServices(Int.MAX_VALUE).any {
+            it.service == ComponentName(this, javaClass) && it.foreground
+        }
 
     /**
      * Goes into the foreground with a notification that is never shown and out again at once, as a
@@ -198,17 +208,6 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 }
-
-/**
- * Whether Android has the playback service in the foreground. Neither of the plainer answers holds
- * once Media3 has taken the service out of the foreground, 10 minutes after a pause: Media3's
- * `isPlaybackOngoing` stays true, and Android 10's `getForegroundServiceType` keeps the type.
- */
-internal fun playbackServiceInForeground(context: Context): Boolean =
-    @Suppress("DEPRECATION") // Still returns the caller's own services, all this needs.
-    context.getSystemService(ActivityManager::class.java).getRunningServices(Int.MAX_VALUE).any {
-        it.service == ComponentName(context, PlaybackService::class.java) && it.foreground
-    }
 
 /** The notification of [PlaybackService.answerForegroundStart], apart from Media3's own. */
 internal const val ANSWER_NOTIFICATION_ID = 2001

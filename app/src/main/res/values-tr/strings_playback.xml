@@ -8,7 +8,4 @@
     <string name="playback_alarm">Alarm</string>
     <string name="playback_alarm_at">Alarm: %1$s</string>
     <string name="playback_alarm_missed">Kaçırılan alarm: %1$s</string>
-    <string name="playback_alarm_snooze">Ertele</string>
-    <string name="playback_alarm_stop">Durdur</string>
-    <string name="playback_alarm_keep_listening">Dinlemeye devam et</string>
 </resources>

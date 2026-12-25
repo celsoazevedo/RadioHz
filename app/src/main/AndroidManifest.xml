@@ -109,6 +109,7 @@
                 <action android:name="com.celsoazevedo.radiohz.SNOOZE_ALARM" />
                 <action android:name="com.celsoazevedo.radiohz.STOP_ALARM" />
                 <action android:name="com.celsoazevedo.radiohz.KEEP_LISTENING" />
+                <action android:name="com.celsoazevedo.radiohz.ALARM_NOTIFICATION_GONE" />
             </intent-filter>
         </receiver>
 

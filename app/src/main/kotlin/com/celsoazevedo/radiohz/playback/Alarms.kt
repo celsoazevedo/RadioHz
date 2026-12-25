@@ -390,10 +390,12 @@ internal class Alarms(
 
     /**
      * While the phone's sound rings alone the ringer does not follow the player: whatever the user
-     * plays then answers the alarm, and plays on.
+     * plays then answers the alarm, and plays on. What the alarm paused can say so a moment later.
      */
     private suspend fun endOncePlayed(sources: AlarmSources) {
-        sources.player().wantsToPlay.first { it }
+        val wantsToPlay = sources.player().wantsToPlay
+        wantsToPlay.first { !it }
+        wantsToPlay.first { it }
         end(stopPlayer = false)
     }
 
@@ -510,6 +512,14 @@ internal class Alarms(
     }
 
     fun notification() = notifications.ringing(ringing.value)
+
+    /**
+     * The user swiped the notification away, as Android 14 and later let them: it comes back while
+     * the alarm rings, with its Stop.
+     */
+    fun notificationGone() {
+        service?.show()
+    }
 
     private fun stayAwake() = wakeLock.acquire(RING_WAKE_LOCK_MS)
 

@@ -13,7 +13,7 @@ What the user is promised, wherever the code for it is:
 - An alarm rings at its time in the device's time zone, on each of its days, or, with no day chosen, once: at the next time the clock shows its time. An alarm for once turns off after it has rung.
 - An alarm takes over from whatever plays, at the device's alarm volume. A recording of another station stops, and its file is kept. When the alarm's own station is playing already, it goes on, and so does its recording; Stop then ends both, and the file is kept. The sleep timer is cleared.
 - When two alarms are set for the same minute, the one added first rings. An alarm whose time comes while another rings, or is snoozed, takes over from it.
-- During a call an alarm makes no sound; it shows, and vibrates if it is set to.
+- During a phone call, or any other call Android knows of, an alarm makes no sound; it shows, and vibrates if it is set to. In a call an app keeps to itself, it sounds.
 - When the station does not play, this device's own alarm sound rings in its place, within 15 seconds when it cannot be reached and 45 when it is slow, and so it does after a restart until the device is unlocked, since the user's data cannot be read before.
 - When the device was off at the time, the alarm rings if the device is back within 15 minutes. Later than that a notification says "Missed alarm", and an alarm for once is turned off.
 - An alarm left alone stops after its own length, Play for. Exit ends it, and so does anything else the user plays.
@@ -85,7 +85,7 @@ Several alarms can be selected, to delete them or turn them on or off together.
 
 - **Menu › Select** starts selecting, with that alarm selected; an open card closes. The selection bar stands in the header's place, on the tab and on the page with a back button alike: Close selection, "3 selected", Select all, Delete, and a three-dot menu with Turn on and Turn off.
 - Each card shows a tick where its switch was, filled while the alarm is selected, an empty circle while not, and no arrow, since no card opens. A selected card is highlighted too. A tap on a card, or press and hold, selects it or leaves it out; leaving out the last ends the selection.
-- **Delete** deletes them at once, without a question, as a single alarm is, and "3 alarms deleted" offers Undo, which puts every one back as it was. With one selected the message is a single alarm's. One that cannot be deleted leaves the rest to Undo, and says "Could not make the change. Please try again."
+- **Delete** deletes them at once, without a question, as a single alarm is, and "3 alarms deleted" offers Undo, which puts every one back as it was. With one selected the message is a single alarm's. All of them go or, when that fails, none: "Could not make the change. Please try again."
 - **Turn on** and **Turn off** are each there only while one of the alarms selected is not so already, and change only those: turning on never ends the snooze of an alarm that is on. After Turn on, [what follows an alarm being set](#after-an-alarm-is-set) follows once, and its message is about the one that rings next.
 - Each of these ends selecting. **Close selection** and **Back** end it with nothing changed: only a second Back leaves the page.
 - The selection is kept through a rotation and while another page shows over this one, not when Android ends the app in the background. An alarm that is deleted elsewhere leaves it.
@@ -125,7 +125,7 @@ After an alarm is added, given a new time or turned on, on whichever page shows:
 1. Any permission needed is asked for ([Permissions](#permissions)).
 2. The snackbar says when it rings: "Alarm rings in 7 hrs, 12 mins", or "Alarm set for Mon 28 Dec, 07:00" a day away or more. It goes as soon as the alarm is turned off, its days change, or alarms are switched off in Settings. If alarms are still not allowed, "Your alarms cannot ring" takes its place, so that the app never promises an alarm that will not come.
 
-A window or a page still takes taps as it leaves the screen, so a second tap does nothing: Save adds one alarm, and a station tapped twice is chosen once. Nor does it on a card or a row: what opens or closes in it takes no tap until it is still, so that a double tap opens the card and changes nothing in it. The window for a permission comes 400 ms after what it follows, so that a second tap neither refuses it nor answers it unread.
+A window or a page still takes taps as it leaves the screen, so a second tap does nothing: Save adds one alarm, and a station tapped twice is chosen once. Nor does it as [selecting](#selecting) ends, for 400 ms, on what takes the place of Delete, Close selection or a tick. Nor does it on a card or a row: what opens or closes in it takes no tap until it is still, so that a double tap opens the card and changes nothing in it. The window for a permission comes 400 ms after what it follows, so that a second tap neither refuses it nor answers it unread.
 
 ### The sheet of stations
 
@@ -196,7 +196,7 @@ Leaving the page, by Back or Home, leaves the alarm ringing: only the three choi
 
 ### In the app
 
-While the device is in use Android shows the alarm's notification at the top of the screen instead of the page. In the app, a bar over the top of the window says "Alarm" and what plays, with Stop, Snooze and Keep listening, on every page and at every window size. It pushes the page down as it opens, and goes once nothing rings.
+While the device is in use Android shows the alarm's notification at the top of the screen instead of the page. In the app, a bar over the top of the window says "Alarm" and what plays, with Stop, Snooze and Keep listening, on every page and at every window size. It pushes the page down as it opens, and goes once nothing rings. The status bar over it keeps the page's colour, which its icons are chosen for.
 
 ## Window sizes
 
@@ -241,10 +241,10 @@ While the device is in use Android shows the alarm's notification at the top of 
 
 - `AlarmsEntries.kt` registers `Alarms` and `SetAlarm` ([architecture.md](../architecture.md#navigation)). `SetAlarm` is the same page (`AlarmsScreen`) under a key of its own, as Alarms may be a tab further down the back stack, where Back would not return to the page the user was on. The sheet of stations (`AlarmStationSheet`) has a view model of its own, `AlarmStationViewModel`, for its lists and its search; what is chosen goes to the page's, `AlarmsViewModel`.
 - `AlarmCard.kt` draws a card, closed and open. Each change goes to `AlarmsViewModel` as what to do to an alarm, and to `AlarmRepository.change`, which does it to the one stored, in one transaction; a new time goes by `setTime` ([data.md](../data.md#alarms)).
-- What is done to one alarm and to those selected is one function each in `AlarmsViewModel` (`setOn`, `delete`), which take a list of IDs, as `AlarmsFrame`'s message and Undo do. The view model keeps the selection, and drops from it an alarm that has gone.
+- What is done to one alarm and to those selected is one function each, which take a list, from `AlarmsViewModel` (`setOn`, `delete`) and `AlarmsFrame` (its message and Undo) to `AlarmRepository`, which does it in one transaction ([data.md](../data.md#alarms)). The view model keeps the selection, and drops from it an alarm that has gone.
 - `AlarmsFrame` is the frame's part: the windows before the permissions, the messages, and the check at each opening. Its view model lives as long as the activity, so that what follows a new alarm outlasts the page. It hears of an import from the backups' own outcomes.
 - The view model keeps in its saved state the ID of the card open and, as JSON, what the time window and the sheet of stations were opened for. What another version of the app left there and cannot be read is taken for nothing.
 - The pages set, try and end alarms only through `AlarmControls` (`playback`), and keep them only through `AlarmRepository` (`data`).
 - `Sky` (`RingingSky.kt`) holds the skies' colours, the only ones in the app that no theme gives; `RingingScreenTest` checks their contrast.
-- `RingingActivity` is opened only by the app's own notification: it is not exported. It is a task of its own (`singleInstance`, with no affinity). `MainActivity` is `singleTop`, so that `SHOW_ALARMS` reaches the app as it is while it is in front.
+- `RingingActivity` is opened only by the app's own notification: it is not exported. It is a task of its own (`singleInstance`, with no affinity). `MainActivity` is `singleTop`, so that `SHOW_ALARMS` reaches the app as it is while it is in front. Recent apps sends the intent that opened the app the last time again, which it ignores (`FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`).
 - The shortcut is a dynamic one (`AlarmsShortcut`), which the frame adds or takes away as it opens and as the switch in Settings or the app's language changes: Android lets no app take away a shortcut its manifest declares.

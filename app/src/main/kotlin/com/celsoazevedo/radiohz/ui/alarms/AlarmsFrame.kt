@@ -36,7 +36,6 @@ import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.playback.AlarmControls
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
-import com.celsoazevedo.radiohz.playback.RingingAlarm
 import com.celsoazevedo.radiohz.ui.components.ConfirmDialog
 import com.celsoazevedo.radiohz.ui.components.launchWrite
 import com.celsoazevedo.radiohz.ui.components.readOrNull
@@ -116,22 +115,7 @@ class AlarmsFrameViewModel(
      */
     private var checked = false
 
-    private val mutableSetAnew = MutableStateFlow<Long?>(null)
-
-    /**
-     * The ID of the alarm that rings, once the user has given it a new time or turned it on since:
-     * a new alarm from then on, which rings at its next time whatever becomes of the ringing. Null
-     * otherwise.
-     */
-    val setAnew: StateFlow<Long?> = mutableSetAnew.asStateFlow()
-
     init {
-        viewModelScope.launch {
-            controls.ringing
-                .map { it.realId }
-                .distinctUntilChanged()
-                .collect { mutableSetAnew.value = null }
-        }
         // From whatever brings the first alarm, the user or a backup. A tab that cannot be decided
         // now, as when the device's storage fails, is once the app opens again.
         viewModelScope.launch {
@@ -196,12 +180,8 @@ class AlarmsFrameViewModel(
      * can; then says when the next of them rings.
      */
     fun set(set: List<Alarm>, first: Boolean = false) {
-        val ringing = controls.ringing.value.realId
-        if (set.any { it.id == ringing }) mutableSetAnew.value = ringing
         val now = ZonedDateTime.now(PhoneClock)
-        val (alarm, rings) =
-            set.map { it to it.nextRing(now) }
-                .minWithOrNull(compareBy(nullsLast()) { (_, rings) -> rings }) ?: return
+        val next = set.minWithOrNull(compareBy(nullsLast()) { it.nextRing(now) }) ?: return
         val obstacles = controls.obstacles()
         val asking = buildList {
             if (AlarmObstacle.NotAllowed in obstacles) add(AlarmPermission.Alarms)
@@ -210,7 +190,7 @@ class AlarmsFrameViewModel(
             }
             if (first && AlarmObstacle.NoFullScreen in obstacles) add(AlarmPermission.FullScreen)
         }
-        local.value = AlarmsFrameState(asking, AlarmNotice.Set(alarm, rings))
+        local.value = AlarmsFrameState(asking, AlarmNotice.Set(next, next.nextRing(now)))
     }
 
     /**
@@ -252,7 +232,7 @@ class AlarmsFrameViewModel(
     fun undoDelete(deleted: List<StationAlarm>) {
         shown(AlarmNotice.Deleted(deleted))
         launchWrite({ local.update { state -> state.copy(notice = AlarmNotice.Text(it)) } }) {
-            deleted.forEach { alarms.restore(it) }
+            alarms.restore(deleted)
             check()
         }
     }
@@ -306,11 +286,7 @@ class AlarmsFrameViewModel(
 }
 
 /** Longer than the longest wait between the two taps of a double tap, 300 ms. */
-private val SECOND_TAP = 400.milliseconds
-
-/** The ID of the user's alarm that rings, or null while none does, or one of Try it. */
-internal val RingingAlarm?.realId: Long?
-    get() = this?.takeUnless { it.trial }?.alarm?.id
+internal val SECOND_TAP = 400.milliseconds
 
 /** The frame's [AlarmsFrameViewModel], for the pages of alarms; null without the frame. */
 val LocalAlarmsFrame = staticCompositionLocalOf<AlarmsFrameViewModel?> { null }

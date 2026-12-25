@@ -8,7 +8,4 @@
     <string name="playback_alarm">अलार्म</string>
     <string name="playback_alarm_at">अलार्म: %1$s</string>
     <string name="playback_alarm_missed">छूटा हुआ अलार्म: %1$s</string>
-    <string name="playback_alarm_snooze">स्नूज़</string>
-    <string name="playback_alarm_stop">रोकें</string>
-    <string name="playback_alarm_keep_listening">सुनते रहें</string>
 </resources>

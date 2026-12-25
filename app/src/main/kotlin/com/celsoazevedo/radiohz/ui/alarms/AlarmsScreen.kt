@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.ui.alarms
 
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -66,6 +68,7 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.Motion
 import com.celsoazevedo.radiohz.ui.theme.movesInTheList
 import java.time.ZonedDateTime
+import kotlinx.coroutines.delay
 
 /**
  * Alarms (docs/features/alarms.md), at [destination]: the page itself, or Set alarm's, over the
@@ -99,18 +102,21 @@ fun AlarmsScreen(
         frame?.set(listOf(alarm), first)
         Unit
     }
-    PageBackHandler(enabled = state.selected.isNotEmpty(), onBack = model::endSelection)
-    AlarmsPage(destination, navigator, { model.add() }, selection(state, model)) { padding ->
-        ListStateContent(
-            state = state.alarms,
-            emptyText = stringResource(R.string.alarms_empty),
-            errorText = stringResource(R.string.alarms_unread),
-            onRetry = model::retry,
-            modifier = Modifier.fillMaxSize().padding(padding.withoutBottom()),
-            emptyDetail = stringResource(R.string.alarms_empty_detail),
-            emptyAction = { AddFirst { model.add() } },
-        ) { alarms ->
-            Alarms(alarms, state, model, wasEmpty, padding.calculateBottomPadding())
+    val selecting = state.selected.isNotEmpty()
+    PageBackHandler(enabled = selecting, onBack = model::endSelection)
+    Box(Modifier.notTheSecondTap(selecting)) {
+        AlarmsPage(destination, navigator, { model.add() }, selection(state, model)) { padding ->
+            ListStateContent(
+                state = state.alarms,
+                emptyText = stringResource(R.string.alarms_empty),
+                errorText = stringResource(R.string.alarms_unread),
+                onRetry = model::retry,
+                modifier = Modifier.fillMaxSize().padding(padding.withoutBottom()),
+                emptyDetail = stringResource(R.string.alarms_empty_detail),
+                emptyAction = { AddFirst { model.add() } },
+            ) { alarms ->
+                Alarms(alarms, state, model, wasEmpty, padding.calculateBottomPadding())
+            }
         }
     }
     state.timeFor?.let { asked ->
@@ -164,7 +170,7 @@ private fun selection(state: AlarmsState, model: AlarmsViewModel): Selection? {
         model.setOn(chosen.filter { it.on != on }.map { it.id }, on) { frame?.set(it) }
     }
     return Selection(
-        count = chosen.size,
+        count = state.selected.size,
         onClose = model::endSelection,
         onSelectAll = model::selectAll,
         actionLabel = stringResource(R.string.delete),
@@ -187,6 +193,22 @@ private fun selection(state: AlarmsState, model: AlarmsViewModel): Selection? {
             )
         },
     )
+}
+
+/**
+ * Keeps presses from the page once [selecting] ends, for as long as the second tap of a double tap
+ * may take: it would land on what took the place of what the first one tapped, as Add alarm in
+ * Delete's, or an alarm's switch in its tick's.
+ */
+@Composable
+private fun Modifier.notTheSecondTap(selecting: Boolean): Modifier {
+    val now = rememberUpdatedState(selecting)
+    val before = remember { mutableStateOf(selecting) }
+    LaunchedEffect(selecting) {
+        if (!selecting) delay(SECOND_TAP)
+        before.value = selecting
+    }
+    return notPressedWhile(before) { before.value && !now.value }
 }
 
 /**
@@ -271,10 +293,6 @@ private fun Alarms(
                 (it != AlarmObstacle.NoFullScreen ||
                     AlarmObstacle.NoNotifications !in state.obstacles)
         }
-    // One given a new time or turned on since it began to ring is a new alarm, and rings at its
-    // next time.
-    val setAnew = frame?.setAnew?.collectAsStateWithLifecycle()?.value
-    val ringing = state.ringing?.takeIf { it != setAnew }
     // The alarm whose card is closing as another opens, until it has closed.
     var closing by remember { mutableStateOf<Long?>(null) }
     val inStep = alarms.any { it.alarm.id == closing }
@@ -300,7 +318,8 @@ private fun Alarms(
     ) {
         item(key = "first", contentType = "first") {
             Column {
-                if (AlarmObstacle.NotAllowed !in obstacles) NextAlarm(alarms, ringing, now, formats)
+                if (AlarmObstacle.NotAllowed !in obstacles)
+                    NextAlarm(alarms, state.ringing, now, formats)
                 // In the order the enum gives them, the one that stops every alarm first.
                 AlarmObstacle.entries.forEach { Room(it in obstacles) { ObstacleCard(it, fix) } }
             }
@@ -309,7 +328,7 @@ private fun Alarms(
             val set = alarm.alarm
             AlarmCard(
                 alarm,
-                ringing = set.id == ringing,
+                ringing = set.id == state.ringing,
                 now,
                 formats,
                 CardPlace(

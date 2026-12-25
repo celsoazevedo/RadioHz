@@ -26,13 +26,10 @@ internal class RoomAlarmRepository(
     private val dao = database.alarmDao()
 
     /**
-     * What the alarms deleted in this process had besides what [delete] returns, by their IDs: the
-     * station's row as its source has it, which Undo must write back without the user's edit
-     * ([restore]).
+     * The stations of the alarms deleted in this process, by the alarms' IDs: each row as its
+     * source has it, which Undo must write back without the user's edit ([restore]).
      */
-    private val deleted = ConcurrentHashMap<Long, Deleted>()
-
-    private class Deleted(val station: StationEntity?)
+    private val deletedStations = ConcurrentHashMap<Long, StationEntity>()
 
     /** Read again at every change of a station, so that only a change of an alarm goes on. */
     override val alarms: Flow<List<StationAlarm>> =
@@ -70,24 +67,29 @@ internal class RoomAlarmRepository(
         if (row == REPLACED) alarm.id else row
     }
 
-    override suspend fun setOn(id: Long, on: Boolean) = dao.setOn(id, on, now())
+    override suspend fun setOn(ids: List<Long>, on: Boolean) = dao.setOn(ids, on, now())
 
-    override suspend fun delete(id: Long): StationAlarm? = database.withTransaction {
-        val row = dao.alarm(id) ?: return@withTransaction null
+    override suspend fun delete(ids: List<Long>): List<StationAlarm> = database.withTransaction {
         val stations = database.stationDao()
-        val stationId = row.alarm.stationId
-        deleted[id] = Deleted(stations.stationEntity(stationId))
-        dao.delete(id)
-        stations.deleteIfUnused(stationId, spare = stationInUse())
-        row.toModel()
+        ids.mapNotNull { id ->
+            val row = dao.alarm(id) ?: return@mapNotNull null
+            val stationId = row.alarm.stationId
+            stations.stationEntity(stationId)?.let { deletedStations[id] = it }
+            dao.delete(id)
+            stations.deleteIfUnused(stationId, spare = stationInUse())
+            row.toModel()
+        }
     }
 
-    override suspend fun restore(alarm: StationAlarm) = database.withTransaction {
-        val before = deleted.remove(alarm.alarm.id)
-        // The station's row went with the alarm if nothing else needed it, or has since: it goes
-        // back as its source had it.
-        database.stationDao().insertIfAbsent(before?.station ?: alarm.station.toEntity())
-        dao.insertIfAbsent(alarm.alarm.toEntity(alarm.alarm.savedAt ?: now()))
+    override suspend fun restore(deleted: List<StationAlarm>) = database.withTransaction {
+        for ((alarm, station) in deleted) {
+            // The station's row went with the alarm if nothing else needed it, or has since: it
+            // goes back as its source had it.
+            database
+                .stationDao()
+                .insertIfAbsent(deletedStations.remove(alarm.id) ?: station.toEntity())
+            dao.insertIfAbsent(alarm.toEntity(alarm.savedAt ?: now()))
+        }
     }
 
     override suspend fun snoozed(alarm: Alarm, until: Instant): Boolean =

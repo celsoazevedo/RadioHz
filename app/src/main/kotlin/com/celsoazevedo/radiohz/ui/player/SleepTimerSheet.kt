@@ -671,7 +671,7 @@ private fun TimeLeft(left: Duration) {
  * [label] when given, unavailable unless [enabled].
  */
 @Composable
-internal fun MainButton(
+private fun MainButton(
     label: String,
     onClick: () -> Unit,
     @DrawableRes icon: Int? = null,

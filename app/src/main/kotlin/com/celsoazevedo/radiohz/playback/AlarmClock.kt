@@ -145,3 +145,6 @@ const val ACTION_TRY = "com.celsoazevedo.radiohz.TRY_ALARM"
 const val ACTION_SNOOZE = "com.celsoazevedo.radiohz.SNOOZE_ALARM"
 const val ACTION_STOP = "com.celsoazevedo.radiohz.STOP_ALARM"
 const val ACTION_KEEP_LISTENING = "com.celsoazevedo.radiohz.KEEP_LISTENING"
+
+/** The user swiped the alarm's notification away. */
+const val ACTION_NOTIFICATION_GONE = "com.celsoazevedo.radiohz.ALARM_NOTIFICATION_GONE"

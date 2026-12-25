@@ -31,7 +31,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyItemScope
@@ -176,9 +175,6 @@ object Motion {
             },
         )
     }
-
-    /** Takes a page that scrolls as a whole back to its top, as [scrollToTop] a list. */
-    suspend fun scrollToTop(page: ScrollState) = page.animateScrollTo(0, spatial())
 
     /**
      * Scrolls a lazy list or grid whose [first] item shown, [offset] pixels scrolled past, begins

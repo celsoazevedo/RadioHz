@@ -269,14 +269,14 @@ internal fun notificationButtons(
         listOfNotNull(
             CommandButton.Builder(CommandButton.ICON_UNDEFINED)
                 .setCustomIconResId(R.drawable.ic_snooze)
-                .setDisplayName(context.getString(R.string.playback_alarm_snooze))
+                .setDisplayName(context.getString(R.string.alarms_snooze))
                 .setSessionCommand(SNOOZE)
                 .setSlots(CommandButton.SLOT_BACK)
                 .build()
                 .takeIf { ringing.canSnooze },
             CommandButton.Builder(CommandButton.ICON_UNDEFINED)
                 .setCustomIconResId(R.drawable.ic_alarm_off)
-                .setDisplayName(context.getString(R.string.playback_alarm_stop))
+                .setDisplayName(context.getString(R.string.stop))
                 .setSessionCommand(STOP_ALARM)
                 .setSlots(CommandButton.SLOT_FORWARD)
                 .build(),

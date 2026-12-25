@@ -24,6 +24,7 @@ import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.StorageFailures
 import com.celsoazevedo.radiohz.data.image.FakeLogoStore
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationEdit
 import com.celsoazevedo.radiohz.testing.SampleData
@@ -786,6 +787,20 @@ class SessionTest {
             recording[0].displayName,
         )
         assertEquals(context().getString(R.string.playback_close), recording[1].displayName)
+    }
+
+    /** While an alarm rings: Stop, and Snooze until the alarm's limit is reached. */
+    @Test
+    fun theNotificationHasSnoozeAndStopWhileAnAlarmRings() {
+        val rings = Alarm(stationId = "a", hour = 7, minute = 0, snoozeLimit = 1)
+        fun buttons(alarm: Alarm) =
+            notificationButtons(rig.context, recording = true, RingingAlarm(alarm, station = null))
+                .map { it.sessionCommand to it.displayName.toString() }
+
+        val stop = STOP_ALARM to context().getString(R.string.stop)
+        val snooze = SNOOZE to context().getString(R.string.alarms_snooze)
+        assertEquals(listOf(snooze, stop), buttons(rings))
+        assertEquals(listOf(stop), buttons(rings.copy(snoozes = 1)))
     }
 
     /**
