@@ -92,6 +92,16 @@
     <string name="alarms_save">Save</string>
     <!-- The message after an alarm is deleted, with Undo. -->
     <string name="alarms_deleted">Alarm deleted</string>
+    <!-- The same after several alarms, selected in the list, are deleted together. %1$s: how many,
+         for example "3". -->
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s alarm deleted</item>
+        <item quantity="other">%1$s alarms deleted</item>
+    </plurals>
+    <!-- While alarms are selected in the list: the items of the three-dot menu that turn all the
+         alarms selected on or off, as their switches do. -->
+    <string name="alarms_turn_on">Turn on</string>
+    <string name="alarms_turn_off">Turn off</string>
     <!-- The message after an alarm is added, given another time or turned on, when it rings within
          a day. %1$s: how long until it rings, for example "7 hrs, 12 mins". -->
     <string name="alarms_saved_in">Alarm rings in %1$s</string>

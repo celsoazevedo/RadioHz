@@ -45,6 +45,12 @@
     <string name="alarms_rings_at">बजेगा: %1$s</string>
     <string name="alarms_save">सेव करें</string>
     <string name="alarms_deleted">अलार्म मिटा दिया गया</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s अलार्म मिटाया गया</item>
+        <item quantity="other">%1$s अलार्म मिटाए गए</item>
+    </plurals>
+    <string name="alarms_turn_on">चालू करें</string>
+    <string name="alarms_turn_off">बंद करें</string>
     <string name="alarms_saved_in">अलार्म %1$s में बजेगा</string>
     <string name="alarms_saved_at">अलार्म %1$s के लिए सेट हो गया</string>
     <string name="alarms_results">खोज के नतीजे</string>

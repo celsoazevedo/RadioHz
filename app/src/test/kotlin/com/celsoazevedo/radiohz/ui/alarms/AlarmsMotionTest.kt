@@ -7,10 +7,14 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.playback.AlarmObstacle
 import com.celsoazevedo.radiohz.testing.AFTER_MOVE_MILLIS
 import com.celsoazevedo.radiohz.testing.MotionRule
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
@@ -30,8 +34,8 @@ import org.robolectric.annotation.Config
 /**
  * The cards of the page of alarms keep the motion rules (docs/features/alarms.md, motion), each
  * change checked with the motion check ([assertMotion]): a card opened alone and closed, one opened
- * as another closes, below it and above it, the choices inside an open one, and an alarm deleted
- * and put back.
+ * as another closes, below it and above it, the choices inside an open one, an alarm deleted and
+ * put back, selecting, and what stands in the way of alarms as the last goes off and on.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
@@ -128,6 +132,35 @@ class AlarmsMotionTest {
         walk("Put back") { graph.alarms.current.value = listOf(first) + graph.alarms.current.value }
     }
 
+    /** The bar and the header, and each switch and its tick, replace each other in place. */
+    @Test
+    fun selectingStartsAndEndsInPlace() {
+        val rule = MotionRule(FADE_THROUGH_MILLIS)
+        compose.onNode(hasText("07:00") and hasClickAction()).performTouchInput { longClick() }
+        compose.waitForIdle()
+
+        walk("Select", rule) { compose.onNodeWithText("Select").performClick() }
+        walk("Another ticked", rule) { open("09:00") }
+        walk("Unticked", rule) { open("09:00") }
+        walk("Close", rule) {
+            compose
+                .onNode(hasContentDescription("Close selection") and hasClickAction())
+                .performClick()
+        }
+    }
+
+    /** The card over the list goes at once, or fades in once the alarms have moved. */
+    @Test
+    fun whatStandsInTheWayGoesAndComesWithTheAlarmsThatAreOn() {
+        graph.alarmControls.obstacles = setOf(AlarmObstacle.NoNotifications)
+        val (first, second, third) = graph.alarms.current.value
+        runBlocking { for (alarm in listOf(second, third)) graph.alarms.setOn(alarm.id, false) }
+        compose.waitForIdle()
+
+        walk("Off") { runBlocking { graph.alarms.setOn(first.id, false) } }
+        walk("On") { runBlocking { graph.alarms.setOn(first.id, true) } }
+    }
+
     private fun save(hour: Int) = runBlocking {
         graph.alarms.save(Alarm(stationId = SampleData.harbourJazz.id, hour = hour, minute = 0))
     }
@@ -136,11 +169,20 @@ class AlarmsMotionTest {
         compose.onNode(hasText(time) and hasClickAction()).performClick()
     }
 
-    private fun walk(what: String, change: () -> Unit) {
+    private fun walk(
+        what: String,
+        rule: MotionRule = MotionRule(AFTER_MOVE_MILLIS, mayMove = hasScrollAction()),
+        change: () -> Unit,
+    ) {
         try {
-            compose.assertMotion(MotionRule(AFTER_MOVE_MILLIS, mayMove = hasScrollAction()), change)
+            compose.assertMotion(rule, change)
         } catch (failure: AssertionError) {
             throw AssertionError("$what: ${failure.message}", failure)
         }
+    }
+
+    private companion object {
+        /** How long a fade-through lasts. */
+        const val FADE_THROUGH_MILLIS = 300L
     }
 }

@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Alarm
@@ -86,6 +88,52 @@ class AlarmsScreenshotTest {
     fun empty() {
         show { Page() }
         capture("list_empty")
+    }
+
+    /** Two alarms selected, one of them off. */
+    @Test
+    fun listSelecting() {
+        showSelecting()
+        capture("list_selecting")
+    }
+
+    @Test
+    fun listSelectingDark() {
+        showSelecting(SchemeStyle.Dark)
+        capture("list_selecting_dark")
+    }
+
+    /** The narrowest phone at the largest text: the count is set smaller beside its buttons. */
+    @Test
+    @Config(qualifiers = "+w320dp-h891dp", fontScale = 2f)
+    fun listSelectingNarrowLargeText() {
+        showSelecting()
+        capture("list_selecting_320_200")
+    }
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun listSelectingRightToLeft() {
+        showSelecting()
+        capture("list_selecting_rtl")
+    }
+
+    /** The menu of a card held at its middle. */
+    @Test
+    fun cardMenu() {
+        showList()
+        compose.waitForIdle()
+        hold("07:00")
+        captureScreenRoboImage("alarms/list_menu.png")
+    }
+
+    /** What to do with the alarms selected, besides Delete. */
+    @Test
+    fun selectingMenu() {
+        showSelecting()
+        compose.onNodeWithContentDescription("More options").performClick()
+        compose.waitForIdle()
+        captureScreenRoboImage("alarms/list_selecting_menu.png")
     }
 
     /** Every card at once: what stops an alarm first, in place of the next alarm. */
@@ -243,6 +291,20 @@ class AlarmsScreenshotTest {
         showList(style)
         compose.waitForIdle()
         compose.onNode(hasText(":00", substring = true) and hasClickAction()).performClick()
+        compose.waitForIdle()
+    }
+
+    /** The alarm of the weekdays selected, from its menu, then the one that is off. */
+    private fun showSelecting(style: SchemeStyle = SchemeStyle.Light) {
+        showList(style)
+        compose.waitForIdle()
+        hold("07:00")
+        tap("Select")
+        tap("09:30")
+    }
+
+    private fun hold(text: String) {
+        compose.onNode(hasText(text) and hasClickAction()).performTouchInput { longClick() }
         compose.waitForIdle()
     }
 

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
@@ -76,7 +77,7 @@ class AlarmFlowTest {
     /**
      * The menu's Alarms, Add alarm, its time and a favourite: the alarm is set, and the tab comes.
      * Its card is open: a day chosen there is stored, and Delete takes Android's alarm with it
-     * until Undo.
+     * until Undo. Selected from its card's menu, it is turned off.
      */
     @Test
     fun theFirstAlarmMadeInTheAppIsSetAndBringsTheTab() {
@@ -110,6 +111,16 @@ class AlarmFlowTest {
         compose.tapWhenShown(button(R.string.undo))
         app.waitFor("Android's alarm again") { nextAlarm() != null }
         assertEquals(setOf(DayOfWeek.MONDAY), alarm(saved.alarm.id).days)
+
+        val card = hasText("Tone FM", substring = true) and hasClickAction()
+        compose.waitForNode(card)
+        compose.onNode(card).performTouchInput { longClick() }
+        compose.tapWhenShown(button(R.string.select))
+        compose.waitForNode(button(R.string.selection_close))
+        compose.tapWhenShown(hasContentDescription(app.string(R.string.more_options)))
+        compose.tapWhenShown(button(R.string.alarms_turn_off))
+        app.waitFor("no alarm of Android's while it is off") { nextAlarm() == null }
+        assertFalse(alarm(saved.alarm.id).on)
     }
 
     /**

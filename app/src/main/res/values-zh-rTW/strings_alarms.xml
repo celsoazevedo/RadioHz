@@ -44,6 +44,11 @@
     <string name="alarms_rings_at">%1$s 響鈴</string>
     <string name="alarms_save">儲存</string>
     <string name="alarms_deleted">已刪除鬧鐘</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="other">已刪除 %1$s 個鬧鐘</item>
+    </plurals>
+    <string name="alarms_turn_on">開啟</string>
+    <string name="alarms_turn_off">關閉</string>
     <string name="alarms_saved_in">鬧鐘將在 %1$s後響鈴</string>
     <string name="alarms_saved_at">鬧鐘已設定為 %1$s</string>
     <string name="alarms_results">搜尋結果</string>

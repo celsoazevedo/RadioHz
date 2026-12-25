@@ -29,11 +29,13 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -45,6 +47,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.AlarmRepository
 import com.celsoazevedo.radiohz.data.model.Alarm
@@ -766,6 +769,191 @@ class AlarmsScreenTest {
         assertEquals(1, stored().size)
     }
 
+    /** Press and hold opens the menu of a card, closed or open, and Delete there deletes. */
+    @Test
+    fun aCardHeldOpensItsMenu() {
+        save(alarm(7))
+        val other = save(alarm(9))
+        show()
+
+        hold(hasText("07:00"))
+        listOf("Select", "Try it", "Delete").forEach { inMenu(it).assertIsDisplayed() }
+        inMenu("Delete").performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf(other), stored().map { it.id })
+        tap(hasText("09:00"))
+        hold(hasContentDescription("Alarm at 09:00") and !isToggleable())
+        inMenu("Select").assertIsDisplayed()
+    }
+
+    /** Selecting closes the open card, and a tap then selects a card and opens none. */
+    @Test
+    fun selectingTakesTapsUntilNoneIsSelected() {
+        listOf(7, 9, 11).forEach { save(alarm(it)) }
+        show()
+        tap(hasText("07:00"))
+        select("09:00")
+        compose.onNodeWithText("1 selected").assertIsDisplayed()
+        compose.onNodeWithText("Snooze").assertDoesNotExist()
+        compose.onAllNodes(isToggleable()).assertCountEquals(0)
+
+        tap(hasText("07:00"))
+        hold(hasText("11:00"))
+        compose.onNodeWithText("3 selected").assertIsDisplayed()
+        compose.onAllNodes(isPopup()).assertCountEquals(0)
+        listOf("07:00", "09:00", "11:00").forEach { tap(hasText(it)) }
+
+        compose.onNodeWithText("Alarms").assertIsDisplayed()
+        compose.onAllNodes(isToggleable()).assertCountEquals(3)
+        compose.onNodeWithText("Snooze").assertDoesNotExist()
+        assertEquals(3, stored().size)
+    }
+
+    @Test
+    fun theAlarmsSelectedAreDeletedTogether() {
+        listOf(7, 9, 11).forEach { save(alarm(it)) }
+        show()
+        select("07:00")
+        tap(hasText("11:00"))
+
+        inBar("Delete")
+
+        assertEquals(listOf(9), stored().map { it.hour })
+        compose.onNodeWithText("Alarms").assertIsDisplayed()
+    }
+
+    @Test
+    fun theSelectionOutlastsARotationAndCloseEndsIt() {
+        listOf(7, 9).forEach { save(alarm(it)) }
+        val page = show()
+        select("07:00")
+        inBar("Select all")
+        page.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("2 selected").assertIsDisplayed()
+
+        inBar("Close selection")
+
+        compose.onNodeWithText("Alarms").assertIsDisplayed()
+        assertEquals(2, stored().size)
+    }
+
+    /** One that has gone meanwhile is not selected any more, nor when it comes back. */
+    @Test
+    fun anAlarmThatGoesLeavesTheSelection() {
+        listOf(7, 9).forEach { save(alarm(it)) }
+        val before = stored()
+        show()
+        select("07:00")
+
+        runBlocking { graph.alarms.delete(before.first().id) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Alarms").assertIsDisplayed()
+        graph.alarms.current.value = before
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Alarms").assertIsDisplayed()
+    }
+
+    /** Only those that are not so already: one that is on keeps its snooze. */
+    @Test
+    fun turnOnAndTurnOffChangeOnlyTheAlarmsThatNeedIt() {
+        val snoozed = save(alarm(7))
+        save(alarm(9, on = false))
+        save(alarm(11, on = false))
+        runBlocking {
+            graph.alarms.snoozed(stored().first { it.id == snoozed }, SampleData.NOW.plusSeconds(9))
+        }
+        val before = stored().first { it.id == snoozed }
+        show()
+
+        select("07:00")
+        inBar("More options")
+        inMenu("Turn off").assertIsDisplayed()
+        compose.onNodeWithText("Turn on").assertDoesNotExist()
+        Espresso.pressBack()
+        compose.waitForIdle()
+        tap(hasText("09:00"))
+        inBar("More options")
+        inMenu("Turn on").performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf(true, true, false), stored().map { it.on })
+        assertEquals(before, stored().first { it.id == snoozed })
+        compose.onNodeWithText("Alarms").assertIsDisplayed()
+
+        select("11:00")
+        inBar("More options")
+        inMenu("Turn on").assertIsDisplayed()
+        compose.onNodeWithText("Turn off").assertDoesNotExist()
+        Espresso.pressBack()
+        compose.waitForIdle()
+        inBar("Select all")
+        inBar("More options")
+        inMenu("Turn off").performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf(false, false, false), stored().map { it.on })
+    }
+
+    /** Undo is offered for those deleted, whatever becomes of the others. */
+    @Test
+    fun aDeletionThatFailsPartWayTellsOfThoseDeleted() {
+        val (first, second) = listOf(7, 9).map { save(alarm(it)) }
+        val model = AlarmsViewModel(alarms, graph.alarmControls, graph.stations, graph.settings)
+        alarms.keeps = second
+        val deleted = mutableListOf<Long>()
+
+        model.delete(listOf(first, second)) { gone -> deleted += gone.map { it.alarm.id } }
+        compose.waitForIdle()
+
+        assertEquals(listOf(first), deleted)
+        assertEquals(listOf(second), stored().map { it.id })
+    }
+
+    /** While selecting, a card is one stop that says whether it is selected. */
+    @Test
+    fun aCardReadsWhetherItIsSelected() {
+        save(alarm(7, days = weekdays))
+        save(alarm(9, talk.id, on = false))
+        show()
+        select("07:00")
+
+        assertEquals(
+            listOf(
+                "Close selection [button] {click}",
+                "1 selected [live]",
+                "Select all [button] {click}",
+                "Delete [button] {click}",
+                "More options [button] {click}",
+                "Next alarm in 12\u00A0hrs, 30\u00A0mins",
+                "07:00, Harbour Jazz, Weekdays [selected] {click: Deselect, long click: Deselect}",
+                "09:00, Meadow Talk, Once [not selected] {click: Select, long click: Select}",
+            ),
+            compose.screenReaderStops(),
+        )
+        compose.assertAccessible()
+    }
+
+    /** Alarms that are off have nothing in their way, and notifications come before full screen. */
+    @Test
+    fun onlyWhatStandsInTheWayOfAnAlarmThatIsOnIsSaid() {
+        graph.alarmControls.obstacles =
+            setOf(AlarmObstacle.NoNotifications, AlarmObstacle.NoFullScreen)
+        save(alarm(7, on = false))
+        show()
+        val notifications = hasText("Notifications are off", substring = true)
+        val fullScreen = hasText("full-screen notifications", substring = true)
+        compose.onNodeWithText("All alarms are off").assertIsDisplayed()
+        compose.onNode(notifications).assertDoesNotExist()
+
+        compose.onNode(switch("07:00")).performClick()
+        compose.waitForIdle()
+
+        compose.onNode(notifications).assertIsDisplayed()
+        compose.onNode(fullScreen).assertDoesNotExist()
+    }
+
     /** A closed card is one stop with all it shows, its days in words; its switch is another. */
     @Test
     fun aClosedCardReadsAsOneItemWithItsSwitchApart() {
@@ -788,13 +976,13 @@ class AlarmsScreenTest {
                 "Alarms [heading]",
                 "Add alarm [button] {click}",
                 "Next alarm in 10\u00A0mins",
-                "07:00, Harbour Jazz, Weekdays {click: Edit}",
+                "07:00, Harbour Jazz, Weekdays {click: Edit, long click: Open menu}",
                 "Alarm at 07:00 [switch, on] {click}",
-                "09:00, Meadow Talk, Today, Snoozed until 18:40 {click: Edit}",
+                "09:00, Meadow Talk, Today, Snoozed until 18:40 {click: Edit, long click: Open menu}",
                 "Alarm at 09:00 [switch, on] {click}",
-                "10:00, Meadow Talk, Once {click: Edit}",
+                "10:00, Meadow Talk, Once {click: Edit, long click: Open menu}",
                 "Alarm at 10:00 [switch, off] {click}",
-                "11:00, Harbour Jazz, Mon and Thu, Ringing now {click: Edit}",
+                "11:00, Harbour Jazz, Mon and Thu, Ringing now {click: Edit, long click: Open menu}",
                 "Alarm at 11:00 [switch, on] {click}",
             ),
             compose.screenReaderStops(),
@@ -811,7 +999,7 @@ class AlarmsScreenTest {
 
         assertEquals(
             listOf(
-                "Alarm at 07:00 {click}",
+                "Alarm at 07:00 {click, long click: Open menu}",
                 "07:00 {click: Edit}",
                 "Alarm at 07:00 [switch, on] {click}",
                 "Monday [checkbox, checked] {click}",
@@ -930,6 +1118,27 @@ class AlarmsScreenTest {
         compose.waitForIdle()
     }
 
+    private fun hold(matcher: SemanticsMatcher) {
+        compose.onNode(matcher and hasClickAction()).performTouchInput { longClick() }
+        compose.waitForIdle()
+    }
+
+    private fun inMenu(text: String) =
+        compose.onNode(hasText(text) and hasClickAction() and hasAnyAncestor(isPopup()))
+
+    /** Starts selecting, with the alarm at [time] selected, from its menu. */
+    private fun select(time: String) {
+        hold(hasText(time))
+        inMenu("Select").performClick()
+        compose.waitForIdle()
+    }
+
+    /** Taps the button of the selection bar labelled [label]. */
+    private fun inBar(label: String) {
+        compose.onNode(hasContentDescription(label) and hasClickAction()).performClick()
+        compose.waitForIdle()
+    }
+
     private fun tap(matcher: SemanticsMatcher) {
         compose.onNode(matcher and hasClickAction() and !inWindow).performScrollTo().performClick()
         compose.waitForIdle()
@@ -991,6 +1200,9 @@ class AlarmsScreenTest {
     private class FailingAlarms(private val real: AlarmRepository) : AlarmRepository by real {
         var fails = false
 
+        /** The ID of an alarm that cannot be deleted. */
+        var keeps: Long? = null
+
         private suspend fun <T> write(write: suspend () -> T): T =
             if (fails) throw IOException("The disk is full") else write()
 
@@ -1006,6 +1218,9 @@ class AlarmsScreenTest {
 
         override suspend fun setOn(id: Long, on: Boolean) = write { real.setOn(id, on) }
 
-        override suspend fun delete(id: Long): StationAlarm? = write { real.delete(id) }
+        override suspend fun delete(id: Long): StationAlarm? = write {
+            if (id == keeps) throw IOException("The disk is full")
+            real.delete(id)
+        }
     }
 }

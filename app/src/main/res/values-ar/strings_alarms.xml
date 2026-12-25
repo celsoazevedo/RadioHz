@@ -49,6 +49,16 @@
     <string name="alarms_rings_at">يرنّ %1$s</string>
     <string name="alarms_save">حفظ</string>
     <string name="alarms_deleted">تم حذف المنبّه</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="zero">تم حذف %1$s منبّه</item>
+        <item quantity="one">تم حذف منبّه واحد</item>
+        <item quantity="two">تم حذف منبّهين</item>
+        <item quantity="few">تم حذف %1$s منبّهات</item>
+        <item quantity="many">تم حذف %1$s منبّهًا</item>
+        <item quantity="other">تم حذف %1$s منبّه</item>
+    </plurals>
+    <string name="alarms_turn_on">تفعيل</string>
+    <string name="alarms_turn_off">إيقاف</string>
     <string name="alarms_saved_in">سيرنّ المنبّه بعد %1$s</string>
     <string name="alarms_saved_at">تم ضبط المنبّه على %1$s</string>
     <string name="alarms_results">نتائج البحث</string>

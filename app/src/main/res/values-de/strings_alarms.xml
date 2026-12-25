@@ -45,6 +45,12 @@
     <string name="alarms_rings_at">Klingelt %1$s</string>
     <string name="alarms_save">Speichern</string>
     <string name="alarms_deleted">Wecker gelöscht</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s Wecker gelöscht</item>
+        <item quantity="other">%1$s Wecker gelöscht</item>
+    </plurals>
+    <string name="alarms_turn_on">Einschalten</string>
+    <string name="alarms_turn_off">Ausschalten</string>
     <string name="alarms_saved_in">Wecker klingelt in %1$s</string>
     <string name="alarms_saved_at">Wecker gestellt für %1$s</string>
     <string name="alarms_results">Suchergebnisse</string>

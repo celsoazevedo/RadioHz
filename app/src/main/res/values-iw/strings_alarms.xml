@@ -46,6 +46,13 @@
     <string name="alarms_rings_at">יצלצל %1$s</string>
     <string name="alarms_save">שמירה</string>
     <string name="alarms_deleted">השעון המעורר נמחק</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">שעון מעורר אחד נמחק</item>
+        <item quantity="two">שני שעונים מעוררים נמחקו</item>
+        <item quantity="other">%1$s שעונים מעוררים נמחקו</item>
+    </plurals>
+    <string name="alarms_turn_on">הפעלה</string>
+    <string name="alarms_turn_off">כיבוי</string>
     <string name="alarms_saved_in">השעון המעורר יצלצל בעוד %1$s</string>
     <string name="alarms_saved_at">השעון המעורר הוגדר: %1$s</string>
     <string name="alarms_results">תוצאות החיפוש</string>

@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -81,10 +82,17 @@ import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.ui.components.ChoiceTiles
 import com.celsoazevedo.radiohz.ui.components.Group
+import com.celsoazevedo.radiohz.ui.components.ItemMenu
 import com.celsoazevedo.radiohz.ui.components.ListRow
+import com.celsoazevedo.radiohz.ui.components.MenuEntry
+import com.celsoazevedo.radiohz.ui.components.SelectionTick
 import com.celsoazevedo.radiohz.ui.components.SideBySideOrElse
 import com.celsoazevedo.radiohz.ui.components.StationLogo
+import com.celsoazevedo.radiohz.ui.components.itemClickable
+import com.celsoazevedo.radiohz.ui.components.menuPlace
+import com.celsoazevedo.radiohz.ui.components.rememberMenuPlace
 import com.celsoazevedo.radiohz.ui.format.TimeFormats
+import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.DISABLED_ALPHA
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.Motion
@@ -107,6 +115,10 @@ internal class AlarmCardActions(
     val onChange: ((Alarm) -> Alarm) -> Unit,
     val onTry: () -> Unit,
     val onDelete: () -> Unit,
+    /** Starts selecting, with this alarm selected. */
+    val onSelect: () -> Unit,
+    /** While selecting, selects the alarm or leaves it out. */
+    val onTick: () -> Unit,
 )
 
 /** Where an alarm's card is between closed and open. */
@@ -126,7 +138,11 @@ internal class CardPlace(
  * An alarm: its time, large, and its switch, named by the time for screen readers. Closed, its
  * station too, and its days for reading, with what else there is to say of when it rings; a tap
  * opens it where it is, with every choice inside, each changed at once, and a tap on its top closes
- * it. One that is off is quieter. Its time is counted from [now]; [ringing] says whether it rings.
+ * it. Press and hold, or a right-click, on the closed card or the open one's top opens its menu:
+ * Select, Try it, Delete. One that is off is quieter. Its time is counted from [now]; [ringing]
+ * says whether it rings. While [ticked] is not null, the page is selecting: the card, closed, shows
+ * its tick in place of its switch, is highlighted while ticked, and a tap, or press and hold,
+ * selects it or leaves it out.
  */
 @Composable
 internal fun AlarmCard(
@@ -136,50 +152,130 @@ internal fun AlarmCard(
     formats: TimeFormats,
     place: CardPlace,
     actions: AlarmCardActions,
+    ticked: Boolean?,
     modifier: Modifier = Modifier,
 ) {
     val colours = MaterialTheme.colorScheme
     val open = place.open
     val words = words(alarm.alarm, ringing, now, formats)
     val toggle = { actions.onOpen(!open) }
-    val edit = stringResource(R.string.alarms_row_edit)
-    Column(
+    var menuOpen by rememberSaveable { mutableStateOf(false) }
+    val menuPlace = rememberMenuPlace()
+    val openMenu = {
+        menuPlace.takePress()
+        menuOpen = true
+    }
+    val tapLabel =
+        stringResource(
+            when (ticked) {
+                null -> R.string.alarms_row_edit
+                true -> R.string.deselect
+                false -> R.string.select
+            },
+        )
+    val holdLabel = if (ticked != null) tapLabel else stringResource(R.string.open_menu)
+    Box(
         modifier
             .fillMaxWidth()
             .padding(horizontal = Dimens.groupMargin)
             .padding(top = 8.dp)
-            .clip(MaterialTheme.shapes.largeIncreased)
-            .background(if (open) colours.surfaceContainerHigh else colours.surfaceContainer)
-            .then(
-                if (open) Modifier
-                else
-                    Modifier.clickable(onClickLabel = edit, onClick = toggle).semantics {
-                        expand {
-                            toggle()
-                            true
-                        }
-                    },
-            ),
+            .menuPlace(menuPlace, onOpen = { if (ticked == null) menuOpen = true }),
     ) {
-        CardTop(alarm, formats.time(alarm.alarm.time), place, actions, toggle)
-        Room(!open, place.inStep) { DaysToRead(alarm.alarm, words) }
-        Room(open, place.inStep, onGone = place.onClosed.takeIf { place.closing }) {
-            Inside(alarm, words, place.onResizing, actions)
+        Column(
+            Modifier.fillMaxWidth()
+                .clip(MaterialTheme.shapes.largeIncreased)
+                .background(
+                    when {
+                        ticked == true -> colours.secondaryContainer
+                        open -> colours.surfaceContainerHigh
+                        else -> colours.surfaceContainer
+                    },
+                )
+                .then(
+                    if (open) Modifier
+                    else
+                        Modifier.itemClickable(
+                                onClick = if (ticked != null) actions.onTick else toggle,
+                                onClickLabel = tapLabel,
+                                onLongClick = if (ticked != null) actions.onTick else openMenu,
+                                onLongClickLabel = holdLabel,
+                            )
+                            .semantics {
+                                if (ticked != null) selected = ticked
+                                else
+                                    expand {
+                                        toggle()
+                                        true
+                                    }
+                            },
+                ),
+        ) {
+            CardTop(
+                alarm,
+                formats.time(alarm.alarm.time),
+                place,
+                actions,
+                ticked,
+                onClose = toggle,
+                onHold = openMenu,
+            )
+            Room(!open, place.inStep) { DaysToRead(alarm.alarm, words, ticked == true) }
+            Room(open, place.inStep, onGone = place.onClosed.takeIf { place.closing }) {
+                Inside(alarm, words, place.onResizing, actions)
+            }
         }
+        ItemMenu(
+            expanded = menuOpen,
+            onDismissRequest = { menuOpen = false },
+            place = menuPlace,
+            sections = cardMenu(actions) { menuOpen = false },
+        )
     }
 }
 
+/** The press-and-hold menu of an alarm's card. [close] closes it. */
+@Composable
+private fun cardMenu(actions: AlarmCardActions, close: () -> Unit): List<List<MenuEntry>> {
+    fun entry(text: String, icon: Int, destructive: Boolean = false, action: () -> Unit) =
+        MenuEntry(text, icon, destructive = destructive) {
+            close()
+            action()
+        }
+    return listOf(
+        listOf(
+            entry(
+                stringResource(R.string.select),
+                R.drawable.ic_check_circle,
+                action = actions.onSelect,
+            ),
+            entry(
+                stringResource(R.string.alarms_try),
+                R.drawable.ic_alarm,
+                action = actions.onTry,
+            ),
+        ),
+        listOf(
+            entry(
+                stringResource(R.string.delete),
+                R.drawable.ic_delete,
+                destructive = true,
+                action = actions.onDelete,
+            ),
+        ),
+    )
+}
+
 /**
- * The room of [content] in a card, while it is [visible]. Alone, it is there at once, and its
- * content fades in once the cards below have moved; it goes at once. [inStep] with another card's,
- * it opens and closes on the same spring, so that the cards move with the rooms and never apart
- * from them. Composed visible, as with the page, it shows at once. [onGone] hears once it closed,
- * or left the page before it had.
+ * The room of [content] in a list of cards, while it is [visible]. Alone, it is there at once, and
+ * its content fades in once the cards below have moved; it goes at once. [inStep] with another
+ * card's, it opens and closes on the same spring, so that the cards move with the rooms and never
+ * apart from them. Composed visible, as with the page, it shows at once. [onGone] hears once it
+ * closed, or left the page before it had.
  */
 @Composable
-private fun Room(
+internal fun Room(
     visible: Boolean,
-    inStep: Boolean,
+    inStep: Boolean = false,
     onGone: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -227,8 +323,9 @@ private fun Modifier.pressedOnceStill(room: MutableTransitionState<Boolean>): Mo
  * The card's top: the [time], the arrow that says whether the card opens or closes, closed the
  * station, and the switch. The arrow keeps to the time, away from the switch: a finger that misses
  * it must not turn the alarm off. Open, the time asks for another, and a tap on the rest closes the
- * card. The station goes under the time when a word of it would not fit beside it, as with large
- * text.
+ * card, and press and hold calls [onHold]. The station goes under the time when a word of it would
+ * not fit beside it, as with large text. While [ticked] is not null, the tick is in the switch's
+ * room, and the arrow is hidden.
  */
 @Composable
 private fun CardTop(
@@ -236,14 +333,22 @@ private fun CardTop(
     time: String,
     place: CardPlace,
     actions: AlarmCardActions,
+    ticked: Boolean?,
     onClose: () -> Unit,
+    onHold: () -> Unit,
 ) {
     val colours = MaterialTheme.colorScheme
     val open = place.open
     val on = alarm.alarm.on
     val name = stringResource(R.string.alarms_switch, time)
     val edit = stringResource(R.string.alarms_row_edit)
-    val text = if (on) colours.onSurface else colours.onSurfaceVariant
+    val menu = stringResource(R.string.open_menu)
+    val text =
+        when {
+            ticked == true -> colours.onSecondaryContainer
+            on -> colours.onSurface
+            else -> colours.onSurfaceVariant
+        }
     // As the rooms of the card's content, so that the cards below move with this one too.
     val line = animateFloatAsState(if (open) 0f else 1f, Motion.lineInStep(place.inStep))
     Row(
@@ -253,13 +358,18 @@ private fun CardTop(
             Modifier.fillMaxWidth()
                 .then(
                     if (open)
-                        Modifier.clickable(onClick = onClose).semantics {
-                            contentDescription = name
-                            collapse {
-                                onClose()
-                                true
+                        Modifier.itemClickable(
+                                onClick = onClose,
+                                onLongClick = onHold,
+                                onLongClickLabel = menu,
+                            )
+                            .semantics {
+                                contentDescription = name
+                                collapse {
+                                    onClose()
+                                    true
+                                }
                             }
-                        }
                     else Modifier,
                 )
                 .padding(horizontal = CardPadding)
@@ -287,11 +397,10 @@ private fun CardTop(
                                     else Modifier,
                                 ),
                     )
-                    Icon(
-                        painterResource(R.drawable.ic_keyboard_arrow_down),
-                        contentDescription = null,
-                        modifier = Modifier.rotate(if (open) 180f else 0f),
-                    )
+                    // Its room is kept, so that the time keeps its lines.
+                    CrossfadeContent(ticked == null, room = { Arrow(open) }) {
+                        if (it) Arrow(open)
+                    }
                 }
             },
             station = {
@@ -317,12 +426,31 @@ private fun CardTop(
             line = { line.value },
             modifier = Modifier.weight(1f),
         )
-        Switch(
-            checked = on,
-            onCheckedChange = actions.onSwitch,
-            modifier = Modifier.semantics { contentDescription = name },
-        )
+        CrossfadeContent(
+            ticked,
+            contentKey = { it != null },
+            // Hidden from services, which would find the switch twice.
+            room = { Switch(on, {}, Modifier.clearAndSetSemantics {}) },
+        ) {
+            if (it != null) SelectionTick(it)
+            else
+                Switch(
+                    checked = on,
+                    onCheckedChange = actions.onSwitch,
+                    modifier = Modifier.semantics { contentDescription = name },
+                )
+        }
     }
+}
+
+/** The arrow of a card: down when a tap opens it, up when it closes the [open] one. */
+@Composable
+private fun Arrow(open: Boolean) {
+    Icon(
+        painterResource(R.drawable.ic_keyboard_arrow_down),
+        contentDescription = null,
+        modifier = Modifier.rotate(if (open) 180f else 0f),
+    )
 }
 
 /**
@@ -394,11 +522,13 @@ private fun words(
 /**
  * The seven days of a closed card as letters, from the first day of the user's week, those the
  * alarm rings on in a circle, read in words; then what the letters do not say, that it rings once,
- * now or at the end of its snooze. It goes under the letters when it does not fit beside them.
+ * now or at the end of its snooze. It goes under the letters when it does not fit beside them. On a
+ * [highlighted] card all but the letters in a circle is in the highlight's own colour.
  */
 @Composable
-private fun DaysToRead(alarm: Alarm, words: Words) {
+private fun DaysToRead(alarm: Alarm, words: Words, highlighted: Boolean) {
     val colours = MaterialTheme.colorScheme
+    val quiet = if (highlighted) colours.onSecondaryContainer else colours.onSurfaceVariant
     val locale = LocalConfiguration.current.locales[0]
     // As large as its letter needs, but seven fit in a card on the narrowest phone.
     val size = with(LocalDensity.current) { 26.sp.toDp() }.coerceAtMost(36.dp)
@@ -427,6 +557,8 @@ private fun DaysToRead(alarm: Alarm, words: Words) {
                             .background(
                                 when {
                                     !rings -> Color.Transparent
+                                    // The highlight is too near the usual circle.
+                                    alarm.on && highlighted -> colours.secondary
                                     alarm.on -> colours.primaryContainer
                                     else -> colours.surfaceContainerHighest
                                 },
@@ -437,8 +569,12 @@ private fun DaysToRead(alarm: Alarm, words: Words) {
                         day.getDisplayName(TextStyle.NARROW, locale),
                         style = MaterialTheme.typography.labelMedium,
                         color =
-                            if (rings && alarm.on) colours.onPrimaryContainer
-                            else colours.onSurfaceVariant,
+                            when {
+                                !rings -> quiet
+                                alarm.on && highlighted -> colours.onSecondary
+                                alarm.on -> colours.onPrimaryContainer
+                                else -> colours.onSurfaceVariant
+                            },
                         maxLines = 1,
                     )
                 }
@@ -448,7 +584,7 @@ private fun DaysToRead(alarm: Alarm, words: Words) {
             Text(
                 beside,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (words.now != null) colours.primary else colours.onSurfaceVariant,
+                color = if (words.now != null && !highlighted) colours.primary else quiet,
                 textAlign = TextAlign.End,
                 modifier = Modifier.weight(1f),
             )

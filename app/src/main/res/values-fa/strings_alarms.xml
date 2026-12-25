@@ -45,6 +45,12 @@
     <string name="alarms_rings_at">%1$s زنگ می‌زند</string>
     <string name="alarms_save">ذخیره</string>
     <string name="alarms_deleted">زنگ حذف شد</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s زنگ حذف شد</item>
+        <item quantity="other">%1$s زنگ حذف شد</item>
+    </plurals>
+    <string name="alarms_turn_on">روشن کردن</string>
+    <string name="alarms_turn_off">خاموش کردن</string>
     <string name="alarms_saved_in">زنگ %1$s دیگر به صدا درمی‌آید</string>
     <string name="alarms_saved_at">زنگ برای %1$s تنظیم شد</string>
     <string name="alarms_results">نتایج جستجو</string>

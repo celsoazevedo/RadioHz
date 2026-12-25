@@ -127,7 +127,7 @@ class SelectionAndMenuPlaceTest {
             PageHeader(
                 "History",
                 modifier = Modifier.testTag(HEADER),
-                selection = if (!selecting) null else Selection(12, {}, {}, "Delete", {}),
+                selection = if (!selecting) null else Selection(12, {}, {}, "Delete") {},
             )
         }
         val before = compose.onNodeWithTag(HEADER).fetchSemanticsNode().size

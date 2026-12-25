@@ -44,6 +44,11 @@
     <string name="alarms_rings_at">%1$sに鳴ります</string>
     <string name="alarms_save">保存</string>
     <string name="alarms_deleted">アラームを削除しました</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="other">アラーム%1$s件を削除しました</item>
+    </plurals>
+    <string name="alarms_turn_on">オンにする</string>
+    <string name="alarms_turn_off">オフにする</string>
     <string name="alarms_saved_in">アラームは%1$s後に鳴ります</string>
     <string name="alarms_saved_at">アラームを%1$sに設定しました</string>
     <string name="alarms_results">検索結果</string>

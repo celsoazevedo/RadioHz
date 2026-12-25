@@ -13,6 +13,7 @@ import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.playback.AlarmControls
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
 import com.celsoazevedo.radiohz.ui.components.asListState
+import com.celsoazevedo.radiohz.ui.components.keepListed
 import com.celsoazevedo.radiohz.ui.components.launchWrite
 import com.celsoazevedo.radiohz.ui.components.readOrNull
 import com.celsoazevedo.radiohz.ui.components.stateForPage
@@ -42,6 +43,11 @@ data class AlarmsState(
     val ringing: Long? = null,
     /** The ID of the alarm whose card is open, or null while none is. */
     val open: Long? = null,
+    /**
+     * The IDs of the alarms selected, while the page is selecting; empty otherwise. An alarm that
+     * goes leaves it.
+     */
+    val selected: Set<Long> = emptySet(),
     /** The alarm whose time the time window asks for, or null while it is closed. */
     val timeFor: AskedFor? = null,
     /** The alarm whose station the sheet of stations asks for, or null while it is closed. */
@@ -73,7 +79,8 @@ data class AskedFor(
  * The logic of the page of alarms: the alarms, the card open, every change of an alarm, stored at
  * once, and what stands in their way. With [stationId], from Set alarm, it asks for the time of a
  * new alarm with that station as it starts. The card open, and what is asked for, are kept in
- * [savedState], so that they come back after Android ended the app in the background.
+ * [savedState], so that they come back after Android ended the app in the background. The alarms
+ * selected are kept here, so that they outlast a rotation and another page shown over this one.
  */
 class AlarmsViewModel(
     private val alarms: AlarmRepository,
@@ -105,7 +112,12 @@ class AlarmsViewModel(
                 controls.ringing.map { it.realId },
                 local,
             ) { alarms, ringing, local ->
-                local.copy(alarms = alarms, ringing = ringing)
+                val selected =
+                    local.selected.keepListed(alarms) { list -> list.map { it.alarm.id } }
+                if (selected.size != local.selected.size) {
+                    this.local.update { it.copy(selected = selected) }
+                }
+                local.copy(alarms = alarms, ringing = ringing, selected = selected)
             }
             .stateForPage(viewModelScope, local.value)
 
@@ -248,17 +260,45 @@ class AlarmsViewModel(
      */
     fun change(id: Long, change: (Alarm) -> Alarm) = write { alarms.change(id, change) }
 
-    /** Turns the alarm with [id] [on] or off; [onSet] hears of one turned on. */
-    fun setOn(id: Long, on: Boolean, onSet: (Alarm) -> Unit) = write {
-        alarms.setOn(id, on)
-        if (on) readOrNull { alarms.alarm(id) }?.let { onSet(it.alarm) }
+    /** Turns the alarms with [ids] [on] or off; [onSet] hears of those turned on. */
+    fun setOn(ids: List<Long>, on: Boolean, onSet: (List<Alarm>) -> Unit) = write {
+        ids.forEach { alarms.setOn(it, on) }
+        if (on) onSet(ids.mapNotNull { id -> readOrNull { alarms.alarm(id) }?.alarm })
     }
 
-    /** Deletes the alarm with [id] at once; [onDeleted] hears of it, to offer Undo. */
-    fun delete(id: Long, onDeleted: (StationAlarm) -> Unit) = write {
-        alarms.delete(id)?.let(onDeleted)
-        if (local.value.open == id) open(null)
+    /**
+     * Deletes the alarms with [ids] at once; [onDeleted] hears of them, to offer Undo, also when
+     * another of them could not be deleted.
+     */
+    fun delete(ids: List<Long>, onDeleted: (List<StationAlarm>) -> Unit) = write {
+        val deleted = mutableListOf<StationAlarm>()
+        try {
+            ids.forEach { id -> alarms.delete(id)?.let(deleted::add) }
+        } finally {
+            if (deleted.isNotEmpty()) onDeleted(deleted)
+            if (deleted.any { it.alarm.id == local.value.open }) open(null)
+        }
     }
+
+    /** Menu › Select: starts selecting, with the alarm with [id] selected; an open card closes. */
+    fun select(id: Long) {
+        open(null)
+        local.update { it.copy(selected = setOf(id)) }
+    }
+
+    /** A tap while selecting: selects the alarm with [id], or leaves it out; none left ends. */
+    fun toggle(id: Long) = local.update {
+        it.copy(selected = if (id in it.selected) it.selected - id else it.selected + id)
+    }
+
+    /** Select all: selects every alarm. */
+    fun selectAll() {
+        val all = (state.value.alarms as? ListState.Showing)?.items ?: return
+        local.update { it.copy(selected = all.mapTo(HashSet()) { alarm -> alarm.alarm.id }) }
+    }
+
+    /** Close, Back, or what is done to the alarms selected: ends selecting. */
+    fun endSelection() = local.update { it.copy(selected = emptySet()) }
 
     /** The message has shown. */
     fun messageShown() = local.update { it.copy(message = null) }

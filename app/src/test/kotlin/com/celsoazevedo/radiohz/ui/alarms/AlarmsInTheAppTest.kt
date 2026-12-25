@@ -38,6 +38,7 @@ import com.celsoazevedo.radiohz.ui.navigation.Destination
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.time.DayOfWeek
+import java.time.LocalTime
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
@@ -328,6 +329,106 @@ class AlarmsInTheAppTest {
 
         assertEquals(before, graph.alarms.current.value)
         node("07:00").assertIsDisplayed()
+    }
+
+    /** Selected on the page, deleted together, and put back together. */
+    @Test
+    fun undoPutsBackEveryAlarmDeletedTogether() {
+        saveThree()
+        val before = graph.alarms.current.value
+        showAlarms()
+        select("07:00")
+        tap("09:00")
+
+        bar("Delete")
+        compose.waitUntil(5_000) { shows("2 alarms deleted") }
+        assertEquals(1, graph.alarms.current.value.size)
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitForIdle()
+
+        assertEquals(before.toSet(), graph.alarms.current.value.toSet())
+        assertEquals("Selected no more", false, shows("selected"))
+    }
+
+    @Test
+    fun backEndsSelectingAndThenLeavesThePage() {
+        saveThree()
+        showAlarms()
+        select("07:00")
+
+        back()
+        assertEquals(false, shows("selected"))
+        page(Destination.Alarms).assertIsDisplayed()
+
+        back()
+        page(Destination.Alarms).assertDoesNotExist()
+    }
+
+    /** Turned on together, the message is of the next of them, and the question comes once. */
+    @Test
+    fun alarmsTurnedOnTogetherSayWhenTheNextOfThemRings() {
+        // From the device's clock, as the message is.
+        val now = LocalTime.now()
+        val times =
+            listOf(now.plusHours(5), now.plusHours(2)).map {
+                "%02d:%02d".format(it.hour, it.minute)
+            }
+        runBlocking {
+            for (time in times) {
+                val (hour, minute) = time.split(":").map(String::toInt)
+                graph.alarms.save(alarm().copy(hour = hour, minute = minute, on = false))
+            }
+        }
+        showAlarms()
+        select(times[0])
+        bar("Select all")
+
+        turnOn()
+        compose.waitUntil(5_000) { saysWhen() }
+
+        assertEquals(true, shows("rings in 1\u00A0hr") || shows("rings in 2\u00A0hrs"))
+        assertEquals(listOf(true, true), graph.alarms.current.value.map { it.on })
+    }
+
+    @Test
+    fun alarmsTurnedOnTogetherAskForThePermission() {
+        graph.alarmControls.obstacles = setOf(AlarmObstacle.NotAllowed)
+        saveThree(on = false)
+        showAlarms()
+        select("07:00")
+        bar("Select all")
+
+        turnOn()
+
+        window("Allow alarms")
+    }
+
+    private fun turnOn() {
+        bar("More options")
+        compose.onNode(hasText("Turn on") and hasAnyAncestor(isPopup())).performClick()
+        compose.waitForIdle()
+    }
+
+    private fun saveThree(on: Boolean = true) = runBlocking {
+        for (hour in listOf(7, 9, 11)) graph.alarms.save(alarm().copy(hour = hour, on = on))
+    }
+
+    private fun showAlarms() {
+        show()
+        asked.tryEmit(Unit)
+        compose.waitForIdle()
+    }
+
+    private fun select(time: String) {
+        node(time).performTouchInput { longClick() }
+        compose.onNode(hasText("Select") and hasAnyAncestor(isPopup())).performClick()
+        compose.waitForIdle()
+    }
+
+    /** Taps the button of the selection bar labelled [label]. */
+    private fun bar(label: String) {
+        compose.onNode(hasContentDescription(label) and hasClickAction()).performClick()
+        compose.waitForIdle()
     }
 
     private fun alarm(days: Set<DayOfWeek> = emptySet()) =

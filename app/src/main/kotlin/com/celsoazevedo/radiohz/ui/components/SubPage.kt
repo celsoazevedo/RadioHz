@@ -38,7 +38,7 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
  * gets the padding that keeps it clear of the header and the system bars. Tagged with its
  * [destination], as every page is, for the frame's tests. A page still takes taps as it leaves, so
  * the back button acts only while the page is the one the user is on: a second tap would leave the
- * page under it too.
+ * page under it too. While [selection] is given, its bar stands in the header's place.
  */
 @Composable
 fun SubPage(
@@ -46,6 +46,7 @@ fun SubPage(
     title: String,
     onBack: () -> Unit,
     actions: (@Composable () -> Unit)? = null,
+    selection: Selection? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val place = LocalPagePlace.current
@@ -53,7 +54,14 @@ fun SubPage(
     Scaffold(
         modifier = Modifier.testTag(destination.toString()),
         containerColor = Color.Transparent,
-        topBar = { SubPageHeader(title, { if (place.onTop) onBack() }, actions = actions) },
+        topBar = {
+            SubPageHeader(
+                title,
+                { if (place.onTop) onBack() },
+                selection = selection,
+                actions = actions,
+            )
+        },
         content = content,
     )
 }

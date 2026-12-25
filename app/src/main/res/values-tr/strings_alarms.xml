@@ -45,6 +45,12 @@
     <string name="alarms_rings_at">Çalma zamanı: %1$s</string>
     <string name="alarms_save">Kaydet</string>
     <string name="alarms_deleted">Alarm silindi</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s alarm silindi</item>
+        <item quantity="other">%1$s alarm silindi</item>
+    </plurals>
+    <string name="alarms_turn_on">Aç</string>
+    <string name="alarms_turn_off">Kapat</string>
     <string name="alarms_saved_in">Alarm %1$s sonra çalacak</string>
     <string name="alarms_saved_at">Alarm kuruldu: %1$s</string>
     <string name="alarms_results">Arama sonuçları</string>

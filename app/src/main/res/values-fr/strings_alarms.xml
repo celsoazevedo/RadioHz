@@ -48,6 +48,13 @@
     <string name="alarms_rings_at">Sonne %1$s</string>
     <string name="alarms_save">Sauvegarder</string>
     <string name="alarms_deleted">Alarme supprimée</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s alarme supprimée</item>
+        <item quantity="many">%1$s d\'alarmes supprimées</item>
+        <item quantity="other">%1$s alarmes supprimées</item>
+    </plurals>
+    <string name="alarms_turn_on">Activer</string>
+    <string name="alarms_turn_off">Désactiver</string>
     <string name="alarms_saved_in">L\'alarme sonnera dans %1$s</string>
     <string name="alarms_saved_at">Alarme réglée pour %1$s</string>
     <string name="alarms_results">Résultats de recherche</string>

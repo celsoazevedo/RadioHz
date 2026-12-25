@@ -48,6 +48,13 @@
     <string name="alarms_rings_at">Suona %1$s</string>
     <string name="alarms_save">Salva</string>
     <string name="alarms_deleted">Sveglia eliminata</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s sveglia eliminata</item>
+        <item quantity="many">%1$s sveglie eliminate</item>
+        <item quantity="other">%1$s sveglie eliminate</item>
+    </plurals>
+    <string name="alarms_turn_on">Attiva</string>
+    <string name="alarms_turn_off">Disattiva</string>
     <string name="alarms_saved_in">La sveglia suona tra %1$s</string>
     <string name="alarms_saved_at">Sveglia impostata per %1$s</string>
     <string name="alarms_results">Risultati della ricerca</string>

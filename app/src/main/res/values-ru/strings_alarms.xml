@@ -47,6 +47,14 @@
     <string name="alarms_rings_at">Зазвонит %1$s</string>
     <string name="alarms_save">Сохранить</string>
     <string name="alarms_deleted">Будильник удален</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s будильник удален</item>
+        <item quantity="few">%1$s будильника удалены</item>
+        <item quantity="many">%1$s будильников удалены</item>
+        <item quantity="other">%1$s будильника удалены</item>
+    </plurals>
+    <string name="alarms_turn_on">Включить</string>
+    <string name="alarms_turn_off">Выключить</string>
     <string name="alarms_saved_in">Будильник зазвонит через %1$s</string>
     <string name="alarms_saved_at">Будильник установлен на %1$s</string>
     <string name="alarms_results">Результаты поиска</string>

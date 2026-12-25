@@ -44,7 +44,9 @@ import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
+import com.celsoazevedo.radiohz.ui.components.MenuEntry
 import com.celsoazevedo.radiohz.ui.components.PageHeader
+import com.celsoazevedo.radiohz.ui.components.Selection
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.components.TimeDialog
@@ -57,6 +59,7 @@ import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.LocalFeatures
 import com.celsoazevedo.radiohz.ui.navigation.LocalPagePlace
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
+import com.celsoazevedo.radiohz.ui.navigation.PageBackHandler
 import com.celsoazevedo.radiohz.ui.navigation.Tab
 import com.celsoazevedo.radiohz.ui.navigation.TabReselectHandler
 import com.celsoazevedo.radiohz.ui.theme.Dimens
@@ -71,7 +74,8 @@ import java.time.ZonedDateTime
  * each alarm, by time of day, which a tap opens, to change it where it is. Add alarm is in the
  * header. With no alarm, the page says what they are for. As a tab, it has the main pages' header
  * in place of the back button, and its tab tapped while it shows scrolls it to its top. An alarm's
- * station is chosen from [stations], in a sheet over the page.
+ * station is chosen from [stations], in a sheet over the page. While alarms are selected, the
+ * selection bar stands in the header's place, and Back ends selecting.
  */
 @Composable
 fun AlarmsScreen(
@@ -92,10 +96,11 @@ fun AlarmsScreen(
     if (state.alarms == ListState.Empty) SideEffect { wasEmpty = true }
     SnackbarMessage(state.message?.let { stringResource(it) }, model::messageShown)
     val onSet = { alarm: Alarm, first: Boolean ->
-        frame?.set(alarm, first)
+        frame?.set(listOf(alarm), first)
         Unit
     }
-    AlarmsPage(destination, navigator, { model.add() }) { padding ->
+    PageBackHandler(enabled = state.selected.isNotEmpty(), onBack = model::endSelection)
+    AlarmsPage(destination, navigator, { model.add() }, selection(state, model)) { padding ->
         ListStateContent(
             state = state.alarms,
             emptyText = stringResource(R.string.alarms_empty),
@@ -139,12 +144,61 @@ fun AlarmsScreen(
     }
 }
 
-/** The page's frame around its [content]: a tab's while Alarms is one, or a page's of the menu. */
+/**
+ * The selection bar's part of the page, or null while no alarm is selected: Delete, and Turn on and
+ * Turn off in its menu, each while there is an alarm to turn. Each ends selecting.
+ */
+@Composable
+private fun selection(state: AlarmsState, model: AlarmsViewModel): Selection? {
+    val frame = LocalAlarmsFrame.current
+    if (state.selected.isEmpty()) return null
+    // In the order shown.
+    val chosen =
+        (state.alarms as? ListState.Showing)
+            ?.items
+            .orEmpty()
+            .map { it.alarm }
+            .filter { it.id in state.selected }
+    val turn = { on: Boolean ->
+        model.endSelection()
+        model.setOn(chosen.filter { it.on != on }.map { it.id }, on) { frame?.set(it) }
+    }
+    return Selection(
+        count = chosen.size,
+        onClose = model::endSelection,
+        onSelectAll = model::selectAll,
+        actionLabel = stringResource(R.string.delete),
+        onAction = {
+            model.endSelection()
+            model.delete(chosen.map { it.id }) { frame?.deleted(it) }
+        },
+        more = { close ->
+            fun entry(text: String, icon: Int, on: Boolean) =
+                MenuEntry(text, icon) {
+                        close()
+                        turn(on)
+                    }
+                    .takeIf { chosen.any { alarm -> alarm.on != on } }
+            listOf(
+                listOfNotNull(
+                    entry(stringResource(R.string.alarms_turn_on), R.drawable.ic_alarm, true),
+                    entry(stringResource(R.string.alarms_turn_off), R.drawable.ic_alarm_off, false),
+                ),
+            )
+        },
+    )
+}
+
+/**
+ * The page's frame around its [content]: a tab's while Alarms is one, or a page's of the menu, with
+ * the bar of the [selection], while there is one, in its header's place.
+ */
 @Composable
 private fun AlarmsPage(
     destination: Destination,
     navigator: Navigator,
     onAdd: () -> Unit,
+    selection: Selection?,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val title = stringResource(R.string.alarms_title)
@@ -158,11 +212,18 @@ private fun AlarmsPage(
         Scaffold(
             modifier = Modifier.testTag(destination.toString()),
             containerColor = Color.Transparent,
-            topBar = { PageHeader(title, actions = add) },
+            topBar = { PageHeader(title, selection = selection, actions = add) },
             content = content,
         )
     } else {
-        SubPage(destination, title, navigator::back, actions = add, content = content)
+        SubPage(
+            destination,
+            title,
+            navigator::back,
+            actions = add,
+            selection = selection,
+            content = content,
+        )
     }
 }
 
@@ -202,7 +263,14 @@ private fun Alarms(
     val formats = rememberTimeFormats()
     val frame = LocalAlarmsFrame.current
     val fix = rememberObstacleFix()
-    val obstacles = state.obstacles
+    // Nothing stands in the way of alarms that are off, and notifications come before what they
+    // may do.
+    val obstacles =
+        state.obstacles.filterTo(HashSet()) {
+            alarms.any { alarm -> alarm.alarm.on } &&
+                (it != AlarmObstacle.NoFullScreen ||
+                    AlarmObstacle.NoNotifications !in state.obstacles)
+        }
     // One given a new time or turned on since it began to ring is a new alarm, and rings at its
     // next time.
     val setAnew = frame?.setAnew?.collectAsStateWithLifecycle()?.value
@@ -234,7 +302,7 @@ private fun Alarms(
             Column {
                 if (AlarmObstacle.NotAllowed !in obstacles) NextAlarm(alarms, ringing, now, formats)
                 // In the order the enum gives them, the one that stops every alarm first.
-                AlarmObstacle.entries.filter { it in obstacles }.forEach { ObstacleCard(it, fix) }
+                AlarmObstacle.entries.forEach { Room(it in obstacles) { ObstacleCard(it, fix) } }
             }
         }
         items(alarms, key = { it.alarm.id }, contentType = { "alarm" }) { alarm ->
@@ -258,13 +326,16 @@ private fun Alarms(
                         closing = state.open.takeIf { opens && drawn }
                         model.open(set.id.takeIf { opens })
                     },
-                    onSwitch = { on -> model.setOn(set.id, on) { frame?.set(it) } },
+                    onSwitch = { on -> model.setOn(listOf(set.id), on) { frame?.set(it) } },
                     onTime = { model.changeTime(set) },
                     onStation = { model.changeStation(set) },
                     onChange = { model.change(set.id, it) },
                     onTry = { frame?.tryIt(set) },
-                    onDelete = { model.delete(set.id) { frame?.deleted(it) } },
+                    onDelete = { model.delete(listOf(set.id)) { frame?.deleted(it) } },
+                    onSelect = { model.select(set.id) },
+                    onTick = { model.toggle(set.id) },
                 ),
+                ticked = if (state.selected.isEmpty()) null else set.id in state.selected,
                 movesInTheList(!inStep && !resizing),
             )
         }

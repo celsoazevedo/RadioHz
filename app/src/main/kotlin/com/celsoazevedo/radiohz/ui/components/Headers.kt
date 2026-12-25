@@ -76,6 +76,19 @@ fun PageHeader(
     selection: Selection? = null,
     actions: @Composable () -> Unit = {},
 ) {
+    OrSelectionBar(selection, modifier) { TitleRow(title, actions) }
+}
+
+/**
+ * A page's [header], or, while [selection] is given, the [SelectionBar] for it in its place, each
+ * replacing the other by fade-through in the room of both.
+ */
+@Composable
+private fun OrSelectionBar(
+    selection: Selection?,
+    modifier: Modifier,
+    header: @Composable () -> Unit,
+) {
     // The bar shows what was selected while it fades out.
     val shown = rememberLastNonNull(selection)
     FadeThroughContent(
@@ -87,13 +100,13 @@ fun PageHeader(
             shown?.let {
                 {
                     Box(Modifier.clearAndSetSemantics {}) {
-                        TitleRow(title, actions)
+                        header()
                         SelectionBar(it)
                     }
                 }
             },
     ) { selecting ->
-        if (selecting && shown != null) SelectionBar(shown) else TitleRow(title, actions)
+        if (selecting && shown != null) SelectionBar(shown) else header()
     }
 }
 
@@ -124,7 +137,8 @@ private fun TitleRow(title: String, actions: @Composable () -> Unit) {
  * What a page's selection bar shows and does (docs/design-system.md, pages): [count] items are
  * selected; [onClose] ends the selection, [onSelectAll] selects every item, and [onAction] removes
  * or deletes those selected, its button the bin (`ic_delete`), labelled [actionLabel] ("Remove from
- * favourites", "Delete").
+ * favourites", "Delete"). [more], when given, is what else can be done to them, the sections of a
+ * three-dot menu at the bar's end, given the function that closes it.
  */
 @Stable
 class Selection(
@@ -132,14 +146,16 @@ class Selection(
     val onClose: () -> Unit,
     val onSelectAll: () -> Unit,
     val actionLabel: String,
+    val more: (@Composable (close: () -> Unit) -> List<List<MenuEntry>>)? = null,
     val onAction: () -> Unit,
 )
 
 /**
  * The bar that stands in a page's header while items are selected: Close selection, "3 selected",
- * Select all, and the [selection]'s action. It keeps clear of the status bar, as the header does.
- * The count is a polite live region, so that a screen reader says the new count as an item is
- * ticked or unticked.
+ * Select all, the [selection]'s action, and its three-dot menu when it has one. It keeps clear of
+ * the status bar, as the header does. The count is a polite live region, so that a screen reader
+ * says the new count as an item is ticked or unticked; it is set smaller when its longest word does
+ * not fit beside the buttons, as a page's title is.
  */
 @Composable
 fun SelectionBar(selection: Selection, modifier: Modifier = Modifier) {
@@ -156,9 +172,11 @@ fun SelectionBar(selection: Selection, modifier: Modifier = Modifier) {
             Icon(painterResource(R.drawable.ic_close), stringResource(R.string.selection_close))
         }
         Spacer(Modifier.width(4.dp))
+        val style = MaterialTheme.typography.titleLarge
         Text(
             text = formatCount(LocalResources.current, R.plurals.selection_count, selection.count),
-            style = MaterialTheme.typography.titleLarge,
+            style = style,
+            autoSize = LongestWordFits(style.fontSize),
             modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
         )
         IconButton(onClick = selection.onSelectAll, shapes = IconButtonDefaults.shapes()) {
@@ -167,6 +185,7 @@ fun SelectionBar(selection: Selection, modifier: Modifier = Modifier) {
         IconButton(onClick = selection.onAction, shapes = IconButtonDefaults.shapes()) {
             Icon(painterResource(R.drawable.ic_delete), selection.actionLabel)
         }
+        selection.more?.let { MoreOptionsButton(sections = it) }
     }
 }
 
@@ -225,20 +244,27 @@ private const val LONGEST_WORD_TRIES = 4
  * button and the title, marked as a heading, then the page's [actions], icon buttons, at its end,
  * as Station details' Edit station. Use it as the page Scaffold's top bar. The title stands at the
  * start, beside the back button, whatever its own direction: a left-to-right licence name in a
- * right-to-left page too.
+ * right-to-left page too. While [selection] is given, the [SelectionBar] for it stands in its
+ * place, as in a [PageHeader].
  */
 @Composable
 fun SubPageHeader(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    selection: Selection? = null,
     actions: (@Composable () -> Unit)? = null,
 ) {
+    OrSelectionBar(selection, modifier) { BackRow(title, onBack, actions) }
+}
+
+/** [SubPageHeader]'s own row: the back button, the title and [actions]. */
+@Composable
+private fun BackRow(title: String, onBack: () -> Unit, actions: (@Composable () -> Unit)?) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
-            modifier
-                .fillMaxWidth()
+            Modifier.fillMaxWidth()
                 .windowInsetsPadding(HeaderInsets)
                 .heightIn(min = 56.dp)
                 // An icon button at the end keeps its icon where the page's margin ends, as the

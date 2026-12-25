@@ -41,6 +41,7 @@ import com.celsoazevedo.radiohz.ui.components.ConfirmDialog
 import com.celsoazevedo.radiohz.ui.components.launchWrite
 import com.celsoazevedo.radiohz.ui.components.readOrNull
 import com.celsoazevedo.radiohz.ui.format.LocalClock
+import com.celsoazevedo.radiohz.ui.format.formatCount
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
 import java.time.ZonedDateTime
 import kotlin.time.Duration.Companion.milliseconds
@@ -76,8 +77,8 @@ sealed interface AlarmNotice {
      */
     data class Set(val alarm: Alarm, val rings: ZonedDateTime?) : AlarmNotice
 
-    /** [alarm] was deleted; Undo puts it back. */
-    data class Deleted(val alarm: StationAlarm) : AlarmNotice
+    /** [alarms] were deleted together; Undo puts them back. */
+    data class Deleted(val alarms: List<StationAlarm>) : AlarmNotice
 
     /** An alarm is on and Android does not allow it to ring; Allow asks for the permission. */
     data object CannotRing : AlarmNotice
@@ -190,13 +191,17 @@ class AlarmsFrameViewModel(
     }
 
     /**
-     * [alarm] was added, given a new time or turned on. Asks for the permission alarms cannot do
-     * without while it is missing, and, after the user's [first] alarm, for the two they can; then
-     * says when it rings.
+     * [set] were added, given a new time or turned on, together. Asks for the permission alarms
+     * cannot do without while it is missing, and, after the user's [first] alarm, for the two they
+     * can; then says when the next of them rings.
      */
-    fun set(alarm: Alarm, first: Boolean = false) {
-        if (alarm.id == controls.ringing.value.realId) mutableSetAnew.value = alarm.id
-        val rings = alarm.nextRing(ZonedDateTime.now(PhoneClock))
+    fun set(set: List<Alarm>, first: Boolean = false) {
+        val ringing = controls.ringing.value.realId
+        if (set.any { it.id == ringing }) mutableSetAnew.value = ringing
+        val now = ZonedDateTime.now(PhoneClock)
+        val (alarm, rings) =
+            set.map { it to it.nextRing(now) }
+                .minWithOrNull(compareBy(nullsLast()) { (_, rings) -> rings }) ?: return
         val obstacles = controls.obstacles()
         val asking = buildList {
             if (AlarmObstacle.NotAllowed in obstacles) add(AlarmPermission.Alarms)
@@ -238,16 +243,16 @@ class AlarmsFrameViewModel(
         }
     }
 
-    /** [alarm] was deleted: offers Undo. */
-    fun deleted(alarm: StationAlarm) {
-        local.value = AlarmsFrameState(notice = AlarmNotice.Deleted(alarm))
+    /** [deleted] were deleted together: offers Undo. */
+    fun deleted(deleted: List<StationAlarm>) {
+        local.value = AlarmsFrameState(notice = AlarmNotice.Deleted(deleted))
     }
 
-    /** Undo: puts [alarm] back. */
-    fun undoDelete(alarm: StationAlarm) {
-        shown(AlarmNotice.Deleted(alarm))
+    /** Undo: puts [deleted] back. */
+    fun undoDelete(deleted: List<StationAlarm>) {
+        shown(AlarmNotice.Deleted(deleted))
         launchWrite({ local.update { state -> state.copy(notice = AlarmNotice.Text(it)) } }) {
-            alarms.restore(alarm)
+            deleted.forEach { alarms.restore(it) }
             check()
         }
     }
@@ -405,7 +410,11 @@ private fun NoticeMessage(
                                 )
                             }
                     }
-                    is AlarmNotice.Deleted -> resources.getString(R.string.alarms_deleted)
+                    is AlarmNotice.Deleted -> {
+                        val count = notice.alarms.size
+                        if (count == 1) resources.getString(R.string.alarms_deleted)
+                        else formatCount(resources, R.plurals.alarms_deleted_selected, count)
+                    }
                     AlarmNotice.CannotRing ->
                         resources.getString(R.string.alarms_cannot_ring).takeIf { !pageSaysSo }
                     is AlarmNotice.Text -> resources.getString(notice.text)
@@ -421,7 +430,7 @@ private fun NoticeMessage(
             }
             if (result == SnackbarResult.ActionPerformed) {
                 when (notice) {
-                    is AlarmNotice.Deleted -> model.undoDelete(notice.alarm)
+                    is AlarmNotice.Deleted -> model.undoDelete(notice.alarms)
                     AlarmNotice.CannotRing -> model.ask(AlarmPermission.Alarms)
                     else -> {}
                 }

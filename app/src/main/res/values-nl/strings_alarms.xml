@@ -45,6 +45,12 @@
     <string name="alarms_rings_at">Gaat %1$s af</string>
     <string name="alarms_save">Opslaan</string>
     <string name="alarms_deleted">Wekker verwijderd</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s wekker verwijderd</item>
+        <item quantity="other">%1$s wekkers verwijderd</item>
+    </plurals>
+    <string name="alarms_turn_on">Inschakelen</string>
+    <string name="alarms_turn_off">Uitschakelen</string>
     <string name="alarms_saved_in">Wekker gaat over %1$s af</string>
     <string name="alarms_saved_at">Wekker ingesteld voor %1$s</string>
     <string name="alarms_results">Zoekresultaten</string>

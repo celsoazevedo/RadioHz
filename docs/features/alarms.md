@@ -34,10 +34,10 @@ Set alarm opens the page of alarms over the page shown, with a back button and [
 
 ## Alarms
 
-A page with the title "Alarms", and a back button, or, as a tab, the app menu as the other tabs have it. **Add alarm**, a plus, is in the header of both. Its tab tapped while it shows scrolls it to its top. From the top:
+A page with the title "Alarms", and a back button, or, as a tab, the app menu as the other tabs have it. **Add alarm**, a plus, is in the header of both; while selecting, the selection bar stands in the header's place ([Selecting](#selecting)). Its tab tapped while it shows scrolls it to its top. From the top:
 
 1. When the next alarm rings: "Next alarm in 7 hrs, 12 mins", or, a day away or more, "Next alarm: Mon 28 Dec, 07:00". A snooze counts. An alarm for once that is ringing does not, since it is over once it has rung; with no other on, there is no line. With every alarm off, "All alarms are off". It is kept current as each minute begins.
-2. A card for each thing in the way of alarms ([What is in the way](#what-is-in-the-way)). While alarms are not allowed to ring at all, the first line is left out, since it would not be true.
+2. While an alarm is on, a card for each thing in the way of alarms ([What is in the way](#what-is-in-the-way)). While alarms are not allowed to ring at all, the first line is left out, since it would not be true.
 3. The alarms, a card each, by time of day, then in the order they were added.
 
 | State | What it shows |
@@ -77,12 +77,25 @@ An alarm that is off is in the quieter colour, its logo dimmed.
 
 The card open, the choices open in it, a window open and what it asks for stay through a rotation, and come back after Android ends the app in the background. A card that opens, or takes another place with its new time, is scrolled into view.
 
+**Press and hold** a closed card or the top line of the open one, or right-click it, for its menu, which opens where it was pressed, as a favourite's does ([favourites.md](favourites.md#actions)): Select (`ic_check_circle`), Try it (`ic_alarm`), then Delete (`ic_delete`) in a section of its own, in the error colour. Try it and Delete do as the open card's buttons do.
+
+### Selecting
+
+Several alarms can be selected, to delete them or turn them on or off together.
+
+- **Menu › Select** starts selecting, with that alarm selected; an open card closes. The selection bar stands in the header's place, on the tab and on the page with a back button alike: Close selection, "3 selected", Select all, Delete, and a three-dot menu with Turn on and Turn off.
+- Each card shows a tick where its switch was, filled while the alarm is selected, an empty circle while not, and no arrow, since no card opens. A selected card is highlighted too. A tap on a card, or press and hold, selects it or leaves it out; leaving out the last ends the selection.
+- **Delete** deletes them at once, without a question, as a single alarm is, and "3 alarms deleted" offers Undo, which puts every one back as it was. With one selected the message is a single alarm's. One that cannot be deleted leaves the rest to Undo, and says "Could not make the change. Please try again."
+- **Turn on** and **Turn off** are each there only while one of the alarms selected is not so already, and change only those: turning on never ends the snooze of an alarm that is on. After Turn on, [what follows an alarm being set](#after-an-alarm-is-set) follows once, and its message is about the one that rings next.
+- Each of these ends selecting. **Close selection** and **Back** end it with nothing changed: only a second Back leaves the page.
+- The selection is kept through a rotation and while another page shows over this one, not when Android ends the app in the background. An alarm that is deleted elsewhere leaves it.
+
 ### What a change does
 
 | Change | The alarm |
 |---|---|
 | A new time | Is turned on, its snooze over, and [what follows](#after-an-alarm-is-set) follows. The time it had already, chosen again, changes nothing |
-| Its switch | Is turned on or off at once, its snooze over. Turned on, what follows follows |
+| Its switch, or Turn on and Turn off while [selecting](#selecting) | Is turned on or off at once, its snooze over. Turned on, what follows follows |
 | Its days, station or any other choice | Stays on, off or snoozed as it is: a tap on a day never turns off an alarm that is snoozed. Nothing is said |
 
 An alarm given a new time, or turned on, while it rings is a new alarm from then on: ending the ringing leaves it on, and Alarms gives its days and counts its next time again. With any other change it goes on ringing as it began, with the choices it had then, and Snooze stays offered; the change counts from the next time it rings at its own time. One left with no day, though, is an alarm for once, and turns off once the ringing is over.
@@ -138,7 +151,7 @@ The two that an alarm can ring without are asked for once, after the first alarm
 
 ## What is in the way
 
-A card for each, on the page of alarms in this order, with a button that opens Android's own setting for it. They are read again each time the page comes back on screen, so a card goes once its reason has.
+A card for each, on the page of alarms in this order, with a button that opens Android's own setting for it. They show only while an alarm is on, as nothing is in the way of alarms that are off. They are read again each time the page comes back on screen, so a card goes once its reason has.
 
 | What | The card says | Button |
 |---|---|---|
@@ -146,7 +159,7 @@ A card for each, on the page of alarms in this order, with a button that opens A
 | Do Not Disturb silences alarms, or the alarm volume is muted | "Do Not Disturb is silencing alarms." | Open settings |
 | The alarm volume is very low | "The alarm volume is very low." | Change volume, which shows Android's volumes over the page |
 | Notifications off | "Notifications are off, so alarms cannot show on the lock screen." | Open settings |
-| Full-screen notifications not allowed | "To show alarms on the lock screen, allow full-screen notifications." | Open settings |
+| Full-screen notifications not allowed, shown once notifications are on, as it does nothing without them | "To show alarms on the lock screen, allow full-screen notifications." | Open settings |
 
 A device without the page for one opens the app's own page in Android's settings.
 
@@ -197,6 +210,7 @@ While the device is in use Android shows the alarm's notification at the top of 
 
 - A closed card reads as one item, its time, its station, its days in words, and that it is snoozed or rings; it says that it is closed, and that a tap edits it. Its switch is a control of its own, named by the time: "Alarm at 07:00".
 - An open card says so on its top line, named by the time too, which closes it. The time is a control of its own there, and so is everything under it.
+- A card's menu is its long click action, "Open menu", and holding Enter, the menu key or Shift+F10 opens it too. While selecting, a card reads whether it is selected ("selected", "not selected") and says what a tap does, "Select" or "Deselect"; the count is read as it changes.
 - The day buttons read their days in full ("Monday"), and whether each is chosen; they change shape as well as colour when chosen.
 - The rows of the choices say whether their choices are open, and these read as one group of radio buttons.
 - The clock's numbers are read as hours and minutes ("7 hours", "45 minutes"). With 24-hour times Material puts its two rings of hours closer than 48 dp apart, and the minutes between two numbers need a drag: the time can be typed instead.
@@ -215,6 +229,8 @@ While the device is in use Android shows the alarm's notification at the top of 
 | The choices of a row opening and closing | The rows and the cards below move with the edge of their room, on one spring when another row's close; they fade in once it has opened (`Motion.openInStep`, `Motion.closeInStep`). Then they are scrolled into view |
 | A card's colour, its arrow turning over, and its station | They change at once |
 | An alarm added or deleted, or taking another place with its time | The cards move apart or together (`Modifier.movesInTheList`); the open one is scrolled into view (`Motion.spatial`) |
+| Selecting starting and ending | The selection bar and the header replace each other in place, by fade-through; on each card the switch and the tick cross-fade in the same place, and the arrow fades out and in, its room kept (`OrSelectionBar`, `CrossfadeContent`). The highlight comes and goes at once |
+| A card about something in the way coming or going | As a card opening or closing alone: its room is there at once, and it fades in once the cards below have moved |
 | The bar coming and going | It opens and closes its room, the page moving with its edge (`Motion.expand`, `Motion.collapse`) |
 | A switch, a day, Vibrate, the windows, the snackbar | Material's own |
 | The sun and the moon of the ringing page | Evenly, over what is left of the time the volume takes to rise (`Motion.withTheVolume`) |
@@ -225,6 +241,7 @@ While the device is in use Android shows the alarm's notification at the top of 
 
 - `AlarmsEntries.kt` registers `Alarms` and `SetAlarm` ([architecture.md](../architecture.md#navigation)). `SetAlarm` is the same page (`AlarmsScreen`) under a key of its own, as Alarms may be a tab further down the back stack, where Back would not return to the page the user was on. The sheet of stations (`AlarmStationSheet`) has a view model of its own, `AlarmStationViewModel`, for its lists and its search; what is chosen goes to the page's, `AlarmsViewModel`.
 - `AlarmCard.kt` draws a card, closed and open. Each change goes to `AlarmsViewModel` as what to do to an alarm, and to `AlarmRepository.change`, which does it to the one stored, in one transaction; a new time goes by `setTime` ([data.md](../data.md#alarms)).
+- What is done to one alarm and to those selected is one function each in `AlarmsViewModel` (`setOn`, `delete`), which take a list of IDs, as `AlarmsFrame`'s message and Undo do. The view model keeps the selection, and drops from it an alarm that has gone.
 - `AlarmsFrame` is the frame's part: the windows before the permissions, the messages, and the check at each opening. Its view model lives as long as the activity, so that what follows a new alarm outlasts the page. It hears of an import from the backups' own outcomes.
 - The view model keeps in its saved state the ID of the card open and, as JSON, what the time window and the sheet of stations were opened for. What another version of the app left there and cannot be read is taken for nothing.
 - The pages set, try and end alarms only through `AlarmControls` (`playback`), and keep them only through `AlarmRepository` (`data`).

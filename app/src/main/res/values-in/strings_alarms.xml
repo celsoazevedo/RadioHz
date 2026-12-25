@@ -44,6 +44,11 @@
     <string name="alarms_rings_at">Berdering %1$s</string>
     <string name="alarms_save">Simpan</string>
     <string name="alarms_deleted">Alarm dihapus</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="other">%1$s alarm dihapus</item>
+    </plurals>
+    <string name="alarms_turn_on">Aktifkan</string>
+    <string name="alarms_turn_off">Nonaktifkan</string>
     <string name="alarms_saved_in">Alarm berdering dalam %1$s</string>
     <string name="alarms_saved_at">Alarm disetel untuk %1$s</string>
     <string name="alarms_results">Hasil pencarian</string>
