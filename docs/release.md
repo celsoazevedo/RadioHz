@@ -111,6 +111,8 @@ What the check cannot see, and is checked by hand when a library is added or upd
 2. **Google Play** later, from an app bundle: Play builds and signs the APKs it delivers ([The app bundle](#the-app-bundle)).
 3. **F-Droid** later.
 
+All three carry the same app, built from this repository, without ads.
+
 For F-Droid, the dependency information block that Google encrypts into APKs and bundles is left out of both.
 
 ### Android developer verification
