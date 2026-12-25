@@ -1,6 +1,6 @@
 # Privacy policy
 
-RadioHz is an internet radio app for Android. This policy covers the app as built from the source code in this repository, as published on GitHub and F-Droid; a build published elsewhere comes with its own policy. The app has no accounts, no analytics, no crash reporting and no ads, and contains no Google Play Services or Firebase. The developer runs no server and receives nothing from the app.
+RadioHz is an internet radio app for Android. This policy covers the app as built from the source code in this repository, as published on GitHub, F-Droid and Google Play. The app has no accounts, no analytics, no crash reporting and no ads, and contains no Google Play Services or Firebase. The developer runs no server and receives nothing from the app.
 
 ## What leaves the device
 
