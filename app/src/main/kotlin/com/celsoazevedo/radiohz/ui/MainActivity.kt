@@ -19,7 +19,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.RadioHzApplication
 import com.celsoazevedo.radiohz.playback.ACTION_SHOW_ALARMS
+import com.celsoazevedo.radiohz.playback.ACTION_SHOW_NOW_PLAYING
 import com.celsoazevedo.radiohz.ui.components.playOrPause
+import com.celsoazevedo.radiohz.ui.navigation.Destination
 import java.util.Locale
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -44,8 +46,8 @@ class MainActivity : ComponentActivity() {
      */
     private var leftTouchModeAt = Long.MIN_VALUE
 
-    /** Asked to open Alarms, by [ACTION_SHOW_ALARMS]; the frame does once it is there. */
-    private val alarmsAsked = Channel<Unit>(Channel.CONFLATED)
+    /** The page an intent asked for ([openAsAsked]); the frame opens it once it is there. */
+    private val pageAsked = Channel<Destination>(Channel.CONFLATED)
 
     /** Lays the activity out in the language it is shown in ([shownConfiguration]). */
     override fun attachBaseContext(newBase: Context) {
@@ -63,8 +65,8 @@ class MainActivity : ComponentActivity() {
         }
         // Not again as Android makes the activity again, for a rotation or after ending the app.
         if (savedInstanceState == null) openAsAsked(intent)
-        val showAlarms = alarmsAsked.receiveAsFlow()
-        setContent { RadioHzApp(graph, showAlarms) }
+        val pages = pageAsked.receiveAsFlow()
+        setContent { RadioHzApp(graph, pages) }
         window.decorView.viewTreeObserver.addOnTouchModeChangeListener { inTouchMode ->
             if (!inTouchMode && !inTextField()) leftTouchModeAt = SystemClock.uptimeMillis()
         }
@@ -76,12 +78,16 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * The shortcut on the launcher's icon and the device's next alarm open Alarms. Recent apps
-     * sends what opened the app the last time again, which asks for nothing.
+     * The shortcut on the launcher's icon and the device's next alarm open Alarms, and a ringing
+     * alarm's Keep listening opens Now playing. Recent apps sends what opened the app the last time
+     * again, which asks for nothing.
      */
     private fun openAsAsked(intent: Intent) {
-        val again = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        if (intent.action == ACTION_SHOW_ALARMS && !again) alarmsAsked.trySend(Unit)
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        when (intent.action) {
+            ACTION_SHOW_ALARMS -> pageAsked.trySend(Destination.Alarms)
+            ACTION_SHOW_NOW_PLAYING -> pageAsked.trySend(Destination.NowPlaying)
+        }
     }
 
     /**

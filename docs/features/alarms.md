@@ -169,7 +169,7 @@ The same three choices everywhere, the notification included:
 
 - **Snooze** stops the sound, and the alarm rings again after its snooze. Not offered once it has been snoozed as often as Snooze limit allows, for Try it, nor for an alarm given a new time, turned off or deleted as it rings: its snooze would show nowhere, and could not be turned off.
 - **Stop** ends the alarm and the station with it.
-- **Keep listening** ends the alarm and leaves the station playing as usual, at the media volume. Offered while the station plays, not while the device's alarm sound does.
+- **Keep listening** ends the alarm and leaves the station playing as usual, at the media volume. Offered while the station plays, not while the device's alarm sound does. It then opens Now playing, which shows that the station plays on, however low that volume is. A locked device asks to be unlocked first; if it is not, the station plays on under the lock screen, and Now playing is there at the next unlock. From the notification on the lock screen, Android asks first, and the alarm rings until the device is unlocked.
 
 ### Over the lock screen
 
@@ -192,11 +192,11 @@ Behind them is a sky for the time of day, the same in light and dark mode and in
 
 The hours are fixed, since the app does not know where the user is. The sun and the moon move evenly from behind the card as the alarm's volume rises, and are in their place at once when it does not rise, or with Android's animations off. They never reach the time: with less room they stay lower. Stop alone takes the theme's colours, `primary` on `primaryContainer`; Snooze and Keep listening take a tone of the sky, so that Stop comes first.
 
-Leaving the page, by Back or Home, leaves the alarm ringing: only the three choices end it, and the notification opens the page again. The volume keys change the alarm volume. The page closes by itself once nothing rings, whatever ended it. It never brings the rest of the app over the lock screen, and it is not among the recent apps.
+Leaving the page, by Back or Home, leaves the alarm ringing: only the three choices end it, and the notification opens the page again. The volume keys change the alarm volume. The page closes by itself once nothing rings, whatever ended it. It never brings the rest of the app over the lock screen: Keep listening opens Now playing under it. It is not among the recent apps.
 
 ### In the app
 
-While the device is in use Android shows the alarm's notification at the top of the screen instead of the page. In the app, a bar over the top of the window says "Alarm" and what plays, with Stop, Snooze and Keep listening, on every page and at every window size. It pushes the page down as it opens, and goes once nothing rings. The status bar over it keeps the page's colour, which its icons are chosen for.
+While the device is in use Android shows the alarm's notification at the top of the screen instead of the page. In the app, a bar over the top of the window says "Alarm" and what plays, with Stop, Snooze and Keep listening, on every page and at every window size. It pushes the page down as it opens, and goes once nothing rings. Keep listening opens Now playing over the page shown, where Back returns; beside the pane, which shows it already, the page stays. The status bar over it keeps the page's colour, which its icons are chosen for.
 
 ## Window sizes
 
@@ -246,5 +246,5 @@ While the device is in use Android shows the alarm's notification at the top of 
 - The view model keeps in its saved state the ID of the card open and, as JSON, what the time window and the sheet of stations were opened for. What another version of the app left there and cannot be read is taken for nothing.
 - The pages set, try and end alarms only through `AlarmControls` (`playback`), and keep them only through `AlarmRepository` (`data`).
 - `Sky` (`RingingSky.kt`) holds the skies' colours, the only ones in the app that no theme gives; `RingingScreenTest` checks their contrast.
-- `RingingActivity` is opened only by the app's own notification: it is not exported. It is a task of its own (`singleInstance`, with no affinity). `MainActivity` is `singleTop`, so that `SHOW_ALARMS` reaches the app as it is while it is in front. Recent apps sends the intent that opened the app the last time again, which it ignores (`FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`).
+- `RingingActivity` is opened only by the app's own notification: it is not exported. It is a task of its own (`singleInstance`, with no affinity). `MainActivity` is `singleTop`, so that `SHOW_ALARMS`, and `SHOW_NOW_PLAYING` from `RingingActivity`'s Keep listening, reach the app as it is while it is in front. Recent apps sends the intent that opened the app the last time again, which it ignores (`FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`).
 - The shortcut is a dynamic one (`AlarmsShortcut`), which the frame adds or takes away as it opens and as the switch in Settings or the app's language changes: Android lets no app take away a shortcut its manifest declares.

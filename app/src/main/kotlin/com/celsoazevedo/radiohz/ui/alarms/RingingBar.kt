@@ -42,10 +42,15 @@ import com.celsoazevedo.radiohz.ui.theme.rememberLastNonNull
 /**
  * The ringing alarm over the top of the app, on every page (docs/features/alarms.md): "Alarm" and
  * what plays, with Stop, Snooze while the alarm may be snoozed, and Keep listening while its
- * station plays. It pushes the pages down as it comes, and goes once nothing rings.
+ * station plays, which goes on in Now playing ([openPlayer]). It pushes the pages down as it comes,
+ * and goes once nothing rings.
  */
 @Composable
-fun RingingBar(controls: AlarmControls, modifier: Modifier = Modifier) {
+fun RingingBar(
+    controls: AlarmControls,
+    openPlayer: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val ringing by controls.ringing.collectAsStateWithLifecycle()
     AnimatedVisibility(
         visible = ringing != null,
@@ -89,15 +94,19 @@ fun RingingBar(controls: AlarmControls, modifier: Modifier = Modifier) {
                         }
                     }
                 }
-                Choices(shown, controls)
+                Choices(shown, controls, openPlayer)
             }
         }
     }
 }
 
 @Composable
-private fun Choices(ringing: RingingAlarm, controls: AlarmControls) {
+private fun Choices(ringing: RingingAlarm, controls: AlarmControls, openPlayer: () -> Unit) {
     val colours = MaterialTheme.colorScheme
+    val keepListening = {
+        controls.keepListening()
+        openPlayer()
+    }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(top = 4.dp),
@@ -112,7 +121,7 @@ private fun Choices(ringing: RingingAlarm, controls: AlarmControls) {
         val others =
             listOfNotNull(
                 (R.string.alarms_snooze to controls::snooze).takeIf { ringing.canSnooze },
-                (R.string.alarms_keep_listening to controls::keepListening).takeIf {
+                (R.string.alarms_keep_listening to keepListening).takeIf {
                     ringing.canKeep
                 },
             )

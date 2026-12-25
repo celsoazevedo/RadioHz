@@ -187,10 +187,10 @@ import kotlinx.coroutines.launch
  * the Automatic start page whether there is a favourite, so the app never shows one theme and then
  * another, nor Stations and then Favourites. Settings that cannot be read, as when the device's
  * storage fails, show an error with Retry, in the default theme, rather than end the app
- * (docs/data.md, damage to each store). [showAlarms] opens the page of alarms on each value.
+ * (docs/data.md, damage to each store). Each of [pagesAsked] is opened over the page shown.
  */
 @Composable
-fun RadioHzApp(graph: AppGraph, showAlarms: Flow<Unit> = emptyFlow()) {
+fun RadioHzApp(graph: AppGraph, pagesAsked: Flow<Destination> = emptyFlow()) {
     // Each Retry reads the settings again; a read that failed shows the error until then.
     var reads by remember { mutableIntStateOf(0) }
     var unread by remember { mutableStateOf(false) }
@@ -255,7 +255,7 @@ fun RadioHzApp(graph: AppGraph, showAlarms: Flow<Unit> = emptyFlow()) {
     RadioHzTheme(current.theme, current.mode, current.pureBlack, current.wallpaperColours) {
         SystemBarIcons()
         ProvidePlayerActions(graph.player, shown.recording, recordingLimit) {
-            Frame(graph, shown, start, showAlarms)
+            Frame(graph, shown, start, pagesAsked)
         }
     }
 }
@@ -289,15 +289,15 @@ fun appEntries(graph: AppGraph, navigator: Navigator): (NavKey) -> NavEntry<NavK
  * adaptive layout). Exit goes through [LocalPlayerActions], which asks first while recording. The
  * tabs follow the History, Recording, Alarms and Alarms tab switches, [features], which every page
  * reads as [LocalFeatures]; the app opens on [startTab], unless it brings back the pages it had.
- * Each value of [showAlarms] opens Alarms, while they are on, over the page shown. A ringing alarm
- * shows over all of it ([RingingBar]).
+ * Each of [pagesAsked], Alarms while they are on or Now playing, opens over the page shown. A
+ * ringing alarm shows over all of it ([RingingBar]).
  */
 @Composable
 private fun Frame(
     graph: AppGraph,
     features: Features,
     startTab: Tab,
-    showAlarms: Flow<Unit>,
+    pagesAsked: Flow<Destination>,
 ) {
     val backStack =
         rememberNavBackStack(
@@ -378,9 +378,18 @@ private fun Frame(
     }
     TransferMessages(graph.backup, snackbars)
     DatabaseResetMessage(graph.databaseReset, snackbars)
-    LaunchedEffect(showAlarms, navigator) {
-        showAlarms.collect {
-            if (currentFeatures.alarms) navigator.navigate(Destination.Alarms)
+    // The pane shows Now playing already.
+    val currentPane by rememberUpdatedState(pane)
+    val openPlayer =
+        remember(navigator) {
+            { if (!currentPane) navigator.navigate(Destination.NowPlaying) }
+        }
+    LaunchedEffect(pagesAsked, navigator) {
+        pagesAsked.collect {
+            when {
+                it == Destination.NowPlaying -> openPlayer()
+                it != Destination.Alarms || currentFeatures.alarms -> navigator.navigate(it)
+            }
         }
     }
     AlarmsShortcut(features.alarms)
@@ -491,7 +500,7 @@ private fun Frame(
         ProvideFavouriteActions(graph.favourites) {
             // A surface, so pages and their text get the theme's colours, in dark mode too.
             Surface(Modifier.fillMaxSize(), color = background) {
-                UnderRingingBar(graph.alarmControls) {
+                UnderRingingBar(graph.alarmControls, openPlayer) {
                     Row(Modifier.fillMaxSize()) {
                         if (layout.rail && navigation) {
                             // After the page and the mini player for TalkBack, as in the bottom bar
@@ -605,7 +614,7 @@ private fun Frame(
                                     ) {
                                         MiniPlayerHost(
                                             player = graph.player,
-                                            onOpen = { navigator.navigate(Destination.NowPlaying) },
+                                            onOpen = openPlayer,
                                             modifier = Modifier.testTag(FrameTags.MINI_PLAYER),
                                             windowInsets = miniPlayerInsets(layout.rail),
                                         )
@@ -662,11 +671,15 @@ private fun Frame(
  * the bar opens and closes.
  */
 @Composable
-private fun UnderRingingBar(controls: AlarmControls, content: @Composable () -> Unit) {
+private fun UnderRingingBar(
+    controls: AlarmControls,
+    openPlayer: () -> Unit,
+    content: @Composable () -> Unit,
+) {
     var height by remember { mutableIntStateOf(0) }
     Column {
         // Laid out while nothing rings too, at no height, so that the height is 0 once it has gone.
-        Box(Modifier.onSizeChanged { height = it.height }) { RingingBar(controls) }
+        Box(Modifier.onSizeChanged { height = it.height }) { RingingBar(controls, openPlayer) }
         val reached = with(LocalDensity.current) { height.toDp() }
         Box(Modifier.weight(1f).consumeWindowInsets(PaddingValues(top = reached))) { content() }
     }

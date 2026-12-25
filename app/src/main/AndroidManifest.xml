@@ -44,8 +44,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.RadioHz">
         <!-- singleTop, so that the device's own next alarm and the launcher's shortcut
-             (SHOW_ALARMS) open Alarms in the app that is open while this activity is in front, not
-             in a second copy of it. -->
+             (SHOW_ALARMS), and a ringing alarm's Keep listening (SHOW_NOW_PLAYING), open their page
+             in the app that is open while this activity is in front, not in a second copy of it. -->
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
@@ -56,6 +56,7 @@
             </intent-filter>
             <intent-filter>
                 <action android:name="com.celsoazevedo.radiohz.SHOW_ALARMS" />
+                <action android:name="com.celsoazevedo.radiohz.SHOW_NOW_PLAYING" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
@@ -72,6 +73,7 @@
             android:turnScreenOn="true">
             <intent-filter>
                 <action android:name="com.celsoazevedo.radiohz.SHOW_RINGING" />
+                <action android:name="com.celsoazevedo.radiohz.KEEP_LISTENING" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
@@ -96,8 +98,8 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
-        <!-- The alarms and their notification's buttons. Not exported: no other app can ring an
-             alarm or end one. -->
+        <!-- The alarms and their notification's Snooze and Stop. Not exported: no other app can ring
+             an alarm or end one. -->
         <receiver
             android:name=".AlarmReceiver"
             android:directBootAware="true"
@@ -108,7 +110,6 @@
                 <action android:name="com.celsoazevedo.radiohz.TRY_ALARM" />
                 <action android:name="com.celsoazevedo.radiohz.SNOOZE_ALARM" />
                 <action android:name="com.celsoazevedo.radiohz.STOP_ALARM" />
-                <action android:name="com.celsoazevedo.radiohz.KEEP_LISTENING" />
                 <action android:name="com.celsoazevedo.radiohz.ALARM_NOTIFICATION_GONE" />
             </intent-filter>
         </receiver>

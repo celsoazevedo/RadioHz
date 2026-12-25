@@ -19,6 +19,7 @@ import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.playback.ALARM_NOTIFICATION_ID
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.testing.WholeApp
+import com.celsoazevedo.radiohz.testing.hasPane
 import com.celsoazevedo.radiohz.testing.showsPage
 import com.celsoazevedo.radiohz.testing.string
 import com.celsoazevedo.radiohz.testing.tapWhenShown
@@ -193,7 +194,10 @@ class AlarmFlowTest {
         app.waitFor("no alarm of Android's") { nextAlarm() == null }
     }
 
-    /** Keep listening ends the alarm and leaves its station to the player, with its service. */
+    /**
+     * Keep listening ends the alarm, leaves its station to the player, with its service, and opens
+     * Now playing.
+     */
     @Test
     fun keepListeningLeavesTheStationPlaying() {
         ringsSoon(app.givenStation(1, "Tone FM"))
@@ -208,19 +212,42 @@ class AlarmFlowTest {
         app.holdsFor("playing on in the player's service", seconds = 10) {
             app.status() == PlayerStatus.Playing && app.serviceInForeground()
         }
+        if (!app.hasPane()) compose.showsPage(Destination.NowPlaying)
     }
 
     /**
-     * Saves an alarm for once at the next full minute, with [station], and turns the screen off.
+     * In the app, whose bar the notification covers as it comes, the notification's Keep listening
+     * does the same.
      */
-    private fun ringsSoon(station: StationEntity): Long {
+    @Test
+    fun keepListeningInTheNotificationOpensNowPlayingToo() {
+        val station = app.givenStation(1, "Tone FM")
+        app.openApp()
+        compose.showsPage(Destination.Stations)
+        ringsSoon(station, screenOff = false)
+        waitForPlaying()
+
+        press(R.string.alarms_keep_listening)
+
+        waitForQuiet()
+        if (!app.hasPane()) compose.showsPage(Destination.NowPlaying)
+        app.holdsFor("playing on in the player's service", seconds = 10) {
+            app.status() == PlayerStatus.Playing && app.serviceInForeground()
+        }
+    }
+
+    /**
+     * Saves an alarm for once at the next full minute, with [station], and turns the screen off,
+     * unless told not to.
+     */
+    private fun ringsSoon(station: StationEntity, screenOff: Boolean = true): Long {
         // A minute that starts too soon could be past before the alarm is set.
         val at = LocalTime.now().plusSeconds(10).plusMinutes(1)
         val id = runBlocking {
             alarms.save(Alarm(stationId = station.id, hour = at.hour, minute = at.minute))
         }
         app.waitFor("Android's alarm for it") { nextAlarm() != null }
-        app.shell("input keyevent KEYCODE_SLEEP")
+        if (screenOff) app.shell("input keyevent KEYCODE_SLEEP")
         return id
     }
 

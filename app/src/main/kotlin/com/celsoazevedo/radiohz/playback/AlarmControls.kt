@@ -86,5 +86,14 @@ enum class AlarmObstacle {
 /** Opens the page of alarms, in the app's screens: the phone's own next alarm sends it. */
 const val ACTION_SHOW_ALARMS = "com.celsoazevedo.radiohz.SHOW_ALARMS"
 
+/** Opens Now playing, in the app's screens: a ringing alarm's Keep listening sends it. */
+const val ACTION_SHOW_NOW_PLAYING = "com.celsoazevedo.radiohz.SHOW_NOW_PLAYING"
+
 /** Opens the ringing alarm over the lock screen: its full-screen notification sends it. */
 const val ACTION_SHOW_RINGING = "com.celsoazevedo.radiohz.SHOW_RINGING"
+
+/**
+ * Keep listening in the alarm's notification. It goes to the ringing alarm's activity, as Android
+ * lets no receiver open the app, and as no other app can reach that one.
+ */
+const val ACTION_KEEP_LISTENING = "com.celsoazevedo.radiohz.KEEP_LISTENING"
