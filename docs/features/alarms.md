@@ -142,7 +142,7 @@ Each is asked for only when it is needed, after a window that says why in a few 
 | Permission | When | Without it |
 |---|---|---|
 | Alarms & reminders (Android 12 and later) | An alarm is added, given a new time or turned on, or Try it is tapped | No alarm rings |
-| Notifications (Android 13 and later) | After the first alarm is added | No Snooze and Stop outside the app, nothing over the lock screen, no "Missed alarm" |
+| Notifications (Android 13 and later) | After the first alarm is added | Outside the app, Snooze and Stop only in Android's media controls, while the station plays; nothing over the lock screen, no "Missed alarm" |
 | Full-screen notifications (Android 14 and later) | After the first alarm is added | The ringing alarm does not open over the lock screen |
 
 The two that an alarm can ring without are asked for once, after the first alarm; the page of alarms says what is missing from then on.

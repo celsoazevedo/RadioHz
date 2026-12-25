@@ -64,12 +64,12 @@
 
     <string name="selection_close">إغلاق التحديد</string>
     <plurals name="selection_count">
-        <item quantity="zero">تم تحديد %1$s عنصرًا</item>
+        <item quantity="zero">تم تحديد %1$s عنصر</item>
         <item quantity="one">تم تحديد عنصر واحد</item>
         <item quantity="two">تم تحديد عنصرين</item>
         <item quantity="few">تم تحديد %1$s عناصر</item>
         <item quantity="many">تم تحديد %1$s عنصرًا</item>
-        <item quantity="other">تم تحديد %1$s عنصرًا</item>
+        <item quantity="other">تم تحديد %1$s عنصر</item>
     </plurals>
     <string name="select_all">تحديد الكل</string>
     <string name="select">تحديد</string>

@@ -13,7 +13,7 @@ The changes in each version of RadioHz, newest first. Each version has a heading
 
 ### Fixed
 
-- Two texts in Dutch and Ukrainian.
+- A few texts in Arabic, Dutch and Ukrainian.
 
 ## 0.3.0 (version code 3) - 2026-12-21
 

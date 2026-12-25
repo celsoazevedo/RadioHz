@@ -29,12 +29,12 @@
     <string name="history_retry_beside">إعادة محاولة تحميل الأغاني بجانب القائمة</string>
     <string name="history_session_no_songs">لا توجد أغانٍ</string>
     <plurals name="history_delete_sessions_title">
-        <item quantity="zero">حذف %1$s عنصرًا من سجل الاستماع؟</item>
+        <item quantity="zero">حذف %1$s عنصر من سجل الاستماع؟</item>
         <item quantity="one">حذف عنصر واحد من سجل الاستماع؟</item>
         <item quantity="two">حذف عنصرين من سجل الاستماع؟</item>
         <item quantity="few">حذف %1$s عناصر من سجل الاستماع؟</item>
         <item quantity="many">حذف %1$s عنصرًا من سجل الاستماع؟</item>
-        <item quantity="other">حذف %1$s عنصرًا من سجل الاستماع؟</item>
+        <item quantity="other">حذف %1$s عنصر من سجل الاستماع؟</item>
     </plurals>
     <plurals name="history_delete_tracks_title">
         <item quantity="zero">حذف %1$s أغنية؟</item>
@@ -53,12 +53,12 @@
         <item quantity="other">سيتم حذفها من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.</item>
     </plurals>
     <plurals name="history_delete_sessions_message">
-        <item quantity="zero">تم حذف %1$s عنصرًا من سجل الاستماع</item>
+        <item quantity="zero">تم حذف %1$s عنصر من سجل الاستماع</item>
         <item quantity="one">تم حذف عنصر واحد من سجل الاستماع</item>
         <item quantity="two">تم حذف عنصرين من سجل الاستماع</item>
         <item quantity="few">تم حذف %1$s عناصر من سجل الاستماع</item>
         <item quantity="many">تم حذف %1$s عنصرًا من سجل الاستماع</item>
-        <item quantity="other">تم حذف %1$s عنصرًا من سجل الاستماع</item>
+        <item quantity="other">تم حذف %1$s عنصر من سجل الاستماع</item>
     </plurals>
     <plurals name="history_delete_tracks_message">
         <item quantity="zero">تم حذف %1$s أغنية</item>
