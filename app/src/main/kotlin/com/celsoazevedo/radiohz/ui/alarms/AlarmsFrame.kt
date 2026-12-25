@@ -145,6 +145,12 @@ class AlarmsFrameViewModel(
                     }
                 }
         }
+        // Nor is it that Try it rings in a minute, once it rings.
+        viewModelScope.launch {
+            controls.ringing.collect {
+                if (it?.trial == true) shown(AlarmNotice.Text(R.string.alarms_trying))
+            }
+        }
         // Off in Settings, no alarm rings, whatever was said of one; on again, whether they can.
         viewModelScope.launch {
             var wereOn = true

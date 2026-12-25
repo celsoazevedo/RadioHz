@@ -54,7 +54,7 @@ A tap on a card opens it where it is, with every choice inside. One card is open
 **Closed**, it is for reading, but for its switch:
 
 - The time, large; beside it an arrow, which says that the card opens; the station's logo, small, and its name; and the switch. The arrow keeps to the time, open or closed, away from the switch: a finger that misses it must not turn the alarm off. The name takes two lines at most, and goes under the time, with its logo, when its longest word does not fit beside the arrow.
-- The seven days as letters, from the first day of the week where the user is, those it rings on in a circle. Beside them, or under them when there is no room, what the letters do not say: "Today" or "Tomorrow" ("Once" while it is off) with no day chosen; "Snoozed until 07:10", or "Ringing now", in the accent colour.
+- The seven days as letters, from the first day of the week in the language and region the app is shown in, those it rings on in a circle. Beside them, or under them when there is no room, what the letters do not say: "Today" or "Tomorrow" ("Once" while it is off) with no day chosen; "Snoozed until 07:10", or "Ringing now", in the accent colour.
 
 An alarm that is off is in the quieter colour, its logo dimmed.
 
@@ -73,7 +73,7 @@ An alarm that is off is in the quieter colour, its logo dimmed.
    A new alarm starts with those of [Settings › Alarm defaults](settings-and-menu.md#settings--alarm-defaults).
 5. **Delete** and **Try it**, two tonal buttons side by side, or one above the other when a label does not fit its half on a line: Delete in the error colour (`errorContainer`), Try it in the accent colour (`primaryContainer`).
    - **Delete** deletes at once, and "Alarm deleted" offers Undo, which puts the alarm back as it was.
-   - **Try it** rings the alarm one minute later, on or off, so that the user can check it with the screen off. A message says that it is coming. It needs the permission for alarms, and asks for it when it is missing.
+   - **Try it** rings the alarm one minute later, on or off, so that the user can check it with the screen off. A message says that it is coming, until it rings. It needs the permission for alarms, and asks for it when it is missing.
 
 The card open, the choices open in it, a window open and what it asks for stay through a rotation, and come back after Android ends the app in the background. A card that opens, or takes another place with its new time, is scrolled into view.
 
