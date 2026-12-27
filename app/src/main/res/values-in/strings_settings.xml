@@ -30,13 +30,17 @@
     <string name="settings_start_page">Halaman awal</string>
     <string name="settings_alarms_note">Jika nonaktif, alarm Anda tetap disimpan tetapi tidak berdering.</string>
     <string name="settings_alarms_tab">Tab Alarm</string>
+    <string name="settings_alarms_tab_note">Jika nonaktif, buka \"Alarm\" dari menu.</string>
     <string name="settings_alarm_defaults">Setelan default alarm</string>
     <string name="settings_alarm_defaults_summary">Setelan awal alarm baru</string>
     <string name="settings_start_page_automatic">Otomatis · %1$s</string>
     <string name="start_page_automatic">Otomatis</string>
+    <string name="start_page_automatic_detail">\"Favorit\" jika Anda memilikinya, jika tidak \"Stasiun\"</string>
     <string name="settings_history">Riwayat</string>
+    <string name="settings_history_note">Riwayat tersimpan Anda disimpan selama waktu yang dipilih di \"Simpan riwayat\". Untuk menghapusnya, gunakan \"Hapus riwayat\".</string>
     <string name="settings_keep_history">Simpan riwayat</string>
     <string name="settings_recording">Perekaman</string>
+    <string name="settings_recording_note">Rekaman Anda disimpan selama waktu yang dipilih di \"Simpan rekaman\". Untuk menghapusnya, gunakan \"Hapus rekaman\".</string>
     <string name="settings_recording_options">Opsi perekaman</string>
     <string name="settings_continue_after_pause">Lanjutkan setelah dijeda</string>
     <string name="settings_continue_after_pause_note">Terus merekam ke file yang sama setelah dijeda atau kehilangan jaringan yang lama. Jika dimatikan, perekaman berakhir.</string>
@@ -100,6 +104,7 @@
     <string name="recording_place_usb_drive">Drive USB</string>
     <string name="recording_place_folder">Pilih folder…</string>
     <string name="settings_folder_refused">Pilih folder di perangkat ini, kartu SD, atau drive USB.</string>
+    <string name="settings_recording_formats_explained">Rekaman mempertahankan format audio asli stasiun jika memungkinkan. Jika tidak, rekaman dikonversi ke format yang Anda pilih di bawah. Untuk memaksa konversi setiap rekaman, pilih \"Selalu konversi\".</string>
     <string name="settings_recording_format">Format rekaman</string>
     <string name="settings_recording_automatic">Otomatis</string>
     <string name="settings_recording_automatic_note">Konversi hanya jika perlu</string>
@@ -156,25 +161,43 @@
 
     <string name="country_automatic">Otomatis</string>
     <string name="country_automatic_detail">Dari SIM, jaringan, atau wilayah perangkat</string>
+    <string name="country_explained">Menentukan negara yang ditampilkan pertama di tab \"Stasiun\", beserta bagian \"Populer di\". \"Otomatis\" mengambilnya dari SIM, jaringan, atau wilayah perangkat.</string>
     <string name="country_search">Telusuri negara</string>
     <string name="country_no_match">Tidak ada negara dengan nama tersebut</string>
 
     <string name="help_stations_title">Menemukan stasiun</string>
+    <string name="help_stations">Tab \"Stasiun\" menampilkan stasiun populer di negara Anda dan di seluruh dunia, stasiun baru, dan genre. Pencarian menemukan stasiun berdasarkan nama, dan tombol filternya mempersempit berdasarkan negara, bahasa, atau genre. Ketuk stasiun untuk memutarnya. Anda dapat mengubah negara di \"Setelan › Negara\".</string>
     <string name="help_favourites_title">Favorit</string>
+    <string name="help_favourites">Ketuk hati pada stasiun untuk menambahkannya ke favorit. Anda dapat mengurutkan favorit, menampilkannya sebagai daftar atau kisi, atau menyusunnya sesuai urutan Anda sendiri: tekan lama sebuah favorit, lalu pilih \"Ubah urutan\".</string>
     <string name="help_now_playing_title">Sedang diputar</string>
+    <string name="help_now_playing">Ketuk pemutar di bagian bawah untuk membuka \"Sedang diputar\". Pada layar yang lebih besar, pemutar tetap terbuka di samping daftar. Ketuk lagu untuk melihat apa lagi yang diputar stasiun. Detail stasiun ada di menu. Stasiun tetap diputar saat layar mati, dan Anda dapat mengontrolnya dari notifikasi.</string>
     <string name="help_sleep_timer_title">Timer tidur</string>
+    <string name="help_sleep_timer">Tombol timer di \"Sedang diputar\" menghentikan radio setelah waktu tertentu, atau pada pukul yang Anda pilih.</string>
     <string name="help_add_station_title">Menambahkan stasiun</string>
+    <string name="help_add_station">Tidak menemukan stasiun? Pilih \"Tambahkan stasiun\" di menu dan masukkan alamat stream-nya. Anda juga dapat meminta Radio Browser menambahkannya, agar semua orang dapat menemukannya.</string>
     <string name="help_more_stations_title">Stasiun lainnya</string>
+    <string name="help_more_stations">Aktifkan direktori Icecast di \"Setelan › Sumber\" untuk menemukan lebih banyak stasiun saat menelusuri.</string>
     <string name="help_sound_stops_title">Jika suara berhenti</string>
+    <string name="help_sound_stops">Jika koneksi terputus, aplikasi terus mencoba menyambung kembali. \"Setelan › Pemutaran\" mengatur berapa lama aplikasi terus mencoba, dan berapa banyak yang dimuat sebelum mulai memutar.</string>
     <string name="help_history_title">Riwayat</string>
+    <string name="help_history">\"Riwayat › Mendengarkan\" menampilkan apa yang Anda dengarkan, hari demi hari. \"Riwayat › Lagu\" mencantumkan lagu yang Anda dengar, jika stasiun membagikannya. Anda dapat menghapus riwayat atau mematikannya di \"Setelan\".</string>
     <string name="help_recording_title">Perekaman</string>
+    <string name="help_recording">Ketuk tombol rekam di \"Sedang diputar\" untuk merekam apa yang sedang diputar. Perekaman berlanjut saat layar mati. Rekaman disimpan di folder Music/RadioHz, tempat aplikasi lain dapat memutarnya, dan tercantum di \"Riwayat › Rekaman\". Anda dapat menetapkan batas waktu di \"Setelan › Opsi perekaman\".</string>
     <string name="help_not_recordable_title">Stasiun yang tidak dapat direkam</string>
+    <string name="help_not_recordable">Sebagian besar stasiun dapat direkam. Beberapa menggunakan format yang tidak dapat ditangani perangkat ini, dan \"Sedang diputar\" memberitahukannya.</string>
     <string name="help_backup_title">Cadangan</string>
+    <string name="help_backup">\"Setelan › Ekspor cadangan\" menyimpan favorit, stasiun yang Anda tambahkan, alarm, riwayat, dan setelan Anda ke sebuah file. Gunakan \"Impor cadangan\", di perangkat ini atau yang baru, untuk mengembalikannya. Rekaman tidak disertakan.</string>
     <string name="help_exit_title">Keluar</string>
     <string name="help_exit">Keluar, di menu, menghentikan radio dan perekaman apa pun, lalu menutup aplikasi. Jika Anda meninggalkan aplikasi dengan cara lain, radio terus diputar.</string>
 
     <string name="about_report_problem">Laporkan masalah</string>
     <string name="about_report_problem_detail">Melalui issue GitHub</string>
+    <string name="about_debug_log">Log debug</string>
+    <string name="about_debug_log_detail">Menyimpan catatan tentang apa yang dilakukan aplikasi, hanya di perangkat ini, untuk membantu menemukan masalah. Menonaktifkannya akan menghapus catatan tersebut.</string>
+    <string name="about_save_debug_log">Simpan log debug</string>
+    <string name="about_save_action">Simpan</string>
+    <string name="about_debug_log_saved">Log debug disimpan</string>
+    <string name="about_debug_log_not_saved">Tidak dapat menyimpan log debug. Silakan coba lagi.</string>
 
     <string name="about_version">Versi %1$s</string>
     <string name="about_licence">Lisensi</string>
@@ -237,6 +260,7 @@
     <string name="station_form_website">Situs web (opsional)</string>
     <string name="station_form_logo_heading">Logo (opsional)</string>
     <string name="station_form_logo">Logo</string>
+    <string name="station_form_logo_none">Ditampilkan di daftar dan di \"Sedang diputar\".</string>
     <string name="station_form_logo_image">Gambar dari perangkat ini</string>
     <string name="station_form_from_device">Dari perangkat ini</string>
     <string name="station_form_from_web">Dari web</string>

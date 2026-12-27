@@ -14,6 +14,7 @@ import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
 import androidx.media3.exoplayer.source.MediaSource
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.PhoneClock
 import com.celsoazevedo.radiohz.data.RecordingIndex
 import com.celsoazevedo.radiohz.data.isStorageFailure
@@ -36,6 +37,7 @@ import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.RecordingStorage
 import com.celsoazevedo.radiohz.playback.StreamCodec
+import com.celsoazevedo.radiohz.playback.key
 import com.celsoazevedo.radiohz.playback.streamFormatOf
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -440,6 +442,7 @@ internal class MediaStoreRecorder(
                     showState()
                 }
             }
+        DebugLog.add("recording: started, ${station.name} (${station.id}), ${started.kept()}")
         message?.let(send)
         launch(started)
     }
@@ -501,9 +504,10 @@ internal class MediaStoreRecorder(
                 record(recording)
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 // The disk or the database failed. What reached the file is kept, and a row left
                 // in progress is recovered at the next start.
+                DebugLog.add("recording: failed: ${e.javaClass.simpleName}")
                 end(recording, PlayerMessage.RecordingInterrupted)
             } finally {
                 recording.done.complete(Unit)
@@ -696,6 +700,7 @@ internal class MediaStoreRecorder(
                 connection,
                 previous = recording,
             )
+        DebugLog.add("recording: the format changed, next file ${next.kept()}")
         session = next
         recording.followed = true
         recording.frames.close()
@@ -711,6 +716,7 @@ internal class MediaStoreRecorder(
     private fun end(recording: Session, message: PlayerMessage?) {
         synchronized(lock) {
             if (session !== recording) return
+            DebugLog.add("recording: stopped, ${message?.key ?: "as asked"}")
             session = null
             recording.frames.close()
             recording.wake.close()
@@ -718,6 +724,13 @@ internal class MediaStoreRecorder(
             showState()
         }
         message?.let(send)
+    }
+
+    /** How the debug log says what [Session.writer] does with the station's format. */
+    private fun Session.kept(): String {
+        val from = format.sampleMimeType
+        return if (convertedFrom != null) "$from converted to ${writer.format}"
+        else "$from kept as ${writer.format}"
     }
 
     /** The record button, from the format and whether a recording is in progress. */
@@ -799,7 +812,12 @@ internal class MediaStoreRecorder(
             }
         recording.rowId = id
         recording.target = target
-        if (first) target.missing?.let { send(notAvailable(it)) }
+        if (first) {
+            // The kind of place alone: a folder's name is the user's.
+            val instead = target.missing?.let { ", as $it is not there" }.orEmpty()
+            DebugLog.add("recording: saving to ${target.place}$instead")
+            target.missing?.let { send(notAvailable(it)) }
+        }
         val output = ParcelFileDescriptor.AutoCloseOutputStream(descriptor)
         val file =
             RecordingFile(
@@ -888,7 +906,9 @@ internal class MediaStoreRecorder(
             true
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            // As when its storage was taken out.
+            DebugLog.add("recording: writing failed: ${e.javaClass.simpleName}")
             end(recording, PlayerMessage.RecordingInterrupted)
             recording.frames.cancel()
             try {
@@ -984,12 +1004,21 @@ internal class MediaStoreRecorder(
         val volumes = places.volumes()
         for (recording in left) {
             // A recording on storage that cannot be reached waits until it can.
-            if (recording.volume !in volumes) continue
+            if (recording.volume !in volumes) {
+                DebugLog.add(
+                    "recording: recording ${recording.id}, left in progress, waits for its storage",
+                )
+                continue
+            }
             try {
                 repair(recording.id, recording.uri, recording.format, places.filesOf(recording.uri))
+                DebugLog.add("recording: recording ${recording.id}, left in progress, recovered")
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                DebugLog.add(
+                    "recording: recording ${recording.id} not recovered: ${e.javaClass.simpleName}",
+                )
                 continue
             }
         }

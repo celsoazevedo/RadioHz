@@ -22,6 +22,7 @@ import com.celsoazevedo.radiohz.data.model.FavouritesSort
 import com.celsoazevedo.radiohz.data.model.KeepFor
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.Theme
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import com.celsoazevedo.radiohz.testing.backgroundWorkScope
 import com.celsoazevedo.radiohz.testing.stopAndJoin
 import java.io.ByteArrayInputStream
@@ -70,6 +71,8 @@ import org.junit.runner.RunWith
 class JsonBackupRepositoryTest {
     @get:Rule val folder = TemporaryFolder()
 
+    @get:Rule val log = DebugLogLines()
+
     private val scope = backgroundWorkScope()
     private val database = inMemoryDatabase()
     private var inUse: String? = null
@@ -114,6 +117,63 @@ class JsonBackupRepositoryTest {
             "RadioHz_Backup_20261206-2114.json",
             backupFileName(LocalDateTime.of(2026, 12, 6, 21, 14, 59)),
         )
+    }
+
+    /**
+     * docs/features/settings-and-menu.md, the debug log: each transfer's start and end, the kinds
+     * it carries with their counts, and why one failed; never what the records hold.
+     */
+    @Test
+    fun aTransferGoesInTheDebugLogInKindsAndCounts() = runTest {
+        fill(database)
+        val file = export()
+        log.on()
+
+        backup.export(setOf(BackupType.Favourites)) { ByteArrayOutputStream() }
+        assertEquals(ImportResult.Imported, backup.import { ByteArrayInputStream(file) })
+        val notABackup = "not a backup".toByteArray()
+        assertEquals(ImportResult.NotABackup, backup.import { ByteArrayInputStream(notABackup) })
+        assertTrue(
+            runCatching { backup.export { throw IOException("Cannot be opened") } }.isFailure,
+        )
+
+        val lines = log.lines("backup: ")
+        assertEquals(
+            listOf(
+                "backup: Export started",
+                "backup: exporting [Favourites]",
+                "backup: # records written",
+                "backup: Export ended: Exported",
+                "backup: Read started",
+                "backup: Read ended",
+                "backup: Import started",
+                "backup: importing {...}",
+                "backup: Import ended: Import(result=Imported)",
+                "backup: Read started",
+                "backup: Read ended: Import(result=NotABackup)",
+                "backup: Export started",
+                "backup: exporting [Favourites, OwnStations, StationEdits, Alarms, History, " +
+                    "Tracks, Settings]",
+                "backup: # records written",
+                "backup: Export failed: IOException",
+            ),
+            lines.map { it.replace(Regex("""\{.+}"""), "{...}").replace(Regex("""\d+"""), "#") },
+        )
+        val importing = lines[7]
+        assertTrue(
+            importing,
+            importing.matches(Regex("""backup: importing \{.*Favourites=\d+.*}""")),
+        )
+    }
+
+    @Test
+    fun whileTheDebugLogIsOffATransferLogsNothing() = runTest {
+        fill(database)
+        val file = export()
+
+        assertEquals(ImportResult.Imported, backup.import { ByteArrayInputStream(file) })
+
+        assertEquals(emptyList<String>(), log.lines())
     }
 
     @Test

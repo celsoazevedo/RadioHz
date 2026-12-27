@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.data.api
 
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.db.CountryEntity
 import com.celsoazevedo.radiohz.data.db.LanguageEntity
 import com.celsoazevedo.radiohz.data.db.StationEntity
@@ -56,6 +57,33 @@ internal class BadResponseException(message: String, cause: Throwable? = null) :
 /** A 4xx: the server's answer to the request, not a failure of the server. */
 internal class RefusedRequestException(code: Int) : IOException("Status $code")
 
+/**
+ * What the debug log says of the failed request [e]: the app's own reason, as a status, or the
+ * class of the failure. Never its address, which can hold what the user searched for.
+ */
+internal fun failureOf(e: IOException): String =
+    when (e) {
+        is OfflineException -> "offline"
+        is BadResponseException,
+        is RefusedRequestException -> e.message.orEmpty()
+        else -> e.javaClass.simpleName
+    }
+
+/**
+ * The kind of [list], for the debug log: never a search's text or what it is of. Named here, as a
+ * release build names no class as the code does.
+ */
+private fun kindOf(list: ListKey): String =
+    when (list) {
+        is ListKey.PopularInCountry -> "popular in a country"
+        ListKey.PopularWorldwide -> "popular worldwide"
+        is ListKey.PopularInLanguage -> "popular in a language"
+        ListKey.MostVoted -> "most voted"
+        ListKey.NewStations -> "new stations"
+        is ListKey.Genre -> "genre"
+        is ListKey.Search -> "search"
+    }
+
 /** One page of a station list: its stations, and how many rows the server sent. */
 internal class Page(val stations: List<StationEntity>, val rowCount: Int) {
     /** Whether the server may have more: it sent a full page. */
@@ -93,6 +121,7 @@ internal class RadioBrowserApi(
      */
     suspend fun listPage(list: ListKey, offset: Int, asTyped: Boolean = false): Page =
         request(
+            what = "list ${kindOf(list)}",
             url = { base ->
                 base
                     .addPathSegments("json/stations/search")
@@ -117,14 +146,18 @@ internal class RadioBrowserApi(
     suspend fun stationsById(ids: List<String>): List<StationEntity> {
         require(ids.size <= MAX_IDS_PER_REQUEST) { "At most $MAX_IDS_PER_REQUEST IDs" }
         val form = FormBody.Builder().add("uuids", ids.joinToString(",")).build()
-        return request(url = { it.addPathSegments("json/stations/byuuid") }, form = form) { body ->
+        return request(
+            what = "stations by ID",
+            url = { it.addPathSegments("json/stations/byuuid") },
+            form = form,
+        ) { body ->
             decode(body, STATIONS).mapNotNull(ApiStation::toEntity).filter { it.id in ids }
         }
     }
 
     /** The station with [id], or null when the directory no longer has it. */
     suspend fun station(id: String): StationEntity? =
-        request(url = oneStation(id)) { body ->
+        request(what = "station", url = oneStation(id)) { body ->
             decode(body, STATIONS).mapNotNull(ApiStation::toEntity).firstOrNull { it.id == id }
         }
 
@@ -133,7 +166,7 @@ internal class RadioBrowserApi(
      * [station], or null when the directory no longer has it.
      */
     suspend fun stationDetails(id: String): RadioBrowserDetails? =
-        request(url = oneStation(id)) { body ->
+        request(what = "station details", url = oneStation(id)) { body ->
             decode(body, STATION_DETAILS).firstOrNull { it.stationuuid == id }?.toDetails()
         }
 
@@ -145,6 +178,7 @@ internal class RadioBrowserApi(
     /** The languages to store (docs/data.md, reference lists). */
     suspend fun languages(): List<LanguageEntity> =
         request(
+            what = "languages",
             url = {
                 it.addPathSegments("json/languages")
                     .addQueryParameter("hidebroken", "true")
@@ -159,6 +193,7 @@ internal class RadioBrowserApi(
     /** The countries with stations, most stations first (docs/data.md, reference lists). */
     suspend fun countries(): List<CountryEntity> =
         request(
+            what = "countries",
             url = {
                 it.addPathSegments("json/countries")
                     .addQueryParameter("hidebroken", "true")
@@ -176,6 +211,7 @@ internal class RadioBrowserApi(
      */
     suspend fun reportPlay(stationId: String) {
         request(
+            what = "play report",
             url = { it.addPathSegment("json").addPathSegment("url").addPathSegment(stationId) },
             once = true,
         ) {}
@@ -184,16 +220,21 @@ internal class RadioBrowserApi(
     /**
      * Sends the request [url] builds on a server's address, a GET or else a POST of [form], to the
      * current server name and on failure to the next, or to the only one again after a wait, unless
-     * it is sent [once], and reads the body with [read].
+     * it is sent [once], and reads the body with [read]. A failure goes in the debug log as of
+     * [what], the kind of request.
      */
     private suspend fun <T> request(
+        what: String,
         url: (HttpUrl.Builder) -> HttpUrl.Builder,
         form: FormBody? = null,
         once: Boolean = false,
         read: (InputStream) -> T,
     ): T =
         withContext(dispatcher) {
-            if (!isOnline()) throw OfflineException()
+            if (!isOnline()) {
+                DebugLog.add("radio-browser: $what not sent: offline")
+                throw OfflineException()
+            }
             permits.withPermit {
                 var failure: IOException? = null
                 var tried: String? = null
@@ -211,8 +252,10 @@ internal class RadioBrowserApi(
                             }
                     } catch (e: RefusedRequestException) {
                         // The server answered: another name would answer the same.
+                        DebugLog.add("radio-browser: $what refused by $name: ${failureOf(e)}")
                         throw e
                     } catch (e: IOException) {
+                        DebugLog.add("radio-browser: $what failed at $name: ${failureOf(e)}")
                         if (!isOnline()) throw OfflineException()
                         servers.failed(name)
                         failure = e

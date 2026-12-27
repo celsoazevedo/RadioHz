@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.model.Alarm
 import java.time.DayOfWeek
 import java.time.Instant
@@ -111,6 +112,7 @@ internal class AlarmScheduler(
             )
         } catch (_: SecurityException) {
             // The permission was taken away since it was checked.
+            DebugLog.add("alarms: not set: exact alarms no longer allowed")
         }
     }
 }

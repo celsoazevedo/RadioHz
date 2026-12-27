@@ -16,6 +16,7 @@ import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.audio
 import com.celsoazevedo.radiohz.playback.fixture
 import com.celsoazevedo.radiohz.playback.repeated
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import com.celsoazevedo.radiohz.testing.SampleData
 import kotlin.time.Duration.Companion.microseconds
 import kotlinx.coroutines.runBlocking
@@ -39,6 +40,8 @@ import org.junit.runner.RunWith
 class RecorderTest {
     @get:Rule
     val codecs: ShadowMediaCodecConfig = ShadowMediaCodecConfig.withAllDefaultSupportedCodecs()
+
+    @get:Rule val log = DebugLogLines()
 
     private val real = RealRecorder()
     private val rig = PlayerRig(real::make)
@@ -457,6 +460,59 @@ class RecorderTest {
         assertTrue("Both connections recorded", head.isNotEmpty())
         assertArrayEquals(first.copyOfRange(first.size - head.size, first.size), head)
         assertTrue(player.messages.value.isEmpty())
+    }
+
+    /**
+     * docs/features/settings-and-menu.md, the debug log: a recording started, with its format kept
+     * or converted and the kind of place it is saved to, and stopped as asked.
+     */
+    @Test
+    fun aRecordingsStartAndStopGoInTheDebugLog() {
+        log.on()
+        rig.server.answer("/live.aac", audio(live))
+        val station = rig.station("/live.aac")
+        rig.play(station)
+        val row = rig.startRecording()
+        rig.runUntil { rig.recorder.progress.value.bytes > 0 }
+
+        checkNotNull(rig.stopRecording(row.id))
+
+        assertEquals(
+            listOf(
+                "recording: started, ${station.name} (${station.id}), " +
+                    "${MimeTypes.AUDIO_AAC} kept as Aac",
+                "recording: saving to Phone",
+                "recording: stopped, as asked",
+            ),
+            log.lines("recording: "),
+        )
+    }
+
+    /** The debug log: a recording that stops for a reason of the recorder's own says which. */
+    @Test
+    fun aRecordingStoppedForWantOfSpaceSaysSoInTheDebugLog() {
+        log.on()
+        rig.server.answer("/live.aac", audio(live))
+        rig.play(rig.station("/live.aac"))
+        val row = rig.startRecording()
+        rig.runUntil { rig.recorder.progress.value.bytes > 0 }
+
+        real.files.freeSpace = MIN_FREE_BYTES - 1
+        real.elapsedMs.addAndGet(SYNC_EVERY_MS)
+        rig.runUntilMessage(PlayerMessage.LowSpace)
+        checkNotNull(rig.finished(row.id))
+
+        assertEquals("recording: stopped, low_space", log.lines("recording: ").last())
+    }
+
+    @Test
+    fun whileTheDebugLogIsOffARecordingLogsNothing() {
+        rig.server.answer("/live.aac", audio(live))
+        rig.play(rig.station("/live.aac"))
+        rig.startRecording()
+        player.stopRecording()
+
+        assertEquals(emptyList<String>(), log.lines())
     }
 
     /** Writing: a file that cannot be written ends the recording, keeping its whole frames. */

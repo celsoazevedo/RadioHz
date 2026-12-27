@@ -60,6 +60,7 @@
 
     <string name="alarms_not_allowed">Las alarmas no pueden sonar hasta que las permita.</string>
     <string name="alarms_allow">Permitir</string>
+    <string name="alarms_do_not_disturb">\"No molestar\" está silenciando las alarmas.</string>
     <string name="alarms_low_volume">El volumen de alarma está muy bajo.</string>
     <string name="alarms_change_volume">Cambiar volumen</string>
     <string name="alarms_no_notifications">Las notificaciones están desactivadas, así que las alarmas no pueden mostrarse en la pantalla de bloqueo.</string>
@@ -68,9 +69,11 @@
     <string name="alarms_cannot_ring">Sus alarmas no pueden sonar</string>
 
     <string name="alarms_allow_title">Permitir alarmas</string>
+    <string name="alarms_allow_text">Sin este permiso, las alarmas no pueden sonar.\n\nEn la siguiente pantalla, active \"Permitir la programación de alarmas y recordatorios\".</string>
     <string name="alarms_notifications_title">Permitir notificaciones</string>
     <string name="alarms_notifications_text">Las notificaciones permiten posponer o detener una alarma.</string>
     <string name="alarms_full_screen_title">Mostrar alarmas en la pantalla de bloqueo</string>
+    <string name="alarms_full_screen_text">Posponga o detenga una alarma sin desbloquear el dispositivo.\n\nEn la siguiente pantalla, active \"Permitir notificaciones a pantalla completa de esta aplicación\".</string>
     <string name="alarms_continue">Continuar</string>
 
     <string name="alarms_trial">Alarma de prueba</string>
@@ -89,5 +92,7 @@
     </plurals>
 
     <string name="help_alarms_title">Alarmas</string>
+    <string name="help_alarms">Despierte con una emisora de radio. Para añadir una alarma, elija \"Alarmas\" en el menú, o \"Poner alarma\" en el menú de una emisora.\n\nLas alarmas usan el volumen de alarma y suenan con la pantalla apagada. Detienen lo que se esté reproduciendo. Una grabación de otra emisora termina y su archivo se conserva. Si la emisora no se reproduce, suena en su lugar el sonido de alarma de este dispositivo.\n\nUse \"Probar\" para comprobar una alarma.</string>
     <string name="help_alarms_missed_title">Si una alarma no suena</string>
+    <string name="help_alarms_missed">Las alarmas no pueden sonar con el dispositivo apagado, ni después de \"Forzar detención\" hasta que vuelva a abrir RadioHz. Tras un reinicio, las alarmas usan el sonido de alarma de este dispositivo hasta que lo desbloquee.\n\nAlgunos dispositivos detienen aplicaciones para ahorrar energía. Si las alarmas se retrasan o no suenan, busque RadioHz en los ajustes del dispositivo:\n\nSamsung: en \"Batería\", añádala a \"Aplicaciones que nunca se suspenden\".\n\nXiaomi: en \"Aplicaciones\", active \"Inicio automático\" y ponga \"Ahorro de batería\" en \"Sin restricciones\".\n\nHuawei: en \"Batería\", \"Inicio de aplicaciones\", gestiónela manualmente y active los tres interruptores.\n\nOnePlus y Oppo: en \"Batería\", permita el inicio automático y la actividad en segundo plano.</string>
 </resources>

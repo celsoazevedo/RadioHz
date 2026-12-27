@@ -4,12 +4,14 @@ import android.database.SQLException
 import androidx.room.withTransaction
 import com.celsoazevedo.radiohz.data.api.BadResponseException
 import com.celsoazevedo.radiohz.data.api.IcecastList
+import com.celsoazevedo.radiohz.data.api.failureOf
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.ReferenceDao
 import com.celsoazevedo.radiohz.data.db.RefreshTimeEntity
 import com.celsoazevedo.radiohz.data.model.IcecastStatus
 import com.celsoazevedo.radiohz.data.model.IcecastUpdate
 import com.celsoazevedo.radiohz.data.model.Settings
+import java.io.IOException
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
@@ -105,6 +107,8 @@ internal class RoomIcecastRepository(
                     when {
                         !choice.on -> switchedOff()
                         usable -> update(Trigger.Automatic, choice.interval).await()
+                        choice.wifiOnly -> DebugLog.add("icecast: waiting for Wi-Fi")
+                        else -> DebugLog.add("icecast: waiting for a network")
                     }
                 } catch (e: SQLException) {
                     if (!isStorageFailure(e)) throw e
@@ -130,16 +134,18 @@ internal class RoomIcecastRepository(
             update?.takeIf { it.isActive }
                 ?: scope
                     .async {
-                        gate.run(
-                            REFRESH_NAME,
-                            trigger,
-                            isFresh = {
-                                val at = references.refreshTime(REFRESH_NAME)
-                                at != null && within(at, now(), interval)
-                            },
-                        ) {
-                            store()
-                        }
+                        gate
+                            .run(
+                                REFRESH_NAME,
+                                trigger,
+                                isFresh = {
+                                    val at = references.refreshTime(REFRESH_NAME)
+                                    at != null && within(at, now(), interval)
+                                },
+                            ) {
+                                store()
+                            }
+                            .also { DebugLog.add("icecast: $trigger update: $it") }
                     }
                     .also { update = it }
         }
@@ -150,7 +156,14 @@ internal class RoomIcecastRepository(
      * with no entry is a failure, so that it never replaces the stored one.
      */
     private suspend fun store() {
-        val entries = list.entries()
+        val entries =
+            try {
+                list.entries()
+            } catch (e: IOException) {
+                DebugLog.add("icecast: download failed: ${failureOf(e)}")
+                throw e
+            }
+        DebugLog.add("icecast: list downloaded, ${entries.size} entries")
         if (entries.isEmpty()) throw BadResponseException("No entries")
         database.withTransaction {
             dao.deleteEntries()

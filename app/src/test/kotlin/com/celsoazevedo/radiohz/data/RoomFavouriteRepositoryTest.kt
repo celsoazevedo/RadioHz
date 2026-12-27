@@ -9,6 +9,7 @@ import com.celsoazevedo.radiohz.data.db.StationEditEntity
 import com.celsoazevedo.radiohz.data.db.StoredSource
 import com.celsoazevedo.radiohz.data.model.Favourite
 import com.celsoazevedo.radiohz.data.model.FavouritesSort
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.flow.first
@@ -16,12 +17,15 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** docs/features/favourites.md and docs/data.md, favourites re-check. */
 @RunWith(AndroidJUnit4::class)
 class RoomFavouriteRepositoryTest {
+    @get:Rule val log = DebugLogLines()
+
     private val database = inMemoryDatabase()
     private val time = TestTime()
     private val server = ApiTestServer()
@@ -283,6 +287,39 @@ class RoomFavouriteRepositoryTest {
         server.enqueue(stationsJson(1..2))
         repository.recheck()
         server.takeRequest()
+    }
+
+    /**
+     * docs/features/settings-and-menu.md, the debug log: the re-check and how it went, in counts;
+     * never which stations the user likes.
+     */
+    @Test
+    fun theReCheckGoesInTheDebugLogInCountsOnly() = runTest {
+        log.on()
+        addAll(1..2)
+        server.enqueue(stationsJson(listOf(2)))
+        repository.recheck()
+        time.advance(RECHECK_INTERVAL)
+        repeat(2) { server.enqueue("", code = 500) }
+        repository.recheck()
+
+        assertEquals(
+            listOf(
+                "radio-browser: favourites re-checked, 1 of 2 found",
+                "radio-browser: favourites re-check failed: Status 500",
+            ),
+            log.lines("radio-browser: favourites"),
+        )
+    }
+
+    @Test
+    fun whileTheDebugLogIsOffTheReCheckLogsNothing() = runTest {
+        addAll(1..2)
+        server.enqueue(stationsJson(1..2))
+
+        repository.recheck()
+
+        assertEquals(emptyList<String>(), log.lines())
     }
 
     private suspend fun store(vararg numbers: Int) =

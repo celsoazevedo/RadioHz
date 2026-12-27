@@ -199,7 +199,7 @@ internal class OneTransfer {
      * Runs [block] as [transfer], which shows in [running] until it ends, however it ends, and adds
      * its outcome: [outcome] of what it returns, when there is one, or [failure] if it throws.
      * While another transfer runs, adds [failure] and throws [IllegalStateException] at once,
-     * without running [block].
+     * without running [block]. Each start and end goes in the debug log.
      */
     private suspend fun <T> run(
         transfer: Transfer,
@@ -207,17 +207,24 @@ internal class OneTransfer {
         failure: TransferOutcome,
         block: suspend () -> T,
     ): T {
+        val kind = transfer.kind
         if (!current.compareAndSet(null, transfer)) {
+            DebugLog.add("backup: $kind refused: another transfer runs")
             owed.update { it + failure }
             throw IllegalStateException("A backup transfer is running")
         }
+        DebugLog.add("backup: $kind started")
         try {
             val result = block()
-            outcome(result)?.let { told -> owed.update { it + told } }
+            val told = outcome(result)
+            DebugLog.add("backup: $kind ended" + told?.let { ": $it" }.orEmpty())
+            told?.let { owed.update { it + told } }
             return result
         } catch (e: CancellationException) {
+            DebugLog.add("backup: $kind cancelled")
             throw e
         } catch (e: Exception) {
+            DebugLog.add("backup: $kind failed: ${e.javaClass.simpleName}")
             owed.update { it + failure }
             throw e
         } finally {

@@ -47,7 +47,7 @@ The app asks for no location, storage, microphone or contacts permission.
 
 In the app's private storage: your settings, favourites, the stations you added and their logos, the names, logos and websites you gave stations, your alarms, listening history and the songs heard (unless "History" is switched off), saved station lists and logos, the Icecast directory's list while it is switched on, the list of recordings, and, if the database is ever damaged, one copy of it, kept aside only until the app has read your data back from it.
 
-If you switch on "Debug log" in "Settings › About", the app also keeps a record of what it does, such as the stations it plays and the devices it casts to. It stays on the device unless you save it with "Save debug log" and send it to someone, and switching it off deletes it.
+If you switch on "Debug log" in "Settings › About", the app also keeps a record of what it does, such as the stations it plays, its alarms and the devices it casts to. It stays on the device unless you save it with "Save debug log" and send it to someone, and switching it off deletes it.
 
 The times and choices of your alarms, without their stations, are also kept where the app can read them before you first unlock the device after a restart, so that an alarm rings then too.
 

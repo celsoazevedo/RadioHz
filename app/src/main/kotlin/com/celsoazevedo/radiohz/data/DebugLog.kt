@@ -64,6 +64,15 @@ object DebugLog {
     }
 
     /**
+     * Goes on at once, keeping lines in [file], when [file] is there: it is only while the switch
+     * is on. The app calls it as it starts, since a process an alarm starts rings before the
+     * settings, which [keep] follows, can be read.
+     */
+    fun resume(file: File) {
+        if (file.exists()) keep(true, file)
+    }
+
+    /**
      * Writes the report the user saves to [out]: [header], the lines kept, then the app's own lines
      * of Android's log, under a heading line. Blocks until it is written, so it runs off the main
      * thread; throws when [out] cannot be written.

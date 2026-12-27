@@ -91,8 +91,8 @@ class AboutViewModel(
     }
 }
 
-/** The name Save debug log suggests for its file on [date]: `RadioHz-debug-log-2026-12-27.txt`. */
-internal fun debugLogFileName(date: LocalDate) = "RadioHz-debug-log-$date.txt"
+/** The name Save debug log suggests for its file on [date]: `RadioHz-log-2026-12-27.txt`. */
+internal fun debugLogFileName(date: LocalDate) = "RadioHz-log-$date.txt"
 
 /** The type of the debug log's file, plain text. */
 internal const val DEBUG_LOG_TYPE = "text/plain"

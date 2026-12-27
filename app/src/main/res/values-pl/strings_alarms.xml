@@ -63,6 +63,7 @@
 
     <string name="alarms_not_allowed">Alarmy nie mogą dzwonić, dopóki na nie nie zezwolisz.</string>
     <string name="alarms_allow">Zezwól</string>
+    <string name="alarms_do_not_disturb">\"Nie przeszkadzać\" wycisza alarmy.</string>
     <string name="alarms_low_volume">Głośność alarmu jest bardzo niska.</string>
     <string name="alarms_change_volume">Zmień głośność</string>
     <string name="alarms_no_notifications">Powiadomienia są wyłączone, więc alarmy nie mogą wyświetlać się na ekranie blokady.</string>
@@ -71,10 +72,12 @@
     <string name="alarms_cannot_ring">Alarmy nie mogą dzwonić</string>
 
     <string name="alarms_allow_title">Zezwól na alarmy</string>
+    <string name="alarms_allow_text">Bez tego alarmy nie mogą dzwonić.\n\nNa następnym ekranie włącz \"Zezwalaj na ustawianie alarmów i przypomnień\".</string>
     <!-- Imperative as in the app's older Polish strings. -->
     <string name="alarms_notifications_title">Zezwól na powiadomienia</string>
     <string name="alarms_notifications_text">Dzięki powiadomieniom można włączyć drzemkę lub zatrzymać alarm.</string>
     <string name="alarms_full_screen_title">Pokazywanie alarmów na ekranie blokady</string>
+    <string name="alarms_full_screen_text">Włącz drzemkę lub zatrzymaj alarm bez odblokowywania urządzenia.\n\nNa następnym ekranie włącz \"Zezwalaj tej aplikacji na powiadomienia pełnoekranowe\".</string>
     <string name="alarms_continue">Dalej</string>
 
     <string name="alarms_trial">Próbny alarm</string>
@@ -94,5 +97,7 @@
     </plurals>
 
     <string name="help_alarms_title">Alarmy</string>
+    <string name="help_alarms">Budź się przy dźwiękach stacji radiowej. Aby dodać alarm, wybierz \"Alarmy\" w menu lub \"Ustaw alarm\" w menu stacji.\n\nAlarmy korzystają z głośności alarmu i dzwonią przy wyłączonym ekranie. Zatrzymują to, co jest odtwarzane. Nagrywanie innej stacji kończy się, a jej plik zostaje zachowany. Jeśli stacja nie gra, zamiast niej odtwarzany jest dźwięk alarmu tego urządzenia.\n\nUżyj opcji \"Wypróbuj\", aby przetestować alarm.</string>
     <string name="help_alarms_missed_title">Jeśli alarm nie dzwoni</string>
+    <string name="help_alarms_missed">Alarmy nie mogą dzwonić, gdy urządzenie jest wyłączone, ani po użyciu opcji \"Wymuś zatrzymanie\", dopóki nie otworzysz ponownie RadioHz. Po ponownym uruchomieniu alarmy używają dźwięku alarmu tego urządzenia, dopóki go nie odblokujesz.\n\nNiektóre urządzenia zatrzymują aplikacje, aby oszczędzać energię. Jeśli alarmy dzwonią z opóźnieniem lub wcale, znajdź RadioHz w ustawieniach urządzenia:\n\nSamsung: w \"Bateria\" dodaj aplikację do \"Aplikacje nigdy nie usypiane\".\n\nXiaomi: w \"Aplikacje\" włącz \"Autostart\" i ustaw \"Oszczędzanie baterii\" na \"Brak ograniczeń\".\n\nHuawei: w \"Bateria\", \"Uruchamianie aplikacji\" zarządzaj aplikacją ręcznie i włącz wszystkie trzy przełączniki.\n\nOnePlus i Oppo: w \"Bateria\" zezwól na automatyczne uruchamianie i aktywność w tle.</string>
 </resources>

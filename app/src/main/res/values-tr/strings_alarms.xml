@@ -58,6 +58,7 @@
 
     <string name="alarms_not_allowed">İzin verene kadar alarmlar çalamaz.</string>
     <string name="alarms_allow">İzin ver</string>
+    <string name="alarms_do_not_disturb">\"Rahatsız Etmeyin\" alarmların sesini kapatıyor.</string>
     <string name="alarms_low_volume">Alarm ses düzeyi çok düşük.</string>
     <string name="alarms_change_volume">Ses düzeyini değiştir</string>
     <string name="alarms_no_notifications">Bildirimler kapalı olduğu için alarmlar kilit ekranında gösterilemez.</string>
@@ -66,9 +67,11 @@
     <string name="alarms_cannot_ring">Alarmlarınız çalamıyor</string>
 
     <string name="alarms_allow_title">Alarmlara izin verin</string>
+    <string name="alarms_allow_text">Bu izin olmadan alarmlar çalamaz.\n\nSonraki ekranda \"Alarm ve hatırlatıcı ayarlamaya izin ver\" seçeneğini açın.</string>
     <string name="alarms_notifications_title">Bildirimlere izin verin</string>
     <string name="alarms_notifications_text">Bildirimler, alarmı ertelemenizi veya durdurmanızı sağlar.</string>
     <string name="alarms_full_screen_title">Alarmları kilit ekranında göster</string>
+    <string name="alarms_full_screen_text">Kilidi açmadan alarmı erteleyin veya durdurun.\n\nSonraki ekranda \"Bu uygulamadan gelen tam ekran bildirimlere izin ver\" seçeneğini açın.</string>
     <string name="alarms_continue">Devam</string>
 
     <string name="alarms_trial">Alarm denemesi</string>
@@ -86,5 +89,7 @@
     </plurals>
 
     <string name="help_alarms_title">Alarmlar</string>
+    <string name="help_alarms">Bir radyo istasyonuyla uyanın. Alarm eklemek için menüden \"Alarmlar\" öğesini veya bir istasyonun menüsünden \"Alarm kur\" öğesini seçin.\n\nAlarmlar alarm ses düzeyini kullanır ve ekran kapalıyken de çalar. Çalmakta olanı durdururlar. Başka bir istasyonun kaydı sona erer ve dosyası saklanır. İstasyon oynatılamazsa, bunun yerine bu cihazın alarm sesi çalar.\n\nBir alarmı sınamak için \"Dene\" düğmesini kullanın.</string>
     <string name="help_alarms_missed_title">Alarm çalmazsa</string>
+    <string name="help_alarms_missed">Alarmlar cihaz kapalıyken veya \"Durmaya zorla\" işleminden sonra RadioHz\'i yeniden açana kadar çalamaz. Yeniden başlatmadan sonra, cihazın kilidini açana kadar alarmlar bu cihazın alarm sesini kullanır.\n\nBazı cihazlar pil tasarrufu için uygulamaları durdurur. Alarmlar geç çalıyor veya hiç çalmıyorsa, cihazın ayarlarında RadioHz\'i bulun:\n\nSamsung: \"Pil\" bölümünde uygulamayı \"Asla uyku moduna alınmayan uygulamalar\" listesine ekleyin.\n\nXiaomi: \"Uygulamalar\" bölümünde \"Otomatik başlatma\"yı açın ve \"Pil tasarrufu\"nu \"Kısıtlama yok\" olarak ayarlayın.\n\nHuawei: \"Pil\", \"Uygulama başlatma\" bölümünde uygulamayı elle yönetin ve üç anahtarı da açın.\n\nOnePlus ve Oppo: \"Pil\" bölümünde otomatik başlatmaya ve arka plan etkinliğine izin verin.</string>
 </resources>

@@ -2,6 +2,7 @@
 <resources>
     <string name="recordings_open_files_app">Open de app Bestanden en ga naar %1$s</string>
     <string name="recordings_empty">Nog geen opnamen</string>
+    <string name="recordings_empty_detail">Om een zender op te nemen, speelt u deze af en drukt u op de opnameknop in de speler.</string>
     <string name="recordings_error">Kan uw opnamen niet lezen</string>
 
     <string name="recordings_saved">Opgeslagen</string>

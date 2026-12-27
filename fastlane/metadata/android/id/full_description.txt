@@ -6,6 +6,7 @@ RadioHz memutar stasiun radio internet dari radio-browser.info, direktori stasiu
 - Perekaman, dalam format asli stasiun atau dikonversi ke format lain.
 - Timer.
 - Alarm yang membangunkan Anda dengan sebuah stasiun.
+- Transmisikan ke Chromecast atau perangkat DLNA.
 - Tambahkan stasiun Anda sendiri, disimpan di perangkat.
 - Stasiun opsional dari direktori Icecast.
 - Tema warna, terang dan gelap.

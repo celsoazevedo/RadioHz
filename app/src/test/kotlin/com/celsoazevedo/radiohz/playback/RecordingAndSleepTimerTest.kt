@@ -8,6 +8,7 @@ import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.playback.recording.RecordingProgress
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -31,6 +32,8 @@ import org.junit.runner.RunWith
 class RecordingAndSleepTimerTest {
     @get:Rule
     val codecs: ShadowMediaCodecConfig = ShadowMediaCodecConfig.withAllDefaultSupportedCodecs()
+
+    @get:Rule val log = DebugLogLines()
 
     private val rig = PlayerRig()
     private val player = rig.player
@@ -478,6 +481,45 @@ class RecordingAndSleepTimerTest {
         rig.passTime(1)
         assertEquals(PlayerStatus.Paused, player.state.value.status)
         assertFalse(player.state.value.sleepTimerSet)
+    }
+
+    /**
+     * docs/features/settings-and-menu.md, the debug log: the sleep timer set, extended, ended with
+     * what it stopped, and cleared.
+     */
+    @Test
+    fun theSleepTimerGoesInTheDebugLog() {
+        log.on()
+        playStation()
+
+        player.setSleepTimer(15.minutes)
+        rig.passTime(1.minutes.inWholeMilliseconds)
+        player.extendSleepTimer(5.minutes)
+        rig.passTime(19.minutes.inWholeMilliseconds)
+        player.setSleepTimer(30.minutes, countsThroughPauses = true)
+        player.setSleepTimer(null)
+        player.setSleepTimer(null)
+
+        assertEquals(
+            listOf(
+                "sleep timer: set for 15m",
+                "sleep timer: extended by 5m, 19m left",
+                "sleep timer: ended, stopping playback and any recording",
+                "sleep timer: set for 30m, counting through pauses",
+                "sleep timer: cleared",
+            ),
+            log.lines("sleep timer: "),
+        )
+    }
+
+    @Test
+    fun whileTheDebugLogIsOffTheSleepTimerLogsNothing() {
+        playStation()
+
+        player.setSleepTimer(15.minutes)
+        player.setSleepTimer(null)
+
+        assertEquals(emptyList<String>(), log.lines("sleep timer: "))
     }
 
     /** Sleep timer: time added while paused is held with the rest, and counts once playing. */

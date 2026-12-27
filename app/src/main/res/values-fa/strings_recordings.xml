@@ -3,6 +3,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="recordings_open_files_app">برنامه فایل‌ها را باز کنید و به %1$s بروید</string>
     <string name="recordings_empty">هنوز ضبطی وجود ندارد</string>
+    <string name="recordings_empty_detail">برای ضبط یک ایستگاه، آن را پخش کنید و در پخش‌کننده دکمه ضبط را بزنید.</string>
     <string name="recordings_error">ضبط‌های شما خوانده نشد</string>
 
     <string name="recordings_saved">ذخیره‌شده</string>

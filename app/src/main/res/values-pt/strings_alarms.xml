@@ -60,6 +60,7 @@
 
     <string name="alarms_not_allowed">Os alarmes não podem tocar até os permitir.</string>
     <string name="alarms_allow">Permitir</string>
+    <string name="alarms_do_not_disturb">O modo \"Não incomodar\" está a silenciar os alarmes.</string>
     <string name="alarms_low_volume">O volume do alarme está muito baixo.</string>
     <string name="alarms_change_volume">Alterar volume</string>
     <string name="alarms_no_notifications">As notificações estão desativadas, pelo que os alarmes não podem aparecer no ecrã de bloqueio.</string>
@@ -68,9 +69,11 @@
     <string name="alarms_cannot_ring">Os seus alarmes não podem tocar</string>
 
     <string name="alarms_allow_title">Permitir alarmes</string>
+    <string name="alarms_allow_text">Sem esta permissão, os alarmes não podem tocar.\n\nNo ecrã seguinte, ative \"Permitir a definição de alarmes e lembretes\".</string>
     <string name="alarms_notifications_title">Permitir notificações</string>
     <string name="alarms_notifications_text">As notificações permitem suspender ou parar um alarme.</string>
     <string name="alarms_full_screen_title">Mostrar alarmes no ecrã de bloqueio</string>
+    <string name="alarms_full_screen_text">Suspenda ou pare um alarme sem desbloquear o dispositivo.\n\nNo ecrã seguinte, ative \"Permitir notificações de ecrã inteiro desta app\".</string>
     <string name="alarms_continue">Continuar</string>
 
     <string name="alarms_trial">Alarme de teste</string>
@@ -89,5 +92,7 @@
     </plurals>
 
     <string name="help_alarms_title">Alarmes</string>
+    <string name="help_alarms">Acorde com uma estação de rádio. Para adicionar um alarme, escolha \"Alarmes\" no menu, ou \"Definir alarme\" no menu de uma estação.\n\nOs alarmes usam o volume do alarme e tocam com o ecrã desligado. Param o que estiver a ser reproduzido. Uma gravação de outra estação termina e o respetivo ficheiro é mantido. Se a estação não tocar, toca em vez dela o som de alarme deste dispositivo.\n\nUse \"Testar\" para experimentar um alarme.</string>
     <string name="help_alarms_missed_title">Se um alarme não tocar</string>
+    <string name="help_alarms_missed">Os alarmes não podem tocar com o dispositivo desligado, nem depois de \"Forçar paragem\" até voltar a abrir o RadioHz. Após um reinício, os alarmes usam o som de alarme deste dispositivo até o desbloquear.\n\nAlguns dispositivos param aplicações para poupar energia. Se os alarmes se atrasarem ou não tocarem, procure o RadioHz nas definições do dispositivo:\n\nSamsung: em \"Bateria\", adicione-o a \"Aplicações que nunca são suspensas\".\n\nXiaomi: em \"Aplicações\", ative \"Arranque automático\" e defina \"Poupança de bateria\" como \"Sem restrições\".\n\nHuawei: em \"Bateria\", \"Arranque de aplicações\", faça a gestão manualmente e ative os três interruptores.\n\nOnePlus e Oppo: em \"Bateria\", permita o arranque automático e a atividade em segundo plano.</string>
 </resources>

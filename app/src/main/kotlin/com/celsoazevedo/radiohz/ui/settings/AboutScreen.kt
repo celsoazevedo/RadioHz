@@ -103,7 +103,7 @@ fun AboutScreen(model: AboutViewModel, navigator: Navigator) {
                         checked = state.debugLog,
                         onCheckedChange = model::setDebugLog,
                         description = stringResource(R.string.about_debug_log_detail),
-                        icon = R.drawable.ic_description,
+                        icon = R.drawable.ic_notes,
                     )
                 }
                 item(visible = state.debugLog) {

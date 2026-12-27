@@ -6,6 +6,7 @@ O RadioHz toca estações de rádio na internet do radio-browser.info, um diret�
 - Gravação, no formato próprio da estação ou convertido para outro formato.
 - Timer.
 - Alarmes que acordam você com uma estação.
+- Transmissão para um Chromecast ou um dispositivo DLNA.
 - Adicione suas próprias estações, salvas no dispositivo.
 - Estações opcionais do diretório Icecast.
 - Temas de cor, claro e escuro.

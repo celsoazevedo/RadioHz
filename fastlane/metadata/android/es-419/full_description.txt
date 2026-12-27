@@ -6,6 +6,7 @@ RadioHz reproduce estaciones de radio por internet de radio-browser.info, un dir
 - Grabación, en el formato propio de la estación o convertida a otro formato.
 - Temporizador.
 - Alarmas para despertar con una estación.
+- Transmisión a un Chromecast o a un dispositivo DLNA.
 - Agregue sus propias estaciones, guardadas en el dispositivo.
 - Estaciones opcionales del directorio de Icecast.
 - Temas de color, claro y oscuro.

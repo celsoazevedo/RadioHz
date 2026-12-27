@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.playback.ACTION_NOTIFICATION_GONE
 import com.celsoazevedo.radiohz.playback.ACTION_RING
 import com.celsoazevedo.radiohz.playback.ACTION_RING_AGAIN
@@ -40,12 +41,15 @@ class AlarmReceiver : BroadcastReceiver() {
  * sound.
  */
 class AlarmResetReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) =
-        alarms(context)
-            .check(
-                clockSet = intent.action == Intent.ACTION_TIME_CHANGED,
-                done = goAsync()::finish,
-            )
+    override fun onReceive(context: Context, intent: Intent) {
+        val alarms = alarms(context)
+        // After the graph, which switches the debug log on, is built.
+        DebugLog.add("alarms: set again after ${intent.action?.substringAfterLast('.')}")
+        alarms.check(
+            clockSet = intent.action == Intent.ACTION_TIME_CHANGED,
+            done = goAsync()::finish,
+        )
+    }
 }
 
 /** The user's alarms, with the app's data if it can be read. */

@@ -62,6 +62,7 @@
 
     <string name="alarms_not_allowed">Le sveglie non possono suonare finché non le consente.</string>
     <string name="alarms_allow">Consenti</string>
+    <string name="alarms_do_not_disturb">\"Non disturbare\" sta silenziando le sveglie.</string>
     <string name="alarms_low_volume">Il volume della sveglia è molto basso.</string>
     <string name="alarms_change_volume">Cambia volume</string>
     <string name="alarms_no_notifications">Le notifiche sono disattivate, quindi le sveglie non possono apparire sulla schermata di blocco.</string>
@@ -70,9 +71,11 @@
     <string name="alarms_cannot_ring">Le sveglie non possono suonare</string>
 
     <string name="alarms_allow_title">Consenti le sveglie</string>
+    <string name="alarms_allow_text">Senza questa autorizzazione le sveglie non possono suonare.\n\nNella schermata successiva, attivi \"Consenti l\'impostazione di sveglie e promemoria\".</string>
     <string name="alarms_notifications_title">Consenti le notifiche</string>
     <string name="alarms_notifications_text">Con le notifiche può posticipare o interrompere una sveglia.</string>
     <string name="alarms_full_screen_title">Mostra le sveglie sulla schermata di blocco</string>
+    <string name="alarms_full_screen_text">Posticipi o interrompa una sveglia senza sbloccare il dispositivo.\n\nNella schermata successiva, attivi \"Consenti notifiche a schermo intero da questa app\".</string>
     <string name="alarms_continue">Continua</string>
 
     <string name="alarms_trial">Sveglia di prova</string>
@@ -91,5 +94,7 @@
     </plurals>
 
     <string name="help_alarms_title">Sveglie</string>
+    <string name="help_alarms">Si svegli con una stazione radio. Per aggiungere una sveglia, scelga \"Sveglie\" nel menu o \"Imposta sveglia\" nel menu di una stazione.\n\nLe sveglie usano il volume della sveglia e suonano a schermo spento. Interrompono ciò che è in riproduzione. La registrazione di un\'altra stazione termina e il suo file viene conservato. Se la stazione non viene riprodotta, suona invece la suoneria della sveglia di questo dispositivo.\n\nUsi \"Prova\" per provare una sveglia.</string>
     <string name="help_alarms_missed_title">Se una sveglia non suona</string>
+    <string name="help_alarms_missed">Le sveglie non possono suonare mentre il dispositivo è spento, o dopo \"Forza interruzione\" finché non riapre RadioHz. Dopo un riavvio, le sveglie usano la suoneria della sveglia di questo dispositivo finché non lo sblocca.\n\nAlcuni dispositivi chiudono le app per risparmiare energia. Se le sveglie suonano in ritardo o non suonano, cerchi RadioHz nelle impostazioni del dispositivo:\n\nSamsung: in \"Batteria\", la aggiunga ad \"App mai in sospensione\".\n\nXiaomi: in \"App\", attivi \"Avvio automatico\" e imposti \"Risparmio batteria\" su \"Nessuna restrizione\".\n\nHuawei: in \"Batteria\", \"Avvio app\", la gestisca manualmente e attivi tutti e tre gli interruttori.\n\nOnePlus e Oppo: in \"Batteria\", consenta l\'avvio automatico e l\'attività in background.</string>
 </resources>

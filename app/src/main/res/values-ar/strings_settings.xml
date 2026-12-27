@@ -31,13 +31,17 @@
     <string name="settings_start_page">صفحة البدء</string>
     <string name="settings_alarms_note">عند الإيقاف، يُحتفظ بمنبّهاتك لكنها لا ترنّ.</string>
     <string name="settings_alarms_tab">علامة تبويب المنبّهات</string>
+    <string name="settings_alarms_tab_note">عند الإيقاف، افتح \"المنبّهات\" من القائمة.</string>
     <string name="settings_alarm_defaults">إعدادات المنبّه الافتراضية</string>
     <string name="settings_alarm_defaults_summary">ما تبدأ به المنبّهات الجديدة</string>
     <string name="settings_start_page_automatic">تلقائي • %1$s</string>
     <string name="start_page_automatic">تلقائي</string>
+    <string name="start_page_automatic_detail">\"المفضلة\" إن وُجدت، وإلا \"المحطات\"</string>
     <string name="settings_history">السجل</string>
+    <string name="settings_history_note">يُحتفظ بالسجل المحفوظ لديك للمدة المحددة في \"الاحتفاظ بالسجل\". لحذفه، استخدم \"حذف السجل\".</string>
     <string name="settings_keep_history">الاحتفاظ بالسجل</string>
     <string name="settings_recording">التسجيل</string>
+    <string name="settings_recording_note">يُحتفظ بتسجيلاتك للمدة المحددة في \"الاحتفاظ بالتسجيلات\". لحذفها، استخدم \"حذف التسجيلات\".</string>
     <string name="settings_recording_options">خيارات التسجيل</string>
     <string name="settings_continue_after_pause">المتابعة بعد الإيقاف المؤقت</string>
     <string name="settings_continue_after_pause_note">يواصل التسجيل في الملف نفسه بعد إيقاف مؤقت أو انقطاع طويل للشبكة. عند إيقافه، ينتهي التسجيل بدلًا من ذلك.</string>
@@ -111,6 +115,7 @@
     <string name="recording_place_usb_drive">محرك USB</string>
     <string name="recording_place_folder">اختيار مجلد…</string>
     <string name="settings_folder_refused">اختر مجلدًا على هذا الجهاز أو على بطاقة SD أو محرك USB.</string>
+    <string name="settings_recording_formats_explained">تحتفظ التسجيلات بصيغة صوت المحطة نفسها عند الإمكان. وإلا فيتم تحويلها إلى الصيغة التي تختارها أدناه. لفرض تحويل كل تسجيل، اختر \"التحويل دائمًا\".</string>
     <string name="settings_recording_format">صيغة التسجيل</string>
     <string name="settings_recording_automatic">تلقائي</string>
     <string name="settings_recording_automatic_note">يحوّل عند الحاجة فقط</string>
@@ -167,25 +172,43 @@
 
     <string name="country_automatic">تلقائي</string>
     <string name="country_automatic_detail">من شريحة SIM أو الشبكة أو منطقة الجهاز</string>
+    <string name="country_explained">يحدد البلد الذي تضعه علامة تبويب \"المحطات\" أولًا، وقسم \"الأكثر استماعًا في\". يأخذه الوضع \"تلقائي\" من شريحة SIM أو الشبكة أو منطقة الجهاز.</string>
     <string name="country_search">البحث عن بلد</string>
     <string name="country_no_match">لا يوجد بلد بهذا الاسم</string>
 
     <string name="help_stations_title">العثور على المحطات</string>
+    <string name="help_stations">تعرض علامة تبويب \"المحطات\" المحطات الأكثر استماعًا في بلدك وحول العالم، والمحطات الجديدة، والأنواع. يعثر البحث على محطة بالاسم، ويضيّق زر الفلاتر النتائج حسب البلد أو اللغة أو النوع. اضغط على محطة لتشغيلها. يمكنك تغيير بلدك في \"الإعدادات &#x2066;‹&#x2069; البلد\".</string>
     <string name="help_favourites_title">المفضلة</string>
+    <string name="help_favourites">اضغط على القلب في محطة لإضافتها إلى المفضلة. يمكنك ترتيبها، أو عرضها كقائمة أو شبكة، أو وضعها بترتيبك الخاص: اضغط مطولًا على محطة مفضلة، ثم اختر \"إعادة الترتيب\".</string>
     <string name="help_now_playing_title">قيد التشغيل الآن</string>
+    <string name="help_now_playing">اضغط على المشغل في الأسفل لفتح \"قيد التشغيل الآن\". على الشاشات الأكبر يبقى مفتوحًا بجانب القائمة. اضغط على الأغنية لمعرفة ما شغّلته المحطة أيضًا. تحتوي القائمة على تفاصيل المحطة. تواصل المحطة التشغيل والشاشة مطفأة، ويمكنك التحكم بها من الإشعار.</string>
     <string name="help_sleep_timer_title">مؤقت النوم</string>
+    <string name="help_sleep_timer">يوقف زر المؤقت في \"قيد التشغيل الآن\" الراديو بعد مدة محددة، أو في وقت تختاره.</string>
     <string name="help_add_station_title">إضافة محطة</string>
+    <string name="help_add_station">لا تجد محطة؟ اختر \"إضافة محطة\" من القائمة وأدخل عنوان بثها. يمكنك أيضًا أن تطلب من Radio Browser إضافتها، ليتمكن الجميع من العثور عليها.</string>
     <string name="help_more_stations_title">مزيد من المحطات</string>
+    <string name="help_more_stations">فعّل دليل Icecast في \"الإعدادات &#x2066;‹&#x2069; المصادر\" للعثور على مزيد من المحطات عند البحث.</string>
     <string name="help_sound_stops_title">إذا توقف الصوت</string>
+    <string name="help_sound_stops">إذا انقطع الاتصال، يواصل التطبيق محاولة إعادة الاتصال. يحدد \"الإعدادات &#x2066;‹&#x2069; التشغيل\" المدة التي يواصل فيها المحاولة، ومقدار ما يحمّله قبل بدء التشغيل.</string>
     <string name="help_history_title">السجل</string>
+    <string name="help_history">يعرض \"السجل &#x2066;‹&#x2069; الاستماع\" ما استمعت إليه، يومًا بيوم. ويسرد \"السجل &#x2066;‹&#x2069; الأغاني\" الأغاني التي سمعتها، عندما تشاركها المحطة. يمكنك محو السجل أو إيقافه في \"الإعدادات\".</string>
     <string name="help_recording_title">التسجيل</string>
+    <string name="help_recording">اضغط على زر التسجيل في \"قيد التشغيل الآن\" لتسجيل ما هو قيد التشغيل. يواصل التسجيل والشاشة مطفأة. تُحفظ التسجيلات في المجلد Music/RadioHz، حيث يمكن لتطبيقات أخرى تشغيلها، وتُسرد في \"السجل &#x2066;‹&#x2069; التسجيلات\". يمكنك تحديد حد زمني في \"الإعدادات &#x2066;‹&#x2069; خيارات التسجيل\".</string>
     <string name="help_not_recordable_title">محطات لا يمكن تسجيلها</string>
+    <string name="help_not_recordable">يمكن تسجيل معظم المحطات. تستخدم قلة منها صيغة لا يستطيع هذا الجهاز التعامل معها، وتوضح \"قيد التشغيل الآن\" ذلك.</string>
     <string name="help_backup_title">النسخ الاحتياطية</string>
+    <string name="help_backup">يحفظ \"الإعدادات &#x2066;‹&#x2069; تصدير نسخة احتياطية\" مفضلتك والمحطات التي أضفتها ومنبّهاتك وسجلك وإعداداتك في ملف. استخدم \"استيراد نسخة احتياطية\"، على هذا الجهاز أو على جهاز جديد، لاستعادتها. التسجيلات غير مشمولة.</string>
     <string name="help_exit_title">خروج</string>
     <string name="help_exit">يوقف الخروج، في القائمة، الراديو وأي تسجيل، ويغلق التطبيق. إذا غادرت التطبيق بأي طريقة أخرى، يستمر الراديو في العمل.</string>
 
     <string name="about_report_problem">الإبلاغ عن مشكلة</string>
     <string name="about_report_problem_detail">عبر بلاغات GitHub</string>
+    <string name="about_debug_log">سجل تصحيح الأخطاء</string>
+    <string name="about_debug_log_detail">يدوّن ما يفعله التطبيق، على هذا الجهاز فقط، للمساعدة في العثور على مشكلة. إيقافه يحذف ما دُوِّن.</string>
+    <string name="about_save_debug_log">حفظ سجل تصحيح الأخطاء</string>
+    <string name="about_save_action">حفظ</string>
+    <string name="about_debug_log_saved">تم حفظ سجل تصحيح الأخطاء</string>
+    <string name="about_debug_log_not_saved">تعذر حفظ سجل تصحيح الأخطاء. يرجى المحاولة مرة أخرى.</string>
 
     <string name="about_version">الإصدار %1$s</string>
     <string name="about_licence">الترخيص</string>
@@ -248,6 +271,7 @@
     <string name="station_form_website">الموقع الإلكتروني (اختياري)</string>
     <string name="station_form_logo_heading">الشعار (اختياري)</string>
     <string name="station_form_logo">الشعار</string>
+    <string name="station_form_logo_none">يظهر في القوائم وفي \"قيد التشغيل الآن\".</string>
     <string name="station_form_logo_image">صورة من هذا الجهاز</string>
     <string name="station_form_from_device">من هذا الجهاز</string>
     <string name="station_form_from_web">من الويب</string>

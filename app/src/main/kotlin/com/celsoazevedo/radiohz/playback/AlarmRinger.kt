@@ -13,6 +13,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.model.Alarm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -94,8 +95,8 @@ internal class AlarmRinger(private val context: Context, private val listener: L
             .setOnAudioFocusChangeListener(::onFocusChange, handler)
             .build()
 
-    private val noSound = Runnable { startPhone() }
-    private val stuck = Runnable { startPhone() }
+    private val noSound = Runnable { startPhone("no sound from the station in time") }
+    private val stuck = Runnable { startPhone("the station stopped sounding") }
     private val retry = Runnable { tryAgain() }
     private val rise = Runnable { showVolume() }
     private val lookAgain = Runnable { whileSilenced() }
@@ -193,6 +194,7 @@ internal class AlarmRinger(private val context: Context, private val listener: L
             if (!loaded) return@collect
             when (state.status) {
                 PlayerStatus.Playing -> {
+                    if (!sounded || phone != null) DebugLog.add("alarms: the station sounds")
                     sounded = true
                     handler.removeCallbacks(noSound)
                     handler.removeCallbacks(stuck)
@@ -203,12 +205,12 @@ internal class AlarmRinger(private val context: Context, private val listener: L
                 }
                 PlayerStatus.Reconnecting,
                 PlayerStatus.WaitingForNetwork ->
-                    if (!sounded) startPhone()
+                    if (!sounded) startPhone("the player is ${state.status}")
                     else if (!handler.hasCallbacks(stuck)) {
                         handler.postDelayed(stuck, STUCK_FALLBACK_MS)
                     }
                 PlayerStatus.Error -> {
-                    startPhone()
+                    startPhone("the player is ${state.status}")
                     if (!handler.hasCallbacks(retry)) handler.postDelayed(retry, retryMs)
                 }
                 PlayerStatus.Connecting,
@@ -217,9 +219,13 @@ internal class AlarmRinger(private val context: Context, private val listener: L
         }
     }
 
-    /** Rings the phone's alarm sound in the station's place, until its sound comes. */
-    private fun startPhone() {
+    /**
+     * Rings the phone's alarm sound in the station's place, until its sound comes, saying [why] in
+     * the debug log when the station's sound was tried.
+     */
+    private fun startPhone(why: String? = null) {
         if (alarm == null || phone != null) return
+        why?.let { DebugLog.add("alarms: the phone's alarm sound rings: $it") }
         phone = PhoneSound(context)
         showVolume()
         listener.onSound(phone = true)
@@ -265,6 +271,11 @@ internal class AlarmRinger(private val context: Context, private val listener: L
     }
 
     private fun silence(on: Boolean) {
+        if (on != silenced) {
+            DebugLog.add(
+                if (on) "alarms: silenced: another app has the sound" else "alarms: heard again",
+            )
+        }
         silenced = on
         handler.removeCallbacks(lookAgain)
         if (on) {

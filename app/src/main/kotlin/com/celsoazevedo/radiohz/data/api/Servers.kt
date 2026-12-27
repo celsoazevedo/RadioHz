@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.data.api
 
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.db.ReferenceDao
 import com.celsoazevedo.radiohz.data.db.RefreshTimeEntity
 import com.celsoazevedo.radiohz.data.db.ServerEntity
@@ -126,6 +127,7 @@ internal class ServerList(
         if (index < 0) return@withLock
         failed += name
         current = (index + 1) % names.size
+        if (names.size > 1) DebugLog.add("radio-browser: next server ${names[current]}")
     }
 
     /**
@@ -158,9 +160,11 @@ internal class ServerList(
         val found =
             try {
                 withContext(Dispatchers.IO) { findServers(dns) }
-            } catch (_: IOException) {
+            } catch (e: IOException) {
+                DebugLog.add("radio-browser: servers not found: ${failureOf(e)}")
                 return use(listOf(ALL_SERVERS), foundAt = null)
             }
+        DebugLog.add("radio-browser: ${found.size} server(s) found")
         val at = now()
         dao.deleteServers()
         dao.insertServers(found.map(::ServerEntity))

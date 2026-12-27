@@ -30,13 +30,17 @@
     <string name="settings_start_page">Página inicial</string>
     <string name="settings_alarms_note">Quando desativado, os alarmes são mantidos, mas não tocam.</string>
     <string name="settings_alarms_tab">Separador Alarmes</string>
+    <string name="settings_alarms_tab_note">Quando desativado, abra \"Alarmes\" no menu.</string>
     <string name="settings_alarm_defaults">Predefinições de alarme</string>
     <string name="settings_alarm_defaults_summary">Opções iniciais dos novos alarmes</string>
     <string name="settings_start_page_automatic">Automático · %1$s</string>
     <string name="start_page_automatic">Automático</string>
+    <string name="start_page_automatic_detail">\"Favoritos\" se tiver algum; caso contrário, \"Estações\"</string>
     <string name="settings_history">Histórico</string>
+    <string name="settings_history_note">O histórico guardado é mantido durante o tempo escolhido em \"Manter histórico\". Para o eliminar, use \"Eliminar histórico\".</string>
     <string name="settings_keep_history">Manter histórico</string>
     <string name="settings_recording">Gravação</string>
+    <string name="settings_recording_note">As gravações são mantidas durante o tempo escolhido em \"Manter gravações\". Para as eliminar, use \"Eliminar gravações\".</string>
     <string name="settings_recording_options">Opções de gravação</string>
     <string name="settings_continue_after_pause">Continuar após uma pausa</string>
     <string name="settings_continue_after_pause_note">Continua a gravar no mesmo ficheiro após uma pausa ou uma perda prolongada de rede. Se estiver desativado, a gravação termina.</string>
@@ -104,6 +108,7 @@
     <string name="recording_place_usb_drive">Unidade USB</string>
     <string name="recording_place_folder">Escolher uma pasta…</string>
     <string name="settings_folder_refused">Escolha uma pasta neste dispositivo, num cartão SD ou numa unidade USB.</string>
+    <string name="settings_recording_formats_explained">As gravações mantêm o formato de áudio da própria estação sempre que possível. Caso contrário, são convertidas para o formato que escolher abaixo. Para forçar a conversão de todas as gravações, escolha \"Converter sempre\".</string>
     <string name="settings_recording_format">Formato de gravação</string>
     <string name="settings_recording_automatic">Automático</string>
     <string name="settings_recording_automatic_note">Converte só se necessário</string>
@@ -160,25 +165,43 @@
 
     <string name="country_automatic">Automático</string>
     <string name="country_automatic_detail">Do cartão SIM, da rede ou da região do dispositivo</string>
+    <string name="country_explained">Define o país que o separador \"Estações\" mostra primeiro, e a respetiva secção \"Populares\". \"Automático\" obtém-no do SIM, da rede ou da região do dispositivo.</string>
     <string name="country_search">Pesquisar países</string>
     <string name="country_no_match">Nenhum país tem esse nome</string>
 
     <string name="help_stations_title">Encontrar estações</string>
+    <string name="help_stations">O separador \"Estações\" mostra estações populares no seu país e no mundo, estações novas e géneros. A pesquisa encontra uma estação pelo nome, e o botão de filtro restringe-a por país, idioma ou género. Toque numa estação para a reproduzir. Pode mudar o seu país em \"Definições › País\".</string>
     <string name="help_favourites_title">Favoritos</string>
+    <string name="help_favourites">Toque no coração de uma estação para a adicionar aos favoritos. Pode ordená-los, mostrá-los em lista ou em grelha, ou colocá-los pela ordem que quiser: prima sem soltar um favorito e escolha \"Reordenar\".</string>
     <string name="help_now_playing_title">A reproduzir</string>
+    <string name="help_now_playing">Toque no leitor em baixo para abrir \"A reproduzir\". Em ecrãs maiores, fica aberto ao lado da lista. Toque na música para ver o que mais passou na estação. O menu tem os detalhes da estação. A estação continua a tocar com o ecrã desligado e pode controlá-la a partir da notificação.</string>
     <string name="help_sleep_timer_title">Temporizador de suspensão</string>
+    <string name="help_sleep_timer">O botão do temporizador em \"A reproduzir\" desliga a rádio passado um tempo definido ou à hora que escolher.</string>
     <string name="help_add_station_title">Adicionar uma estação</string>
+    <string name="help_add_station">Não encontra uma estação? Escolha \"Adicionar uma estação\" no menu e introduza o endereço da transmissão. Também pode pedir ao Radio Browser que a adicione, para que todos a possam encontrar.</string>
     <string name="help_more_stations_title">Mais estações</string>
+    <string name="help_more_stations">Ative o diretório Icecast em \"Definições › Fontes\" para encontrar mais estações ao pesquisar.</string>
     <string name="help_sound_stops_title">Se o som parar</string>
+    <string name="help_sound_stops">Se a ligação cair, a aplicação continua a tentar religar. \"Definições › Reprodução\" define durante quanto tempo continua a tentar e quanto carrega antes de começar a reproduzir.</string>
     <string name="help_history_title">Histórico</string>
+    <string name="help_history">\"Histórico › Audições\" mostra o que ouviu, dia a dia. \"Histórico › Músicas\" lista as músicas que ouviu, quando a estação as partilha. Pode limpar o histórico ou desativá-lo em \"Definições\".</string>
     <string name="help_recording_title">Gravação</string>
+    <string name="help_recording">Toque no botão de gravar em \"A reproduzir\" para gravar o que está a tocar. A gravação continua com o ecrã desligado. As gravações são guardadas na pasta Music/RadioHz, onde outras aplicações as podem reproduzir, e aparecem em \"Histórico › Gravações\". Pode definir um limite de tempo em \"Definições › Opções de gravação\".</string>
     <string name="help_not_recordable_title">Estações que não podem ser gravadas</string>
+    <string name="help_not_recordable">A maioria das estações pode ser gravada. Algumas usam um formato que este dispositivo não consegue processar, e \"A reproduzir\" indica-o.</string>
     <string name="help_backup_title">Cópias de segurança</string>
+    <string name="help_backup">\"Definições › Exportar cópia de segurança\" guarda num ficheiro os favoritos, as estações que adicionou, os alarmes, o histórico e as definições. Use \"Importar cópia de segurança\", neste dispositivo ou num novo, para os recuperar. As gravações não são incluídas.</string>
     <string name="help_exit_title">Sair</string>
     <string name="help_exit">Sair, no menu, desliga a rádio, termina qualquer gravação e fecha a aplicação. Se sair da aplicação de outra forma, a rádio continua a tocar.</string>
 
     <string name="about_report_problem">Comunicar um problema</string>
     <string name="about_report_problem_detail">Através do GitHub</string>
+    <string name="about_debug_log">Registo de depuração</string>
+    <string name="about_debug_log_detail">Mantém um registo do que a aplicação faz, apenas neste dispositivo, para ajudar a encontrar um problema. Ao desativar, o registo é eliminado.</string>
+    <string name="about_save_debug_log">Guardar registo de depuração</string>
+    <string name="about_save_action">Guardar</string>
+    <string name="about_debug_log_saved">Registo de depuração guardado</string>
+    <string name="about_debug_log_not_saved">Não foi possível guardar o registo de depuração. Tente novamente.</string>
 
     <string name="about_version">Versão %1$s</string>
     <string name="about_licence">Licença</string>
@@ -241,6 +264,7 @@
     <string name="station_form_website">Site (opcional)</string>
     <string name="station_form_logo_heading">Logótipo (opcional)</string>
     <string name="station_form_logo">Logótipo</string>
+    <string name="station_form_logo_none">Apresentado nas listas e em \"A reproduzir\".</string>
     <string name="station_form_logo_image">Imagem deste dispositivo</string>
     <string name="station_form_from_device">Deste dispositivo</string>
     <string name="station_form_from_web">Da web</string>

@@ -31,13 +31,17 @@
     <string name="settings_start_page">דף הפתיחה</string>
     <string name="settings_alarms_note">במצב כבוי, השעונים המעוררים שלך נשמרים אבל לא מצלצלים.</string>
     <string name="settings_alarms_tab">לשונית שעונים מעוררים</string>
+    <string name="settings_alarms_tab_note">במצב כבוי, אפשר לפתוח את \"שעונים מעוררים\" מהתפריט.</string>
     <string name="settings_alarm_defaults">ברירות מחדל לשעון מעורר</string>
     <string name="settings_alarm_defaults_summary">הגדרות התחלתיות לשעונים מעוררים חדשים</string>
     <string name="settings_start_page_automatic">אוטומטי · %1$s</string>
     <string name="start_page_automatic">אוטומטי</string>
+    <string name="start_page_automatic_detail">\"מועדפים\" אם יש לך, אחרת \"תחנות\"</string>
     <string name="settings_history">היסטוריה</string>
+    <string name="settings_history_note">ההיסטוריה השמורה שלך נשמרת למשך הזמן שנבחר ב\"שמירת היסטוריה\". למחיקתה יש להשתמש ב\"מחיקת היסטוריה\".</string>
     <string name="settings_keep_history">שמירת היסטוריה</string>
     <string name="settings_recording">הקלטה</string>
+    <string name="settings_recording_note">ההקלטות שלך נשמרות למשך הזמן שנבחר ב\"שמירת הקלטות\". למחיקתן יש להשתמש ב\"מחיקת הקלטות\".</string>
     <string name="settings_recording_options">אפשרויות הקלטה</string>
     <string name="settings_continue_after_pause">המשך הקלטה לאחר השהיה</string>
     <string name="settings_continue_after_pause_note">ממשיך להקליט לאותו קובץ לאחר השהיה או לאחר אובדן רשת ממושך. כשהאפשרות כבויה, ההקלטה מסתיימת.</string>
@@ -105,6 +109,7 @@
     <string name="recording_place_usb_drive">כונן USB</string>
     <string name="recording_place_folder">בחירת תיקייה…</string>
     <string name="settings_folder_refused">יש לבחור תיקייה במכשיר הזה, בכרטיס SD או בכונן USB.</string>
+    <string name="settings_recording_formats_explained">ההקלטות שומרות את פורמט השמע של התחנה עצמה כשאפשר. אחרת, הן מומרות לפורמט שנבחר להלן. כדי להמיר כל הקלטה, יש לבחור ב\"תמיד להמיר\".</string>
     <string name="settings_recording_format">פורמט הקלטה</string>
     <string name="settings_recording_automatic">אוטומטי</string>
     <string name="settings_recording_automatic_note">ממיר רק בעת הצורך</string>
@@ -161,25 +166,43 @@
 
     <string name="country_automatic">אוטומטי</string>
     <string name="country_automatic_detail">מכרטיס ה-SIM, מהרשת או מאזור המכשיר</string>
+    <string name="country_explained">קובע את המדינה שלשונית \"תחנות\" מציבה ראשונה, ואת הקטע \"פופולרי\" שלה. האפשרות \"אוטומטי\" לוקחת אותה מכרטיס ה-SIM, מהרשת או מאזור המכשיר.</string>
     <string name="country_search">חיפוש מדינות</string>
     <string name="country_no_match">אין מדינה בשם הזה</string>
 
     <string name="help_stations_title">איתור תחנות</string>
+    <string name="help_stations">לשונית \"תחנות\" מציגה תחנות פופולריות במדינה שלך ובעולם, תחנות חדשות וז׳אנרים. החיפוש מוצא תחנה לפי שם, וכפתור הסינון מצמצם לפי מדינה, שפה או ז׳אנר. יש להקיש על תחנה כדי להפעיל אותה. ניתן לשנות את המדינה ב\"הגדרות &#x2066;‹&#x2069; מדינה\".</string>
     <string name="help_favourites_title">מועדפים</string>
+    <string name="help_favourites">יש להקיש על הלב בתחנה כדי להוסיף אותה למועדפים. ניתן למיין אותם, להציג אותם כרשימה או כרשת, או לסדר אותם כרצונך: יש ללחוץ לחיצה ארוכה על מועדף ולבחור \"שינוי הסדר\".</string>
     <string name="help_now_playing_title">מתנגן עכשיו</string>
+    <string name="help_now_playing">יש להקיש על הנגן בתחתית המסך כדי לפתוח את \"מתנגן עכשיו\". במסכים גדולים הוא נשאר פתוח לצד הרשימה. יש להקיש על השיר כדי לראות מה עוד התחנה השמיעה. בתפריט יש את פרטי התחנה. התחנה ממשיכה להתנגן כשהמסך כבוי, וניתן לשלוט בה מההתראה.</string>
     <string name="help_sleep_timer_title">טיימר שינה</string>
+    <string name="help_sleep_timer">כפתור הטיימר ב\"מתנגן עכשיו\" עוצר את הרדיו לאחר זמן מוגדר, או בשעה שנבחרה.</string>
     <string name="help_add_station_title">הוספת תחנה</string>
+    <string name="help_add_station">לא ניתן למצוא תחנה? יש לבחור \"הוספת תחנה\" בתפריט ולהזין את כתובת השידור שלה. ניתן גם לבקש מ-Radio Browser להוסיף אותה, כדי שכולם יוכלו למצוא אותה.</string>
     <string name="help_more_stations_title">תחנות נוספות</string>
+    <string name="help_more_stations">יש להפעיל את ספריית Icecast ב\"הגדרות &#x2066;‹&#x2069; מקורות\" כדי למצוא תחנות נוספות בעת חיפוש.</string>
     <string name="help_sound_stops_title">אם הצליל נפסק</string>
+    <string name="help_sound_stops">אם החיבור מתנתק, האפליקציה ממשיכה לנסות להתחבר מחדש. \"הגדרות &#x2066;‹&#x2069; השמעה\" קובעות כמה זמן היא ממשיכה לנסות, וכמה היא טוענת לפני שההשמעה מתחילה.</string>
     <string name="help_history_title">היסטוריה</string>
+    <string name="help_history">\"היסטוריה &#x2066;‹&#x2069; האזנה\" מציגה למה האזנת, יום אחר יום. \"היסטוריה &#x2066;‹&#x2069; רצועות\" מפרטת את השירים ששמעת, כשהתחנה משתפת אותם. ניתן לנקות את ההיסטוריה או לכבות אותה ב\"הגדרות\".</string>
     <string name="help_recording_title">הקלטה</string>
+    <string name="help_recording">יש להקיש על כפתור ההקלטה ב\"מתנגן עכשיו\" כדי להקליט את מה שמתנגן. ההקלטה נמשכת גם כשהמסך כבוי. ההקלטות נשמרות בתיקייה Music/RadioHz, שבה אפליקציות אחרות יכולות להפעיל אותן, ומופיעות ברשימה \"היסטוריה &#x2066;‹&#x2069; הקלטות\". ניתן להגדיר מגבלת זמן ב\"הגדרות &#x2066;‹&#x2069; אפשרויות הקלטה\".</string>
     <string name="help_not_recordable_title">תחנות שלא ניתן להקליט</string>
+    <string name="help_not_recordable">ניתן להקליט את רוב התחנות. מעטות משתמשות בפורמט שהמכשיר הזה אינו יכול לטפל בו, ו\"מתנגן עכשיו\" מציין זאת.</string>
     <string name="help_backup_title">גיבויים</string>
+    <string name="help_backup">\"הגדרות &#x2066;‹&#x2069; ייצוא גיבוי\" שומר את המועדפים, התחנות שהוספת, השעונים המעוררים, ההיסטוריה וההגדרות שלך בקובץ. יש להשתמש ב\"ייבוא גיבוי\", במכשיר הזה או במכשיר חדש, כדי להחזיר אותם. ההקלטות אינן נכללות.</string>
     <string name="help_exit_title">יציאה</string>
     <string name="help_exit">יציאה, בתפריט, עוצרת את הרדיו ואת כל הקלטה, וסוגרת את האפליקציה. אם יוצאים מהאפליקציה בכל דרך אחרת, הרדיו ממשיך להתנגן.</string>
 
     <string name="about_report_problem">דיווח על בעיה</string>
     <string name="about_report_problem_detail">דרך ה-Issues ב-GitHub</string>
+    <string name="about_debug_log">יומן ניפוי באגים</string>
+    <string name="about_debug_log_detail">שומר תיעוד של פעולות האפליקציה, במכשיר הזה בלבד, כדי לעזור באיתור בעיה. כיבוי האפשרות מוחק אותו.</string>
+    <string name="about_save_debug_log">שמירת יומן ניפוי הבאגים</string>
+    <string name="about_save_action">שמירה</string>
+    <string name="about_debug_log_saved">יומן ניפוי הבאגים נשמר</string>
+    <string name="about_debug_log_not_saved">לא ניתן היה לשמור את יומן ניפוי הבאגים. יש לנסות שוב.</string>
 
     <string name="about_version">גרסה %1$s</string>
     <string name="about_licence">רישיון</string>
@@ -242,6 +265,7 @@
     <string name="station_form_website">אתר (אופציונלי)</string>
     <string name="station_form_logo_heading">לוגו (אופציונלי)</string>
     <string name="station_form_logo">לוגו</string>
+    <string name="station_form_logo_none">מוצג ברשימות וב\"מתנגן עכשיו\".</string>
     <string name="station_form_logo_image">תמונה מהמכשיר הזה</string>
     <string name="station_form_from_device">מהמכשיר הזה</string>
     <string name="station_form_from_web">מהאינטרנט</string>

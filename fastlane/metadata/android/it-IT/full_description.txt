@@ -6,6 +6,7 @@ RadioHz riproduce stazioni radio via internet da radio-browser.info, una directo
 - Registrazione, nel formato proprio della stazione o convertita in un altro formato.
 - Timer.
 - Sveglie per svegliarsi con una stazione.
+- Trasmissione a un Chromecast o a un dispositivo DLNA.
 - Aggiunga le Sue stazioni, salvate sul dispositivo.
 - Stazioni facoltative dalla directory Icecast.
 - Temi colore, chiari e scuri.

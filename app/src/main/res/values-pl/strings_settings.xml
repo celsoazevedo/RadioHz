@@ -30,13 +30,17 @@
     <string name="settings_start_page">Strona startowa</string>
     <string name="settings_alarms_note">Po wyłączeniu alarmy są zachowane, ale nie dzwonią.</string>
     <string name="settings_alarms_tab">Karta Alarmy</string>
+    <string name="settings_alarms_tab_note">Gdy wyłączone, otwórz \"Alarmy\" z menu.</string>
     <string name="settings_alarm_defaults">Ustawienia domyślne alarmu</string>
     <string name="settings_alarm_defaults_summary">Początkowe ustawienia nowych alarmów</string>
     <string name="settings_start_page_automatic">Automatycznie · %1$s</string>
     <string name="start_page_automatic">Automatycznie</string>
+    <string name="start_page_automatic_detail">\"Ulubione\", jeśli je masz, w przeciwnym razie \"Stacje\"</string>
     <string name="settings_history">Historia</string>
+    <string name="settings_history_note">Zapisana historia jest przechowywana przez czas wybrany w \"Przechowuj historię\". Aby ją usunąć, użyj opcji \"Usuń historię\".</string>
     <string name="settings_keep_history">Przechowuj historię</string>
     <string name="settings_recording">Nagrywanie</string>
+    <string name="settings_recording_note">Nagrania są przechowywane przez czas wybrany w \"Przechowuj nagrania\". Aby je usunąć, użyj opcji \"Usuń nagrania\".</string>
     <string name="settings_recording_options">Opcje nagrywania</string>
     <string name="settings_continue_after_pause">Kontynuuj po pauzie</string>
     <string name="settings_continue_after_pause_note">Nagrywa dalej do tego samego pliku po pauzie lub długiej utracie sieci. Gdy wyłączone, nagrywanie się kończy.</string>
@@ -106,6 +110,7 @@
     <string name="recording_place_usb_drive">Dysk USB</string>
     <string name="recording_place_folder">Wybierz folder…</string>
     <string name="settings_folder_refused">Wybierz folder na tym urządzeniu, na karcie SD lub na dysku USB.</string>
+    <string name="settings_recording_formats_explained">Nagrania zachowują w miarę możliwości oryginalny format dźwięku stacji. W przeciwnym razie są konwertowane na format wybrany poniżej. Aby wymusić konwersję każdego nagrania, wybierz \"Zawsze konwertuj\".</string>
     <string name="settings_recording_format">Format nagrań</string>
     <string name="settings_recording_automatic">Automatycznie</string>
     <string name="settings_recording_automatic_note">Konwertuje tylko w razie potrzeby</string>
@@ -162,25 +167,43 @@
 
     <string name="country_automatic">Automatycznie</string>
     <string name="country_automatic_detail">Z karty SIM, sieci lub regionu urządzenia</string>
+    <string name="country_explained">Określa kraj, który karta \"Stacje\" pokazuje jako pierwszy, oraz jej sekcję \"Popularne\". \"Automatycznie\" pobiera go z karty SIM, sieci lub regionu urządzenia.</string>
     <string name="country_search">Szukaj kraju</string>
     <string name="country_no_match">Nie ma kraju o tej nazwie</string>
 
     <string name="help_stations_title">Wyszukiwanie stacji</string>
+    <string name="help_stations">Karta \"Stacje\" pokazuje popularne stacje w Twoim kraju i na świecie, nowe stacje i gatunki. Wyszukiwarka znajduje stację po nazwie, a przycisk filtra zawęża wyniki według kraju, języka lub gatunku. Dotknij stacji, aby ją odtworzyć. Kraj można zmienić w \"Ustawienia › Kraj\".</string>
     <string name="help_favourites_title">Ulubione</string>
+    <string name="help_favourites">Dotknij serca przy stacji, aby dodać ją do ulubionych. Można je sortować, wyświetlać jako listę lub siatkę albo ułożyć we własnej kolejności: przytrzymaj ulubioną stację i wybierz \"Zmień kolejność\".</string>
     <string name="help_now_playing_title">Teraz odtwarzane</string>
+    <string name="help_now_playing">Dotknij odtwarzacza na dole, aby otworzyć \"Teraz odtwarzane\". Na większych ekranach pozostaje on otwarty obok listy. Dotknij utworu, aby zobaczyć, co jeszcze grała stacja. W menu są szczegóły stacji. Stacja gra dalej przy wyłączonym ekranie i można nią sterować z powiadomienia.</string>
     <string name="help_sleep_timer_title">Wyłącznik czasowy</string>
+    <string name="help_sleep_timer">Przycisk wyłącznika czasowego w \"Teraz odtwarzane\" zatrzymuje radio po ustawionym czasie lub o wybranej godzinie.</string>
     <string name="help_add_station_title">Dodawanie stacji</string>
+    <string name="help_add_station">Nie możesz znaleźć stacji? Wybierz \"Dodaj stację\" w menu i wpisz adres jej strumienia. Możesz też poprosić Radio Browser o jej dodanie, aby wszyscy mogli ją znaleźć.</string>
     <string name="help_more_stations_title">Więcej stacji</string>
+    <string name="help_more_stations">Włącz katalog Icecast w \"Ustawienia › Źródła\", aby podczas wyszukiwania znajdować więcej stacji.</string>
     <string name="help_sound_stops_title">Gdy dźwięk ucichnie</string>
+    <string name="help_sound_stops">Jeśli połączenie zostanie przerwane, aplikacja próbuje połączyć się ponownie. W \"Ustawienia › Odtwarzanie\" można ustawić, jak długo ma próbować i ile ma wczytać przed rozpoczęciem odtwarzania.</string>
     <string name="help_history_title">Historia</string>
+    <string name="help_history">\"Historia › Słuchanie\" pokazuje dzień po dniu, czego słuchano. \"Historia › Utwory\" zawiera usłyszane utwory, jeśli stacja je udostępnia. Historię można usunąć lub wyłączyć w \"Ustawienia\".</string>
     <string name="help_recording_title">Nagrywanie</string>
+    <string name="help_recording">Dotknij przycisku nagrywania w \"Teraz odtwarzane\", aby nagrać to, co jest odtwarzane. Nagrywanie trwa przy wyłączonym ekranie. Nagrania są zapisywane w folderze Music/RadioHz, gdzie mogą je odtwarzać inne aplikacje, i są widoczne w \"Historia › Nagrania\". Limit czasu można ustawić w \"Ustawienia › Opcje nagrywania\".</string>
     <string name="help_not_recordable_title">Stacje, których nie można nagrywać</string>
+    <string name="help_not_recordable">Większość stacji można nagrywać. Nieliczne używają formatu, którego to urządzenie nie obsługuje, i \"Teraz odtwarzane\" o tym informuje.</string>
     <string name="help_backup_title">Kopie zapasowe</string>
+    <string name="help_backup">\"Ustawienia › Eksportuj kopię zapasową\" zapisuje w pliku ulubione, dodane stacje, alarmy, historię i ustawienia. Użyj opcji \"Importuj kopię zapasową\" na tym lub nowym urządzeniu, aby je przywrócić. Nagrania nie są uwzględniane.</string>
     <string name="help_exit_title">Zakończ</string>
     <string name="help_exit">Opcja Zakończ w menu zatrzymuje radio i nagrywanie oraz zamyka aplikację. Jeśli opuścisz aplikację w inny sposób, radio gra dalej.</string>
 
     <string name="about_report_problem">Zgłoś problem</string>
     <string name="about_report_problem_detail">Przez zgłoszenia w serwisie GitHub</string>
+    <string name="about_debug_log">Dziennik debugowania</string>
+    <string name="about_debug_log_detail">Zapisuje działania aplikacji tylko na tym urządzeniu, aby pomóc znaleźć problem. Wyłączenie usuwa dziennik.</string>
+    <string name="about_save_debug_log">Zapisz dziennik debugowania</string>
+    <string name="about_save_action">Zapisz</string>
+    <string name="about_debug_log_saved">Zapisano dziennik debugowania</string>
+    <string name="about_debug_log_not_saved">Nie udało się zapisać dziennika debugowania. Prosimy spróbować ponownie.</string>
 
     <string name="about_version">Wersja %1$s</string>
     <string name="about_licence">Licencja</string>
@@ -243,6 +266,7 @@
     <string name="station_form_website">Strona internetowa (opcjonalnie)</string>
     <string name="station_form_logo_heading">Logo (opcjonalnie)</string>
     <string name="station_form_logo">Logo</string>
+    <string name="station_form_logo_none">Wyświetlane na listach i w \"Teraz odtwarzane\".</string>
     <string name="station_form_logo_image">Obraz z tego urządzenia</string>
     <string name="station_form_from_device">Z tego urządzenia</string>
     <string name="station_form_from_web">Z internetu</string>

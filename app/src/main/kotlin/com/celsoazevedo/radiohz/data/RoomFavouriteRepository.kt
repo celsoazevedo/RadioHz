@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.data
 import androidx.room.withTransaction
 import com.celsoazevedo.radiohz.data.api.MAX_IDS_PER_REQUEST
 import com.celsoazevedo.radiohz.data.api.RadioBrowserApi
+import com.celsoazevedo.radiohz.data.api.failureOf
 import com.celsoazevedo.radiohz.data.db.FavouriteEntity
 import com.celsoazevedo.radiohz.data.db.FavouriteRow
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
@@ -100,13 +101,20 @@ internal class RoomFavouriteRepository(
         val references = database.referenceDao()
         val last = references.refreshTime(RECHECK_NAME)
         if (last != null && within(last, now(), RECHECK_INTERVAL)) return
+        val ids = dao.radioBrowserIdsInYourOrder()
+        // In counts only: which stations the user likes stays out of the log.
+        var found = 0
         try {
-            for (batch in dao.radioBrowserIdsInYourOrder().chunked(MAX_IDS_PER_REQUEST)) {
-                database.storeFromRadioBrowser(api.stationsById(batch))
+            for (batch in ids.chunked(MAX_IDS_PER_REQUEST)) {
+                val stations = api.stationsById(batch)
+                database.storeFromRadioBrowser(stations)
+                found += stations.size
             }
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            DebugLog.add("radio-browser: favourites re-check failed: ${failureOf(e)}")
             return
         }
+        DebugLog.add("radio-browser: favourites re-checked, $found of ${ids.size} found")
         references.setRefreshTime(RefreshTimeEntity(RECHECK_NAME, now()))
     }
 

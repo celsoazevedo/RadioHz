@@ -3,6 +3,7 @@
 <resources>
     <string name="recordings_open_files_app">Apra l\'app File e vada a %1$s</string>
     <string name="recordings_empty">Ancora nessuna registrazione</string>
+    <string name="recordings_empty_detail">Per registrare una stazione, la riproduca e prema il pulsante di registrazione nel lettore.</string>
     <string name="recordings_error">Impossibile leggere le registrazioni</string>
 
     <string name="recordings_saved">Salvate</string>

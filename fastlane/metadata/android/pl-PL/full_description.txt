@@ -6,6 +6,7 @@ RadioHz odtwarza internetowe stacje radiowe z radio-browser.info, wolnego katalo
 - Nagrywanie w formacie własnym stacji lub po konwersji na inny format.
 - Minutnik.
 - Alarmy, które budzą przy dźwiękach stacji.
+- Przesyłanie na urządzenie Chromecast lub DLNA.
 - Dodawaj własne stacje, zapisane na urządzeniu.
 - Opcjonalne stacje z katalogu Icecast.
 - Motywy kolorystyczne, jasne i ciemne.

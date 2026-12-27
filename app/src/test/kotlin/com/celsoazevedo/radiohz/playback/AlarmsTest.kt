@@ -17,6 +17,7 @@ import com.celsoazevedo.radiohz.AlarmResetReceiver
 import com.celsoazevedo.radiohz.data.AlarmRepository
 import com.celsoazevedo.radiohz.data.FakeAlarmRepository
 import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import com.celsoazevedo.radiohz.testing.SampleData
 import java.io.File
 import java.io.IOException
@@ -52,6 +53,8 @@ import org.robolectric.shadows.ShadowAlarmManager
 class AlarmsTest {
     @get:Rule
     val codecs: ShadowMediaCodecConfig = ShadowMediaCodecConfig.withAllDefaultSupportedCodecs()
+
+    @get:Rule val log = DebugLogLines()
 
     private val rig = PlayerRig()
     private val station = rig.station("/missing.aac")
@@ -709,6 +712,82 @@ class AlarmsTest {
     }
 
     /** Whoever has no alarm that is on pays nothing at a restart, a new clock or an update. */
+    /**
+     * docs/features/settings-and-menu.md, the debug log: an alarm set for its next time, exactly,
+     * ringing with what stands in the way, its station, snoozed, set for the snooze's end, and
+     * stopped.
+     */
+    @Test
+    fun anAlarmsStepsGoInTheDebugLog() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        log.on()
+        val id = save(alarm(setOf(seven.dayOfWeek)))
+        ringAtSeven()
+        alarms.snooze()
+        ends()
+        now = stored().snoozedUntil!!
+        alarms.ring(null)
+        rings()
+        alarms.stop()
+        ends()
+
+        val at = logTime(seven.atZone(zone).toInstant())
+        val until = logTime(now)
+        val lines = log.lines("alarms: ")
+        listOf(
+                "alarms: next alarm $id at $at, set exactly",
+                "alarms: alarm $id plays ${station.name} (${station.id})",
+                "alarms: alarm $id snoozed until $until",
+                "alarms: next alarm $id at $until, set exactly",
+                "alarms: alarm $id stopped",
+            )
+            .forEach { assertTrue("$it in $lines", it in lines) }
+        assertEquals(2, lines.count { it.startsWith("alarms: ringing alarm $id, in the way: ") })
+    }
+
+    /** Without the exact alarm permission it cannot be set; once its time has passed, missed. */
+    @Test
+    fun anAlarmNotSetOrMissedSaysSoInTheDebugLog() {
+        log.on()
+        val id = save(alarm())
+        now = (seven.atZone(zone).toInstant() + STILL_RINGS).plusSeconds(1)
+
+        process()
+        rig.runUntil { !stored().on }
+
+        val at = logTime(seven.atZone(zone).toInstant())
+        val lines = log.lines("alarms: ")
+        listOf(
+                "alarms: next alarm $id at $at, not set: exact alarms not allowed",
+                "alarms: alarm $id missed, due at $at",
+            )
+            .forEach { assertTrue("$it in $lines", it in lines) }
+    }
+
+    /** The phone's alarm sound says why it rings in the station's place. */
+    @Test
+    fun thePhonesSoundSaysWhyInTheDebugLog() {
+        log.on()
+        save(alarm())
+        ringAtSeven()
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(NO_SOUND_FALLBACK_MS))
+
+        assertTrue(alarms.ringing.value!!.phoneSound)
+        val lines = log.lines("alarms: the phone's alarm sound rings: ")
+        assertEquals(lines.toString(), 1, lines.size)
+    }
+
+    @Test
+    fun whileTheDebugLogIsOffAlarmsLogNothing() {
+        save(alarm())
+        ringAtSeven()
+        alarms.stop()
+        ends()
+
+        assertEquals(emptyList<String>(), log.lines())
+    }
+
     @Test
     fun androidsBroadcastsReachTheAppOnlyWhileAnAlarmIsOn() {
         fun listening() =

@@ -38,6 +38,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.playback.CastSent
 import com.celsoazevedo.radiohz.playback.FakeRadioPlayer.Command
@@ -931,7 +932,15 @@ class CastSheetTest {
         cast.choose(TELEVISION)
         show()
 
-        castingTo("\u2068Television\u2069").onFirst().assertIsDisplayed().performClick()
+        // The label in Arabic, around the name as the app isolates it.
+        val casting =
+            ApplicationProvider.getApplicationContext<Application>()
+                .getString(R.string.cast_button_on, "\u2068Television\u2069")
+        compose
+            .onAllNodesWithContentDescription(casting)
+            .onFirst()
+            .assertIsDisplayed()
+            .performClick()
         compose.waitForIdle()
 
         val sheet = compose.onNode(isDialog()).getBoundsInRoot()

@@ -15,6 +15,7 @@ import com.celsoazevedo.radiohz.playback.PlayerRig
 import com.celsoazevedo.radiohz.playback.audio
 import com.celsoazevedo.radiohz.playback.fixture
 import com.celsoazevedo.radiohz.playback.repeated
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import com.celsoazevedo.radiohz.testing.SampleData
 import java.io.ByteArrayOutputStream
 import java.time.Clock
@@ -44,6 +45,8 @@ import org.junit.runner.RunWith
 class RecoveryTest {
     @get:Rule
     val codecs: ShadowMediaCodecConfig = ShadowMediaCodecConfig.withAllDefaultSupportedCodecs()
+
+    @get:Rule val log = DebugLogLines()
 
     /** The recorder's clock, which a test may move on. */
     private val clock =
@@ -87,6 +90,29 @@ class RecoveryTest {
             recovered.duration,
         )
         assertEquals("a.aac", rig.recordings.fileName(left.id))
+    }
+
+    /** docs/features/settings-and-menu.md, the debug log: a recording recovered after a kill. */
+    @Test
+    fun aRecoveryGoesInTheDebugLog() {
+        log.on()
+        val left = leftInProgress("a.aac", lc.copyOf(lc.size - 5), RecordingFormat.Aac)
+
+        recover()
+
+        assertEquals(
+            listOf("recording: recording ${left.id}, left in progress, recovered"),
+            log.lines("recording: "),
+        )
+    }
+
+    @Test
+    fun whileTheDebugLogIsOffARecoveryLogsNothing() {
+        leftInProgress("a.aac", lc.copyOf(lc.size - 5), RecordingFormat.Aac)
+
+        recover()
+
+        assertEquals(emptyList<String>(), log.lines())
     }
 
     @Test

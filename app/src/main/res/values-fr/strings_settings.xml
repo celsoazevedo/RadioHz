@@ -31,14 +31,18 @@
     <string name="settings_start_page">Page de démarrage</string>
     <string name="settings_alarms_note">Si cette option est désactivée, vos alarmes sont conservées mais ne sonnent pas.</string>
     <string name="settings_alarms_tab">Onglet Alarmes</string>
+    <string name="settings_alarms_tab_note">Si cette option est désactivée, ouvrez \"Alarmes\" depuis le menu.</string>
     <!-- Kept short; it sits among the alarm settings. -->
     <string name="settings_alarm_defaults">Paramètres d\'alarme par défaut</string>
     <string name="settings_alarm_defaults_summary">Les réglages de départ des nouvelles alarmes</string>
     <string name="settings_start_page_automatic">Automatique · %1$s</string>
     <string name="start_page_automatic">Automatique</string>
+    <string name="start_page_automatic_detail">\"Favoris\" si vous en avez, sinon \"Stations\"</string>
     <string name="settings_history">Historique</string>
+    <string name="settings_history_note">Votre historique est conservé pendant la durée choisie dans \"Conserver l\'historique\". Pour le supprimer, utilisez \"Supprimer l\'historique\".</string>
     <string name="settings_keep_history">Conserver l\'historique</string>
     <string name="settings_recording">Enregistrement</string>
+    <string name="settings_recording_note">Vos enregistrements sont conservés pendant la durée choisie dans \"Conserver les enregistrements\". Pour les supprimer, utilisez \"Supprimer les enregistrements\".</string>
     <string name="settings_recording_options">Options d\'enregistrement</string>
     <string name="settings_continue_after_pause">Continuer après une pause</string>
     <string name="settings_continue_after_pause_note">Continue d\'enregistrer dans le même fichier après une pause ou une longue perte de réseau. Si cette option est désactivée, l\'enregistrement se termine.</string>
@@ -106,6 +110,7 @@
     <string name="recording_place_usb_drive">Clé USB</string>
     <string name="recording_place_folder">Choisir un dossier…</string>
     <string name="settings_folder_refused">Choisissez un dossier sur cet appareil, une carte SD ou une clé USB.</string>
+    <string name="settings_recording_formats_explained">Les enregistrements conservent le format audio d\'origine de la station lorsque c\'est possible. Sinon, ils sont convertis dans le format choisi ci-dessous. Pour convertir tous les enregistrements, choisissez \"Toujours convertir\".</string>
     <string name="settings_recording_format">Format d\'enregistrement</string>
     <string name="settings_recording_automatic">Automatique</string>
     <string name="settings_recording_automatic_note">Convertit seulement si nécessaire</string>
@@ -162,25 +167,43 @@
 
     <string name="country_automatic">Automatique</string>
     <string name="country_automatic_detail">D\'après la carte SIM, le réseau ou la région de l\'appareil</string>
+    <string name="country_explained">Définit le pays que l\'onglet \"Stations\" place en premier, ainsi que sa section \"Populaires\". \"Automatique\" le détermine d\'après la carte SIM, le réseau ou la région de l\'appareil.</string>
     <string name="country_search">Rechercher un pays</string>
     <string name="country_no_match">Aucun pays ne porte ce nom</string>
 
     <string name="help_stations_title">Trouver des stations</string>
+    <string name="help_stations">L\'onglet \"Stations\" affiche les stations populaires dans votre pays et dans le monde, les nouvelles stations et les genres. La recherche trouve une station par son nom, et son bouton de filtre la restreint par pays, langue ou genre. Touchez une station pour l\'écouter. Vous pouvez changer de pays dans \"Paramètres › Pays\".</string>
     <string name="help_favourites_title">Favoris</string>
+    <string name="help_favourites">Touchez le cœur d\'une station pour l\'ajouter à vos favoris. Vous pouvez les trier, les afficher en liste ou en grille, ou les placer dans l\'ordre de votre choix\u00A0: maintenez un favori appuyé, puis choisissez \"Réorganiser\".</string>
     <string name="help_now_playing_title">En cours de lecture</string>
+    <string name="help_now_playing">Touchez le lecteur en bas de l\'écran pour ouvrir \"En cours de lecture\". Sur les grands écrans, il reste ouvert à côté de la liste. Touchez le morceau pour voir ce que la station a diffusé d\'autre. Le menu donne les détails de la station. La lecture continue écran éteint, et vous pouvez la contrôler depuis la notification.</string>
     <string name="help_sleep_timer_title">Minuteur de veille</string>
+    <string name="help_sleep_timer">Le bouton du minuteur dans \"En cours de lecture\" arrête la radio après une durée définie, ou à l\'heure de votre choix.</string>
     <string name="help_add_station_title">Ajouter une station</string>
+    <string name="help_add_station">Vous ne trouvez pas une station\u202F? Choisissez \"Ajouter une station\" dans le menu et saisissez l\'adresse de son flux. Vous pouvez aussi demander à Radio Browser de l\'ajouter, afin que tout le monde puisse la trouver.</string>
     <string name="help_more_stations_title">Plus de stations</string>
+    <string name="help_more_stations">Activez le répertoire Icecast dans \"Paramètres › Sources\" pour trouver plus de stations lors de vos recherches.</string>
     <string name="help_sound_stops_title">Si le son s\'arrête</string>
+    <string name="help_sound_stops">Si la connexion est coupée, l\'application continue d\'essayer de se reconnecter. \"Paramètres › Lecture\" définit pendant combien de temps elle essaie et la quantité qu\'elle charge avant de commencer la lecture.</string>
     <string name="help_history_title">Historique</string>
+    <string name="help_history">\"Historique › Écoutes\" affiche ce que vous avez écouté, jour par jour. \"Historique › Morceaux\" liste les morceaux entendus, lorsque la station les communique. Vous pouvez effacer votre historique ou le désactiver dans \"Paramètres\".</string>
     <string name="help_recording_title">Enregistrement</string>
+    <string name="help_recording">Touchez le bouton d\'enregistrement dans \"En cours de lecture\" pour enregistrer ce qui est diffusé. L\'enregistrement continue écran éteint. Les enregistrements sont sauvegardés dans le dossier Music/RadioHz, où d\'autres applications peuvent les lire, et figurent dans \"Historique › Enregistrements\". Vous pouvez définir une durée limite dans \"Paramètres › Options d\'enregistrement\".</string>
     <string name="help_not_recordable_title">Stations impossibles à enregistrer</string>
+    <string name="help_not_recordable">La plupart des stations peuvent être enregistrées. Quelques-unes utilisent un format que cet appareil ne peut pas traiter, et \"En cours de lecture\" l\'indique.</string>
     <string name="help_backup_title">Sauvegardes</string>
+    <string name="help_backup">\"Paramètres › Exporter une sauvegarde\" enregistre dans un fichier vos favoris, les stations que vous avez ajoutées, vos alarmes, votre historique et vos paramètres. Utilisez \"Importer une sauvegarde\", sur cet appareil ou sur un nouveau, pour les restaurer. Les enregistrements ne sont pas inclus.</string>
     <string name="help_exit_title">Quitter</string>
     <string name="help_exit">Quitter, dans le menu, arrête la radio et tout enregistrement, puis ferme l\'application. Si vous quittez l\'application autrement, la lecture continue.</string>
 
     <string name="about_report_problem">Signaler un problème</string>
     <string name="about_report_problem_detail">Via les tickets GitHub</string>
+    <string name="about_debug_log">Journal de débogage</string>
+    <string name="about_debug_log_detail">Conserve une trace de ce que fait l\'application, sur cet appareil uniquement, pour aider à trouver un problème. La désactivation supprime ce journal.</string>
+    <string name="about_save_debug_log">Enregistrer le journal de débogage</string>
+    <string name="about_save_action">Enregistrer</string>
+    <string name="about_debug_log_saved">Journal de débogage enregistré</string>
+    <string name="about_debug_log_not_saved">Impossible d\'enregistrer le journal de débogage. Veuillez réessayer.</string>
 
     <string name="about_version">Version %1$s</string>
     <string name="about_licence">Licence</string>
@@ -243,6 +266,7 @@
     <string name="station_form_website">Site web (facultatif)</string>
     <string name="station_form_logo_heading">Logo (facultatif)</string>
     <string name="station_form_logo">Logo</string>
+    <string name="station_form_logo_none">Affiché dans les listes et dans \"En cours de lecture\".</string>
     <string name="station_form_logo_image">Image de cet appareil</string>
     <string name="station_form_from_device">Depuis cet appareil</string>
     <string name="station_form_from_web">Depuis le web</string>

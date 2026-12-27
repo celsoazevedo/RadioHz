@@ -71,6 +71,13 @@ The one home of the address rule. The app connects only to addresses that are gl
 - The stream and logo clients follow a server's redirect from `https` to `http`; the API client refuses it.
 - Since the app connects to no address on the local network, it has no use for Android 17's local network permission (`ACCESS_LOCAL_NETWORK`) and does not ask for it. A proxy the phone is set to use, given by its numbers on the local network, is still reached (seen on the Android 17 emulator).
 
+### Casting
+
+- [ ] The FOSS version's connection to a Chromecast is TLS whose certificate the device makes itself, so it is not checked against a certificate authority, as Chrome does not check it either. Instead the device proves that it is genuine: it signs the connection's certificate, after a random challenge, with a key whose certificate Google issued to its maker (`CastAuthentication`, the checks of Chromium's `cast_auth_util.cc` and `cast_cert_validator.cc`; a certificate merely out of date is not refused). A device whose proof is wrong is refused; one that gives none, or signs another challenge, is used, and the Cast sheet says that it could not confirm the device is genuine. Google's library, in the Google Play version, checks by itself.
+- [ ] DLNA has no encryption and no login: the app speaks only to addresses on the local network, follows no redirect, takes a device's addresses only on the host that answered, caps and strictly reads everything, and listens on nothing, asking for the device's state instead of being called back.
+- [ ] Through this device, the relay is plain HTTP, as no device accepts a certificate the phone makes itself: it listens only while casting that way, on the phone's local network address alone ([Network](#network)), at random paths of 128 bits, new at each start, and serves nothing but the sound and the station's logo; at most 4 connections asking and 2 playing, each request capped. Someone who can read the network's traffic could listen to the station.
+- [ ] A device is given only stream and logo addresses that are globally routable: radio-browser's stations can be edited by anyone, and the device asks from inside the home network.
+
 ### Untrusted data
 
 - [ ] Every response and every text has a cap ([data.md](data.md#caps-and-time-outs)), enforced while reading, not after. That includes what Media3 reads whole: HLS playlists and keys, and the ID3 tags at the start of a stream or an HLS segment that is not encrypted, which it allocates by the size their headers declare, before they arrive. The body of an error from a stream's server, which Media3 would also read whole, is not read at all ([playback.md](playback.md#network-sources)). MP4 boxes, which Media3 also allocates by their declared size, are the one exception: they have no cap, and a box too large to allocate is a failed connection ([data.md](data.md#caps-and-time-outs)).
@@ -95,7 +102,7 @@ The one home of the address rule. The app connects only to addresses that are gl
 - [ ] The app's PendingIntents are immutable (`PendingIntentRuleTest`). Media3's media button intent, which it gives only to the platform's media session on Android 10 and 11, is mutable so that the system can add the key, and names the playback service.
 - [ ] No WebView.
 - [ ] No FileProvider: recordings are shared by their media store address, backups through the file picker.
-- [ ] Stream addresses are not written to Android's log in release builds (some carry listener IDs). Media3 logs nothing outside debug builds, since its error messages can quote an address or a line of a playlist. The debug log, which the user switches on, may hold them: it is kept in the app's no-backup folder, never in Android's log, and leaves the device only in the file the user saves ([settings-and-menu.md](features/settings-and-menu.md#the-debug-log)).
+- [ ] Stream addresses are not written to Android's log in release builds (some carry listener IDs). Media3 logs nothing outside debug builds, since its error messages can quote an address or a line of a playlist. The debug log, which the user switches on, may hold them: it is kept in the app's no-backup folder, never in Android's log, and leaves the device only in the file the user saves. It never holds what the user searches for or types, the favourites, history or songs themselves, what a backup holds, or a chosen folder's name ([settings-and-menu.md](features/settings-and-menu.md#the-debug-log)).
 
 ### Build
 

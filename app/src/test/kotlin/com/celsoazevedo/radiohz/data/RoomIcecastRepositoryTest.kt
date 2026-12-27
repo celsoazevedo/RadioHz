@@ -7,6 +7,7 @@ import com.celsoazevedo.radiohz.data.model.IcecastStatus
 import com.celsoazevedo.radiohz.data.model.IcecastUpdate
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.testing.DamagedTables
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import com.celsoazevedo.radiohz.testing.backgroundWorkScope
 import com.celsoazevedo.radiohz.testing.stopAndJoin
 import com.celsoazevedo.radiohz.testing.testHttpClientFactory
@@ -31,6 +32,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -42,6 +44,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class RoomIcecastRepositoryTest {
+    @get:Rule val log = DebugLogLines()
+
     private val damaged = DamagedTables()
     private val database = inMemoryDatabase(damaged = damaged)
     private val time = TestTime()
@@ -506,6 +510,45 @@ class RoomIcecastRepositoryTest {
                     it.getInt(0)
                 }
         assertEquals(13_100, matches)
+    }
+
+    /**
+     * docs/features/settings-and-menu.md, the debug log: each update, how it went and the entries
+     * downloaded, and a wait for Wi-Fi.
+     */
+    @Test
+    fun theListsUpdatesGoInTheDebugLogWithCounts() = runTest {
+        log.on()
+        server.enqueue(sample())
+        assertTrue(repository.updateNow())
+        time.advance(Duration.ofMinutes(1))
+        server.enqueue(MockResponse.Builder().code(500).build())
+        assertFalse(repository.updateNow())
+        repeat(2) { takeRequest() }
+        settings.update { it.copy(icecastWifiOnly = true) }
+        unmetered.value = false
+        show()
+        assertNoRequest()
+
+        assertEquals(
+            listOf(
+                "icecast: list downloaded, 13 entries",
+                "icecast: Retry update: Fetched",
+                "icecast: download failed: Status 500",
+                "icecast: Retry update: Failed",
+                "icecast: waiting for Wi-Fi",
+            ),
+            log.lines("icecast: "),
+        )
+    }
+
+    @Test
+    fun whileTheDebugLogIsOffAnUpdateLogsNothing() = runTest {
+        server.enqueue(sample())
+
+        assertTrue(repository.updateNow())
+
+        assertEquals(emptyList<String>(), log.lines())
     }
 
     private fun show(on: RoomIcecastRepository = repository) {

@@ -58,6 +58,7 @@
 
     <string name="alarms_not_allowed">Wecker klingeln erst, wenn Sie sie erlauben.</string>
     <string name="alarms_allow">Erlauben</string>
+    <string name="alarms_do_not_disturb">\"Bitte nicht stören\" schaltet Wecker stumm.</string>
     <string name="alarms_low_volume">Die Weckerlautstärke ist sehr niedrig.</string>
     <string name="alarms_change_volume">Lautstärke ändern</string>
     <string name="alarms_no_notifications">Benachrichtigungen sind deaktiviert, daher können Wecker nicht auf dem Sperrbildschirm angezeigt werden.</string>
@@ -66,9 +67,11 @@
     <string name="alarms_cannot_ring">Ihre Wecker können nicht klingeln</string>
 
     <string name="alarms_allow_title">Wecker erlauben</string>
+    <string name="alarms_allow_text">Ohne diese Berechtigung können Wecker nicht klingeln.\n\nAktivieren Sie auf dem nächsten Bildschirm \"Einstellen von Weckern und Erinnerungen erlauben\".</string>
     <string name="alarms_notifications_title">Benachrichtigungen erlauben</string>
     <string name="alarms_notifications_text">Mit Benachrichtigungen können Sie einen Wecker schlummern lassen oder beenden.</string>
     <string name="alarms_full_screen_title">Wecker auf dem Sperrbildschirm anzeigen</string>
+    <string name="alarms_full_screen_text">Lassen Sie einen Wecker schlummern oder beenden Sie ihn, ohne das Gerät zu entsperren.\n\nAktivieren Sie auf dem nächsten Bildschirm \"Vollbildbenachrichtigungen von dieser App zulassen\".</string>
     <string name="alarms_continue">Weiter</string>
 
     <string name="alarms_trial">Testwecker</string>
@@ -86,5 +89,7 @@
     </plurals>
 
     <string name="help_alarms_title">Wecker</string>
+    <string name="help_alarms">Lassen Sie sich von einem Radiosender wecken. Um einen Wecker hinzuzufügen, wählen Sie \"Wecker\" im Menü oder \"Wecker stellen\" im Menü eines Senders.\n\nWecker verwenden die Weckerlautstärke und klingeln auch bei ausgeschaltetem Bildschirm. Sie beenden die laufende Wiedergabe. Die Aufnahme eines anderen Senders endet, und ihre Datei bleibt erhalten. Wenn der Sender nicht abgespielt wird, ertönt stattdessen der Weckton dieses Geräts.\n\nTesten Sie einen Wecker mit \"Testen\".</string>
     <string name="help_alarms_missed_title">Wenn ein Wecker nicht klingelt</string>
+    <string name="help_alarms_missed">Wecker können nicht klingeln, während das Gerät ausgeschaltet ist, oder nach \"Beenden erzwingen\", bis Sie RadioHz wieder öffnen. Nach einem Neustart verwenden Wecker den Weckton dieses Geräts, bis Sie es entsperren.\n\nManche Geräte beenden Apps, um Strom zu sparen. Wenn Wecker zu spät oder gar nicht klingeln, suchen Sie RadioHz in den Einstellungen des Geräts:\n\nSamsung: Fügen Sie die App unter \"Akku\" zu \"Nie schlafende Apps\" hinzu.\n\nXiaomi: Aktivieren Sie unter \"Apps\" den \"Autostart\" und stellen Sie \"Akkusparmodus\" auf \"Keine Beschränkungen\".\n\nHuawei: Verwalten Sie die App unter \"Akku\", \"App-Start\" manuell und aktivieren Sie alle drei Schalter.\n\nOnePlus und Oppo: Erlauben Sie unter \"Akku\" den automatischen Start und die Hintergrundaktivität.</string>
 </resources>

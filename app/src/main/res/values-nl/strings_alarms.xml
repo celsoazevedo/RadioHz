@@ -58,6 +58,7 @@
 
     <string name="alarms_not_allowed">Wekkers gaan pas af als u ze toestaat.</string>
     <string name="alarms_allow">Toestaan</string>
+    <string name="alarms_do_not_disturb">\"Niet storen\" dempt de wekkers.</string>
     <string name="alarms_low_volume">Het wekkervolume is erg laag.</string>
     <string name="alarms_change_volume">Volume wijzigen</string>
     <string name="alarms_no_notifications">Meldingen staan uit, dus wekkers kunnen niet op het vergrendelscherm verschijnen.</string>
@@ -66,9 +67,11 @@
     <string name="alarms_cannot_ring">Uw wekkers kunnen niet afgaan</string>
 
     <string name="alarms_allow_title">Wekkers toestaan</string>
+    <string name="alarms_allow_text">Zonder deze toestemming kunnen wekkers niet afgaan.\n\nZet op het volgende scherm \"Instellen van wekkers en herinneringen toestaan\" aan.</string>
     <string name="alarms_notifications_title">Meldingen toestaan</string>
     <string name="alarms_notifications_text">Met meldingen kunt u een wekker snoozen of stoppen.</string>
     <string name="alarms_full_screen_title">Wekkers op het vergrendelscherm weergeven</string>
+    <string name="alarms_full_screen_text">Snooze of stop een wekker zonder te ontgrendelen.\n\nZet op het volgende scherm \"Meldingen op volledig scherm van deze app toestaan\" aan.</string>
     <string name="alarms_continue">Doorgaan</string>
 
     <string name="alarms_trial">Testwekker</string>
@@ -86,5 +89,7 @@
     </plurals>
 
     <string name="help_alarms_title">Wekkers</string>
+    <string name="help_alarms">Word wakker met een radiozender. Als u een wekker wilt toevoegen, kiest u \"Wekkers\" in het menu, of \"Wekker instellen\" in het menu van een zender.\n\nWekkers gebruiken het wekkervolume en gaan ook af als het scherm uit is. Ze stoppen wat er speelt. Een opname van een andere zender eindigt en het bestand wordt bewaard. Als de zender niet speelt, klinkt in plaats daarvan het wekkergeluid van dit apparaat.\n\nGebruik \"Uitproberen\" om een wekker te testen.</string>
     <string name="help_alarms_missed_title">Als een wekker niet afgaat</string>
+    <string name="help_alarms_missed">Wekkers kunnen niet afgaan als het apparaat uitstaat, of na \"Gedwongen stoppen\" totdat u RadioHz weer opent. Na een herstart gebruiken wekkers het wekkergeluid van dit apparaat totdat u het ontgrendelt.\n\nSommige apparaten stoppen apps om energie te besparen. Als wekkers te laat of niet afgaan, zoek dan RadioHz in de instellingen van het apparaat:\n\nSamsung: voeg de app bij \"Batterij\" toe aan \"Apps die nooit in slaapstand gaan\".\n\nXiaomi: zet bij \"Apps\" \"Automatisch starten\" aan en stel \"Batterijbesparing\" in op \"Geen beperkingen\".\n\nHuawei: beheer de app bij \"Batterij\", \"Apps starten\" handmatig en zet alle drie de schakelaars aan.\n\nOnePlus en Oppo: sta bij \"Batterij\" automatisch starten en activiteit op de achtergrond toe.</string>
 </resources>

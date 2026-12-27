@@ -66,6 +66,7 @@
 
     <string name="alarms_not_allowed">لا يمكن للمنبّهات أن ترنّ إلى أن تسمح بها.</string>
     <string name="alarms_allow">السماح</string>
+    <string name="alarms_do_not_disturb">وضع \"عدم الإزعاج\" يكتم المنبّهات.</string>
     <string name="alarms_low_volume">مستوى صوت المنبّه منخفض جدًا.</string>
     <string name="alarms_change_volume">تغيير مستوى الصوت</string>
     <string name="alarms_no_notifications">الإشعارات متوقفة، لذلك لا يمكن للمنبّهات أن تظهر على شاشة القفل.</string>
@@ -74,9 +75,11 @@
     <string name="alarms_cannot_ring">لا يمكن لمنبّهاتك أن ترنّ</string>
 
     <string name="alarms_allow_title">السماح بالمنبّهات</string>
+    <string name="alarms_allow_text">بدون هذا، لا يمكن للمنبّهات أن ترنّ.\n\nفي الشاشة التالية، فعّل \"السماح بضبط المنبّهات والتذكيرات\".</string>
     <string name="alarms_notifications_title">السماح بالإشعارات</string>
     <string name="alarms_notifications_text">تتيح لك الإشعارات تأجيل المنبّه بغفوة أو إيقافه.</string>
     <string name="alarms_full_screen_title">عرض المنبّهات على شاشة القفل</string>
+    <string name="alarms_full_screen_text">أجّل المنبّه بغفوة أو أوقفه دون فتح القفل.\n\nفي الشاشة التالية، فعّل \"السماح بعرض الإشعارات بملء الشاشة من هذا التطبيق\".</string>
     <string name="alarms_continue">متابعة</string>
 
     <string name="alarms_trial">منبّه تجريبي</string>
@@ -98,5 +101,7 @@
     </plurals>
 
     <string name="help_alarms_title">المنبّهات</string>
+    <string name="help_alarms">استيقظ على صوت محطة راديو. لإضافة منبّه، اختر \"المنبّهات\" في القائمة، أو \"ضبط منبّه\" في قائمة إحدى المحطات.\n\nتستخدم المنبّهات مستوى صوت المنبّه وترنّ حتى والشاشة مطفأة. وتوقف ما هو قيد التشغيل. ينتهي تسجيل أي محطة أخرى، ويُحتفظ بملفه. إذا لم تعمل المحطة، يرنّ صوت المنبّه في هذا الجهاز بدلًا منها.\n\nاستخدم \"تجربة\" لاختبار المنبّه.</string>
     <string name="help_alarms_missed_title">إذا لم يرنّ المنبّه</string>
+    <string name="help_alarms_missed">لا يمكن للمنبّهات أن ترنّ والجهاز مطفأ، أو بعد \"فرض الإيقاف\" إلى أن تفتح RadioHz مرة أخرى. بعد إعادة التشغيل، تستخدم المنبّهات صوت المنبّه في هذا الجهاز إلى أن تفتح قفله.\n\nتوقف بعض الأجهزة التطبيقات لتوفير الطاقة. إذا تأخرت المنبّهات أو لم ترنّ، فابحث عن RadioHz في إعدادات الجهاز:\n\n&#x2066;Samsung&#x2069;: في \"البطارية\"، أضفه إلى \"التطبيقات التي لا تدخل في وضع السكون مطلقًا\".\n\n&#x2066;Xiaomi&#x2069;: في \"التطبيقات\"، فعّل \"التشغيل التلقائي\"، واضبط \"موفر البطارية\" على \"بلا قيود\".\n\n&#x2066;Huawei&#x2069;: في \"البطارية\"، ثم \"تشغيل التطبيقات\"، أدره يدويًا وفعّل المفاتيح الثلاثة كلها.\n\n&#x2066;OnePlus&#x2069; وOppo: في \"البطارية\"، اسمح بالتشغيل التلقائي والنشاط في الخلفية.</string>
 </resources>

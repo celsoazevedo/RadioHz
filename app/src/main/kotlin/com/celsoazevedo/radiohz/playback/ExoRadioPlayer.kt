@@ -762,6 +762,14 @@ internal class ExoRadioPlayer(
     override fun stopRecording() = recorder.stop()
 
     override fun setSleepTimer(duration: Duration?, countsThroughPauses: Boolean) {
+        when {
+            duration != null ->
+                DebugLog.add(
+                    "sleep timer: set for $duration" +
+                        if (countsThroughPauses) ", counting through pauses" else "",
+                )
+            sleepSet -> DebugLog.add("sleep timer: cleared")
+        }
         sleepEnd.cancel()
         sleepSet = duration != null
         sleepThroughPauses = countsThroughPauses
@@ -778,6 +786,7 @@ internal class ExoRadioPlayer(
             )
         if (sleepCounting) sleepEndsAtMs = clock.elapsedRealtime() + leftMs
         else sleepHeldMs = leftMs
+        DebugLog.add("sleep timer: extended by $time, ${(leftMs / 1000).seconds} left")
         // Its end is set again from the new time left as the state is published, and its tick
         // again from the new part of a second.
         secondTick.cancel()
@@ -2000,8 +2009,11 @@ internal class ExoRadioPlayer(
         sleepCounting = false
         sleepEnd.cancel()
         if (mutableWantsToPlay.value) {
+            DebugLog.add("sleep timer: ended, stopping playback and any recording")
             recorder.stop()
             pause()
+        } else {
+            DebugLog.add("sleep timer: ended, nothing playing")
         }
     }
 

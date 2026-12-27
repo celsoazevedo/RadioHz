@@ -96,6 +96,34 @@ class DebugLogTest {
         assertFalse(trimmed.exists())
     }
 
+    /**
+     * A process an alarm starts rings before the settings are read: with the file there, as it is
+     * only while the switch is on, the log goes on at once, and keeps what follows.
+     */
+    @Test
+    fun resumeGoesOnAtOnceWhenTheFileIsThere() {
+        file.writeText("2026-12-27 10:00:00.000 before the restart\n")
+
+        DebugLog.resume(file)
+        DebugLog.add("alarms: ringing alarm 1")
+
+        val lines = kept()
+        assertTrue(DebugLog.on.value)
+        assertEquals("2026-12-27 10:00:00.000 before the restart", lines[0])
+        assertTrue(lines[1], lines[1].matches(Regex("""$TIME debug log on, process \d+""")))
+        assertTrue(lines[2], lines[2].endsWith(" alarms: ringing alarm 1"))
+    }
+
+    @Test
+    fun resumeWithoutTheFileStaysOff() {
+        DebugLog.resume(file)
+        DebugLog.add("alarms: ringing alarm 1")
+
+        assertFalse(DebugLog.on.value)
+        assertEquals(listOf(""), kept())
+        assertFalse(file.exists())
+    }
+
     /** Past its cap, the oldest half of the file goes, from the start of a line. */
     @Test
     fun pastItsCapTheOldestHalfGoes() {

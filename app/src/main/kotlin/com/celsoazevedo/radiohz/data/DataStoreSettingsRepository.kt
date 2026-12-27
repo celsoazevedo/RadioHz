@@ -40,6 +40,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * The settings as stored (docs/settings.md, storage keys): each value under its key, null when it
@@ -248,8 +251,10 @@ internal class DataStoreSettingsRepository(
 
     override suspend fun update(transform: (Settings) -> Settings) {
         store.edit { preferences ->
-            val updated = transform(preferences.stored().toSettings(wallpaperAvailable))
+            val current = preferences.stored().toSettings(wallpaperAvailable)
+            val updated = transform(current)
             preferences.write(updated.toStored())
+            if (DebugLog.on.value) logChanges(current.toStored(), updated.toStored())
         }
     }
 
@@ -412,6 +417,23 @@ internal class DataStoreSettingsRepository(
         val PENDING_MESSAGES = stringSetPreferencesKey(PENDING_MESSAGES_KEY)
         val DEBUG_LOG = booleanPreferencesKey("debug_log")
     }
+}
+
+/**
+ * Says in the debug log which settings changed from [before] to [after], each by its storage key
+ * and its new value, "none" for one not stored; for the recordings' folder only that it changed, as
+ * its address holds the folder's name.
+ */
+private fun logChanges(before: StoredSettings, after: StoredSettings) {
+    val was = Json.encodeToJsonElement(StoredSettings.serializer(), before).jsonObject
+    val now = Json.encodeToJsonElement(StoredSettings.serializer(), after).jsonObject
+    val changed = (was.keys + now.keys).filter { was[it] != now[it] }
+    if (changed.isEmpty()) return
+    val values = changed.joinToString { key ->
+        if (key == "recording_folder") "$key changed"
+        else "$key = ${now[key]?.jsonPrimitive?.content ?: "none"}"
+    }
+    DebugLog.add("settings: $values")
 }
 
 /** A value's stored string, both ways. The strings never change when code is renamed. */

@@ -30,6 +30,7 @@ import com.celsoazevedo.radiohz.data.model.RecordingPlace
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.StartPage
 import com.celsoazevedo.radiohz.data.model.Theme
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +53,8 @@ import org.robolectric.Shadows.shadowOf
 class DataStoreSettingsRepositoryTest {
     @get:Rule val folder = TemporaryFolder()
 
+    @get:Rule val log = DebugLogLines()
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val store: DataStore<Preferences> by lazy {
         PreferenceDataStoreFactory.create(scope = scope) {
@@ -64,6 +67,38 @@ class DataStoreSettingsRepositoryTest {
         DataStoreSettingsRepository(store, wallpaperAvailable) { automatic }
 
     @After fun close() = scope.cancel()
+
+    /**
+     * docs/features/settings-and-menu.md, the debug log: each change of a setting, by its storage
+     * key and new value; for the recordings' folder only that it changed, as its address holds the
+     * folder's name.
+     */
+    @Test
+    fun aChangeGoesInTheDebugLogByKeyAndValue() = runTest {
+        log.on()
+        val repository = repository()
+
+        repository.update { it.copy(theme = Theme.Pink) }
+        repository.update { it }
+        repository.update {
+            it.copy(recordingPlace = RecordingPlace.Folder, recordingFolder = TREE)
+        }
+
+        assertEquals(
+            listOf(
+                "settings: theme = pink",
+                "settings: recording_place = folder, recording_folder changed",
+            ),
+            log.lines("settings: "),
+        )
+    }
+
+    @Test
+    fun whileTheDebugLogIsOffAChangeLogsNothing() = runTest {
+        repository().update { it.copy(theme = Theme.Pink) }
+
+        assertEquals(emptyList<String>(), log.lines())
+    }
 
     @Test
     fun aSettingNotStoredHasItsDefault() = runTest {

@@ -6,6 +6,7 @@ RadioHz speelt internetradiozenders af van radio-browser.info, een vrije directo
 - Opnemen, in het eigen formaat van de zender of geconverteerd naar een ander formaat.
 - Timer.
 - Wekkers die u wekken met een zender.
+- Casten naar een Chromecast of een DLNA-apparaat.
 - Voeg uw eigen zenders toe, bewaard op het apparaat.
 - Optionele zenders uit de Icecast-directory.
 - Kleurthema's, licht en donker.

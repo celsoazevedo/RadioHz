@@ -13,6 +13,7 @@ import com.celsoazevedo.radiohz.data.savedResponse
 import com.celsoazevedo.radiohz.data.stationsJson
 import com.celsoazevedo.radiohz.data.testStationId
 import com.celsoazevedo.radiohz.data.validation.TooLargeException
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import com.celsoazevedo.radiohz.testing.TEST_USER_AGENT
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
@@ -37,6 +38,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -47,6 +49,8 @@ import org.junit.runner.RunWith
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class RadioBrowserApiTest {
+    @get:Rule val log = DebugLogLines()
+
     private val database = inMemoryDatabase()
     private val time = TestTime()
     private val server = ApiTestServer()
@@ -637,6 +641,48 @@ class RadioBrowserApiTest {
         requests.awaitAll()
 
         assertEquals(4, started.get())
+    }
+
+    // The debug log.
+
+    /**
+     * docs/features/settings-and-menu.md, the debug log: the kind of request, the server, why it
+     * failed and the switch to the next server; never what was searched for.
+     */
+    @Test
+    fun aFailedRequestGoesInTheDebugLogWithoutTheSearch() = runTest {
+        log.on()
+        val api = server.api(database, time, names = listOf(DE1, DE2))
+        server.enqueue("", code = 500, contentType = "text/plain")
+        server.enqueue("", code = 400, contentType = "text/plain")
+
+        assertFailsWith<RefusedRequestException> {
+            api.listPage(ListKey.Search(text = "harbour jazz"), 0)
+        }
+        online = false
+        assertFailsWith<OfflineException> { this@RadioBrowserApiTest.api.countries() }
+
+        assertEquals(
+            listOf(
+                "radio-browser: 2 server(s) found",
+                "radio-browser: list search failed at $DE1: Status 500",
+                "radio-browser: next server $DE2",
+                "radio-browser: list search refused by $DE2: Status 400",
+                "radio-browser: countries not sent: offline",
+            ),
+            log.lines("radio-browser: "),
+        )
+    }
+
+    @Test
+    fun whileTheDebugLogIsOffAFailedRequestLogsNothing() = runTest {
+        val api = server.api(database, time, names = listOf(DE1, DE2))
+        server.enqueue("", code = 500, contentType = "text/plain")
+        server.enqueue("", code = 500, contentType = "text/plain")
+
+        assertFailsWith<BadResponseException> { api.listPage(ListKey.PopularWorldwide, 0) }
+
+        assertEquals(emptyList<String>(), log.lines())
     }
 
     private fun json(body: String) =

@@ -127,7 +127,7 @@ class AboutDebugLogTest {
         assertEquals("text/plain", picker.intent.type)
         // The test clock is at SampleData.NOW, 6 December 2026.
         assertEquals(
-            "RadioHz-debug-log-2026-12-06.txt",
+            "RadioHz-log-2026-12-06.txt",
             picker.intent.getStringExtra(Intent.EXTRA_TITLE),
         )
         answer(LOG)
@@ -180,6 +180,6 @@ class AboutDebugLogTest {
     }
 
     private companion object {
-        const val LOG = "content://documents/RadioHz-debug-log-2026-12-06.txt"
+        const val LOG = "content://documents/RadioHz-log-2026-12-06.txt"
     }
 }

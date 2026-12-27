@@ -56,6 +56,7 @@
 
     <string name="alarms_not_allowed">Alarm tidak dapat berdering sebelum Anda mengizinkannya.</string>
     <string name="alarms_allow">Izinkan</string>
+    <string name="alarms_do_not_disturb">\"Jangan Ganggu\" membisukan alarm.</string>
     <string name="alarms_low_volume">Volume alarm sangat rendah.</string>
     <string name="alarms_change_volume">Ubah volume</string>
     <string name="alarms_no_notifications">Notifikasi nonaktif, sehingga alarm tidak dapat tampil di layar kunci.</string>
@@ -64,9 +65,11 @@
     <string name="alarms_cannot_ring">Alarm Anda tidak dapat berdering</string>
 
     <string name="alarms_allow_title">Izinkan alarm</string>
+    <string name="alarms_allow_text">Tanpa izin ini, alarm tidak dapat berdering.\n\nDi layar berikutnya, aktifkan \"Izinkan penyetelan alarm dan pengingat\".</string>
     <string name="alarms_notifications_title">Izinkan notifikasi</string>
     <string name="alarms_notifications_text">Dengan notifikasi, Anda dapat menunda atau menghentikan alarm.</string>
     <string name="alarms_full_screen_title">Tampilkan alarm di layar kunci</string>
+    <string name="alarms_full_screen_text">Tunda atau hentikan alarm tanpa membuka kunci.\n\nDi layar berikutnya, aktifkan \"Izinkan notifikasi layar penuh dari aplikasi ini\".</string>
     <string name="alarms_continue">Lanjutkan</string>
 
     <string name="alarms_trial">Alarm uji coba</string>
@@ -83,5 +86,7 @@
     </plurals>
 
     <string name="help_alarms_title">Alarm</string>
+    <string name="help_alarms">Bangun dengan stasiun radio. Untuk menambahkan alarm, pilih \"Alarm\" di menu, atau \"Setel alarm\" di menu stasiun.\n\nAlarm menggunakan volume alarm dan berdering saat layar mati. Alarm menghentikan apa yang sedang diputar. Perekaman stasiun lain berakhir, dan filenya disimpan. Jika stasiun tidak dapat diputar, suara alarm perangkat ini yang berdering.\n\nGunakan \"Coba\" untuk menguji alarm.</string>
     <string name="help_alarms_missed_title">Jika alarm tidak berdering</string>
+    <string name="help_alarms_missed">Alarm tidak dapat berdering saat perangkat mati, atau setelah \"Paksa berhenti\" sampai Anda membuka RadioHz lagi. Setelah dimulai ulang, alarm menggunakan suara alarm perangkat ini sampai Anda membuka kuncinya.\n\nBeberapa perangkat menghentikan aplikasi untuk menghemat daya. Jika alarm terlambat atau tidak berdering, temukan RadioHz di setelan perangkat:\n\nSamsung: di \"Baterai\", tambahkan ke \"Aplikasi yang tidak pernah tidur\".\n\nXiaomi: di \"Aplikasi\", aktifkan \"Mulai otomatis\", dan setel \"Penghemat baterai\" ke \"Tidak ada pembatasan\".\n\nHuawei: di \"Baterai\", \"Peluncuran aplikasi\", kelola secara manual dan aktifkan ketiga tombol.\n\nOnePlus dan Oppo: di \"Baterai\", izinkan peluncuran otomatis dan aktivitas latar belakang.</string>
 </resources>

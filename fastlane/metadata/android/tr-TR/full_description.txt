@@ -6,6 +6,7 @@ RadioHz, dünyanın dört bir yanındaki istasyonların özgür dizini olan radi
 - Kayıt, istasyonun kendi biçiminde veya başka bir biçime dönüştürülerek.
 - Zamanlayıcı.
 - Sizi bir istasyonla uyandıran alarmlar.
+- Chromecast veya DLNA cihazına yayınlama.
 - Kendi istasyonlarınızı ekleyin, cihazda saklanır.
 - Icecast dizininden isteğe bağlı istasyonlar.
 - Renk temaları, açık ve koyu.

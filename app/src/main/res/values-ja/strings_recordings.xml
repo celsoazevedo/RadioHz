@@ -2,6 +2,7 @@
 <resources>
     <string name="recordings_open_files_app">ファイルアプリで %1$s を開いてください</string>
     <string name="recordings_empty">録音はまだありません</string>
+    <string name="recordings_empty_detail">放送局を録音するには、再生してからプレーヤーの録音ボタンをタップしてください。</string>
     <string name="recordings_error">録音を読み込めませんでした</string>
 
     <string name="recordings_saved">保存済み</string>

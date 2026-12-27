@@ -30,13 +30,17 @@
     <string name="settings_start_page">起始頁面</string>
     <string name="settings_alarms_note">關閉後，您的鬧鐘會保留，但不會響鈴。</string>
     <string name="settings_alarms_tab">「鬧鐘」分頁</string>
+    <string name="settings_alarms_tab_note">關閉後，請從選單開啟\"鬧鐘\"。</string>
     <string name="settings_alarm_defaults">鬧鐘預設設定</string>
     <string name="settings_alarm_defaults_summary">新鬧鐘的初始設定</string>
     <string name="settings_start_page_automatic">自動 · %1$s</string>
     <string name="start_page_automatic">自動</string>
+    <string name="start_page_automatic_detail">若有我的最愛則顯示\"我的最愛\"，否則顯示\"電台\"</string>
     <string name="settings_history">歷史記錄</string>
+    <string name="settings_history_note">您已儲存的記錄會依\"歷史記錄保留期間\"所選的時間保留。如需刪除，請使用\"刪除歷史記錄\"。</string>
     <string name="settings_keep_history">歷史記錄保留期間</string>
     <string name="settings_recording">錄音</string>
+    <string name="settings_recording_note">您的錄音會依\"錄音保留期間\"所選的時間保留。如需刪除，請使用\"刪除錄音\"。</string>
     <string name="settings_recording_options">錄音選項</string>
     <string name="settings_continue_after_pause">暫停後繼續</string>
     <string name="settings_continue_after_pause_note">暫停或網路長時間中斷後，繼續錄製到同一個檔案。關閉時，錄音會就此結束。</string>
@@ -100,6 +104,7 @@
     <string name="recording_place_usb_drive">USB 隨身碟</string>
     <string name="recording_place_folder">選擇資料夾…</string>
     <string name="settings_folder_refused">請選擇此裝置、SD 卡或 USB 隨身碟上的資料夾。</string>
+    <string name="settings_recording_formats_explained">錄音會盡可能保留電台原本的音訊格式。否則會轉換為您在下方選擇的格式。若要強制轉換每段錄音，請選擇\"一律轉換\"。</string>
     <string name="settings_recording_format">錄音格式</string>
     <string name="settings_recording_automatic">自動</string>
     <string name="settings_recording_automatic_note">僅在需要時轉換</string>
@@ -156,25 +161,43 @@
 
     <string name="country_automatic">自動</string>
     <string name="country_automatic_detail">依據 SIM 卡、網路或裝置的地區</string>
+    <string name="country_explained">設定\"電台\"分頁優先顯示的國家/地區，以及該國家/地區的\"熱門電台\"區段。\"自動\"會依據 SIM 卡、網路或裝置的地區決定。</string>
     <string name="country_search">搜尋國家/地區</string>
     <string name="country_no_match">找不到這個名稱的國家/地區</string>
 
     <string name="help_stations_title">尋找電台</string>
+    <string name="help_stations">\"電台\"分頁會顯示您所在國家/地區及全球的熱門電台、新電台和類型。搜尋可依名稱尋找電台，篩選按鈕可依國家/地區、語言或類型縮小範圍。輕觸電台即可播放。您可以在\"設定 › 國家/地區\"變更國家/地區。</string>
     <string name="help_favourites_title">我的最愛</string>
+    <string name="help_favourites">輕觸電台上的愛心，即可加入我的最愛。您可以排序、以清單或格狀顯示，或依自己的順序排列：按住某個我的最愛，然後選擇\"重新排序\"。</string>
     <string name="help_now_playing_title">現正播放</string>
+    <string name="help_now_playing">輕觸底部的播放器即可開啟\"現正播放\"。在較大的螢幕上，它會保持開啟並顯示在清單旁。輕觸歌曲可查看電台還播放過什麼。選單中有電台的詳細資料。螢幕關閉時電台仍會繼續播放，您也可以從通知控制。</string>
     <string name="help_sleep_timer_title">睡眠定時器</string>
+    <string name="help_sleep_timer">\"現正播放\"中的定時器按鈕，會在設定的時間後或您選擇的時間停止廣播。</string>
     <string name="help_add_station_title">新增電台</string>
+    <string name="help_add_station">找不到電台？請在選單中選擇\"新增電台\"，並輸入其串流網址。您也可以請 Radio Browser 加入該電台，讓所有人都能找到。</string>
     <string name="help_more_stations_title">更多電台</string>
+    <string name="help_more_stations">在\"設定 › 來源\"開啟 Icecast 目錄，即可在搜尋時找到更多電台。</string>
     <string name="help_sound_stops_title">聲音中斷時</string>
+    <string name="help_sound_stops">若連線中斷，應用程式會持續嘗試重新連線。\"設定 › 播放\"可設定持續嘗試的時間，以及開始播放前載入的量。</string>
     <string name="help_history_title">歷史記錄</string>
+    <string name="help_history">\"歷史記錄 › 收聽記錄\"會逐日顯示您收聽過的內容。\"歷史記錄 › 曲目\"會列出您聽過的歌曲（當電台提供時）。您可以在\"設定\"清除歷史記錄或將其關閉。</string>
     <string name="help_recording_title">錄音</string>
+    <string name="help_recording">輕觸\"現正播放\"中的錄音按鈕，即可錄製正在播放的內容。螢幕關閉時仍會繼續錄製。錄音會儲存在 Music/RadioHz 資料夾，其他應用程式可播放，並列在\"歷史記錄 › 錄音\"中。您可以在\"設定 › 錄音選項\"設定時間上限。</string>
     <string name="help_not_recordable_title">無法錄音的電台</string>
+    <string name="help_not_recordable">大多數電台都可以錄音。少數電台使用此裝置無法處理的格式，\"現正播放\"會說明。</string>
     <string name="help_backup_title">備份</string>
+    <string name="help_backup">\"設定 › 匯出備份\"會將我的最愛、您新增的電台、鬧鐘、歷史記錄和設定儲存到檔案。使用\"匯入備份\"，即可在此裝置或新裝置上還原。錄音不包含在內。</string>
     <string name="help_exit_title">結束</string>
     <string name="help_exit">選單中的「結束」會停止廣播和任何錄音，並關閉應用程式。若以其他方式離開應用程式，廣播會繼續播放。</string>
 
     <string name="about_report_problem">回報問題</string>
     <string name="about_report_problem_detail">透過 GitHub Issues</string>
+    <string name="about_debug_log">偵錯記錄</string>
+    <string name="about_debug_log_detail">記錄應用程式的運作情形，僅儲存在此裝置上，以協助找出問題。關閉後即刪除。</string>
+    <string name="about_save_debug_log">儲存偵錯記錄</string>
+    <string name="about_save_action">儲存</string>
+    <string name="about_debug_log_saved">已儲存偵錯記錄</string>
+    <string name="about_debug_log_not_saved">無法儲存偵錯記錄，請再試一次。</string>
 
     <string name="about_version">版本 %1$s</string>
     <string name="about_licence">授權</string>
@@ -237,6 +260,7 @@
     <string name="station_form_website">網站（選填）</string>
     <string name="station_form_logo_heading">標誌（選填）</string>
     <string name="station_form_logo">標誌</string>
+    <string name="station_form_logo_none">顯示於清單和\"現正播放\"。</string>
     <string name="station_form_logo_image">來自此裝置的圖片</string>
     <string name="station_form_from_device">來自此裝置</string>
     <string name="station_form_from_web">來自網路</string>

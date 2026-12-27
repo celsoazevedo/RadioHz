@@ -375,8 +375,8 @@ Then three groups: Source code, Report a problem, Debug log and, while it is on,
 |---|---|
 | Source code (`ic_code`) | github.com/celsoazevedo/RadioHz, opened in the browser |
 | Report a problem (`ic_bug_report`) | "Via GitHub issues". Opens the project's issue tracker in the browser (github.com/celsoazevedo/RadioHz/issues) |
-| Debug log (`ic_description`) | A switch, off by default, with "Keeps a record of what the app does, on this device only, to help find a problem. Turning it off deletes it." under it ([The debug log](#the-debug-log)) |
-| Save debug log (`ic_upload`), only while Debug log is on | Opens the system file picker to save the log as a plain-text file, suggesting `RadioHz-debug-log-YYYY-MM-DD.txt`, the day's date; the snackbar then says "Debug log saved", or "Could not save the debug log. Please try again.", and a file the picker made for it is deleted. On a device with no file picker it says "This device has no app for choosing files" |
+| Debug log (`ic_notes`) | A switch, off by default, with "Keeps a record of what the app does, on this device only, to help find a problem. Turning it off deletes it." under it ([The debug log](#the-debug-log)) |
+| Save debug log (`ic_upload`), only while Debug log is on | Opens the system file picker to save the log as a plain-text file, suggesting `RadioHz-log-YYYY-MM-DD.txt`, the day's date; the snackbar then says "Debug log saved", or "Could not save the debug log. Please try again.", and a file the picker made for it is deleted. On a device with no file picker it says "This device has no app for choosing files" |
 | Privacy policy (`ic_shield`) | "What leaves the device and what is stored on it". Opens the repository's `PRIVACY.md` in the browser (github.com/celsoazevedo/RadioHz/blob/main/PRIVACY.md), the address given to Google Play too ([release.md](../release.md#google-play)) |
 | Licence (`ic_description`) | MIT. Opens the licence's text in the app ([A licence's text](#about--a-licences-text)) |
 | Radio Browser (`ic_public`, its icon in Sources) | radio-browser.info. Opens its website in the browser (https://www.radio-browser.info) |
@@ -387,16 +387,23 @@ The header's lines and every item's lines show whole, at any text size, since th
 
 ### The debug log
 
-For the owner, or a user the owner asks, to find a problem (`data/DebugLog.kt`). Off, nothing is kept or written. On, the app keeps a record in its no-backup folder (`no_backup/debug_log.txt`, neither backed up nor transferred), each line with the date and time to the millisecond, and it outlives the process, so that a problem after a restart is in it too; past 1,000,000 bytes its oldest half goes, from the start of a line. Turning it off deletes the file. The switch is kept with the settings, but not in the backup ([settings.md](../settings.md#the-debug-log)).
+For the owner, or a user the owner asks, to find a problem (`data/DebugLog.kt`). Off, nothing is kept or written. On, the app keeps a record in its no-backup folder (`no_backup/debug_log.txt`, neither backed up nor transferred), each line with the date and time to the millisecond, and it outlives the process, so that a problem after a restart is in it too: while the file is there the log goes on as the app starts, before the settings are read, so that an alarm that starts the app is in it from its first step. Before the phone's first unlock since a restart nothing is kept, as the app's own storage cannot be written then. Past 1,000,000 bytes its oldest half goes, from the start of a line. Turning it off deletes the file. The switch is kept with the settings, but not in the backup ([settings.md](../settings.md#the-debug-log)).
 
 It records, in English, for the developer:
 
 - each change of the player's status, with what is loaded, the station's name and ID or a saved recording's station, and the record button's state, which shows a recording start and stop: "player: Playing, station Harbour Jazz (<ID>), recording InProgress";
 - each message the player sends, by its storage key ([settings.md](../settings.md#kept-for-the-player)): "message: recording_not_started";
 - each failed connection, with Media3's error code and the exception's class and message, a stream that ends, and a stream address that gives no stream, with its address;
-- what casting does: the devices found, the sessions, what is sent, the relay, and their failures, some lines with the address of the stream given to the device.
+- what casting does: the devices found, the sessions, what is sent, the relay, and their failures, some lines with the address of the stream given to the device;
+- alarms: the alarm Android was asked to ring next and when, or that it could not be set without the exact alarm permission, and that they were set again after a restart, a change of the clock or the permission's grant; each alarm ringing, with what stands in the way of it then (the alarm volume, Do Not Disturb, notifications, the page over the lock screen), the station it plays or why the phone's alarm sound rings instead; snoozed, stopped, kept listening, answered in the player, ended by Play for, missed or not rung: "alarms: next alarm 3 at 2026-12-28T07:00Z, set exactly";
+- radio-browser: each request that failed, by its kind of list or look-up, its server and why, the switch to the next server, the servers found, and the favourites re-check in counts: "radio-browser: list search failed at de1.api.radio-browser.info: SocketTimeoutException";
+- the Icecast directory: each update of its list, how it went and the entries downloaded, and a wait for a network or Wi-Fi: "icecast: list downloaded, 13100 entries";
+- recording: each recording started, with the station's format kept or converted and to what, and the kind of place it is saved to; stopped, and why, by the message's storage key; failures of the disk; and recordings recovered after the app ended: "recording: stopped, low_space";
+- backups: each export, file read and import started and how it ended or failed, with the kinds and their counts: "backup: Import ended: Import(result=Imported)";
+- the sleep timer: set, extended, ended, with what it stopped, and cleared;
+- settings: each change, by its storage key and new value ([settings.md](../settings.md)): "settings: theme = pink".
 
-Never what the user searches or types, nor favourites or history as such. Save debug log writes a header (the app's version name, flavour and build type, Android's version and API level, the device's maker and model, and when it was saved), then the lines kept, then, under the heading "--- Android's log of the app, its last 2,000 lines ---", the app's own lines of Android's log (`logcat -d -t 2000`, which shows an app only its own lines), or a line saying it could not be read.
+Never what the user searches or types, nor the favourites, history or songs themselves, nor what a backup holds, nor the name of a folder chosen for recordings, which it gives only as changed. Save debug log writes a header (the app's version name, flavour and build type, Android's version and API level, the device's maker and model, and when it was saved), then the lines kept, then, under the heading "--- Android's log of the app, its last 2,000 lines ---", the app's own lines of Android's log (`logcat -d -t 2000`, which shows an app only its own lines), or a line saying it could not be read.
 
 ### About › Open-source licences
 

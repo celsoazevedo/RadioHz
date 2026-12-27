@@ -2,6 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="recordings_open_files_app">Files ऐप खोलें और %1$s पर जाएं</string>
     <string name="recordings_empty">अभी तक कोई रिकॉर्डिंग नहीं</string>
+    <string name="recordings_empty_detail">कोई स्टेशन रिकॉर्ड करने के लिए, उसे चलाएं और प्लेयर में रिकॉर्ड बटन दबाएं।</string>
     <string name="recordings_error">आपकी रिकॉर्डिंग लोड नहीं हो सकीं</string>
 
     <string name="recordings_saved">सेव की गई रिकॉर्डिंग</string>

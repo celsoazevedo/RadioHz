@@ -30,13 +30,17 @@
     <string name="settings_start_page">起始页</string>
     <string name="settings_alarms_note">关闭后，您的闹钟会保留，但不会响铃。</string>
     <string name="settings_alarms_tab">\"闹钟\"标签页</string>
+    <string name="settings_alarms_tab_note">关闭后，请从菜单打开\"闹钟\"。</string>
     <string name="settings_alarm_defaults">闹钟默认设置</string>
     <string name="settings_alarm_defaults_summary">新闹钟的初始设置</string>
     <string name="settings_start_page_automatic">自动 · %1$s</string>
     <string name="start_page_automatic">自动</string>
+    <string name="start_page_automatic_detail">有收藏时显示\"收藏\"，否则显示\"电台\"</string>
     <string name="settings_history">历史</string>
+    <string name="settings_history_note">您已保存的历史记录会按\"历史记录保留时长\"中所选的时长保留。如需删除，请使用\"删除历史记录\"。</string>
     <string name="settings_keep_history">历史记录保留时长</string>
     <string name="settings_recording">录音</string>
+    <string name="settings_recording_note">您的录音会按\"录音保留时长\"中所选的时长保留。如需删除，请使用\"删除录音\"。</string>
     <string name="settings_recording_options">录音选项</string>
     <string name="settings_continue_after_pause">暂停后继续</string>
     <string name="settings_continue_after_pause_note">暂停或网络长时间中断后，继续录制到同一文件。关闭时，录音将就此结束。</string>
@@ -100,6 +104,7 @@
     <string name="recording_place_usb_drive">U 盘</string>
     <string name="recording_place_folder">选择文件夹…</string>
     <string name="settings_folder_refused">请选择此设备上的文件夹、SD 卡或 U 盘。</string>
+    <string name="settings_recording_formats_explained">录音会尽可能保留电台自身的音频格式。否则，将转换为您在下方选择的格式。若要强制转换每个录音，请选择\"始终转换\"。</string>
     <string name="settings_recording_format">录音格式</string>
     <string name="settings_recording_automatic">自动</string>
     <string name="settings_recording_automatic_note">仅在需要时转换</string>
@@ -156,25 +161,43 @@
 
     <string name="country_automatic">自动</string>
     <string name="country_automatic_detail">根据 SIM 卡、网络或设备所在地区</string>
+    <string name="country_explained">设定\"电台\"标签页优先显示的国家/地区，以及其中的\"热门电台\"部分。\"自动\"会根据 SIM 卡、网络或设备所在地区确定。</string>
     <string name="country_search">搜索国家/地区</string>
     <string name="country_no_match">没有与此名称匹配的国家/地区</string>
 
     <string name="help_stations_title">查找电台</string>
+    <string name="help_stations">\"电台\"标签页会显示您所在国家/地区和全球的热门电台、新电台以及流派。搜索可按名称查找电台，筛选按钮可按国家/地区、语言或流派缩小范围。点按电台即可播放。您可以在\"设置 › 国家/地区\"中更改国家/地区。</string>
     <string name="help_favourites_title">收藏</string>
+    <string name="help_favourites">点按电台上的心形图标即可将其添加到收藏。您可以对收藏排序，以列表或网格显示，也可以按自己的顺序排列：长按某个收藏，然后选择\"调整顺序\"。</string>
     <string name="help_now_playing_title">正在播放</string>
+    <string name="help_now_playing">点按底部的播放器即可打开\"正在播放\"。在较大的屏幕上，它会保持打开并显示在列表旁边。点按歌曲可查看电台还播放过什么。菜单中有电台详情。屏幕关闭后电台会继续播放，您也可以通过通知进行控制。</string>
     <string name="help_sleep_timer_title">定时关闭</string>
+    <string name="help_sleep_timer">\"正在播放\"中的定时按钮可在设定的时间后或您选择的时间停止播放。</string>
     <string name="help_add_station_title">添加电台</string>
+    <string name="help_add_station">找不到电台？请在菜单中选择\"添加电台\"，然后输入其流媒体地址。您也可以请求 Radio Browser 收录该电台，以便所有人都能找到。</string>
     <string name="help_more_stations_title">更多电台</string>
+    <string name="help_more_stations">在\"设置 › 来源\"中开启 Icecast 目录，即可在搜索时找到更多电台。</string>
     <string name="help_sound_stops_title">声音中断时</string>
+    <string name="help_sound_stops">连接中断时，应用会持续尝试重新连接。\"设置 › 播放\"可设定持续重试的时长，以及开始播放前的缓冲量。</string>
     <string name="help_history_title">历史</string>
+    <string name="help_history">\"历史 › 收听记录\"按天显示您收听过的内容。\"历史 › 曲目\"列出您听过的歌曲（电台提供时）。您可以在\"设置\"中清除历史记录或将其关闭。</string>
     <string name="help_recording_title">录音</string>
+    <string name="help_recording">点按\"正在播放\"中的录音按钮即可录制正在播放的内容。屏幕关闭后仍会继续录制。录音保存在 Music/RadioHz 文件夹中，其他应用可以播放，并列在\"历史 › 录音\"中。您可以在\"设置 › 录音选项\"中设定时间上限。</string>
     <string name="help_not_recordable_title">无法录制的电台</string>
+    <string name="help_not_recordable">大多数电台都可以录音。少数电台使用此设备无法处理的格式，\"正在播放\"会对此作出提示。</string>
     <string name="help_backup_title">备份</string>
+    <string name="help_backup">\"设置 › 导出备份\"会将您的收藏、您添加的电台、闹钟、历史记录和设置保存到文件中。在此设备或新设备上使用\"导入备份\"即可恢复。录音不包括在内。</string>
     <string name="help_exit_title">退出</string>
     <string name="help_exit">菜单中的\"退出\"会停止电台和所有录音，并关闭应用。若以其他方式离开应用，电台会继续播放。</string>
 
     <string name="about_report_problem">报告问题</string>
     <string name="about_report_problem_detail">通过 GitHub Issues</string>
+    <string name="about_debug_log">调试日志</string>
+    <string name="about_debug_log_detail">记录应用的运行情况，仅保存在此设备上，用于帮助排查问题。关闭后即删除。</string>
+    <string name="about_save_debug_log">保存调试日志</string>
+    <string name="about_save_action">保存</string>
+    <string name="about_debug_log_saved">调试日志已保存</string>
+    <string name="about_debug_log_not_saved">无法保存调试日志，请重试。</string>
 
     <string name="about_version">版本 %1$s</string>
     <string name="about_licence">许可证</string>
@@ -237,6 +260,7 @@
     <string name="station_form_website">网站（可选）</string>
     <string name="station_form_logo_heading">台标（可选）</string>
     <string name="station_form_logo">台标</string>
+    <string name="station_form_logo_none">显示在列表和\"正在播放\"中。</string>
     <string name="station_form_logo_image">来自此设备的图片</string>
     <string name="station_form_from_device">来自此设备</string>
     <string name="station_form_from_web">来自网络</string>

@@ -256,9 +256,12 @@ internal constructor(
 
     init {
         // The debug log keeps its lines while its switch is on, and its file goes when it is off.
+        // It goes on again first from its file, off the main thread, before the settings are read.
         scope.launch {
+            val debugLog = debugLogFile(context)
+            DebugLog.resume(debugLog)
             settings.debugLog.readAgainAfterStorageFailures().collect {
-                DebugLog.keep(it, debugLogFile(context))
+                DebugLog.keep(it, debugLog)
             }
         }
     }
