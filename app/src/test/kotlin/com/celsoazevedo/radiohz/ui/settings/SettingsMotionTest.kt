@@ -876,8 +876,8 @@ abstract class SettingsWalks {
 
         /** Country's line, saying what the country is for. */
         const val LINE =
-            "Sets the country the Stations tab puts first, and its \"Popular in\" section. " +
-                "Automatic takes it from the SIM, the network or the device's region."
+            "Sets the country the \"Stations\" tab puts first, and its \"Popular in\" section. " +
+                "\"Automatic\" takes it from the SIM, the network or the device's region."
 
         val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
 

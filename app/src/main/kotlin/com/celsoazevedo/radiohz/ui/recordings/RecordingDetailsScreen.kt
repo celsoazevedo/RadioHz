@@ -30,7 +30,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Recording
-import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
 import com.celsoazevedo.radiohz.data.model.SourceFormat
 import com.celsoazevedo.radiohz.playback.recording.RECORDINGS_FOLDER
@@ -49,6 +48,7 @@ import com.celsoazevedo.radiohz.ui.format.bitrateLabel
 import com.celsoazevedo.radiohz.ui.format.formatClock
 import com.celsoazevedo.radiohz.ui.format.formatSize
 import com.celsoazevedo.radiohz.ui.format.isolated
+import com.celsoazevedo.radiohz.ui.format.label
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
@@ -265,17 +265,6 @@ private fun averageKbps(recording: Recording): Int? {
     // Bits per millisecond are kilobits per second.
     return (recording.sizeBytes * 8.0 / millis).let { Math.round(it).toInt() }
 }
-
-/** The name of a recording's format, as the player names formats. */
-private val RecordingFormat.label: Int
-    get() =
-        when (this) {
-            RecordingFormat.Mp3 -> R.string.format_mp3
-            RecordingFormat.Aac -> R.string.format_aac
-            RecordingFormat.Opus -> R.string.format_opus
-            RecordingFormat.Vorbis -> R.string.format_vorbis
-            RecordingFormat.Flac -> R.string.format_flac
-        }
 
 /** A line under a row's value that says more of it, in the style of the value. */
 @Composable

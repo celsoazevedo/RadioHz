@@ -31,17 +31,13 @@
     <string name="settings_start_page">صفحه شروع</string>
     <string name="settings_alarms_note">در حالت خاموش، زنگ‌هایتان نگه داشته می‌شوند اما به صدا درنمی‌آیند.</string>
     <string name="settings_alarms_tab">زبانه زنگ ساعت</string>
-    <string name="settings_alarms_tab_note">در حالت خاموش، زنگ ساعت را از منو باز کنید.</string>
     <string name="settings_alarm_defaults">پیش‌فرض‌های زنگ</string>
     <string name="settings_alarm_defaults_summary">تنظیمات اولیه زنگ‌های جدید</string>
     <string name="settings_start_page_automatic">خودکار • %1$s</string>
     <string name="start_page_automatic">خودکار</string>
-    <string name="start_page_automatic_detail">اگر علاقه‌مندی دارید علاقه‌مندی‌ها، وگرنه ایستگاه‌ها</string>
     <string name="settings_history">سابقه</string>
-    <string name="settings_history_note">سابقه ذخیره‌شده شما به مدتی که در نگهداری سابقه انتخاب کرده‌اید نگه داشته می‌شود. برای حذف آن، از حذف سابقه استفاده کنید.</string>
     <string name="settings_keep_history">نگهداری سابقه</string>
     <string name="settings_recording">ضبط</string>
-    <string name="settings_recording_note">ضبط‌های شما به مدتی که در نگهداری ضبط‌ها انتخاب کرده‌اید نگه داشته می‌شوند. برای حذف آن‌ها، از حذف ضبط‌ها استفاده کنید.</string>
     <string name="settings_recording_options">گزینه‌های ضبط</string>
     <string name="settings_continue_after_pause">ادامه پس از مکث</string>
     <string name="settings_continue_after_pause_note">پس از مکث یا قطع طولانی شبکه، ضبط در همان فایل ادامه می‌یابد. اگر خاموش باشد، ضبط پایان می‌یابد.</string>
@@ -107,7 +103,6 @@
     <string name="recording_place_usb_drive">درایو USB</string>
     <string name="recording_place_folder">انتخاب پوشه…</string>
     <string name="settings_folder_refused">پوشه‌ای را در این دستگاه، کارت SD یا درایو USB انتخاب کنید.</string>
-    <string name="settings_recording_formats_explained">در صورت امکان، ضبط‌ها قالب صوتی خود ایستگاه را حفظ می‌کنند. در غیر این صورت به قالبی که در زیر انتخاب می‌کنید تبدیل می‌شوند. برای تبدیل اجباری همه ضبط‌ها، همیشه تبدیل شود را انتخاب کنید.</string>
     <string name="settings_recording_format">قالب ضبط</string>
     <string name="settings_recording_automatic">خودکار</string>
     <string name="settings_recording_automatic_note">فقط در صورت نیاز تبدیل می‌کند</string>
@@ -164,32 +159,20 @@
 
     <string name="country_automatic">خودکار</string>
     <string name="country_automatic_detail">از سیم‌کارت، شبکه یا منطقه دستگاه</string>
-    <string name="country_explained">کشوری را که زبانه ایستگاه‌ها در اولویت قرار می‌دهد و بخش \"محبوب در\" آن را تعیین می‌کند. حالت خودکار آن را از سیم‌کارت، شبکه یا منطقه دستگاه می‌گیرد.</string>
     <string name="country_search">جستجوی کشورها</string>
     <string name="country_no_match">کشوری با این نام وجود ندارد</string>
 
     <string name="help_stations_title">یافتن ایستگاه‌ها</string>
-    <string name="help_stations">زبانه ایستگاه‌ها، ایستگاه‌های محبوب کشور شما و جهان، ایستگاه‌های جدید و سبک‌ها را نشان می‌دهد. جستجو ایستگاه را با نام پیدا می‌کند و دکمه فیلتر جستجو را بر اساس کشور، زبان یا سبک محدود می‌کند. برای پخش، روی ایستگاه بزنید. می‌توانید کشور خود را در تنظیمات &#x2066;‹&#x2069; کشور تغییر دهید.</string>
     <string name="help_favourites_title">علاقه‌مندی‌ها</string>
-    <string name="help_favourites">برای افزودن ایستگاه به علاقه‌مندی‌ها، روی قلب آن بزنید. می‌توانید آن‌ها را مرتب کنید، به صورت فهرست یا شبکه نشان دهید، یا به ترتیب دلخواه بچینید: روی یک علاقه‌مندی نگه دارید و سپس تغییر ترتیب را انتخاب کنید.</string>
     <string name="help_now_playing_title">در حال پخش</string>
-    <string name="help_now_playing">برای باز کردن صفحه در حال پخش، روی پخش‌کننده پایین صفحه بزنید. در صفحه‌های بزرگ‌تر کنار فهرست باز می‌ماند. برای دیدن آنچه ایستگاه پخش کرده، روی آهنگ بزنید. منو وب‌سایت و جزئیات ایستگاه را دارد. ایستگاه با صفحه خاموش هم پخش می‌شود و می‌توانید آن را از اعلان کنترل کنید.</string>
     <string name="help_sleep_timer_title">زمان‌سنج خواب</string>
-    <string name="help_sleep_timer">دکمه زمان‌سنج در صفحه در حال پخش، رادیو را پس از مدتی مشخص یا در ساعتی که انتخاب می‌کنید متوقف می‌کند.</string>
     <string name="help_add_station_title">افزودن ایستگاه</string>
-    <string name="help_add_station">ایستگاه را پیدا نمی‌کنید؟ در منو افزودن ایستگاه را انتخاب کنید و نشانی جریان آن را وارد کنید. همچنین می‌توانید از Radio Browser بخواهید آن را بیفزاید تا همه بتوانند آن را پیدا کنند.</string>
     <string name="help_more_stations_title">ایستگاه‌های بیشتر</string>
-    <string name="help_more_stations">برای یافتن ایستگاه‌های بیشتر هنگام جستجو، فهرست Icecast را در تنظیمات &#x2066;‹&#x2069; منابع روشن کنید.</string>
     <string name="help_sound_stops_title">اگر صدا قطع شود</string>
-    <string name="help_sound_stops">اگر اتصال قطع شود، برنامه به تلاش برای اتصال دوباره ادامه می‌دهد. تنظیمات &#x2066;‹&#x2069; پخش مشخص می‌کند تا چه مدت تلاش کند و پیش از شروع پخش چه مقدار بارگیری کند.</string>
     <string name="help_history_title">سابقه</string>
-    <string name="help_history">سابقه &#x2066;‹&#x2069; شنیدن آنچه را شنیده‌اید روز به روز نشان می‌دهد. سابقه &#x2066;‹&#x2069; آهنگ‌ها آهنگ‌هایی را که شنیده‌اید فهرست می‌کند، در صورتی که ایستگاه آن‌ها را اعلام کند. می‌توانید سابقه را در تنظیمات پاک یا خاموش کنید.</string>
     <string name="help_recording_title">ضبط</string>
-    <string name="help_recording">برای ضبط آنچه پخش می‌شود، روی دکمه ضبط در صفحه در حال پخش بزنید. ضبط با صفحه خاموش هم ادامه می‌یابد. ضبط‌ها در پوشه Music/RadioHz ذخیره می‌شوند، جایی که برنامه‌های دیگر می‌توانند آن‌ها را پخش کنند، و در سابقه &#x2066;‹&#x2069; ضبط‌شده‌ها فهرست می‌شوند. می‌توانید در تنظیمات &#x2066;‹&#x2069; گزینه‌های ضبط حد زمانی تعیین کنید.</string>
     <string name="help_not_recordable_title">ایستگاه‌هایی که قابل ضبط نیستند</string>
-    <string name="help_not_recordable">بیشتر ایستگاه‌ها قابل ضبط هستند. تعداد کمی از قالبی استفاده می‌کنند که این دستگاه نمی‌تواند پردازش کند و صفحه در حال پخش این را اعلام می‌کند.</string>
     <string name="help_backup_title">پشتیبان‌ها</string>
-    <string name="help_backup">تنظیمات &#x2066;‹&#x2069; صادر کردن پشتیبان علاقه‌مندی‌ها، ایستگاه‌های افزوده‌شده، زنگ‌های ساعت، سابقه و تنظیمات شما را در یک فایل ذخیره می‌کند. برای بازگرداندن آن‌ها، در این دستگاه یا دستگاهی جدید، از وارد کردن پشتیبان استفاده کنید. ضبط‌ها شامل نمی‌شوند.</string>
     <string name="help_exit_title">خروج</string>
     <string name="help_exit">خروج در منو رادیو و هر ضبطی را متوقف می‌کند و برنامه را می‌بندد. اگر به شیوه دیگری از برنامه خارج شوید، رادیو به پخش ادامه می‌دهد.</string>
 
@@ -257,7 +240,6 @@
     <string name="station_form_website">وب‌سایت (اختیاری)</string>
     <string name="station_form_logo_heading">لوگو (اختیاری)</string>
     <string name="station_form_logo">لوگو</string>
-    <string name="station_form_logo_none">در فهرست‌ها و صفحه در حال پخش نشان داده می‌شود.</string>
     <string name="station_form_logo_image">تصویر از این دستگاه</string>
     <string name="station_form_from_device">از این دستگاه</string>
     <string name="station_form_from_web">از وب</string>

@@ -59,10 +59,6 @@ fun EntryProviderScope<NavKey>.settingsEntries(graph: AppGraph, navigator: Navig
         val model = viewModel { PlaybackViewModel(graph.settings) }
         PlaybackScreen(model, navigator)
     }
-    entry<Destination.Cast> {
-        val model = viewModel { CastViewModel(graph.settings, graph.player) }
-        CastScreen(model, navigator)
-    }
     entry<Destination.RecordingOptions> {
         val model = viewModel {
             RecordingOptionsViewModel(graph.settings, graph.recordings, graph.player)

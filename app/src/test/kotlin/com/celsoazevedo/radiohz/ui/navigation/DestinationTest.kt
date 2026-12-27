@@ -123,7 +123,6 @@ class DestinationTest {
                 Destination.Country,
                 Destination.Sources,
                 Destination.Playback,
-                Destination.Cast,
                 Destination.RecordingOptions,
                 Destination.AlarmDefaults,
                 Destination.ExportBackup,

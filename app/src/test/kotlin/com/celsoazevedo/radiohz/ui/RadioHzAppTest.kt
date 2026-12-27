@@ -810,6 +810,8 @@ class RadioHzAppTest {
                         "are converted to FLAC.",
                 PlayerMessage.CastingFailed to "Could not connect to the device you cast to",
                 PlayerMessage.CastingLost to "The connection to the device you cast to was lost",
+                PlayerMessage.CastingPlaysHere to
+                    "The device you cast to could not reach this device. Playing here instead.",
                 PlayerMessage.SettingsReset to "Your settings could not be read and were reset.",
             )
         assertEquals(PlayerMessage.entries.toSet(), texts.keys)

@@ -27,10 +27,10 @@ home=$(mktemp -d "${TMPDIR:-/tmp}/gradle-user-home.XXXXXX")
 trap 'rm -rf "$home"' EXIT
 trap 'exit 1' HUP INT TERM
 
-set -- check assembleRelease bundleRelease assembleDebug assembleDebugAndroidTest \
-    koverHtmlReportDebug librarySources
+set -- check assembleRelease bundlePlayRelease assembleDebug assembleFossDebugAndroidTest \
+    assemblePlayDebugAndroidTest koverHtmlReportFossDebug koverHtmlReportPlayDebug librarySources
 if [ -n "${ANDROID_SERIAL:-}" ]; then
-    set -- "$@" connectedDebugAndroidTest
+    set -- "$@" connectedFossDebugAndroidTest
 fi
 
 GRADLE_USER_HOME="$home" ./gradlew --no-daemon --rerun-tasks --continue --write-verification-metadata sha256 "$@"

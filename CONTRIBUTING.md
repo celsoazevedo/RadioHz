@@ -62,8 +62,8 @@ Contributions are licensed under the MIT License, like the project.
 13. **Data.** Local first; go easy on radio-browser.
     *Check:* screens read from the database only, and every request follows the rules and numbers in [docs/data.md](docs/data.md).
 
-14. **No other network use.** The app contacts only radio-browser, station streams and their playlists, station logos, and the Icecast directory's list at dir.xiph.org, only while the user has switched the Icecast directory on, through the one HTTP client factory.
-    *Check:* your change adds no host, no network library and no route to the network outside the client factory. The forbidden-routes test passes.
+14. **No other network use.** The app contacts only radio-browser, station streams and their playlists, station logos, and the Icecast directory's list at dir.xiph.org, only while the user has switched the Icecast directory on, through the one HTTP client factory; and, for casting, the devices it casts to on the local network, from the files the forbidden-routes test names.
+    *Check:* your change adds no host, no network library and no route to the network outside the client factory and casting's local-network files. The forbidden-routes test passes.
 
 15. **Text.** UK English with Oxford spelling. Short and direct everywhere. Plain hyphens (-) only: no em dashes or en dashes in anything that goes to the repository, including text in the app. Comments say what the code does, and why it must be so; never what changed. Text in the app is short and formal.
     *Check:* your change follows [docs/text.md](docs/text.md), and the typography check passes.

@@ -14,6 +14,31 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 
 /**
+ * Writes the station's frames as one endless stream, as the relay sends them (playback.cast): a
+ * recording's writer ([FrameWriter]), or uncompressed audio ([Converter], with [Conversion.Pcm]),
+ * which no recording holds.
+ */
+internal interface StreamWriter {
+    /** As [FrameWriter.headerBytes]. */
+    val headerBytes: Int
+
+    /** How long the sound written so far lasts. */
+    val durationUs: Long
+
+    /** As [FrameWriter.source]. */
+    fun source(format: Format)
+
+    /** Writes one frame as captured to [output], or holds it for [flush]. */
+    fun write(frame: ByteArray, output: OutputStream)
+
+    /** Writes to [output] what the format holds back from the frames written. */
+    fun flush(output: OutputStream)
+
+    /** Lets go of what the writer holds besides memory. */
+    fun release()
+}
+
+/**
  * Appends captured audio frames to a recording, in a format with no index or trailer: every frame,
  * or every Ogg page, carries its own header, so a file cut anywhere plays up to its last whole one.
  * It counts what it wrote, so the recording's exact duration is known without reading the file back
@@ -22,7 +47,7 @@ import java.nio.channels.FileChannel
  * The writer thread calls [write] for each frame, [flush] each time it wakes, and [end] once, when
  * the recording stops.
  */
-internal sealed class FrameWriter {
+internal sealed class FrameWriter : StreamWriter {
     /** The file format, which gives the media store MIME type and the file name's extension. */
     abstract val format: RecordingFormat
 
@@ -38,12 +63,20 @@ internal sealed class FrameWriter {
     /** The rate [samples] are counted at, known once a frame has been written. */
     protected var sampleRate = 0
 
+    /**
+     * How many of the first bytes written are the format's header, for a stream of Ogg or FLAC that
+     * is joined later than its start: whoever joins needs it first. 0 until it is written, all in
+     * one [write], and for formats without one.
+     */
+    override val headerBytes: Int
+        get() = 0
+
     /** Exact duration of the frames written so far, from the samples counted. */
-    open val durationUs: Long
+    override val durationUs: Long
         get() = durationUs(samples, sampleRate)
 
     /** Writes one frame as captured to [output], or holds it for [flush]. */
-    fun write(frame: ByteArray, output: OutputStream) {
+    final override fun write(frame: ByteArray, output: OutputStream) {
         bytesWritten += writeFrame(frame, output)
         frameCount++
     }
@@ -52,10 +85,10 @@ internal sealed class FrameWriter {
      * The station's frames from the next one on are in [format]. A copy has one format for its
      * whole file; a conversion decodes them as such.
      */
-    open fun source(format: Format) = Unit
+    override fun source(format: Format) = Unit
 
     /** Writes to [output] what the format holds back from the frames written: the writer woke. */
-    fun flush(output: OutputStream) {
+    final override fun flush(output: OutputStream) {
         bytesWritten += flushFrames(output)
     }
 
@@ -69,7 +102,7 @@ internal sealed class FrameWriter {
     }
 
     /** Lets go of what the writer holds besides memory, as when it is dropped without [end]. */
-    open fun release() = Unit
+    override fun release() = Unit
 
     /** Writes one frame and returns the number of bytes it put in the file. */
     protected abstract fun writeFrame(frame: ByteArray, output: OutputStream): Int

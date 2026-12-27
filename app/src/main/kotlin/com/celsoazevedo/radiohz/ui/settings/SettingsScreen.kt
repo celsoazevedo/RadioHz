@@ -28,19 +28,23 @@ import com.celsoazevedo.radiohz.data.model.CountryChoice
 import com.celsoazevedo.radiohz.data.model.KeepFor
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.StartPage
+import com.celsoazevedo.radiohz.playback.cast.castSoundOf
 import com.celsoazevedo.radiohz.ui.appLanguageName
+import com.celsoazevedo.radiohz.ui.components.CastThroughPhoneMessage
 import com.celsoazevedo.radiohz.ui.components.ChoiceDialog
 import com.celsoazevedo.radiohz.ui.components.ConfirmDialog
 import com.celsoazevedo.radiohz.ui.components.DeleteHistoryDialogs
 import com.celsoazevedo.radiohz.ui.components.DeleteHistoryViewModel
 import com.celsoazevedo.radiohz.ui.components.Group
 import com.celsoazevedo.radiohz.ui.components.ListRow
+import com.celsoazevedo.radiohz.ui.components.OptionRow
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.components.SwitchRow
 import com.celsoazevedo.radiohz.ui.components.TonalIcon
 import com.celsoazevedo.radiohz.ui.components.TransferLine
 import com.celsoazevedo.radiohz.ui.components.TransferProgress
+import com.celsoazevedo.radiohz.ui.components.castThroughPhone
 import com.celsoazevedo.radiohz.ui.format.countryName
 import com.celsoazevedo.radiohz.ui.format.formatCount
 import com.celsoazevedo.radiohz.ui.format.formatSize
@@ -57,9 +61,10 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
  * while it is on, and Delete history, which opens the window [deleteHistory] shows, as History's
  * title bar does; Recording, with its switch, Recording options while it is on, which opens its
  * page, and Delete recordings, asked first; Alarms, with its switch, and the Alarms tab switch and
- * Alarm defaults while it is on; App data, with Clear cache, which does not ask, and Export backup
- * and Import backup, which open their pages and show a backup transfer running. Language opens its
- * page; Start page and Keep history each open a window of their choices.
+ * Alarm defaults while it is on; Cast, with Play through this device, and the audio format and
+ * bitrate it sends while it is on; App data, with Clear cache, which does not ask, and Export
+ * backup and Import backup, which open their pages and show a backup transfer running. Language
+ * opens its page; Start page and Keep history each open a window of their choices.
  */
 @Composable
 fun SettingsScreen(
@@ -78,6 +83,7 @@ fun SettingsScreen(
     var choosing by rememberSaveable { mutableStateOf<SettingsChoice?>(null) }
     var deletingRecordings by rememberSaveable { mutableStateOf(false) }
 
+    CastThroughPhoneMessage(model.throughPhone)
     SnackbarMessage(
         when (val message = state.message) {
             null -> null
@@ -193,16 +199,6 @@ fun SettingsScreen(
                         navigator.navigate(Destination.Playback)
                     }
                 }
-                item {
-                    OptionRow(
-                        R.string.cast_title,
-                        stringResource(R.string.settings_cast_summary),
-                        R.drawable.ic_cast,
-                        changes = false,
-                    ) {
-                        navigator.navigate(Destination.Cast)
-                    }
-                }
             }
 
             Group(heading = stringResource(R.string.settings_history)) {
@@ -303,6 +299,15 @@ fun SettingsScreen(
                         navigator.navigate(Destination.AlarmDefaults)
                     }
                 }
+            }
+
+            Group(heading = stringResource(R.string.cast_title)) {
+                castThroughPhone(
+                    model.throughPhone,
+                    settings.castThroughPhone,
+                    castSoundOf(settings),
+                    icons = true,
+                )
             }
 
             Group(heading = stringResource(R.string.settings_app_data)) {
@@ -444,30 +449,6 @@ internal val KeepFor.label: Int
             KeepFor.ThreeMonths -> R.string.keep_three_months
             KeepFor.OneMonth -> R.string.keep_one_month
         }
-
-/**
- * An item of Settings or one of its pages that opens a page or a window: its [name], its [value]
- * under it, and its [icon] in a tonal circle; a tap calls [onClick], which TalkBack reads as
- * "Open". A value that [changes] while the row shows changes in place ([ListRow]'s
- * supportingChanges).
- */
-@Composable
-internal fun OptionRow(
-    @StringRes name: Int,
-    value: String?,
-    @DrawableRes icon: Int,
-    changes: Boolean = true,
-    onClick: () -> Unit,
-) {
-    ListRow(
-        headline = stringResource(name),
-        supporting = value,
-        leading = { TonalIcon(icon) },
-        onClick = onClick,
-        onClickLabel = stringResource(R.string.settings_open),
-        supportingChanges = changes,
-    )
-}
 
 /**
  * Export backup or Import backup, which [onClick] opens: [text]; while a transfer of its page runs,

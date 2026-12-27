@@ -10,6 +10,7 @@ import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.StationEntity
 import com.celsoazevedo.radiohz.data.model.AlarmChoices
 import com.celsoazevedo.radiohz.data.model.BufferBeforePlaying
+import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.CountryChoice
@@ -213,6 +214,9 @@ val EVERY_SETTING_CHANGED =
         bufferBeforePlaying = BufferBeforePlaying.Longer,
         keepTrying = KeepTrying.UntilStopped,
         castThroughPhone = true,
+        castFormat = CastFormat.Flac,
+        castAacBitrate = 192,
+        castOpusBitrate = 256,
         sleepTimerMinutes = 50,
     )
 

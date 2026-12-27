@@ -55,7 +55,11 @@ data class Library(
  */
 @Serializable data class SpdxLicence(val identifier: String, val name: String)
 
-/** A licence the check could not match to an SPDX identifier. */
+/**
+ * A licence the check could not match to an SPDX identifier. The only ones that ship are Google's
+ * terms for the Google libraries of the play flavour, which the app cannot carry as a text: they
+ * are shown by [name] with a link to their [url] ([linkedLicences]).
+ */
 @Serializable data class UnknownLicence(val name: String? = null, val url: String? = null)
 
 /**
@@ -179,6 +183,20 @@ fun List<Library>.spdxLicences(): List<SpdxLicence> {
     val licences = flatMap { it.spdxLicenses }.distinctBy { it.identifier }
     return licences.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, SpdxLicence::name))
 }
+
+/**
+ * Each licence without an SPDX identifier that these libraries use and that has a name and an https
+ * address, once, sorted by name: shown as a link to its terms, since the app carries no text for
+ * it. `LicenceTextsTest` fails on any other.
+ */
+fun List<Library>.linkedLicences(): List<UnknownLicence> {
+    val licences = flatMap { it.unknownLicenses }.filter { it.isLinked }.distinctBy { it.url }
+    return licences.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name.orEmpty() })
+}
+
+/** Whether this licence can be shown by its name with a link to its terms. */
+internal val UnknownLicence.isLinked: Boolean
+    get() = !name.isNullOrBlank() && url?.startsWith("https://") == true
 
 /** A licence's text, read from [input], which is closed, in paragraphs ([paragraphsOf]). */
 internal fun readParagraphs(input: InputStream): List<String> = input.use {

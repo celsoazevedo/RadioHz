@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.playback.cast
 
+import com.celsoazevedo.radiohz.playback.cast.dlna.dlnaProfileOf
 import java.io.Closeable
 import java.io.IOException
 import java.net.Inet6Address
@@ -51,6 +52,8 @@ internal class RelayServer(
     address: InetAddress,
     private val stream: RelayStream,
     private val limits: Limits = Limits(),
+    /** The address in [url], where the device reaches [address] by another (PhoneAddress.given). */
+    given: InetAddress = address,
     private val admits: (InetAddress) -> Boolean,
 ) : Closeable {
     /** How long a connection may take; tests shorten them. */
@@ -87,6 +90,12 @@ internal class RelayServer(
     }
 
     private val listening = ServerSocket(ANY_FREE_PORT, MAX_ASKING, address)
+
+    /** Whether the stream was asked for, by anyone the server [admits]. */
+    @Volatile
+    var reached = false
+        private set
+
     private val path = "/" + token()
 
     private class Picture(val path: String, val jpeg: ByteArray)
@@ -94,8 +103,8 @@ internal class RelayServer(
     @Volatile private var picture: Picture? = null
 
     private val origin =
-        address.hostAddress.orEmpty().substringBefore('%').let { host ->
-            val name = if (address is Inet6Address) "[$host]" else host
+        given.hostAddress.orEmpty().substringBefore('%').let { host ->
+            val name = if (given is Inet6Address) "[$host]" else host
             "http://$name:${listening.localPort}"
         }
 
@@ -172,11 +181,18 @@ internal class RelayServer(
                     connection.write(pictureAnswer(request, asksPicture.jpeg.size))
                     if (request.method == "GET") connection.write(asksPicture.jpeg)
                 }
-                request.method == "HEAD" -> connection.write(streamAnswer(request))
-                play(connection) -> {
+                request.method == "HEAD" -> {
+                    reached = true
                     connection.write(streamAnswer(request))
+                }
+                play(connection) -> {
+                    reached = true
+                    connection.write(streamAnswer(request))
+                    var first = true
                     while (true) {
                         connection.write(connection.reader.read() ?: break)
+                        if (first) CastLog.add("relay: the first sound sent")
+                        first = false
                         endStalledBefore(connection)
                     }
                 }
@@ -264,13 +280,15 @@ internal class RelayServer(
     private fun streamAnswer(request: Request): ByteArray {
         val headers =
             mutableListOf(
-                "Content-Type: $RELAY_CONTENT_TYPE",
+                "Content-Type: ${stream.output.mimeType}",
                 "Cache-Control: no-store",
                 "Accept-Ranges: none",
                 "Access-Control-Allow-Origin: *",
             )
         if (request.asksTransferMode) headers += "$TRANSFER_MODE: Streaming"
-        if (request.asksContentFeatures) headers += "$CONTENT_FEATURES: $FEATURES"
+        if (request.asksContentFeatures) {
+            headers += "$CONTENT_FEATURES: ${features(stream.output)}"
+        }
         return answer("200 OK", *headers.toTypedArray())
     }
 
@@ -327,12 +345,15 @@ private const val TRANSFER_MODE = "transferMode.dlna.org"
 private const val CONTENT_FEATURES = "contentFeatures.dlna.org"
 
 /**
- * No seeking (`OP`), converted from another format (`CI`), and sent as a stream, by DLNA 1.5 (the
- * bits of `FLAGS`, whose last 24 digits are reserved). No profile is named (`DLNA.ORG_PN`): that of
- * AAC in ADTS goes with another content type.
+ * DLNA's profile (`DLNA.ORG_PN`) of [output] where it has one ([dlnaProfileOf]): that of AAC in
+ * ADTS goes with another content type, and is not named. Then no seeking (`OP`), whether it is
+ * converted from another format (`CI`), and sent as a stream, by DLNA 1.5 (the bits of `FLAGS`,
+ * whose last 24 digits are reserved).
  */
-private const val FEATURES =
-    "DLNA.ORG_OP=00;DLNA.ORG_CI=1;DLNA.ORG_FLAGS=01100000000000000000000000000000"
+private fun features(output: RelayOutput) =
+    dlnaProfileOf(output.mimeType).let { if (it == null) "" else "DLNA.ORG_PN=$it;" } +
+        "DLNA.ORG_OP=00;DLNA.ORG_CI=${if (output.converted) 1 else 0};" +
+        "DLNA.ORG_FLAGS=01100000000000000000000000000000"
 
 private const val ACCEPT_AGAIN_MS = 100L
 private const val TOKEN_BYTES = 16

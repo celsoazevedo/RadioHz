@@ -3,3 +3,28 @@
 # that every translation holds, or that the English no longer has. The list only shrinks: a new
 # string is added to it only on purpose, to leave it for the translation pass, which empties it.
 # It is empty for a release (docs/text.md, Translation).
+alarms_allow_text
+alarms_do_not_disturb
+alarms_full_screen_text
+cast_permission
+country_explained
+help_add_station
+help_alarms
+help_alarms_missed
+help_backup
+help_favourites
+help_history
+help_more_stations
+help_not_recordable
+help_now_playing
+help_recording
+help_sleep_timer
+help_sound_stops
+help_stations
+recordings_empty_detail
+settings_alarms_tab_note
+settings_history_note
+settings_recording_formats_explained
+settings_recording_note
+start_page_automatic_detail
+station_form_logo_none

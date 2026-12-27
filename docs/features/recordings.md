@@ -2,7 +2,7 @@
 
 The Recordings tab inside History. How recording works (capture, files, the media store, recovery) is in [playback.md](../playback.md#recording).
 
-It is there while Recording is switched on in Settings. While History is off, it is the third tab itself, "Recordings": the History page titled "Recordings", with no tab row, Delete history in its title row as ever; while Recording is off it is hidden, and its files stay in their folder ([frame-and-navigation.md](frame-and-navigation.md#what-it-shows)). Recordings older than Keep recordings keeps, in Settings › Recording options, are deleted ([data.md](../data.md#retention)). Recording switched off keeps them, but for those Keep recordings deletes, as the line under its switch says ("Your recordings are kept for the time chosen in Keep recordings. To delete them, use Delete recordings."). Settings' Delete recordings deletes every saved recording at once, after asking, each as a single delete is, and keeps the recording in progress ([settings-and-menu.md](settings-and-menu.md#actions)). Everything below holds in each arrangement.
+It is there while Recording is switched on in Settings. While History is off, it is the third tab itself, "Recordings": the History page titled "Recordings", with no tab row, Delete history in its title row as ever; while Recording is off it is hidden, and its files stay in their folder ([frame-and-navigation.md](frame-and-navigation.md#what-it-shows)). Recordings older than Keep recordings keeps, in Settings › Recording options, are deleted ([data.md](../data.md#retention)). Recording switched off keeps them, but for those Keep recordings deletes, as the line under its switch says ("Your recordings are kept for the time chosen in "Keep recordings". To delete them, use "Delete recordings"."). Settings' Delete recordings deletes every saved recording at once, after asking, each as a single delete is, and keeps the recording in progress ([settings-and-menu.md](settings-and-menu.md#actions)). Everything below holds in each arrangement.
 
 The Recordings feature builds the tab's content, `RecordingsTab(graph, navigator)` in `ui/recordings/RecordingsEntries.kt`, and its view model; the History screen draws the title, the tabs and the layout around it, and shows this content under the Recordings tab ([history.md](history.md#who-builds-what)). Created with `viewModel { }` inside `RecordingsTab`, the view model lives in the History entry's view model store.
 
@@ -80,7 +80,7 @@ Saved recordings are selected as History's items are ([history.md](history.md#se
 | State | Shows |
 |---|---|
 | Loading | A loading indicator |
-| Empty | "No recordings yet", and how to make one: "To record a station, play it and press Record in the player." |
+| Empty | "No recordings yet", and how to make one: "To record a station, play it and press the record button in the player." |
 | Showing saved data | The total card, the recording in progress if any, and the saved recordings |
 | Error | If the list cannot be read: "Could not read your recordings" and Retry |
 | Recording in progress | Its card updates the time as audio is recorded; the total includes it |

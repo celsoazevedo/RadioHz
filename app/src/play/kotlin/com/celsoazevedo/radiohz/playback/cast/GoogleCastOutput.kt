@@ -20,6 +20,7 @@ import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.OptionsProvider
 import com.google.android.gms.cast.framework.SessionManagerListener
 import com.google.android.gms.cast.framework.SessionProvider
+import com.google.android.gms.cast.framework.SessionTransferCallback
 import com.google.android.gms.cast.framework.media.CastMediaOptions
 import com.google.android.gms.cast.framework.media.RemoteMediaClient
 import com.google.android.gms.common.api.PendingResult
@@ -58,10 +59,8 @@ class CastOptionsProvider : OptionsProvider {
             .setStopReceiverApplicationWhenEndingSession(true)
             // The player would not know the station a session of an earlier process plays.
             .setResumeSavedSession(false)
-            // Android's output menu offers the phone while casting. Google asks for a
-            // SessionTransferCallback too, only to play on where the device was: casting that ends
-            // leaves the station paused, so the session's end says all there is to know, and the
-            // move does not wait for an answer from the device.
+            // Android's output menu offers the phone while casting; moved there, the station plays
+            // on there, as Google asks of an audio app (GoogleCastOutput's transfers).
             .setRemoteToLocalEnabled(true)
             .build()
 
@@ -137,6 +136,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
                 preparing = false
                 library = it
                 it.sessionManager.addSessionManagerListener(sessions, CastSession::class.java)
+                it.addSessionTransferCallback(transfers)
                 mutableState.update { now ->
                     if (now.failure == CastFailure.NotAvailable) CastState() else now
                 }
@@ -372,9 +372,30 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
 
     private fun finish(failure: CastFailure?) {
         forget()
-        mutableState.value = CastState(failure = failure)
+        mutableState.value = CastState(failure = failure, movedHere = movingHere && failure == null)
+        movingHere = false
         followRoutes()
     }
+
+    /**
+     * Whether Android's output menu is moving casting to the phone: the session then ends, and the
+     * station is to play on here (Google's Output Switcher guide, for an audio app). The library
+     * says so before the session ends.
+     */
+    private var movingHere = false
+
+    private val transfers =
+        object : SessionTransferCallback() {
+            override fun onTransferring(transferType: Int) {
+                CastLog.add("moving: $transferType")
+                if (transferType == TRANSFER_TYPE_FROM_REMOTE_TO_LOCAL) movingHere = true
+            }
+
+            override fun onTransferFailed(transferType: Int, reason: Int) {
+                CastLog.add("moving failed: $transferType, $reason")
+                movingHere = false
+            }
+        }
 
     /** Lets go of the session shown: nothing of it shows any more. */
     private fun forget() {

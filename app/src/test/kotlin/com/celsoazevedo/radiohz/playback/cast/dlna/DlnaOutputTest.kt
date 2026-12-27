@@ -22,6 +22,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -121,6 +122,7 @@ class DlnaOutputTest {
 
     @Test
     fun aStationPlaysAndTheStateFollows() = runBlocking {
+        television.formats = "http-get:*:audio/wav:*"
         val (_, device) = found()
         onMain {
             output.choose(device)
@@ -130,6 +132,7 @@ class DlnaOutputTest {
         }
         until { it.playback == CastPlayback.Playing && it.volume == 0.2f }
         assertEquals(CastLink.Connected, output.state.value.link)
+        assertTrue(output.state.value.listsPcmNotAac)
         onMain {
             output.setVolume(0.4f)
             assertEquals(0.4f, output.state.value.volume)

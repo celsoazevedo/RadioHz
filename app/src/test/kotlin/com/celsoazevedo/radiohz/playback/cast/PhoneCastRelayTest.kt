@@ -5,9 +5,12 @@ import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.extractor.AacUtil
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
+import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.playback.PlayerRig
 import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.audio
@@ -15,10 +18,13 @@ import com.celsoazevedo.radiohz.playback.fixture
 import com.celsoazevedo.radiohz.playback.recording.AdtsConfig
 import com.celsoazevedo.radiohz.playback.recording.AdtsWriter
 import com.celsoazevedo.radiohz.playback.recording.Codecs
-import com.celsoazevedo.radiohz.playback.recording.FrameWriter
+import com.celsoazevedo.radiohz.playback.recording.Conversion
+import com.celsoazevedo.radiohz.playback.recording.PcmForm
 import com.celsoazevedo.radiohz.playback.recording.RealRecorder
 import com.celsoazevedo.radiohz.playback.recording.Recorder
+import com.celsoazevedo.radiohz.playback.recording.StreamWriter
 import com.celsoazevedo.radiohz.playback.recording.adtsFrames
+import com.celsoazevedo.radiohz.playback.recording.recorded
 import com.celsoazevedo.radiohz.playback.repeated
 import java.io.IOException
 import java.net.ConnectException
@@ -57,16 +63,21 @@ class PhoneCastRelayTest {
 
     /** The formats a writer was made for. */
     private val writers = CopyOnWriteArrayList<Format>()
-    private var writerFor: (Format, String) -> FrameWriter = { format, encoder ->
-        assertEquals("aac-encoder", encoder)
+    private var writerFor: (Format, Conversion) -> StreamWriter = { format, conversion ->
+        if (conversion is Conversion.Encoded) assertEquals("aac-encoder", conversion.encoderName)
         writers += format
         AdtsWriter(AdtsConfig(objectType = 2, samplingIndex = 4, channelConfig = 2))
     }
+    /** What each writer was to convert to. */
+    private val conversions = CopyOnWriteArrayList<Conversion>()
     private var codecs = { Codecs(emptySet(), mapOf(ConvertedFormat.Aac to "aac-encoder")) }
     private val relay =
         PhoneCastRelay(
             { PhoneAddress("lo", it, 8) },
-            { format, encoder -> writerFor(format, encoder) },
+            { format, conversion ->
+                conversions += conversion
+                writerFor(format, conversion)
+            },
             { codecs() },
         )
     private val station
@@ -96,7 +107,13 @@ class PhoneCastRelayTest {
         assertNull(relay.picture(byteArrayOf(1)))
     }
 
-    private fun start(): String? = runBlocking { relay.start(LOOPBACK) }
+    private fun start(
+        format: CastFormat = CastFormat.Aac,
+        refused: Set<RelayOutput> = emptySet(),
+        pcm: PcmForm = PcmForm.Wav,
+    ): String? = runBlocking {
+        relay.start(LOOPBACK, CastSound(format, aacKbps = 160, opusKbps = 96), refused, pcm)
+    }
 
     private fun device(url: String?): RelayClient =
         RelayClient(checkNotNull(url)).also {
@@ -253,9 +270,9 @@ class PhoneCastRelayTest {
     fun thePlayerNeverWaitsForTheConversion() {
         val stuck = CountDownLatch(1)
         val works = writerFor
-        writerFor = { format, encoder ->
+        writerFor = { format, conversion ->
             stuck.await()
-            works(format, encoder)
+            works(format, conversion)
         }
         connect()
         val device = device(start())
@@ -327,7 +344,7 @@ class PhoneCastRelayTest {
         val reading = CountDownLatch(1)
         val read = heldCodecs(reading)
         runBlocking {
-            val url = async(start = CoroutineStart.UNDISPATCHED) { relay.start(LOOPBACK) }
+            val url = async(start = CoroutineStart.UNDISPATCHED) { relay.start(LOOPBACK, AAC) }
             reading.await()
             relay.stop()
             read.countDown()
@@ -342,7 +359,8 @@ class PhoneCastRelayTest {
         val reading = CountDownLatch(1)
         val read = heldCodecs(reading)
         runBlocking {
-            val starting = launch(start = CoroutineStart.UNDISPATCHED) { relay.start(LOOPBACK) }
+            val starting =
+                launch(start = CoroutineStart.UNDISPATCHED) { relay.start(LOOPBACK, AAC) }
             reading.await()
             starting.cancel()
             read.countDown()
@@ -399,26 +417,216 @@ class PhoneCastRelayTest {
         val works = codecs
         codecs = { Codecs(emptySet(), mapOf(ConvertedFormat.Opus to "opus-encoder")) }
         assertNull(start())
-        val nowhere = PhoneCastRelay({ null }, writerFor, works)
-        assertNull(runBlocking { nowhere.start(LOOPBACK) })
+        val nowhere =
+            PhoneCastRelay({ null }, { format, conversion -> writerFor(format, conversion) }, works)
+        assertNull(runBlocking { nowhere.start(LOOPBACK, AAC) })
         assertNoRelayThreadsLeft()
     }
 
     /** AAC allows 6 bits a sample of each channel at most. */
     @Test
-    fun theBitrateIsTheHighestUpTo192() {
-        assertEquals(192, relayBitrateKbps(48_000, 2))
-        assertEquals(192, relayBitrateKbps(44_100, 1))
-        assertEquals(192, relayBitrateKbps(16_000, 6))
-        assertEquals(132, relayBitrateKbps(22_050, 1))
-        assertEquals(48, relayBitrateKbps(8_000, 1))
-        assertEquals(192, relayBitrateKbps(Format.NO_VALUE, Format.NO_VALUE))
+    fun aacsBitrateIsTheOneChosenOrTheHighestItAllows() {
+        assertEquals(256, aacBitrateKbps(256, 48_000, 2))
+        assertEquals(192, aacBitrateKbps(192, 44_100, 1))
+        assertEquals(192, aacBitrateKbps(256, 16_000, 6))
+        assertEquals(132, aacBitrateKbps(192, 22_050, 1))
+        assertEquals(48, aacBitrateKbps(192, 8_000, 1))
+        assertEquals(192, aacBitrateKbps(192, Format.NO_VALUE, Format.NO_VALUE))
     }
+
+    // What is sent
+
+    /** Automatic sends the station as it is, frame for frame, with nothing converted. */
+    @Test
+    fun automaticSendsTheStationsOwnAudio() {
+        val stream = fixture("lc.aac")
+        val frames = adtsFrames(stream)
+        connect(format = aac(44_100))
+        val url = start(CastFormat.Automatic)
+        repeat(200) { frame(frames[it % frames.size].payload, 23L * it) }
+        assertEquals(
+            RelayOutput.Encoded(RecordingFormat.Aac, converted = false),
+            relay.output.value,
+        )
+        val device = device(url)
+        repeat(200) {
+            assertEquals(frames[it % frames.size].payload.toList(), device.frame().toList())
+        }
+        assertTrue(writers.isEmpty())
+    }
+
+    /**
+     * What is sent as it is cannot change its format on the way: the stream ends, and the next has
+     * the new format.
+     */
+    @Test
+    fun aCopyEndsWhereTheStationChangesItsFormat() {
+        connect(format = aac(44_100))
+        val device = device(start(CastFormat.Automatic))
+        read(1..200, fromMs = 0)
+        assertEquals((1..200).toList(), device.numbers(200))
+
+        // Another connection to the station in the same format goes on.
+        val next = Any()
+        connect(next, aac(44_100))
+        read(201..210, fromMs = 0, next)
+        assertEquals((201..210).toList(), device.numbers(10))
+
+        station.format(next, aac(48_000))
+        read(211..211, fromMs = 1_000, next)
+        assertTrue(device.ended())
+        assertNoRelayThreadsLeft()
+    }
+
+    /** Each format with a bitrate is converted at its own; FLAC has none. */
+    @Test
+    fun theConversionIsTheOneChosen() {
+        codecs = { Codecs(emptySet(), ConvertedFormat.entries.associateWith { "aac-encoder" }) }
+        connect()
+        for ((chosen, converted) in
+            listOf(
+                CastFormat.Aac to (ConvertedFormat.Aac to 160),
+                CastFormat.Opus to (ConvertedFormat.Opus to 96),
+                CastFormat.Flac to (ConvertedFormat.Flac to 0),
+            )) {
+            conversions.clear()
+            start(chosen)
+            frame(number(1), 0)
+            assertEquals(
+                RelayOutput.Encoded(converted.first.recorded, converted = true),
+                relay.output.value,
+            )
+            waitUntil("a writer for $chosen") { conversions.isNotEmpty() }
+            val (target, kbps) = converted
+            assertEquals(listOf(Conversion.Encoded(target, "aac-encoder", kbps)), conversions)
+        }
+    }
+
+    /**
+     * A relay started before the next station's connection is open takes nothing from the format of
+     * the one before: what it sends is chosen from the next one's, and the stream goes on.
+     */
+    @Test
+    fun theFormatOfTheConnectionBeforeIsNotTaken() {
+        codecs = { Codecs(emptySet(), ConvertedFormat.entries.associateWith { "aac-encoder" }) }
+        connect()
+        start(CastFormat.Automatic)
+        val next = Any()
+        connect(next, aac(44_100))
+        val frames = adtsFrames(fixture("lc.aac"))
+        repeat(10) { frame(frames[it].payload, 23L * it, next) }
+        assertEquals(
+            RelayOutput.Encoded(RecordingFormat.Aac, converted = false),
+            relay.output.value,
+        )
+    }
+
+    /**
+     * What is sent is known as soon as the player reads the station's format, before any of its
+     * sound, so that the device can be given the stream while the phone buffers; and no longer once
+     * the stream ends.
+     */
+    @Test
+    fun whatIsSentIsKnownOnceTheFormatIsRead() {
+        station.periodCreated(period)
+        start()
+        assertNull(relay.output.value)
+        station.format(period, mp3)
+        assertEquals(RelayOutput.Encoded(RecordingFormat.Aac, converted = true), relay.output.value)
+        relay.stop()
+        assertNull(relay.output.value)
+    }
+
+    /** AAC sent in place of the format chosen has AAC's bitrate, never Opus'. */
+    @Test
+    fun aacInPlaceOfOpusHasAacsBitrate() {
+        codecs = { Codecs(emptySet(), ConvertedFormat.entries.associateWith { "aac-encoder" }) }
+        connect()
+        start(
+            CastFormat.Opus,
+            refused = setOf(RelayOutput.Encoded(RecordingFormat.Opus, converted = true)),
+        )
+        frame(number(1), 0)
+        assertEquals(RelayOutput.Safe, relay.output.value)
+        waitUntil("a writer") { conversions.isNotEmpty() }
+        assertEquals(
+            listOf(Conversion.Encoded(ConvertedFormat.Aac, "aac-encoder", 160)),
+            conversions,
+        )
+    }
+
+    /** What the device refused, the phone cannot encode or no stream can hold is sent as AAC. */
+    @Test
+    fun aacIsSentWhereWhatIsAskedForCannotBe() {
+        val all = ConvertedFormat.entries.associateWith { "encoder" }
+        val copy = RelayOutput.Encoded(RecordingFormat.Mp3, converted = false)
+        val opus = RelayOutput.Encoded(RecordingFormat.Opus, converted = true)
+        assertEquals(copy, relayOutput(CastFormat.Automatic, mp3, all, emptySet()))
+        assertEquals(copy, relayOutput(CastFormat.Automatic, mp3, all, setOf(opus)))
+        assertEquals(opus, relayOutput(CastFormat.Opus, mp3, all, setOf(copy)))
+        val safe = RelayOutput.Safe
+        assertEquals(safe, relayOutput(CastFormat.Automatic, mp3, all, setOf(copy)))
+        assertEquals(safe, relayOutput(CastFormat.Opus, mp3, all, setOf(opus)))
+        assertEquals(safe, relayOutput(CastFormat.Opus, mp3, emptyMap(), emptySet()))
+        assertEquals(
+            safe,
+            relayOutput(CastFormat.Automatic, format(MimeTypes.AUDIO_AC3), all, emptySet()),
+        )
+    }
+
+    /** Where the device refused AAC too, it is sent uncompressed, in the form asked for. */
+    @Test
+    fun uncompressedAudioIsSentWhereAacIsRefusedToo() {
+        val all = ConvertedFormat.entries.associateWith { "encoder" }
+        val copy = RelayOutput.Encoded(RecordingFormat.Mp3, converted = false)
+        val safe = RelayOutput.Safe
+        assertEquals(
+            RelayOutput.Pcm(PcmForm.Wav, 44_100),
+            relayOutput(CastFormat.Automatic, mp3, all, setOf(copy, safe)),
+        )
+        assertEquals(
+            RelayOutput.Pcm(PcmForm.L16, 44_100),
+            relayOutput(CastFormat.Aac, mp3, all, setOf(safe), PcmForm.L16),
+        )
+    }
+
+    /**
+     * Uncompressed audio is at 44.1 or 48 kHz, as DLNA has it: 44.1 kHz for the rates that divide
+     * it, as HE-AAC's core rate at half of it, and 48 kHz for any other.
+     */
+    @Test
+    fun uncompressedAudioIsAt44Or48Khz() {
+        for (rate in listOf(44_100, 22_050, 11_025)) assertEquals(44_100, pcmRate(rate))
+        for (rate in listOf(48_000, 32_000, 24_000, 16_000, 8_000, 96_000, 88_200)) {
+            assertEquals("$rate", 48_000, pcmRate(rate))
+        }
+        assertEquals(48_000, pcmRate(Format.NO_VALUE))
+    }
+
+    /** The station's audio is converted to uncompressed audio by the recorder's conversion. */
+    @Test
+    fun uncompressedAudioIsTheConversionsToo() {
+        connect(format = aac(22_050))
+        start(refused = setOf(RelayOutput.Safe), pcm = PcmForm.L16)
+        frame(number(1), 0)
+        assertEquals(RelayOutput.Pcm(PcmForm.L16, 44_100), relay.output.value)
+        waitUntil("a writer") { conversions.isNotEmpty() }
+        assertEquals(listOf(Conversion.Pcm(44_100, PcmForm.L16)), conversions.toList())
+    }
+
+    /** AAC-LC in stereo at [rate], as Media3 describes it. */
+    private fun aac(rate: Int): Format =
+        format(MimeTypes.AUDIO_AAC)
+            .buildUpon()
+            .setSampleRate(rate)
+            .setInitializationData(listOf(AacUtil.buildAacLcAudioSpecificConfig(rate, 2)))
+            .build()
 
     private fun format(mime: String) =
         Format.Builder().setSampleMimeType(mime).setSampleRate(44_100).setChannelCount(2).build()
 
     private companion object {
         val LOOPBACK: InetAddress = InetAddress.getByName("127.0.0.1")
+        val AAC = CastSound(CastFormat.Aac)
     }
 }

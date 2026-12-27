@@ -16,7 +16,7 @@ The one checklist for every change, whether or not it becomes a pull request.
 
 - [ ] `./gradlew check` passes on the final state of this change.
 - [ ] Tests are added or updated. A bug fix has a test that fails without the fix. No test uses the network.
-- [ ] A change to a screen, the frame, navigation, the player, the playback service, recording or the manifest was run on emulators for Android 10, 14, 16 and 17 (`connectedDebugAndroidTest`), or it changes none of them.
+- [ ] A change to a screen, the frame, navigation, the player, the playback service, recording or the manifest was run on emulators for Android 10, 14, 16 and 17 (`connectedFossDebugAndroidTest`), or it changes none of them.
 - [ ] The documents in `docs/` (and `PRIVACY.md`, if affected) are updated for any change in behaviour, settings or design.
 - [ ] The change does only what the task needs, reuses what exists, and adds no interface with a single implementation unless a test fake needs it.
 - [ ] Accessibility, security and performance checklists in `docs/quality.md` hold for what changed.

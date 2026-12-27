@@ -113,12 +113,22 @@ data class CastState(
      * known, and always with Google's library, which checks by itself.
      */
     val verified: Boolean? = null,
+    /**
+     * Casting ended because the user moved the sound to this phone, in Android's output menu: the
+     * station plays on here. Google's library only.
+     */
+    val movedHere: Boolean = false,
+    /**
+     * Whether [device] lists the formats it plays, and among them uncompressed audio but not AAC:
+     * through the phone, it is sent the first where it would be sent the second. DLNA only.
+     */
+    val listsPcmNotAac: Boolean = false,
 )
 
 /**
- * Playing on a Cast device instead of the phone. For Chromecasts the prototype has two: the app's
- * own client of the Cast protocol (src/own) and Google's Cast library (src/google), one in each
- * build flavour, both made by `createCastOutput`. DLNA devices have one, the same in both
+ * Playing on a Cast device instead of the phone. For Chromecasts there are two: the app's own
+ * client of the Cast protocol (src/foss) and Google's Cast library (src/play), one in each build
+ * flavour, both made by `createCastOutput`. DLNA devices have one, the same in both
  * ([com.celsoazevedo.radiohz.playback.cast.dlna.DlnaOutput]), and [CombinedCastOutput] makes one of
  * the two kinds. Called on the main thread; commands return at once and show in [state].
  *
@@ -177,12 +187,17 @@ internal fun castMediaOf(
     )
 
 /**
- * What a Cast device is given to play [station] from the relay's address [url], with [details] of
- * the station under its name. Its [picture] is the relay's too, never the logo's own address: the
- * device would fetch that by itself, past a VPN of the phone's.
+ * What a Cast device is given to play [station] from the relay's address [url], which serves
+ * [output], with [details] of the station under its name. Its [picture] is the relay's too, never
+ * the logo's own address: the device would fetch that by itself, past a VPN of the phone's.
  */
-internal fun castRelayOf(station: Station, url: String, details: String?, picture: String?) =
-    CastMedia(url, RELAY_CONTENT_TYPE, station.name, imageUrl = picture, subtitle = details)
+internal fun castRelayOf(
+    station: Station,
+    url: String,
+    output: RelayOutput,
+    details: String?,
+    picture: String?,
+) = CastMedia(url, output.mimeType, station.name, imageUrl = picture, subtitle = details)
 
 /** The content type of [stream], from the [codec] radio-browser lists for its station. */
 internal fun castContentType(stream: StreamAddress, codec: String): String {

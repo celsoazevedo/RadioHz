@@ -17,6 +17,7 @@ Main points:
 - **Recording.** Save your streams: in the station's own format with no loss of quality (MP3, AAC, Opus, Vorbis or FLAC), or converted to the format you prefer (Opus, AAC or FLAC). Recordings are saved to `Music/RadioHz` on the device or to a folder on an SD card/external storage.
 - **Sleep timer**, in case you fall asleep.
 - **Alarms**, to wake up to a station.
+- **Cast** to a Chromecast or a DLNA device, such as a TV or a speaker.
 - **Add your own stations** locally, in case they're not on the directory.
 - **Local first**: stations and lists are kept on the device, so they still play if a station leaves the directory, or if Radio Browser or the Icecast directory is offline.
 - **Export and import** of your data.
@@ -24,6 +25,15 @@ Main points:
 History and recording can be disabled in the app settings if you don't want them.
 
 [PRIVACY.md](PRIVACY.md) lists what leaves the device and what is stored on it.
+
+## Two versions
+
+RadioHz comes in two versions, which differ only in how they cast to a Chromecast:
+
+- GitHub (`RadioHz-<version>.apk`) and F-Droid: the app's own code.
+- Google Play and GitHub (`RadioHz-<version>-play.apk`): Google's Cast library, which needs Google Play services.
+
+Both have the same app ID and signing key, so you can switch between them and keep your data.
 
 ## Screenshots
 
@@ -40,8 +50,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; AI agents start at [AGENTS.md](AG
 You need JDK 25 (`JAVA_HOME`) and the Android SDK with the API 37.2 platform and build tools 36.0.0 (`ANDROID_HOME`, or `sdk.dir` in `local.properties`).
 
 ```sh
-./gradlew check            # every check; a change is finished when it passes
-./gradlew assembleRelease  # the release APK, shrunk with R8 and unsigned
+./gradlew check                # every check; a change is finished when it passes
+./gradlew assembleFossRelease  # the GitHub and F-Droid version's APK, shrunk with R8 and unsigned
+./gradlew assemblePlayRelease  # the same for the Google Play version
 ```
 
 ## Licence

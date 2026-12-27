@@ -93,7 +93,12 @@ internal class DlnaOutput(
         if (casting !== from) return
         val now = from.client.state.value
         mutableState.update {
-            it.copy(link = now.link, playback = now.playback, volume = now.volume)
+            it.copy(
+                link = now.link,
+                playback = now.playback,
+                volume = now.volume,
+                listsPcmNotAac = now.listsPcmNotAac,
+            )
         }
     }
 

@@ -112,6 +112,9 @@ class LicencePagesTest {
         val names = ListFormatter.getInstance(Locale.UK)
         val expected =
             libraries.spdxLicences().map { listOf(it.name, it.identifier) } +
+                libraries.linkedLicences().map {
+                    listOf(it.name.orEmpty(), it.url.orEmpty().removePrefix("https://"))
+                } +
                 libraries.map {
                     listOf(
                         it.shownName,

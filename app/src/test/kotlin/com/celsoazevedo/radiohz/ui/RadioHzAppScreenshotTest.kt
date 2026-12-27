@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 /**
  * The frame in each window size, with nothing playing and with a station playing and recording,
  * over the Stations page with its sections loaded. Baselines live in src/test/screenshots;
- * ./gradlew check compares against them and ./gradlew recordRoborazziDebug records them again.
+ * ./gradlew check compares against them and ./gradlew recordRoborazziFossDebug records them again.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-mdpi")

@@ -24,7 +24,9 @@ import com.celsoazevedo.radiohz.ui.components.GroupItem
 import com.celsoazevedo.radiohz.ui.components.GroupPlace
 import com.celsoazevedo.radiohz.ui.components.ListRow
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
+import com.celsoazevedo.radiohz.ui.components.OpensInBrowser
 import com.celsoazevedo.radiohz.ui.components.SubPage
+import com.celsoazevedo.radiohz.ui.components.rememberWebPageOpener
 import com.celsoazevedo.radiohz.ui.components.withoutBottom
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
@@ -32,9 +34,9 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
  * About › Open-source licences (docs/features/settings-and-menu.md, about): the licences the
- * libraries use, each opening its text, then every library the app ships with, by name, with its
- * coordinates, version and licences, from the list the build bundles, and its notices ([Notice]),
- * each list a group.
+ * libraries use, each opening its text, or its terms in the browser for one the app has no text of
+ * ([linkedLicences]), then every library the app ships with, by name, with its coordinates, version
+ * and licences, from the list the build bundles, and its notices ([Notice]), each list a group.
  */
 @Composable
 fun LicencesScreen(model: ReadingViewModel<Library>, navigator: Navigator) {
@@ -42,6 +44,8 @@ fun LicencesScreen(model: ReadingViewModel<Library>, navigator: Navigator) {
     val locale = LocalConfiguration.current.locales[0]
     val names = remember(locale) { ListFormatter.getInstance(locale) }
     val read = stringResource(R.string.settings_read)
+    val open = stringResource(R.string.settings_open)
+    val openPage = rememberWebPageOpener()
     SubPage(
         Destination.Licences,
         stringResource(R.string.licences_title),
@@ -55,6 +59,8 @@ fun LicencesScreen(model: ReadingViewModel<Library>, navigator: Navigator) {
             padding = padding,
         ) { items ->
             val licences = items.spdxLicences()
+            val linked = items.linkedLicences()
+            val texts = licences.size + linked.size
             item(key = INTRO_KEY) {
                 Text(
                     stringResource(R.string.licences_intro),
@@ -73,7 +79,7 @@ fun LicencesScreen(model: ReadingViewModel<Library>, navigator: Navigator) {
             itemsIndexed(licences, key = { _, it -> "$LICENCE_KEY ${it.identifier}" }) {
                 index,
                 licence ->
-                GroupItem(GroupPlace.of(index, licences.size)) {
+                GroupItem(GroupPlace.of(index, texts)) {
                     ListRow(
                         headline = licence.name,
                         supporting = licence.identifier,
@@ -81,6 +87,18 @@ fun LicencesScreen(model: ReadingViewModel<Library>, navigator: Navigator) {
                             navigator.navigate(Destination.LicenceText(licence.identifier))
                         },
                         onClickLabel = read,
+                    )
+                }
+            }
+            itemsIndexed(linked, key = { _, it -> "$LICENCE_KEY ${it.url}" }) { index, licence ->
+                val address = licence.url.orEmpty()
+                GroupItem(GroupPlace.of(licences.size + index, texts)) {
+                    ListRow(
+                        headline = licence.name.orEmpty(),
+                        supporting = address.removePrefix("https://"),
+                        trailing = { OpensInBrowser() },
+                        onClick = { openPage(address) },
+                        onClickLabel = open,
                     )
                 }
             }

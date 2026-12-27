@@ -1,4 +1,5 @@
 import com.android.build.api.artifact.SingleArtifact
+import com.android.build.api.variant.HasUnitTest
 import java.time.Duration
 
 plugins {
@@ -40,20 +41,14 @@ android {
         assets.directories.add("src/test/resources/radio-browser")
     }
 
-    // Prototype: casting with the app's own client, and with Google's library, as two apps that
-    // install side by side.
+    // Two versions of one app, which differ only in how they cast to a Chromecast: foss with the
+    // app's own client (GitHub and F-Droid), play with Google's Cast library (Google Play, and
+    // GitHub). Their releases share the app ID, version and name, so that one installs over the
+    // other; only their previews differ, in androidComponents below (docs/release.md, Build types).
     flavorDimensions += "cast"
     productFlavors {
-        create("own") {
-            dimension = "cast"
-            applicationIdSuffix = ".castown"
-            versionNameSuffix = "-cast-own"
-        }
-        create("google") {
-            dimension = "cast"
-            applicationIdSuffix = ".castgoogle"
-            versionNameSuffix = "-cast-google"
-        }
+        create("foss") { dimension = "cast" }
+        create("play") { dimension = "cast" }
     }
 
     buildTypes {
@@ -71,8 +66,9 @@ android {
             vcsInfo { include = false }
         }
         // A test build that installs beside the release: built as the release is, under its own
-        // app ID and launcher name (src/preview/res), and signed with this machine's debug key, so
-        // that each preview updates the last (docs/release.md, Build types).
+        // app ID and launcher name (src/preview/res; the play flavour's in androidComponents below
+        // and src/playPreview/res), and signed with this machine's debug key, so that each preview
+        // updates the last (docs/release.md, Build types).
         create("preview") {
             initWith(getByName("release"))
             applicationIdSuffix = ".preview"
@@ -101,7 +97,7 @@ android {
     }
 
     // Lint errors fail check, a missing translation among them (docs/text.md, Translation);
-    // warnings are reported in app/build/reports/lint-results-debug.html.
+    // warnings are reported in app/build/reports/lint-results-<flavour>Debug.html.
     lint {
         abortOnError = true
     }
@@ -115,11 +111,15 @@ android {
 
 kotlin { compilerOptions { allWarningsAsErrors = true } }
 
+// check runs both flavours' JVM tests, and AGP's lint task lints only one variant, so check lints
+// both flavours' debug builds itself (docs/testing.md, Running the checks).
+tasks.named("check") { dependsOn("lintFossDebug", "lintPlayDebug") }
+
 // The model types are immutable; telling Compose so lets list rows skip recomposition.
 composeCompiler {
     stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
     // The compiler's reports on which composables skip and which classes are stable, off by
-    // default: ./gradlew compileReleaseKotlin --rerun -PcomposeReports writes them to
+    // default: ./gradlew compileFossReleaseKotlin --rerun -PcomposeReports writes them to
     // build/compose-reports.
     if (providers.gradleProperty("composeReports").isPresent) {
         reportsDestination = layout.buildDirectory.dir("compose-reports")
@@ -131,8 +131,8 @@ room { schemaDirectory("$projectDir/schemas") }
 
 ktfmt { kotlinLangStyle() }
 
-// Coverage report, not part of check: ./gradlew koverHtmlReportDebug. Instrumentation slows the
-// tests by about 40%, so it is on only when a Kover task is requested.
+// Coverage report, not part of check: ./gradlew koverHtmlReportFossDebug. Instrumentation slows
+// the tests by about 40%, so it is on only when a Kover task is requested.
 kover {
     currentProject {
         instrumentation {
@@ -145,7 +145,8 @@ kover {
     reports { total { verify { onCheck = false } } }
 }
 
-// Baselines are committed. check verifies against them; recordRoborazziDebug rewrites them.
+// Baselines are committed, one set for both flavours. check verifies both against them;
+// recordRoborazziFossDebug rewrites them.
 roborazzi { outputDir = layout.projectDirectory.dir("src/test/screenshots") }
 
 // Checks the licences of what ships in the APK (test dependencies do not ship). Only permissive
@@ -160,9 +161,14 @@ licensee {
     allow("Apache-2.0")
     // The protobuf runtime bundled in datastore-preferences-external-protobuf.
     allow("BSD-3-Clause")
-    // Prototype, for the google flavour only: Google's Cast library, under Google's own terms. It
-    // must never be allowed on main.
-    allowUrl("https://developer.android.com/studio/terms.html")
+    // Google's Cast library and the Google Play services libraries it brings, under Google's own
+    // terms, which only the play flavour may ship. Licensee has one configuration for every
+    // variant, so this allows them in foss too: FossLibrariesTest fails when foss ships any of
+    // them, any Firebase library, or anything under these terms. About links to the terms, which
+    // the app cannot carry as a text (docs/release.md, what a release carries).
+    allowUrl("https://developer.android.com/studio/terms.html") {
+        because("Google's Cast library, in the play flavour only")
+    }
     // Ships the list of libraries and their licences in the APK, as the asset
     // app/cash/licensee/artifacts.json, for the About page's open-source licences.
     bundleAndroidAsset = true
@@ -218,9 +224,9 @@ val robolectricDeps =
         }
     }
 
-// The release build's merged manifest, libraries' components included, which SecurityRuleTest
-// reads: what ships is what other apps can reach.
-val releaseManifest = objects.fileProperty()
+// Each flavour's release merged manifest, libraries' components included, by flavour, which
+// SecurityRuleTest reads in that flavour's tests: what ships is what other apps can reach.
+val releaseManifests = mutableMapOf<String, Provider<RegularFile>>()
 
 /**
  * The key and certificate of the emulator tests' local radio-browser, which the app reaches over
@@ -307,7 +313,8 @@ val appLicenceText =
 
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
-        releaseManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+        releaseManifests[variant.flavorName!!] =
+            variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
         // Files that nothing in the shrunk release reads. The debug build keeps them, for tools.
         // kotlinx-coroutines' debug agent alone reads this, through JVM instrumentation, which
         // Android does not have.
@@ -317,6 +324,26 @@ androidComponents {
         // DataStore loads this only for a multi-process store; the app's store is single-process
         // (data/DataGraph.kt), and BuildRuleTest keeps it so.
         variant.packaging.jniLibs.excludes.add("**/libdatastore_shared_counter.so")
+    }
+    // The play flavour's preview has an app ID of its own, so that both versions' previews install
+    // side by side, and beside the release (docs/release.md, Build types).
+    onVariants(selector().withFlavor("cast" to "play").withBuildType("preview")) { variant ->
+        variant.applicationId.set("${android.defaultConfig.applicationId}.play.preview")
+    }
+    // Each flavour's tests read that flavour's release manifest (SecurityRuleTest).
+    onVariants(selector().withBuildType("debug")) { variant ->
+        val flavour = variant.flavorName!!
+        (variant as HasUnitTest).unitTest?.configureTestTask { test ->
+            val manifest = provider { releaseManifests.getValue(flavour) }.flatMap { it }
+            test.inputs
+                .file(manifest)
+                .withPathSensitivity(PathSensitivity.NONE)
+                .withPropertyName("releaseManifest")
+            val path = manifest.map { it.asFile.absolutePath }
+            test.jvmArgumentProviders.add(
+                CommandLineArgumentProvider { listOf("-Dradiohz.releaseManifest=${path.get()}") },
+            )
+        }
     }
     onVariants { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(appLicenceText, AppLicenceText::folder)
@@ -337,14 +364,6 @@ tasks.withType<Test>().configureEach {
     // build until CI stops it at 100 minutes. Past this, Gradle stops the task and fails it by name
     // ("Timeout has been exceeded"). Why 75 minutes: docs/testing.md, Running the checks.
     timeout = Duration.ofMinutes(75)
-    inputs
-        .file(releaseManifest)
-        .withPathSensitivity(PathSensitivity.NONE)
-        .withPropertyName("releaseManifest")
-    val manifestFile = releaseManifest.map { it.asFile.absolutePath }
-    jvmArgumentProviders.add(
-        CommandLineArgumentProvider { listOf("-Dradiohz.releaseManifest=${manifestFile.get()}") },
-    )
     // Robolectric loads its native graphics library; JDK 24 and later warn unless this is allowed.
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     inputs.files(robolectricDeps).withPathSensitivity(PathSensitivity.NONE)
@@ -388,11 +407,13 @@ tasks.register("librarySources") {
     val output = layout.buildDirectory.dir("library-sources")
     doLast {
         val classpaths =
-            listOf(
-                "debugCompileClasspath",
-                "debugUnitTestCompileClasspath",
-                "debugAndroidTestCompileClasspath",
-            )
+            listOf("foss", "play").flatMap { flavour ->
+                listOf(
+                    "${flavour}DebugCompileClasspath",
+                    "${flavour}DebugUnitTestCompileClasspath",
+                    "${flavour}DebugAndroidTestCompileClasspath",
+                )
+            }
         val components =
             classpaths
                 .flatMap { configurations[it].incoming.resolutionResult.allComponents }
@@ -450,8 +471,8 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
-    "googleImplementation"(libs.play.services.cast.framework)
-    "googleImplementation"(libs.androidx.mediarouter)
+    "playImplementation"(libs.play.services.cast.framework)
+    "playImplementation"(libs.androidx.mediarouter)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     constraints {

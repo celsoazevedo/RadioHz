@@ -293,6 +293,18 @@ class CastingTest {
         rig.runUntilStatus(PlayerStatus.Playing)
     }
 
+    /** Moved to the phone in Android's output menu, the station plays on here, as Google asks. */
+    @Test
+    fun movedToThePhoneTheStationPlaysOnHere() {
+        rig.server.answer("/live", audio(repeated(fixture("lc.aac"), 20)))
+        castStation()
+        cast.state.value = CastState(movedHere = true)
+        rig.runUntilStatus(PlayerStatus.Playing)
+        assertTrue(rig.exo.playWhenReady)
+        assertEquals(1f, rig.exo.volume)
+        assertTrue(rig.messages.pending.value.isEmpty())
+    }
+
     @Test
     fun castingThatEndsLeavesTheStationPausedOnThePhone() {
         castStation()

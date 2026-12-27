@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.AlarmChoices
 import com.celsoazevedo.radiohz.data.model.BufferBeforePlaying
+import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.CountryChoice
@@ -95,6 +96,9 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(KeepTrying.TwoMinutes, settings.keepTrying)
         assertEquals(120_000L, settings.keepTrying.millis)
         assertEquals(false, settings.castThroughPhone)
+        assertEquals(CastFormat.Automatic, settings.castFormat)
+        assertEquals(256, settings.castAacBitrate)
+        assertEquals(160, settings.castOpusBitrate)
     }
 
     @Test
@@ -131,6 +135,9 @@ class DataStoreSettingsRepositoryTest {
                 bufferBeforePlaying = BufferBeforePlaying.Longer,
                 keepTrying = KeepTrying.TenMinutes,
                 castThroughPhone = true,
+                castFormat = CastFormat.Opus,
+                castAacBitrate = 320,
+                castOpusBitrate = 96,
                 sleepTimerMinutes = 50,
             )
         }
@@ -170,6 +177,9 @@ class DataStoreSettingsRepositoryTest {
                 "buffer_before_playing" to "longer",
                 "keep_trying" to "10_minutes",
                 "cast_through_phone" to true,
+                "cast_format" to "opus",
+                "cast_aac_bitrate" to 320,
+                "cast_opus_bitrate" to 96,
                 "sleep_timer_minutes" to 50,
             ),
             store.data.first().asMap().mapKeys { it.key.name },
@@ -243,6 +253,12 @@ class DataStoreSettingsRepositoryTest {
             repository().update { it.copy(convertedFormat = format) }
             assertEquals(string, stored("converted_format"))
             assertEquals(format, repository().settings.first().convertedFormat)
+        }
+        for ((format, string) in
+            CastFormat.entries.zip(listOf("automatic", "aac", "opus", "flac"))) {
+            repository().update { it.copy(castFormat = format) }
+            assertEquals(string, stored("cast_format"))
+            assertEquals(format, repository().settings.first().castFormat)
         }
         for ((limit, string) in
             RecordingLimit.entries.zip(

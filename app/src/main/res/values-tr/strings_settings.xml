@@ -30,17 +30,13 @@
     <string name="settings_start_page">Başlangıç sayfası</string>
     <string name="settings_alarms_note">Kapalıyken alarmlarınız saklanır ama çalmaz.</string>
     <string name="settings_alarms_tab">Alarmlar sekmesi</string>
-    <string name="settings_alarms_tab_note">Kapalıyken Alarmlar\'ı menüden açın.</string>
     <string name="settings_alarm_defaults">Alarm varsayılanları</string>
     <string name="settings_alarm_defaults_summary">Yeni alarmların başlangıç ayarları</string>
     <string name="settings_start_page_automatic">Otomatik · %1$s</string>
     <string name="start_page_automatic">Otomatik</string>
-    <string name="start_page_automatic_detail">Varsa Favoriler, yoksa İstasyonlar</string>
     <string name="settings_history">Geçmiş</string>
-    <string name="settings_history_note">Kaydedilen geçmişiniz, Geçmişi sakla ayarında seçilen süre boyunca saklanır. Silmek için Geçmişi sil seçeneğini kullanın.</string>
     <string name="settings_keep_history">Geçmişi sakla</string>
     <string name="settings_recording">Kayıt</string>
-    <string name="settings_recording_note">Kayıtlarınız, Kayıtları sakla ayarında seçilen süre boyunca saklanır. Silmek için Kayıtları sil seçeneğini kullanın.</string>
     <string name="settings_recording_options">Kayıt seçenekleri</string>
     <string name="settings_continue_after_pause">Duraklatmadan sonra devam et</string>
     <string name="settings_continue_after_pause_note">Duraklatmadan veya uzun süreli ağ kesintisinden sonra aynı dosyaya kaydetmeyi sürdürür. Kapalıyken kayıt sona erer.</string>
@@ -106,7 +102,6 @@
     <string name="recording_place_usb_drive">USB sürücü</string>
     <string name="recording_place_folder">Klasör seçin…</string>
     <string name="settings_folder_refused">Bu cihazda, bir SD kartta veya bir USB sürücüde bir klasör seçin.</string>
-    <string name="settings_recording_formats_explained">Kayıtlar mümkün olduğunda istasyonun kendi ses biçimini korur. Aksi halde aşağıda seçtiğiniz biçime dönüştürülür. Her kaydın dönüştürülmesini zorunlu kılmak için Her zaman dönüştür seçeneğini seçin.</string>
     <string name="settings_recording_format">Kayıt biçimi</string>
     <string name="settings_recording_automatic">Otomatik</string>
     <string name="settings_recording_automatic_note">Yalnızca gerektiğinde dönüştürür</string>
@@ -163,32 +158,20 @@
 
     <string name="country_automatic">Otomatik</string>
     <string name="country_automatic_detail">SIM karttan, şebekeden veya cihazın bölgesinden</string>
-    <string name="country_explained">İstasyonlar sekmesinin öne çıkardığı ülkeyi ve \"Popüler\" bölümünü belirler. Otomatik, ülkeyi SIM karttan, şebekeden veya cihazın bölgesinden alır.</string>
     <string name="country_search">Ülke ara</string>
     <string name="country_no_match">Bu adda bir ülke yok</string>
 
     <string name="help_stations_title">İstasyon bulma</string>
-    <string name="help_stations">İstasyonlar sekmesi ülkenizdeki ve dünyadaki popüler istasyonları, yeni istasyonları ve türleri gösterir. Arama bir istasyonu adıyla bulur, filtre düğmesi ise sonuçları ülkeye, dile veya türe göre daraltır. Oynatmak için bir istasyona dokunun. Ülkenizi Ayarlar › Ülke bölümünden değiştirebilirsiniz.</string>
     <string name="help_favourites_title">Favoriler</string>
-    <string name="help_favourites">Bir istasyonu Favorilere eklemek için kalbine dokunun. Favorileri sıralayabilir, liste veya ızgara olarak gösterebilir ya da kendi sıranıza koyabilirsiniz: bir favoriye basılı tutun, ardından Yeniden sırala seçeneğini seçin.</string>
     <string name="help_now_playing_title">Şimdi çalıyor</string>
-    <string name="help_now_playing">Şimdi çalıyor ekranını açmak için alttaki oynatıcıya dokunun. Büyük ekranlarda listenin yanında açık kalır. İstasyonun başka neler çaldığını görmek için şarkıya dokunun. Menüde istasyonun web sitesi ve ayrıntıları bulunur. İstasyon ekran kapalıyken de çalmaya devam eder ve bildirimden denetleyebilirsiniz.</string>
     <string name="help_sleep_timer_title">Uyku zamanlayıcısı</string>
-    <string name="help_sleep_timer">Şimdi çalıyor ekranındaki zamanlayıcı düğmesi radyoyu belirli bir süre sonra veya seçtiğiniz bir saatte durdurur.</string>
     <string name="help_add_station_title">İstasyon ekleme</string>
-    <string name="help_add_station">Bir istasyonu bulamıyor musunuz? Menüden İstasyon ekle seçeneğini seçin ve yayın adresini girin. Herkesin bulabilmesi için Radio Browser\'dan istasyonun eklenmesini de isteyebilirsiniz.</string>
     <string name="help_more_stations_title">Daha fazla istasyon</string>
-    <string name="help_more_stations">Arama yaparken daha fazla istasyon bulmak için Ayarlar › Kaynaklar bölümünde Icecast dizinini açın.</string>
     <string name="help_sound_stops_title">Ses kesilirse</string>
-    <string name="help_sound_stops">Bağlantı kesilirse uygulama yeniden bağlanmayı denemeye devam eder. Ayarlar › Oynatma, ne kadar süre deneyeceğini ve oynatmaya başlamadan önce ne kadarını yükleyeceğini belirler.</string>
     <string name="help_history_title">Geçmiş</string>
-    <string name="help_history">Geçmiş › Dinlemeler, gün gün ne dinlediğinizi gösterir. Geçmiş › Parçalar, istasyon paylaştığında dinlediğiniz şarkıları listeler. Geçmişi temizleyebilir veya Ayarlar\'dan kapatabilirsiniz.</string>
     <string name="help_recording_title">Kayıt</string>
-    <string name="help_recording">Çalmakta olanı kaydetmek için Şimdi çalıyor ekranındaki kayıt düğmesine dokunun. Ekran kapalıyken de kayıt sürer. Kayıtlar, diğer uygulamaların da oynatabileceği Music/RadioHz klasörüne kaydedilir ve Geçmiş › Kayıtlar bölümünde listelenir. Ayarlar › Kayıt seçenekleri bölümünden bir süre sınırı belirleyebilirsiniz.</string>
     <string name="help_not_recordable_title">Kaydedilemeyen istasyonlar</string>
-    <string name="help_not_recordable">Çoğu istasyon kaydedilebilir. Birkaçı bu cihazın işleyemediği bir biçim kullanır ve Şimdi çalıyor bunu belirtir.</string>
     <string name="help_backup_title">Yedekler</string>
-    <string name="help_backup">Ayarlar › Yedeği dışa aktar, favorilerinizi, eklediğiniz istasyonları, alarmlarınızı, geçmişinizi ve ayarlarınızı bir dosyaya kaydeder. Bunları bu cihazda veya yeni bir cihazda geri getirmek için Yedeği içe aktar seçeneğini kullanın. Kayıtlar dahil değildir.</string>
     <string name="help_exit_title">Çıkış</string>
     <string name="help_exit">Menüdeki Çıkış, radyoyu ve süren kaydı durdurur, uygulamayı kapatır. Uygulamadan başka bir yolla çıkarsanız radyo çalmaya devam eder.</string>
 
@@ -256,7 +239,6 @@
     <string name="station_form_website">Web sitesi (isteğe bağlı)</string>
     <string name="station_form_logo_heading">Logo (isteğe bağlı)</string>
     <string name="station_form_logo">Logo</string>
-    <string name="station_form_logo_none">Listelerde ve Şimdi çalıyor ekranında gösterilir.</string>
     <string name="station_form_logo_image">Bu cihazdan görsel</string>
     <string name="station_form_from_device">Bu cihazdan</string>
     <string name="station_form_from_web">Web\'den</string>

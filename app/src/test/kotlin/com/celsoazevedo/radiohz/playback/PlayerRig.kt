@@ -28,6 +28,7 @@ import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.playback.cast.CastOutput
 import com.celsoazevedo.radiohz.playback.cast.CastRelay
+import com.celsoazevedo.radiohz.playback.cast.castSoundOf
 import com.celsoazevedo.radiohz.playback.recording.FakeRecorder
 import com.celsoazevedo.radiohz.playback.recording.Recorder
 import com.celsoazevedo.radiohz.testing.SampleData
@@ -296,6 +297,7 @@ internal class PlayerRig<R : Recorder>(
             cast = cast,
             relay = relay,
             castThroughPhone = settings.settings.map { it.castThroughPhone },
+            castSound = settings.settings.map(::castSoundOf),
             castDetails = { "About ${it.name}" },
             castPicture = { castPicture(it) },
         )

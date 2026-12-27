@@ -4,9 +4,10 @@ import org.junit.Test
 
 /**
  * Every OkHttp client comes from the one client factory, which applies the address rules, size caps
- * and User-Agent (docs/quality.md, Network). A client built elsewhere has none of them, and one
- * rebuilt from a factory client with newBuilder() keeps them only until a setting is replaced:
- * dns() alone drops the address checks.
+ * and User-Agent (docs/quality.md, Network), but for casting's DLNA client, which speaks only to
+ * the local network (NetworkRouteRuleTest.LOCAL_CLIENT). A client built elsewhere has none of them,
+ * and one rebuilt from a factory client with newBuilder() keeps them only until a setting is
+ * replaced: dns() alone drops the address checks.
  *
  * The heuristic, outside the factory and ignoring comments: no OkHttpClient() or
  * OkHttpClient.Builder, as a call or a type, nor a reference to either constructor
@@ -33,6 +34,7 @@ class HttpClientRuleTest {
             violations =
                 SourceTree.mainSources
                     .filter { it != NetworkRouteRuleTest.FACTORY }
+                    .filter { it != NetworkRouteRuleTest.LOCAL_CLIENT }
                     .flatMap { clientsBuilt(it, SourceTree.code(it)) },
         )
     }

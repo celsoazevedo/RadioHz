@@ -15,6 +15,7 @@ import com.celsoazevedo.radiohz.data.model.KeepFor
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.StartPage
 import com.celsoazevedo.radiohz.playback.RadioPlayer
+import com.celsoazevedo.radiohz.ui.components.CastThroughPhone
 import com.celsoazevedo.radiohz.ui.components.launchWrite
 import com.celsoazevedo.radiohz.ui.components.stateForPage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -82,6 +83,9 @@ class SettingsViewModel(
     private val recordings: RecordingRepository,
     private val player: RadioPlayer,
 ) : ViewModel() {
+    /** Play through this device and what it sends, in the Cast section. */
+    val throughPhone = CastThroughPhone(this, settings)
+
     private val message = MutableStateFlow<SettingsMessage?>(null)
 
     val state: StateFlow<SettingsState> =

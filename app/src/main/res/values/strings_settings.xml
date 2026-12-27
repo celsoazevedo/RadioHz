@@ -77,7 +77,7 @@
          on a larger one. -->
     <string name="settings_alarms_tab">Alarms tab</string>
     <!-- Under the Alarms tab switch. -->
-    <string name="settings_alarms_tab_note">When off, open Alarms from the menu.</string>
+    <string name="settings_alarms_tab_note">When off, open \"Alarms\" from the menu.</string>
     <!-- An item, and the title of the page it opens: how long a new alarm snoozes and plays, and
          how it gets louder. -->
     <string name="settings_alarm_defaults">Alarm defaults</string>
@@ -91,13 +91,13 @@
     <string name="start_page_automatic">Automatic</string>
     <!-- Under Automatic in the Start page window. "Favourites" and "Stations" are the tabs, by
          their names. -->
-    <string name="start_page_automatic_detail">Favourites if you have any, otherwise Stations</string>
+    <string name="start_page_automatic_detail">\"Favourites\" if you have any, otherwise \"Stations\"</string>
     <!-- Heading over the History switch, Keep history and Delete history; also the switch's
          name. Off, the app saves no listening history or tracks. -->
     <string name="settings_history">History</string>
     <!-- Under the History switch, on or off. "Keep history" and "Delete history" are the items
          under it, by those names: Keep history's period applies even while History is off. -->
-    <string name="settings_history_note">Your saved history is kept for the time chosen in Keep history. To delete it, use Delete history.</string>
+    <string name="settings_history_note">Your saved history is kept for the time chosen in \"Keep history\". To delete it, use \"Delete history\".</string>
     <!-- How long listening history and tracks are kept before they are deleted. -->
     <string name="settings_keep_history">Keep history</string>
     <!-- Heading over the Recording switch, Recording options and Delete recordings; also the
@@ -106,7 +106,7 @@
     <!-- Under the Recording switch, on or off. "Keep recordings" is a choice in Recording options
          and "Delete recordings" the item under the switch, by those names: Keep recordings' period
          applies even while Recording is off. -->
-    <string name="settings_recording_note">Your recordings are kept for the time chosen in Keep recordings. To delete them, use Delete recordings.</string>
+    <string name="settings_recording_note">Your recordings are kept for the time chosen in \"Keep recordings\". To delete them, use \"Delete recordings\".</string>
     <!-- Opens Settings › Recording options, the page of the choices about how recordings are
          kept, saved and ended; also that page's title. -->
     <string name="settings_recording_options">Recording options</string>
@@ -246,7 +246,7 @@
     <!-- On Settings › Recording options, over the group of Recording format, Converted format and
          Bitrate: what converting is. "Always convert" is the choice of that name
          (settings_recording_always_convert); use the same words as its translation. -->
-    <string name="settings_recording_formats_explained">Recordings keep the station\'s own audio format when possible. Otherwise, they are converted to the format you choose below. To force a conversion of every recording, choose Always convert.</string>
+    <string name="settings_recording_formats_explained">Recordings keep the station\'s own audio format when possible. Otherwise, they are converted to the format you choose below. To force a conversion of every recording, choose \"Always convert\".</string>
     <!-- On Settings › Recording options, with the format chosen under it, Automatic or Always
          convert; also the title of the window of the two. -->
     <string name="settings_recording_format">Recording format</string>
@@ -366,38 +366,38 @@
     <!-- Under the title of Settings › Country: what the country is for. "Popular in" is the start
          of the Stations tab's section title (stations_popular_in, "Popular in Portugal"); use the
          same words as its translation. The chip is the one that opens that section's list. -->
-    <string name="country_explained">Sets the country the Stations tab puts first, and its \"Popular in\" section. Automatic takes it from the SIM, the network or the device\'s region.</string>
+    <string name="country_explained">Sets the country the \"Stations\" tab puts first, and its \"Popular in\" section. \"Automatic\" takes it from the SIM, the network or the device\'s region.</string>
     <!-- The placeholder in the search bar that narrows the list of countries by name. -->
     <string name="country_search">Search countries</string>
     <string name="country_no_match">No country has that name</string>
 
     <!-- Help: topics, each a title and a short text. -->
     <string name="help_stations_title">Finding stations</string>
-    <string name="help_stations">The Stations tab shows popular stations in your country and around the world, new stations, and genres. Search finds a station by name, and the filter button narrows it by country, language or genre. Tap a station to play it. You can change your country in Settings › Country.</string>
+    <string name="help_stations">The \"Stations\" tab shows popular stations in your country and around the world, new stations, and genres. The search finds a station by name, and its filter button narrows it by country, language or genre. Tap a station to play it. You can change your country in \"Settings › Country\".</string>
     <string name="help_favourites_title">Favourites</string>
-    <string name="help_favourites">Tap the heart on a station to add it to Favourites. You can sort them, show them as a list or a grid, or put them in your own order: press and hold a favourite, then choose Reorder.</string>
+    <string name="help_favourites">Tap the heart on a station to add it to your favourites. You can sort them, show them as a list or a grid, or put them in your own order: press and hold a favourite, then choose \"Reorder\".</string>
     <string name="help_now_playing_title">Now playing</string>
-    <string name="help_now_playing">Tap the player at the bottom to open Now playing. On larger screens it stays open beside the list. Tap the song to see what else the station played. The menu has the station\'s website and details. The station keeps playing with the screen off, and you can control it from the notification.</string>
+    <string name="help_now_playing">Tap the player at the bottom to open \"Now playing\". On larger screens it stays open beside the list. Tap the song to see what else the station played. The menu has the station\'s website and details. The station keeps playing with the screen off, and you can control it from the notification.</string>
     <string name="help_sleep_timer_title">Sleep timer</string>
-    <string name="help_sleep_timer">The timer button in Now playing stops the radio after a set time, or at a time you choose.</string>
+    <string name="help_sleep_timer">The timer button in \"Now playing\" stops the radio after a set time, or at a time you choose.</string>
     <string name="help_add_station_title">Adding a station</string>
     <!-- "Radio Browser" is a name and is not translated. -->
-    <string name="help_add_station">Cannot find a station? Choose Add a station in the menu and enter its stream address. You can also ask Radio Browser to add it, so everyone can find it.</string>
+    <string name="help_add_station">Cannot find a station? Choose \"Add a station\" in the menu and enter its stream address. You can also ask Radio Browser to add it, so everyone can find it.</string>
     <string name="help_more_stations_title">More stations</string>
     <!-- "Icecast" is a name and is not translated. -->
-    <string name="help_more_stations">Turn on the Icecast directory in Settings › Sources to find more stations when you search.</string>
+    <string name="help_more_stations">Turn on the Icecast directory in \"Settings › Sources\" to find more stations when you search.</string>
     <string name="help_sound_stops_title">If the sound stops</string>
-    <string name="help_sound_stops">If the connection drops, the app keeps trying to reconnect. Settings › Playback sets how long it keeps trying, and how much it loads before it starts playing.</string>
+    <string name="help_sound_stops">If the connection drops, the app keeps trying to reconnect. \"Settings › Playback\" sets how long it keeps trying, and how much it loads before it starts playing.</string>
     <string name="help_history_title">History</string>
     <!-- "Listening" and "Tracks" are the names of two tabs in History. -->
-    <string name="help_history">History › Listening shows what you listened to, day by day. History › Tracks lists the songs you heard, when the station shares them. You can clear History or turn it off in Settings.</string>
+    <string name="help_history">\"History › Listening\" shows what you listened to, day by day. \"History › Tracks\" lists the songs you heard, when the station shares them. You can clear your history or turn it off in \"Settings\".</string>
     <string name="help_recording_title">Recording</string>
     <!-- "Music/RadioHz" is a folder name on the device and is not translated. -->
-    <string name="help_recording">Tap the record button in Now playing to record what is playing. It keeps recording with the screen off. Recordings are saved in the Music/RadioHz folder, where other apps can play them, and are listed in History › Recordings. You can set a time limit in Settings › Recording options.</string>
+    <string name="help_recording">Tap the record button in \"Now playing\" to record what is playing. It keeps recording with the screen off. Recordings are saved in the Music/RadioHz folder, where other apps can play them, and are listed in \"History › Recordings\". You can set a time limit in \"Settings › Recording options\".</string>
     <string name="help_not_recordable_title">Stations that cannot be recorded</string>
-    <string name="help_not_recordable">Most stations can be recorded. A few use a format this device cannot handle, and Now playing says so.</string>
+    <string name="help_not_recordable">Most stations can be recorded. A few use a format this device cannot handle, and \"Now playing\" says so.</string>
     <string name="help_backup_title">Backups</string>
-    <string name="help_backup">Settings › Export backup saves your favourites, the stations you added, your alarms, your history and your settings to a file. Use Import backup, on this device or a new one, to bring them back. Recordings are not included.</string>
+    <string name="help_backup">\"Settings › Export backup\" saves your favourites, the stations you added, your alarms, your history and your settings to a file. Use \"Import backup\", on this device or a new one, to bring them back. Recordings are not included.</string>
     <string name="help_exit_title">Exit</string>
     <string name="help_exit">Exit, in the menu, stops the radio and any recording, and closes the app. If you leave the app any other way, the radio keeps playing.</string>
 
@@ -557,7 +557,7 @@
     <!-- Beside the station's logo, as it will look: what the picture is. -->
     <string name="station_form_logo">Logo</string>
     <!-- Under "Logo", while the station has no logo: where its logo is shown. -->
-    <string name="station_form_logo_none">Shown in lists and on Now playing.</string>
+    <string name="station_form_logo_none">Shown in lists and on \"Now playing\".</string>
     <!-- Under "Logo", while an image chosen from the device is the station's logo. -->
     <string name="station_form_logo_image">Image from this device</string>
     <!-- Opens the device's photo picker to choose an image as the station's logo. -->

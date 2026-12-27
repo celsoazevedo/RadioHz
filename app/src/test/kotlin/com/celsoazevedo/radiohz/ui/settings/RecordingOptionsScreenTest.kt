@@ -507,6 +507,6 @@ class RecordingOptionsScreenTest {
         const val CONVERTING_EXPLAINED =
             "Recordings keep the station's own audio format when possible. Otherwise, they are " +
                 "converted to the format you choose below. To force a conversion of every " +
-                "recording, choose Always convert."
+                "recording, choose \"Always convert\"."
     }
 }

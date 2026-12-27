@@ -24,20 +24,34 @@ class LicenceTextsTest {
     /**
      * Every licence of every library in the list the build bundles has its text in the app, so a
      * new library, or a new version under another licence, cannot ship without it. A licence the
-     * check knows by no SPDX identifier has no text to show, so it fails too.
+     * check knows by no SPDX identifier has no text to show, so it fails too, unless the build
+     * allows it by its address, as it does Google's terms for the play flavour's Google libraries,
+     * and it has a name and an https address, so that About shows it with a link to its terms
+     * ([linkedLicences]); never silently left out (docs/release.md, what a release carries).
      */
     @Test
     fun everyLicenceOfTheLibrariesHasItsTextInTheApp() {
         val libraries = readLibraries(assets.open(LICENCES_ASSET))
+        val allowedAddresses =
+            ALLOW_URL.findAll(SourceTree.code(BUILD_FILE)).map { it.groupValues[1] }
         val missing = libraries.flatMap { library ->
             val name = "${library.groupId}:${library.artifactId}:${library.version}"
             library.spdxLicenses
                 .filterNot { hasAsset(licenceTextAsset(it.identifier)) }
                 .map { "$name: no ${licenceTextAsset(it.identifier)}" } +
-                library.unknownLicenses.map { "$name: no SPDX identifier for $it" }
+                library.unknownLicenses
+                    .filterNot { it.isLinked && it.url in allowedAddresses }
+                    .map {
+                        "$name: no SPDX identifier for $it, nor a link to terms $BUILD_FILE allows"
+                    }
         }
 
         assertEquals(emptyList<String>(), missing)
+        assertEquals(
+            "licences shown with no link",
+            libraries.flatMap { it.unknownLicenses }.map { it.url }.toSet(),
+            libraries.linkedLicences().map { it.url }.toSet(),
+        )
     }
 
     /**
@@ -276,6 +290,11 @@ class LicenceTextsTest {
     private fun String.words(): List<String> = split(Regex("""\s+""")).filter { it.isNotEmpty() }
 
     private companion object {
+        const val BUILD_FILE = "app/build.gradle.kts"
+
+        /** A licence the build's licence check allows by its address: its address. */
+        val ALLOW_URL = Regex("""\ballowUrl\s*\(\s*"([^"]+)"""")
+
         /** A run of the marks a plain-text file draws lines and boxes with. */
         val RULE = Regex("""---|===|\*\*\*""")
 

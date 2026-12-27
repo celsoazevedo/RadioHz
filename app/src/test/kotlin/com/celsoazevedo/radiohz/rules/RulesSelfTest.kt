@@ -762,6 +762,73 @@ class RulesSelfTest {
         assertEquals(listOf(1), BuildRuleTest.previewBuild("b", noBuildTypes).map { it.line })
     }
 
+    /** A flavour that would make the versions two apps is found, and no flavours at all. */
+    @Test
+    fun flavourIdentityIsFound() {
+        val good =
+            """
+            android {
+                productFlavors {
+                    create("foss") { dimension = "cast" }
+                    create("play") { dimension = "cast" }
+                }
+            }
+            """
+                .trimIndent()
+        assertEquals(emptyList<Violation>(), BuildRuleTest.flavourIdentity("b", good))
+
+        listOf(
+                "applicationIdSuffix = \".play\"",
+                "versionNameSuffix = \"-play\"",
+                "applicationId = \"x\"",
+                "versionCode = 2",
+                "signingConfig = signingConfigs.getByName(\"debug\")",
+            )
+            .forEach { setting ->
+                val code = good.replace("create(\"play\") { ", "create(\"play\") { $setting; ")
+                assertEquals(
+                    code,
+                    listOf(4),
+                    BuildRuleTest.flavourIdentity("b", code).map { it.line },
+                )
+            }
+        val noFlavours = good.replace("productFlavors {", "other {")
+        assertEquals(listOf(1), BuildRuleTest.flavourIdentity("b", noFlavours).map { it.line })
+    }
+
+    /** A play preview without its own app ID is found, and a preview's wrong name. */
+    @Test
+    fun playPreviewIdIsFoundMissing() {
+        val good =
+            """
+            androidComponents {
+                onVariants(selector().withFlavor("cast" to "play").withBuildType("preview")) { variant ->
+                    variant.applicationId.set("${'$'}{android.defaultConfig.applicationId}.play.preview")
+                }
+            }
+            """
+                .trimIndent()
+        assertEquals(emptyList<Violation>(), BuildRuleTest.playPreviewId("b", good))
+
+        val wrongId = good.replace(".play.preview", ".preview")
+        assertEquals(listOf(2), BuildRuleTest.playPreviewId("b", wrongId).map { it.line })
+        val otherFlavour = good.replace("\"play\")", "\"foss\")")
+        assertEquals(listOf(1), BuildRuleTest.playPreviewId("b", otherFlavour).map { it.line })
+        val noComponents = good.replace("androidComponents {", "other {")
+        assertEquals(listOf(1), BuildRuleTest.playPreviewId("b", noComponents).map { it.line })
+
+        val names =
+            """
+            <resources>
+                <string name="app_name" translatable="false">RadioHz Preview</string>
+            </resources>
+            """
+                .trimIndent()
+        assertEquals(null, BuildRuleTest.appName("n", names, "RadioHz Preview"))
+        assertEquals(2, BuildRuleTest.appName("n", names, "RadioHz Play Preview")?.line)
+        assertEquals(1, BuildRuleTest.appName("n", "<resources />", "RadioHz Preview")?.line)
+    }
+
     /** The test tasks' time-out is found missing, too long, or out of their block. */
     @Test
     fun theTestTimeoutIsFoundMissing() {

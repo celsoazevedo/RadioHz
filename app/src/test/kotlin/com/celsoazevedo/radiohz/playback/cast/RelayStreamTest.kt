@@ -1,5 +1,9 @@
 package com.celsoazevedo.radiohz.playback.cast
 
+import com.celsoazevedo.radiohz.data.model.RecordingFormat
+import com.celsoazevedo.radiohz.playback.fixture
+import com.celsoazevedo.radiohz.playback.recording.flacFrames
+import com.celsoazevedo.radiohz.playback.recording.flacFramesStart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -23,23 +27,23 @@ class RelayStreamTest {
         assertEquals((351..450).toList(), stream.Reader().numbers())
     }
 
-    /** The first read gives all there is once there are three seconds, not sooner. */
+    /** The first read gives all there is once there are 1.5 seconds, not sooner. */
     @Test
-    fun aConnectionWaitsForThreeSeconds() {
-        add(1..29)
+    fun aConnectionWaitsForOneAndAHalfSeconds() {
+        add(1..14)
         val reader = stream.Reader()
         var first: List<Int>? = null
         val waiting = relayThread("test") { first = reader.numbers() }
         waiting.runsUntilItWaits()
         assertNull(first)
 
-        add(30..30)
+        add(15..15)
         waiting.join()
-        assertEquals((1..30).toList(), first)
+        assertEquals((1..15).toList(), first)
 
         // From then on, each piece as it comes.
-        add(31..31)
-        assertEquals(listOf(31), reader.numbers())
+        add(16..16)
+        assertEquals(listOf(16), reader.numbers())
     }
 
     /** Two connections each get everything. */
@@ -83,7 +87,7 @@ class RelayStreamTest {
         val reader = stream.Reader()
         // Two pieces at a time.
         repeat(15) { reader.read() }
-        repeat(500) { stream.add(ByteArray(PIECE_BYTES), TENTH_US) }
+        repeat(KEPT_BYTES / PIECE_BYTES + 1) { stream.add(ByteArray(PIECE_BYTES), 1_000) }
         stream.add(number(1), TENTH_US)
 
         var bytes = 0
@@ -95,6 +99,49 @@ class RelayStreamTest {
             if (read.size % PIECE_BYTES != 0) break
         }
         assertTrue("$bytes", bytes in KEPT_BYTES - PIECE_BYTES..KEPT_BYTES)
+    }
+
+    /** A format's header comes first for each connection, wherever in the stream it begins. */
+    @Test
+    fun everyConnectionBeginsWithTheHeader() {
+        stream.output = RelayOutput.Encoded(RecordingFormat.Opus, converted = true)
+        stream.header = number(-1)
+        add(1..30)
+        val first = stream.Reader()
+        assertEquals(listOf(-1) + (1..30), first.numbers())
+        add(31..450)
+        assertEquals((31..450).toList(), first.numbers())
+        assertEquals(listOf(-1) + (351..450), stream.Reader().numbers())
+    }
+
+    /**
+     * FLAC's frames say how much came before them: a connection that begins late, or loses some,
+     * gets them counted from its own start.
+     */
+    @Test
+    fun flacIsCountedFromEachConnectionsStart() {
+        val source = fixture("flac.flac")
+        val frames = flacFrames(source, flacFramesStart(source))
+        stream.output = RelayOutput.Encoded(RecordingFormat.Flac, converted = false)
+        stream.header = source.copyOf(42).also { it[4] = 0x80.toByte() }
+        // A second and a half each, two frames at a time, of which the newest 10 seconds are 6.
+        for (pair in frames.take(20).chunked(2)) {
+            stream.add(pair[0].bytes + pair[1].bytes, 1_500_000)
+        }
+
+        val reader = stream.Reader()
+        val begun = checkNotNull(reader.read())
+        val sent = flacFrames(begun, flacFramesStart(begun))
+        assertEquals(
+            frames.subList(8, 20).map { it.withoutNumber.toList() },
+            sent.map { it.withoutNumber.toList() },
+        )
+        assertEquals(List(12) { it * 1024L }, sent.map { it.number })
+        assertTrue(sent.all { it.crc16Checks })
+
+        stream.add(frames[20].bytes, 1_500_000)
+        val next = flacFrames(checkNotNull(reader.read()), 0)
+        assertEquals(listOf(12 * 1024L), next.map { it.number })
     }
 
     @Test

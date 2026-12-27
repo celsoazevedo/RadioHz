@@ -62,7 +62,7 @@ internal fun offersOf(
     val names = SAME_FORMATS.find { media.contentType in it } ?: listOf(media.contentType)
     fun listed(name: String) = formats.filter { it.contentType.equals(name, ignoreCase = true) }
     val name = names.find { listed(it).isNotEmpty() } ?: media.contentType
-    val profile = listed(name).firstNotNullOfOrNull { it.profile }
+    val profile = listed(name).firstNotNullOfOrNull { it.profile } ?: dlnaProfileOf(name)
     val dlna = listOfNotNull(profile?.let { "DLNA.ORG_PN=$it" }, DLNA_LIVE).joinToString(";")
     val url =
         if (sonos && name in SONOS_RADIO && media.url.startsWith("http://")) {
@@ -78,6 +78,32 @@ internal fun offersOf(
 }
 
 private val SONOS_RADIO = SAME_FORMATS[0] + SAME_FORMATS[1]
+
+/**
+ * DLNA's profile of a stream of [contentType], where the app sends one that has a profile of its
+ * own: LPCM for L16, 16-bit at 44.1 or 48 kHz in one or two channels.
+ */
+internal fun dlnaProfileOf(contentType: String): String? = LPCM.takeIf {
+    contentType.substringBefore(';').trim().equals(L16, ignoreCase = true)
+}
+
+/**
+ * Whether [formats], a device's list of what it plays, has uncompressed audio and no AAC. An empty
+ * list says nothing.
+ */
+internal fun listsPcmNotAac(formats: List<PlayableFormat>): Boolean {
+    fun lists(names: List<String>) = formats.any { format ->
+        val type = format.contentType.substringBefore(';').trim()
+        names.any { it.equals(type, ignoreCase = true) }
+    }
+    return lists(PCM_FORMATS) && !lists(SAME_FORMATS[1])
+}
+
+private const val L16 = "audio/L16"
+private const val LPCM = "LPCM"
+
+/** The names of uncompressed audio, by DLNA (L16) and as WAV. */
+private val PCM_FORMATS = listOf(L16, "audio/wav", "audio/x-wav", "audio/wave", "audio/vnd.wave")
 
 /** That the stream cannot be sought in, and is sent as it plays. */
 private const val DLNA_LIVE = "DLNA.ORG_OP=00;DLNA.ORG_FLAGS=01700000000000000000000000000000"

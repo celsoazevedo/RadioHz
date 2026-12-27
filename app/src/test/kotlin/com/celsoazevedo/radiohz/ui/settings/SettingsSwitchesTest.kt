@@ -82,7 +82,8 @@ class SettingsSwitchesTest {
         switch("History").assertIsOn()
         compose
             .onNodeWithText(
-                "Your saved history is kept for the time chosen in Keep history. To delete it, use Delete history.",
+                "Your saved history is kept for the time chosen in \"Keep history\". To delete it, " +
+                    "use \"Delete history\".",
             )
             .assertIsDisplayed()
         item("Keep history").assertIsDisplayed()
@@ -91,7 +92,8 @@ class SettingsSwitchesTest {
         switch("Recording").performScrollTo().assertIsOn()
         compose
             .onNodeWithText(
-                "Your recordings are kept for the time chosen in Keep recordings. To delete them, use Delete recordings.",
+                "Your recordings are kept for the time chosen in \"Keep recordings\". To delete " +
+                    "them, use \"Delete recordings\".",
             )
             .assertIsDisplayed()
         item("Recording options").performScrollTo().assertIsDisplayed()
@@ -192,7 +194,7 @@ class SettingsSwitchesTest {
         listOf("Automatic", "Stations", "Favourites", "History").forEach {
             choice(it).assertIsDisplayed()
         }
-        choice("Favourites if you have any, otherwise Stations").assertIsDisplayed()
+        choice("\"Favourites\" if you have any, otherwise \"Stations\"").assertIsDisplayed()
         choice("Automatic").assertIsSelected()
         compose.assertAccessible()
 

@@ -2,8 +2,10 @@ package com.celsoazevedo.radiohz.ui.format
 
 import android.content.res.Resources
 import android.icu.util.ULocale
+import androidx.annotation.StringRes
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Country
+import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationSource
@@ -221,3 +223,17 @@ private fun countryNames(code: String, locale: Locale): Set<String> =
         plainText(countryName(Country(code), locale)),
         plainText(countryName(Country(code), Locale.ENGLISH)),
     ) - ""
+
+/**
+ * The name of a recording's format, as the player names formats; also what a Cast device is sent.
+ */
+@get:StringRes
+val RecordingFormat.label: Int
+    get() =
+        when (this) {
+            RecordingFormat.Mp3 -> R.string.format_mp3
+            RecordingFormat.Aac -> R.string.format_aac
+            RecordingFormat.Opus -> R.string.format_opus
+            RecordingFormat.Vorbis -> R.string.format_vorbis
+            RecordingFormat.Flac -> R.string.format_flac
+        }

@@ -67,40 +67,116 @@ internal val ConvertedFormat.mime: String
             ConvertedFormat.Flac -> MediaFormat.MIMETYPE_AUDIO_FLAC
         }
 
-/**
- * Converts the station's frames as they are written (docs/playback.md, conversion): an app-owned
- * decoder for [source], beside the player's own, which may be offloaded; the PCM mixed down to
- * stereo when it has more than two channels, and resampled where the encoder does not take its rate
- * ([Resampler]); Android's encoder [encoderName] for [target], at [bitrateKbps] for Opus and AAC;
- * and the encoded frames written by the writer of that format, made from the encoder's own
- * configuration: Opus into Ogg ([OpusWriter]), AAC-LC into ADTS ([AdtsWriter]), FLAC into native
- * FLAC ([FlacWriter]).
- *
- * The codecs are made at the first frame, on the writer's thread, never on the main or the playback
- * thread, and released at [end]. Where the station's format changes ([source]), the decoder gives
- * all it holds and another is made for the new format, while the encoder goes on. The duration
- * counts the samples given to the encoder, at the encoder's rate.
- */
-@OptIn(UnstableApi::class)
-internal class ConvertingWriter(
-    private var source: Format,
-    val target: ConvertedFormat,
-    private val encoderName: String,
-    val bitrateKbps: Int,
-) : FrameWriter() {
-    override val format: RecordingFormat =
-        when (target) {
+/** The file format of a recording converted to this one. */
+internal val ConvertedFormat.recorded: RecordingFormat
+    get() =
+        when (this) {
             ConvertedFormat.Opus -> RecordingFormat.Opus
             ConvertedFormat.Aac -> RecordingFormat.Aac
             ConvertedFormat.Flac -> RecordingFormat.Flac
         }
+
+/**
+ * What a [Converter] makes of the station's decoded audio: the frames of a converted format, from
+ * Android's encoder, or uncompressed audio, which needs none.
+ */
+internal sealed interface Conversion {
+    /** [format], by Android's encoder [encoderName], at [bitrateKbps] for Opus and AAC. */
+    data class Encoded(
+        val format: ConvertedFormat,
+        val encoderName: String,
+        val bitrateKbps: Int,
+    ) : Conversion
+
+    /**
+     * 16-bit stereo at [sampleRate], laid out as [form]: only the relay sends it, as what a device
+     * that plays nothing else is sent; it is never recorded.
+     */
+    data class Pcm(val sampleRate: Int, val form: PcmForm) : Conversion
+}
+
+/** How uncompressed audio is laid out. */
+enum class PcmForm {
+    /** WAV: RIFF/WAVE, little-endian, behind a header whose sizes are not known ([wavHeader]). */
+    Wav,
+
+    /** L16 (RFC 2586): big-endian, with no header; its content type gives its rate and channels. */
+    L16,
+}
+
+/** A recording's conversion of the station's frames to [target]: the work is a [Converter]'s. */
+@OptIn(UnstableApi::class)
+internal class ConvertingWriter(
+    source: Format,
+    val target: ConvertedFormat,
+    encoderName: String,
+    val bitrateKbps: Int,
+) : FrameWriter() {
+    private val converter = Converter(source, Conversion.Encoded(target, encoderName, bitrateKbps))
+
+    override val format: RecordingFormat = target.recorded
+
+    override val headerBytes
+        get() = converter.headerBytes
+
+    override val durationUs
+        get() = converter.durationUs
+
+    override fun source(format: Format) = converter.source(format)
+
+    override fun writeFrame(frame: ByteArray, output: OutputStream): Int =
+        converter.writeFrame(frame, output)
+
+    override fun flushFrames(output: OutputStream): Int = converter.flushFrames(output)
+
+    override fun endFrames(output: OutputStream): Int = converter.endFrames(output)
+
+    override fun headerAtEnd(): Overwrite? = converter.header
+
+    override fun release() = converter.release()
+}
+
+/**
+ * Converts the station's frames as they are written (docs/playback.md, conversion): an app-owned
+ * decoder for [source], beside the player's own, which may be offloaded; the PCM mixed down to
+ * stereo when it has more than two channels, and resampled where the output does not take its rate
+ * ([Resampler]); then, as [conversion] says, either Android's encoder for a converted format, at
+ * its bitrate for Opus and AAC, and the encoded frames written by the writer of that format, made
+ * from the encoder's own configuration: Opus into Ogg ([OpusWriter]), AAC-LC into ADTS
+ * ([AdtsWriter]), FLAC into native FLAC ([FlacWriter]); or the PCM itself, as 16-bit samples.
+ *
+ * The codecs are made at the first frame, on the writer's thread, never on the main or the playback
+ * thread, and released at [endFrames] or [release]. Where the station's format changes ([source]),
+ * the decoder gives all it holds and another is made for the new format, while the encoder goes on.
+ * The duration counts the samples given to the encoder, or written, at the output's rate.
+ */
+@OptIn(UnstableApi::class)
+internal class Converter(private var source: Format, private val conversion: Conversion) :
+    StreamWriter {
+    private val encoded = conversion as? Conversion.Encoded
+
+    /** The samples given to the encoder or written, and their rate, known at the first output. */
+    private var samples = 0L
+    private var sampleRate = 0
+
+    override val durationUs: Long
+        get() = durationUs(samples, sampleRate)
 
     private var decoder: MediaCodec? = null
     private var encoder: MediaCodec? = null
 
     /** The writer of the encoded frames, once the encoder has given its configuration. */
     private var inner: FrameWriter? = null
-    private var header: Overwrite? = null
+
+    /** Header bytes known only at the end, once [endFrames] has run. */
+    var header: Overwrite? = null
+        private set
+
+    /** Whether the WAV header was written, before the first samples. */
+    private var wavWritten = false
+
+    override val headerBytes
+        get() = if (wavWritten) WAV_HEADER_BYTES else inner?.headerBytes ?: 0
 
     private val info = MediaCodec.BufferInfo()
     private var decodedFormat: MediaFormat? = null
@@ -130,7 +206,16 @@ internal class ConvertingWriter(
         if (format !== source && !sameStream(source, format)) nextSource = format
     }
 
-    override fun writeFrame(frame: ByteArray, output: OutputStream): Int {
+    override fun write(frame: ByteArray, output: OutputStream) {
+        writeFrame(frame, output)
+    }
+
+    override fun flush(output: OutputStream) {
+        flushFrames(output)
+    }
+
+    /** Writes one frame; returns the bytes written to [output]. */
+    fun writeFrame(frame: ByteArray, output: OutputStream): Int {
         var written = nextSource?.let { replaceDecoder(it, output) } ?: 0
         val decoder = decoder ?: startDecoder()
         lastProgressNs = System.nanoTime()
@@ -152,7 +237,8 @@ internal class ConvertingWriter(
         return written + drain(output, 0)
     }
 
-    override fun flushFrames(output: OutputStream): Int {
+    /** Writes what the format holds back; returns the bytes written to [output]. */
+    fun flushFrames(output: OutputStream): Int {
         val inner = inner ?: return drain(output, 0)
         val written = drain(output, 0)
         val before = inner.bytesWritten
@@ -160,7 +246,8 @@ internal class ConvertingWriter(
         return written + (inner.bytesWritten - before).toInt()
     }
 
-    override fun endFrames(output: OutputStream): Int =
+    /** Writes the end of the stream, and releases the codecs; returns the bytes written. */
+    fun endFrames(output: OutputStream): Int =
         try {
             var written = 0
             val decoder = decoder
@@ -182,8 +269,6 @@ internal class ConvertingWriter(
         } finally {
             release()
         }
-
-    override fun headerAtEnd(): Overwrite? = header
 
     /** Releases the codecs; the writer cannot be used after. */
     override fun release() {
@@ -359,12 +444,22 @@ internal class ConvertingWriter(
     }
 
     /**
-     * Sets the encoder up for the decoder's first output, at [decodedRate] with [count] channels:
-     * mono stays mono, and stereo or more is stereo. Opus is encoded at 48 kHz, where the pre-skip
-     * Android's encoder gives is right; AAC and FLAC at the station's rate where the encoder takes
-     * it, otherwise 48 kHz.
+     * Sets the output up for the decoder's first output, at [decodedRate] with [count] channels.
+     * Uncompressed audio is stereo, at the rate asked for. For an encoder, mono stays mono, and
+     * stereo or more is stereo; Opus is encoded at 48 kHz, where the pre-skip Android's encoder
+     * gives is right; AAC and FLAC at the station's rate where the encoder takes it, otherwise 48
+     * kHz.
      */
     private fun setUp(decodedRate: Int, count: Int) {
+        val (target, encoderName, bitrateKbps) =
+            when (conversion) {
+                is Conversion.Pcm -> {
+                    channels = 2
+                    sampleRate = conversion.sampleRate
+                    return
+                }
+                is Conversion.Encoded -> conversion
+            }
         channels = minOf(count, 2)
         val encoder = MediaCodec.createByCodecName(encoderName)
         this.encoder = encoder
@@ -422,11 +517,12 @@ internal class ConvertingWriter(
     }
 
     /**
-     * Gives [pcm] to the encoder, resampled first unless it already is ([resampled]), as 16-bit
-     * samples. Returns the bytes written to [output] while making room.
+     * Gives [pcm] to the encoder, or writes it uncompressed, resampled first unless it already is
+     * ([resampled]), as 16-bit samples. Returns the bytes written to [output].
      */
     private fun encode(pcm: FloatArray, output: OutputStream, resampled: Boolean = false): Int {
         val samplesIn = if (resampled) pcm else resampler?.process(pcm, pcm.size / channels) ?: pcm
+        if (conversion is Conversion.Pcm) return writePcm(samplesIn, conversion.form, output)
         val encoder = checkNotNull(encoder)
         var written = 0
         var at = 0
@@ -442,17 +538,26 @@ internal class ConvertingWriter(
             buffer.clear()
             val frames = minOf((samplesIn.size - at) / channels, buffer.capacity() / 2 / channels)
             val count = frames * channels
-            for (i in at until at + count) {
-                val value = (samplesIn[i] * PCM_16_SCALE).roundToInt()
-                buffer.putShort(
-                    value.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort(),
-                )
-            }
+            for (i in at until at + count) buffer.putShort(pcm16(samplesIn[i]))
             encoder.queueInputBuffer(index, 0, count * 2, durationUs, 0)
             samples += frames
             at += count
         }
         return written
+    }
+
+    /** Writes [pcm] laid out as [form], behind WAV's header the first time. */
+    private fun writePcm(pcm: FloatArray, form: PcmForm, output: OutputStream): Int {
+        var written = 0
+        if (form == PcmForm.Wav && !wavWritten) {
+            output.write(wavHeader(sampleRate, channels))
+            wavWritten = true
+            written += WAV_HEADER_BYTES
+        }
+        val bytes = pcm16Bytes(pcm, bigEndian = form == PcmForm.L16)
+        output.write(bytes)
+        samples += pcm.size / channels
+        return written + bytes.size
     }
 
     /** Tells the encoder the audio has ended. */
@@ -519,7 +624,7 @@ internal class ConvertingWriter(
     private fun writeEncoded(bytes: ByteArray, output: OutputStream): Int {
         val inner = inner ?: throw IOException("No configuration from the encoder")
         val before = inner.bytesWritten
-        if (target == ConvertedFormat.Flac) {
+        if (encoded?.format == ConvertedFormat.Flac) {
             for (frame in flacFrames(bytes)) inner.write(frame, output)
         } else {
             inner.write(bytes, output)
@@ -529,7 +634,7 @@ internal class ConvertingWriter(
 
     /** The writer for the encoder's configuration [config]. */
     private fun writerFor(config: ByteArray): FrameWriter =
-        when (target) {
+        when (checkNotNull(encoded).format) {
             ConvertedFormat.Opus -> OpusWriter.forHeader(opusHeadOf(config))
             ConvertedFormat.Aac -> AdtsConfig.fromAudioSpecificConfig(config)?.let(::AdtsWriter)
             ConvertedFormat.Flac -> FlacWriter.forConfig(config)
@@ -560,6 +665,54 @@ internal fun opusHeadOf(config: ByteArray): ByteArray? {
     }
     return null
 }
+
+/** A sample from -1 to 1 as a 16-bit one, rounded, and clipped where it is beyond. */
+private fun pcm16(value: Float): Short =
+    (value * PCM_16_SCALE)
+        .roundToInt()
+        .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+        .toShort()
+
+/** [pcm], samples from -1 to 1, as 16-bit ones: little-endian, or [bigEndian]. */
+internal fun pcm16Bytes(pcm: FloatArray, bigEndian: Boolean): ByteArray {
+    val order = if (bigEndian) ByteOrder.BIG_ENDIAN else ByteOrder.LITTLE_ENDIAN
+    val buffer = ByteBuffer.allocate(pcm.size * 2).order(order)
+    for (sample in pcm) buffer.putShort(pcm16(sample))
+    return buffer.array()
+}
+
+/**
+ * The header of a WAV stream of 16-bit PCM at [sampleRate] with [channels]: RIFF/WAVE, a `fmt `
+ * chunk of 16 bytes, and the `data` chunk's head. A live stream has no end, so the RIFF size is
+ * 0xFFFFFFFF, the most it can say, and the data size the most that fits in it, after the 36 bytes
+ * before the data: Android's own extractor refuses a chunk larger than what the RIFF size leaves
+ * (WAVExtractor.cpp, init). Media3 and Android's extractor read up to that, over six hours at 48
+ * kHz. A size of 0, the other choice, would be no sound at all to Media3.
+ */
+internal fun wavHeader(sampleRate: Int, channels: Int): ByteArray =
+    ByteBuffer.allocate(WAV_HEADER_BYTES)
+        .order(ByteOrder.LITTLE_ENDIAN)
+        .put("RIFF".toByteArray())
+        .putInt(UNKNOWN_SIZE)
+        .put("WAVEfmt ".toByteArray())
+        .putInt(16)
+        // PCM.
+        .putShort(1)
+        .putShort(channels.toShort())
+        .putInt(sampleRate)
+        // Bytes a second, and a frame.
+        .putInt(sampleRate * channels * 2)
+        .putShort((channels * 2).toShort())
+        // Bits a sample.
+        .putShort(16)
+        .put("data".toByteArray())
+        .putInt(UNKNOWN_SIZE - (WAV_HEADER_BYTES - 8))
+        .array()
+
+internal const val WAV_HEADER_BYTES = 44
+
+/** 0xFFFFFFFF. */
+private const val UNKNOWN_SIZE = -1
 
 private fun bytesOf(buffer: ByteBuffer): ByteArray =
     ByteArray(buffer.remaining()).also { buffer.duplicate().get(it) }

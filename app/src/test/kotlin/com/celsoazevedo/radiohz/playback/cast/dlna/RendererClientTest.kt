@@ -105,6 +105,15 @@ class RendererClientTest {
         assertEquals(listOf(address, "Play", "Pause", "Stop"), device.heard)
     }
 
+    /** What the device's list says of uncompressed audio and AAC is known once it is read. */
+    @Test
+    fun aListWithUncompressedAudioAndNoAacIsShown() = runBlocking {
+        device.formats = "http-get:*:audio/mpeg:*,http-get:*:audio/L16;rate=44100;channels=2:*"
+        assertFalse(client.state.value.listsPcmNotAac)
+        playing()
+        assertTrue(client.state.value.listsPcmNotAac)
+    }
+
     @Test
     fun aDeviceThatPlaysSteadilyIsAskedLessOften() = runBlocking {
         client =

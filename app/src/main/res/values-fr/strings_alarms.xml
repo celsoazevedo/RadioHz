@@ -62,7 +62,6 @@
 
     <string name="alarms_not_allowed">Les alarmes ne peuvent pas sonner tant que vous ne les autorisez pas.</string>
     <string name="alarms_allow">Autoriser</string>
-    <string name="alarms_do_not_disturb">Le mode Ne pas déranger coupe les alarmes.</string>
     <string name="alarms_low_volume">Le volume des alarmes est très faible.</string>
     <string name="alarms_change_volume">Modifier le volume</string>
     <string name="alarms_no_notifications">Les notifications sont désactivées\u00A0: les alarmes ne peuvent pas s\'afficher sur l\'écran de verrouillage.</string>
@@ -72,11 +71,9 @@
     <string name="alarms_cannot_ring">Vos alarmes ne peuvent pas sonner</string>
 
     <string name="alarms_allow_title">Autoriser les alarmes</string>
-    <string name="alarms_allow_text">Sans cela, les alarmes ne peuvent pas sonner.\n\nSur l\'écran suivant, activez Autoriser à définir des alarmes et des rappels.</string>
     <string name="alarms_notifications_title">Autoriser les notifications</string>
     <string name="alarms_notifications_text">Les notifications permettent de répéter ou d\'arrêter une alarme.</string>
     <string name="alarms_full_screen_title">Afficher les alarmes sur l\'écran de verrouillage</string>
-    <string name="alarms_full_screen_text">Répétez ou arrêtez une alarme sans déverrouiller.\n\nSur l\'écran suivant, activez Autoriser l\'appli à afficher les notifications en plein écran.</string>
     <string name="alarms_continue">Continuer</string>
 
     <string name="alarms_trial">Essai d\'alarme</string>
@@ -95,7 +92,5 @@
     </plurals>
 
     <string name="help_alarms_title">Alarmes</string>
-    <string name="help_alarms">Réveillez-vous avec une station de radio. Pour ajouter une alarme, choisissez Alarmes dans le menu, ou Définir une alarme dans le menu d\'une station.\n\nLes alarmes utilisent le volume des alarmes et sonnent même avec l\'écran éteint. Elles arrêtent la lecture en cours. L\'enregistrement d\'une autre station se termine, et son fichier est conservé. Si la station ne peut pas être lue, le son d\'alarme de cet appareil retentit à la place.\n\nUtilisez Essayer pour tester une alarme.</string>
     <string name="help_alarms_missed_title">Si une alarme ne sonne pas</string>
-    <string name="help_alarms_missed">Les alarmes ne peuvent pas sonner lorsque l\'appareil est éteint, ou après Forcer l\'arrêt tant que vous n\'avez pas rouvert RadioHz. Après un redémarrage, les alarmes utilisent le son d\'alarme de cet appareil tant que vous ne l\'avez pas déverrouillé.\n\nCertains appareils arrêtent les applications pour économiser la batterie. Si les alarmes sont en retard ou ne sonnent pas, cherchez RadioHz dans les paramètres de l\'appareil\u00A0:\n\nSamsung\u00A0: dans Batterie, ajoutez-la aux Applications jamais en veille.\n\nXiaomi\u00A0: dans Applications, activez Démarrage automatique et réglez Économiseur de batterie sur Aucune restriction.\n\nHuawei\u00A0: dans Batterie, Lancement d\'application, gérez-la manuellement et activez les trois options.\n\nOnePlus et Oppo\u00A0: dans Batterie, autorisez le lancement automatique et l\'activité en arrière-plan.</string>
 </resources>

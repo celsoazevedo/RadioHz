@@ -3,7 +3,6 @@
 <resources>
     <string name="recordings_open_files_app">افتح تطبيق الملفات وانتقل إلى %1$s</string>
     <string name="recordings_empty">لا توجد تسجيلات بعد</string>
-    <string name="recordings_empty_detail">لتسجيل محطة، شغّلها ثم اضغط على \"تسجيل\" في المشغل.</string>
     <string name="recordings_error">تعذرت قراءة التسجيلات</string>
 
     <string name="recordings_saved">المحفوظة</string>

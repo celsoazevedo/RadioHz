@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="recordings_open_files_app">Відкрийте застосунок Файли та перейдіть до %1$s</string>
     <string name="recordings_empty">Записів ще немає</string>
-    <string name="recordings_empty_detail">Щоб записати станцію, увімкніть її та натисніть \"Записати\" в плеєрі.</string>
     <string name="recordings_error">Не вдалося прочитати записи</string>
 
     <string name="recordings_saved">Збережені</string>

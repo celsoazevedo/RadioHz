@@ -495,7 +495,7 @@ class CountryScreenTest {
         val FEW = listOf("PT", "IE", "JP", "BR").map(::Country)
 
         const val LINE =
-            "Sets the country the Stations tab puts first, and its \"Popular in\" section. " +
-                "Automatic takes it from the SIM, the network or the device's region."
+            "Sets the country the \"Stations\" tab puts first, and its \"Popular in\" section. " +
+                "\"Automatic\" takes it from the SIM, the network or the device's region."
     }
 }

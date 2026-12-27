@@ -69,6 +69,30 @@ class RendererControlTest {
         )
     }
 
+    /** L16 is named by DLNA's profile for it, LPCM, where the device's list names none. */
+    @Test
+    fun l16IsNamedLpcm() {
+        val l16 = media("one").copy(contentType = "audio/L16;rate=48000;channels=2")
+        assertEquals(
+            "http-get:*:audio/L16;rate=48000;channels=2:DLNA.ORG_PN=LPCM;$LIVE",
+            protocols(offersOf(l16, emptyList(), sonos = false))[1],
+        )
+        assertEquals(null, dlnaProfileOf("audio/wav"))
+        assertEquals(null, dlnaProfileOf("audio/aac"))
+    }
+
+    /** A list with uncompressed audio and no AAC is told apart; an empty one says nothing. */
+    @Test
+    fun aListWithUncompressedAudioAndNoAacIsToldApart() {
+        fun lists(sink: String) = listsPcmNotAac(parseFormats(sink))
+        assertTrue(lists("http-get:*:audio/mpeg:*,http-get:*:audio/L16;rate=44100;channels=2:*"))
+        assertTrue(lists("http-get:*:audio/x-wav:*"))
+        assertFalse(lists("http-get:*:audio/L16;rate=44100;channels=2:*,http-get:*:audio/aac:*"))
+        assertFalse(lists("http-get:*:audio/wav:*,http-get:*:audio/vnd.dlna.adts:*"))
+        assertFalse(lists("http-get:*:audio/mpeg:*"))
+        assertFalse(lists(""))
+    }
+
     @Test
     fun aSonosPlayerIsToldThatAStationIsARadio() {
         fun url(media: CastMedia, sonos: Boolean = true) =

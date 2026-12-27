@@ -2,7 +2,6 @@
 <resources>
     <string name="recordings_open_files_app">開啟「檔案」應用程式，前往 %1$s</string>
     <string name="recordings_empty">尚無錄音</string>
-    <string name="recordings_empty_detail">如要錄製電台，請先播放該電台，然後在播放器中輕觸「錄音」。</string>
     <string name="recordings_error">無法讀取錄音</string>
 
     <string name="recordings_saved">已儲存</string>

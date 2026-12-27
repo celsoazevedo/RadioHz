@@ -4,10 +4,11 @@ import org.junit.Test
 
 /**
  * The release build leaves out of the APK what would make it differ between two builds of one
- * commit, what F-Droid rejects, and files that nothing in it reads (docs/release.md, Building). And
- * the JVM tests stop before the CI workflow does (docs/testing.md, Running the checks). Each check
- * reads the comment-free text of app/build.gradle.kts and finds the setting in its block; a failure
- * names the line of the block that should hold it.
+ * commit, what F-Droid rejects, and files that nothing in it reads (docs/release.md, Building).
+ * Both flavours' releases are one app, and the previews install beside them and each other (Build
+ * types). And the JVM tests stop before the CI workflow does (docs/testing.md, Running the checks).
+ * Each check reads the comment-free text of app/build.gradle.kts and finds the setting in its
+ * block; a failure names the line of the block that should hold it.
  */
 class BuildRuleTest {
     @Test
@@ -68,6 +69,42 @@ class BuildRuleTest {
     }
 
     @Test
+    fun theFlavoursAreOneApp() {
+        assertNoViolations(
+            rule =
+                "The product flavours must not change the app ID, the version or the signing " +
+                    "configuration: both versions' releases are one app, under one app ID and " +
+                    "key, so that one installs over the other.",
+            fix =
+                "In android { productFlavors { ... } }, set no applicationId, " +
+                    "applicationIdSuffix, versionCode, versionName, versionNameSuffix or " +
+                    "signingConfig. Give the play preview its app ID in androidComponents instead.",
+            violations = flavourIdentity(BUILD_FILE, SourceTree.code(BUILD_FILE)),
+        )
+    }
+
+    @Test
+    fun thePlayPreviewInstallsBesideTheFossPreview() {
+        val names =
+            mapOf(PREVIEW_NAME to "RadioHz Preview", PLAY_PREVIEW_NAME to "RadioHz Play Preview")
+        assertNoViolations(
+            rule =
+                "The play flavour's preview must have the app ID " +
+                    "<app ID>.play.preview, set in androidComponents, and each preview its own " +
+                    "name ($names), so that both previews install side by side and can be told " +
+                    "apart.",
+            fix =
+                "In androidComponents { ... }, write onVariants(selector().withFlavor(\"cast\" " +
+                    "to \"play\").withBuildType(\"preview\")) { variant -> variant.applicationId" +
+                    ".set(\"\${android.defaultConfig.applicationId}.play.preview\") }, and give " +
+                    "app_name in each file its name.",
+            violations =
+                playPreviewId(BUILD_FILE, SourceTree.code(BUILD_FILE)) +
+                    names.mapNotNull { (path, name) -> appName(path, SourceTree.read(path), name) },
+        )
+    }
+
+    @Test
     fun theTestsStopBeforeTheWorkflowDoes() {
         val limit = workflowMinutes(SourceTree.read(WORKFLOW))
         assertNoViolations(
@@ -104,6 +141,8 @@ class BuildRuleTest {
     companion object {
         const val BUILD_FILE = "app/build.gradle.kts"
         const val WORKFLOW = ".github/workflows/ci.yml"
+        const val PREVIEW_NAME = "app/src/preview/res/values/strings.xml"
+        const val PLAY_PREVIEW_NAME = "app/src/playPreview/res/values/strings.xml"
 
         val UNREAD =
             listOf(
@@ -184,6 +223,46 @@ class BuildRuleTest {
         }
 
         /**
+         * Where [code], a comment-free build file at [path], has no product flavours, or a flavour
+         * that changes the app ID, the version or the signing configuration.
+         */
+        fun flavourIdentity(path: String, code: String): List<Violation> {
+            val flavours =
+                block(code, "android", 0 until code.length)?.let {
+                    block(code, "productFlavors", it)
+                } ?: return listOf(Violation(path, 1, code.lineSequence().first()))
+            return FLAVOUR_IDENTITY.findAll(code.substring(flavours.first, flavours.last + 1))
+                .map { violationAt(path, code, flavours.first + it.range.first) }
+                .toList()
+        }
+
+        /**
+         * Where [code], a comment-free build file at [path], does not give the play flavour's
+         * preview the app ID <app ID>.play.preview in androidComponents.
+         */
+        fun playPreviewId(path: String, code: String): List<Violation> {
+            val components =
+                block(code, "androidComponents", 0 until code.length)
+                    ?: return listOf(Violation(path, 1, code.lineSequence().first()))
+            val preview =
+                PLAY_PREVIEW_VARIANTS.find(code.substring(components.first, components.last + 1))
+                    ?.let { body(code, components.first + it.range.last) }
+                    ?: return listOf(at(path, code, components.first))
+            val ok =
+                PLAY_PREVIEW_ID.containsMatchIn(code.substring(preview.first, preview.last + 1))
+            return if (ok) emptyList() else listOf(at(path, code, preview.first))
+        }
+
+        /** Where [xml], the resources file at [path], does not name the app [name]. */
+        fun appName(path: String, xml: String, name: String): Violation? {
+            val line =
+                xml.lines().indexOfFirst { "name=\"app_name\"" in it }.takeIf { it >= 0 }
+                    ?: return Violation(path, 1, xml.lineSequence().first())
+            return if (">$name<" in xml.lines()[line]) null
+            else Violation(path, line + 1, xml.lines()[line])
+        }
+
+        /**
          * Where [code], a comment-free build file at [path], lets the test tasks run too long for a
          * workflow whose jobs stop after [workflowMinutes]: `tasks.withType<Test>().configureEach {
          * ... }` sets no time-out of at most [workflowMinutes] less [MINUTES_AROUND_TESTS], or
@@ -240,6 +319,24 @@ class BuildRuleTest {
                 Regex(
                     """\bsigningConfig\s*=\s*signingConfigs\s*\.\s*getByName\s*\(\s*"debug"\s*\)""",
                 ),
+            )
+
+        private val FLAVOUR_IDENTITY =
+            Regex(
+                """\b(applicationId|applicationIdSuffix|versionCode|versionName|versionNameSuffix|""" +
+                    """signingConfig)\b""",
+            )
+
+        private val PLAY_PREVIEW_VARIANTS =
+            Regex(
+                """\bonVariants\s*\(\s*selector\s*\(\s*\)\s*\.\s*withFlavor\s*\(\s*"cast"\s*""" +
+                    """to\s*"play"\s*\)\s*\.\s*withBuildType\s*\(\s*"preview"\s*\)\s*\)\s*\{""",
+            )
+
+        private val PLAY_PREVIEW_ID =
+            Regex(
+                """\bapplicationId\s*\.\s*set\s*\(\s*"\$\{android\.defaultConfig\.applicationId}""" +
+                    """\.play\.preview"\s*\)""",
             )
 
         private val PREVIEW_ONLY =

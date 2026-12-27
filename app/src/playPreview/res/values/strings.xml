@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Google Play version's preview name, under its launcher icon and in About, so that it is
+     told apart from the release and from the other version's preview installed beside them
+     (docs/release.md, Build types). -->
+<resources>
+    <string name="app_name" translatable="false">RadioHz Play Preview</string>
+</resources>

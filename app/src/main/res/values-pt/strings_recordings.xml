@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="recordings_open_files_app">Abra a aplicação Ficheiros e vá a %1$s</string>
     <string name="recordings_empty">Ainda não há gravações</string>
-    <string name="recordings_empty_detail">Para gravar uma estação, reproduza-a e toque em Gravar no leitor.</string>
     <string name="recordings_error">Não foi possível ler as suas gravações</string>
 
     <string name="recordings_saved">Guardadas</string>

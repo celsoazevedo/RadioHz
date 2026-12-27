@@ -4,8 +4,10 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * The app reaches the network only through its own OkHttp client factory. These checks forbid the
- * other routes that Android and the libraries offer, some of them by default. Comments are ignored.
+ * The app reaches the network only through its own OkHttp client factory, but for casting's own
+ * connections to devices on the local network ([LOCAL_NETWORK], [LOCAL_CLIENT]). These checks
+ * forbid the other routes that Android and the libraries offer, some of them by default. Comments
+ * are ignored.
  */
 class NetworkRouteRuleTest {
     @Test
@@ -26,6 +28,13 @@ class NetworkRouteRuleTest {
             violations =
                 SourceTree.mainSources.flatMap { forbiddenRoutes(it, SourceTree.code(it)) },
         )
+    }
+
+    /** Every file allowed casting's sockets or client is there: the lists name nothing gone. */
+    @Test
+    fun theLocalNetworkFilesAreThere() {
+        val missing = (LOCAL_NETWORK + LOCAL_CLIENT).filter { it !in SourceTree.files }
+        if (missing.isNotEmpty()) fail("Allowed for the local network, but not there: $missing")
     }
 
     /**
@@ -85,12 +94,41 @@ class NetworkRouteRuleTest {
         const val PHONE_SOUND =
             "app/src/main/kotlin/com/celsoazevedo/radiohz/playback/PhoneSound.kt"
 
+        private const val CAST = "app/src/main/kotlin/com/celsoazevedo/radiohz/playback/cast"
+        private const val OWN_CAST = "app/src/foss/kotlin/com/celsoazevedo/radiohz/playback/cast"
+
+        /**
+         * Casting's DLNA client, the one OkHttp client built outside the factory: it speaks only to
+         * devices on the local network, looks no name up and follows no redirect (docs/quality.md,
+         * Network).
+         */
+        const val LOCAL_CLIENT = "$CAST/dlna/LocalClient.kt"
+
+        /**
+         * Casting's own sockets, each to or from devices on the local network only
+         * (docs/quality.md, Network), the owner's choice: the app's own Cast client and its TLS,
+         * the relay's server, the route to a device read from a UDP socket that sends nothing,
+         * DLNA's network and its search, and the test log's probe, which goes with it before
+         * casting is released.
+         */
+        val LOCAL_NETWORK =
+            setOf(
+                "$OWN_CAST/CastSockets.kt",
+                "$OWN_CAST/CastV2Client.kt",
+                "$CAST/RelayServer.kt",
+                "$CAST/RelayAddress.kt",
+                "$CAST/dlna/LocalNetwork.kt",
+                "$CAST/dlna/Ssdp.kt",
+                "$CAST/CastProbe.kt",
+            )
+
         /** Where [code], the comment-free text of [path], uses a forbidden route. */
         fun forbiddenRoutes(path: String, code: String): List<Violation> {
             val patterns =
                 when (path) {
                     FACTORY -> FORBIDDEN + PLAYERS
                     PHONE_SOUND -> FORBIDDEN + SOCKETS + NOT_OPENED
+                    in LOCAL_NETWORK -> FORBIDDEN + PLAYERS
                     else -> FORBIDDEN + SOCKETS + PLAYERS
                 }
             val routes = patterns.flatMap { pattern ->

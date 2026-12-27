@@ -3,7 +3,6 @@
 <resources>
     <string name="recordings_open_files_app">Öffnen Sie die Dateien-App und gehen Sie zu %1$s</string>
     <string name="recordings_empty">Noch keine Aufnahmen</string>
-    <string name="recordings_empty_detail">Um einen Sender aufzunehmen, spielen Sie ihn ab und tippen Sie im Player auf \"Aufnehmen\".</string>
     <string name="recordings_error">Ihre Aufnahmen konnten nicht gelesen werden</string>
 
     <string name="recordings_saved">Gespeichert</string>

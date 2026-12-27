@@ -49,7 +49,8 @@ turbine = "1.2.1"
 licensee = "1.14.1"
 kover = "0.9.11"
 ktfmt-gradle = "0.29.0"
-# Prototype, for the google flavour only: Google's Cast library, which is not open source.
+# For the play flavour only: Google's Cast library, which is not open source, under Google's own
+# terms (app/build.gradle.kts, licensee), and AndroidX's media router, which it works through.
 play-services-cast = "23.0.0"
 mediarouter = "1.9.1"
 

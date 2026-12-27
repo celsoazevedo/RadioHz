@@ -1,5 +1,7 @@
 package com.celsoazevedo.radiohz.ui.components
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -870,3 +872,27 @@ private fun QualityLabel(
 }
 
 private val QualityLabelShape = RoundedCornerShape(5.dp)
+
+/**
+ * An item of Settings or one of its pages that opens a page or a window: its [name], its [value]
+ * under it, and its [icon], if any, in a tonal circle; a tap calls [onClick], which TalkBack reads
+ * as "Open". A value that [changes] while the row shows changes in place ([ListRow]'s
+ * supportingChanges).
+ */
+@Composable
+fun OptionRow(
+    @StringRes name: Int,
+    value: String?,
+    @DrawableRes icon: Int?,
+    changes: Boolean = true,
+    onClick: () -> Unit,
+) {
+    ListRow(
+        headline = stringResource(name),
+        supporting = value,
+        leading = icon?.let { { TonalIcon(it) } },
+        onClick = onClick,
+        onClickLabel = stringResource(R.string.settings_open),
+        supportingChanges = changes,
+    )
+}

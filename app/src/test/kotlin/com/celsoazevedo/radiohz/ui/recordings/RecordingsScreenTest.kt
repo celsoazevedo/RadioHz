@@ -174,7 +174,8 @@ class RecordingsScreenTest {
         compose.showRecordings(graph)
 
         text("No recordings yet").assertIsDisplayed()
-        text("To record a station, play it and press Record in the player.").assertIsDisplayed()
+        text("To record a station, play it and press the record button in the player.")
+            .assertIsDisplayed()
         compose.assertAccessible()
     }
 

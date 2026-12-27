@@ -13,6 +13,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
@@ -37,9 +38,13 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.RecordingFormat
+import com.celsoazevedo.radiohz.playback.CastSent
 import com.celsoazevedo.radiohz.playback.FakeRadioPlayer.Command
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.SongState
+import com.celsoazevedo.radiohz.playback.StreamCodec
+import com.celsoazevedo.radiohz.playback.StreamFormat
 import com.celsoazevedo.radiohz.playback.cast.CastDevice
 import com.celsoazevedo.radiohz.playback.cast.CastFailure
 import com.celsoazevedo.radiohz.playback.cast.CastKind
@@ -61,6 +66,7 @@ import com.celsoazevedo.radiohz.ui.FrameTags
 import com.celsoazevedo.radiohz.ui.RadioHzApp
 import com.celsoazevedo.radiohz.ui.components.showComponents
 import com.celsoazevedo.radiohz.ui.theme.SchemeStyle
+import java.net.InetAddress
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -191,54 +197,32 @@ class CastSheetTest {
         castingTo("Television").assertCountEquals(2)
     }
 
-    /** The device fetches the station itself, which ends the recording: asked first. */
+    /** A recording goes on through this device on the device chosen: nothing is asked. */
     @Test
-    fun choosingADeviceWhileRecordingAsksFirst() {
+    fun choosingADeviceWhileRecordingAsksNothing() {
         graph.player.state.value = SampleData.recording
         open()
 
         row("Television").performClick()
-        compose.onNodeWithText(ENDS_RECORDING).assertIsDisplayed()
-        assertNull(cast.state.value.device)
-        compose.onNodeWithText("Cancel").performClick()
-        compose.onNodeWithText(ENDS_RECORDING).assertDoesNotExist()
-        assertNull(cast.state.value.device)
 
-        row("Television").performClick()
-        row("Cast").performClick()
         compose.onNodeWithText(ENDS_RECORDING).assertDoesNotExist()
         assertEquals(TELEVISION, cast.state.value.device)
     }
 
-    /** The recording ended by itself: nothing is asked any more, and the device is not chosen. */
+    /**
+     * Switched off while recording, the recording goes on through this device: nothing is asked.
+     */
     @Test
-    fun theQuestionGoesOnceThereIsNoRecording() {
-        graph.player.state.value = SampleData.recording
-        open()
-        row("Television").performClick()
-
-        graph.player.state.value = SampleData.playing
-
-        compose.onNodeWithText(ENDS_RECORDING).assertDoesNotExist()
-        assertNull(cast.state.value.device)
-    }
-
-    /** Through this device the recording goes on, until the switch goes off while casting. */
-    @Test
-    fun throughThisDeviceOnlySwitchingItOffEndsTheRecording() {
+    fun switchingItOffWhileRecordingAsksNothing() {
         graph.player.state.value = SampleData.recording
         graph.settings.settings.value = graph.settings.settings.value.copy(castThroughPhone = true)
         open()
-
         row("Television").performClick()
-        compose.onNodeWithText(ENDS_RECORDING).assertDoesNotExist()
-        assertEquals(TELEVISION, cast.state.value.device)
 
         openOptions()
         throughPhone().performScrollTo().performClick()
-        compose.onNodeWithText(ENDS_RECORDING).assertIsDisplayed()
-        throughPhone().assertIsOn()
-        row("Turn off").performClick()
+
+        compose.onNodeWithText(ENDS_RECORDING).assertDoesNotExist()
         throughPhone().assertIsOff()
         assertFalse(graph.settings.settings.value.castThroughPhone)
     }
@@ -436,7 +420,7 @@ class CastSheetTest {
     /** A VPN may keep the app from the devices around it, which only its own app can change. */
     @Test
     fun aDeviceOutOfReachWithAVpnOnTellsOfTheVpn() {
-        val hint = hasText("A VPN is on", substring = true)
+        val hint = hasText("Your VPN may be blocking this", substring = true)
         val connections =
             shadowOf(compose.activity.getSystemService(ConnectivityManager::class.java))
         val vpn = ShadowNetwork.newInstance(7)
@@ -494,6 +478,7 @@ class CastSheetTest {
         throughPhone().performScrollTo().assertIsOff().performClick()
         throughPhone().assertIsOn()
         assertTrue(graph.settings.settings.value.castThroughPhone)
+        inSheet(hasClickAction() and hasText("Audio format")).assert(hasText("Automatic"))
 
         back()
         row("Television").performClick()
@@ -599,22 +584,73 @@ class CastSheetTest {
         text(DLNA_OPEN).assertDoesNotExist()
     }
 
-    /** Only a device known not to be genuine is told of as such; one not known of is not. */
+    /**
+     * The connection says whether it is encrypted, and the device what it is, genuine only once it
+     * proved to be, and where it is on the network once known.
+     */
     @Test
-    fun theConnectionSaysWhetherTheDeviceProvedItself() {
+    fun theConnectionAndTheDeviceSayWhatTheyAre() {
         compose.showComponents {
-            CastSecurity(CastKind.Chromecast, verified = null)
-            CastSecurity(CastKind.Chromecast, verified = true)
-            CastSecurity(CastKind.Chromecast, verified = false)
+            CastConnection(CastKind.Chromecast)
+            CastConnection(CastKind.Dlna)
+            CastDeviceRow(TELEVISION, verified = null, address = null)
+            CastDeviceRow(TELEVISION, verified = false, address = null)
+            CastDeviceRow(TELEVISION, true, InetAddress.getByName("192.168.1.19"))
+            CastDeviceRow(RECEIVER, null, InetAddress.getByName("192.168.1.30"))
         }
         assertEquals(
             listOf(
-                "Google Cast, The connection is encrypted",
-                "Genuine Google Cast device, The connection is encrypted",
-                "Google Cast, $NOT_VERIFIED",
+                "Connection, Encrypted",
+                "Connection, Not encrypted",
+                "Device, Google Cast",
+                "Device, Google Cast",
+                "Device, Genuine Google Cast device · 192.168.1.19",
+                "Device, DLNA · 192.168.1.30",
             ),
             compose.screenReaderStops(),
         )
+    }
+
+    /**
+     * The sound says whether the device fetches the station, or gets it as it is, converted, or
+     * uncompressed.
+     */
+    @Test
+    fun theSoundSaysWhatTheDeviceIsSent() {
+        val station = SampleData.harbourJazz
+        compose.showComponents {
+            CastSoundRow(CastSent.FromStation, station, null)
+            CastSoundRow(CastSent.FromStation, station.copy(codec = "", bitrate = 0), null)
+            CastSoundRow(
+                CastSent.AsItIs(RecordingFormat.Mp3),
+                station,
+                StreamFormat(StreamCodec.Mp3, 192_000),
+            )
+            CastSoundRow(CastSent.Converted(RecordingFormat.Aac, 256), station, null)
+            CastSoundRow(CastSent.Converted(RecordingFormat.Flac, 0), station, null)
+            CastSoundRow(CastSent.Uncompressed, station, null)
+        }
+        assertEquals(
+            listOf(
+                "Sound, From the station: MP3 128 kbps",
+                "Sound, From the station",
+                "Sound, Sent as it is: MP3 192 kbps",
+                "Sound, Converted to AAC 256 kbps",
+                "Sound, Converted to FLAC",
+                "Sound, Converted to uncompressed audio",
+            ),
+            compose.screenReaderStops(),
+        )
+    }
+
+    /** While casting, the options tell what the device is sent. */
+    @Test
+    fun theOptionsTellWhatTheDeviceIsSent() {
+        openCasting()
+        graph.player.state.value = graph.player.state.value.copy(castSent = CastSent.FromStation)
+        openOptions()
+        inSheet(hasText("Sound")).performScrollTo().assertIsDisplayed()
+        text("From the station: MP3 128 kbps").assertExists()
     }
 
     /** The sheet itself says so too, without its options opened. */
@@ -745,20 +781,6 @@ class CastSheetTest {
         assertOpen()
         text("Could not connect to Television").assertExists()
         assertTrue(cast.searching)
-    }
-
-    @Test
-    fun rotationKeepsTheQuestionBeforeARecordingEnds() {
-        graph.player.state.value = SampleData.recording
-        showApp()
-        tapCast()
-        row("Television").performClick()
-
-        compose.recreate(content, "w891dp-h411dp-land")
-
-        compose.onNodeWithText(ENDS_RECORDING).assertIsDisplayed()
-        row("Cast").performClick()
-        assertEquals(TELEVISION, cast.state.value.device)
     }
 
     /** An answer given after the activity was created again still opens the sheet. */
@@ -909,13 +931,13 @@ class CastSheetTest {
     private companion object {
         const val PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
         const val PERMISSION_TEXT =
-            "To find devices to cast to, the app needs the Nearby devices permission. You can " +
-                "allow it in the Android settings."
-        const val LIMITS = "Recording and song titles"
-        const val NONE_YET = "They must be on, and on the same Wi-Fi network as this device."
+            "To find devices to cast to, the app needs the \"Nearby devices\" permission. You " +
+                "can allow it in the Android settings."
+        const val LIMITS = "Song titles"
+        const val NONE_YET = "They must be on, and on the same network as this device."
         const val NOT_VERIFIED = "Could not confirm that this is a genuine Google Cast device"
         const val ENDS_RECORDING = "Stop the recording?"
         const val RECORDINGS = "Saved recordings"
-        const val DLNA_OPEN = "The connection is not encrypted, as DLNA has no encryption"
+        const val DLNA_OPEN = "Not encrypted"
     }
 }

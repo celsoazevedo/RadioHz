@@ -99,13 +99,13 @@ import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.SongState
+import com.celsoazevedo.radiohz.playback.cast.CastState
 import com.celsoazevedo.radiohz.ui.alarms.AlarmsFrame
 import com.celsoazevedo.radiohz.ui.alarms.AlarmsFrameViewModel
 import com.celsoazevedo.radiohz.ui.alarms.AlarmsShortcut
 import com.celsoazevedo.radiohz.ui.alarms.LocalAlarmsFrame
 import com.celsoazevedo.radiohz.ui.alarms.RingingBar
 import com.celsoazevedo.radiohz.ui.alarms.alarmsEntries
-import com.celsoazevedo.radiohz.playback.cast.CastState
 import com.celsoazevedo.radiohz.ui.components.AppMenuActions
 import com.celsoazevedo.radiohz.ui.components.AppShown
 import com.celsoazevedo.radiohz.ui.components.ErrorState
@@ -979,9 +979,11 @@ private fun MiniPlayerHost(
             null
         }
     val casting = remember(player) { player.cast?.state ?: MutableStateFlow(CastState()) }
+    // The name as it is now, read once, so that the mini player does not show it a frame late.
+    val castingNow = remember(casting) { casting.value.device?.name }
     val castingTo by
         remember(casting) { casting.map { it.device?.name }.distinctUntilChanged() }
-            .collectAsStateWithLifecycle(casting.value.device?.name)
+            .collectAsStateWithLifecycle(castingNow)
     MiniPlayer(
         item = item,
         status = current.status,
@@ -1119,6 +1121,7 @@ private val PlayerMessage.text: Int
             PlayerMessage.SettingsReset -> R.string.message_settings_reset
             PlayerMessage.CastingFailed -> R.string.cast_could_not_connect
             PlayerMessage.CastingLost -> R.string.cast_connection_lost
+            PlayerMessage.CastingPlaysHere -> R.string.cast_plays_here
         }
 
 /** Whether a player message says that a station's recordings are converted. */

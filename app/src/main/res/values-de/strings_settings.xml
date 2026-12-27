@@ -31,17 +31,13 @@
     <string name="settings_start_page">Startseite</string>
     <string name="settings_alarms_note">Wenn ausgeschaltet, bleiben Ihre Wecker erhalten, klingeln aber nicht.</string>
     <string name="settings_alarms_tab">Tab Wecker</string>
-    <string name="settings_alarms_tab_note">Wenn ausgeschaltet, öffnen Sie Wecker über das Menü.</string>
     <string name="settings_alarm_defaults">Weckervorgaben</string>
     <string name="settings_alarm_defaults_summary">Einstellungen für neue Wecker</string>
     <string name="settings_start_page_automatic">Automatisch · %1$s</string>
     <string name="start_page_automatic">Automatisch</string>
-    <string name="start_page_automatic_detail">Favoriten, falls vorhanden, sonst Sender</string>
     <string name="settings_history">Verlauf</string>
-    <string name="settings_history_note">Ihr gespeicherter Verlauf wird für die unter Verlauf aufbewahren gewählte Zeit aufbewahrt. Zum Löschen verwenden Sie Verlauf löschen.</string>
     <string name="settings_keep_history">Verlauf aufbewahren</string>
     <string name="settings_recording">Aufnahme</string>
-    <string name="settings_recording_note">Ihre Aufnahmen werden für die unter Aufnahmen aufbewahren gewählte Zeit aufbewahrt. Zum Löschen verwenden Sie Aufnahmen löschen.</string>
     <string name="settings_recording_options">Aufnahmeoptionen</string>
     <string name="settings_continue_after_pause">Nach einer Pause fortsetzen</string>
     <string name="settings_continue_after_pause_note">Nimmt nach einer Pause oder einem längeren Netzausfall in dieselbe Datei weiter auf. Ist die Option aus, endet die Aufnahme stattdessen.</string>
@@ -107,7 +103,6 @@
     <string name="recording_place_usb_drive">USB-Datenträger</string>
     <string name="recording_place_folder">Ordner wählen…</string>
     <string name="settings_folder_refused">Wählen Sie einen Ordner auf diesem Gerät, einer SD-Karte oder einem USB-Datenträger.</string>
-    <string name="settings_recording_formats_explained">Aufnahmen behalten nach Möglichkeit das eigene Audioformat des Senders. Andernfalls werden sie in das unten gewählte Format umgewandelt. Um jede Aufnahme umzuwandeln, wählen Sie Immer umwandeln.</string>
     <string name="settings_recording_format">Aufnahmeformat</string>
     <string name="settings_recording_automatic">Automatisch</string>
     <string name="settings_recording_automatic_note">Wandelt nur bei Bedarf um</string>
@@ -164,32 +159,20 @@
 
     <string name="country_automatic">Automatisch</string>
     <string name="country_automatic_detail">Von der SIM-Karte, dem Netz oder der Region des Geräts</string>
-    <string name="country_explained">Legt das Land fest, das der Tab Sender zuerst zeigt, und seinen Abschnitt \"Beliebt\". Automatisch übernimmt es von der SIM-Karte, dem Netz oder der Region des Geräts.</string>
     <string name="country_search">Länder suchen</string>
     <string name="country_no_match">Kein Land mit diesem Namen</string>
 
     <string name="help_stations_title">Sender finden</string>
-    <string name="help_stations">Der Tab Sender zeigt beliebte Sender in Ihrem Land und weltweit, neue Sender und Genres. Die Suche findet einen Sender nach Namen, und mit der Filtertaste grenzen Sie nach Land, Sprache oder Genre ein. Tippen Sie auf einen Sender, um ihn abzuspielen. Ihr Land können Sie unter Einstellungen › Land ändern.</string>
     <string name="help_favourites_title">Favoriten</string>
-    <string name="help_favourites">Tippen Sie bei einem Sender auf das Herz, um ihn zu Favoriten hinzuzufügen. Sie können sie sortieren, als Liste oder Raster anzeigen oder in eine eigene Reihenfolge bringen: Halten Sie einen Favoriten gedrückt und wählen Sie Neu anordnen.</string>
     <string name="help_now_playing_title">Jetzt läuft</string>
-    <string name="help_now_playing">Tippen Sie unten auf den Player, um Jetzt läuft zu öffnen. Auf größeren Bildschirmen bleibt er neben der Liste geöffnet. Tippen Sie auf den Song, um zu sehen, was der Sender sonst noch gespielt hat. Das Menü enthält die Website und die Details des Senders. Der Sender läuft bei ausgeschaltetem Bildschirm weiter, und Sie können ihn über die Benachrichtigung steuern.</string>
     <string name="help_sleep_timer_title">Sleep-Timer</string>
-    <string name="help_sleep_timer">Die Timer-Taste in Jetzt läuft beendet das Radio nach einer festgelegten Zeit oder zu einer Uhrzeit, die Sie wählen.</string>
     <string name="help_add_station_title">Sender hinzufügen</string>
-    <string name="help_add_station">Sie finden einen Sender nicht? Wählen Sie im Menü Sender hinzufügen und geben Sie seine Stream-Adresse ein. Sie können auch Radio Browser bitten, ihn aufzunehmen, damit ihn alle finden.</string>
     <string name="help_more_stations_title">Weitere Sender</string>
-    <string name="help_more_stations">Schalten Sie unter Einstellungen › Quellen das Icecast-Verzeichnis ein, um bei der Suche mehr Sender zu finden.</string>
     <string name="help_sound_stops_title">Wenn der Ton aussetzt</string>
-    <string name="help_sound_stops">Bricht die Verbindung ab, versucht die App weiter, sie wiederherzustellen. Unter Einstellungen › Wiedergabe legen Sie fest, wie lange sie es versucht und wie viel sie lädt, bevor die Wiedergabe beginnt.</string>
     <string name="help_history_title">Verlauf</string>
-    <string name="help_history">Verlauf › Gehört zeigt Tag für Tag, was Sie gehört haben. Verlauf › Songs listet die Songs auf, die Sie gehört haben, sofern der Sender sie mitteilt. Sie können den Verlauf in den Einstellungen löschen oder ausschalten.</string>
     <string name="help_recording_title">Aufnahme</string>
-    <string name="help_recording">Tippen Sie in Jetzt läuft auf die Aufnahmetaste, um aufzunehmen, was gerade läuft. Die Aufnahme läuft bei ausgeschaltetem Bildschirm weiter. Aufnahmen werden im Ordner Music/RadioHz gespeichert, wo andere Apps sie abspielen können, und unter Verlauf › Aufnahmen aufgelistet. Ein Zeitlimit können Sie unter Einstellungen › Aufnahmeoptionen festlegen.</string>
     <string name="help_not_recordable_title">Nicht aufnehmbare Sender</string>
-    <string name="help_not_recordable">Die meisten Sender können aufgenommen werden. Einige verwenden ein Format, das dieses Gerät nicht verarbeiten kann, und Jetzt läuft weist darauf hin.</string>
     <string name="help_backup_title">Backups</string>
-    <string name="help_backup">Einstellungen › Backup exportieren speichert Ihre Favoriten, die von Ihnen hinzugefügten Sender, Ihre Wecker, Ihren Verlauf und Ihre Einstellungen in einer Datei. Mit Backup importieren holen Sie sie auf diesem oder einem neuen Gerät zurück. Aufnahmen sind nicht enthalten.</string>
     <string name="help_exit_title">Beenden</string>
     <string name="help_exit">Beenden im Menü stoppt das Radio und jede Aufnahme und schließt die App. Verlassen Sie die App auf anderem Weg, läuft das Radio weiter.</string>
 
@@ -257,7 +240,6 @@
     <string name="station_form_website">Website (optional)</string>
     <string name="station_form_logo_heading">Logo (optional)</string>
     <string name="station_form_logo">Logo</string>
-    <string name="station_form_logo_none">Wird in Listen und unter Jetzt läuft angezeigt.</string>
     <string name="station_form_logo_image">Bild von diesem Gerät</string>
     <string name="station_form_from_device">Von diesem Gerät</string>
     <string name="station_form_from_web">Aus dem Web</string>

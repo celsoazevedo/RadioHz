@@ -6,16 +6,25 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.source.MediaSource
+import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.playback.recording.Capture
 import com.celsoazevedo.radiohz.playback.recording.CapturingMediaSource
 import com.celsoazevedo.radiohz.playback.recording.Codecs
+import com.celsoazevedo.radiohz.playback.recording.Conversion
 import com.celsoazevedo.radiohz.playback.recording.FrameWriter
+import com.celsoazevedo.radiohz.playback.recording.PcmForm
+import com.celsoazevedo.radiohz.playback.recording.StreamWriter
+import com.celsoazevedo.radiohz.playback.recording.recorded
+import com.celsoazevedo.radiohz.playback.recording.sameStream
 import java.io.IOException
 import java.net.InetAddress
 import java.nio.ByteBuffer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
 /**
@@ -29,19 +38,20 @@ import kotlinx.coroutines.withContext
  * left out. Times start again at each new connection to the station, so all that follows one is
  * taken: the device hears a gap while there is nothing to read, and then the station again.
  *
- * It ends by itself when the station cannot be converted: the device then finds the stream ended,
- * and nothing at the address after.
+ * It ends by itself when the station cannot be converted, and when one sent as it is changes its
+ * format, which a stream of it cannot follow: the device then finds the stream ended, and nothing
+ * at the address after.
  *
  * [start] and [stop] are called on the main thread.
  *
  * @param addressFor the phone's address that a device can reach.
- * @param writerFor the conversion of a format to AAC by the encoder named.
+ * @param writerFor the conversion of a format to another, or to uncompressed audio.
  * @param readCodecs reads what the phone's codecs offer.
  */
 @OptIn(UnstableApi::class)
 internal class PhoneCastRelay(
     private val addressFor: (InetAddress) -> PhoneAddress?,
-    private val writerFor: (Format, String) -> FrameWriter,
+    private val writerFor: (Format, Conversion) -> StreamWriter,
     readCodecs: () -> Codecs,
 ) : CastRelay {
     /** With what the phone has. */
@@ -49,7 +59,28 @@ internal class PhoneCastRelay(
         context: Context,
     ) : this({ relayAddress(context, it) }, ::relayWriter, Codecs::ofPhone)
 
-    private class Session(val converter: RelayConverter, val server: RelayServer) {
+    private class Session(
+        private val stream: RelayStream,
+        val converter: RelayConverter,
+        val server: RelayServer,
+        private val choose: (Format) -> RelayOutput,
+    ) {
+        var output: RelayOutput? = null
+            private set
+
+        /** The format of the station as it is sent, where it is not converted. */
+        var copied: Format? = null
+
+        /** What is sent, chosen for the station's [format] the first time and then kept. */
+        fun outputFor(format: Format): RelayOutput =
+            output
+                ?: choose(format).also {
+                    output = it
+                    stream.output = it
+                    if (!it.converted) copied = format
+                    CastLog.add("relay: sending $it")
+                }
+
         fun close() {
             converter.close()
             server.close()
@@ -57,7 +88,7 @@ internal class PhoneCastRelay(
     }
 
     /** Read once, off the main thread, as it is slow the first time in a process. */
-    private val encoder by lazy { readCodecs().encoders[ConvertedFormat.Aac] }
+    private val encoders by lazy { readCodecs().encoders }
 
     /** Guards what follows. */
     private val lock = Any()
@@ -90,7 +121,10 @@ internal class PhoneCastRelay(
                 from(period) { this@PhoneCastRelay.period = null }
 
             override fun format(period: Any, format: Format) =
-                from(period) { this@PhoneCastRelay.format = format }
+                from(period) {
+                    this@PhoneCastRelay.format = format
+                    session?.let(::choose)
+                }
 
             override fun frame(period: Any, timeUs: Long, buffer: ByteBuffer, from: Int, to: Int) =
                 from(period) { take(timeUs, buffer, from, to) }
@@ -106,16 +140,33 @@ internal class PhoneCastRelay(
 
     override fun capture(source: MediaSource): MediaSource = CapturingMediaSource(source, capture)
 
-    override suspend fun start(device: InetAddress): String? {
+    override suspend fun start(
+        device: InetAddress,
+        sound: CastSound,
+        refused: Set<RelayOutput>,
+        pcm: PcmForm,
+    ): String? {
         val number = synchronized(lock) { end() }
         return try {
-            withContext(Dispatchers.IO) { open(device, number) }
+            withContext(Dispatchers.IO) { open(device, sound, refused, pcm, number) }
         } catch (e: CancellationException) {
             // Nobody was given the address.
             synchronized(lock) { if (asked == number) end() }
             throw e
         }
     }
+
+    private val mutableOutput = MutableStateFlow<RelayOutput?>(null)
+    override val output: StateFlow<RelayOutput?> = mutableOutput.asStateFlow()
+
+    /** Chooses what [session] sends, once the station's format is known. Under the lock. */
+    private fun choose(session: Session) {
+        val format = format ?: return
+        mutableOutput.value = session.outputFor(format)
+    }
+
+    override val reached: Boolean
+        get() = synchronized(lock) { session?.server?.reached == true }
 
     override fun picture(jpeg: ByteArray): String? =
         synchronized(lock) { session?.server?.picture(jpeg) }
@@ -128,12 +179,23 @@ internal class PhoneCastRelay(
     private fun end(): Int {
         session?.close()
         session = null
+        mutableOutput.value = null
         return ++asked
     }
 
     /** Opens the stream asked for as [number], unless something else was asked since. */
-    private fun open(device: InetAddress, number: Int): String? {
-        val encoder = encoder ?: return null.also { CastLog.add("relay: no AAC encoder") }
+    private fun open(
+        device: InetAddress,
+        sound: CastSound,
+        refused: Set<RelayOutput>,
+        pcm: PcmForm,
+        number: Int,
+    ): String? {
+        val encoders = encoders
+        if (ConvertedFormat.Aac !in encoders) {
+            CastLog.add("relay: no AAC encoder")
+            return null
+        }
         val phone =
             addressFor(device)
                 ?: return null.also { CastLog.add("relay: no address on the device's network") }
@@ -141,20 +203,27 @@ internal class PhoneCastRelay(
         val server =
             try {
                 // The device's own network, and the device itself where it is on another.
-                RelayServer(phone.address, stream) { phone.reaches(it) || it == device }
+                RelayServer(phone.address, stream, given = phone.given) {
+                    phone.reaches(it) || it == device
+                }
             } catch (e: IOException) {
                 CastLog.add("relay: cannot listen: ${e.javaClass.simpleName}")
                 return null
             }
         val converter =
-            RelayConverter(stream, { writerFor(it, encoder) }) {
+            RelayConverter(stream, { writer(it, stream.output, sound) }) {
                 synchronized(lock) { if (asked == number) end() }
             }
-        val opened = Session(converter, server)
+        val opened =
+            Session(stream, converter, server) {
+                relayOutput(sound.format, it, encoders, refused, pcm)
+            }
         synchronized(lock) {
             if (asked == number) {
                 session = opened
                 newestUs = C.TIME_UNSET
+                // What it sends is chosen from the next format or frame read, never from a format
+                // read before: that may be of the connection before, still open.
                 return server.url
             }
         }
@@ -164,15 +233,61 @@ internal class PhoneCastRelay(
 
     /** Takes one frame of the station's, unless it was taken before. Under the lock. */
     private fun take(timeUs: Long, buffer: ByteBuffer, from: Int, to: Int) {
-        val converter = session?.converter ?: return
+        val session = session ?: return
         val format = format ?: return
         if (newestUs != C.TIME_UNSET && (timeUs < newestUs || timeUs == newestUs && readingAgain)) {
             return
         }
         newestUs = timeUs
         readingAgain = false
+        choose(session)
+        session.copied?.let {
+            if (it !== format && !sameStream(it, format)) {
+                CastLog.add("relay: the station's format changed")
+                end()
+                return
+            }
+        }
         val frame = ByteArray(to - from)
         buffer.duplicate().apply { position(from) }.get(frame)
-        converter.add(frame, format)
+        session.converter.add(frame, format)
     }
+
+    /** The writer that makes [output] of the station's [format]. */
+    private fun writer(format: Format, output: RelayOutput, sound: CastSound): StreamWriter =
+        when (output) {
+            is RelayOutput.Pcm -> writerFor(format, Conversion.Pcm(output.sampleRate, output.form))
+            is RelayOutput.Encoded if !output.converted ->
+                checkNotNull(FrameWriter.forFormat(format))
+            is RelayOutput.Encoded -> {
+                val target = ConvertedFormat.entries.first { it.recorded == output.format }
+                val encoder = checkNotNull(encoders[target])
+                writerFor(format, Conversion.Encoded(target, encoder, sound.bitrateOf(target)))
+            }
+        }
+}
+
+/**
+ * What a station of [format] is sent as when [wanted] is: itself, if a stream can hold it and it
+ * need not be converted, or the format wanted, if the phone has one of the [encoders] for it;
+ * [RelayOutput.Safe] where neither can be, or the device [refused] it; and uncompressed audio, laid
+ * out as [pcm], where the device refused that too.
+ */
+@OptIn(UnstableApi::class)
+internal fun relayOutput(
+    wanted: CastFormat,
+    format: Format,
+    encoders: Map<ConvertedFormat, String>,
+    refused: Set<RelayOutput>,
+    pcm: PcmForm = PcmForm.Wav,
+): RelayOutput {
+    val target = wanted.converted
+    val output =
+        if (target == null) {
+            FrameWriter.forFormat(format)?.let { RelayOutput.Encoded(it.format, converted = false) }
+        } else {
+            RelayOutput.Encoded(target.recorded, converted = true).takeIf { target in encoders }
+        }
+    return listOfNotNull(output, RelayOutput.Safe).firstOrNull { it !in refused }
+        ?: RelayOutput.Pcm(pcm, pcmRate(format.sampleRate))
 }

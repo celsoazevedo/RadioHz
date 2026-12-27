@@ -3,7 +3,6 @@
 <resources>
     <string name="recordings_open_files_app">יש לפתוח את אפליקציית הקבצים ולעבור אל %1$s</string>
     <string name="recordings_empty">אין עדיין הקלטות</string>
-    <string name="recordings_empty_detail">כדי להקליט תחנה, יש להפעיל אותה וללחוץ על \"הקלטה\" בנגן.</string>
     <string name="recordings_error">לא ניתן היה לקרוא את ההקלטות שלך</string>
 
     <string name="recordings_saved">שמורות</string>

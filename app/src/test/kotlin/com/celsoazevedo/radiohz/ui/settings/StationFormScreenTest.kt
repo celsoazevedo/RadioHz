@@ -122,7 +122,7 @@ class StationFormScreenTest {
             .onNodeWithText("The link that plays the station, starting with http:// or https://")
             .assertIsDisplayed()
         compose.onNodeWithText("Logo (optional)").assert(isHeading())
-        compose.onNodeWithText("Shown in lists and on Now playing.").assertIsDisplayed()
+        compose.onNodeWithText("Shown in lists and on \"Now playing\".").assertIsDisplayed()
         tappable("From this device").performScrollTo().assertIsDisplayed()
         tappable("From the web").assertIsDisplayed()
         tappable("Save station").performScrollTo().assertIsDisplayed()
@@ -150,7 +150,7 @@ class StationFormScreenTest {
                 "Website (optional) {click, long click}",
                 "The link that plays the station, starting with http:// or https://",
                 "Logo (optional) [heading]",
-                "Logo, Shown in lists and on Now playing.",
+                "Logo, Shown in lists and on \"Now playing\".",
                 "From this device {click: Open}",
                 "From the web {click: Open}",
                 "Save station [button] {click}",
@@ -180,7 +180,7 @@ class StationFormScreenTest {
                     "{click, long click}",
                 "The link that plays the station, starting with http:// or https://",
                 "Logo (optional) [heading]",
-                "Logo, Shown in lists and on Now playing.",
+                "Logo, Shown in lists and on \"Now playing\".",
                 "From this device {click: Open}",
                 "From the web {click: Open}",
                 "Save station [button] {click}",
@@ -214,7 +214,7 @@ class StationFormScreenTest {
         compose.onNodeWithContentDescription("Remove logo").performClick()
 
         compose.onNodeWithContentDescription("Remove logo").assertDoesNotExist()
-        compose.onNodeWithText("Shown in lists and on Now playing.").assertIsDisplayed()
+        compose.onNodeWithText("Shown in lists and on \"Now playing\".").assertIsDisplayed()
         save("Save")
         compose.waitForIdle()
         assertEquals("", savedFavicon())
@@ -271,7 +271,7 @@ class StationFormScreenTest {
         compose.onNodeWithContentDescription("Remove logo").performClick()
 
         compose.onNodeWithText("https://jazz.example/logo.png").assertDoesNotExist()
-        compose.onNodeWithText("Shown in lists and on Now playing.").assertIsDisplayed()
+        compose.onNodeWithText("Shown in lists and on \"Now playing\".").assertIsDisplayed()
     }
 
     /**

@@ -30,17 +30,13 @@
     <string name="settings_start_page">Startpagina</string>
     <string name="settings_alarms_note">Als dit uitstaat, blijven uw wekkers bewaard maar gaan ze niet af.</string>
     <string name="settings_alarms_tab">Tabblad Wekkers</string>
-    <string name="settings_alarms_tab_note">Als dit uitstaat, opent u Wekkers via het menu.</string>
     <string name="settings_alarm_defaults">Standaardwaarden wekkers</string>
     <string name="settings_alarm_defaults_summary">Instellingen voor nieuwe wekkers</string>
     <string name="settings_start_page_automatic">Automatisch · %1$s</string>
     <string name="start_page_automatic">Automatisch</string>
-    <string name="start_page_automatic_detail">Favorieten als u die hebt, anders Zenders</string>
     <string name="settings_history">Geschiedenis</string>
-    <string name="settings_history_note">Uw opgeslagen geschiedenis wordt bewaard gedurende de periode die bij Geschiedenis bewaren is gekozen. Gebruik Geschiedenis verwijderen om deze te verwijderen.</string>
     <string name="settings_keep_history">Geschiedenis bewaren</string>
     <string name="settings_recording">Opnemen</string>
-    <string name="settings_recording_note">Uw opnamen worden bewaard gedurende de periode die bij Opnamen bewaren is gekozen. Gebruik Opnamen verwijderen om ze te verwijderen.</string>
     <string name="settings_recording_options">Opname-opties</string>
     <string name="settings_continue_after_pause">Doorgaan na een pauze</string>
     <string name="settings_continue_after_pause_note">Blijft opnemen in hetzelfde bestand na een pauze of een lange netwerkonderbreking. Als dit uitstaat, eindigt de opname.</string>
@@ -106,7 +102,6 @@
     <string name="recording_place_usb_drive">Usb-stick</string>
     <string name="recording_place_folder">Een map kiezen…</string>
     <string name="settings_folder_refused">Kies een map op dit apparaat, een sd-kaart of een usb-stick.</string>
-    <string name="settings_recording_formats_explained">Opnamen behouden waar mogelijk de eigen audio-indeling van de zender. Anders worden ze geconverteerd naar de indeling die u hieronder kiest. Kies Altijd converteren om elke opname te converteren.</string>
     <string name="settings_recording_format">Opname-indeling</string>
     <string name="settings_recording_automatic">Automatisch</string>
     <string name="settings_recording_automatic_note">Converteert alleen indien nodig</string>
@@ -163,32 +158,20 @@
 
     <string name="country_automatic">Automatisch</string>
     <string name="country_automatic_detail">Van de sim, het netwerk of de regio van het apparaat</string>
-    <string name="country_explained">Bepaalt het land dat het tabblad Zenders vooraan zet, en de sectie \"Populair in\". Automatisch haalt het uit de sim, het netwerk of de regio van het apparaat.</string>
     <string name="country_search">Landen zoeken</string>
     <string name="country_no_match">Geen land met die naam</string>
 
     <string name="help_stations_title">Zenders vinden</string>
-    <string name="help_stations">Het tabblad Zenders toont populaire zenders in uw land en wereldwijd, nieuwe zenders en genres. Met zoeken vindt u een zender op naam, en met de filterknop beperkt u de lijst op land, taal of genre. Tik op een zender om die af te spelen. U kunt uw land wijzigen in Instellingen › Land.</string>
     <string name="help_favourites_title">Favorieten</string>
-    <string name="help_favourites">Tik op het hartje bij een zender om die aan Favorieten toe te voegen. U kunt ze sorteren, als lijst of raster weergeven, of in uw eigen volgorde zetten: houd een favoriet ingedrukt en kies Volgorde wijzigen.</string>
     <string name="help_now_playing_title">Wordt nu afgespeeld</string>
-    <string name="help_now_playing">Tik onderaan op de speler om het scherm Wordt nu afgespeeld te openen. Op grotere schermen blijft die naast de lijst open. Tik op het nummer om te zien wat de zender nog meer speelde. In het menu staan de website en de details van de zender. De zender blijft spelen bij een uitgeschakeld scherm en u kunt hem bedienen via de melding.</string>
     <string name="help_sleep_timer_title">Slaaptimer</string>
-    <string name="help_sleep_timer">Met de timerknop op het scherm Wordt nu afgespeeld stopt de radio na een ingestelde tijd, of op een tijdstip dat u kiest.</string>
     <string name="help_add_station_title">Een zender toevoegen</string>
-    <string name="help_add_station">Kunt u een zender niet vinden? Kies Een zender toevoegen in het menu en voer het streamadres in. U kunt ook aan Radio Browser vragen de zender toe te voegen, zodat iedereen die kan vinden.</string>
     <string name="help_more_stations_title">Meer zenders</string>
-    <string name="help_more_stations">Schakel de Icecast-directory in bij Instellingen › Bronnen om meer zenders te vinden als u zoekt.</string>
     <string name="help_sound_stops_title">Als het geluid stopt</string>
-    <string name="help_sound_stops">Als de verbinding wegvalt, blijft de app proberen opnieuw te verbinden. Bij Instellingen › Afspelen stelt u in hoelang de app blijft proberen en hoeveel er wordt geladen voordat het afspelen start.</string>
     <string name="help_history_title">Geschiedenis</string>
-    <string name="help_history">Geschiedenis › Luisteren toont waarnaar u hebt geluisterd, dag voor dag. Geschiedenis › Nummers toont de nummers die u hebt gehoord, als de zender die deelt. U kunt de Geschiedenis wissen of uitschakelen in Instellingen.</string>
     <string name="help_recording_title">Opnemen</string>
-    <string name="help_recording">Tik op de opnameknop op het scherm Wordt nu afgespeeld om op te nemen wat er speelt. De opname gaat door bij een uitgeschakeld scherm. Opnamen worden opgeslagen in de map Music/RadioHz, waar andere apps ze kunnen afspelen, en staan in Geschiedenis › Opnamen. U kunt een tijdslimiet instellen bij Instellingen › Opname-opties.</string>
     <string name="help_not_recordable_title">Zenders die niet kunnen worden opgenomen</string>
-    <string name="help_not_recordable">De meeste zenders kunnen worden opgenomen. Enkele gebruiken een indeling die dit apparaat niet aankan, en het scherm Wordt nu afgespeeld meldt dat.</string>
     <string name="help_backup_title">Back-ups</string>
-    <string name="help_backup">Instellingen › Back-up exporteren slaat uw favorieten, de zenders die u hebt toegevoegd, uw wekkers, uw geschiedenis en uw instellingen op in een bestand. Gebruik Back-up importeren, op dit apparaat of een nieuw apparaat, om ze terug te halen. Opnamen zijn niet inbegrepen.</string>
     <string name="help_exit_title">Afsluiten</string>
     <string name="help_exit">Afsluiten in het menu stopt de radio en elke opname, en sluit de app. Als u de app op een andere manier verlaat, blijft de radio spelen.</string>
 
@@ -256,7 +239,6 @@
     <string name="station_form_website">Website (optioneel)</string>
     <string name="station_form_logo_heading">Logo (optioneel)</string>
     <string name="station_form_logo">Logo</string>
-    <string name="station_form_logo_none">Weergegeven in lijsten en op het scherm Wordt nu afgespeeld.</string>
     <string name="station_form_logo_image">Afbeelding van dit apparaat</string>
     <string name="station_form_from_device">Van dit apparaat</string>
     <string name="station_form_from_web">Van het web</string>

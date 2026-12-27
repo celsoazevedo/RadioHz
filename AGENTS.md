@@ -25,7 +25,7 @@ Full text and a check for each in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Simplest code, smallest change, one implementation of each thing.
 - Tests with every change; a bug fix starts with a failing test; tests never use the network.
 - Accessibility, security and performance: follow [docs/quality.md](docs/quality.md).
-- Local first, gentle on radio-browser: [docs/data.md](docs/data.md). No network use beyond radio-browser, streams and logos, and dir.xiph.org only while the user has the Icecast directory switched on.
+- Local first, gentle on radio-browser: [docs/data.md](docs/data.md). No network use beyond radio-browser, streams and logos, dir.xiph.org only while the user has the Icecast directory switched on, and the devices cast to on the local network.
 - UK English with Oxford spelling; plain hyphens only, never em or en dashes; every user-visible string a resource: [docs/text.md](docs/text.md).
 - Never copy code from RadioDroid, not even a few lines: read it for behaviour only.
 - No new library without approval. Do not touch frozen contracts or generated files. Never commit keys, builds or design files.

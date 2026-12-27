@@ -30,17 +30,13 @@
     <string name="settings_start_page">Начальная страница</string>
     <string name="settings_alarms_note">Если выключено, будильники сохраняются, но не звонят.</string>
     <string name="settings_alarms_tab">Вкладка \"Будильники\"</string>
-    <string name="settings_alarms_tab_note">Если выключено, открывайте \"Будильники\" из меню.</string>
     <string name="settings_alarm_defaults">Настройки новых будильников</string>
     <string name="settings_alarm_defaults_summary">Что задано в новом будильнике</string>
     <string name="settings_start_page_automatic">Автоматически · %1$s</string>
     <string name="start_page_automatic">Автоматически</string>
-    <string name="start_page_automatic_detail">Избранное, если оно есть, иначе Станции</string>
     <string name="settings_history">История</string>
-    <string name="settings_history_note">Ваша сохраненная история хранится в течение срока, выбранного в параметре \"Хранить историю\". Чтобы удалить ее, используйте \"Удалить историю\".</string>
     <string name="settings_keep_history">Хранить историю</string>
     <string name="settings_recording">Запись</string>
-    <string name="settings_recording_note">Ваши записи хранятся в течение срока, выбранного в параметре \"Хранить записи\". Чтобы удалить их, используйте \"Удалить записи\".</string>
     <string name="settings_recording_options">Параметры записи</string>
     <string name="settings_continue_after_pause">Продолжать после паузы</string>
     <string name="settings_continue_after_pause_note">Продолжает запись в тот же файл после паузы или долгой потери сети. Если выключено, запись завершается.</string>
@@ -110,7 +106,6 @@
     <string name="recording_place_usb_drive">USB-накопитель</string>
     <string name="recording_place_folder">Выбрать папку…</string>
     <string name="settings_folder_refused">Выберите папку на этом устройстве, SD-карте или USB-накопителе.</string>
-    <string name="settings_recording_formats_explained">Записи сохраняются в собственном аудиоформате станции, если это возможно. В остальных случаях они преобразуются в выбранный ниже формат. Чтобы преобразовывать каждую запись, выберите \"Всегда преобразовывать\".</string>
     <string name="settings_recording_format">Формат записи</string>
     <string name="settings_recording_automatic">Автоматически</string>
     <string name="settings_recording_automatic_note">Только при необходимости</string>
@@ -167,32 +162,20 @@
 
     <string name="country_automatic">Автоматически</string>
     <string name="country_automatic_detail">По SIM-карте, сети или региону устройства</string>
-    <string name="country_explained">Определяет страну, которая идет первой на вкладке \"Станции\", и ее раздел \"Популярное\". При автоматическом выборе страна определяется по SIM-карте, сети или региону устройства.</string>
     <string name="country_search">Поиск стран</string>
     <string name="country_no_match">Нет страны с таким названием</string>
 
     <string name="help_stations_title">Поиск станций</string>
-    <string name="help_stations">На вкладке \"Станции\" показаны популярные станции вашей страны и мира, новые станции и жанры. Поиск находит станцию по названию, а кнопка фильтра сужает выбор по стране, языку или жанру. Нажмите на станцию, чтобы воспроизвести ее. Страну можно изменить в разделе Настройки › Страна.</string>
     <string name="help_favourites_title">Избранное</string>
-    <string name="help_favourites">Нажмите на сердечко у станции, чтобы добавить ее в избранное. Избранное можно сортировать, показывать списком или сеткой либо расположить в своем порядке: нажмите на избранное и удерживайте, затем выберите \"Изменить порядок\".</string>
     <string name="help_now_playing_title">Сейчас играет</string>
-    <string name="help_now_playing">Нажмите на плеер внизу, чтобы открыть экран \"Сейчас играет\". На больших экранах он остается открытым рядом со списком. Нажмите на трек, чтобы увидеть, что еще играла станция. В меню есть веб-сайт станции и сведения о ней. Станция продолжает играть при выключенном экране, и ею можно управлять из уведомления.</string>
     <string name="help_sleep_timer_title">Таймер сна</string>
-    <string name="help_sleep_timer">Кнопка таймера на экране \"Сейчас играет\" останавливает радио через заданное время или в выбранное вами время.</string>
     <string name="help_add_station_title">Добавление станции</string>
-    <string name="help_add_station">Не нашли станцию? Выберите в меню \"Добавить станцию\" и введите адрес ее потока. Вы также можете предложить добавить ее в Radio Browser, чтобы ее могли найти все.</string>
     <string name="help_more_stations_title">Больше станций</string>
-    <string name="help_more_stations">Включите каталог Icecast в разделе Настройки › Источники, чтобы находить больше станций при поиске.</string>
     <string name="help_sound_stops_title">Если звук пропал</string>
-    <string name="help_sound_stops">Если соединение прервалось, приложение продолжает пытаться переподключиться. В разделе Настройки › Воспроизведение задается, как долго оно пытается и сколько данных загружает перед началом воспроизведения.</string>
     <string name="help_history_title">История</string>
-    <string name="help_history">История › Прослушанное показывает, что вы слушали, по дням. История › Треки содержит прослушанные вами треки, если станция сообщает о них. Историю можно очистить или отключить в настройках.</string>
     <string name="help_recording_title">Запись</string>
-    <string name="help_recording">Нажмите кнопку записи на экране \"Сейчас играет\", чтобы записать текущую передачу. Запись продолжается при выключенном экране. Записи сохраняются в папке Music/RadioHz, где их могут воспроизводить другие приложения, и перечислены в разделе История › Записи. Ограничение по времени можно задать в разделе Настройки › Параметры записи.</string>
     <string name="help_not_recordable_title">Станции, которые нельзя записать</string>
-    <string name="help_not_recordable">Большинство станций можно записывать. Некоторые используют формат, который это устройство не поддерживает, и экран \"Сейчас играет\" сообщает об этом.</string>
     <string name="help_backup_title">Резервные копии</string>
-    <string name="help_backup">Настройки › Экспорт резервной копии сохраняет в файл ваше избранное, добавленные вами станции, будильники, историю и настройки. Чтобы вернуть их, используйте пункт \"Импорт резервной копии\" на этом или новом устройстве. Записи в копию не входят.</string>
     <string name="help_exit_title">Выход</string>
     <string name="help_exit">Пункт \"Выйти\" в меню останавливает радио и любую запись и закрывает приложение. Если вы покидаете приложение иначе, радио продолжает играть.</string>
 
@@ -260,7 +243,6 @@
     <string name="station_form_website">Веб-сайт (необязательно)</string>
     <string name="station_form_logo_heading">Логотип (необязательно)</string>
     <string name="station_form_logo">Логотип</string>
-    <string name="station_form_logo_none">Показывается в списках и на экране \"Сейчас играет\".</string>
     <string name="station_form_logo_image">Изображение с этого устройства</string>
     <string name="station_form_from_device">С этого устройства</string>
     <string name="station_form_from_web">Из интернета</string>

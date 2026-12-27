@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.celsoazevedo.radiohz.data.FavouriteRepository
 import com.celsoazevedo.radiohz.data.SettingsRepository
 import com.celsoazevedo.radiohz.data.model.Recording
+import com.celsoazevedo.radiohz.playback.CastSent
 import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.RadioPlayer
@@ -45,6 +46,8 @@ data class NowPlayingState(
     val sleepTimerSet: Boolean = false,
     val sleepTimerCountsThroughPauses: Boolean = false,
     val isFavourite: Boolean? = null,
+    /** What the Cast device is sent, for the Cast sheet's Options and connection. */
+    val castSent: CastSent? = null,
 )
 
 /**
@@ -62,8 +65,8 @@ class NowPlayingViewModel(
     /** Playing on another device instead of the phone; null where there is no casting. */
     val cast = player.cast
 
-    /** Play through this device, which the Cast sheet shows, as Settings › Cast does. */
-    val castThroughPhone = CastThroughPhone(this, settings, player)
+    /** Play through this device, which the Cast sheet shows, as Settings' Cast section does. */
+    val castThroughPhone = CastThroughPhone(this, settings)
 
     /** Null until the player's state is first read. */
     val state: StateFlow<NowPlayingState?> =
@@ -75,6 +78,7 @@ class NowPlayingViewModel(
                     song = player.song,
                     recording = player.recording,
                     streamFormat = player.streamFormat,
+                    castSent = player.castSent,
                     sleepTimerSet = player.sleepTimerSet,
                     sleepTimerCountsThroughPauses = player.sleepTimerCountsThroughPauses,
                     isFavourite = if (stationId == null || ids == null) null else stationId in ids,

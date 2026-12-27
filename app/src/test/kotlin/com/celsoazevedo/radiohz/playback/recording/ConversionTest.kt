@@ -266,6 +266,35 @@ class ConversionTest {
         assertNull(opusHeadOf(ByteArray(3)))
     }
 
+    /**
+     * Uncompressed audio, which the relay sends: WAV's header, of a stream with no end, its sizes
+     * agreeing as Android's own extractor asks, and the 16-bit samples, little-endian for WAV and
+     * big-endian for L16, rounded and clipped.
+     */
+    @Test
+    fun uncompressedAudioIsLaidOutAsEachFormHasIt() {
+        val header = ByteBuffer.wrap(wavHeader(48_000, 2)).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(WAV_HEADER_BYTES, header.capacity())
+        fun text(at: Int) = String(header.array(), at, 4, Charsets.US_ASCII)
+        assertEquals(listOf("RIFF", "WAVE", "fmt ", "data"), listOf(0, 8, 12, 36).map(::text))
+        assertEquals(-1, header.getInt(4))
+        assertEquals(16, header.getInt(16))
+        assertEquals(1.toShort(), header.getShort(20))
+        assertEquals(2.toShort(), header.getShort(22))
+        assertEquals(48_000, header.getInt(24))
+        assertEquals(192_000, header.getInt(28))
+        assertEquals(4.toShort(), header.getShort(32))
+        assertEquals(16.toShort(), header.getShort(34))
+        // Android's extractor takes no chunk larger than what the RIFF size leaves after it.
+        assertEquals(header.getInt(4).toUInt() - 36u, header.getInt(40).toUInt())
+
+        val samples = floatArrayOf(0f, 0.5f, -1f, 2f, -2f)
+        val little = byteArrayOf(0, 0, 0, 0x40, 0, -128, -1, 0x7F, 0, -128)
+        assertArrayEquals(little, pcm16Bytes(samples, bigEndian = false))
+        val big = byteArrayOf(0, 0, 0x40, 0, -128, 0, 0x7F, -1, -128, 0)
+        assertArrayEquals(big, pcm16Bytes(samples, bigEndian = true))
+    }
+
     private fun rig(codecs: Codecs): PlayerRig<MediaStoreRecorder> {
         val recorder = RealRecorder(settings = settings, codecs = codecs).also { real = it }
         return PlayerRig(recorder::make).also { rig = it }

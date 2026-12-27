@@ -56,7 +56,6 @@
 
     <string name="alarms_not_allowed">アラームを鳴らすには許可が必要です。</string>
     <string name="alarms_allow">許可</string>
-    <string name="alarms_do_not_disturb">サイレント モードによりアラームが消音されています。</string>
     <string name="alarms_low_volume">アラームの音量がとても小さくなっています。</string>
     <string name="alarms_change_volume">音量を変更</string>
     <string name="alarms_no_notifications">通知がオフのため、アラームをロック画面に表示できません。</string>
@@ -65,11 +64,9 @@
     <string name="alarms_cannot_ring">アラームを鳴らせません</string>
 
     <string name="alarms_allow_title">アラームを許可</string>
-    <string name="alarms_allow_text">許可しないと、アラームは鳴りません。\n\n次の画面で「アラームとリマインダーの設定を許可する」をオンにしてください。</string>
     <string name="alarms_notifications_title">通知を許可</string>
     <string name="alarms_notifications_text">通知を使うと、アラームのスヌーズや停止ができます。</string>
     <string name="alarms_full_screen_title">ロック画面にアラームを表示</string>
-    <string name="alarms_full_screen_text">ロックを解除せずにアラームのスヌーズや停止ができます。\n\n次の画面で「このアプリからの全画面通知を許可する」をオンにしてください。</string>
     <string name="alarms_continue">続行</string>
 
     <string name="alarms_trial">テストアラーム</string>
@@ -86,7 +83,5 @@
     </plurals>
 
     <string name="help_alarms_title">アラーム</string>
-    <string name="help_alarms">放送局の音で目覚めます。アラームを追加するには、メニューの「アラーム」、または放送局のメニューの「アラームを設定」を選択してください。\n\nアラームはアラーム音量を使い、画面がオフでも鳴ります。再生中の音声は停止します。別の放送局の録音は終了し、ファイルは保持されます。放送局を再生できない場合は、代わりにこのデバイスのアラーム音が鳴ります。\n\n「試す」でアラームをテストできます。</string>
     <string name="help_alarms_missed_title">アラームが鳴らない場合</string>
-    <string name="help_alarms_missed">デバイスの電源がオフの間や、「強制停止」の後にRadioHzをもう一度開くまでは、アラームは鳴りません。再起動後は、ロックを解除するまで、アラームにこのデバイスのアラーム音が使われます。\n\n一部のデバイスは、省電力のためにアプリを停止します。アラームが遅れる、または鳴らない場合は、デバイスの設定でRadioHzを探してください。\n\nSamsung: 「バッテリー」で、スリープ状態にしないアプリに追加します。\n\nXiaomi: 「アプリ」で自動起動をオンにし、バッテリーセーバーを「制限なし」に設定します。\n\nHuawei: 「電池」の「アプリ起動」で手動管理にし、3つのスイッチをすべてオンにします。\n\nOnePlusとOppo: 「バッテリー」で、自動起動とバックグラウンドでの動作を許可します。</string>
 </resources>

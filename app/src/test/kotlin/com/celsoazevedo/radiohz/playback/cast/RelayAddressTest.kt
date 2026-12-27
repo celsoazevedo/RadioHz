@@ -74,6 +74,38 @@ class RelayAddressTest {
         assertNull(chosen("192.168.7.50", route = "0.0.0.0"))
     }
 
+    /**
+     * On a Chromebook, Android's own network is behind ChromeOS: a device elsewhere is given
+     * ChromeOS's address, which passes connections on, while the relay listens on Android's.
+     */
+    @Test
+    fun onAChromebookTheDeviceIsGivenChromeOsAddress() {
+        val android = phone("eth0", "100.115.92.2", 30)
+        val device = address("192.168.1.19")
+        val host = address("192.168.1.23")
+        val given = givenOnChromeOs(android, device) { host }
+        assertEquals(android.address, given.address)
+        assertEquals(host, given.given)
+        // Where Android reaches the device itself, or ChromeOS gives nothing, nothing changes.
+        assertEquals(wifi.address, givenOnChromeOs(wifi, address("192.168.1.50")) { host }.given)
+        assertEquals(android.address, givenOnChromeOs(android, device) { null }.given)
+        assertEquals(
+            android.address,
+            givenOnChromeOs(android, device) { address("2001:db8:1::23") }.given,
+        )
+    }
+
+    /** ChromeOS's address is taken only as four decimal parts, never as a name to look up. */
+    @Test
+    fun onlyAWrittenOutIpv4AddressIsTaken() {
+        assertEquals(address("192.168.1.23"), numericIpv4("192.168.1.23\n"))
+        for (text in listOf("", "192.168.1", "192.168.1.256", "radio.example", "1.2.3.4.5")) {
+            assertNull(text, numericIpv4(text))
+        }
+        assertNull(numericIpv4("0.0.0.0"))
+        assertNull(numericIpv4("127.0.0.1"))
+    }
+
     @Test
     fun aNetworkReachesItsOwnAddressesOnly() {
         assertTrue(wifi.reaches(address("192.168.1.255")))

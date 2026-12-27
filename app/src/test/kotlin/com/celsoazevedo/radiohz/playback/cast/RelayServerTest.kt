@@ -1,6 +1,8 @@
 package com.celsoazevedo.radiohz.playback.cast
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.RecordingFormat
+import com.celsoazevedo.radiohz.playback.recording.PcmForm
 import java.io.IOException
 import java.net.ConnectException
 import java.net.InetAddress
@@ -37,7 +39,7 @@ class RelayServerTest {
     private fun server(
         limits: RelayServer.Limits = RelayServer.Limits(),
         admits: (InetAddress) -> Boolean = { true },
-    ) = RelayServer(LOOPBACK, stream, limits, admits).also { open += it }
+    ) = RelayServer(LOOPBACK, stream, limits, admits = admits).also { open += it }
 
     private fun client(server: RelayServer, receiveBufferBytes: Int? = null) =
         RelayClient(server.url, receiveBufferBytes).also { open += it }
@@ -58,6 +60,36 @@ class RelayServerTest {
         assertEquals((1..30).toList(), device.numbers(30))
         add(31..33)
         assertEquals(listOf(31, 32, 33), device.numbers(3))
+    }
+
+    /** The device is told what is sent, and DLNA's features whether it was converted. */
+    @Test
+    fun theAnswerNamesWhatIsSent() {
+        stream.output = RelayOutput.Encoded(RecordingFormat.Flac, converted = false)
+        val head = client(server()).ask("HEAD", headers = listOf("getcontentFeatures.dlna.org: 1"))
+        assertTrue("$head", "Content-Type: audio/flac" in head)
+        assertTrue("$head", head.any { "DLNA.ORG_CI=0" in it })
+    }
+
+    /**
+     * Uncompressed audio is WAV for a Google Cast device, and L16 for a DLNA one, with its rate and
+     * channels in its content type and DLNA's profile for it named.
+     */
+    @Test
+    fun uncompressedAudioIsNamedForEachKindOfDevice() {
+        stream.output = RelayOutput.Pcm(PcmForm.Wav, 48_000)
+        val wav = client(server()).ask("HEAD", headers = listOf("getcontentFeatures.dlna.org: 1"))
+        assertTrue("$wav", "Content-Type: audio/wav" in wav)
+        assertTrue("$wav", wav.none { "DLNA.ORG_PN" in it })
+
+        stream.output = RelayOutput.Pcm(PcmForm.L16, 44_100)
+        val l16 = client(server()).ask("HEAD", headers = listOf("getcontentFeatures.dlna.org: 1"))
+        assertTrue("$l16", "Content-Type: audio/L16;rate=44100;channels=2" in l16)
+        assertTrue(
+            "$l16",
+            l16.any { it.startsWith("contentFeatures.dlna.org: DLNA.ORG_PN=LPCM;") },
+        )
+        assertTrue("$l16", l16.any { "DLNA.ORG_CI=1" in it })
     }
 
     @Test
@@ -236,6 +268,20 @@ class RelayServerTest {
             assertEquals(33, path.length)
             assertTrue(path, path.drop(1).all { it in "0123456789abcdef" })
         }
+    }
+
+    /**
+     * On a Chromebook the device is given ChromeOS's address, which passes connections on to the
+     * address listened on: the stream's address names the one given, at the port listened on.
+     */
+    @Test
+    fun theAddressGivenToTheDeviceMayBeAnother() {
+        val given = InetAddress.getByName("192.168.1.23")
+        val server =
+            RelayServer(LOOPBACK, RelayStream(), given = given) { true }.also { open += it }
+        val url = URI(server.url)
+        assertEquals("192.168.1.23", url.host)
+        Socket().use { it.connect(InetSocketAddress(LOOPBACK, url.port), 5_000) }
     }
 
     /** Only the address given is listened on: a socket on every address answers on ::1 too. */

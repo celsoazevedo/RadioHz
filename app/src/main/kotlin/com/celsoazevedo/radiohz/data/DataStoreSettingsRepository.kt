@@ -15,6 +15,7 @@ import com.celsoazevedo.radiohz.data.api.countryCodeOrEmpty
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.AlarmChoices
 import com.celsoazevedo.radiohz.data.model.BufferBeforePlaying
+import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.CountryChoice
@@ -79,6 +80,9 @@ internal data class StoredSettings(
     @SerialName("buffer_before_playing") val bufferBeforePlaying: String? = null,
     @SerialName("keep_trying") val keepTrying: String? = null,
     @SerialName("cast_through_phone") val castThroughPhone: Boolean? = null,
+    @SerialName("cast_format") val castFormat: String? = null,
+    @SerialName("cast_aac_bitrate") val castAacBitrate: Int? = null,
+    @SerialName("cast_opus_bitrate") val castOpusBitrate: Int? = null,
     @SerialName("sleep_timer_minutes") val sleepTimerMinutes: Int? = null,
 )
 
@@ -123,6 +127,13 @@ internal fun StoredSettings.toSettings(wallpaperAvailable: Boolean): Settings {
         bufferBeforePlaying = BUFFERS.parse(bufferBeforePlaying) ?: defaults.bufferBeforePlaying,
         keepTrying = KEEP_TRYING.parse(keepTrying) ?: defaults.keepTrying,
         castThroughPhone = castThroughPhone ?: defaults.castThroughPhone,
+        castFormat = CAST_FORMATS.parse(castFormat) ?: defaults.castFormat,
+        castAacBitrate =
+            castAacBitrate.takeIf { it in ConvertedFormat.Aac.castBitrates }
+                ?: defaults.castAacBitrate,
+        castOpusBitrate =
+            castOpusBitrate.takeIf { it in ConvertedFormat.Opus.castBitrates }
+                ?: defaults.castOpusBitrate,
         sleepTimerMinutes =
             sleepTimerMinutes.takeIf { it in SLEEP_TIMER_MINUTES } ?: defaults.sleepTimerMinutes,
     )
@@ -181,6 +192,9 @@ internal fun Settings.toStored() =
         bufferBeforePlaying = BUFFERS.stored(bufferBeforePlaying),
         keepTrying = KEEP_TRYING.stored(keepTrying),
         castThroughPhone = castThroughPhone,
+        castFormat = CAST_FORMATS.stored(castFormat),
+        castAacBitrate = castAacBitrate,
+        castOpusBitrate = castOpusBitrate,
         sleepTimerMinutes = sleepTimerMinutes,
     )
 
@@ -300,6 +314,9 @@ internal class DataStoreSettingsRepository(
             bufferBeforePlaying = this[BUFFER_BEFORE_PLAYING],
             keepTrying = this[KEEP_TRYING_KEY],
             castThroughPhone = this[CAST_THROUGH_PHONE],
+            castFormat = this[CAST_FORMAT],
+            castAacBitrate = this[CAST_AAC_BITRATE],
+            castOpusBitrate = this[CAST_OPUS_BITRATE],
             sleepTimerMinutes = this[SLEEP_TIMER_MINUTES_KEY],
         )
 
@@ -337,6 +354,9 @@ internal class DataStoreSettingsRepository(
         set(BUFFER_BEFORE_PLAYING, stored.bufferBeforePlaying)
         set(KEEP_TRYING_KEY, stored.keepTrying)
         set(CAST_THROUGH_PHONE, stored.castThroughPhone)
+        set(CAST_FORMAT, stored.castFormat)
+        set(CAST_AAC_BITRATE, stored.castAacBitrate)
+        set(CAST_OPUS_BITRATE, stored.castOpusBitrate)
         set(SLEEP_TIMER_MINUTES_KEY, stored.sleepTimerMinutes)
     }
 
@@ -378,6 +398,9 @@ internal class DataStoreSettingsRepository(
         val BUFFER_BEFORE_PLAYING = stringPreferencesKey("buffer_before_playing")
         val KEEP_TRYING_KEY = stringPreferencesKey("keep_trying")
         val CAST_THROUGH_PHONE = booleanPreferencesKey("cast_through_phone")
+        val CAST_FORMAT = stringPreferencesKey("cast_format")
+        val CAST_AAC_BITRATE = intPreferencesKey("cast_aac_bitrate")
+        val CAST_OPUS_BITRATE = intPreferencesKey("cast_opus_bitrate")
         val SLEEP_TIMER_MINUTES_KEY = intPreferencesKey("sleep_timer_minutes")
         val PENDING_MESSAGES = stringSetPreferencesKey(PENDING_MESSAGES_KEY)
     }
@@ -448,6 +471,14 @@ private val CONVERTED =
         ConvertedFormat.Opus to "opus",
         ConvertedFormat.Aac to "aac",
         ConvertedFormat.Flac to "flac",
+    )
+
+private val CAST_FORMATS =
+    StoredValues(
+        CastFormat.Automatic to "automatic",
+        CastFormat.Aac to "aac",
+        CastFormat.Opus to "opus",
+        CastFormat.Flac to "flac",
     )
 
 private val RECORDING_LIMITS =

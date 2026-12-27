@@ -19,6 +19,7 @@ import com.celsoazevedo.radiohz.data.model.BufferBeforePlaying
 import com.celsoazevedo.radiohz.data.model.KeepTrying
 import com.celsoazevedo.radiohz.ui.components.ChoiceDialog
 import com.celsoazevedo.radiohz.ui.components.Group
+import com.celsoazevedo.radiohz.ui.components.OptionRow
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.navigation.Destination

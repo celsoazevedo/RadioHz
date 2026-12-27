@@ -56,7 +56,6 @@
 
     <string name="alarms_not_allowed">获得您的允许后，闹钟才能响铃。</string>
     <string name="alarms_allow">允许</string>
-    <string name="alarms_do_not_disturb">勿扰模式正在将闹钟静音。</string>
     <string name="alarms_low_volume">闹钟音量很低。</string>
     <string name="alarms_change_volume">更改音量</string>
     <string name="alarms_no_notifications">通知已关闭，闹钟无法显示在锁定屏幕上。</string>
@@ -65,11 +64,9 @@
     <string name="alarms_cannot_ring">您的闹钟无法响铃</string>
 
     <string name="alarms_allow_title">允许闹钟</string>
-    <string name="alarms_allow_text">未经允许，闹钟无法响铃。\n\n在下一个屏幕上，请开启\"允许设置闹钟和提醒\"。</string>
     <string name="alarms_notifications_title">允许通知</string>
     <string name="alarms_notifications_text">通知可让您延后或停止闹钟。</string>
     <string name="alarms_full_screen_title">在锁定屏幕上显示闹钟</string>
-    <string name="alarms_full_screen_text">无需解锁即可延后或停止闹钟。\n\n在下一个屏幕上，请开启\"允许此应用显示全屏通知\"。</string>
     <string name="alarms_continue">继续</string>
 
     <string name="alarms_trial">测试闹钟</string>
@@ -86,7 +83,5 @@
     </plurals>
 
     <string name="help_alarms_title">闹钟</string>
-    <string name="help_alarms">让电台唤醒您。如需添加闹钟，请在菜单中选择\"闹钟\"，或在电台的菜单中选择\"设定闹钟\"。\n\n闹钟使用闹钟音量，屏幕关闭时也会响铃。响铃时会停止正在播放的内容。如果正在录制其他电台，该录音会结束，文件会保留。如果电台无法播放，则改为响起此设备的闹钟铃声。\n\n使用\"试一下\"可测试闹钟。</string>
     <string name="help_alarms_missed_title">如果闹钟没有响铃</string>
-    <string name="help_alarms_missed">设备关机时，或在\"强行停止\"之后、再次打开 RadioHz 之前，闹钟无法响铃。重启后，在您解锁设备之前，闹钟会使用此设备的闹钟铃声。\n\n部分设备会停止应用以省电。如果闹钟延迟或没有响铃，请在设备的设置中找到 RadioHz：\n\nSamsung：在\"电池\"中，将其添加到\"从不自动休眠的应用程序\"。\n\nXiaomi：在\"应用\"中开启\"自启动\"，并将\"省电策略\"设为\"无限制\"。\n\nHuawei：在\"电池\"的\"应用启动管理\"中改为手动管理，并开启全部三个开关。\n\nOnePlus 和 Oppo：在\"电池\"中允许自启动和后台活动。</string>
 </resources>

@@ -2,6 +2,19 @@
 
 The changes in each version of RadioHz, newest first. Each version has a heading with its version name, its version code and its release date, which reads "Unreleased" until the version is published. Under it, the changes are grouped as Added, Changed, Fixed and Removed, leaving out a group with nothing in it.
 
+## 0.5.0 (version code 5) - Unreleased
+
+### Added
+
+- Cast to a Chromecast or a DLNA device, such as a TV or a speaker: tap the Cast button on "Now playing". Control it from the app, the notification or the device's remote.
+- "Play through this device": this device receives the station and sends it on, converted if needed, for stations the device you cast to cannot play. Choose the audio format and bitrate in "Settings › Cast". It is always used while recording, so you can record while casting.
+- Saved recordings play on the device you cast to, through this device. Seek and pause from the app.
+- Two versions: on GitHub and F-Droid, the app casts to Chromecasts with its own code; on Google Play, and also on GitHub, with Google's Cast library.
+
+### Changed
+
+- Texts that name a setting or a button put it in quotes, such as "Delete history".
+
 ## 0.4.0 (version code 4) - 2026-12-25
 
 ### Added

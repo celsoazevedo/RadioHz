@@ -40,6 +40,9 @@ internal sealed class OggWriter : FrameWriter() {
     /** A random serial number, as RFC 3533 asks, so that files can be chained. */
     private val serial = Random.nextInt()
 
+    final override var headerBytes = 0
+        private set
+
     private var sequence = 0
     private val held = ArrayList<ByteArray>()
     private val heldGranules = ArrayList<Long>()
@@ -52,6 +55,7 @@ internal sealed class OggWriter : FrameWriter() {
         if (sequence == 0) {
             for (page in headerPages) written +=
                 writePages(page, List(page.size) { 0L }, false, output)
+            headerBytes = written
         }
         val packet = packetOf(frame) ?: return written
         samples += samplesIn(packet)

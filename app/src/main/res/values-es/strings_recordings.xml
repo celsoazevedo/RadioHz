@@ -2,7 +2,6 @@
 <resources>
     <string name="recordings_open_files_app">Abra la aplicación Archivos y vaya a %1$s</string>
     <string name="recordings_empty">Aún no hay grabaciones</string>
-    <string name="recordings_empty_detail">Para grabar una emisora, reprodúzcala y pulse Grabar en el reproductor.</string>
     <string name="recordings_error">No se han podido leer sus grabaciones</string>
 
     <string name="recordings_saved">Guardadas</string>

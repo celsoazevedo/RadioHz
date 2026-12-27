@@ -2,7 +2,6 @@
 <resources>
     <string name="recordings_open_files_app">Dosyalar uygulamasını açın ve %1$s konumuna gidin</string>
     <string name="recordings_empty">Henüz kayıt yok</string>
-    <string name="recordings_empty_detail">Bir istasyonu kaydetmek için istasyonu oynatın ve oynatıcıda Kaydı başlat düğmesine basın.</string>
     <string name="recordings_error">Kayıtlarınız okunamadı</string>
 
     <string name="recordings_saved">Kaydedilenler</string>

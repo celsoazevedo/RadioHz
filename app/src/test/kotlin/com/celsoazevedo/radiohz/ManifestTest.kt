@@ -46,6 +46,8 @@ class ManifestTest {
             setOf(
                 "android.permission.INTERNET",
                 "android.permission.ACCESS_NETWORK_STATE",
+                // Casting: finding devices on the local network and connecting to them.
+                "android.permission.ACCESS_LOCAL_NETWORK",
                 "android.permission.WAKE_LOCK",
                 "android.permission.FOREGROUND_SERVICE",
                 "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",

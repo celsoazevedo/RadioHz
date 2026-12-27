@@ -4,9 +4,9 @@ import androidx.annotation.OptIn
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
-import com.celsoazevedo.radiohz.playback.recording.AdtsHeader
-import com.celsoazevedo.radiohz.playback.recording.ConvertingWriter
-import com.celsoazevedo.radiohz.playback.recording.FrameWriter
+import com.celsoazevedo.radiohz.playback.recording.Conversion
+import com.celsoazevedo.radiohz.playback.recording.Converter
+import com.celsoazevedo.radiohz.playback.recording.StreamWriter
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
@@ -14,16 +14,18 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Converts the station's frames to AAC in ADTS, on a thread of its own, and puts them in [stream]:
- * through the recorder's conversion ([ConvertingWriter]), one from [writerFor] for as long as it
- * works, so that a new format or connection of the station goes on in the same stream. One that
- * fails is dropped and another made at the next frame; after [MAX_FAILURES] with no sound in
- * between, as for a format the phone cannot decode, [onFailed] is called on this thread.
+ * Writes the station's frames as the relay sends them, on a thread of its own, and puts them in
+ * [stream]: through one of the recorder's writers, a conversion ([Converter]) or a copy, one from
+ * [writerFor] for as long as it works, so that a new connection to the station goes on in the same
+ * stream, and with a conversion a new format too. One that fails is dropped and another made at the
+ * next frame; after [MAX_FAILURES] with no sound in between, as for a format the phone cannot
+ * decode, [onFailed] is called on this thread. It is called at the first failure of a format with a
+ * header: a new writer would start with another, in the middle of the stream.
  */
 @OptIn(UnstableApi::class)
 internal class RelayConverter(
     private val stream: RelayStream,
-    private val writerFor: (Format) -> FrameWriter,
+    private val writerFor: (Format) -> StreamWriter,
     private val onFailed: () -> Unit,
 ) {
     private class Frame(val bytes: ByteArray, val format: Format)
@@ -33,8 +35,11 @@ internal class RelayConverter(
     private val closed = CountDownLatch(1)
 
     // The converter's thread only.
-    private var writer: FrameWriter? = null
+    private var writer: StreamWriter? = null
     private var failures = 0
+
+    /** How long the sound written lasts that is not in [stream] yet. */
+    private var pendingUs = 0L
     private val converted = ByteArrayOutputStream()
 
     init {
@@ -73,60 +78,62 @@ internal class RelayConverter(
         try {
             val writer = writer ?: writerFor(frame.format).also { writer = it }
             writer.source(frame.format)
+            val before = writer.durationUs
             writer.write(frame.bytes, converted)
+            pendingUs += writer.durationUs - before
+            // Ogg's pages, which hold many frames.
+            if (pendingUs >= FLUSH_US) writer.flush(converted)
+            // All of it is written with the first frame.
+            if (stream.header == null && writer.headerBytes > 0) {
+                val bytes = converted.toByteArray()
+                stream.header = bytes.copyOf(writer.headerBytes)
+                converted.reset()
+                converted.write(bytes, writer.headerBytes, bytes.size - writer.headerBytes)
+            }
         } catch (e: Exception) {
             // A codec that failed or stalled, or a frame it refused.
             CastLog.add("relay: conversion failed: ${e.javaClass.simpleName}")
             writer?.release()
             writer = null
-            if (++failures == MAX_FAILURES) onFailed()
+            if (++failures == MAX_FAILURES || stream.header != null) onFailed()
             return
         }
         if (converted.size() == 0) return
         failures = 0
-        val bytes = converted.toByteArray()
-        stream.add(bytes, adtsDurationUs(bytes))
+        stream.add(converted.toByteArray(), pendingUs)
+        pendingUs = 0
     }
 }
 
-/** The recorder's conversion of [format] to AAC, by the phone's encoder [encoder]. */
+/**
+ * The recorder's conversion of [format] as [conversion] asks: AAC at no more than the most it
+ * allows for the station ([aacBitrateKbps]).
+ */
 @OptIn(UnstableApi::class)
-internal fun relayWriter(format: Format, encoder: String): FrameWriter =
-    ConvertingWriter(
+internal fun relayWriter(format: Format, conversion: Conversion): StreamWriter =
+    Converter(
         format,
-        ConvertedFormat.Aac,
-        encoder,
-        relayBitrateKbps(format.sampleRate, format.channelCount),
+        if (conversion is Conversion.Encoded && conversion.format == ConvertedFormat.Aac) {
+            val kbps = conversion.bitrateKbps
+            conversion.copy(
+                bitrateKbps = aacBitrateKbps(kbps, format.sampleRate, format.channelCount),
+            )
+        } else {
+            conversion
+        },
     )
 
 /**
- * The bitrate of the relay's AAC for a station of [sampleRate] and [channels], in kbit/s:
- * [BITRATE_KBPS], or for a low rate or one channel the most AAC allows if that is less, 6 bits a
- * sample of each channel (ISO/IEC 14496-3: 6,144 bits a frame of 1,024 samples).
+ * The bitrate of the relay's AAC for a station of [sampleRate] and [channels], in kbit/s: [wanted],
+ * or for a low rate or one channel the most AAC allows if that is less, 6 bits a sample of each
+ * channel (ISO/IEC 14496-3: 6,144 bits a frame of 1,024 samples).
  */
-internal fun relayBitrateKbps(sampleRate: Int, channels: Int): Int =
-    if (sampleRate <= 0 || channels <= 0) BITRATE_KBPS
-    else minOf(BITRATE_KBPS, 6 * sampleRate * minOf(channels, 2) / 1000)
+internal fun aacBitrateKbps(wanted: Int, sampleRate: Int, channels: Int): Int =
+    if (sampleRate <= 0 || channels <= 0) wanted
+    else minOf(wanted, 6 * sampleRate * minOf(channels, 2) / 1000)
 
-/** How long the sound in [bytes], whole ADTS frames, lasts. */
-private fun adtsDurationUs(bytes: ByteArray): Long {
-    var us = 0L
-    var at = 0
-    while (at < bytes.size) {
-        val header = AdtsHeader { bytes[at + it].toInt() and 0xFF }
-        us += AAC_FRAME_SAMPLES * 1_000_000L / checkNotNull(header.sampleRate)
-        at += header.frameLength
-    }
-    return us
-}
-
-private const val AAC_FRAME_SAMPLES = 1024
-
-/**
- * The highest bitrate the app records AAC at: the station was compressed once already, and a second
- * compression at this rate cannot be told from it by ear, while Wi-Fi carries many times as much.
- */
-private const val BITRATE_KBPS = 192
+/** How much sound Ogg's pages hold: little, so that a connection can begin where it should. */
+private const val FLUSH_US = 200_000L
 
 /** How often what the player has read is converted: well under the cushion the device has. */
 private const val CONVERT_EVERY_MS = 250L

@@ -2,7 +2,6 @@
 <resources>
     <string name="recordings_open_files_app">Otwórz aplikację Pliki i przejdź do: %1$s</string>
     <string name="recordings_empty">Nie ma jeszcze nagrań</string>
-    <string name="recordings_empty_detail">Aby nagrać stację, należy ją odtworzyć i nacisnąć przycisk Nagraj w odtwarzaczu.</string>
     <string name="recordings_error">Nie udało się odczytać nagrań</string>
 
     <string name="recordings_saved">Zapisane</string>

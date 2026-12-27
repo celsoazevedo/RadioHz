@@ -171,8 +171,8 @@ class HelpAndAboutScreenTest {
 
         compose
             .onNodeWithText(
-                "Tap the player at the bottom to open Now playing. On larger screens it stays " +
-                    "open beside the list.",
+                "Tap the player at the bottom to open \"Now playing\". On larger screens it " +
+                    "stays open beside the list.",
                 substring = true,
             )
             .performScrollTo()
@@ -343,6 +343,35 @@ class HelpAndAboutScreenTest {
             listOf("Read", "Read"),
             listOf("Apache License 2.0", BSD_LICENCE_NAME).map(::clickLabel),
         )
+    }
+
+    /**
+     * A licence the app has no text of, as Google's terms for the play flavour's Google libraries,
+     * is among the licence texts by its name and address, says a tap opens it, and opens its terms
+     * in the browser (docs/release.md, what a release carries).
+     */
+    @Test
+    fun aLicenceWithoutATextOpensItsTermsInTheBrowser() {
+        val list =
+            """[{"groupId":"com.google.android.gms","artifactId":"play-services-cast",""" +
+                """"version":"23.0.0","unknownLicenses":[{"name":"$SDK_TERMS",""" +
+                """"url":"https://developer.android.com/studio/terms.html"}]}]"""
+        compose.showSettingsPage(
+            graph,
+            Destination.Licences,
+            navigator,
+            licences = { list.byteInputStream() },
+        )
+
+        link(SDK_TERMS).assert(hasText("developer.android.com/studio/terms.html"))
+        assertEquals("Open", clickLabel(SDK_TERMS))
+        compose
+            .onNodeWithText("com.google.android.gms:play-services-cast:23.0.0 · $SDK_TERMS")
+            .assertIsDisplayed()
+        link(SDK_TERMS).performClick()
+
+        assertEquals("https://developer.android.com/studio/terms.html", openedPage())
+        assertEquals(emptyList<Any>(), navigator.calls)
     }
 
     /**
@@ -664,5 +693,8 @@ class HelpAndAboutScreenTest {
 
     private companion object {
         const val NO_BROWSER = "This device has no app for opening web pages"
+
+        /** The name of Google's terms in the metadata of its libraries. */
+        const val SDK_TERMS = "Android Software Development Kit License"
     }
 }

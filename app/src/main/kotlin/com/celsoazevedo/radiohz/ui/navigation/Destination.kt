@@ -100,9 +100,6 @@ sealed interface Destination : NavKey {
     /** Settings › Playback: Buffer before playing and Keep trying for. */
     @Serializable data object Playback : Destination
 
-    /** Settings › Cast: Play through this device, and what is true of DLNA alone. */
-    @Serializable data object Cast : Destination
-
     /**
      * Settings › Recording options: Keep recordings, Save recordings to, and the recording format,
      * the converted format and its bitrate.
@@ -175,7 +172,6 @@ fun Destination.isOpenedFrom(page: Destination): Boolean =
         Destination.Country,
         Destination.Sources,
         Destination.Playback,
-        Destination.Cast,
         Destination.RecordingOptions,
         Destination.AlarmDefaults,
         Destination.ExportBackup,

@@ -14,8 +14,8 @@ import org.w3c.dom.Element
 class SecurityRuleTest {
     /**
      * The release build's merged manifest, libraries included, exports only the components that
-     * must be: the launcher activity, the playback service, and two library components that only a
-     * system-held permission can reach.
+     * must be: the launcher activity, the playback service, two library components that only a
+     * system-held permission can reach, and in the play version a receiver that does nothing.
      */
     @Test
     fun releaseManifestExportsOnlyWhatItMust() {
@@ -140,6 +140,9 @@ class SecurityRuleTest {
                 "androidx.media3.session.BluetoothValidationActivity" to
                     "android.permission.BLUETOOTH_PRIVILEGED",
                 "androidx.profileinstaller.ProfileInstallReceiver" to "android.permission.DUMP",
+                // The play version only, as Google's Output Switcher guide asks: it tells Android
+                // that the app moves playback, and its onReceive does nothing (mediarouter 1.9.1).
+                "androidx.mediarouter.media.MediaTransferReceiver" to null,
             )
 
         private const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"

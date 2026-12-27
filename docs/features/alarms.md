@@ -156,7 +156,7 @@ A card for each, on the page of alarms in this order, with a button that opens A
 | What | The card says | Button |
 |---|---|---|
 | Alarms not allowed | "Alarms cannot ring until you allow them.", in the error colours | Allow |
-| Do Not Disturb silences alarms, or the alarm volume is muted | "Do Not Disturb is silencing alarms." | Open settings |
+| Do Not Disturb silences alarms, or the alarm volume is muted | ""Do Not Disturb" is silencing alarms." | Open settings |
 | The alarm volume is very low | "The alarm volume is very low." | Change volume, which shows Android's volumes over the page |
 | Notifications off | "Notifications are off, so alarms cannot show on the lock screen." | Open settings |
 | Full-screen notifications not allowed, shown once notifications are on, as it does nothing without them | "To show alarms on the lock screen, allow full-screen notifications." | Open settings |

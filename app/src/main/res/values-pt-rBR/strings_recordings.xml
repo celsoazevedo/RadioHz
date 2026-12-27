@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="recordings_open_files_app">Abra o app Arquivos e vá para %1$s</string>
     <string name="recordings_empty">Nenhuma gravação ainda</string>
-    <string name="recordings_empty_detail">Para gravar uma estação, comece a ouvi-la e toque em Gravar no player.</string>
     <string name="recordings_error">Não foi possível carregar suas gravações</string>
 
     <string name="recordings_saved">Salvas</string>

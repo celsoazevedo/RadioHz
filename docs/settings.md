@@ -29,7 +29,9 @@ Every setting the app stores, its default and its effect. Settings are kept with
 | Only on Wi-Fi | Settings › Sources, while the Icecast directory is on | On, off | Off | On, the Icecast directory's list is downloaded only on a network that is not metered, as Wi-Fi usually is; off, on any network. Update downloads it on any network |
 | Buffer before playing | Settings › Playback | Shorter (1 second), Standard (2.5 seconds), Longer (8 seconds) | Standard | How much of a station is loaded before its sound starts, and starts again after it stopped. More starts later and rides out longer drops and network changes without a gap ([playback.md](playback.md#live-behaviour)). Applies from the next start |
 | Keep trying for | Settings › Playback | 2 minutes, 10 minutes, Until you stop it | 2 minutes | How long the player tries to reconnect without sound before it stops with an error. Until you stop it never shows the error, and after 2 minutes stops keeping the phone awake for its tries ([playback.md](playback.md#live-behaviour)). Applies at once, counting from when the trying began |
-| Play through this device | Settings › Cast; also in the Cast sheet, opened from Now playing | On, off | Off | Off: the device cast to plays the station by itself, from the internet. On: this device receives the station, converts it and sends it on to the device cast to, for stations that device cannot play, and for when this device uses a VPN, whose connection the other does not share. It uses more battery and Wi-Fi. Applies at once, while casting too |
+| Play through this device | Settings, Cast; also in the Cast sheet, opened from Now playing | On, off | Off | Off: the device cast to plays the station by itself, from the internet. On: this device receives the station and sends it on to the device cast to, converted if needed (Audio format), for stations that device cannot play. A recording made while casting always goes through this device, whatever this says ([playback.md](playback.md)). It uses more battery and Wi-Fi. Applies at once, while casting too, except that a recording keeps the station going through this device until another station plays or casting ends |
+| Audio format | Settings, Cast, and the Cast sheet, while Play through this device is on | Automatic, AAC, Opus, FLAC | Automatic | What the device cast to is sent. Automatic: the station's own audio where a stream can hold it (MP3, AAC, Opus, Vorbis and FLAC), otherwise AAC. The others: the station converted to that format. A device that does not play what it is sent gets AAC instead, and one that does not play AAC either gets the station uncompressed, about 1.4 Mbit/s, which a home network carries ([playback.md](playback.md#conversion)); a DLNA device whose list of what it plays has uncompressed audio and no AAC gets that in place of AAC. A device goes on getting what it played until the app is closed or this or a bitrate is changed. Applies at once, while casting too |
+| Bitrate | Under Audio format, while it is AAC or Opus | AAC: 128, 160, 192, 256 or 320 kbps. Opus: 96, 128, 160, 192 or 256 kbps | AAC 256, Opus 160 | The bitrate the station is converted at, or the most AAC allows for its sample rate and channels if that is less; each format keeps its own. Higher than for a recording: a home network carries them with ease, nothing is stored, and the station, compressed once already, should lose nothing that can be heard the second time. Every AAC sent has AAC's bitrate: chosen, sent by Automatic, or in place of a format the device does not play or of FLAC. Applies at once, while casting too |
 
 ## Remembered choices
 
@@ -80,6 +82,9 @@ A setting that is not stored has its default, and so has a stored value the app 
 | `buffer_before_playing` | String | `shorter`, `standard`, `longer` |
 | `keep_trying` | String | `2_minutes`, `10_minutes`, `until_stopped` |
 | `cast_through_phone` | Boolean | |
+| `cast_format` | String | `automatic`, `aac`, `opus`, `flac` |
+| `cast_aac_bitrate` | Int | The kbit/s: `128`, `160`, `192`, `256`, `320` |
+| `cast_opus_bitrate` | Int | The kbit/s: `96`, `128`, `160`, `192`, `256` |
 | `sleep_timer_minutes` | Int | The minutes, from `1` to `720` |
 
 ## Language
@@ -96,7 +101,7 @@ The settings store also keeps the player's messages that no screen has shown yet
 
 | Key | Type | Values |
 |---|---|---|
-| `pending_messages` | String set | `low_space`, `recording_not_started`, `recording_lost`, `recording_interrupted`, `stopped_after_6_hours`, `stopped_after_12_hours`, `stopped_after_24_hours`, `stopped_after_48_hours`, `sd_card_not_available`, `usb_drive_not_available`, `folder_not_available`, `format_changes_converted`, `converted_to_opus`, `converted_to_aac`, `converted_to_flac`, `casting_failed`, `casting_lost`, and `settings_reset`, which the store itself writes into the defaults that replace a damaged file ([data.md](data.md#damage-to-each-store)); absent when none is pending |
+| `pending_messages` | String set | `low_space`, `recording_not_started`, `recording_lost`, `recording_interrupted`, `stopped_after_6_hours`, `stopped_after_12_hours`, `stopped_after_24_hours`, `stopped_after_48_hours`, `sd_card_not_available`, `usb_drive_not_available`, `folder_not_available`, `format_changes_converted`, `converted_to_opus`, `converted_to_aac`, `converted_to_flac`, `casting_failed`, `casting_lost`, `casting_plays_here`, and `settings_reset`, which the store itself writes into the defaults that replace a damaged file ([data.md](data.md#damage-to-each-store)); absent when none is pending |
 
 ## Rules
 

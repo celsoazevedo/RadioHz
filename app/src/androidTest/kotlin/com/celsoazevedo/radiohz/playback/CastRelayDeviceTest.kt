@@ -12,10 +12,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.HttpClientFactory
 import com.celsoazevedo.radiohz.data.RoomRecordingIndex
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
+import com.celsoazevedo.radiohz.data.model.CastFormat
+import com.celsoazevedo.radiohz.playback.cast.CastSound
 import com.celsoazevedo.radiohz.playback.cast.PhoneCastRelay
+import com.celsoazevedo.radiohz.playback.cast.RelayOutput
 import com.celsoazevedo.radiohz.playback.recording.Decoded
 import com.celsoazevedo.radiohz.playback.recording.FixtureServer
 import com.celsoazevedo.radiohz.playback.recording.MediaStoreRecorder
+import com.celsoazevedo.radiohz.playback.recording.PcmForm
 import com.celsoazevedo.radiohz.playback.recording.PhoneRecordingPlaces
 import com.celsoazevedo.radiohz.playback.recording.Recorder
 import com.celsoazevedo.radiohz.playback.recording.decode
@@ -152,22 +156,88 @@ class CastRelayDeviceTest {
         }
     }
 
+    /** The station's own audio, as Automatic sends it, in every format a stream of it can hold. */
+    @Test
+    fun theStationsOwnAudioArrivesWhole() {
+        val original = CastSound(CastFormat.Automatic)
+        assertStereo(relayed(server.url("/mp3-44k.mp3"), 6_112_000, sound = original), 44_100)
+        assertStereo(relayed(server.url("/he.aac"), 6_548_000, sound = original), 44_100)
+    }
+
+    /** Opus and FLAC are streams with a header, which the device gets first. */
+    @Test
+    fun opusAndFlacArriveWhole() {
+        val opus = CastSound(CastFormat.Opus)
+        assertStereo(relayed(server.url("/mp3-44k.mp3"), 6_112_000, sound = opus), 48_000)
+        val flac = CastSound(CastFormat.Flac)
+        assertStereo(relayed(server.url("/mp3-44k.mp3"), 6_112_000, sound = flac), 44_100)
+    }
+
+    /** The phone's encoders take the highest bitrates offered for casting. */
+    @Test
+    fun theHighestBitratesArriveWhole() {
+        val aac = CastSound(CastFormat.Aac, aacKbps = 320)
+        assertStereo(relayed(server.url("/mp3-44k.mp3"), 6_112_000, sound = aac), 44_100)
+        val opus = CastSound(CastFormat.Opus, opusKbps = 256)
+        assertStereo(relayed(server.url("/mp3-44k.mp3"), 6_112_000, sound = opus), 48_000)
+    }
+
+    /**
+     * Where AAC is refused, the station goes uncompressed: WAV, which Android's own extractor reads
+     * though its sizes say nothing, and L16, big-endian with no header, so many bytes a second.
+     */
+    @Test
+    fun uncompressedAudioArrivesWhole() {
+        val noAac = setOf(RelayOutput.Safe)
+        assertStereo(relayed(server.url("/mp3-44k.mp3"), 6_112_000, refused = noAac), 44_100)
+        val l16 =
+            relayed(
+                server.url("/mp3-44k.mp3"),
+                6_112_000,
+                refused = noAac,
+                pcm = PcmForm.L16,
+                // 16-bit stereo at 44.1 kHz, as its content type says.
+                decoded = { Decoded(0, 44_100, it.length() / 4 * 1_000_000 / 44_100, 44_100, 2) },
+            )
+        assertStereo(l16, 44_100)
+    }
+
+    /** A device that joins late begins with the newest 10 seconds, whatever the format. */
+    @Test
+    fun aDeviceThatJoinsLateGetsTheNewestSound() {
+        FixtureServer(times = 10).use { long ->
+            for (format in CastFormat.entries) {
+                relayed(
+                    long.url("/mp3-44k.mp3"),
+                    10_000_000,
+                    sound = CastSound(format),
+                    late = true,
+                )
+            }
+        }
+    }
+
     private fun assertStereo(decoded: Decoded, rate: Int) =
         assertEquals(rate to 2, decoded.sampleRate to decoded.channels)
 
     /**
      * Plays the stream at [address] to its end, doing [meanwhile], and returns what Android's
-     * decoder makes of what the relay sent, once checked to last [expectedUs].
+     * decoder, or [decoded], makes of what the relay sent, once checked to last [expectedUs].
      */
     private fun relayed(
         address: String,
         expectedUs: Long,
         hls: Boolean = false,
+        sound: CastSound = CastSound(CastFormat.Aac),
+        late: Boolean = false,
+        refused: Set<RelayOutput> = emptySet(),
+        pcm: PcmForm = PcmForm.Wav,
+        decoded: (File) -> Decoded = { decode(context, it.toUri()) },
         meanwhile: () -> Unit = {},
     ): Decoded {
-        val url = checkNotNull(runBlocking { relay.start(LOOPBACK) })
+        val url = checkNotNull(runBlocking { relay.start(LOOPBACK, sound, refused, pcm) })
         val received = AtomicLong()
-        val device = thread { receive(url, received) }
+        var device = if (late) null else thread { receive(url, received) }
         onMain {
             exo.setMediaItem(StreamAddress(address.toHttpUrl(), hls).mediaItem())
             exo.prepare()
@@ -175,6 +245,11 @@ class CastRelayDeviceTest {
         }
         meanwhile()
         waitFor(timeoutMs = 60_000) { onMain { exo.playbackState } == Player.STATE_ENDED }
+        if (device == null) {
+            // All of it has been converted.
+            Thread.sleep(2_000)
+            device = thread { receive(url, received) }
+        }
         // The conversion runs four times a second: once two in a row bring nothing, it is done.
         var before = -1L
         waitFor {
@@ -185,7 +260,7 @@ class CastRelayDeviceTest {
         onMain { relay.stop() }
         device.join()
 
-        val decoded = decode(context, file.toUri())
+        val decoded = decoded(file)
         Log.i(
             TAG,
             "$address: decoded ${decoded.durationUs} us of $expectedUs us, ${decoded.sampleRate} Hz, " +

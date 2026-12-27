@@ -169,7 +169,7 @@ class SettingsScreenTest {
      */
     // Tall enough that every group's heading is on the screen, where TalkBack reaches it.
     @Test
-    @Config(qualifiers = "+h1400dp")
+    @Config(qualifiers = "+h1800dp")
     fun readsTheTitleAndEachGroupsHeadingInOrder() {
         show()
 
@@ -182,6 +182,7 @@ class SettingsScreenTest {
                 "History [heading]",
                 "Recording [heading]",
                 "Alarms [heading]",
+                "Cast [heading]",
                 "App data [heading]",
             ),
             stops.filter { it.endsWith(" [heading]") },
@@ -200,7 +201,8 @@ class SettingsScreenTest {
 
         compose
             .onNodeWithText(
-                "Your recordings are kept for the time chosen in Keep recordings. To delete them, use Delete recordings.",
+                "Your recordings are kept for the time chosen in \"Keep recordings\". To delete " +
+                    "them, use \"Delete recordings\".",
             )
             .performScrollTo()
             .assertIsDisplayed()

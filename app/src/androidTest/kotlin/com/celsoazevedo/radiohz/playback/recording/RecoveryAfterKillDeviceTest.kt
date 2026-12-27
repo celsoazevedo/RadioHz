@@ -47,7 +47,7 @@ import org.junit.runner.RunWith
  * The test APK's runner is the app's own (app/build.gradle.kts, testInstrumentationRunner). The
  * first run reports that the process crashed, as it kills itself:
  * ```
- * ANDROID_SERIAL=$SERIAL ./gradlew installDebug installDebugAndroidTest
+ * ANDROID_SERIAL=$SERIAL ./gradlew installFossDebug installFossDebugAndroidTest
  * RUNNER=com.celsoazevedo.radiohz.test/com.celsoazevedo.radiohz.testing.RadioHzTestRunner
  * TEST=com.celsoazevedo.radiohz.playback.recording.RecoveryAfterKillDeviceTest
  * adb -s $SERIAL shell am instrument -w -e recorderStep kill -e class $TEST $RUNNER

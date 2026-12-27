@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.ui.settings
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.screenReaderStops
 import com.celsoazevedo.radiohz.ui.navigation.Destination
@@ -41,7 +42,6 @@ class SettingsTapLabelsTest {
         assertSays("Appearance", "Open")
         assertSays("Country", "Open")
         assertSays("Playback", "Open")
-        assertSays("Cast", "Open")
     }
 
     @Test
@@ -118,6 +118,13 @@ class SettingsTapLabelsTest {
 
     @Test fun onSettings() = assertEveryRowSaysWhatATapDoes(Destination.Settings)
 
+    /** With the Cast section's audio format and bitrate shown. */
+    @Test
+    fun onSettingsCastingThroughThisDevice() {
+        graph.settings.settings.value = Settings(castThroughPhone = true)
+        assertEveryRowSaysWhatATapDoes(Destination.Settings)
+    }
+
     @Test fun onAppearance() = assertEveryRowSaysWhatATapDoes(Destination.Appearance)
 
     @Test fun onLanguage() = assertEveryRowSaysWhatATapDoes(Destination.Language)
@@ -125,8 +132,6 @@ class SettingsTapLabelsTest {
     @Test fun onCountry() = assertEveryRowSaysWhatATapDoes(Destination.Country)
 
     @Test fun onPlayback() = assertEveryRowSaysWhatATapDoes(Destination.Playback)
-
-    @Test fun onCast() = assertEveryRowSaysWhatATapDoes(Destination.Cast)
 
     @Test fun onRecordingOptions() = assertEveryRowSaysWhatATapDoes(Destination.RecordingOptions)
 

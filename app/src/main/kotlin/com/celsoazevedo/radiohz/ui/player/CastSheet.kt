@@ -66,7 +66,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerStatus
-import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.cast.CastDevice
 import com.celsoazevedo.radiohz.playback.cast.CastFailure
 import com.celsoazevedo.radiohz.playback.cast.CastKind
@@ -84,7 +83,6 @@ import com.celsoazevedo.radiohz.ui.components.Sheet
 import com.celsoazevedo.radiohz.ui.components.SideBySideOrElse
 import com.celsoazevedo.radiohz.ui.components.StationLogo
 import com.celsoazevedo.radiohz.ui.components.TonalIcon
-import com.celsoazevedo.radiohz.ui.components.endingRecording
 import com.celsoazevedo.radiohz.ui.components.loading
 import com.celsoazevedo.radiohz.ui.components.offersPause
 import com.celsoazevedo.radiohz.ui.components.startOtherApp
@@ -219,6 +217,7 @@ internal fun CastSheetWhenOpen(
     val casting by sheet.cast.state.collectAsStateWithLifecycle()
     // Nothing shows before the settings are read, so that no switch moves as they arrive.
     val throughPhone = model.castThroughPhone.on.collectAsStateWithLifecycle().value ?: return
+    val sound = model.castThroughPhone.sound.collectAsStateWithLifecycle().value ?: return
     // The device last chosen while the sheet was open, by its name: casting that ended while it
     // was closed was told of in a message, and the sheet tells of what ended while it was open.
     var chosenHere by rememberSaveable { mutableStateOf<String?>(null) }
@@ -237,7 +236,16 @@ internal fun CastSheetWhenOpen(
     ) {
         BackHandler(enabled = onOptions) { up() }
         if (onOptions) {
-            CastOptions(casting, model.castThroughPhone, throughPhone, onBack = up)
+            CastOptions(
+                casting,
+                model.castThroughPhone,
+                throughPhone,
+                sound,
+                state?.castSent,
+                (state?.item as? PlayerItem.LiveStation)?.station,
+                state?.streamFormat,
+                onBack = up,
+            )
         } else {
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(bottom = Dimens.pageMargin),
@@ -246,12 +254,7 @@ internal fun CastSheetWhenOpen(
                 Problem(problemOf(casting, state, throughPhone, chosenHere)) {
                     model.castThroughPhone.set(true)
                 }
-                Devices(
-                    sheet,
-                    casting,
-                    // Through this device, the recording goes on as the sound moves.
-                    endsRecording = !throughPhone && state?.recording == RecordingState.InProgress,
-                ) {
+                Devices(sheet, casting) {
                     chosenHere = it.name
                     sheet.cast.choose(it)
                 }
@@ -585,13 +588,12 @@ private fun Problem(problem: CastProblem?, playThroughPhone: () -> Unit) {
 /**
  * The devices found, each of which [choose] casts to, or moves to from the one cast to; while there
  * is none, what they need to be found; or, without the permission to find them, the way to the
- * Android settings. Choosing one asks first when it [endsRecording].
+ * Android settings. A recording goes on through this device on the device chosen.
  */
 @Composable
 private fun Devices(
     sheet: CastSheetState,
     casting: CastState,
-    endsRecording: Boolean,
     choose: (CastDevice) -> Unit,
 ) {
     val castTo = casting.device
@@ -603,13 +605,7 @@ private fun Devices(
         return
     }
     SearchWhileShown(sheet.cast)
-    // The device tapped, by its ID, which the question asked before a recording ends is about.
-    var tapped by rememberSaveable { mutableStateOf<String?>(null) }
     val label = stringResource(R.string.cast_choose)
-    val chooseTapped =
-        endingRecording(endsRecording, confirmLabel = label) {
-            sheet.cast.devices.value.find { it.id == tapped }?.let(choose)
-        }
     val found by sheet.cast.devices.collectAsStateWithLifecycle()
     val locale = LocalConfiguration.current.locales[0]
     val others =
@@ -633,10 +629,7 @@ private fun Devices(
                         headline = device.name,
                         supporting = deviceDetails(device, locale),
                         leading = { TonalIcon(device.icon) },
-                        onClick = {
-                            tapped = device.id
-                            chooseTapped()
-                        },
+                        onClick = { choose(device) },
                         onClickLabel = label,
                     )
                 }
@@ -682,7 +675,7 @@ private fun StillLooking() {
 }
 
 /** What stands for the device: what it is, where it says, and casting otherwise. */
-private val CastDevice.icon: Int
+internal val CastDevice.icon: Int
     get() =
         when (hasScreen) {
             true -> R.drawable.ic_tv

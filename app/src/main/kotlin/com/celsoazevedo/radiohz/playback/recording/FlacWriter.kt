@@ -43,6 +43,9 @@ internal class FlacWriter private constructor(streamInfo: ByteArray) : FrameWrit
                 it.fill(0, 14, STREAM_INFO_SIZE)
             }
 
+    override val headerBytes
+        get() = if (frameCount > 0) fileHeader.size else 0
+
     /** The smallest block size of the frames written before the newest, and the largest of all. */
     private var smallestBlock = Int.MAX_VALUE
     private var largestBlock = 0

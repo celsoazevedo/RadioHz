@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.playback
 
 import android.provider.MediaStore
 import com.celsoazevedo.radiohz.data.model.Recording
+import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
 import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.data.model.Station
@@ -34,6 +35,8 @@ data class PlayerState(
      * time does; false while it is off.
      */
     val sleepTimerCountsThroughPauses: Boolean = false,
+    /** What the Cast device is sent while a station is cast; null otherwise, and until known. */
+    val castSent: CastSent? = null,
 ) {
     /**
      * Whether playing [stationId] would end the recording in progress, so the screen must ask first
@@ -226,6 +229,12 @@ enum class PlayerMessage {
 
     /** The connection to the Cast device was lost for good; the station is paused on the phone. */
     CastingLost,
+
+    /**
+     * The Cast device could not reach the phone, which Play through this device needs: casting
+     * ended, and the station plays on the phone.
+     */
+    CastingPlaysHere,
 }
 
 /**
@@ -259,3 +268,18 @@ data class RecordingStorage(
 
 /** The media store's name for the phone's own storage volume. */
 const val PHONE_VOLUME = MediaStore.VOLUME_EXTERNAL_PRIMARY
+
+/** What a Cast device is sent of the station, which the Cast sheet's options show. */
+sealed interface CastSent {
+    /** Nothing: the device fetches the station itself. */
+    data object FromStation : CastSent
+
+    /** The station's own audio, through this device, in [format]. */
+    data class AsItIs(val format: RecordingFormat) : CastSent
+
+    /** The station converted by this device to [format], at [kbps]; 0 for FLAC. */
+    data class Converted(val format: RecordingFormat, val kbps: Int) : CastSent
+
+    /** The station uncompressed by this device: for one that plays no AAC. */
+    data object Uncompressed : CastSent
+}

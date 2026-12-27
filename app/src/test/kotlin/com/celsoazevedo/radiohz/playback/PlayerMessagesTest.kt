@@ -42,6 +42,7 @@ class PlayerMessagesTest {
                 "settings_reset",
                 "casting_failed",
                 "casting_lost",
+                "casting_plays_here",
             ),
             settings.pendingMessages.value,
         )

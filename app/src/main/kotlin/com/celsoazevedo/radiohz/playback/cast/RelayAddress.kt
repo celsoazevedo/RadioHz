@@ -7,6 +7,7 @@ import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.NetworkInterface
+import java.util.concurrent.TimeUnit
 
 /** An address of the phone's, on the interface [network], in a network of [prefixLength] bits. */
 internal class PhoneAddress(
@@ -15,6 +16,11 @@ internal class PhoneAddress(
     val prefixLength: Int,
     /** Whether it is on mobile data or a VPN, where the relay must never listen. */
     val away: Boolean = false,
+    /**
+     * The address the device is given, where it is not [address]: on a Chromebook, ChromeOS's own
+     * on the home network, which passes connections on to Android's [address].
+     */
+    val given: InetAddress = address,
 ) {
     /** Whether [other] is in this address's network. */
     fun reaches(other: InetAddress): Boolean {
@@ -61,6 +67,75 @@ internal fun relayAddress(
 /** The same, among the addresses the phone has now. It asks the system: not on the main thread. */
 internal fun relayAddress(context: Context, device: InetAddress): PhoneAddress? =
     relayAddress(device, phoneAddresses(context)) { routeTo(device) }
+        ?.let { found -> givenOnChromeOs(found, device) { chromeOsHostAddress(context) } }
+
+/**
+ * [found] as the device at [device] is to reach it. Android on a Chromebook has a network of its
+ * own behind ChromeOS, which the home network cannot reach; ChromeOS passes connections to its own
+ * IPv4 address there on to Android (chromeos.dev, Multiplayer networking). So where [found] is not
+ * on the device's network, the device is given that address, [host], if there is one.
+ */
+internal fun givenOnChromeOs(
+    found: PhoneAddress,
+    device: InetAddress,
+    host: () -> InetAddress?,
+): PhoneAddress {
+    if (found.reaches(device) || found.address !is Inet4Address) return found
+    val given = host() as? Inet4Address ?: return found
+    return PhoneAddress(found.network, found.address, found.prefixLength, found.away, given)
+}
+
+/**
+ * ChromeOS's own IPv4 address on the home network, read as Google gives it, from Android's system
+ * property, by `getprop` (chromeos.dev, Multiplayer networking); null on any other device, or when
+ * it cannot be read.
+ */
+private fun chromeOsHostAddress(context: Context): InetAddress? {
+    val packages = context.packageManager
+    if (CHROME_OS_FEATURES.none(packages::hasSystemFeature)) return null
+    return HOST_ADDRESS_PROPERTIES.firstNotNullOfOrNull { property ->
+        systemProperty(property)?.let(::numericIpv4)
+    }
+}
+
+/**
+ * [text] as an IPv4 address, only if it is one in four decimal parts ("192.168.1.23"): never a name
+ * to look up. Nowhere and the phone itself are none.
+ */
+internal fun numericIpv4(text: String): Inet4Address? {
+    val parts = text.trim().split('.')
+    if (parts.size != 4) return null
+    val bytes = parts.map { part ->
+        if (part.isEmpty() || part.length > 3 || !part.all { it in '0'..'9' }) return null
+        part.toInt().takeIf { it <= 255 }?.toByte() ?: return null
+    }
+    val address = InetAddress.getByAddress(bytes.toByteArray()) as Inet4Address
+    return address.takeUnless { it.isAnyLocalAddress || it.isLoopbackAddress }
+}
+
+/** An Android system property, as `getprop` gives it; null when it cannot be read in time. */
+private fun systemProperty(name: String): String? =
+    try {
+        val process = ProcessBuilder(GETPROP, name).redirectErrorStream(true).start()
+        try {
+            if (!process.waitFor(GETPROP_WAIT_MS, TimeUnit.MILLISECONDS)) return null
+            process.inputStream.bufferedReader().use { it.readText() }.ifBlank { null }
+        } finally {
+            process.destroy()
+        }
+    } catch (_: IOException) {
+        null
+    }
+
+/** What ChromeOS's Android says it is (Android Developers, Build for ChromeOS). */
+private val CHROME_OS_FEATURES = listOf("org.chromium.arc", "org.chromium.arc.device_management")
+
+/** The property's name now, then before it moved to the vendor's properties. */
+private val HOST_ADDRESS_PROPERTIES =
+    listOf("vendor.arc.net.ipv4.host_address", "arc.net.ipv4.host_address")
+
+private const val GETPROP = "/system/bin/getprop"
+private const val GETPROP_WAIT_MS = 1_000L
 
 /**
  * Every address of the phone's, by interface: Android lists its own networks, but not that of a

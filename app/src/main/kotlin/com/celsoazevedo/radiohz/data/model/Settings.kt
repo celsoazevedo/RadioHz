@@ -72,6 +72,14 @@ data class Settings(
      * it on, instead of being fetched by the device itself.
      */
     val castThroughPhone: Boolean = false,
+    /** What a station is sent to another device as while [castThroughPhone]. */
+    val castFormat: CastFormat = CastFormat.Automatic,
+    /**
+     * In kbit/s, one of [ConvertedFormat.Aac]'s cast bitrates: every AAC cast, whatever chose it.
+     */
+    val castAacBitrate: Int = ConvertedFormat.Aac.castDefaultBitrate,
+    /** In kbit/s, one of [ConvertedFormat.Opus]' cast bitrates. */
+    val castOpusBitrate: Int = ConvertedFormat.Opus.castDefaultBitrate,
     /**
      * The length the sleep timer was last set to after a time, in minutes, one of
      * [SLEEP_TIMER_MINUTES]: the choice its sheet starts with.
@@ -122,12 +130,20 @@ enum class RecordingConversion {
 
 /**
  * The format a converted recording is saved in, with the bitrates offered for it in kbit/s and the
- * default among them; FLAC is lossless and has none.
+ * default among them; FLAC is lossless and has none. A station cast through the phone is converted
+ * to the same formats, with [castBitrates] and [castDefaultBitrate]: higher, since a home network
+ * carries them with ease, nothing is stored, and the station, compressed once already, should lose
+ * nothing that can be heard the second time.
  */
-enum class ConvertedFormat(val bitrates: List<Int>, val defaultBitrate: Int) {
-    Opus(listOf(64, 96, 128, 160, 192), 96),
-    Aac(listOf(64, 96, 128, 160, 192), 128),
-    Flac(emptyList(), 0);
+enum class ConvertedFormat(
+    val bitrates: List<Int>,
+    val defaultBitrate: Int,
+    val castBitrates: List<Int>,
+    val castDefaultBitrate: Int,
+) {
+    Opus(listOf(64, 96, 128, 160, 192), 96, listOf(96, 128, 160, 192, 256), 160),
+    Aac(listOf(64, 96, 128, 160, 192), 128, listOf(128, 160, 192, 256, 320), 256),
+    Flac(emptyList(), 0, emptyList(), 0);
 
     /**
      * The format used on a phone that has encoders for [available]: this one if it is there,
@@ -135,6 +151,26 @@ enum class ConvertedFormat(val bitrates: List<Int>, val defaultBitrate: Int) {
      */
     fun orFallback(available: Collection<ConvertedFormat>): ConvertedFormat? =
         if (this in available) this else entries.firstOrNull { it in available }
+}
+
+/**
+ * What a station cast through the phone is sent as, in the order Settings shows them
+ * (docs/settings.md). Whatever is chosen, a device that does not play it is sent AAC, and one that
+ * does not play AAC either, uncompressed audio.
+ */
+enum class CastFormat(
+    /** The format the station is always converted to; null when it need not be. */
+    val converted: ConvertedFormat?,
+) {
+    /** The station's own audio as it is, where it can be sent so. */
+    Automatic(null),
+    Aac(ConvertedFormat.Aac),
+    Opus(ConvertedFormat.Opus),
+    Flac(ConvertedFormat.Flac);
+
+    /** Whether a bitrate is chosen for it: for AAC and Opus. */
+    val hasBitrate: Boolean
+        get() = converted?.castBitrates?.isNotEmpty() == true
 }
 
 /** The colour themes, in the order Settings › Appearance shows them. */

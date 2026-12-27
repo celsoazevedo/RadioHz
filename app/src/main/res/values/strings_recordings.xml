@@ -10,7 +10,7 @@
     <string name="recordings_empty">No recordings yet</string>
     <!-- Under "No recordings yet": how to make one. "Record" is the name of the button in the
          player that starts recording. -->
-    <string name="recordings_empty_detail">To record a station, play it and press Record in the player.</string>
+    <string name="recordings_empty_detail">To record a station, play it and press the record button in the player.</string>
     <!-- Shown with a Retry button when the list of recordings could not be read. -->
     <string name="recordings_error">Could not read your recordings</string>
 

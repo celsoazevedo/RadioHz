@@ -89,6 +89,8 @@ internal class RendererClient(
         val link: CastLink = CastLink.Connecting,
         val playback: CastPlayback = CastPlayback.Idle,
         val volume: Float? = null,
+        /** [listsPcmNotAac] of the device's list, once read. */
+        val listsPcmNotAac: Boolean = false,
     )
 
     private sealed interface Order {
@@ -381,7 +383,10 @@ internal class RendererClient(
 
     private suspend fun readFormats(device: RendererControl): List<PlayableFormat> =
         try {
-            device.formats().also { formats = it }
+            device.formats().also { read ->
+                formats = read
+                mutableState.update { it.copy(listsPcmNotAac = listsPcmNotAac(read)) }
+            }
         } catch (e: IOException) {
             log("no list of formats: $e")
             emptyList()

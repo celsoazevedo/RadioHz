@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
  * 2. `afterTheProcessWasKilled`, with `processDeath` set to `after`: a new process starts over the
  *    database the killed one left.
  *
- * Without the argument, as in `connectedDebugAndroidTest`, all three are skipped.
+ * Without the argument, as in `connectedFossDebugAndroidTest`, all three are skipped.
  */
 @RunWith(AndroidJUnit4::class)
 class ProcessDeathTest {

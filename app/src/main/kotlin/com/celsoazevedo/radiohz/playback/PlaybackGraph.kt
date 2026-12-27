@@ -13,6 +13,7 @@ import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.readAgainAfterStorageFailures
 import com.celsoazevedo.radiohz.playback.cast.CombinedCastOutput
 import com.celsoazevedo.radiohz.playback.cast.PhoneCastRelay
+import com.celsoazevedo.radiohz.playback.cast.castSoundOf
 import com.celsoazevedo.radiohz.playback.cast.createCastOutput
 import com.celsoazevedo.radiohz.playback.cast.dlna.DlnaOutput
 import com.celsoazevedo.radiohz.playback.cast.keepAwakeWhileCasting
@@ -195,6 +196,11 @@ internal constructor(
                 castThroughPhone =
                     data.settings.settings
                         .map { it.castThroughPhone }
+                        .distinctUntilChanged()
+                        .readAgainAfterStorageFailures(),
+                castSound =
+                    data.settings.settings
+                        .map(::castSoundOf)
                         .distinctUntilChanged()
                         .readAgainAfterStorageFailures(),
             )

@@ -56,4 +56,5 @@ internal val PlayerMessage.key: String
             PlayerMessage.SettingsReset -> SETTINGS_RESET_MESSAGE
             PlayerMessage.CastingFailed -> "casting_failed"
             PlayerMessage.CastingLost -> "casting_lost"
+            PlayerMessage.CastingPlaysHere -> "casting_plays_here"
         }
