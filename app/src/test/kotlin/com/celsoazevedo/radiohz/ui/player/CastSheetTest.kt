@@ -310,17 +310,18 @@ class CastSheetTest {
         says("Connecting to Television")
     }
 
-    /** A saved recording is never cast: the card does not say that it plays on the device. */
+    /** A saved recording plays on the device, through this one, as a station does. */
     @Test
-    fun aSavedRecordingIsNotSaidToPlayOnTheDevice() {
+    fun aSavedRecordingIsSaidToPlayOnTheDevice() {
         cast.choose(TELEVISION)
         graph.player.state.value = SampleData.playingRecording
         show()
         compose.onNodeWithContentDescription("Casting to Television").performClick()
         compose.waitForIdle()
 
-        text("Connected to Television").assertIsDisplayed()
-        text("Playing on Television").assertDoesNotExist()
+        text("Playing on Television").assertIsDisplayed()
+        graph.player.state.value = SampleData.playingRecording.copy(status = PlayerStatus.Paused)
+        text("Paused on Television").assertIsDisplayed()
     }
 
     /** Each change is announced, from a region that is there before what it says changes. */
@@ -494,12 +495,24 @@ class CastSheetTest {
         openCasting()
         openOptions()
         text(LIMITS).assertExists()
-        text(RECORDINGS).assertExists()
 
         throughPhone().performScrollTo().performClick()
 
         text(LIMITS).assertDoesNotExist()
-        text(RECORDINGS).assertExists()
+        text("About this connection").assertExists()
+    }
+
+    /** Not casting, and through this device, there is nothing to tell under the switch. */
+    @Test
+    fun throughThisDeviceNothingIsToldBeforeCasting() {
+        open()
+        openOptions()
+        text("While casting").assertExists()
+
+        throughPhone().performScrollTo().performClick()
+
+        text("While casting").assertDoesNotExist()
+        text(LIMITS).assertDoesNotExist()
     }
 
     /** A station the device could not play: playing through this device is offered at once. */
@@ -634,7 +647,7 @@ class CastSheetTest {
             listOf(
                 "Sound, From the station: MP3 128 kbps",
                 "Sound, From the station",
-                "Sound, Sent as it is: MP3 192 kbps",
+                "Sound, Original: MP3 192 kbps",
                 "Sound, Converted to AAC 256 kbps",
                 "Sound, Converted to FLAC",
                 "Sound, Converted to uncompressed audio",
@@ -937,7 +950,6 @@ class CastSheetTest {
         const val NONE_YET = "They must be on, and on the same network as this device."
         const val NOT_VERIFIED = "Could not confirm that this is a genuine Google Cast device"
         const val ENDS_RECORDING = "Stop the recording?"
-        const val RECORDINGS = "Saved recordings"
         const val DLNA_OPEN = "Not encrypted"
     }
 }

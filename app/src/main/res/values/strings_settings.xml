@@ -377,7 +377,7 @@
     <string name="help_favourites_title">Favourites</string>
     <string name="help_favourites">Tap the heart on a station to add it to your favourites. You can sort them, show them as a list or a grid, or put them in your own order: press and hold a favourite, then choose \"Reorder\".</string>
     <string name="help_now_playing_title">Now playing</string>
-    <string name="help_now_playing">Tap the player at the bottom to open \"Now playing\". On larger screens it stays open beside the list. Tap the song to see what else the station played. The menu has the station\'s website and details. The station keeps playing with the screen off, and you can control it from the notification.</string>
+    <string name="help_now_playing">Tap the player at the bottom to open \"Now playing\". On larger screens it stays open beside the list. Tap the song to see what else the station played. The menu has the station\'s details. The station keeps playing with the screen off, and you can control it from the notification.</string>
     <string name="help_sleep_timer_title">Sleep timer</string>
     <string name="help_sleep_timer">The timer button in \"Now playing\" stops the radio after a set time, or at a time you choose.</string>
     <string name="help_add_station_title">Adding a station</string>
@@ -414,6 +414,18 @@
     <!-- Under Report a problem: where problems are reported, the project's issue tracker on
          GitHub. "GitHub" is a name and is not translated. -->
     <string name="about_report_problem_detail">Via GitHub issues</string>
+    <!-- A switch: while on, the app keeps a record of what it does, to help find a problem. -->
+    <string name="about_debug_log">Debug log</string>
+    <string name="about_debug_log_detail">Keeps a record of what the app does, on this device only, to help find a problem. Turning it off deletes it.</string>
+    <!-- Under Debug log, while it is on: saves the record as a text file, where the user chooses. -->
+    <string name="about_save_debug_log">Save debug log</string>
+    <!-- What a tap on Save debug log does, read by screen readers after the row, as in "Save
+         debug log, double-tap to save". -->
+    <string name="about_save_action">Save</string>
+    <!-- Messages shown once, at the bottom of the screen, after Save debug log. -->
+    <string name="about_debug_log_saved">Debug log saved</string>
+    <!-- The debug log's file could not be written. -->
+    <string name="about_debug_log_not_saved">Could not save the debug log. Please try again.</string>
     <!-- The heading over Open-source licences. -->
     <string name="about_more">More</string>
     <!-- Under Open-source licences: what the page lists, the licences of the libraries the app

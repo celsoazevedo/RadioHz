@@ -1,7 +1,6 @@
 package com.celsoazevedo.radiohz.ui.player
 
 import android.app.Application
-import android.content.Intent
 import androidx.compose.ui.semantics.LiveRegionMode.Companion.Polite
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -70,7 +69,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -654,7 +652,6 @@ class NowPlayingScreenTest {
         text("Choose a station to start listening.").assertIsDisplayed()
         compose.assertAccessible()
         openMenu("More options for Now playing")
-        text("Visit website").assertDoesNotExist()
         text("Station details").assertDoesNotExist()
         text("Edit station").assertDoesNotExist()
         text("Recording details").assertDoesNotExist()
@@ -977,7 +974,7 @@ class NowPlayingScreenTest {
         show(menu = menu)
 
         openMenu("More options for Now playing")
-        listOf("Visit website", "Settings", "Help", "About", "Exit").forEach {
+        listOf("Station details", "Settings", "Help", "Exit").forEach {
             text(it).assertIsDisplayed()
         }
         compose.assertAccessible()
@@ -987,21 +984,21 @@ class NowPlayingScreenTest {
     }
 
     /**
-     * Visit website, then Station details, then Edit station, in the player's own section, then the
-     * app menu's; no View on Radio Browser, which Station details holds, no Share station, and no
-     * Recording details for a live station.
+     * Station details, then Edit station, in the player's own section, then the app menu's; no
+     * Visit website, as Station details shows the website with a copy button, no View on Radio
+     * Browser, which Station details holds, no Share station, and no Recording details for a live
+     * station.
      */
     @Test
-    fun theMenuHasVisitWebsiteThenStationDetailsThenEditStationAndNoShareStation() {
+    fun theMenuHasStationDetailsThenEditStationAndNoWebsiteOrShareStation() {
         show()
 
         openMenu("More options for Now playing")
 
-        val website = text("Visit website").fetchSemanticsNode().boundsInRoot
         val details = text("Station details").fetchSemanticsNode().boundsInRoot
         val edit = text("Edit station").fetchSemanticsNode().boundsInRoot
         val addStation = text("Add a station").fetchSemanticsNode().boundsInRoot
-        assertTrue("after Visit website", details.top >= website.bottom)
+        text("Visit website").assertDoesNotExist()
         assertTrue("Edit station after Station details", edit.top >= details.bottom)
         text("View on Radio Browser").assertDoesNotExist()
         assertTrue("before the app menu", addStation.top >= edit.bottom)
@@ -1077,10 +1074,8 @@ class NowPlayingScreenTest {
 
         text("Station details").assertDoesNotExist()
         text("Edit station").assertDoesNotExist()
-        val website = text("Visit website").fetchSemanticsNode().boundsInRoot
         val details = text("Recording details").fetchSemanticsNode().boundsInRoot
         val addStation = text("Add a station").fetchSemanticsNode().boundsInRoot
-        assertTrue("after Visit website", details.top >= website.bottom)
         assertTrue("before the app menu", addStation.top >= details.bottom)
         compose.assertAccessible()
         text("Recording details").performClick()
@@ -1113,60 +1108,6 @@ class NowPlayingScreenTest {
             ),
             navigator.calls,
         )
-    }
-
-    /**
-     * Without a website the app may open, the player's own section holds Station details alone,
-     * before the app menu's Add a station. With nothing loaded it is left out, not left empty
-     * (thePaneWithNothingPlayingShowsTheEmptyState).
-     */
-    @Test
-    fun withoutAWebsiteThePlayersSectionHoldsStationDetailsAlone() {
-        val station = SampleData.harbourJazz.copy(homepage = "")
-        show(SampleData.playing.copy(item = PlayerItem.LiveStation(station)))
-
-        openMenu("More options for Now playing")
-
-        text("Visit website").assertDoesNotExist()
-        val details = text("Station details").fetchSemanticsNode().boundsInRoot
-        val addStation = text("Add a station").fetchSemanticsNode().boundsInRoot
-        assertTrue("before the app menu", addStation.top >= details.bottom)
-        text("Exit").assertExists()
-    }
-
-    @Test
-    fun visitWebsiteOpensTheBrowser() {
-        show()
-
-        openMenu("More options for Now playing")
-        text("Visit website").performClick()
-
-        val started = shadowOf(app).nextStartedActivity
-        assertEquals(Intent.ACTION_VIEW, started.action)
-        assertEquals("https://stations.example/0001", started.dataString)
-    }
-
-    @Test
-    fun visitWebsiteOnAPhoneWithNoBrowserSaysSo() {
-        shadowOf(app).checkActivities(true)
-        show()
-
-        openMenu("More options for Now playing")
-        text("Visit website").performClick()
-
-        text("This device has no app for opening web pages").assertIsDisplayed()
-        assertEquals(null, shadowOf(app).nextStartedActivity)
-    }
-
-    @Test
-    fun visitWebsiteIsHiddenForAnAddressTheAppWillNotOpen() {
-        val station = SampleData.harbourJazz.copy(homepage = "ftp://stations.example/0001")
-        show(SampleData.playing.copy(item = PlayerItem.LiveStation(station)))
-
-        openMenu("More options for Now playing")
-
-        text("Settings").assertIsDisplayed()
-        text("Visit website").assertDoesNotExist()
     }
 
     // Names and parts in right-to-left text (docs/text.md, translation)

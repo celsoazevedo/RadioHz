@@ -284,10 +284,10 @@ Nothing else: the list has no logo, website, country or language.
 | Store | Holds |
 |---|---|
 | Database (Room) | Cached station lists and search results, with when each was fetched and last opened; the languages; the countries with stations; the server list and when it was found; favourites, with their order, when each was added and last played, and a copy of the station; the user's edits of stations ([Station edits](#station-edits)); the user's alarms, each with a copy of the station ([Alarms](#alarms)); listening sessions, each with a copy of the station, and their tracks; the index of recordings; what the recorder learned of each station's recordings, by the station's ID, kept forever ([The station copy](#the-station-copy)); while the Icecast directory is on, its list and when it was stored, and how many of its automatic updates in a row failed, and when the last did |
-| Settings (DataStore) | The settings in [settings.md](settings.md), and the player's messages not yet shown. A damaged file, as a device transfer can leave, is replaced by the defaults, so the app still starts |
+| Settings (DataStore) | The settings in [settings.md](settings.md), the player's messages not yet shown, and the debug log's switch. A damaged file, as a device transfer can leave, is replaced by the defaults, so the app still starts |
 | Logo store (files) | Station logos as WebP, outside what device transfer copies |
 | Files folder (files) | The logos that are images from the phone, of the stations the user added and of the user's edits of stations, in `files/own_logos`, which device transfer copies with the database ([Logos of stations the user added](#logos-of-stations-the-user-added)) |
-| No-backup folder (files) | Besides the logos: one copy of a database moved aside, damaged beyond repair or of a schema Room cannot verify, until its rescue has read it back, and the notes about damage, the rescue, a reset not yet told and the recordings to look for ([A damaged database](#a-damaged-database)); on Android 10 to 12, the language chosen in Settings ([settings.md](settings.md#language)), deleted at the app's start from Android 13, where Android's per-app language takes its place, after a phone is updated; outside what device transfer copies |
+| No-backup folder (files) | Besides the logos: one copy of a database moved aside, damaged beyond repair or of a schema Room cannot verify, until its rescue has read it back, and the notes about damage, the rescue, a reset not yet told and the recordings to look for ([A damaged database](#a-damaged-database)); on Android 10 to 12, the language chosen in Settings ([settings.md](settings.md#language)), deleted at the app's start from Android 13, where Android's per-app language takes its place, after a phone is updated; while the debug log is on, its file, `debug_log.txt`, at most 1,000,000 bytes ([settings-and-menu.md](features/settings-and-menu.md#the-debug-log)); outside what device transfer copies |
 | Shared storage | Recordings, in `Music/RadioHz` on the phone, an SD card or a USB drive, or in a folder the user chose on any of them ([playback.md](playback.md#where-files-go)) |
 
 ### Sources
@@ -595,7 +595,7 @@ An import is two transfers: reading the file chosen, which changes nothing, then
 
 ### Coverage
 
-A test fails when a database table or column is neither in the backup nor explicitly left out of it, and when a key of the settings store, declared or written, is neither in the settings record nor explicitly left out of it, as the player's messages are ([settings.md](settings.md#kept-for-the-player)).
+A test fails when a database table or column is neither in the backup nor explicitly left out of it, and when a key of the settings store, declared or written, is neither in the settings record nor explicitly left out of it, as the player's messages ([settings.md](settings.md#kept-for-the-player)) and the debug log's switch ([settings.md](settings.md#the-debug-log)) are.
 
 ## Device backup and transfer
 

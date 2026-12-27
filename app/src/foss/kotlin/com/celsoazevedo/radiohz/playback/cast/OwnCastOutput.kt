@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.playback.cast
 
 import android.content.Context
+import com.celsoazevedo.radiohz.data.DebugLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -22,7 +23,7 @@ fun createCastOutput(context: Context, scope: CoroutineScope): CastOutput {
         discovery.found,
         look = { if (it) discovery.start() else discovery.stop() },
         connect = sockets::open,
-        log = CastLog::add,
+        log = DebugLog::add,
     )
 }
 

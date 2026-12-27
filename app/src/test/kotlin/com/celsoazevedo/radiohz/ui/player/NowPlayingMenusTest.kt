@@ -44,7 +44,6 @@ class NowPlayingMenusTest {
             }
         }
         compose.onNodeWithContentDescription("More options for Now playing").performClick()
-        compose.onNodeWithText("Visit website").assertIsDisplayed()
         compose
             .onNodeWithText(if (recording) "Recording details" else "Station details")
             .assertIsDisplayed()

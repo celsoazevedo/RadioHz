@@ -78,7 +78,8 @@ class SettingsInTheAppTest {
         page(Destination.Help)
         back()
 
-        openFromMenu("About")
+        openFromMenu("Settings")
+        item("About").performScrollTo().performClick()
         page(Destination.About)
         item("Open-source licences").performClick()
         page(Destination.Licences)

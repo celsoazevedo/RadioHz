@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.playback
 
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.SETTINGS_RESET_MESSAGE
 import com.celsoazevedo.radiohz.data.SettingsRepository
 import com.celsoazevedo.radiohz.data.readAgainAfterStorageFailures
@@ -26,6 +27,7 @@ internal class PlayerMessages(
             .stateIn(scope, SharingStarted.Eagerly, emptySet())
 
     fun send(message: PlayerMessage) {
+        DebugLog.add("message: ${message.key}")
         scope.launch { settings.updatePendingMessages { it + message.key } }
     }
 

@@ -11,17 +11,15 @@
     <string name="player_choose_station">Choose a station to start listening.</string>
 
     <!-- The three-dot button of the player, read by screen readers. It opens the player's menu
-         (Visit website, Station details, then the app's menu). "Now playing" is the player's title,
+         (Station details, then the app's menu). "Now playing" is the player's title,
          as in player_now_playing. Says what it is for, since on large screens the page beside the
          player has a three-dot button of its own, read as "More options". -->
     <string name="player_more_options">More options for Now playing</string>
-    <!-- The player's menu. Opens the station's website in the browser. -->
-    <string name="player_visit_website">Visit website</string>
     <!-- A station's details page, its last link. Opens the station's page on Radio Browser, the
          directory it comes from, in the browser. "Radio Browser" is the name of the directory and
          is not translated. -->
     <string name="player_view_on_radio_browser">View on Radio Browser</string>
-    <!-- The player's menu, after "Visit website". Opens a page that lists what the app
+    <!-- The player's menu, first. Opens a page that lists what the app
          knows about the station: its addresses, format and the rest. -->
     <string name="player_station_details">Station details</string>
 

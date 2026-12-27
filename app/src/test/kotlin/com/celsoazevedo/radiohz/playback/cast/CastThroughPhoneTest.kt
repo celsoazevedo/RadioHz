@@ -1,31 +1,25 @@
 package com.celsoazevedo.radiohz.playback.cast
 
-import androidx.annotation.OptIn
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.playback.CastSent
 import com.celsoazevedo.radiohz.playback.GIVE_UP_AFTER_MS
-import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.PlayerRig
 import com.celsoazevedo.radiohz.playback.PlayerStatus
+import com.celsoazevedo.radiohz.playback.RELAY_KNOWN_WITHIN_MS
 import com.celsoazevedo.radiohz.playback.RELAY_PLAYS_AFTER_MS
 import com.celsoazevedo.radiohz.playback.RELAY_REFUSED_AFTER_MS
 import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.audio
 import com.celsoazevedo.radiohz.playback.fixture
-import com.celsoazevedo.radiohz.playback.recording.PcmForm
 import com.celsoazevedo.radiohz.playback.repeated
 import com.celsoazevedo.radiohz.testing.SampleData
-import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -398,17 +392,6 @@ class CastThroughPhoneTest {
     }
 
     @Test
-    fun aSavedRecordingIsHeardOnThePhone() {
-        castStation()
-        rig.recordings.put(SampleData.recordingAac)
-        player.playRecording(SampleData.recordingAac.id)
-        rig.runUntil { player.state.value.item is PlayerItem.SavedRecording }
-        rig.runUntil { !relay.running }
-        assertEquals(1f, rig.exo.volume)
-        assertEquals("stop", cast.calls.last())
-    }
-
-    @Test
     fun theSettingChangesHowTheStationIsCastAtOnce() {
         castStation()
         rig.settings.settings.update { it.copy(castThroughPhone = false) }
@@ -598,8 +581,31 @@ class CastThroughPhoneTest {
         rig.passTime(0)
         assertEquals(0, loads())
         relay.endsAtOnce = false
+        // Known to have ended once it still knows nothing, then started again after a second.
+        rig.passTime(RELAY_KNOWN_WITHIN_MS)
         rig.passTime(1_000)
         rig.runUntil { loads() == 1 }
+    }
+
+    /**
+     * The format chosen changes while the station plays through the phone: the new stream is known
+     * at the next frame read, and given then, without being taken for one that ended and started
+     * again with growing waits.
+     */
+    @Test
+    fun aNewFormatWhileThePhonePlaysIsGivenAtTheNextFrame() {
+        castStation()
+        relay.knownAtNextFrame = true
+        rig.settings.settings.update { it.copy(castFormat = CastFormat.Opus) }
+        rig.runUntil { relay.starts == 2 }
+        // Not known before the phone reads its next frame, a moment later.
+        rig.passTime(500)
+        relay.nextFrame()
+        rig.runUntil { cast.media?.url == "http://relay.example/2" }
+        cast.playback(CastPlayback.Playing)
+        rig.passTime(RELAY_KNOWN_WITHIN_MS * 3)
+        assertEquals(2, relay.starts)
+        assertEquals(PlayerStatus.Playing, status())
     }
 
     /** Another format or bitrate starts another stream at once, tried on every device again. */
@@ -616,48 +622,6 @@ class CastThroughPhoneTest {
         assertEquals(CastSound(CastFormat.Opus, opusKbps = 96), relay.sound)
         assertEquals("audio/mpeg", cast.media?.contentType)
         assertEquals("The phone's connection went on", 1, rig.server.requests.size)
-    }
-
-    /** Hands out a new address at each start, and leaves the sources as they are. */
-    @OptIn(UnstableApi::class)
-    private class FakeRelay : CastRelay {
-        var running = false
-        var canStart = true
-        private var starts = 0
-
-        override fun capture(source: MediaSource) = source
-
-        /** What it sends, unless the device refused it. */
-        var sends: RelayOutput = RelayOutput.Safe
-        var sound: CastSound? = null
-        var endsAtOnce = false
-        override val output = MutableStateFlow<RelayOutput?>(null)
-        override var reached = true
-
-        override suspend fun start(
-            device: InetAddress,
-            sound: CastSound,
-            refused: Set<RelayOutput>,
-            pcm: PcmForm,
-        ): String? {
-            if (!canStart) return null
-            running = true
-            this.sound = sound
-            output.value =
-                if (endsAtOnce) null
-                else
-                    listOf(sends, RelayOutput.Safe).firstOrNull { it !in refused }
-                        ?: RelayOutput.Pcm(pcm, 44_100)
-            return "http://relay.example/${++starts}"
-        }
-
-        override fun picture(jpeg: ByteArray) =
-            "http://relay.example/picture/${jpeg.decodeToString()}"
-
-        override fun stop() {
-            running = false
-            output.value = null
-        }
     }
 
     private companion object {

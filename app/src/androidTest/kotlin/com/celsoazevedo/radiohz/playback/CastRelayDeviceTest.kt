@@ -41,6 +41,7 @@ import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -217,12 +218,21 @@ class CastRelayDeviceTest {
         }
     }
 
+    /**
+     * Finished at the end, as a saved recording is: the device gets the last frames too, those the
+     * codecs held included, and then the end of the stream, with no stop.
+     */
+    @Test
+    fun aFinishedStreamEndsAfterItsLastFrames() =
+        assertStereo(relayed(server.url("/mp3-44k.mp3"), 6_112_000, finished = true), 44_100)
+
     private fun assertStereo(decoded: Decoded, rate: Int) =
         assertEquals(rate to 2, decoded.sampleRate to decoded.channels)
 
     /**
      * Plays the stream at [address] to its end, doing [meanwhile], and returns what Android's
-     * decoder, or [decoded], makes of what the relay sent, once checked to last [expectedUs].
+     * decoder, or [decoded], makes of what the relay sent, once checked to last [expectedUs]. With
+     * [finished], the relay is finished at the end, and the stream must end by itself.
      */
     private fun relayed(
         address: String,
@@ -233,6 +243,7 @@ class CastRelayDeviceTest {
         refused: Set<RelayOutput> = emptySet(),
         pcm: PcmForm = PcmForm.Wav,
         decoded: (File) -> Decoded = { decode(context, it.toUri()) },
+        finished: Boolean = false,
         meanwhile: () -> Unit = {},
     ): Decoded {
         val url = checkNotNull(runBlocking { relay.start(LOOPBACK, sound, refused, pcm) })
@@ -250,12 +261,18 @@ class CastRelayDeviceTest {
             Thread.sleep(2_000)
             device = thread { receive(url, received) }
         }
-        // The conversion runs four times a second: once two in a row bring nothing, it is done.
-        var before = -1L
-        waitFor {
-            val now = received.get()
-            Thread.sleep(600)
-            (now > 0 && now == before).also { before = now }
+        if (finished) {
+            onMain { relay.finish() }
+            device.join(30_000)
+            assertFalse("The stream did not end by itself", device.isAlive)
+        } else {
+            // The conversion runs four times a second: once two in a row bring nothing, it is done.
+            var before = -1L
+            waitFor {
+                val now = received.get()
+                Thread.sleep(600)
+                (now > 0 && now == before).also { before = now }
+            }
         }
         onMain { relay.stop() }
         device.join()

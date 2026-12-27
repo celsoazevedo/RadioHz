@@ -13,15 +13,16 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Sends the station the phone plays on to a Cast device: for one the device cannot play itself, or
- * one the phone records. The player reads the station as always, with its sound off; the relay
- * takes each frame it reads, as it is or converted with the phone's encoder, and serves that as one
- * endless stream, on the network the phone shares with the device.
+ * one the phone records; and a saved recording, always. The player reads the station as always,
+ * with its sound off; the relay takes each frame it reads, as it is or converted with the phone's
+ * encoder, and serves that as one endless stream, on the network the phone shares with the device.
  */
 @OptIn(UnstableApi::class)
 internal interface CastRelay {
     /**
-     * A station's media [source], wrapped so that the relay sees every encoded frame the player
-     * reads from it. While the relay is stopped, the frames pass by unread.
+     * A station's or a saved recording's media [source], wrapped so that the relay sees every
+     * encoded frame the player reads from it. While the relay is stopped, the frames pass by
+     * unread.
      */
     fun capture(source: MediaSource): MediaSource
 
@@ -59,6 +60,13 @@ internal interface CastRelay {
      * give the device; null while stopped. The one before is no longer served.
      */
     fun picture(jpeg: ByteArray): String?
+
+    /**
+     * Ends the stream once what the player has read is sent, as at the end of a saved recording:
+     * each connection is given what is left, and then the end of the stream, so that the device
+     * plays to the end. It goes on listening until [stop]; does nothing when stopped.
+     */
+    fun finish()
 
     /** Ends the stream and stops listening; does nothing when stopped. */
     fun stop()

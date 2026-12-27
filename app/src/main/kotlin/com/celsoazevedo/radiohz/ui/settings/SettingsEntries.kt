@@ -103,7 +103,17 @@ fun EntryProviderScope<NavKey>.settingsEntries(graph: AppGraph, navigator: Navig
         StationEditScreen(model, key, navigator)
     }
     entry<Destination.Help> { HelpScreen(navigator) }
-    entry<Destination.About> { AboutScreen(navigator) }
+    entry<Destination.About> {
+        val context = LocalContext.current.applicationContext
+        val model = viewModel {
+            AboutViewModel(
+                graph.settings,
+                ContentDocuments(context.contentResolver),
+                { debugLogHeader(context) },
+            )
+        }
+        AboutScreen(model, navigator)
+    }
     entry<Destination.Licences> {
         val assets = LocalContext.current.applicationContext.assets
         val model = viewModel { ReadingViewModel({ readLibraries(assets.open(LICENCES_ASSET)) }) }

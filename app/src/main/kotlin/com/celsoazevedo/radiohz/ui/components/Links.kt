@@ -31,8 +31,8 @@ fun openWebPage(context: Context, address: String): Boolean {
 }
 
 /**
- * Gives the one way a screen opens a web page: the player's Visit website and the links in Help and
- * About. It opens the page as [openWebPage] does, and on a phone with no app to open it says so in
+ * Gives the one way a screen opens a web page: the links in Help, About and Station details, among
+ * them. It opens the page as [openWebPage] does, and on a phone with no app to open it says so in
  * the app's snackbar, "This device has no app for opening web pages". Call it with an address the
  * screen offers, which the address check has accepted.
  */

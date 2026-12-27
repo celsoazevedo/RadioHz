@@ -138,7 +138,8 @@ class PagesScrollClearTest {
         check("Help", onPage(Destination.Help))
         back()
 
-        menu("About")
+        menu("Settings")
+        open("About")
         check("About", onPage(Destination.About))
         open("Open-source licences")
         compose.waitUntilExactlyOneExists(hasText("Apache License 2.0"), WAIT)
@@ -156,7 +157,8 @@ class PagesScrollClearTest {
     @Config(qualifiers = "en-rGB-w360dp-h640dp", fontScale = 2f)
     fun aboutWithLargeText() {
         show()
-        menu("About")
+        menu("Settings")
+        open("About")
         check("About", onPage(Destination.About))
         report()
     }

@@ -160,7 +160,10 @@ internal object BackupCoverage {
      * store's keys to the two.
      */
     val settingsLeftOut: Map<String, String> =
-        mapOf("pending_messages" to "The player's messages not yet shown, which are not settings")
+        mapOf(
+            "pending_messages" to "The player's messages not yet shown, which are not settings",
+            "debug_log" to "The debug log's switch, this device's own choice",
+        )
 }
 
 /**

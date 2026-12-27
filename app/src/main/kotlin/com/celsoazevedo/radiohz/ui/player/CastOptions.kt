@@ -1,30 +1,23 @@
 package com.celsoazevedo.radiohz.ui.player
 
-import android.content.Intent
-import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.playback.CastSent
 import com.celsoazevedo.radiohz.playback.StreamFormat
 import com.celsoazevedo.radiohz.playback.cast.CastDevice
 import com.celsoazevedo.radiohz.playback.cast.CastKind
-import com.celsoazevedo.radiohz.playback.cast.CastLog
 import com.celsoazevedo.radiohz.playback.cast.CastSound
 import com.celsoazevedo.radiohz.playback.cast.CastState
 import com.celsoazevedo.radiohz.ui.components.CastThroughPhone
@@ -33,13 +26,13 @@ import com.celsoazevedo.radiohz.ui.components.ListRow
 import com.celsoazevedo.radiohz.ui.components.SheetHeader
 import com.celsoazevedo.radiohz.ui.components.TonalIcon
 import com.celsoazevedo.radiohz.ui.components.castThroughPhone
-import com.celsoazevedo.radiohz.ui.components.startOtherApp
 import com.celsoazevedo.radiohz.ui.format.bitrateLabel
 import com.celsoazevedo.radiohz.ui.format.formatAndBitrate
 import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.format.label
 import com.celsoazevedo.radiohz.ui.format.separator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
+import com.celsoazevedo.radiohz.ui.theme.Motion
 import com.celsoazevedo.radiohz.ui.theme.rememberLastNonNull
 import java.net.InetAddress
 
@@ -47,7 +40,7 @@ import java.net.InetAddress
  * The options page of the Cast sheet: Play through this device, [setting], which is [throughPhone],
  * and what it sends, [sound]; and what there is to know, of the connection to the device in
  * [casting], if any, what it is [sent] of the [station], whose stream is in [streamFormat], and of
- * what casting leaves out. Its back button calls [onBack].
+ * what casting leaves out, unless it plays through this device. Its back button calls [onBack].
  */
 @Composable
 internal fun CastOptions(
@@ -72,43 +65,42 @@ internal fun CastOptions(
         Group {
             castThroughPhone(setting, throughPhone, sound)
         }
-        Group(
-            heading =
-                stringResource(
-                    if (device == null) R.string.cast_while else R.string.cast_about_connection,
-                ),
+        // Not casting, and through this device, there is nothing to tell.
+        AnimatedVisibility(
+            device != null || !throughPhone,
+            enter = Motion.expand,
+            exit = Motion.collapse,
         ) {
-            if (device != null) {
-                item { CastConnection(device.kind) }
-                item { CastDeviceRow(device, casting.verified, casting.address) }
-                item(visible = casting.verified == false) {
-                    ListRow(
-                        headline = stringResource(R.string.cast_not_verified),
-                        leading = { TonalIcon(R.drawable.ic_info_i) },
+            Group(
+                heading =
+                    stringResource(
+                        if (device == null) R.string.cast_while else R.string.cast_about_connection,
+                    ),
+            ) {
+                if (device != null) {
+                    item { CastConnection(device.kind) }
+                    item { CastDeviceRow(device, casting.verified, casting.address) }
+                    item(visible = casting.verified == false) {
+                        ListRow(
+                            headline = stringResource(R.string.cast_not_verified),
+                            leading = { TonalIcon(R.drawable.ic_info_i) },
+                        )
+                    }
+                    item(visible = sent != null) {
+                        val shown = rememberLastNonNull(sent) ?: return@item
+                        CastSoundRow(shown, station, streamFormat)
+                    }
+                }
+                // Through this device, they show as when it plays itself.
+                item(visible = !throughPhone) {
+                    Fact(
+                        R.drawable.ic_queue_music,
+                        R.string.cast_limits,
+                        R.string.cast_limits_detail,
                     )
                 }
-                item(visible = sent != null) {
-                    val shown = rememberLastNonNull(sent) ?: return@item
-                    CastSoundRow(shown, station, streamFormat)
-                }
-            }
-            // Through this device, they show as when it plays itself.
-            item(visible = !throughPhone) {
-                Fact(
-                    R.drawable.ic_queue_music,
-                    R.string.cast_limits,
-                    R.string.cast_limits_detail,
-                )
-            }
-            item {
-                Fact(
-                    R.drawable.ic_voicemail,
-                    R.string.cast_recordings,
-                    R.string.cast_recordings_detail,
-                )
             }
         }
-        ShareLog()
     }
 }
 
@@ -192,28 +184,4 @@ private fun Fact(@DrawableRes icon: Int, @StringRes title: Int, @StringRes detai
         supporting = stringResource(detail),
         leading = { TonalIcon(icon) },
     )
-}
-
-/** Prototype only: hands the log to an app the tester picks. */
-@Composable
-private fun ShareLog() {
-    val context = LocalContext.current
-    TextButton(
-        onClick = {
-            val phone = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}"
-            val send =
-                Intent(Intent.ACTION_SEND)
-                    .setType("text/plain")
-                    .putExtra(
-                        Intent.EXTRA_TEXT,
-                        "${context.packageName}\n$phone\n${CastLog.text()}",
-                    )
-            startOtherApp(context, Intent.createChooser(send, null))
-        },
-        shapes = ButtonDefaults.shapes(),
-        contentPadding = ButtonDefaults.TextButtonContentPadding,
-        modifier = Modifier.padding(horizontal = 4.dp).padding(top = 8.dp),
-    ) {
-        Text(stringResource(R.string.cast_share_log))
-    }
 }

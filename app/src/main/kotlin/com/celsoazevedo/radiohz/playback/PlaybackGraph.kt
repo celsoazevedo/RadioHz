@@ -8,6 +8,7 @@ import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSessionService
 import com.celsoazevedo.radiohz.data.DataGraph
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.StorageFailures
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.readAgainAfterStorageFailures
@@ -17,7 +18,6 @@ import com.celsoazevedo.radiohz.playback.cast.castSoundOf
 import com.celsoazevedo.radiohz.playback.cast.createCastOutput
 import com.celsoazevedo.radiohz.playback.cast.dlna.DlnaOutput
 import com.celsoazevedo.radiohz.playback.cast.keepAwakeWhileCasting
-import com.celsoazevedo.radiohz.playback.cast.logTheWayToDevices
 import com.celsoazevedo.radiohz.playback.recording.MediaStoreRecorder
 import com.celsoazevedo.radiohz.playback.recording.PhoneRecordingPlaces
 import com.celsoazevedo.radiohz.playback.recording.Recorder
@@ -28,6 +28,8 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -205,7 +207,7 @@ internal constructor(
                         .readAgainAfterStorageFailures(),
             )
         keepAwakeWhileCasting(context, cast.state, scope)
-        scope.launch { logTheWayToDevices(context, cast.state) }
+        scope.launch { logPlayerStates(player.state) }
         keepAwakeWhileReconnecting(context, player.awakeUntilMs, Clock.DEFAULT, scope)
         // Recording switched off stops a recording in progress, keeping its file
         // (docs/features/settings-and-menu.md, settings).
@@ -280,4 +282,25 @@ internal constructor(
         }
         background.coroutineContext.job.cancelAndJoin()
     }
+}
+
+/**
+ * Adds each change of the player's status, what it has loaded and its recording to the debug log,
+ * while the log is on (docs/features/settings-and-menu.md, the debug log): "player: Playing,
+ * station Harbour Jazz (its ID), recording InProgress".
+ */
+internal suspend fun logPlayerStates(states: Flow<PlayerState>): Nothing =
+    DebugLog.on.collectLatest { on ->
+        if (!on) return@collectLatest
+        states.map(::logLine).distinctUntilChanged().collect(DebugLog::add)
+    }
+
+private fun logLine(state: PlayerState): String {
+    val item =
+        when (val item = state.item) {
+            null -> "nothing loaded"
+            is PlayerItem.LiveStation -> "station ${item.station.name} (${item.station.id})"
+            is PlayerItem.SavedRecording -> "saved recording of ${item.station.name}"
+        }
+    return "player: ${state.status}, $item, recording ${state.recording}"
 }

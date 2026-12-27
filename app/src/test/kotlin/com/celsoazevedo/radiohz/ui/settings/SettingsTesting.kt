@@ -146,7 +146,11 @@ fun ComposeContentTestRule.showSettingsPage(
                         navigator,
                     )
                 Destination.Help -> HelpScreen(navigator)
-                Destination.About -> AboutScreen(navigator)
+                Destination.About ->
+                    AboutScreen(
+                        viewModel { AboutViewModel(graph.settings, documents, { "Header" }, io) },
+                        navigator,
+                    )
                 Destination.Licences ->
                     LicencesScreen(
                         viewModel { ReadingViewModel({ readLibraries(licences()) }, io) },

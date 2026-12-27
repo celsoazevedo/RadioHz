@@ -353,7 +353,6 @@ private fun Frame(
                 openAlarms = { navigator.navigate(Destination.Alarms) },
                 openSettings = { navigator.navigate(Destination.Settings) },
                 openHelp = { navigator.navigate(Destination.Help) },
-                openAbout = { navigator.navigate(Destination.About) },
                 exit = playerActions::exit,
             )
         }

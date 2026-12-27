@@ -41,7 +41,6 @@ class RecordedMenuActions {
             openAlarms = { calls += "alarms" },
             openSettings = { calls += "settings" },
             openHelp = { calls += "help" },
-            openAbout = { calls += "about" },
             exit = { calls += "exit" },
         )
 }

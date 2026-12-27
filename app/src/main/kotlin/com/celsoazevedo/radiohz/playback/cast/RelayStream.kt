@@ -41,9 +41,12 @@ internal class RelayStream {
     private var heldBytes = 0
     private var closed = false
 
+    /** Whether nothing more comes: what is held is the rest of the stream. */
+    private var finished = false
+
     /** Adds [bytes], one or more whole frames, which last [durationUs]. */
     fun add(bytes: ByteArray, durationUs: Long): Unit = lock.withLock {
-        if (closed) return
+        if (closed || finished) return
         pieces.addLast(Piece(bytes, durationUs))
         heldUs += durationUs
         heldBytes += bytes.size
@@ -53,6 +56,15 @@ internal class RelayStream {
             heldBytes -= oldest.bytes.size
             dropped++
         }
+        changed.signalAll()
+    }
+
+    /**
+     * Takes nothing more: each connection is given what is held, without waiting for the cushion,
+     * and then its reading ends, as at the end of a saved recording.
+     */
+    fun finish() = lock.withLock {
+        finished = true
         changed.signalAll()
     }
 
@@ -75,8 +87,9 @@ internal class RelayStream {
 
         /**
          * The pieces that follow, [WRITE_BYTES] or so at once, waiting until there are any; null
-         * once the reading has ended. The first are the newest [START_US] of sound, once there are
-         * [CUSHION_US]. The format's header, where it has one, comes before the first.
+         * once the reading has ended, or the stream has [finish]ed and all of it was taken. The
+         * first are the newest [START_US] of sound, once there are [CUSHION_US]. The format's
+         * header, where it has one, comes before the first.
          */
         fun read(): ByteArray? {
             val sound = take() ?: return null
@@ -101,9 +114,10 @@ internal class RelayStream {
         }
 
         private fun take(): ByteArray? = lock.withLock {
-            while (!ended && !closed && nothingYet()) changed.await()
+            while (!ended && !closed && !finished && nothingYet()) changed.await()
             if (ended || closed) return null
             var at = next?.coerceAtLeast(dropped) ?: start()
+            if (finished && at == dropped + pieces.size) return null
             val taken = mutableListOf<ByteArray>()
             var size = 0
             while (at < dropped + pieces.size && size < WRITE_BYTES) {

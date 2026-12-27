@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.descriptors.elementNames
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -112,8 +113,9 @@ class BackupCoverageTest {
     /**
      * Every key of the settings store is a key of the backup's settings record ([StoredSettings]),
      * or left out of the backup on purpose ([BackupCoverage.settingsLeftOut]): those it declares,
-     * and those it writes with every setting changed and a player's message pending. So a key added
-     * to the store, a setting or not, fails here until it is put in the backup or left out of it.
+     * and those it writes with every setting changed, a player's message pending and the debug log
+     * on. So a key added to the store, a setting or not, fails here until it is put in the backup
+     * or left out of it.
      */
     @Test
     fun everyKeyOfTheSettingsStoreIsInTheBackupOrLeftOutOnPurpose() = runTest {
@@ -140,9 +142,27 @@ class BackupCoverageTest {
         val settings = DataStoreSettingsRepository(store, true) { null }
         settings.update { EVERY_SETTING_CHANGED }
         settings.updatePendingMessages { setOf("low_space") }
+        settings.setDebugLog(true)
 
         assertEquals(expected, declared.sorted())
         assertEquals(expected, store.data.first().asMap().keys.map { it.name }.sorted())
+    }
+
+    /**
+     * The debug log's switch is this device's own: a backup made with it on does not hold it, and
+     * an import, which puts the file's settings in place of this device's, leaves it on.
+     */
+    @Test
+    fun theDebugLogSwitchIsNotInTheBackup() = runTest {
+        val (backUp, restore) = listOf(from, to).map(::backup)
+        backUp.second.setDebugLog(true)
+        restore.second.setDebugLog(true)
+        val file = ByteArrayOutputStream().also { backUp.first.export { it } }.toByteArray()
+
+        restore.first.import { ByteArrayInputStream(file) }
+
+        assertFalse(String(file).contains("debug_log"))
+        assertEquals(true, restore.second.debugLog.first())
     }
 
     /** The start page goes as it is: Automatic over a page chosen, and a page chosen over it. */

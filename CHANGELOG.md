@@ -9,7 +9,7 @@ The changes in each version of RadioHz, newest first. Each version has a heading
 - Cast to a Chromecast or a DLNA device, such as a TV or a speaker: tap the Cast button on "Now playing". Control it from the app, the notification or the device's remote.
 - "Play through this device": this device receives the station and sends it on, converted if needed, for stations the device you cast to cannot play. Choose the audio format and bitrate in "Settings › Cast". It is always used while recording, so you can record while casting.
 - Saved recordings play on the device you cast to, through this device. Seek and pause from the app.
-- Two versions: on GitHub and F-Droid, the app casts to Chromecasts with its own code; on Google Play, and also on GitHub, with Google's Cast library.
+- Two versions: the FOSS version, on GitHub, casts to Chromecasts with the app's own code; the Google Play version, on Google Play and GitHub, with Google's Cast library.
 
 ### Changed
 

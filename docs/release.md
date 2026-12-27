@@ -259,4 +259,3 @@ What the recipe holds, by the [Build Metadata Reference](https://f-droid.org/en/
 - [x] Start the database schema again at version 1, remove Room's destructive fallback, and from then on add a migration with its test for every schema change ([architecture.md](architecture.md#schema-changes)).
 - [x] Move the target API to 37 before Google Play requires it.
 - [x] Settle the protobuf copyright line ([What a release carries](#what-a-release-carries)).
-- [ ] Before casting is released: remove the casting test log and its "Share test log" (`playback/cast/CastLog.kt`, `CastProbe.kt` and what calls them), kept while the owner tests on a real Chromecast.

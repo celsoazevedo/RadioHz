@@ -89,7 +89,7 @@
     <string name="cast_sound">Sound</string>
     <string name="cast_sound_from_station">From the station: %1$s</string>
     <string name="cast_sound_from_station_plain">From the station</string>
-    <string name="cast_sound_as_it_is">Sent as it is: %1$s</string>
+    <string name="cast_sound_as_it_is">Original: %1$s</string>
     <string name="cast_sound_converted">Converted to %1$s</string>
     <!-- The same row, for a device that does not play AAC: this device sends it the station's sound
          uncompressed, as it plays (no MP3, AAC or other compressed format). -->
@@ -102,9 +102,6 @@
     <!-- On that page, unless the station plays through this device: what casting leaves out. -->
     <string name="cast_limits">Song titles</string>
     <string name="cast_limits_detail">Not shown while casting</string>
-    <!-- On that page: saved recordings are never cast. -->
-    <string name="cast_recordings">Saved recordings</string>
-    <string name="cast_recordings_detail">Play on this device</string>
     <!-- As a message on any page: casting did not start. -->
     <string name="cast_could_not_connect">Could not connect to the device you cast to</string>
     <!-- In the sheet: casting did not start, or ended by itself. %1$s: the name of the device. -->
@@ -123,6 +120,4 @@
     <string name="cast_not_available">Google Cast needs Google Play services, which this device does not have.</string>
     <!-- In the playback notification while casting. %1$s: the name of the device cast to. -->
     <string name="cast_playing_on">Playing on %1$s</string>
-    <!-- Prototype only: hands the log of casting to an app the tester chooses. -->
-    <string name="cast_share_log">Share test log</string>
 </resources>

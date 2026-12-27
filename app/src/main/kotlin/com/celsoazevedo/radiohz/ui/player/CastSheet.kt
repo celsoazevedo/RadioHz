@@ -358,7 +358,6 @@ private fun StationCard(
  */
 @Composable
 private fun WhereItPlays(casting: CastState, state: NowPlayingState?) {
-    val live = state?.item is PlayerItem.LiveStation
     val status = state?.status
     val device = casting.device
     val text =
@@ -375,16 +374,14 @@ private fun WhereItPlays(casting: CastState, state: NowPlayingState?) {
                 when {
                     casting.link == CastLink.Connecting -> R.string.cast_connecting_to
                     casting.link == CastLink.Reconnecting -> R.string.cast_reconnecting_to
-                    // A saved recording plays on the phone whatever is chosen.
-                    live && status == PlayerStatus.Playing -> R.string.cast_playing_on
-                    live && status == PlayerStatus.Paused -> R.string.cast_paused_on
+                    status == PlayerStatus.Playing -> R.string.cast_playing_on
+                    status == PlayerStatus.Paused -> R.string.cast_paused_on
                     else -> R.string.cast_connected_to
                 },
                 isolated(device.name),
             )
         }
-    val underWay =
-        device != null && (casting.link != CastLink.Connected || live && status?.loading == true)
+    val underWay = device != null && (casting.link != CastLink.Connected || status?.loading == true)
     FadeThroughContent(
         Line(text, underWay),
         Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },

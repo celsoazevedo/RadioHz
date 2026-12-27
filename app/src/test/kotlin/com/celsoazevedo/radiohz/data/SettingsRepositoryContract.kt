@@ -27,6 +27,7 @@ abstract class SettingsRepositoryContract {
     fun startsWithEveryDefault() = runTest {
         assertEquals(Settings(), repository.settings.first())
         assertEquals(emptySet<String>(), repository.pendingMessages.first())
+        assertEquals(false, repository.debugLog.first())
     }
 
     @Test
@@ -64,5 +65,17 @@ abstract class SettingsRepositoryContract {
         repository.updatePendingMessages { it - "low_space" }
 
         assertEquals(setOf("recording_lost"), repository.pendingMessages.first { it.size == 1 })
+    }
+
+    /** The debug log's switch goes on and off apart from the settings, which it leaves alone. */
+    @Test
+    fun theDebugLogSwitchesOnAndOff() = runTest {
+        repository.update { it.copy(theme = Theme.Green) }
+
+        repository.setDebugLog(true)
+        assertEquals(true, repository.debugLog.first { it })
+        repository.setDebugLog(false)
+        assertEquals(false, repository.debugLog.first { !it })
+        assertEquals(Settings(theme = Theme.Green), repository.settings.first())
     }
 }

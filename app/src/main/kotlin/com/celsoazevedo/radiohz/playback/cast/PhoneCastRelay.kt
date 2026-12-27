@@ -6,6 +6,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.source.MediaSource
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.playback.recording.Capture
@@ -42,7 +43,10 @@ import kotlinx.coroutines.withContext
  * format, which a stream of it cannot follow: the device then finds the stream ended, and nothing
  * at the address after.
  *
- * [start] and [stop] are called on the main thread.
+ * Finished ([finish]), as at the end of a saved recording, it sends what is left and then ends the
+ * stream, so that the device plays to the end.
+ *
+ * [start], [finish] and [stop] are called on the main thread.
  *
  * @param addressFor the phone's address that a device can reach.
  * @param writerFor the conversion of a format to another, or to uncompressed audio.
@@ -78,7 +82,7 @@ internal class PhoneCastRelay(
                     output = it
                     stream.output = it
                     if (!it.converted) copied = format
-                    CastLog.add("relay: sending $it")
+                    DebugLog.add("relay: sending $it")
                 }
 
         fun close() {
@@ -171,6 +175,10 @@ internal class PhoneCastRelay(
     override fun picture(jpeg: ByteArray): String? =
         synchronized(lock) { session?.server?.picture(jpeg) }
 
+    override fun finish() {
+        synchronized(lock) { session?.converter?.finish() }
+    }
+
     override fun stop() {
         synchronized(lock) { end() }
     }
@@ -193,12 +201,12 @@ internal class PhoneCastRelay(
     ): String? {
         val encoders = encoders
         if (ConvertedFormat.Aac !in encoders) {
-            CastLog.add("relay: no AAC encoder")
+            DebugLog.add("relay: no AAC encoder")
             return null
         }
         val phone =
             addressFor(device)
-                ?: return null.also { CastLog.add("relay: no address on the device's network") }
+                ?: return null.also { DebugLog.add("relay: no address on the device's network") }
         val stream = RelayStream()
         val server =
             try {
@@ -207,7 +215,7 @@ internal class PhoneCastRelay(
                     phone.reaches(it) || it == device
                 }
             } catch (e: IOException) {
-                CastLog.add("relay: cannot listen: ${e.javaClass.simpleName}")
+                DebugLog.add("relay: cannot listen: ${e.javaClass.simpleName}")
                 return null
             }
         val converter =
@@ -243,7 +251,7 @@ internal class PhoneCastRelay(
         choose(session)
         session.copied?.let {
             if (it !== format && !sameStream(it, format)) {
-                CastLog.add("relay: the station's format changed")
+                DebugLog.add("relay: the station's format changed")
                 end()
                 return
             }

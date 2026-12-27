@@ -1,6 +1,6 @@
 # Settings
 
-Every setting the app stores, its default and its effect. Settings are kept with DataStore, in the preferences file `settings` (`files/datastore/settings.preferences_pb`), and are part of the backup ([data.md](data.md#backup)), except what is [kept for the player](#kept-for-the-player).
+Every setting the app stores, its default and its effect. Settings are kept with DataStore, in the preferences file `settings` (`files/datastore/settings.preferences_pb`), and are part of the backup ([data.md](data.md#backup)), except what is [kept for the player](#kept-for-the-player) and [the debug log's switch](#the-debug-log).
 
 | Setting | Where | Values | Default | Effect |
 |---|---|---|---|---|
@@ -29,9 +29,10 @@ Every setting the app stores, its default and its effect. Settings are kept with
 | Only on Wi-Fi | Settings › Sources, while the Icecast directory is on | On, off | Off | On, the Icecast directory's list is downloaded only on a network that is not metered, as Wi-Fi usually is; off, on any network. Update downloads it on any network |
 | Buffer before playing | Settings › Playback | Shorter (1 second), Standard (2.5 seconds), Longer (8 seconds) | Standard | How much of a station is loaded before its sound starts, and starts again after it stopped. More starts later and rides out longer drops and network changes without a gap ([playback.md](playback.md#live-behaviour)). Applies from the next start |
 | Keep trying for | Settings › Playback | 2 minutes, 10 minutes, Until you stop it | 2 minutes | How long the player tries to reconnect without sound before it stops with an error. Until you stop it never shows the error, and after 2 minutes stops keeping the phone awake for its tries ([playback.md](playback.md#live-behaviour)). Applies at once, counting from when the trying began |
-| Play through this device | Settings, Cast; also in the Cast sheet, opened from Now playing | On, off | Off | Off: the device cast to plays the station by itself, from the internet. On: this device receives the station and sends it on to the device cast to, converted if needed (Audio format), for stations that device cannot play. A recording made while casting always goes through this device, whatever this says ([playback.md](playback.md)). It uses more battery and Wi-Fi. Applies at once, while casting too, except that a recording keeps the station going through this device until another station plays or casting ends |
+| Play through this device | Settings, Cast; also in the Cast sheet, opened from Now playing | On, off | Off | Off: the device cast to plays the station by itself, from the internet. On: this device receives the station and sends it on to the device cast to, converted if needed (Audio format), for stations that device cannot play. A recording made while casting always goes through this device, whatever this says ([playback.md](playback.md)), and so does a saved recording played while casting ([playback.md](playback.md#casting-a-saved-recording)). It uses more battery and Wi-Fi. Applies at once, while casting too, except that a recording keeps the station going through this device until another station plays or casting ends |
 | Audio format | Settings, Cast, and the Cast sheet, while Play through this device is on | Automatic, AAC, Opus, FLAC | Automatic | What the device cast to is sent. Automatic: the station's own audio where a stream can hold it (MP3, AAC, Opus, Vorbis and FLAC), otherwise AAC. The others: the station converted to that format. A device that does not play what it is sent gets AAC instead, and one that does not play AAC either gets the station uncompressed, about 1.4 Mbit/s, which a home network carries ([playback.md](playback.md#conversion)); a DLNA device whose list of what it plays has uncompressed audio and no AAC gets that in place of AAC. A device goes on getting what it played until the app is closed or this or a bitrate is changed. Applies at once, while casting too |
 | Bitrate | Under Audio format, while it is AAC or Opus | AAC: 128, 160, 192, 256 or 320 kbps. Opus: 96, 128, 160, 192 or 256 kbps | AAC 256, Opus 160 | The bitrate the station is converted at, or the most AAC allows for its sample rate and channels if that is less; each format keeps its own. Higher than for a recording: a home network carries them with ease, nothing is stored, and the station, compressed once already, should lose nothing that can be heard the second time. Every AAC sent has AAC's bitrate: chosen, sent by Automatic, or in place of a format the device does not play or of FLAC. Applies at once, while casting too |
+| Debug log | Settings › About | On, off | Off | On: the app keeps a record of what it does on this device, in a file of its own, for Save debug log; off, nothing is kept, and turning it off deletes the file ([settings-and-menu.md](features/settings-and-menu.md#the-debug-log)). Not in the backup ([The debug log](#the-debug-log)) |
 
 ## Remembered choices
 
@@ -86,6 +87,14 @@ A setting that is not stored has its default, and so has a stored value the app 
 | `cast_aac_bitrate` | Int | The kbit/s: `128`, `160`, `192`, `256`, `320` |
 | `cast_opus_bitrate` | Int | The kbit/s: `96`, `128`, `160`, `192`, `256` |
 | `sleep_timer_minutes` | Int | The minutes, from `1` to `720` |
+
+## The debug log
+
+The Debug log switch is kept in the settings store, but is not in the backup: it is this device's own choice, as is the log it keeps, in the no-backup folder ([settings-and-menu.md](features/settings-and-menu.md#the-debug-log)). Device-to-device transfer copies the settings file, and the switch with it, but not the log, which starts empty on the new device.
+
+| Key | Type | Values |
+|---|---|---|
+| `debug_log` | Boolean | `true` while on; absent while off |
 
 ## Language
 

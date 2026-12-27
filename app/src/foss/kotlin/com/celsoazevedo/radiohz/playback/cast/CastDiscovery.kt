@@ -5,6 +5,7 @@ import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.celsoazevedo.radiohz.data.DebugLog
 import java.net.Inet4Address
 import java.net.InetAddress
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,7 +56,7 @@ internal class CastDiscovery(private val context: Context) {
                 nsd.discoverServices(SERVICE, NsdManager.PROTOCOL_DNS_SD, this)
             } catch (e: RuntimeException) {
                 // Refused without Android 17's permission.
-                CastLog.add("search refused: $e")
+                DebugLog.add("search refused: $e")
                 ended = true
             }
         }
@@ -83,24 +84,24 @@ internal class CastDiscovery(private val context: Context) {
             try {
                 action()
             } catch (e: IllegalArgumentException) {
-                CastLog.add("search had stopped already: $e")
+                DebugLog.add("search had stopped already: $e")
             }
         }
 
         override fun onDiscoveryStarted(serviceType: String) = onMain {
-            CastLog.add("search started")
+            DebugLog.add("search started")
             running = true
             if (ended) stop()
         }
 
         override fun onServiceFound(service: NsdServiceInfo) = onMain {
-            CastLog.add("found ${service.serviceName}")
+            DebugLog.add("found ${service.serviceName}")
             if (ended) return@onMain
             if (Build.VERSION.SDK_INT >= 34) watch(service) else reader.read(service)
         }
 
         override fun onServiceLost(service: NsdServiceInfo) = onMain {
-            CastLog.add("gone ${service.serviceName}")
+            DebugLog.add("gone ${service.serviceName}")
             if (Build.VERSION.SDK_INT >= 34) {
                 watches.remove(service.serviceName)?.let(::unwatch)
             }
@@ -110,11 +111,11 @@ internal class CastDiscovery(private val context: Context) {
         override fun onDiscoveryStopped(serviceType: String) = Unit
 
         override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {
-            CastLog.add("search failed: $errorCode")
+            DebugLog.add("search failed: $errorCode")
         }
 
         override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) {
-            CastLog.add("search did not stop: $errorCode")
+            DebugLog.add("search did not stop: $errorCode")
         }
 
         @RequiresApi(34)
@@ -124,7 +125,7 @@ internal class CastDiscovery(private val context: Context) {
             val callback =
                 object : NsdManager.ServiceInfoCallback {
                     override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {
-                        CastLog.add("$name could not be read: $errorCode")
+                        DebugLog.add("$name could not be read: $errorCode")
                         watches.remove(name)
                     }
 
@@ -145,7 +146,7 @@ internal class CastDiscovery(private val context: Context) {
                 addresses.firstOrNull { it is Inet4Address } ?: addresses.firstOrNull() ?: return
             if (name !in found.value && found.value.size >= MOST_CAST_DEVICES) return
             val device = castDeviceOf(name, info.attributes)
-            CastLog.add("device ${device.name} (${device.model}) $address:${info.port}")
+            DebugLog.add("device ${device.name} (${device.model}) $address:${info.port}")
             mutableFound.update { it + (name to CastEndpoint(device, address, info.port)) }
         }
     }

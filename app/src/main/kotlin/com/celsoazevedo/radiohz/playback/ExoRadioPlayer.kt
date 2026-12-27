@@ -10,9 +10,11 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Metadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences
 import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.RecordingRepository
 import com.celsoazevedo.radiohz.data.StationEditRepository
 import com.celsoazevedo.radiohz.data.StationRepository
@@ -27,7 +29,6 @@ import com.celsoazevedo.radiohz.data.songOf
 import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
 import com.celsoazevedo.radiohz.playback.cast.CastFailure
 import com.celsoazevedo.radiohz.playback.cast.CastLink
-import com.celsoazevedo.radiohz.playback.cast.CastLog
 import com.celsoazevedo.radiohz.playback.cast.CastOutput
 import com.celsoazevedo.radiohz.playback.cast.CastPlayback
 import com.celsoazevedo.radiohz.playback.cast.CastRelay
@@ -108,6 +109,13 @@ internal const val NO_SONG_INFO_AFTER_MS = 10_000L
 internal const val PICTURE_WAIT_MS = 2_000L
 
 /**
+ * How long a relay started while the station sounds here may take to know what it sends, at the
+ * next frame read, which comes within a fraction of a second; one that still knows nothing then has
+ * ended by itself.
+ */
+internal const val RELAY_KNOWN_WITHIN_MS = 2_000L
+
+/**
  * How long a device has, once connected, to begin to play a station the phone sends in another
  * format than converted AAC or uncompressed audio, before it is sent the next: the relay's cushion,
  * and time to start its player, as a television that was off does, and to load.
@@ -186,10 +194,9 @@ internal fun StreamFormat.withMeasuredBitrate(listed: Int, measured: Int): Strea
  *   chosen, from before its row is read.
  * @param startService starts the playback service, so that playing goes on outside the app.
  * @param onExit does what Exit does besides stopping the player.
- * @param cast where a station plays while a Cast device is chosen; a saved recording always plays
- *   on the phone.
+ * @param cast where a station or a saved recording plays while a Cast device is chosen.
  * @param relay sends the station on to the Cast device while [castThroughPhone], Settings' choice,
- *   is on; otherwise the device fetches the station itself.
+ *   is on, otherwise the device fetches the station itself; and a saved recording, always.
  * @param castSound what the [relay] sends the station as.
  * @param castDetails the line a Cast device shows under a station's name.
  * @param castPicture the station's picture, a JPEG, that the [relay] serves beside the station.
@@ -223,15 +230,19 @@ internal class ExoRadioPlayer(
 ) : RadioPlayer {
     private sealed interface Loaded {
         val item: PlayerItem
+
+        /** The station, or the one a saved recording was made of. */
+        val station: Station
     }
 
     private class Live(val edited: EditedStation) : Loaded {
-        val station = edited.shown
+        override val station = edited.shown
         override val item = PlayerItem.LiveStation(station)
     }
 
     private class Saved(val recording: Recording) : Loaded {
         override val item = PlayerItem.SavedRecording(recording)
+        override val station = recording.station
     }
 
     /** Where a live station's connection is. */
@@ -338,7 +349,9 @@ internal class ExoRadioPlayer(
     private val output
         get() =
             when {
-                castSeen.device == null || loaded !is Live -> Output.Phone
+                castSeen.device == null || loaded == null -> Output.Phone
+                // A saved recording goes to the device through the phone, whatever Settings says.
+                loaded is Saved -> if (relay != null) Output.Relay else Output.Phone
                 beside -> Output.Beside
                 throughPhone || forRecording && relay != null -> Output.Relay
                 else -> Output.Device
@@ -355,6 +368,9 @@ internal class ExoRadioPlayer(
 
     /** Whether Media3 plays with its sound off ([applyOutput]). */
     private var silent = false
+
+    /** The offload Media3 was built to allow, which [allowOffload] gives back. */
+    private val offload = exo.trackSelectionParameters.audioOffloadPreferences
 
     /** Settings' choice of what [relay] sends, as last read. */
     private var relaySound = CastSound()
@@ -451,6 +467,7 @@ internal class ExoRadioPlayer(
     private val networkSwitch = Timer(::followNetwork)
     private val relayRetry = Timer(::startRelay)
     private val relayRefused = Timer(::relayNotPlayed)
+    private val relayUnknown = Timer(::relayStillUnknown)
     private val heard = Timer(::onHeard)
     private val noSongInfo = Timer(::onNoSongInfo)
     private val positionTick = Timer(::onPositionTick)
@@ -467,17 +484,29 @@ internal class ExoRadioPlayer(
                     events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED) &&
                         player.playbackState == Player.STATE_ENDED
                 // A live stream that ends has dropped.
-                if (loaded is Live && (failed || ended)) connectionFailed()
+                if (loaded is Live && (failed || ended)) {
+                    val error = player.playerError
+                    DebugLog.add(
+                        if (error == null) "the stream ended"
+                        else "connection failed: ${error.errorCodeName}, ${error.cause ?: error}",
+                    )
+                    connectionFailed()
+                }
                 // A saved recording that ends is paused, so that a seek from there stays paused.
-                if (loaded is Saved && ended) exo.playWhenReady = false
+                // The device, a little behind, plays to the end of what it was sent.
+                if (loaded is Saved && ended) {
+                    exo.playWhenReady = false
+                    if (output == Output.Relay) relay?.finish()
+                }
                 if (events.contains(Player.EVENT_TRACKS_CHANGED)) readStreamFormat()
                 waitIfSilentOffline()
+                startSavedRelay()
                 giveRelay()
                 publish()
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (output == Output.Relay && isPlaying) CastLog.add("relay: the phone plays")
+                if (output == Output.Relay && isPlaying) DebugLog.add("relay: the phone plays")
                 if (output == Output.Phone) onSound(isPlaying) else onCastSound()
             }
 
@@ -638,10 +667,13 @@ internal class ExoRadioPlayer(
             null -> Unit
             is Saved -> {
                 startService()
+                // Through the phone, the device is given a new stream, from where the phone plays.
+                val anew = output == Output.Relay && !exo.playWhenReady
                 when (exo.playbackState) {
                     Player.STATE_IDLE -> prepare()
-                    Player.STATE_ENDED -> exo.seekToDefaultPosition()
-                    else -> Unit
+                    Player.STATE_ENDED ->
+                        if (anew) sendSavedFrom(0) else exo.seekToDefaultPosition()
+                    else -> if (anew) sendSavedFrom(exo.currentPosition)
                 }
                 exo.play()
             }
@@ -655,7 +687,10 @@ internal class ExoRadioPlayer(
         playWhenRead = false
         when (loaded) {
             null -> Unit
-            is Saved -> exo.pause()
+            is Saved -> {
+                if (output == Output.Relay && given && savedPlays()) cast?.pause()
+                pauseSaved()
+            }
             is Live -> {
                 if (output != Output.Phone && given && active()) cast?.pause()
                 stopForPause()
@@ -666,6 +701,16 @@ internal class ExoRadioPlayer(
 
     /** Whether the live station plays or tries to. */
     private fun active() = phase != Phase.Stopped && phase != Phase.Failed
+
+    /** Whether the saved recording loaded plays: not paused, nor at its end. */
+    private fun savedPlays() =
+        loaded is Saved && exo.playWhenReady && exo.playbackState != Player.STATE_ENDED
+
+    /** The phone's part of a pause of a saved recording: its stream to the device ends. */
+    private fun pauseSaved() {
+        exo.pause()
+        if (output == Output.Relay) stopRelay()
+    }
 
     /** The phone's part of a pause of the live station. */
     private fun stopForPause() {
@@ -680,7 +725,9 @@ internal class ExoRadioPlayer(
 
     override fun seekTo(position: Duration) {
         if (loaded !is Saved) return
-        exo.seekTo(position.inWholeMilliseconds)
+        val ms = position.inWholeMilliseconds
+        // Through the phone, the device is given a new stream, from there.
+        if (output == Output.Relay) sendSavedFrom(ms) else exo.seekTo(ms)
         mutableSeeks.tryEmit(positionMs)
         publish()
     }
@@ -908,7 +955,7 @@ internal class ExoRadioPlayer(
             beside = false
             stopConnection()
             // The device stops at once, as the phone does: the next station may take a while to
-            // find, or never be found, and a saved recording plays on the phone.
+            // find, or never be found, and a saved recording is given a stream of its own.
             if (output != Output.Phone) {
                 onSound(false)
                 stopRelay()
@@ -957,11 +1004,11 @@ internal class ExoRadioPlayer(
                     // known only by its content type (docs/playback.md, stream addresses).
                     val saved = live.station.source != StationSource.RadioBrowser
                     resolver.resolve(url, live.station.hls, byType = saved)
-                } catch (_: IOException) {
+                } catch (e: IOException) {
+                    DebugLog.add("no stream found at $url: $e")
                     null
                 }
             if (stream == null) {
-                if (output != Output.Phone) CastLog.add("no stream found at $url")
                 connectionFailed()
             } else if (cast != null && output == Output.Device) {
                 giveStation(cast, live, stream)
@@ -985,7 +1032,7 @@ internal class ExoRadioPlayer(
      */
     private suspend fun giveStation(cast: CastOutput, live: Live, stream: StreamAddress): Boolean {
         if (resolver.refuses(stream.url)) {
-            CastLog.add("not given to the device: ${stream.url} is not a public address")
+            DebugLog.add("not given to the device: ${stream.url} is not a public address")
             connectionFailed()
             return false
         }
@@ -1220,15 +1267,17 @@ internal class ExoRadioPlayer(
             // The relay may have waited for where the device is, but not for its next try.
             output == Output.Relay && phase == Phase.Connecting && !relayRetry.pending ->
                 startRelay()
+            else -> startSavedRelay()
         }
         publish()
     }
 
     /**
-     * Choosing a device moves the live station that plays, or tries to, to it, tries one that
-     * failed again there, and pauses a saved recording. Casting that ends leaves the station paused
-     * on the phone, with a message when it was nobody's doing; but moved to the phone in Android's
-     * output menu, it plays on here, as Google asks of an audio app.
+     * Choosing a device moves the live station that plays, or tries to, or the saved recording that
+     * plays, to it, and tries a station that failed again there. Casting that ends leaves the
+     * station or the recording paused on the phone, with a message when it was nobody's doing; but
+     * moved to the phone in Android's output menu, it plays on here, as Google asks of an audio
+     * app.
      */
     private fun onCastDevice(now: CastState) {
         given = false
@@ -1247,6 +1296,7 @@ internal class ExoRadioPlayer(
         when {
             now.device == null && here -> {
                 // Through the phone, it reads the station already, unheard; otherwise it begins.
+                // A saved recording plays on, heard (applyOutput).
                 if (live && active()) {
                     if (silent) {
                         applyOutput()
@@ -1258,6 +1308,7 @@ internal class ExoRadioPlayer(
             }
             now.device == null -> {
                 if (live && active()) stopForPause()
+                if (savedPlays()) exo.pause()
                 when (now.failure) {
                     CastFailure.CouldNotConnect -> playerMessages.send(PlayerMessage.CastingFailed)
                     CastFailure.ConnectionLost -> playerMessages.send(PlayerMessage.CastingLost)
@@ -1265,7 +1316,11 @@ internal class ExoRadioPlayer(
                     null -> Unit
                 }
             }
-            loaded is Saved -> exo.pause()
+            loaded is Saved ->
+                if (savedPlays()) {
+                    applyOutput()
+                    sendSavedFrom(exo.currentPosition)
+                }
             live && phase == Phase.Failed -> play()
             output == Output.Relay ->
                 // The station goes on underneath, and the device joins it.
@@ -1331,7 +1386,7 @@ internal class ExoRadioPlayer(
         relaySound = sound
         refusedBy.clear()
         doubted = emptySet()
-        if (output != Output.Relay || !active()) return
+        if (output != Output.Relay || !active() && !savedPlays()) return
         given = false
         stopRelay()
         onCastSound()
@@ -1351,10 +1406,16 @@ internal class ExoRadioPlayer(
                 relayRefused.cancel()
                 if (relayPlayingSinceMs == null) {
                     relayPlayingSinceMs = clock.elapsedRealtime()
-                    CastLog.add("the device plays")
+                    DebugLog.add("the device plays")
                 }
                 if (relaySent.let { it != null && it !in doubted }) doubted = emptySet()
-                val resumed = phase == Phase.Stopped && pausedOnDevice
+                val stopped =
+                    if (loaded is Saved) {
+                        !exo.playWhenReady && exo.playbackState != Player.STATE_ENDED
+                    } else {
+                        phase == Phase.Stopped
+                    }
+                val resumed = stopped && pausedOnDevice
                 pausedOnDevice = false
                 // Where the phone reads the station, it is read afresh.
                 if (resumed && (output == Output.Relay || output == Output.Beside)) return play()
@@ -1364,11 +1425,15 @@ internal class ExoRadioPlayer(
             CastPlayback.Idle -> {
                 pausedOnDevice = true
                 if (active()) stopForPause()
+                if (savedPlays()) pauseSaved()
             }
             CastPlayback.Ended,
             CastPlayback.Failed ->
                 if (output == Output.Relay) {
-                    if (active()) relayEnded(failed = playback == CastPlayback.Failed)
+                    // A saved recording paused at its end here plays to its end there.
+                    if (active() || savedPlays()) {
+                        relayEnded(failed = playback == CastPlayback.Failed)
+                    }
                 } else {
                     given = false
                     connectionFailed()
@@ -1393,11 +1458,57 @@ internal class ExoRadioPlayer(
      */
     private fun applyOutput() {
         val relayed = output == Output.Relay || output == Output.Beside
+        allowOffload(!relayed || loaded !is Saved)
         if (relayed == silent) return
         silent = relayed
         exo.volume = if (relayed) 0f else 1f
         exo.setAudioAttributes(exo.audioAttributes, /* handleAudioFocus= */ !relayed)
         exo.setHandleAudioBecomingNoisy(!relayed)
+    }
+
+    /**
+     * Allows Media3 to offload the audio, as it was built to, or not. A saved recording sent to the
+     * device is decoded: read from storage far faster than it plays, offloaded it would be read up
+     * to a minute ahead (docs/playback.md, capture), and the relay, which takes the frames as they
+     * are read, would hold that much, more than it keeps of uncompressed audio, and give a device
+     * that connects only the newest of it. Decoded, it is read less than a second ahead, at the
+     * pace it plays, as a station is. Media3 selects the track again, and reads again from where
+     * the sound is.
+     */
+    private fun allowOffload(allowed: Boolean) {
+        val parameters = exo.trackSelectionParameters
+        val wanted = if (allowed) offload else AudioOffloadPreferences.DEFAULT
+        if (parameters.audioOffloadPreferences == wanted) return
+        exo.trackSelectionParameters =
+            parameters.buildUpon().setAudioOffloadPreferences(wanted).build()
+    }
+
+    /**
+     * Gives the device a new stream of the saved recording, from [positionMs]: the one before ends,
+     * and Media3 goes there first. The relay starts once Media3 is ready there ([startSavedRelay]),
+     * so that it takes nothing read before: after a seek back, frames from before the seek would
+     * pass for frames read again, and leave out all that is read up to them.
+     */
+    private fun sendSavedFrom(positionMs: Long) {
+        stopRelay()
+        given = false
+        exo.seekTo(positionMs)
+    }
+
+    /**
+     * Starts the relay for a saved recording sent to the device, once Media3 is ready to play it
+     * where its stream begins ([sendSavedFrom]), unless the relay waits to be tried again.
+     */
+    private fun startSavedRelay() {
+        if (
+            loaded is Saved &&
+                output == Output.Relay &&
+                exo.playWhenReady &&
+                exo.playbackState == Player.STATE_READY &&
+                !relayRetry.pending
+        ) {
+            startRelay()
+        }
     }
 
     /** Starts the relay for the device, unless it runs, and gives the station to the device. */
@@ -1414,8 +1525,8 @@ internal class ExoRadioPlayer(
         relayRetry.cancel()
         given = false
         pausedOnDevice = false
-        CastLog.add("relay: starting")
-        val station = (loaded as? Live)?.station
+        DebugLog.add("relay: starting")
+        val station = loaded?.station
         relayPicture = station?.let {
             scope.async { withTimeoutOrNull(PICTURE_WAIT_MS) { castPicture(it) } }
         }
@@ -1423,10 +1534,12 @@ internal class ExoRadioPlayer(
             val url = relay.start(device, relaySound, refused, pcm)
             if (url == null) {
                 // Only for a recording, the device can fetch the station itself beside the phone.
-                if (!throughPhone) cannotReachPhone() else relayFailed()
+                if (forRecording && !throughPhone) cannotReachPhone() else relayFailed()
             } else {
                 relayUrl = url
-                giveRelay()
+                // Where the phone reads already, as a station that goes on or a saved recording,
+                // what is sent is known at the next frame read, and given then (init).
+                if (relay.output.value != null) giveRelay()
             }
             publish()
         }
@@ -1437,17 +1550,19 @@ internal class ExoRadioPlayer(
      * once the phone has read the station's format, as it begins to buffer: the device starts its
      * player meanwhile, and the relay holds its connection until there is sound. The station's
      * picture goes with it, if the phone has it soon: it cannot be given later without starting the
-     * stream again. A relay that still knows nothing once the station sounds here has ended by
-     * itself.
+     * stream again. A relay that still knows nothing [RELAY_KNOWN_WITHIN_MS] after the station
+     * sounds here has ended by itself: one just started, as when the format chosen changes while
+     * the station plays, knows at the next frame read.
      */
     private fun giveRelay() {
         if (!canGiveRelay() || relayGiving?.isActive == true) return
         val url = relayUrl ?: return
-        val station = (loaded as? Live ?: return).station
+        val station = (loaded ?: return).station
         if (relay?.output?.value == null) {
-            if (exo.isPlaying) relayFailed()
+            if (exo.isPlaying && !relayUnknown.pending) relayUnknown.start(RELAY_KNOWN_WITHIN_MS)
             return
         }
+        relayUnknown.cancel()
         relayGiving = scope.launch {
             val jpeg = relayPicture?.await()
             // Another start of the relay has another address, and gives itself.
@@ -1460,7 +1575,7 @@ internal class ExoRadioPlayer(
                 return@launch
             }
             val picture = jpeg?.let { relay.picture(it) }
-            CastLog.add("relay: given to the device, sending $sent")
+            DebugLog.add("relay: given to the device, sending $sent")
             cast?.load(castRelayOf(station, url, sent, castDetails(station), picture))
             given = true
             relaySent = sent
@@ -1491,7 +1606,7 @@ internal class ExoRadioPlayer(
      * device cannot follow, casting ends, and the station plays on here, recording and all.
      */
     private fun cannotReachPhone() {
-        CastLog.add("relay: the device cannot reach the phone")
+        DebugLog.add("relay: the device cannot reach the phone")
         stopRelay()
         given = false
         if (!throughPhone && forRecording) {
@@ -1516,7 +1631,8 @@ internal class ExoRadioPlayer(
      * says it could not play it. One that did not play it, or not for long, is sent AAC at once,
      * and so from then on, if it plays that; one that failed to play AAC, never having begun to, is
      * sent uncompressed audio so. Otherwise what it is sent is tried again: AAC, which nearly every
-     * device plays, that played at all or dropped, did so for another reason.
+     * device plays, that played at all or dropped, did so for another reason. A saved recording is
+     * not: it is paused here, as a pause on the device would.
      */
     private fun relayEnded(failed: Boolean = false) {
         val sent = relaySent
@@ -1532,7 +1648,7 @@ internal class ExoRadioPlayer(
                 else -> played != true
             }
         if (refused && sent != null && device != null) {
-            CastLog.add("the device does not play $sent")
+            DebugLog.add("the device does not play $sent")
             refusedBy[device] = refusedBy[device].orEmpty() + sent
             doubted = doubted + sent
             given = false
@@ -1545,7 +1661,7 @@ internal class ExoRadioPlayer(
         if (doubted.isNotEmpty())
             refusedBy[device.orEmpty()] = refusedBy[device].orEmpty() - doubted
         doubted = emptySet()
-        relayFailed()
+        if (loaded is Saved) pauseSaved() else relayFailed()
     }
 
     /**
@@ -1560,7 +1676,10 @@ internal class ExoRadioPlayer(
         relayWaitMs = waitAfterMs(relayWaitMs)
     }
 
-    /** What the device is sent of the station while it is cast; null until the relay knows. */
+    /**
+     * What the device is sent of the station or the saved recording while it is cast; null until
+     * the relay knows.
+     */
     private fun castSent(): CastSent? =
         when (output) {
             Output.Phone -> null
@@ -1579,9 +1698,17 @@ internal class ExoRadioPlayer(
             }
         }
 
+    /** The relay still knows nothing of what it sends, the station sounding here: it has ended. */
+    private fun relayStillUnknown() {
+        if (relayUrl == null || given || relay?.output?.value != null) return
+        relayFailed()
+        publish()
+    }
+
     private fun stopRelay() {
         relayRetry.cancel()
         relayRefused.cancel()
+        relayUnknown.cancel()
         relayJob?.cancel()
         relayGiving?.cancel()
         relayPicture?.cancel()
@@ -1747,7 +1874,7 @@ internal class ExoRadioPlayer(
                     },
                 sleepTimerSet = sleepSet,
                 sleepTimerCountsThroughPauses = sleepSet && sleepThroughPauses,
-                castSent = if (item is Live) castSent() else null,
+                castSent = castSent(),
             )
         mutableWantsToPlay.value = wantsToPlayNow()
         showProgress()

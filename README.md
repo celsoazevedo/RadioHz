@@ -30,8 +30,8 @@ History and recording can be disabled in the app settings if you don't want them
 
 RadioHz comes in two versions, which differ only in how they cast to a Chromecast:
 
-- GitHub (`RadioHz-<version>.apk`) and F-Droid: the app's own code.
-- Google Play and GitHub (`RadioHz-<version>-play.apk`): Google's Cast library, which needs Google Play services.
+- The FOSS version, on GitHub (`RadioHz-<version>.apk`): the app's own code, with no code from Google.
+- The Google Play version, on Google Play and GitHub (`RadioHz-<version>-play.apk`): Google's Cast library, which needs Google Play services.
 
 Both have the same app ID and signing key, so you can switch between them and keep your data.
 
@@ -51,7 +51,7 @@ You need JDK 25 (`JAVA_HOME`) and the Android SDK with the API 37.2 platform and
 
 ```sh
 ./gradlew check                # every check; a change is finished when it passes
-./gradlew assembleFossRelease  # the GitHub and F-Droid version's APK, shrunk with R8 and unsigned
+./gradlew assembleFossRelease  # the FOSS version's APK, shrunk with R8 and unsigned
 ./gradlew assemblePlayRelease  # the same for the Google Play version
 ```
 

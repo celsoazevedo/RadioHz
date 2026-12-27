@@ -8,6 +8,8 @@ import android.icu.text.DecimalFormatSymbols
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.rules.SourceTree
+import com.celsoazevedo.radiohz.rules.TranslationRuleTest
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,17 +54,24 @@ class RightToLeftTranslationsTest {
         }
     }
 
+    /** Of the strings with a path, those translated: the others show in English until they are. */
     @Test
     fun thePathMarkPointsTheReadingWayUnmirrored() {
+        val untranslated =
+            TranslationRuleTest.untranslatedOf(
+                SourceTree.read(TranslationRuleTest.UNTRANSLATED),
+            )
+        val context = ApplicationProvider.getApplicationContext<Context>()
         val paths =
             listOf(
-                R.string.help_stations,
-                R.string.help_more_stations,
-                R.string.help_sound_stops,
-                R.string.help_history,
-                R.string.help_recording,
-                R.string.help_backup,
-            )
+                    R.string.help_stations,
+                    R.string.help_more_stations,
+                    R.string.help_sound_stops,
+                    R.string.help_history,
+                    R.string.help_recording,
+                    R.string.help_backup,
+                )
+                .filter { context.resources.getResourceEntryName(it) !in untranslated }
         languages.forEach { locale ->
             val resources = resources(locale)
             paths.forEach { id ->

@@ -87,7 +87,6 @@ class AppMenuActions(
     val openAlarms: () -> Unit,
     val openSettings: () -> Unit,
     val openHelp: () -> Unit,
-    val openAbout: () -> Unit,
     val exit: () -> Unit,
 )
 
@@ -501,7 +500,6 @@ fun appMenuSections(close: () -> Unit): List<List<MenuEntry>> {
                 actions.openSettings,
             ),
             entry(stringResource(R.string.menu_help), R.drawable.ic_help, actions.openHelp),
-            entry(stringResource(R.string.menu_about), R.drawable.ic_info, actions.openAbout),
         ),
         listOf(
             entry(

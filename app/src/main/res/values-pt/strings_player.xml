@@ -9,7 +9,6 @@
     <!-- Names the player ("leitor") rather than its title "A reproduzir", which reads awkwardly
          after a preposition. -->
     <string name="player_more_options">Mais opções do leitor</string>
-    <string name="player_visit_website">Visitar site</string>
     <string name="player_view_on_radio_browser">Ver no Radio Browser</string>
     <string name="player_station_details">Detalhes da estação</string>
 

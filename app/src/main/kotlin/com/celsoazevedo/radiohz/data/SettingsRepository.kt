@@ -33,4 +33,13 @@ interface SettingsRepository {
 
     /** Changes the pending messages in one write. */
     suspend fun updatePendingMessages(transform: (Set<String>) -> Set<String>)
+
+    /**
+     * Whether the debug log is on (docs/settings.md, the debug log): off until switched on. This
+     * device's own choice, so it is not in the backup.
+     */
+    val debugLog: Flow<Boolean>
+
+    /** Switches the debug log on or off. */
+    suspend fun setDebugLog(on: Boolean)
 }

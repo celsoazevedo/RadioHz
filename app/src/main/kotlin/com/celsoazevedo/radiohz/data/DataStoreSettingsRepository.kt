@@ -279,6 +279,13 @@ internal class DataStoreSettingsRepository(
         }
     }
 
+    override val debugLog: Flow<Boolean> =
+        store.data.map { it[DEBUG_LOG] ?: false }.distinctUntilChanged()
+
+    override suspend fun setDebugLog(on: Boolean) {
+        store.edit { if (on) it[DEBUG_LOG] = true else it.remove(DEBUG_LOG) }
+    }
+
     private fun Preferences.stored() =
         StoredSettings(
             theme = this[THEME],
@@ -403,6 +410,7 @@ internal class DataStoreSettingsRepository(
         val CAST_OPUS_BITRATE = intPreferencesKey("cast_opus_bitrate")
         val SLEEP_TIMER_MINUTES_KEY = intPreferencesKey("sleep_timer_minutes")
         val PENDING_MESSAGES = stringSetPreferencesKey(PENDING_MESSAGES_KEY)
+        val DEBUG_LOG = booleanPreferencesKey("debug_log")
     }
 }
 

@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.playback.cast
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
+import com.celsoazevedo.radiohz.data.DebugLog
 import java.util.concurrent.Executor
 
 /** Asks Android for the record of a service, and gives the answer to the listener. */
@@ -60,7 +61,7 @@ internal class ServiceReader(
             service,
             object : NsdManager.ResolveListener {
                 override fun onResolveFailed(info: NsdServiceInfo, errorCode: Int) = answered {
-                    CastLog.add("$name could not be read: $errorCode")
+                    DebugLog.add("$name could not be read: $errorCode")
                 }
 
                 override fun onServiceResolved(info: NsdServiceInfo) = answered {

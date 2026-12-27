@@ -107,9 +107,8 @@ class NetworkRouteRuleTest {
         /**
          * Casting's own sockets, each to or from devices on the local network only
          * (docs/quality.md, Network), the owner's choice: the app's own Cast client and its TLS,
-         * the relay's server, the route to a device read from a UDP socket that sends nothing,
-         * DLNA's network and its search, and the test log's probe, which goes with it before
-         * casting is released.
+         * the relay's server, the route to a device read from a UDP socket that sends nothing, and
+         * DLNA's network and its search.
          */
         val LOCAL_NETWORK =
             setOf(
@@ -119,7 +118,6 @@ class NetworkRouteRuleTest {
                 "$CAST/RelayAddress.kt",
                 "$CAST/dlna/LocalNetwork.kt",
                 "$CAST/dlna/Ssdp.kt",
-                "$CAST/CastProbe.kt",
             )
 
         /** Where [code], the comment-free text of [path], uses a forbidden route. */

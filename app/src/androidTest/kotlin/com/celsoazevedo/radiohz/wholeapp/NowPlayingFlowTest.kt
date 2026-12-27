@@ -1,9 +1,6 @@
 package com.celsoazevedo.radiohz.wholeapp
 
-import android.content.Intent
-import android.content.IntentFilter
 import android.icu.text.MeasureFormat.FormatWidth.WIDE
-import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -21,7 +18,6 @@ import com.celsoazevedo.radiohz.playback.station
 import com.celsoazevedo.radiohz.testing.WholeApp
 import com.celsoazevedo.radiohz.testing.assertTabSelected
 import com.celsoazevedo.radiohz.testing.assumeNowPlayingPage
-import com.celsoazevedo.radiohz.testing.catchActivities
 import com.celsoazevedo.radiohz.testing.onPage
 import com.celsoazevedo.radiohz.testing.openNowPlaying
 import com.celsoazevedo.radiohz.testing.showsPage
@@ -220,21 +216,6 @@ class NowPlayingFlowTest {
     }
 
     /**
-     * Menu › Visit website opens the station's website in the browser (player.md, actions); the
-     * menu has no Share station.
-     */
-    @Test
-    fun visitWebsiteOpensTheStationsWebsite() {
-        val homepage = "https://tone.example/"
-        val station = app.givenStation(1, name, homepage = homepage)
-
-        val opened = chooseFromNowPlayingsMenu(R.string.player_visit_website) { app.play(station) }
-
-        assertEquals(Intent.ACTION_VIEW, opened.action)
-        assertEquals(homepage, opened.dataString)
-    }
-
-    /**
      * Menu › Station details opens the station's page over Now playing, headed by its name, with
      * its stream's address; Back returns to Now playing (player.md, station details).
      */
@@ -360,41 +341,5 @@ class NowPlayingFlowTest {
                     it in labels
                 }
             }
-    }
-
-    /**
-     * Opens the app, plays as [play] arranges, opens Now playing and chooses [item] in its menu,
-     * catching the screen of another app it starts; returns the intent that starts it.
-     */
-    private fun chooseFromNowPlayingsMenu(@StringRes item: Int, play: () -> Unit): Intent {
-        app.openApp()
-        play()
-        compose.openNowPlaying(app, name)
-        val browser =
-            IntentFilter(Intent.ACTION_VIEW).apply {
-                addCategory(Intent.CATEGORY_BROWSABLE)
-                addDataScheme("https")
-            }
-        val caught = app.catchActivities(browser)
-        try {
-            compose
-                .onNode(
-                    onNowPlaying and
-                        hasContentDescription(app.string(R.string.player_more_options)),
-                )
-                .performClick()
-            compose.waitForNode(hasText(app.string(R.string.menu_settings)))
-            assertEquals(
-                0,
-                compose.onAllNodes(hasText("Share station")).fetchSemanticsNodes().size,
-            )
-            val choice = hasText(app.string(item)) and hasClickAction()
-            compose.waitForNode(choice)
-            compose.onNode(choice).performClick()
-            app.waitFor("the browser") { caught.intents.isNotEmpty() }
-        } finally {
-            caught.stop()
-        }
-        return caught.intents.single()
     }
 }

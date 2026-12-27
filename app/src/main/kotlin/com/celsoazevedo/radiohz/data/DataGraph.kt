@@ -254,6 +254,15 @@ internal constructor(
 
     private val opened = AtomicBoolean(false)
 
+    init {
+        // The debug log keeps its lines while its switch is on, and its file goes when it is off.
+        scope.launch {
+            settings.debugLog.readAgainAfterStorageFailures().collect {
+                DebugLog.keep(it, debugLogFile(context))
+            }
+        }
+    }
+
     private val startUpWork =
         listOf(
             // History first, so that the stations only the history deleted referred to go too.

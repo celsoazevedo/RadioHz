@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
@@ -229,6 +230,8 @@ class HelpAndAboutScreenTest {
                 "RadioHz, Version ${builtVersionName()}",
                 "Source code, github.com/celsoazevedo/RadioHz, Opens in browser {click: Open}",
                 "Report a problem, Via GitHub issues, Opens in browser {click: Open}",
+                "Debug log, Keeps a record of what the app does, on this device only, to help " +
+                    "find a problem. Turning it off deletes it. [switch, off] {click}",
                 "Privacy policy, What leaves the device and what is stored on it, " +
                     "Opens in browser {click: Open}",
                 "Licence, MIT {click: Read}",
@@ -261,7 +264,14 @@ class HelpAndAboutScreenTest {
     @Config(qualifiers = "en-rGB-w891dp-h411dp-xhdpi", fontScale = 2f)
     fun aboutComesBackWhereItWasAfterTheProcessEnds() {
         val restoration = StateRestorationTester(compose)
-        restoration.setContent { WithANewViewModelEachTime { AboutScreen(navigator) } }
+        restoration.setContent {
+            WithANewViewModelEachTime {
+                AboutScreen(
+                    viewModel { AboutViewModel(graph.settings, FakeDocuments(), { "" }) },
+                    navigator,
+                )
+            }
+        }
         link("Open-source licences").performScrollTo()
         val place = scrollPlace()
 

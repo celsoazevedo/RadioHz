@@ -83,7 +83,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    // BuildConfig gives the debug log its flavour and build type (ui/settings/AboutViewModel.kt).
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 
     // Lists the app's languages for Android's per-app language setting, from the res/values-*
     // folders; res/resources.properties names the language of res/values (en-GB). The app's layout

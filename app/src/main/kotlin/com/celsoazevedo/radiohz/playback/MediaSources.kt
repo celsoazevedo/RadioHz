@@ -249,12 +249,12 @@ private const val MEDIA_STORE_AUTHORITY = "media"
 /**
  * Media sources for the two kinds of item: a saved recording, by its `content` address, reads only
  * from a recording's address ([isRecordingAddress]), with constant-bitrate seeking so that seeking
- * works in MP3 and ADTS files; anything else is a station, read only through OkHttp, as HLS when
- * its MIME type says so, otherwise with chained Ogg Opus played through ([StationExtractors]) and
- * opened again underneath when it drops ([ReconnectingDataSource], steered by [connections]), and
- * wrapped by [recorder] and [relay] so that they see the station's frames. A progressive load fails
- * at the first error ([FailAtOnce]); HLS loads each playlist and segment again a few times
- * ([RetryHls]).
+ * works in MP3 and ADTS files, wrapped by [relay] alone, which sends it to a Cast device; anything
+ * else is a station, read only through OkHttp, as HLS when its MIME type says so, otherwise with
+ * chained Ogg Opus played through ([StationExtractors]) and opened again underneath when it drops
+ * ([ReconnectingDataSource], steered by [connections]), and wrapped by [recorder] and [relay] so
+ * that they see the station's frames. A progressive load fails at the first error ([FailAtOnce]);
+ * HLS loads each playlist and segment again a few times ([RetryHls]).
  */
 @OptIn(UnstableApi::class)
 private class StreamSources(
@@ -307,15 +307,17 @@ private class StreamSources(
     override fun createMediaSource(mediaItem: MediaItem): MediaSource {
         val item = checkNotNull(mediaItem.localConfiguration)
         return when {
-            item.uri.scheme == ContentResolver.SCHEME_CONTENT -> saved.createMediaSource(mediaItem)
+            item.uri.scheme == ContentResolver.SCHEME_CONTENT ->
+                relayed(saved.createMediaSource(mediaItem))
             item.mimeType == MimeTypes.APPLICATION_M3U8 ->
                 captured(hls.createMediaSource(mediaItem))
             else -> captured(progressive.createMediaSource(mediaItem))
         }
     }
 
-    private fun captured(source: MediaSource): MediaSource =
-        recorder.capture(source).let { relay?.capture(it) ?: it }
+    private fun captured(source: MediaSource): MediaSource = relayed(recorder.capture(source))
+
+    private fun relayed(source: MediaSource): MediaSource = relay?.capture(source) ?: source
 }
 
 /**

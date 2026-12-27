@@ -214,6 +214,10 @@ internal class Converter(private var source: Format, private val conversion: Con
         flushFrames(output)
     }
 
+    override fun finish(output: OutputStream) {
+        endFrames(output)
+    }
+
     /** Writes one frame; returns the bytes written to [output]. */
     fun writeFrame(frame: ByteArray, output: OutputStream): Int {
         var written = nextSource?.let { replaceDecoder(it, output) } ?: 0

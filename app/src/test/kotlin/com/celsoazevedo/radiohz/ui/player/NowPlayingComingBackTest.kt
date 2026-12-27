@@ -140,7 +140,7 @@ class NowPlayingComingBackTest {
     }
 
     private fun assertPlayerMenuOpen() {
-        compose.onNodeWithText("Visit website").assertIsDisplayed()
+        compose.onNodeWithText("Station details").assertIsDisplayed()
         compose.onNodeWithText("Settings").assertIsDisplayed()
     }
 
@@ -579,7 +579,7 @@ class NowPlayingComingBackTest {
         recreate(LARGE)
 
         assertInThePane()
-        compose.onNodeWithText("Visit website").assertDoesNotExist()
+        compose.onNodeWithText("Station details").assertDoesNotExist()
         assertNothingLeftOpenInThePane()
     }
 

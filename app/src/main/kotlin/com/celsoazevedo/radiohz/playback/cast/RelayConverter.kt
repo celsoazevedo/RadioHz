@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.playback.cast
 import androidx.annotation.OptIn
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.playback.recording.Conversion
 import com.celsoazevedo.radiohz.playback.recording.Converter
@@ -20,7 +21,8 @@ import java.util.concurrent.atomic.AtomicLong
  * stream, and with a conversion a new format too. One that fails is dropped and another made at the
  * next frame; after [MAX_FAILURES] with no sound in between, as for a format the phone cannot
  * decode, [onFailed] is called on this thread. It is called at the first failure of a format with a
- * header: a new writer would start with another, in the middle of the stream.
+ * header: a new writer would start with another, in the middle of the stream. Once [finish]ed, it
+ * writes the rest and ends the stream.
  */
 @OptIn(UnstableApi::class)
 internal class RelayConverter(
@@ -34,6 +36,9 @@ internal class RelayConverter(
     private val queuedBytes = AtomicLong()
     private val closed = CountDownLatch(1)
 
+    /** Whether the frames end with those queued: the stream ends once they are written. */
+    @Volatile private var finishing = false
+
     // The converter's thread only.
     private var writer: StreamWriter? = null
     private var failures = 0
@@ -46,7 +51,15 @@ internal class RelayConverter(
         relayThread("convert") {
             try {
                 // Woken for every frame, it would run 40 times a second and more.
-                while (!closed.await(CONVERT_EVERY_MS, TimeUnit.MILLISECONDS)) convertQueued()
+                while (!closed.await(CONVERT_EVERY_MS, TimeUnit.MILLISECONDS)) {
+                    // Read first, so that every frame queued before the end was asked is written.
+                    val last = finishing
+                    convertQueued()
+                    if (last) {
+                        writeRest()
+                        break
+                    }
+                }
             } finally {
                 writer?.release()
             }
@@ -61,6 +74,14 @@ internal class RelayConverter(
         frames.add(Frame(frame, format))
         queuedBytes.addAndGet(frame.size.toLong())
         while (queuedBytes.get() > MAX_QUEUED_BYTES) take() ?: break
+    }
+
+    /**
+     * Writes the frames queued, and what the writer holds back, as at the end of a saved recording,
+     * and then ends the stream: each connection is given the rest, and then the end.
+     */
+    fun finish() {
+        finishing = true
     }
 
     /** Ends the work: at once, but for the frame being converted. */
@@ -92,7 +113,7 @@ internal class RelayConverter(
             }
         } catch (e: Exception) {
             // A codec that failed or stalled, or a frame it refused.
-            CastLog.add("relay: conversion failed: ${e.javaClass.simpleName}")
+            DebugLog.add("relay: conversion failed: ${e.javaClass.simpleName}")
             writer?.release()
             writer = null
             if (++failures == MAX_FAILURES || stream.header != null) onFailed()
@@ -102,6 +123,25 @@ internal class RelayConverter(
         failures = 0
         stream.add(converted.toByteArray(), pendingUs)
         pendingUs = 0
+    }
+
+    /** Writes what the writer holds back, and what its codecs hold, then ends [stream]. */
+    private fun writeRest() {
+        converted.reset()
+        writer?.let { writer ->
+            try {
+                val before = writer.durationUs
+                writer.finish(converted)
+                pendingUs += writer.durationUs - before
+            } catch (e: Exception) {
+                // What it held is lost; what was written before goes out.
+                DebugLog.add("relay: the end failed: ${e.javaClass.simpleName}")
+                converted.reset()
+            }
+        }
+        if (converted.size() > 0) stream.add(converted.toByteArray(), pendingUs)
+        pendingUs = 0
+        stream.finish()
     }
 }
 

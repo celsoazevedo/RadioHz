@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.playback.cast
 
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.playback.cast.dlna.dlnaProfileOf
 import java.io.Closeable
 import java.io.IOException
@@ -191,7 +192,7 @@ internal class RelayServer(
                     var first = true
                     while (true) {
                         connection.write(connection.reader.read() ?: break)
-                        if (first) CastLog.add("relay: the first sound sent")
+                        if (first) DebugLog.add("relay: the first sound sent")
                         first = false
                         endStalledBefore(connection)
                     }
@@ -210,7 +211,7 @@ internal class RelayServer(
         if (closed || !asking.remove(connection)) return false
         if (playing.size == MAX_PLAYING) playing.removeFirst().end()
         playing.add(connection)
-        CastLog.add("relay: playing to ${playing.size} connection(s)")
+        DebugLog.add("relay: playing to ${playing.size} connection(s)")
         return true
     }
 
@@ -225,7 +226,7 @@ internal class RelayServer(
     private fun leave(connection: Connection) {
         connection.end()
         asking.remove(connection)
-        if (playing.remove(connection)) CastLog.add("relay: a connection ended")
+        if (playing.remove(connection)) DebugLog.add("relay: a connection ended")
     }
 
     /** What is used of a request. */

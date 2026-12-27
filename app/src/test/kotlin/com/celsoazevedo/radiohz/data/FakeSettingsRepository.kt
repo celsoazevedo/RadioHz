@@ -35,4 +35,10 @@ class FakeSettingsRepository : SettingsRepository {
     override suspend fun updatePendingMessages(transform: (Set<String>) -> Set<String>) {
         pendingMessages.update(transform)
     }
+
+    override val debugLog = MutableStateFlow(false)
+
+    override suspend fun setDebugLog(on: Boolean) {
+        debugLog.value = on
+    }
 }

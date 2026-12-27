@@ -34,6 +34,9 @@ internal interface StreamWriter {
     /** Writes to [output] what the format holds back from the frames written. */
     fun flush(output: OutputStream)
 
+    /** Writes to [output] the rest of the stream, as it ends; nothing is written after. */
+    fun finish(output: OutputStream)
+
     /** Lets go of what the writer holds besides memory. */
     fun release()
 }
@@ -99,6 +102,13 @@ internal sealed class FrameWriter : StreamWriter {
     fun end(output: OutputStream): Overwrite? {
         bytesWritten += endFrames(output)
         return headerAtEnd()
+    }
+
+    /**
+     * As [end], for a stream, which cannot be written over: header bytes known now are left out.
+     */
+    final override fun finish(output: OutputStream) {
+        end(output)
     }
 
     /** Lets go of what the writer holds besides memory, as when it is dropped without [end]. */

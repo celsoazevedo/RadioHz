@@ -577,13 +577,14 @@ class SettingsScreenshotTest {
     }
 
     /**
-     * At 200% on a small phone, the narrowest window, the header and every row show whole, and
-     * Radio Browser's address, one word, keeps its icon and wraps after its hyphen. Tall enough for
-     * the whole page.
+     * At 200% on a small phone, the narrowest window, the header and every row show whole, Save
+     * debug log among them, with the debug log on, and Radio Browser's address, one word, keeps its
+     * icon and wraps after its hyphen. Tall enough for the whole page.
      */
     @Test
-    @Config(qualifiers = "en-rGB-w320dp-h1400dp-mdpi", fontScale = 2f)
+    @Config(qualifiers = "en-rGB-w320dp-h2000dp-mdpi", fontScale = 2f)
     fun aboutLargeTextOnASmallPhone() {
+        graph.settings.debugLog.value = true
         show(Destination.About)
         capture("about_small_200")
     }

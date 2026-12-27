@@ -69,7 +69,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.Song
-import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
 import com.celsoazevedo.radiohz.playback.LONGEST_SLEEP_TIMER
 import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerStatus
@@ -95,7 +94,6 @@ import com.celsoazevedo.radiohz.ui.components.StationLogo
 import com.celsoazevedo.radiohz.ui.components.appMenuSections
 import com.celsoazevedo.radiohz.ui.components.itemClickable
 import com.celsoazevedo.radiohz.ui.components.offersPause
-import com.celsoazevedo.radiohz.ui.components.rememberWebPageOpener
 import com.celsoazevedo.radiohz.ui.components.retryNamed
 import com.celsoazevedo.radiohz.ui.format.formatClock
 import com.celsoazevedo.radiohz.ui.format.formatSize
@@ -1065,13 +1063,12 @@ internal fun SongsPlayedLink(stationName: String, onClick: () -> Unit) {
 }
 
 /**
- * The player's three-dot menu for [item], what is loaded: in a section of their own, Visit website,
- * when the station has a website the app may open, then Station details, Edit station and, while
- * alarms are on, Set alarm, which asks for the time of an alarm with it, for a live station, or
- * Recording details for a saved recording, each opened with [navigator]; then the app menu's
- * sections. With nothing loaded, only the app menu's: a section left empty is not shown. Open while
- * [expanded] is true. Its button is labelled "More options for Now playing", so that it reads apart
- * from the three-dot button of the page beside the pane.
+ * The player's three-dot menu for [item], what is loaded: in a section of their own, Station
+ * details, Edit station and, while alarms are on, Set alarm, which asks for the time of an alarm
+ * with it, for a live station, or Recording details for a saved recording, each opened with
+ * [navigator]; then the app menu's sections. With nothing loaded, only the app menu's: a section
+ * left empty is not shown. Open while [expanded] is true. Its button is labelled "More options for
+ * Now playing", so that it reads apart from the three-dot button of the page beside the pane.
  */
 @Composable
 internal fun PlayerMenu(
@@ -1079,7 +1076,6 @@ internal fun PlayerMenu(
     expanded: MutableState<Boolean>,
     navigator: Navigator,
 ) {
-    val openPage = rememberWebPageOpener()
     val alarms = LocalFeatures.current.alarms
     MoreOptionsButton(
         contentDescription = stringResource(R.string.player_more_options),
@@ -1091,15 +1087,6 @@ internal fun PlayerMenu(
                 emptyList()
             } else {
                 listOfNotNull(
-                    webAddressOrNull(station.homepage)?.let {
-                        MenuEntry(
-                            stringResource(R.string.player_visit_website),
-                            R.drawable.ic_open_in_new,
-                        ) {
-                            close()
-                            openPage(station.homepage)
-                        }
-                    },
                     (item as? PlayerItem.LiveStation)?.let {
                         MenuEntry(
                             stringResource(R.string.player_station_details),

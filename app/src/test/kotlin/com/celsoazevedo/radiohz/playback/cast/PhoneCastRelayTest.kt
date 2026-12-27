@@ -338,6 +338,24 @@ class PhoneCastRelayTest {
         relay.stop()
     }
 
+    /**
+     * Finished at the end of a saved recording: the device gets every frame read, the last ones
+     * too, though fewer than it would wait for, and then the stream ends; the converter's thread
+     * with it.
+     */
+    @Test
+    fun finishingSendsWhatIsLeftAndThenEndsTheStream() {
+        connect()
+        val device = device(start())
+        read(1..30, fromMs = 0)
+        relay.finish()
+        assertEquals((1..30).toList(), device.numbers(30))
+        assertTrue(device.ended())
+        waitUntil("the conversion has ended") {
+            Thread.getAllStackTraces().keys.none { it.name == "$RELAY_THREADS-convert" }
+        }
+    }
+
     /** Stopped before the start is done, as by a quick pause: the start gives no address. */
     @Test
     fun stoppingDuringAStartHolds() {

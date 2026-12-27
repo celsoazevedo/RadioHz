@@ -47,7 +47,7 @@ There is one Gradle module, `:app`. Its code is split into three packages:
 
 | Package | Holds | May import |
 |---|---|---|
-| `data` | Models, the HTTP client factory, the radio-browser client and the Icecast directory's list, the database, repositories, settings, validators, backup and cache clearing, the logo store (`data.image`) | Neither of the others |
+| `data` | Models, the HTTP client factory, the radio-browser client and the Icecast directory's list, the database, repositories, settings, validators, backup and cache clearing, the debug log (`DebugLog`), the logo store (`data.image`) | Neither of the others |
 | `playback` | The playback service, the player interface the UI uses, stream resolving, reconnecting, song information, sleep timer, alarms and their service, notifications, click reporting, Exit, and the recorder (`playback.recording`) | `data` |
 | `ui` | The frame and navigation, the theme (`ui.theme`), shared components (`ui.components`), formatters (`ui.format`), and one package per feature with its view models | `data` and `playback` |
 

@@ -144,6 +144,29 @@ class RelayStreamTest {
         assertEquals(listOf(12 * 1024L), next.map { it.number })
     }
 
+    /**
+     * Finished, as at the end of a saved recording: a connection is given what is held, without
+     * waiting for the cushion, and then its reading ends; nothing added after is taken.
+     */
+    @Test
+    fun aFinishedStreamGivesWhatIsLeftAndThenEnds() {
+        add(1..14)
+        val reader = stream.Reader()
+        var first: List<Int>? = null
+        val waiting = relayThread("test") { first = reader.numbers() }
+        waiting.runsUntilItWaits()
+        stream.finish()
+        waiting.join()
+        assertEquals((1..14).toList(), first)
+        add(15..15)
+        assertNull(reader.read())
+
+        // One that comes after gets the newest sound held, and then the end.
+        val late = stream.Reader()
+        assertEquals((1..14).toList(), late.numbers())
+        assertNull(late.read())
+    }
+
     @Test
     fun closingEndsAReaderThatWaits() {
         for (close in listOf<(RelayStream.Reader) -> Unit>({ it.close() }, { stream.close() })) {

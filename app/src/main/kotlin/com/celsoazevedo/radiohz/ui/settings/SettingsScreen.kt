@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.Transfer
+import com.celsoazevedo.radiohz.data.appVersionName
 import com.celsoazevedo.radiohz.data.model.CountryChoice
 import com.celsoazevedo.radiohz.data.model.KeepFor
 import com.celsoazevedo.radiohz.data.model.Settings
@@ -63,8 +64,9 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
  * page, and Delete recordings, asked first; Alarms, with its switch, and the Alarms tab switch and
  * Alarm defaults while it is on; Cast, with Play through this device, and the audio format and
  * bitrate it sends while it is on; App data, with Clear cache, which does not ask, and Export
- * backup and Import backup, which open their pages and show a backup transfer running. Language
- * opens its page; Start page and Keep history each open a window of their choices.
+ * backup and Import backup, which open their pages and show a backup transfer running; and About,
+ * under them all, with the app's version, which opens its page. Language opens its page; Start page
+ * and Keep history each open a window of their choices.
  */
 @Composable
 fun SettingsScreen(
@@ -79,6 +81,7 @@ fun SettingsScreen(
     // The app's languages, and the one chosen, which a new choice applies by creating the activity
     // again, so they are read once.
     val languages = remember(context) { Languages(context, locale) }
+    val version = remember(context) { appVersionName(context) }
     // The window of choices open, and Delete recordings' question, kept through a rotation.
     var choosing by rememberSaveable { mutableStateOf<SettingsChoice?>(null) }
     var deletingRecordings by rememberSaveable { mutableStateOf(false) }
@@ -342,6 +345,19 @@ fun SettingsScreen(
                         running = state.transfer?.takeIf { it.kind != Transfer.Kind.Export },
                         onClick = { navigator.navigate(Destination.ImportBackup) },
                     )
+                }
+            }
+
+            Group {
+                item {
+                    OptionRow(
+                        R.string.menu_about,
+                        stringResource(R.string.about_version, version),
+                        R.drawable.ic_info_i,
+                        changes = false,
+                    ) {
+                        navigator.navigate(Destination.About)
+                    }
                 }
             }
         }

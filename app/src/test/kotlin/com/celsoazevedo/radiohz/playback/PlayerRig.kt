@@ -187,7 +187,7 @@ internal class PlayerRig<R : Recorder>(
      * scheduled: when it has not, the player stays connecting for ever (`PlayerRigTest`).
      */
     val exo =
-        buildExoPlayer(context, recorder, connections, StationLoadControl()) {
+        buildExoPlayer(context, recorder, connections, StationLoadControl(), relay) {
             setClock(mediaClock)
             setStuckBufferingDetectionTimeoutMs(Int.MAX_VALUE)
             setStuckPlayingDetectionTimeoutMs(Int.MAX_VALUE)

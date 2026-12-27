@@ -1,5 +1,7 @@
 package com.celsoazevedo.radiohz.ui.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,33 +27,47 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.appVersionName
 import com.celsoazevedo.radiohz.ui.components.Group
 import com.celsoazevedo.radiohz.ui.components.ListRow
 import com.celsoazevedo.radiohz.ui.components.OpensInBrowser
+import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.SubPage
+import com.celsoazevedo.radiohz.ui.components.SwitchRow
 import com.celsoazevedo.radiohz.ui.components.TonalIcon
 import com.celsoazevedo.radiohz.ui.components.rememberWebPageOpener
+import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
+import java.time.LocalDate
 
 /**
  * About (docs/features/settings-and-menu.md, about): the app's icon, name and version at the top,
  * then three groups, each item with its icon: the source code, Report a problem, the project's
- * issue tracker, the privacy policy and the licence, which opens its text; under "Sources", the
- * directories the stations come from, Radio Browser and the Icecast directory, each by its address;
- * and under "More", the open-source licences of the libraries. The source code, the issue tracker,
- * the privacy policy and the directories open in the browser; nothing is downloaded. It shows only
- * what the app holds, so it has no view model.
+ * issue tracker, the debug log's switch and, while it is on, Save debug log, which opens the system
+ * file picker to save it, the privacy policy and the licence, which opens its text; under
+ * "Sources", the directories the stations come from, Radio Browser and the Icecast directory, each
+ * by its address; and under "More", the open-source licences of the libraries. The source code, the
+ * issue tracker, the privacy policy and the directories open in the browser; nothing is downloaded.
  */
 @Composable
-fun AboutScreen(navigator: Navigator) {
+fun AboutScreen(model: AboutViewModel, navigator: Navigator) {
+    val state by model.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val clock = LocalClock.current
     val version = remember(context) { appVersionName(context) }
     val openPage = rememberWebPageOpener()
     val open = stringResource(R.string.settings_open)
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(DEBUG_LOG_TYPE)) {
+            model.save(it?.toString())
+        }
+
+    SnackbarMessage(state.message?.let { stringResource(it) }, model::messageShown)
+
     SubPage(Destination.About, stringResource(R.string.menu_about), navigator::back) { padding ->
         Column(
             Modifier.fillMaxSize()
@@ -78,6 +95,27 @@ fun AboutScreen(navigator: Navigator) {
                         trailing = { OpensInBrowser() },
                         onClick = { openPage(ISSUES_ADDRESS) },
                         onClickLabel = open,
+                    )
+                }
+                item {
+                    SwitchRow(
+                        label = stringResource(R.string.about_debug_log),
+                        checked = state.debugLog,
+                        onCheckedChange = model::setDebugLog,
+                        description = stringResource(R.string.about_debug_log_detail),
+                        icon = R.drawable.ic_description,
+                    )
+                }
+                item(visible = state.debugLog) {
+                    ListRow(
+                        headline = stringResource(R.string.about_save_debug_log),
+                        leading = { TonalIcon(R.drawable.ic_upload) },
+                        onClick = {
+                            openPicker(model::noFilePicker) {
+                                picker.launch(debugLogFileName(LocalDate.now(clock)))
+                            }
+                        },
+                        onClickLabel = stringResource(R.string.about_save_action),
                     )
                 }
                 item {

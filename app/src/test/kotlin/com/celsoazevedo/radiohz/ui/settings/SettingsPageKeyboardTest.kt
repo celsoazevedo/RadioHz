@@ -228,6 +228,7 @@ class SettingsPageKeyboardTest {
                 "Clear cache",
                 "Export backup",
                 "Import backup",
+                "About",
             )
 
         /** Playback's controls, in the order they show from the top. */
