@@ -168,8 +168,7 @@ class PagesClearOfTheSidesTest {
         check("Help", bars)
         back()
 
-        menu("Settings")
-        open("About")
+        menu("About")
         check("About", bars)
         open("Open-source licences")
         compose.waitUntilAtLeastOneExists(hasText("Apache License 2.0"), WAIT)

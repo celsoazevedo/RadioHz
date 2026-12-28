@@ -67,6 +67,8 @@ data class Settings(
     val bufferBeforePlaying: BufferBeforePlaying = BufferBeforePlaying.Standard,
     /** How long the player tries to reconnect without sound before it stops with an error. */
     val keepTrying: KeepTrying = KeepTrying.TwoMinutes,
+    /** Whether the app casts to other devices; off, it neither offers it nor looks for any. */
+    val cast: Boolean = true,
     /**
      * Whether a station cast to another device plays through the phone, which converts it and sends
      * it on, instead of being fetched by the device itself.

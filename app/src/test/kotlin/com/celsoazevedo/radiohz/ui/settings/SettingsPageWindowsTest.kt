@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -15,6 +16,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.data.model.CastFormat
+import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.testing.PHONE_SYSTEM_BARS
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.SystemBars
@@ -35,13 +38,14 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * The Settings page and its questions, and Settings › Recording options and its windows, on the
- * windows where room runs short (docs/features/settings-and-menu.md, window sizes): beside the Now
- * playing pane, the narrowest window with the pane; a phone 320 dp wide, at 100% and 200% text; a
- * phone held sideways; and in the pseudo-locales, long accented text and right to left. In the
- * whole frame, with something playing, no text is cut off, no text in a window stops at a line
- * limit, no word is broken, and the page keeps clear of its header and the bars where it scrolls.
- * The page alone, in the room the frame gives it, also passes the accessibility checks.
+ * The Settings page and its questions, and Settings › Recording options and Settings › Cast options
+ * and their windows, on the windows where room runs short (docs/features/settings-and-menu.md,
+ * window sizes): beside the Now playing pane, the narrowest window with the pane; a phone 320 dp
+ * wide, at 100% and 200% text; a phone held sideways; and in the pseudo-locales, long accented text
+ * and right to left. In the whole frame, with something playing, no text is cut off, no text in a
+ * window stops at a line limit, no word is broken, and the page keeps clear of its header and the
+ * bars where it scrolls. The page alone, in the room the frame gives it, also passes the
+ * accessibility checks.
  */
 @RunWith(AndroidJUnit4::class)
 class SettingsPageWindowsTest {
@@ -56,6 +60,7 @@ class SettingsPageWindowsTest {
         compose.onNode(hasTestTag(FrameTags.PANE)).assertExists()
         checkThePageAndItsQuestions(scrolls = false)
         checkRecordingOptions(scrolls = false)
+        checkCastOptions()
     }
 
     @Test
@@ -65,6 +70,7 @@ class SettingsPageWindowsTest {
         checkThePageAndItsQuestions(scrolls = true)
         // Recording options fits this window whole: nothing on it scrolls.
         checkRecordingOptions(scrolls = false)
+        checkCastOptions()
     }
 
     @Test
@@ -73,6 +79,7 @@ class SettingsPageWindowsTest {
         showTheApp()
         checkThePageAndItsQuestions(scrolls = true)
         checkRecordingOptions(scrolls = true)
+        checkCastOptions()
     }
 
     /** Gesture navigation's bar stays at the bottom of a phone held sideways. */
@@ -82,6 +89,7 @@ class SettingsPageWindowsTest {
         showTheApp(SystemBars(statusBar = 24.dp, navigationBar = 24.dp))
         checkThePageAndItsQuestions(scrolls = true)
         checkRecordingOptions(scrolls = true)
+        checkCastOptions()
     }
 
     @Test
@@ -91,6 +99,7 @@ class SettingsPageWindowsTest {
         checkThePageAndItsQuestions(scrolls = true)
         // Recording options fits this window whole: nothing on it scrolls.
         checkRecordingOptions(scrolls = false)
+        checkCastOptions()
     }
 
     @Test
@@ -100,6 +109,7 @@ class SettingsPageWindowsTest {
         checkThePageAndItsQuestions(scrolls = true)
         // Recording options fits this window whole: nothing on it scrolls.
         checkRecordingOptions(scrolls = false)
+        checkCastOptions()
     }
 
     @Test
@@ -109,6 +119,7 @@ class SettingsPageWindowsTest {
         showTheApp()
         checkThePageAndItsQuestions(scrolls = false)
         checkRecordingOptions(scrolls = false)
+        checkCastOptions()
     }
 
     /** The page as wide as the frame leaves it beside the pane at 1,200 dp. */
@@ -151,6 +162,18 @@ class SettingsPageWindowsTest {
     @Test
     @Config(qualifiers = "ar-rXB-w360dp-h640dp-xxhdpi")
     fun recordingOptionsAloneRightToLeftIsAccessible() = checkRecordingOptionsAlone()
+
+    @Test
+    @Config(qualifiers = "en-rGB-w712dp-h800dp-xhdpi")
+    fun castOptionsAloneBesideThePaneIsAccessible() = checkCastOptionsAlone()
+
+    @Test
+    @Config(qualifiers = "en-rGB-w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun castOptionsAloneOnANarrowPhoneWithLargeTextIsAccessible() = checkCastOptionsAlone()
+
+    @Test
+    @Config(qualifiers = "ar-rXB-w360dp-h640dp-xxhdpi")
+    fun castOptionsAloneRightToLeftIsAccessible() = checkCastOptionsAlone()
 
     private var bars = PHONE_SYSTEM_BARS
 
@@ -214,6 +237,42 @@ class SettingsPageWindowsTest {
 
         if (problems.isNotEmpty()) throw AssertionError(problems.joinToString("\n"))
     }
+
+    private fun checkCastOptionsAlone() {
+        accessible = true
+        graph.settings.settings.value = castingThroughThisDevice
+        compose.showSettingsPage(graph, Destination.CastOptions)
+        checkCastOptionsAndItsWindows()
+    }
+
+    /** Opens Cast options from Settings, in the whole frame, and checks it and its windows. */
+    private fun checkCastOptions() {
+        compose.onNode(hasContentDescription(text(R.string.back))).performClick()
+        graph.settings.settings.value = castingThroughThisDevice
+        compose.waitForIdle()
+        item(R.string.settings_cast_options).performClick()
+        compose.waitForIdle()
+        compose.onNode(hasTestTag(Destination.CastOptions.toString())).assertExists()
+        checkCastOptionsAndItsWindows()
+    }
+
+    private fun checkCastOptionsAndItsWindows() {
+        check("Cast options", page = Destination.CastOptions)
+
+        item(R.string.cast_format).performClick()
+        check("the Audio format window")
+        cancel()
+
+        item(R.string.settings_bitrate).performClick()
+        check("the Bitrate window")
+        cancel()
+
+        if (problems.isNotEmpty()) throw AssertionError(problems.joinToString("\n"))
+    }
+
+    /** With every row of Cast options shown. */
+    private val castingThroughThisDevice =
+        Settings(castThroughPhone = true, castFormat = CastFormat.Opus)
 
     private fun text(@StringRes id: Int) = compose.activity.getString(id)
 

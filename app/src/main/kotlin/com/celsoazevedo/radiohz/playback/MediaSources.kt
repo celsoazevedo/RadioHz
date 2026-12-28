@@ -24,6 +24,7 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.ForwardingRenderer
 import androidx.media3.exoplayer.LoadControl
+import androidx.media3.exoplayer.PlayerMessage
 import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.RendererCapabilities
 import androidx.media3.exoplayer.RendererConfiguration
@@ -143,6 +144,35 @@ internal val ALARM_AUDIO: AudioAttributes =
         .setUsage(C.USAGE_ALARM)
         .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
         .build()
+
+/**
+ * Moves the sound to [audio], of another of Android's streams, in the audio session [sessionId],
+ * which must be new, with Media3's focus handling or not. A player that plays goes on.
+ *
+ * Android refuses an output of one stream in a session that still holds one of another, and Media3
+ * lets an output go only 20 ms and more after it has stopped it
+ * (`AudioTrackAudioOutput.releaseAudioTrackAsync`, Media3 1.11). So the stream and the session
+ * change together, in one message to the audio renderer: Media3's own two calls reach the playback
+ * thread one after the other, and in either order an output made between them has the new one of
+ * the two with the old one of the other. The calls still tell Media3 what plays, and the renderer,
+ * which has both by then, does nothing for them.
+ */
+@OptIn(UnstableApi::class)
+internal fun ExoPlayer.moveSoundTo(
+    audio: AudioAttributes,
+    handleAudioFocus: Boolean,
+    sessionId: Int,
+) {
+    // The first of the renderers buildExoPlayer gives.
+    val renderer = getRenderer(0)
+    val together = PlayerMessage.Target { _, _ ->
+        renderer.handleMessage(Renderer.MSG_SET_AUDIO_SESSION_ID, sessionId)
+        renderer.handleMessage(Renderer.MSG_SET_AUDIO_ATTRIBUTES, audio)
+    }
+    createMessage(together).send()
+    audioSessionId = sessionId
+    setAudioAttributes(audio, handleAudioFocus)
+}
 
 /**
  * Media3's own track selector, except that it lets the audio be offloaded beside song information

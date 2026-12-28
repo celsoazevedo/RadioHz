@@ -10,6 +10,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.test.utils.FakeClock
 import androidx.media3.test.utils.robolectric.RobolectricUtil
@@ -311,9 +312,11 @@ internal class PlayerRig<R : Recorder>(
             connections = connections,
             setStationInUse = { dataEvents += "inUse $it" },
             startService = { serviceStarts++ },
+            newAudioSession = { Util.generateAudioSessionId(context) },
             onExit = { screensClosed++ },
             scope = scope,
             cast = cast,
+            castOn = settings.settings.map { it.cast },
             relay = relay,
             castThroughPhone = settings.settings.map { it.castThroughPhone },
             castSound = settings.settings.map(::castSoundOf),

@@ -7,11 +7,13 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.net.Uri
 import android.provider.MediaStore
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Metadata
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.audio.AudioSink
 import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -248,6 +250,70 @@ class PlaybackDeviceTest {
     }
 
     /**
+     * Alarms: a station that plays goes on as its sound moves to the alarm stream and back, many
+     * times over. Each move makes one output, which Android accepts, and the player never leaves
+     * its playing state for it.
+     */
+    @Test
+    fun aStationPlaysOnAsItsSoundMovesToTheAlarmStreamAndBack() {
+        val outputs = CopyOnWriteArrayList<AudioSink.AudioTrackConfig>()
+        val problems = CopyOnWriteArrayList<String>()
+        val audio = context.getSystemService(AudioManager::class.java)
+        ToneServer(repeated(tone, 45), "audio/aac", "Tone - Test").use { long ->
+            build()
+            onMain {
+                exo.setMediaItem(StreamAddress(long.url.toHttpUrl(), hls = false).mediaItem())
+                exo.prepare()
+                exo.play()
+            }
+            waitFor("playing") { exo.isPlaying && usages(audio) == listOf(C.USAGE_MEDIA) }
+            onMain {
+                exo.addAnalyticsListener(
+                    object : AnalyticsListener {
+                        override fun onAudioTrackInitialized(
+                            eventTime: AnalyticsListener.EventTime,
+                            audioTrackConfig: AudioSink.AudioTrackConfig,
+                        ) {
+                            outputs += audioTrackConfig
+                        }
+
+                        override fun onAudioSinkError(
+                            eventTime: AnalyticsListener.EventTime,
+                            audioSinkError: Exception,
+                        ) {
+                            problems += "$audioSinkError"
+                        }
+
+                        override fun onIsPlayingChanged(
+                            eventTime: AnalyticsListener.EventTime,
+                            isPlaying: Boolean,
+                        ) {
+                            problems += "isPlaying: $isPlaying"
+                        }
+                    },
+                )
+            }
+
+            repeat(MOVES) { move ->
+                val toAlarm = move % 2 == 0
+                val stream = if (toAlarm) ALARM_AUDIO else MEDIA_AUDIO
+                onMain { exo.moveSoundTo(stream, !toAlarm, audio.generateAudioSessionId()) }
+                waitFor("the sound on ${stream.usage}, move $move") {
+                    usages(audio) == listOf(stream.usage)
+                }
+                Thread.sleep(200)
+            }
+        }
+
+        assertEquals(listOf<String>(), problems.toList())
+        assertEquals("One output for each move", MOVES, outputs.size)
+    }
+
+    /** What the sound now playing on the phone is for (`AudioAttributes.USAGE_...`). */
+    private fun usages(audio: AudioManager): List<Int> =
+        audio.activePlaybackConfigurations.map { it.audioAttributes.usage }
+
+    /**
      * Builds the player, with the app's screen open: from Android 15 an app gets audio focus only
      * while it is on screen or runs a foreground service, and the player plays only with focus.
      */
@@ -326,3 +392,6 @@ class PlaybackDeviceTest {
     private fun repeated(bytes: ByteArray, times: Int): ByteArray =
         ByteArray(bytes.size * times) { bytes[it % bytes.size] }
 }
+
+/** How many times the sound changes stream, there and back in turn. */
+private const val MOVES = 40

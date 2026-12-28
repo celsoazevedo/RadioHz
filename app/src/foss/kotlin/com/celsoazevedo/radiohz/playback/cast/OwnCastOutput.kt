@@ -1,7 +1,6 @@
 package com.celsoazevedo.radiohz.playback.cast
 
 import android.content.Context
-import com.celsoazevedo.radiohz.data.DebugLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -90,7 +89,7 @@ internal class OwnCastOutput(
         val endpoint = found.value.values.find { it.device.id == device.id } ?: return
         if (state.value.device?.id == device.id) return
         leaveQuietly()
-        DebugLog.add("chosen ${device.name}")
+        castLog("chosen ${device.name}")
         val next = Chosen(endpoint)
         chosen = next
         mutableState.value = CastState(device = device, address = endpoint.address)
@@ -117,7 +116,7 @@ internal class OwnCastOutput(
                 } finally {
                     leaving -= next
                 }
-            DebugLog.add("ended: $end")
+            castLog("ended: $end")
             // Left for another device, or for the phone: nothing of it shows any more.
             if (chosen !== next) return@launch
             next.shown?.cancel()

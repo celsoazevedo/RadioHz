@@ -65,11 +65,11 @@ class PageMoveTest {
     @Test
     fun aPageBroughtToTheTopMovesForward() {
         navigator.navigate(Destination.Settings)
-        navigator.navigate(Destination.AddStation)
+        navigator.navigate(Destination.About)
 
         assertEquals(PageMove.Forward, moveOf { navigator.navigate(Destination.Settings) })
         assertEquals(
-            listOf(Destination.Stations, Destination.AddStation, Destination.Settings),
+            listOf(Destination.Stations, Destination.About, Destination.Settings),
             backStack,
         )
     }

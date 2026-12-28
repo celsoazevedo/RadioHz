@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui.settings
 
+import android.content.Intent
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -21,6 +22,8 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.paging.testing.asSnapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.CastFormat
+import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.useKeyboard
@@ -31,13 +34,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
  * The Settings page with a keyboard (docs/quality.md, accessibility): Tab reaches the back button
  * and every item in the order they show, focus is visible, Enter opens what an item opens, and Tab
  * moves into a question, which Escape and Back close. Recording options too: Tab reaches its rows
- * in order, and Enter opens a row's window.
+ * in order, and Enter opens a row's window; Cast options and Playback the same; and About, where
+ * Enter switches the debug log and opens the file picker.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
@@ -56,11 +61,14 @@ class SettingsPageKeyboardTest {
 
     private fun item(text: String) = compose.onNode(hasClickAction() and hasText(text))
 
-    /** The label of the focused node that [matcher] also matches: its description or its text. */
+    /**
+     * The label of the focused node that [matcher] also matches: its text, or its description when
+     * it has none.
+     */
     private fun focused(matcher: SemanticsMatcher = isFocused()): String {
         val node = compose.onNode(isFocused() and matcher).fetchSemanticsNode()
-        return node.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
-            ?: node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
+        return node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
+            ?: node.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
             ?: error("The focused node has no label")
     }
 
@@ -100,6 +108,25 @@ class SettingsPageKeyboardTest {
     }
 
     @Test
+    fun onCastOptionsTabFollowsTheOrderOnScreenAndEnterOpensAWindow() {
+        graph.settings.settings.value =
+            Settings(castThroughPhone = true, castFormat = CastFormat.Opus)
+        show(Destination.CastOptions)
+
+        val reached =
+            listOf(focused()) +
+                CAST_OPTIONS.map {
+                    compose.onRoot().performKeyInput { pressKey(Key.Tab) }
+                    focused()
+                }
+        assertEquals(CAST_OPTIONS + CAST_OPTIONS.first(), reached)
+
+        item("Audio format").requestFocus()
+        item("Audio format").performKeyInput { pressKey(Key.Enter) }
+        compose.onNode(hasText("Audio format") and hasAnyAncestor(isDialog())).assertExists()
+    }
+
+    @Test
     fun onPlaybackTabFollowsTheOrderOnScreenAndEnterOpensAWindow() {
         show(Destination.Playback)
 
@@ -114,6 +141,31 @@ class SettingsPageKeyboardTest {
         item("Keep trying for").requestFocus()
         item("Keep trying for").performKeyInput { pressKey(Key.Enter) }
         compose.onNode(hasText("Until you stop it") and hasAnyAncestor(isDialog())).assertExists()
+    }
+
+    @Test
+    fun onAboutTabFollowsTheOrderOnScreenAndEnterExportsAndSwitchesTheDebugLogOff() {
+        graph.settings.debugLog.value = true
+        show(Destination.About)
+
+        val reached =
+            listOf(focused()) +
+                ABOUT.map {
+                    compose.onRoot().performKeyInput { pressKey(Key.Tab) }
+                    focused()
+                }
+        assertEquals(ABOUT + ABOUT.first(), reached)
+
+        item("Export debug log").requestFocus()
+        item("Export debug log").performKeyInput { pressKey(Key.Enter) }
+        assertEquals(
+            Intent.ACTION_CREATE_DOCUMENT,
+            shadowOf(compose.activity).nextStartedActivityForResult.intent.action,
+        )
+
+        item("Debug log").requestFocus()
+        item("Debug log").performKeyInput { pressKey(Key.Enter) }
+        item("Export debug log").assertDoesNotExist()
     }
 
     @Test
@@ -224,11 +276,29 @@ class SettingsPageKeyboardTest {
                 "Alarms",
                 "Alarms tab",
                 "Alarm defaults",
-                "Play through this device",
+                "Cast",
+                "Cast options",
                 "Clear cache",
                 "Export backup",
                 "Import backup",
-                "About",
+            )
+
+        /** Cast options' controls, all of them shown, in the order they show from the top. */
+        val CAST_OPTIONS = listOf("Back", "Play through this device", "Audio format", "Bitrate")
+
+        /** About's controls with the debug log on, in the order they show from the top. */
+        val ABOUT =
+            listOf(
+                "Back",
+                "Source code",
+                "Report a problem",
+                "Privacy policy",
+                "Licence",
+                "Debug log",
+                "Export debug log",
+                "Radio Browser",
+                "Icecast directory",
+                "Open-source licences",
             )
 
         /** Playback's controls, in the order they show from the top. */

@@ -65,13 +65,13 @@ internal fun failureOf(e: IOException): String =
     when (e) {
         is OfflineException -> "offline"
         is BadResponseException,
-        is RefusedRequestException -> e.message.orEmpty()
+        is RefusedRequestException -> e.message.orEmpty().replaceFirstChar { it.lowercaseChar() }
         else -> e.javaClass.simpleName
     }
 
 /**
  * The kind of [list], for the debug log: never a search's text or what it is of. Named here, as a
- * release build names no class as the code does.
+ * release build renames its class.
  */
 private fun kindOf(list: ListKey): String =
     when (list) {

@@ -26,6 +26,7 @@ import com.celsoazevedo.radiohz.playback.recording.StreamWriter
 import com.celsoazevedo.radiohz.playback.recording.adtsFrames
 import com.celsoazevedo.radiohz.playback.recording.recorded
 import com.celsoazevedo.radiohz.playback.repeated
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import java.io.IOException
 import java.net.ConnectException
 import java.net.InetAddress
@@ -55,6 +56,8 @@ import org.junit.runner.RunWith
 @OptIn(UnstableApi::class)
 @RunWith(AndroidJUnit4::class)
 class PhoneCastRelayTest {
+    @get:Rule val log = DebugLogLines(fromTheStart = true)
+
     @get:Rule
     val shadowCodecs: ShadowMediaCodecConfig =
         ShadowMediaCodecConfig.withAllDefaultSupportedCodecs()

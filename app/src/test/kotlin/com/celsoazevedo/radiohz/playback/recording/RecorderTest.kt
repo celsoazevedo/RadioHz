@@ -482,7 +482,7 @@ class RecorderTest {
                 "recording: started, ${station.name} (${station.id}), " +
                     "${MimeTypes.AUDIO_AAC} kept as Aac",
                 "recording: saving to Phone",
-                "recording: stopped, as asked",
+                "recording: stopped: as asked",
             ),
             log.lines("recording: "),
         )
@@ -502,7 +502,7 @@ class RecorderTest {
         rig.runUntilMessage(PlayerMessage.LowSpace)
         checkNotNull(rig.finished(row.id))
 
-        assertEquals("recording: stopped, low_space", log.lines("recording: ").last())
+        assertEquals("recording: stopped: low_space", log.lines("recording: ").last())
     }
 
     @Test

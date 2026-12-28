@@ -65,7 +65,7 @@ class NowPlayingViewModel(
     /** Playing on another device instead of the phone. */
     val cast = player.cast
 
-    /** Play through this device, which the Cast sheet shows, as Settings' Cast section does. */
+    /** Play through this device, which the Cast sheet shows, as Settings' Cast options do. */
     val castThroughPhone = CastThroughPhone(this, settings)
 
     /** Null until the player's state is first read. */

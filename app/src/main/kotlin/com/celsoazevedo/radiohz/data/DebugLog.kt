@@ -58,7 +58,7 @@ object DebugLog {
                 trimmedOf(file).delete()
             }
         }
-        if (on) add("debug log on, process ${Process.myPid()}")
+        if (on) add("debug log: on, process ${Process.myPid()}")
         // After its first line, so that what follows the switch comes after it.
         keeping.value = on
     }
@@ -153,6 +153,10 @@ object DebugLog {
 
 /** How the debug log writes a time: "2026-12-27 18:32:05.120", in the device's time zone. */
 internal val DEBUG_LOG_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
+
+/** How the debug log writes how many: "1 connection", "2 connections". */
+internal fun counted(count: Number, one: String, many: String): String =
+    if (count.toLong() == 1L) "1 $one" else "$count $many"
 
 /** The debug log's file, in the no-backup folder, which is neither backed up nor transferred. */
 internal fun debugLogFile(context: Context) = File(context.noBackupFilesDir, "debug_log.txt")

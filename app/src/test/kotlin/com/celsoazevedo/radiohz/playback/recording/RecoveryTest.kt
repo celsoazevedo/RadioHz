@@ -101,7 +101,7 @@ class RecoveryTest {
         recover()
 
         assertEquals(
-            listOf("recording: recording ${left.id}, left in progress, recovered"),
+            listOf("recording: recording ${left.id} recovered, was left in progress"),
             log.lines("recording: "),
         )
     }

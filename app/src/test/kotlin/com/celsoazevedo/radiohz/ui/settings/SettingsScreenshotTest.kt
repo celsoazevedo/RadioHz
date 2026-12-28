@@ -22,6 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.BackupType
 import com.celsoazevedo.radiohz.data.TransferOutcome
 import com.celsoazevedo.radiohz.data.export
+import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.IcecastStatus
 import com.celsoazevedo.radiohz.data.model.Mode
@@ -144,6 +145,15 @@ class SettingsScreenshotTest {
         show(Destination.Settings)
         compose.onNode(hasClickAction() and hasText("Import backup")).performScrollTo()
         capture("settings_alarms")
+    }
+
+    /** Cast off: Cast options is hidden. */
+    @Test
+    fun settingsCastOff() {
+        graph.settings.settings.value = Settings(cast = false)
+        show(Destination.Settings)
+        compose.onNode(hasClickAction() and hasText("Import backup")).performScrollTo()
+        capture("settings_cast_off")
     }
 
     /** An export under way: how far it has gone, over its progress indicator. */
@@ -435,6 +445,54 @@ class SettingsScreenshotTest {
         capture("alarm_defaults_200")
     }
 
+    /** Play through this device off, as at first: the page is its switch alone. */
+    @Test
+    fun castOptions() {
+        show(Destination.CastOptions)
+        capture("cast_options")
+    }
+
+    /** With every row it can show. */
+    @Test
+    fun castOptionsThroughThisDevice() {
+        showCastOptionsThroughThisDevice()
+        capture("cast_options_through_this_device")
+    }
+
+    @Test
+    fun castOptionsDark() {
+        showCastOptionsThroughThisDevice(SchemeStyle.Dark)
+        capture("cast_options_dark")
+    }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun castOptionsLargeText() {
+        showCastOptionsThroughThisDevice()
+        capture("cast_options_200")
+    }
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun castOptionsRightToLeft() {
+        showCastOptionsThroughThisDevice()
+        capture("cast_options_rtl")
+    }
+
+    /** Audio format's window: its note over the choices, each one's line under it. */
+    @Test
+    fun castOptionsAudioFormat() {
+        showCastOptionsThroughThisDevice()
+        compose.onNode(hasClickAction() and hasText("Audio format")).performClick()
+        captureScreen("cast_options_audio_format")
+    }
+
+    private fun showCastOptionsThroughThisDevice(style: SchemeStyle = SchemeStyle.Light) {
+        graph.settings.settings.value =
+            Settings(castThroughPhone = true, castFormat = CastFormat.Opus)
+        show(Destination.CastOptions, style)
+    }
+
     @Test
     fun keepRecordingsQuestion() {
         show(Destination.RecordingOptions)
@@ -572,12 +630,13 @@ class SettingsScreenshotTest {
     @Test
     @Config(qualifiers = "+ldrtl")
     fun aboutRightToLeft() {
+        graph.settings.debugLog.value = true
         show(Destination.About)
         capture("about_rtl")
     }
 
     /**
-     * At 200% on a small phone, the narrowest window, the header and every row show whole, Save
+     * At 200% on a small phone, the narrowest window, the header and every row show whole, Export
      * debug log among them, with the debug log on, and Radio Browser's address, one word, keeps its
      * icon and wraps after its hyphen. Tall enough for the whole page.
      */

@@ -15,7 +15,6 @@ import com.celsoazevedo.radiohz.data.model.KeepFor
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.StartPage
 import com.celsoazevedo.radiohz.playback.RadioPlayer
-import com.celsoazevedo.radiohz.ui.components.CastThroughPhone
 import com.celsoazevedo.radiohz.ui.components.launchWrite
 import com.celsoazevedo.radiohz.ui.components.stateForPage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,8 +63,8 @@ sealed interface SettingsMessage {
 }
 
 /**
- * The logic of the Settings page: the History, Recording, Alarms and Alarms tab switches, Keep
- * history and Start page, written at once, with what the Automatic start page gives by the
+ * The logic of the Settings page: the History, Recording, Alarms, Alarms tab and Cast switches,
+ * Keep history and Start page, written at once, with what the Automatic start page gives by the
  * [favourites]; what the [player] offers for recordings, which the Recording options item sums up
  * ([readRecordingOffers]); Delete recordings, which deletes every saved recording of [recordings]
  * through the [player], which owns the files and stops one that plays, keeping the recording in
@@ -83,9 +82,6 @@ class SettingsViewModel(
     private val recordings: RecordingRepository,
     private val player: RadioPlayer,
 ) : ViewModel() {
-    /** Play through this device and what it sends, in the Cast section. */
-    val throughPhone = CastThroughPhone(this, settings)
-
     private val message = MutableStateFlow<SettingsMessage?>(null)
 
     val state: StateFlow<SettingsState> =
@@ -135,6 +131,9 @@ class SettingsViewModel(
 
     /** The Alarms tab switch: the user's choice, which a first alarm then leaves as it is. */
     fun setAlarmsTab(on: Boolean) = change { it.copy(alarmsTab = on) }
+
+    /** The Cast switch: off, a device cast to is left (the player sees to it). */
+    fun setCast(on: Boolean) = change { it.copy(cast = on) }
 
     fun setStartPage(page: StartPage) = change { it.copy(startPage = page) }
 

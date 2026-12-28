@@ -155,6 +155,7 @@ The words the app uses, and what they mean. Use these and no others for the same
 | Snooze | To stop a ringing alarm for some minutes, after which it rings again; also how long that is | "Snoozed until 07:10" |
 | Snooze limit | How many times one ring can be snoozed: once, 3 or 5 times, or No limit | Not "maximum snoozes" |
 | Alarm defaults | The page of what a new alarm starts with: Snooze, Snooze limit, Volume rises over, Play for, Vibrate | Opened from Settings' Alarms group |
+| Cast options | The page of how a station is sent to the device cast to: Play through this device, Audio format, Bitrate | Opened from Settings' Cast group |
 | Alarm sound | The device's own alarm sound, which rings when the station cannot | "this device's alarm sound" |
 | Theme | One of the nine colour sets | The Appearance heading is "Colour" |
 | Wallpaper colours | The device's own colours, from its wallpaper, used instead of a theme (Android 12 and later) | A switch over the themes: "Use your device's colours instead" |

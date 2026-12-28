@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.playback.cast.dlna
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.playback.cast.CastLink
 import com.celsoazevedo.radiohz.playback.cast.CastPlayback
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -25,12 +26,15 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** The app's client of a media renderer against one on this computer, which misbehaves. */
 @RunWith(AndroidJUnit4::class)
 class RendererClientTest {
+    @get:Rule val log = DebugLogLines(fromTheStart = true)
+
     private val device = FakeRenderer()
     private val scope = CoroutineScope(Dispatchers.Default)
     private var client = client()
@@ -162,6 +166,7 @@ class RendererClientTest {
         assertEquals("Stop", device.heard.last())
         untilAsked("GetTransportInfo", 3)
         assertEquals(CastPlayback.Paused, client.state.value.playback)
+        assertTrue("DLNA: pause refused: error 701" in log.lines())
     }
 
     @Test
@@ -256,6 +261,8 @@ class RendererClientTest {
         start()
         untilPlayback(CastPlayback.Failed)
         assertFalse("Play" in device.heard)
+        val lines = log.lines("DLNA: stream refused: ")
+        assertTrue("$lines", lines.isNotEmpty())
     }
 
     @Test

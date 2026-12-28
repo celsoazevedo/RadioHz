@@ -9,7 +9,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.ComposeTestRule
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -431,19 +430,14 @@ class NavigationFlowTest {
     }
 
     /**
-     * Settings › About › Open-source licences › a licence's text: Back steps to the licences,
-     * About, Settings and Stations, then leaves the app. The licence is the first the app bundles a
-     * text of.
+     * About › Open-source licences › a licence's text: Back steps to the licences, About and
+     * Stations, then leaves the app. The licence is the first the app bundles a text of.
      */
     @Test
     fun backFromALicencesText() {
         app.openApp()
         compose.showsPage(Destination.Stations)
-        compose.chooseFromMenu(app, R.string.menu_settings)
-        compose.showsPage(Destination.Settings)
-        val about = hasText(app.string(R.string.menu_about)) and hasClickAction()
-        compose.waitForNode(about)
-        compose.onNode(about).performScrollTo().performClick()
+        compose.chooseFromMenu(app, R.string.menu_about)
         compose.showsPage(Destination.About)
         compose.tapWhenShown(hasText(app.string(R.string.licences_title)) and hasClickAction())
         compose.showsPage(Destination.Licences)
@@ -457,15 +451,13 @@ class NavigationFlowTest {
         app.systemBack()
         compose.showsPage(Destination.About)
         app.systemBack()
-        compose.showsPage(Destination.Settings)
-        app.systemBack()
         compose.showsStations(app)
         app.backLeavesTheApp()
     }
 
     /**
-     * The app menu's Settings and Help, from each tab's first page, keep that tab selected, and
-     * Back returns to its page (frame-and-navigation.md, what it shows).
+     * The app menu's Settings, Help and About, from each tab's first page, keep that tab selected,
+     * and Back returns to its page (frame-and-navigation.md, what it shows).
      */
     @Test
     fun theMenusPagesKeepTheirTabAndBackReturnsToIt() {
@@ -475,6 +467,7 @@ class NavigationFlowTest {
             listOf(
                 R.string.menu_settings to Destination.Settings,
                 R.string.menu_help to Destination.Help,
+                R.string.menu_about to Destination.About,
             )
         Features().tabs.forEach { tab ->
             compose.tapTab(app, tab.label)

@@ -40,6 +40,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
+import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.playback.CastSent
 import com.celsoazevedo.radiohz.playback.FakeRadioPlayer.Command
 import com.celsoazevedo.radiohz.playback.PlayerStatus
@@ -818,6 +819,31 @@ class CastSheetTest {
 
         compose.recreate(content)
 
+        assertOpen()
+    }
+
+    /**
+     * Cast switched off under the open sheet, as by a backup imported meanwhile: the sheet and the
+     * button go, the app stops looking for devices, and on again the sheet stays closed.
+     */
+    @Test
+    fun switchedOffUnderTheOpenSheetItCloses() {
+        showApp()
+        tapCast()
+        assertTrue(cast.searching)
+
+        graph.settings.settings.value = Settings(cast = false)
+        compose.waitForIdle()
+
+        assertClosed()
+        assertFalse(cast.searching)
+        compose.onNodeWithContentDescription("Cast").assertDoesNotExist()
+
+        graph.settings.settings.value = Settings()
+        compose.waitForIdle()
+
+        assertClosed()
+        tapCast()
         assertOpen()
     }
 

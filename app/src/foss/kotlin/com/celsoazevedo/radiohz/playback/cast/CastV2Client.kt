@@ -1,6 +1,5 @@
 package com.celsoazevedo.radiohz.playback.cast
 
-import com.celsoazevedo.radiohz.data.DebugLog
 import java.io.IOException
 import java.net.Socket
 import java.util.concurrent.atomic.AtomicInteger
@@ -233,7 +232,7 @@ internal class CastV2Client(
         while (true) {
             try {
                 val connection = connect()
-                DebugLog.add("connected")
+                castLog("connected")
                 try {
                     return Link(connection).follow {
                         everConnected = true
@@ -246,9 +245,9 @@ internal class CastV2Client(
                     connection.close()
                 }
             } catch (e: IOException) {
-                DebugLog.add("connection failed: $e")
+                castLog("connection failed: $e")
             } catch (e: NotCastDevice) {
-                DebugLog.add(
+                castLog(
                     "not a genuine Cast device: ${e.message}${e.cause?.let { " ($it)" }.orEmpty()}",
                 )
                 return if (leaveBy == null) CastEnd.CouldNotConnect else CastEnd.Left
@@ -385,7 +384,7 @@ internal class CastV2Client(
         /** The device's proof, which is still of use when it comes late. */
         private fun onProof(answer: ByteArray?) {
             val proof = authentication.check(answer)
-            DebugLog.add("the device's proof: $proof")
+            castLog("the device's proof: $proof")
             if (proof == CastProof.None) mustNotHaveProvedItself()
             mutableState.update { it.copy(verified = proof == CastProof.Genuine) }
             if (!begun) begin()
@@ -455,7 +454,7 @@ internal class CastV2Client(
             val late = loading
             when {
                 !begun -> {
-                    DebugLog.add("the device does not prove itself")
+                    castLog("the device does not prove itself")
                     mustNotHaveProvedItself()
                     mutableState.update { it.copy(verified = false) }
                     begin()
@@ -466,7 +465,7 @@ internal class CastV2Client(
                 else -> {
                     // Asking what it plays finds a stream that has started all the same, or the
                     // one before, neither of which is wanted now.
-                    DebugLog.add("load failed: no answer in time")
+                    castLog("load failed: no answer in time")
                     if (!late.unwanted) show(CastPlayback.Failed)
                     stopWhatWasLoaded()
                     askWhatPlays()
@@ -548,7 +547,7 @@ internal class CastV2Client(
                     return null
                 }
             val type = payload.text("type")
-            if (message.namespace != NS_HEARTBEAT) DebugLog.add("< ${said(type, payload)}")
+            if (message.namespace != NS_HEARTBEAT) castLog("received ${said(type, payload)}")
             when (message.namespace) {
                 NS_HEARTBEAT ->
                     if (type == "PING") {
@@ -585,7 +584,7 @@ internal class CastV2Client(
                         val apps = (status as? JsonObject)?.get("applications") as? JsonArray
                         val volume = (status as? JsonObject)?.get("volume") as? JsonObject
                         val level = (volume?.get("level") as? JsonPrimitive)?.floatOrNull
-                        listOf("volume $level") +
+                        listOf("volume ${level ?: "not known"}") +
                             apps.orEmpty().filterIsInstance<JsonObject>().map {
                                 when {
                                     it.text("appId") != DEFAULT_RECEIVER -> "another app"
@@ -597,7 +596,7 @@ internal class CastV2Client(
                     "MEDIA_STATUS" ->
                         (status as? JsonArray).orEmpty().filterIsInstance<JsonObject>().map {
                             val idle = it.text("idleReason")?.let { why -> " ${word(why)}" }
-                            "stream ${it.number("mediaSessionId")} " +
+                            "stream ${it.number("mediaSessionId") ?: "not known"} " +
                                 word(it.text("playerState")) +
                                 idle.orEmpty()
                         }
@@ -672,7 +671,7 @@ internal class CastV2Client(
             transport = address
             sessionId = player.text("sessionId")
             deadline = null
-            DebugLog.add("joined the player")
+            castLog("joined the player")
             send(address, NS_CONNECTION) { put("type", "CONNECT") }
             mutableState.update { it.copy(link = CastLink.Connected) }
             if (again && toLoad == null && (loading != null || mediaSessionId != null)) {
@@ -758,7 +757,7 @@ internal class CastV2Client(
 
         private fun onLoadRefused(why: String) {
             val refused = loading ?: return
-            DebugLog.add("load failed: $why")
+            castLog("load failed: $why")
             loading = null
             deadline = null
             if (refused.unwanted) return tell()
@@ -880,7 +879,7 @@ internal class CastV2Client(
             val message = buildJsonObject(build)
             // The session's ID is the device's own text.
             if (namespace != NS_HEARTBEAT) {
-                DebugLog.add("> ${JsonObject(message - "sessionId").toString().take(LOGGED)}")
+                castLog("sent ${JsonObject(message - "sessionId").toString().take(LOGGED)}")
             }
             send(CastMessage(SENDER, to, namespace, message.toString()))
         }

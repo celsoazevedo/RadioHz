@@ -113,7 +113,7 @@ internal class RelayConverter(
             }
         } catch (e: Exception) {
             // A codec that failed or stalled, or a frame it refused.
-            DebugLog.add("relay: conversion failed: ${e.javaClass.simpleName}")
+            DebugLog.add("relay: conversion failed: $e")
             writer?.release()
             writer = null
             if (++failures == MAX_FAILURES || stream.header != null) onFailed()
@@ -135,7 +135,7 @@ internal class RelayConverter(
                 pendingUs += writer.durationUs - before
             } catch (e: Exception) {
                 // What it held is lost; what was written before goes out.
-                DebugLog.add("relay: the end failed: ${e.javaClass.simpleName}")
+                DebugLog.add("relay: converting the rest failed: $e")
                 converted.reset()
             }
         }

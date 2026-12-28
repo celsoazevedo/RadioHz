@@ -197,7 +197,7 @@ Each field is read by a screen or a rule in the documents:
 | `stationuuid` | The station's key everywhere ([Station IDs](#station-ids)), and the address of its page on radio-browser, which the station's details open in the browser with View on Radio Browser ([features/player.md](features/player.md#station-details)) |
 | `name` | Every screen that shows a station; the favourites' Name sort |
 | `url`, `url_resolved` | Playing ([playback.md](playback.md#stream-addresses)). Both are kept: `url_resolved` can be empty or go stale |
-| `homepage` | Visit website ([features/player.md](features/player.md#actions)) |
+| `homepage` | Station details ([features/player.md](features/player.md#station-details)) |
 | `favicon` | The logo ([Logos](#logos)) |
 | `tags` | The tags line ([Untidy data](#untidy-data)) |
 | `countrycode`, `state` | The place ([Untidy data](#untidy-data)) |

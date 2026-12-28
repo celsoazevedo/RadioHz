@@ -225,8 +225,9 @@ internal class AlarmRinger(private val context: Context, private val listener: L
      * the debug log when the station's sound was tried.
      */
     private fun startPhone(why: String? = null) {
-        if (alarm == null || phone != null) return
-        why?.let { DebugLog.add("alarms: the phone's alarm sound rings: $it") }
+        val id = alarm?.id
+        if (id == null || phone != null) return
+        why?.let { DebugLog.add("alarms: alarm $id rings the phone's alarm sound: $it") }
         phone = PhoneSound(context)
         showVolume()
         listener.onSound(phone = true)

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- French (Canada): the text of Settings, Help and feedback, and About where usage in Quebec differs from France; the rest comes from values-fr. -->
 <resources>
+    <string name="settings_cast_note">Si cette option est désactivée, le bouton \"Diffuser\" est masqué.</string>
     <string name="settings_delete_recordings_title">Supprimer tous les enregistrements?</string>
     <string name="settings_keep_recordings_title">Supprimer les enregistrements plus anciens?</string>
     <!-- Quebec writes Web with a capital (OQLF). -->

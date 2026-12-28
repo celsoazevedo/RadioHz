@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.ui.settings
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.screenReaderStops
@@ -60,6 +61,7 @@ class SettingsTapLabelsTest {
         assertSays("Recording options", "Open")
         assertSays("Delete recordings", "Open")
         assertSays("Alarm defaults", "Open")
+        assertSays("Cast options", "Open")
     }
 
     @Test
@@ -118,11 +120,13 @@ class SettingsTapLabelsTest {
 
     @Test fun onSettings() = assertEveryRowSaysWhatATapDoes(Destination.Settings)
 
-    /** With the Cast section's audio format and bitrate shown. */
+    /** With the audio format and bitrate shown. */
     @Test
-    fun onSettingsCastingThroughThisDevice() {
-        graph.settings.settings.value = Settings(castThroughPhone = true)
-        assertEveryRowSaysWhatATapDoes(Destination.Settings)
+    fun onCastOptions() {
+        graph.settings.settings.value =
+            Settings(castThroughPhone = true, castFormat = CastFormat.Opus)
+        assertEveryRowSaysWhatATapDoes(Destination.CastOptions)
+        listOf("Audio format", "Bitrate").forEach { assertSays(it, "Open") }
     }
 
     @Test fun onAppearance() = assertEveryRowSaysWhatATapDoes(Destination.Appearance)

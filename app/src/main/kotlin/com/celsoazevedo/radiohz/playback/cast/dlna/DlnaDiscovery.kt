@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.playback.cast.dlna
 
-import com.celsoazevedo.radiohz.data.DebugLog
+import com.celsoazevedo.radiohz.playback.cast.dlnaLog
+import com.celsoazevedo.radiohz.playback.cast.forLog
 import java.io.IOException
 import java.net.InetAddress
 import java.net.SocketAddress
@@ -100,7 +101,7 @@ internal class DlnaDiscovery(
                 }
             } catch (e: IOException) {
                 // As without Android 17's permission; the next round tries again.
-                DebugLog.add("DLNA: search failed: $e")
+                dlnaLog("search failed: $e")
             }
         }
 
@@ -121,13 +122,13 @@ internal class DlnaDiscovery(
                 try {
                     turn.withPermit { client.renderer(location, address, timing.description) }
                 } catch (e: IOException) {
-                    DebugLog.add("DLNA: $location could not be read: $e")
+                    dlnaLog("$location could not be read: $e")
                     // An answer after this one may try again.
                     read.computeIfPresent(location) { _, times -> times - READING + 1 }
                     return
                 }
             val device = renderer.device
-            DebugLog.add("DLNA: device ${device.name} (${device.model}) at $location")
+            dlnaLog("found ${device.forLog()} at $location")
             mutableFound.update { it.with(RendererPlace(renderer, location, address)) }
         }
     }

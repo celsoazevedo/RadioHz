@@ -6,7 +6,6 @@ import android.os.Build
 import androidx.mediarouter.media.MediaRouteSelector
 import androidx.mediarouter.media.MediaRouter
 import androidx.mediarouter.media.MediaRouterParams
-import com.celsoazevedo.radiohz.data.DebugLog
 import com.google.android.gms.cast.Cast
 import com.google.android.gms.cast.CastDevice as GoogleCastDevice
 import com.google.android.gms.cast.CastMediaControlIntent
@@ -133,7 +132,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
         preparing = true
         CastContext.getSharedInstance(context, Dispatchers.IO.asExecutor())
             .addOnSuccessListener {
-                DebugLog.add("Google's Cast library is ready")
+                castLog("Google's Cast library is ready")
                 preparing = false
                 library = it
                 it.sessionManager.addSessionManagerListener(sessions, CastSession::class.java)
@@ -144,7 +143,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
                 showDevices()
             }
             .addOnFailureListener {
-                DebugLog.add("Google's Cast library is not available: $it")
+                castLog("Google's Cast library is not available: $it")
                 preparing = false
                 if (searching) mutableState.value = CastState(failure = CastFailure.NotAvailable)
             }
@@ -154,7 +153,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
         object : MediaRouter.Callback() {
             override fun onRouteAdded(router: MediaRouter, route: MediaRouter.RouteInfo) {
                 // Not its description, which may say what the device plays.
-                DebugLog.add("found ${route.name}")
+                castLog("found ${route.name}")
                 showDevices()
             }
 
@@ -164,7 +163,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
             }
 
             override fun onRouteRemoved(router: MediaRouter, route: MediaRouter.RouteInfo) {
-                DebugLog.add("gone ${route.name}")
+                castLog("gone ${route.name}")
                 showDevices()
             }
         }
@@ -219,7 +218,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
         searching = on
         followRoutes()
         if (!on) return
-        DebugLog.add("search started")
+        castLog("search started")
         prepare()
         showDevices()
     }
@@ -227,7 +226,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
     override fun choose(device: CastDevice) {
         val route = castRoutes().find { it.toCastDevice().id == device.id } ?: return
         if (state.value.device?.id == device.id) return
-        DebugLog.add("chosen ${device.name}")
+        castLog("chosen ${device.name}")
         // Left while out of reach and chosen again, its session is still there to come back.
         val again = leaving?.takeIf { it.device == device.id }?.session
         stopLeaving()
@@ -247,7 +246,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
         followRoutes()
         starting = scope.launch {
             delay(START_LIMIT)
-            DebugLog.add("no session started")
+            castLog("session did not start in time")
             finish(CastFailure.CouldNotConnect)
             leaveOnceStarted(device.id)
             router.unselect(MediaRouter.UNSELECT_REASON_STOPPED)
@@ -269,7 +268,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
                 over(session, error, started = false)
 
             override fun onSessionEnding(session: CastSession) {
-                DebugLog.add("session ending")
+                castLog("session ending")
             }
 
             override fun onSessionEnded(session: CastSession, error: Int) =
@@ -286,7 +285,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
                 over(session, error, started = true)
 
             override fun onSessionSuspended(session: CastSession, reason: Int) {
-                DebugLog.add("session suspended: $reason")
+                castLog("session suspended: code $reason")
                 if (session !== this@GoogleCastOutput.session) return
                 commands.suspended()
                 volume.suspended()
@@ -302,7 +301,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
         (one.castDevice ?: router.selectedRoute.device())?.deviceId
 
     private fun begin(next: CastSession, what: String) {
-        DebugLog.add("session $what")
+        castLog("session $what")
         if (next !== session) {
             stopLeaving()
             val waitedFor = session == null && state.value.device?.id == idOf(next)
@@ -324,13 +323,13 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
 
     private fun connected(next: CastSession, what: String) {
         if (isLeft(next)) {
-            DebugLog.add("session $what, and was left")
+            castLog("session $what, after the device was left")
             stopLeaving()
             if (library?.sessionManager?.currentCastSession === next) endSession()
             followRoutes()
             return
         }
-        if (next !== session) begin(next, what) else DebugLog.add("session $what")
+        if (next !== session) begin(next, what) else castLog("session $what")
         unfollow()
         next.addCastListener(volumeListener)
         mutableState.update { it.copy(link = CastLink.Connected) }
@@ -353,7 +352,8 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
 
     private fun over(one: CastSession, status: Int, started: Boolean) {
         val reason = library?.getCastReasonCodeForCastStatusCode(status) ?: 0
-        DebugLog.add("session over: $status, reason $reason, started $started")
+        val how = if (started) "session ended" else "session did not start"
+        castLog("$how: status $status, reason $reason")
         if (leaving?.session === one) stopLeaving()
         if (one !== session) return followRoutes()
         // Android's output menu moves casting from one device to another: the next one's session is
@@ -385,12 +385,12 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
     private val transfers =
         object : SessionTransferCallback() {
             override fun onTransferring(transferType: Int) {
-                DebugLog.add("moving: $transferType")
+                castLog("session moves, type $transferType")
                 if (transferType == TRANSFER_TYPE_FROM_REMOTE_TO_LOCAL) movingHere = true
             }
 
             override fun onTransferFailed(transferType: Int, reason: Int) {
-                DebugLog.add("moving failed: $transferType, $reason")
+                castLog("session move failed, type $transferType: code $reason")
                 movingHere = false
             }
         }
@@ -422,7 +422,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
     private fun leaveOnceStarted(device: String, session: CastSession? = null) {
         val limit = scope.launch {
             delay(LEAVE_LIMIT)
-            DebugLog.add("left without an answer")
+            castLog("device left: no answer in time")
             leaving = null
             if (state.value.device != null) return@launch
             endSession()
@@ -452,7 +452,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
         object : RemoteMediaClient.Callback() {
             override fun onStatusUpdated() {
                 followed?.mediaStatus?.let {
-                    DebugLog.add("media state ${it.playerState}, idle ${it.idleReason}")
+                    castLog(mediaStateForLog(it.playerState, it.idleReason))
                 }
                 commands.statusChanged()
             }
@@ -473,9 +473,9 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
         try {
             session?.volume = level.toDouble()
         } catch (e: IOException) {
-            DebugLog.add("volume not set: $e")
+            castLog("volume not set: $e")
         } catch (e: IllegalStateException) {
-            DebugLog.add("volume not set: $e")
+            castLog("volume not set: $e")
         }
     }
 
@@ -500,6 +500,33 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
     }
 }
 
+/**
+ * The player's [state], and why it is [idle], as the debug log writes them: in the names of
+ * Google's library, as the app's own client does, or as a number where there is none.
+ */
+internal fun mediaStateForLog(state: Int, idle: Int): String {
+    val stateName =
+        when (state) {
+            MediaStatus.PLAYER_STATE_UNKNOWN -> "UNKNOWN"
+            MediaStatus.PLAYER_STATE_IDLE -> "IDLE"
+            MediaStatus.PLAYER_STATE_PLAYING -> "PLAYING"
+            MediaStatus.PLAYER_STATE_PAUSED -> "PAUSED"
+            MediaStatus.PLAYER_STATE_BUFFERING -> "BUFFERING"
+            MediaStatus.PLAYER_STATE_LOADING -> "LOADING"
+            else -> "$state"
+        }
+    val idleName =
+        when (idle) {
+            MediaStatus.IDLE_REASON_NONE -> "NONE"
+            MediaStatus.IDLE_REASON_FINISHED -> "FINISHED"
+            MediaStatus.IDLE_REASON_CANCELED -> "CANCELED"
+            MediaStatus.IDLE_REASON_INTERRUPTED -> "INTERRUPTED"
+            MediaStatus.IDLE_REASON_ERROR -> "ERROR"
+            else -> "$idle"
+        }
+    return "media state $stateName, idle reason $idleName"
+}
+
 /** The player on the device, as Google's library has it on one connection. */
 private class GooglePlayer(private val client: RemoteMediaClient) : CastCommands.Player {
     override val status: CastCommands.Status?
@@ -522,7 +549,7 @@ private class GooglePlayer(private val client: RemoteMediaClient) : CastCommands
                 .setHlsSegmentFormat(media.hlsSegments?.castName())
                 .setMetadata(details)
                 .build()
-        DebugLog.add("load ${media.contentType} ${media.url}")
+        castLog("load ${media.contentType} ${media.url}")
         client
             .load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build())
             .then("load", answered)
@@ -541,7 +568,7 @@ private class GooglePlayer(private val client: RemoteMediaClient) : CastCommands
         what: String,
         answered: (CastCommands.Answer) -> Unit,
     ) = setResultCallback {
-        DebugLog.add("$what answered: ${it.status}")
+        castLog("$what answered: status ${it.status.statusCode}")
         answered(castAnswerOf(it.status.statusCode))
     }
 

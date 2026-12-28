@@ -141,28 +141,28 @@ class JsonBackupRepositoryTest {
         assertEquals(
             listOf(
                 "backup: Export started",
-                "backup: exporting [Favourites]",
+                "backup: Export holds Favourites",
                 "backup: # records written",
                 "backup: Export ended: Exported",
                 "backup: Read started",
                 "backup: Read ended",
                 "backup: Import started",
-                "backup: importing {...}",
-                "backup: Import ended: Import(result=Imported)",
+                "backup: Import takes ...",
+                "backup: Import ended: Imported",
                 "backup: Read started",
-                "backup: Read ended: Import(result=NotABackup)",
+                "backup: Read ended: NotABackup",
                 "backup: Export started",
-                "backup: exporting [Favourites, OwnStations, StationEdits, Alarms, History, " +
-                    "Tracks, Settings]",
+                "backup: Export holds Favourites, OwnStations, StationEdits, Alarms, History, " +
+                    "Tracks, Settings",
                 "backup: # records written",
                 "backup: Export failed: IOException",
             ),
-            lines.map { it.replace(Regex("""\{.+}"""), "{...}").replace(Regex("""\d+"""), "#") },
+            lines.map { it.replace(Regex("takes .+"), "takes ...").replace(Regex("""\d+"""), "#") },
         )
         val importing = lines[7]
         assertTrue(
             importing,
-            importing.matches(Regex("""backup: importing \{.*Favourites=\d+.*}""")),
+            importing.matches(Regex("""backup: Import takes Favourites \d+(, \w+ \d+)*""")),
         )
     }
 

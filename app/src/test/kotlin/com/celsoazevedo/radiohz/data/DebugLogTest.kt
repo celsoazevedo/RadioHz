@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.data
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import java.io.ByteArrayOutputStream
 import java.io.File
 import org.junit.After
@@ -31,6 +32,21 @@ class DebugLogTest {
     }
 
     @Test
+    fun oneIsSingularAndAnyOtherCountPlural() {
+        assertEquals("0 servers", counted(0, "server", "servers"))
+        assertEquals("1 server", counted(1, "server", "servers"))
+        assertEquals("2 entries", counted(2L, "entry", "entries"))
+    }
+
+    /** What the log's tests check of every line they collect. */
+    @Test
+    fun aLineWithoutItsAreaIsFound() {
+        val wrong = listOf("connected", "phone: connected", "relay sending", "dlna: found", "> {}")
+        val lines = wrong + DebugLogLines.AREAS.map { "$it: something" }
+        assertEquals(wrong, DebugLogLines.linesWithoutArea(lines))
+    }
+
+    @Test
     fun whileOffNothingIsKeptOrWritten() {
         DebugLog.add("player: Playing")
 
@@ -48,7 +64,7 @@ class DebugLogTest {
 
         val lines = kept()
         assertTrue(DebugLog.on.value)
-        assertTrue(lines[0], lines[0].matches(Regex("""$TIME debug log on, process \d+""")))
+        assertTrue(lines[0], lines[0].matches(Regex("""$TIME debug log: on, process \d+""")))
         assertTrue(lines[1], lines[1].matches(Regex("""$TIME player: Connecting""")))
         assertTrue(lines[2], lines[2].matches(Regex("""$TIME player: Playing""")))
         assertEquals(lines.dropLast(1).joinToString("\n") + "\n", file.readText())
@@ -105,19 +121,19 @@ class DebugLogTest {
         file.writeText("2026-12-27 10:00:00.000 before the restart\n")
 
         DebugLog.resume(file)
-        DebugLog.add("alarms: ringing alarm 1")
+        DebugLog.add("alarms: alarm 1 rings")
 
         val lines = kept()
         assertTrue(DebugLog.on.value)
         assertEquals("2026-12-27 10:00:00.000 before the restart", lines[0])
-        assertTrue(lines[1], lines[1].matches(Regex("""$TIME debug log on, process \d+""")))
-        assertTrue(lines[2], lines[2].endsWith(" alarms: ringing alarm 1"))
+        assertTrue(lines[1], lines[1].matches(Regex("""$TIME debug log: on, process \d+""")))
+        assertTrue(lines[2], lines[2].endsWith(" alarms: alarm 1 rings"))
     }
 
     @Test
     fun resumeWithoutTheFileStaysOff() {
         DebugLog.resume(file)
-        DebugLog.add("alarms: ringing alarm 1")
+        DebugLog.add("alarms: alarm 1 rings")
 
         assertFalse(DebugLog.on.value)
         assertEquals(listOf(""), kept())
@@ -135,7 +151,7 @@ class DebugLogTest {
         assertTrue(file.length() <= DebugLog.CAP)
         assertTrue(file.length() > DebugLog.CAP / 4)
         assertTrue(lines.first(), lines.first().matches(Regex("""$TIME \d+ x+""")))
-        assertFalse(lines.any { it.contains(" debug log on") })
+        assertFalse(lines.any { it.contains(" debug log: on") })
         assertTrue(lines.last(), lines.last().matches(Regex("""$TIME 149 x+""")))
     }
 

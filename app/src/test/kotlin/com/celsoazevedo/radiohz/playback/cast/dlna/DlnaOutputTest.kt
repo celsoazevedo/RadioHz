@@ -6,6 +6,7 @@ import com.celsoazevedo.radiohz.playback.cast.CastFailure
 import com.celsoazevedo.radiohz.playback.cast.CastLink
 import com.celsoazevedo.radiohz.playback.cast.CastPlayback
 import com.celsoazevedo.radiohz.playback.cast.CastState
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import java.net.InetAddress
 import java.util.concurrent.Executors
 import kotlin.time.Duration.Companion.milliseconds
@@ -23,12 +24,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** Finding renderers and playing on them, from the search to the end, on this computer alone. */
 @RunWith(AndroidJUnit4::class)
 class DlnaOutputTest {
+    @get:Rule val log = DebugLogLines(fromTheStart = true)
+
     private val television = FakeRenderer("uuid:television").apply { name = "Television" }
     private val speaker = FakeRenderer("uuid:speaker").apply { name = "Speaker" }
     @Volatile private var answers = emptyList<String>()

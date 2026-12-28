@@ -88,6 +88,7 @@ import com.celsoazevedo.radiohz.ui.components.offersPause
 import com.celsoazevedo.radiohz.ui.components.startOtherApp
 import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.format.separator
+import com.celsoazevedo.radiohz.ui.navigation.LocalFeatures
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
@@ -146,9 +147,13 @@ internal fun rememberCastSheet(cast: CastOutput): CastSheetState {
     }
 }
 
-/** The Cast button, which opens [sheet]; while casting it says, and names, the device. */
+/**
+ * The Cast button, which opens [sheet]; while casting it says, and names, the device. Not there
+ * while Cast is off in Settings.
+ */
 @Composable
 internal fun CastButton(sheet: CastSheetState) {
+    if (!LocalFeatures.current.cast) return
     val casting by sheet.cast.state.collectAsStateWithLifecycle()
     val device = casting.device
     IconButton(onClick = sheet::tapped, shapes = IconButtonDefaults.shapes()) {
@@ -165,12 +170,14 @@ internal fun CastButton(sheet: CastSheetState) {
 
 /**
  * The chip on Now playing that names the device while the station plays on it, and opens [sheet];
- * gone, with its room, while the phone itself plays.
+ * gone, with its room, while the phone itself plays, as it does whenever Cast is off in Settings: a
+ * device chosen elsewhere is then left at once.
  */
 @Composable
 internal fun CastChip(sheet: CastSheetState) {
     val casting by sheet.cast.state.collectAsStateWithLifecycle()
-    ShownWhileKnown(casting.device?.name) { name ->
+    val cast = LocalFeatures.current.cast
+    ShownWhileKnown(casting.device?.name?.takeIf { cast }) { name ->
         val label = stringResource(R.string.cast_button_on, isolated(name))
         // The room of a touch target, which its container is lower than.
         Box(Modifier.padding(top = 8.dp)) {
@@ -211,6 +218,11 @@ internal fun CastSheetWhenOpen(
 ) {
     CastThroughPhoneMessage(model.castThroughPhone)
     if (!sheet.open) return
+    if (!LocalFeatures.current.cast) {
+        // Switched off under the open sheet, by a backup imported meanwhile: it closes for good.
+        SideEffect { sheet.open = false }
+        return
+    }
     val casting by sheet.cast.state.collectAsStateWithLifecycle()
     // Nothing shows before the settings are read, so that no switch moves as they arrive.
     val throughPhone = model.castThroughPhone.on.collectAsStateWithLifecycle().value ?: return

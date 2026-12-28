@@ -33,6 +33,8 @@
     <string name="settings_alarms_tab_note">Коли вимкнено, відкривайте \"Будильники\" з меню.</string>
     <string name="settings_alarm_defaults">Налаштування нових будильників</string>
     <string name="settings_alarm_defaults_summary">Що задано в новому будильнику</string>
+    <string name="settings_cast_note">Якщо вимкнено, кнопку \"Транслювати\" приховано.</string>
+    <string name="settings_cast_options">Параметри трансляції</string>
     <string name="settings_start_page_automatic">Автоматично · %1$s</string>
     <string name="start_page_automatic">Автоматично</string>
     <string name="start_page_automatic_detail">\"Обране\", якщо в ньому щось є, інакше \"Станції\"</string>
@@ -198,9 +200,10 @@
 
     <string name="about_report_problem">Повідомити про проблему</string>
     <string name="about_report_problem_detail">Через Issues на GitHub</string>
+    <string name="about_debug">Налагодження</string>
     <string name="about_debug_log">Журнал налагодження</string>
-    <string name="about_debug_log_detail">Веде журнал дій застосунку лише на цьому пристрої, щоб допомогти знайти проблему. Після вимкнення журнал видаляється.</string>
-    <string name="about_save_debug_log">Зберегти журнал налагодження</string>
+    <string name="about_debug_log_detail">Веде журнал дій застосунку лише на цьому пристрої. Після вимкнення журнал видаляється.</string>
+    <string name="about_export_debug_log">Експортувати журнал налагодження</string>
     <string name="about_save_action">Зберегти</string>
     <string name="about_debug_log_saved">Журнал налагодження збережено</string>
     <string name="about_debug_log_not_saved">Не вдалося зберегти журнал налагодження. Повторіть спробу.</string>

@@ -1,9 +1,9 @@
 package com.celsoazevedo.radiohz.playback.cast.dlna
 
-import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.playback.cast.CastLink
 import com.celsoazevedo.radiohz.playback.cast.CastMedia
 import com.celsoazevedo.radiohz.playback.cast.CastPlayback
+import com.celsoazevedo.radiohz.playback.cast.dlnaLog
 import java.io.IOException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -227,7 +227,7 @@ internal class RendererClient(
                     wait = timing.firstWait
                     restAfterStep()
                 } catch (e: IOException) {
-                    DebugLog.add("no answer: $e")
+                    dlnaLog("no answer: $e")
                     val limit = if (everReached) timing.giveUp else timing.connect
                     if (leaving != null && leaving.isOver(timing.leave)) return DlnaEnd.Left
                     if (leaving == null && answered.isOver(limit)) {
@@ -252,7 +252,7 @@ internal class RendererClient(
     private suspend fun connect(): RendererControl {
         val device = reach()
         device.status()
-        DebugLog.add("reached")
+        dlnaLog("connected")
         control = device
         volumeAsked = null
         mutableState.update { it.copy(link = CastLink.Connected) }
@@ -289,7 +289,7 @@ internal class RendererClient(
                 if (failing != now.number) failures = 0
                 failing = now.number
                 if (++failures < MOST_FAILURES) throw e
-                DebugLog.add("given up: $e")
+                dlnaLog("order given up: $e")
                 if (now.order is Order.Play) failed(device, now)
             }
             ordered = now.number
@@ -312,7 +312,7 @@ internal class RendererClient(
                 quietSince = mark()
                 // Many devices cannot pause what has no end: they stop, and it is loaded again.
                 val pausable = ours.playing != null && ours.moving == null && !ours.over
-                if (!pausable || !accepts { device.pause() }) quiet(device)
+                if (!pausable || !accepts("pause") { device.pause() }) quiet(device)
             }
             Order.Stop -> {
                 val ours = given ?: return
@@ -333,19 +333,22 @@ internal class RendererClient(
 
     /** Stops the device; one that refuses has nothing to stop, or [look] tells it again. */
     private suspend fun quiet(device: RendererControl) {
-        accepts { device.stop() }
+        accepts("stop") { device.stop() }
     }
 
-    /** Whether the device does not refuse [act]; one that gives no answer in time may do it yet. */
-    private suspend fun accepts(act: suspend () -> Unit): Boolean =
+    /**
+     * Whether the device does not refuse [act], the [order] as the debug log names it; one that
+     * gives no answer in time may do it yet.
+     */
+    private suspend fun accepts(order: String, act: suspend () -> Unit): Boolean =
         try {
             act()
             true
         } catch (e: RefusedException) {
-            DebugLog.add("refused: ${e.error}")
+            dlnaLog("$order refused: ${errorForLog(e.error)}")
             false
         } catch (_: NoAnswerException) {
-            DebugLog.add("no answer in time")
+            dlnaLog("$order sent: no answer in time")
             true
         }
 
@@ -363,14 +366,14 @@ internal class RendererClient(
             if (wanted.value.supersedes(now)) return
             val ours = Given(offer.url)
             given = ours
-            DebugLog.add("offered ${offer.url}")
-            when (settled(now, stopFirst = device) { device.setAddress(offer) }) {
+            dlnaLog("offered ${offer.url}")
+            when (settled(now, "stream", stopFirst = device) { device.setAddress(offer) }) {
                 Taken.No -> continue
                 Taken.NotReady -> break
                 Taken.Superseded -> return
                 Taken.Yes -> Unit
             }
-            when (settled(now, playsAlready = device) { device.play() }) {
+            when (settled(now, "play", playsAlready = device) { device.play() }) {
                 Taken.No -> continue
                 Taken.NotReady -> break
                 Taken.Superseded -> return
@@ -390,7 +393,7 @@ internal class RendererClient(
                 mutableState.update { it.copy(listsPcmNotAac = listsPcmNotAac(read)) }
             }
         } catch (e: IOException) {
-            DebugLog.add("no list of formats: $e")
+            dlnaLog("no list of formats: $e")
             emptyList()
         }
 
@@ -418,13 +421,14 @@ internal class RendererClient(
     }
 
     /**
-     * Gives an order, again after each of the settling waits while the device says that it is not
-     * ready for it: right after a new address many are not. Before giving it again, [stopFirst] is
-     * stopped, which some need, and [playsAlready] is asked whether it plays by itself, as some do
-     * once they have an address, and then refuse to be told.
+     * Gives an order, [what] in the debug log, again after each of the settling waits while the
+     * device says that it is not ready for it: right after a new address many are not. Before
+     * giving it again, [stopFirst] is stopped, which some need, and [playsAlready] is asked whether
+     * it plays by itself, as some do once they have an address, and then refuse to be told.
      */
     private suspend fun settled(
         now: Wanted,
+        what: String,
         stopFirst: RendererControl? = null,
         playsAlready: RendererControl? = null,
         order: suspend () -> Unit,
@@ -440,7 +444,7 @@ internal class RendererClient(
                 } catch (e: RefusedException) {
                     e.error
                 }
-            DebugLog.add("refused: $refusal")
+            dlnaLog("$what refused: ${errorForLog(refusal)}")
             if (refusal !in NOT_READY) return Taken.No
             val does = playsAlready?.status()?.transport
             if (does == Transport.Playing || does == Transport.Moving) return Taken.Yes
@@ -462,7 +466,7 @@ internal class RendererClient(
         try {
             quiet(device)
         } catch (e: IOException) {
-            DebugLog.add("not stopped: $e")
+            dlnaLog("stop failed: $e")
         }
     }
 
@@ -472,7 +476,7 @@ internal class RendererClient(
         val ours = given ?: return true
         val does = status.transport
         if (does != ours.last || addressAsked.isOver(timing.seldom)) {
-            DebugLog.add("does $does${if (status.error) ", with an error" else ""}")
+            dlnaLog("device is $does${if (status.error) ", with an error" else ""}")
             if (takenOver(device, ours, does)) return false
         }
         if (does.isStopped && ours.last?.isStopped != true) ours.beforeStop = ours.last
@@ -505,7 +509,7 @@ internal class RendererClient(
                 ours.begun = true
                 val since = ours.moving ?: mark().also { ours.moving = it }
                 if (!since.isOver(timing.load)) return show(now, CastPlayback.Loading)
-                DebugLog.add("never played")
+                dlnaLog("loading for too long")
                 if (ours.playing == null) return failed(device, now)
                 quiet(device)
                 ours.over = true
@@ -519,7 +523,7 @@ internal class RendererClient(
                     if (!ours.toldAgain) {
                         ours.toldAgain = true
                         ours.told = mark()
-                        accepts { device.play() }
+                        accepts("play") { device.play() }
                         return
                     }
                 }
@@ -591,7 +595,7 @@ internal class RendererClient(
             try {
                 device.address().replace("&amp;", "&")
             } catch (e: IOException) {
-                DebugLog.add("no address: $e")
+                dlnaLog("address not read: $e")
                 ours.held = false
                 return false
             }
@@ -605,7 +609,7 @@ internal class RendererClient(
                 false
             }
             else -> {
-                DebugLog.add("taken over")
+                dlnaLog("taken over")
                 true
             }
         }
@@ -623,7 +627,7 @@ internal class RendererClient(
 
     private suspend fun sendVolume(device: RendererControl, now: Wanted) {
         try {
-            accepts { device.setVolume(now.volume, before = volumeHeard) }
+            accepts("volume") { device.setVolume(now.volume, before = volumeHeard) }
         } catch (e: IOException) {
             // As for an order: a device that breaks off at it each time cannot do it.
             if (++volumeFailures < MOST_FAILURES) throw e

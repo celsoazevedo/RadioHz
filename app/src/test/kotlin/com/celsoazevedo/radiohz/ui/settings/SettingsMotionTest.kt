@@ -40,6 +40,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.SettingsRepository
 import com.celsoazevedo.radiohz.data.TransferOutcome
 import com.celsoazevedo.radiohz.data.export
+import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.CountryChoice
 import com.celsoazevedo.radiohz.data.model.IcecastStatus
@@ -83,12 +84,13 @@ import org.robolectric.annotation.Config
  * changing in its row (also to one of another height at large text), the cache's size after Clear
  * cache, a backup export or import starting and ending, the questions, and Delete history leaving
  * no saved recording; on Recording options, its rows arriving, a value changing in place, Continue
- * after a pause switched, and Bitrate going and coming with FLAC; on Appearance, in the whole app,
- * a theme, a mode, Pure black and the wallpaper colours applying; on Country, a choice, the search
- * narrowing the list, "No country has that name" and the list replacing one another, and
- * Automatic's country changing; and the licences' and a licence's text's states.
- * [SettingsMotionTest] checks each with the motion check; [SettingsMotionWithoutAnimationsTest]
- * checks that each is instant with animations removed.
+ * after a pause switched, and Bitrate going and coming with FLAC; on Cast options, its rows coming
+ * and going with Play through this device; on About, Export debug log coming and going with Debug
+ * log; on Appearance, in the whole app, a theme, a mode, Pure black and the wallpaper colours
+ * applying; on Country, a choice, the search narrowing the list, "No country has that name" and the
+ * list replacing one another, and Automatic's country changing; and the licences' and a licence's
+ * text's states. [SettingsMotionTest] checks each with the motion check;
+ * [SettingsMotionWithoutAnimationsTest] checks that each is instant with animations removed.
  *
  * Each change is made by the test: the fakes answer on the main thread, and files are read on a
  * dispatcher the test runs, so a change lands on the first frames after the test makes it, never by
@@ -236,7 +238,7 @@ abstract class SettingsWalks {
     /**
      * History switched off and on: Keep history closes its room under the switch and opens it
      * again, the rows below moving with its edge; the switch moves as Material's does. Recording's
-     * switch does the same with Recording options.
+     * switch does the same with Recording options, and Cast's with Cast options.
      */
     @Test
     fun aSwitchClosesAndOpensTheRowUnderIt() {
@@ -257,6 +259,15 @@ abstract class SettingsWalks {
         }
         walk("Recording on", MotionRule(SWITCHED_ROW_MILLIS, mayMove = belowRecording)) {
             item("Recording").tap()
+        }
+
+        item("Cast").performScrollTo()
+        val belowCast = switch or below(item("Cast"))
+        walk("Cast off", MotionRule(SWITCHED_ROW_MILLIS, mayMove = belowCast)) {
+            item("Cast").tap()
+        }
+        walk("Cast on", MotionRule(SWITCHED_ROW_MILLIS, mayMove = belowCast)) {
+            item("Cast").tap()
         }
     }
 
@@ -436,6 +447,42 @@ abstract class SettingsWalks {
         item("Converted format").tap()
         compose.waitForIdle()
         walk("Opus", MotionRule(ROWS_OPEN_MILLIS, mayMove = belowFormat)) { item("Opus").tap() }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Cast options.
+    // ---------------------------------------------------------------------------------------
+
+    /** Audio format and Bitrate open their room under the switch, and close it again. */
+    @Test
+    fun whatIsSentComesAndGoesWithPlayThroughThisDevice() {
+        update { it.copy(castFormat = CastFormat.Opus) }
+        compose.showSettingsPage(graph, Destination.CastOptions)
+        compose.waitForIdle()
+        val moving = switch or below(item("Play through this device"))
+
+        walk("On", MotionRule(SWITCHED_ROW_MILLIS, mayMove = moving)) {
+            item("Play through this device").tap()
+        }
+        walk("Off", MotionRule(SWITCHED_ROW_MILLIS, mayMove = moving)) {
+            item("Play through this device").tap()
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // About.
+    // ---------------------------------------------------------------------------------------
+
+    /** Export debug log opens its room under the switch, and closes it again. */
+    @Test
+    fun exportDebugLogComesAndGoesWithDebugLog() {
+        compose.showSettingsPage(graph, Destination.About)
+        item("Debug log").performScrollTo()
+        compose.waitForIdle()
+        val moving = switch or below(item("Debug log"))
+
+        walk("On", MotionRule(SWITCHED_ROW_MILLIS, mayMove = moving)) { item("Debug log").tap() }
+        walk("Off", MotionRule(SWITCHED_ROW_MILLIS, mayMove = moving)) { item("Debug log").tap() }
     }
 
     // ---------------------------------------------------------------------------------------

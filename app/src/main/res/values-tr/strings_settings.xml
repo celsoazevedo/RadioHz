@@ -33,6 +33,8 @@
     <string name="settings_alarms_tab_note">Kapalıyken \"Alarmlar\" öğesini menüden açın.</string>
     <string name="settings_alarm_defaults">Alarm varsayılanları</string>
     <string name="settings_alarm_defaults_summary">Yeni alarmların başlangıç ayarları</string>
+    <string name="settings_cast_note">Kapalıyken \"Yayınla\" düğmesi gizlenir.</string>
+    <string name="settings_cast_options">Yayınlama seçenekleri</string>
     <string name="settings_start_page_automatic">Otomatik · %1$s</string>
     <string name="start_page_automatic">Otomatik</string>
     <string name="start_page_automatic_detail">Favoriniz varsa \"Favoriler\", yoksa \"İstasyonlar\"</string>
@@ -194,9 +196,10 @@
 
     <string name="about_report_problem">Sorun bildir</string>
     <string name="about_report_problem_detail">GitHub Issues üzerinden</string>
+    <string name="about_debug">Hata ayıklama</string>
     <string name="about_debug_log">Hata ayıklama günlüğü</string>
-    <string name="about_debug_log_detail">Bir sorunu bulmaya yardımcı olmak için uygulamanın yaptıklarını yalnızca bu cihazda kaydeder. Kapatıldığında günlük silinir.</string>
-    <string name="about_save_debug_log">Hata ayıklama günlüğünü kaydet</string>
+    <string name="about_debug_log_detail">Uygulamanın yaptıklarını yalnızca bu cihazda kaydeder. Kapatıldığında günlük silinir.</string>
+    <string name="about_export_debug_log">Hata ayıklama günlüğünü dışa aktar</string>
     <string name="about_save_action">Kaydet</string>
     <string name="about_debug_log_saved">Hata ayıklama günlüğü kaydedildi</string>
     <string name="about_debug_log_not_saved">Hata ayıklama günlüğü kaydedilemedi. Lütfen yeniden deneyin.</string>

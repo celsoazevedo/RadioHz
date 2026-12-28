@@ -193,7 +193,10 @@ class HostileStreamsDeviceTest {
                 Broken("damaged FLAC", damagedFlac(fixture("flac.flac")), "audio/flac", 40_000),
             )
         app.openApp()
-        runBlocking { app.player.convertedFormats() }
+        // The player is built on the main thread, as the app builds it: Google's Cast library
+        // refuses any other.
+        val player = app.onMain { app.player }
+        runBlocking { player.convertedFormats() }
         cases.forEachIndexed { i, case ->
             val station = station(i + 1) { liveStream(it, case.bytes, case.rate, case.type) }
             val before = recordings().size

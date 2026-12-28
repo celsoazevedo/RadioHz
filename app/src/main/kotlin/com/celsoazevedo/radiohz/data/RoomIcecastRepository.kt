@@ -145,7 +145,7 @@ internal class RoomIcecastRepository(
                             ) {
                                 store()
                             }
-                            .also { DebugLog.add("icecast: $trigger update: $it") }
+                            .also { DebugLog.add("icecast: update ended, $trigger: $it") }
                     }
                     .also { update = it }
         }
@@ -163,7 +163,7 @@ internal class RoomIcecastRepository(
                 DebugLog.add("icecast: download failed: ${failureOf(e)}")
                 throw e
             }
-        DebugLog.add("icecast: list downloaded, ${entries.size} entries")
+        DebugLog.add("icecast: list downloaded, ${counted(entries.size, "entry", "entries")}")
         if (entries.isEmpty()) throw BadResponseException("No entries")
         database.withTransaction {
             dao.deleteEntries()

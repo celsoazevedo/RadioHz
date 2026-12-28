@@ -24,14 +24,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.Transfer
-import com.celsoazevedo.radiohz.data.appVersionName
 import com.celsoazevedo.radiohz.data.model.CountryChoice
 import com.celsoazevedo.radiohz.data.model.KeepFor
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.StartPage
-import com.celsoazevedo.radiohz.playback.cast.castSoundOf
 import com.celsoazevedo.radiohz.ui.appLanguageName
-import com.celsoazevedo.radiohz.ui.components.CastThroughPhoneMessage
 import com.celsoazevedo.radiohz.ui.components.ChoiceDialog
 import com.celsoazevedo.radiohz.ui.components.ConfirmDialog
 import com.celsoazevedo.radiohz.ui.components.DeleteHistoryDialogs
@@ -45,7 +42,6 @@ import com.celsoazevedo.radiohz.ui.components.SwitchRow
 import com.celsoazevedo.radiohz.ui.components.TonalIcon
 import com.celsoazevedo.radiohz.ui.components.TransferLine
 import com.celsoazevedo.radiohz.ui.components.TransferProgress
-import com.celsoazevedo.radiohz.ui.components.castThroughPhone
 import com.celsoazevedo.radiohz.ui.format.countryName
 import com.celsoazevedo.radiohz.ui.format.formatCount
 import com.celsoazevedo.radiohz.ui.format.formatSize
@@ -62,11 +58,10 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
  * while it is on, and Delete history, which opens the window [deleteHistory] shows, as History's
  * title bar does; Recording, with its switch, Recording options while it is on, which opens its
  * page, and Delete recordings, asked first; Alarms, with its switch, and the Alarms tab switch and
- * Alarm defaults while it is on; Cast, with Play through this device, and the audio format and
- * bitrate it sends while it is on; App data, with Clear cache, which does not ask, and Export
- * backup and Import backup, which open their pages and show a backup transfer running; and About,
- * under them all, with the app's version, which opens its page. Language opens its page; Start page
- * and Keep history each open a window of their choices.
+ * Alarm defaults while it is on; Cast, with its switch, and Cast options, which opens its page,
+ * while it is on; App data, with Clear cache, which does not ask, and Export backup and Import
+ * backup, which open their pages and show a backup transfer running. Language opens its page; Start
+ * page and Keep history each open a window of their choices.
  */
 @Composable
 fun SettingsScreen(
@@ -81,12 +76,10 @@ fun SettingsScreen(
     // The app's languages, and the one chosen, which a new choice applies by creating the activity
     // again, so they are read once.
     val languages = remember(context) { Languages(context, locale) }
-    val version = remember(context) { appVersionName(context) }
     // The window of choices open, and Delete recordings' question, kept through a rotation.
     var choosing by rememberSaveable { mutableStateOf<SettingsChoice?>(null) }
     var deletingRecordings by rememberSaveable { mutableStateOf(false) }
 
-    CastThroughPhoneMessage(model.throughPhone)
     SnackbarMessage(
         when (val message = state.message) {
             null -> null
@@ -305,12 +298,26 @@ fun SettingsScreen(
             }
 
             Group(heading = stringResource(R.string.cast_title)) {
-                castThroughPhone(
-                    model.throughPhone,
-                    settings.castThroughPhone,
-                    castSoundOf(settings),
-                    icons = true,
-                )
+                item {
+                    SwitchRow(
+                        label = stringResource(R.string.cast_title),
+                        checked = settings.cast,
+                        onCheckedChange = model::setCast,
+                        description = stringResource(R.string.settings_cast_note),
+                        icon = R.drawable.ic_cast,
+                    )
+                }
+                // How to cast means nothing while the app does not.
+                item(visible = settings.cast) {
+                    OptionRow(
+                        R.string.settings_cast_options,
+                        stringResource(R.string.cast_through_phone),
+                        R.drawable.ic_instant_mix,
+                        changes = false,
+                    ) {
+                        navigator.navigate(Destination.CastOptions)
+                    }
+                }
             }
 
             Group(heading = stringResource(R.string.settings_app_data)) {
@@ -345,19 +352,6 @@ fun SettingsScreen(
                         running = state.transfer?.takeIf { it.kind != Transfer.Kind.Export },
                         onClick = { navigator.navigate(Destination.ImportBackup) },
                     )
-                }
-            }
-
-            Group {
-                item {
-                    OptionRow(
-                        R.string.menu_about,
-                        stringResource(R.string.about_version, version),
-                        R.drawable.ic_info_i,
-                        changes = false,
-                    ) {
-                        navigator.navigate(Destination.About)
-                    }
                 }
             }
         }

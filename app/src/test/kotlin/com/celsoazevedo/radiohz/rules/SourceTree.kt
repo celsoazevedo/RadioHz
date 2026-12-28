@@ -245,17 +245,51 @@ fun callArguments(code: String, open: Int): List<Argument> {
     return arguments
 }
 
-/** The index just after the string literal that starts at [start] in [code]. */
-private fun skipStringLiteral(code: String, start: Int): Int {
-    if (code.startsWith("\"\"\"", start)) {
-        val end = code.indexOf("\"\"\"", start + 3)
-        return if (end < 0) code.length else end + 3
+/**
+ * The index just after the string literal that starts at [start] in [code] (comments already
+ * blanked), the literals in its templates included.
+ */
+fun skipStringLiteral(code: String, start: Int): Int {
+    val raw = code.startsWith("\"\"\"", start)
+    var i = start + if (raw) 3 else 1
+    while (i < code.length) {
+        when {
+            code.startsWith("\${", i) -> i = skipBrackets(code, i + 1)
+            // A raw string may end in more than three quotes; the last three close it.
+            raw && code.startsWith("\"\"\"", i) && !code.startsWith("\"\"\"\"", i) -> return i + 3
+            !raw && code[i] == '\\' -> i += 2
+            !raw && (code[i] == '"' || code[i] == '\n') -> return i + 1
+            else -> i++
+        }
     }
-    var i = start + 1
-    while (i < code.length && code[i] != '"' && code[i] != '\n') {
-        i += if (code[i] == '\\') 2 else 1
+    return code.length
+}
+
+/** The index just after the bracket that closes the one at [open] in [code]. */
+fun skipBrackets(code: String, open: Int): Int {
+    var depth = 0
+    var i = open
+    while (i < code.length) {
+        when (code[i]) {
+            '(',
+            '[',
+            '{' -> depth++
+            ')',
+            ']',
+            '}' -> if (--depth == 0) return i + 1
+            '"' -> {
+                i = skipStringLiteral(code, i)
+                continue
+            }
+            '\'' -> {
+                // A character literal, which may be a bracket or a quote.
+                i += if (code.getOrNull(i + 1) == '\\') 4 else 3
+                continue
+            }
+        }
+        i++
     }
-    return i + 1
+    return code.length
 }
 
 /** Fails with [rule], [fix] and every violation, one per line. */

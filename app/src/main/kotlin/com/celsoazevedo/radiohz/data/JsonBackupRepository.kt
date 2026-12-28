@@ -306,7 +306,8 @@ internal class JsonBackupRepository(
 
     override suspend fun export(types: Set<BackupType>, open: () -> OutputStream) =
         oneTransfer.export {
-            DebugLog.add("backup: exporting ${BackupType.entries.filter { it in types }}")
+            val holds = BackupType.entries.filter { it in types }
+            DebugLog.add("backup: Export holds ${holds.joinToString()}")
             writeBackup(types, open)
         }
 
@@ -316,7 +317,9 @@ internal class JsonBackupRepository(
     override suspend fun import(file: BackupFile, types: Set<BackupType>): ImportResult =
         oneTransfer.import {
             // What kinds, and how many of each: never what they hold.
-            DebugLog.add("backup: importing ${file.holds.filterKeys { it in types }}")
+            val takes =
+                file.holds.filterKeys { it in types }.map { (type, count) -> "$type $count" }
+            DebugLog.add("backup: Import takes ${takes.joinToString()}")
             importFile(file, types)
         }
 
@@ -493,7 +496,7 @@ internal class JsonBackupRepository(
             }
         }
         writer.write("\n]\n")
-        DebugLog.add("backup: $written records written")
+        DebugLog.add("backup: ${counted(written, "record", "records")} written")
     }
 
     /**

@@ -5,7 +5,6 @@ import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
-import com.celsoazevedo.radiohz.data.DebugLog
 
 /** One of the phone's networks, as it was when looked at: once it drops, it never works again. */
 internal class PhoneNetwork(
@@ -45,7 +44,7 @@ internal fun phoneNetworks(context: Context): List<PhoneNetwork>? {
             )
         }
     } catch (e: RuntimeException) {
-        DebugLog.add("no networks: $e")
+        castLog("phone's networks not read: $e")
         null
     }
 }

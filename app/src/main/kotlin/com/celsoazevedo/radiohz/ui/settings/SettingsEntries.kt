@@ -69,6 +69,10 @@ fun EntryProviderScope<NavKey>.settingsEntries(graph: AppGraph, navigator: Navig
         val model = viewModel { AlarmDefaultsViewModel(graph.settings) }
         AlarmDefaultsScreen(model, navigator)
     }
+    entry<Destination.CastOptions> {
+        val model = viewModel { CastOptionsViewModel(graph.settings) }
+        CastOptionsScreen(model, navigator)
+    }
     entry<Destination.ExportBackup> {
         val resolver = LocalContext.current.applicationContext.contentResolver
         val model = viewModel { ExportBackupViewModel(graph.backup, ContentDocuments(resolver)) }

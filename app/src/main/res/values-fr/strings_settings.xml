@@ -35,6 +35,8 @@
     <!-- Kept short; it sits among the alarm settings. -->
     <string name="settings_alarm_defaults">Paramètres d\'alarme par défaut</string>
     <string name="settings_alarm_defaults_summary">Les réglages de départ des nouvelles alarmes</string>
+    <string name="settings_cast_note">Si cette option est désactivée, le bouton \"Caster\" est masqué.</string>
+    <string name="settings_cast_options">Options de diffusion</string>
     <string name="settings_start_page_automatic">Automatique · %1$s</string>
     <string name="start_page_automatic">Automatique</string>
     <string name="start_page_automatic_detail">\"Favoris\" si vous en avez, sinon \"Stations\"</string>
@@ -198,9 +200,10 @@
 
     <string name="about_report_problem">Signaler un problème</string>
     <string name="about_report_problem_detail">Via les tickets GitHub</string>
+    <string name="about_debug">Débogage</string>
     <string name="about_debug_log">Journal de débogage</string>
-    <string name="about_debug_log_detail">Conserve une trace de ce que fait l\'application, sur cet appareil uniquement, pour aider à trouver un problème. La désactivation supprime ce journal.</string>
-    <string name="about_save_debug_log">Enregistrer le journal de débogage</string>
+    <string name="about_debug_log_detail">Conserve une trace de ce que fait l\'application, sur cet appareil uniquement. La désactivation supprime ce journal.</string>
+    <string name="about_export_debug_log">Exporter le journal de débogage</string>
     <string name="about_save_action">Enregistrer</string>
     <string name="about_debug_log_saved">Journal de débogage enregistré</string>
     <string name="about_debug_log_not_saved">Impossible d\'enregistrer le journal de débogage. Veuillez réessayer.</string>

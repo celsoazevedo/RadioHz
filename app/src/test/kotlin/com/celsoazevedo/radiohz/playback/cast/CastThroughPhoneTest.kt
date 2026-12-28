@@ -19,6 +19,7 @@ import com.celsoazevedo.radiohz.playback.cast.RelayEnd.Why.ConversionFailed
 import com.celsoazevedo.radiohz.playback.cast.RelayEnd.Why.FormatChanged
 import com.celsoazevedo.radiohz.playback.fixture
 import com.celsoazevedo.radiohz.playback.repeated
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import com.celsoazevedo.radiohz.testing.SampleData
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
@@ -35,6 +36,8 @@ import org.junit.runner.RunWith
 /** Casting through the phone: it plays the station unheard, and the device plays the relay. */
 @RunWith(AndroidJUnit4::class)
 class CastThroughPhoneTest {
+    @get:Rule val log = DebugLogLines(fromTheStart = true)
+
     @get:Rule
     val codecs: ShadowMediaCodecConfig = ShadowMediaCodecConfig.withAllDefaultSupportedCodecs()
 

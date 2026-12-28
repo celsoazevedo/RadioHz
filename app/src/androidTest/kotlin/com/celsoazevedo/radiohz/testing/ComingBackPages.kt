@@ -56,7 +56,7 @@ fun ComposeTestRule.assertTabSelected(app: WholeApp, @StringRes label: Int) {
 
 /**
  * Opens the app menu of the page on screen and chooses [item]: `R.string.menu_settings`,
- * `menu_help` or `menu_exit`.
+ * `menu_help`, `menu_about` or `menu_exit`.
  */
 fun ComposeTestRule.chooseFromMenu(app: WholeApp, @StringRes item: Int) {
     tapWhenShown(hasContentDescription(app.string(R.string.more_options)))

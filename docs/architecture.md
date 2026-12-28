@@ -27,7 +27,7 @@ The app requests these, and no others. The manifest test fails when the merged m
 | Permission | Why |
 |---|---|
 | `INTERNET` | radio-browser, station streams and their playlists, logos, and the Icecast directory's list while the user has it switched on |
-| `ACCESS_LOCAL_NETWORK` | Casting: finding devices on the local network and connecting to them. Android 17 asks the user for it, as "Nearby devices", when the Cast sheet first looks for devices |
+| `ACCESS_LOCAL_NETWORK` | Casting: finding devices on the local network and connecting to them. Android 17 asks the user for it, as "Nearby devices", when the Cast sheet first looks for devices: never while Cast is off in Settings |
 | `ACCESS_NETWORK_STATE` | Knowing when the phone has no network: the player waits instead of failing, and a data refresh does not count being offline as a server failure; and whether its network is metered, for the Icecast directory's Only on Wi-Fi |
 | `WAKE_LOCK` | The player's network wake lock, so playback and recording continue with the screen off; and its own partial wake lock while it waits to reconnect, at most until it gives up ([playback.md](playback.md#live-behaviour)); another while casting ([playback.md](playback.md#awake-while-casting)); and another while an alarm rings ([playback.md](playback.md#as-it-rings)) |
 | `FOREGROUND_SERVICE` | The playback service runs in the foreground while playing, and the alarms' service while one rings |
@@ -128,7 +128,7 @@ A database of a version Room has no migration for, newer than the app's or older
 | `NowPlaying` | | `ui/player/PlayerEntries.kt` |
 | `Alarms` | | `ui/alarms/AlarmsEntries.kt` |
 | `SetAlarm` | `stationId`: the station of the new alarm whose time the page of alarms asks for, from a station's menu | `ui/alarms/AlarmsEntries.kt` |
-| `Settings`, `Appearance`, `Country`, `Sources`, `Help`, `About`, `Licences` | | `ui/settings/SettingsEntries.kt` |
+| `Settings`, `Appearance`, `Country`, `Sources`, `CastOptions`, `Help`, `About`, `Licences` | | `ui/settings/SettingsEntries.kt` |
 | `StationForm` | `stationId`: the station the user added that the form edits; none for a station to add | `ui/settings/SettingsEntries.kt` |
 | `LicenceText` | `licence`: the SPDX identifier of the licence whose text the page shows | `ui/settings/SettingsEntries.kt` |
 

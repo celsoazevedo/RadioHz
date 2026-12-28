@@ -34,6 +34,8 @@
     <string name="settings_alarms_tab_note">Wenn ausgeschaltet, öffnen Sie \"Wecker\" im Menü.</string>
     <string name="settings_alarm_defaults">Weckervorgaben</string>
     <string name="settings_alarm_defaults_summary">Einstellungen für neue Wecker</string>
+    <string name="settings_cast_note">Wenn ausgeschaltet, ist die Taste \"Streamen\" ausgeblendet.</string>
+    <string name="settings_cast_options">Streaming-Optionen</string>
     <string name="settings_start_page_automatic">Automatisch · %1$s</string>
     <string name="start_page_automatic">Automatisch</string>
     <string name="start_page_automatic_detail">\"Favoriten\", falls vorhanden, sonst \"Sender\"</string>
@@ -195,9 +197,10 @@
 
     <string name="about_report_problem">Problem melden</string>
     <string name="about_report_problem_detail">Über GitHub-Issues</string>
+    <string name="about_debug">Debugging</string>
     <string name="about_debug_log">Debug-Protokoll</string>
-    <string name="about_debug_log_detail">Protokolliert, was die App tut, nur auf diesem Gerät, um Probleme zu finden. Beim Ausschalten wird das Protokoll gelöscht.</string>
-    <string name="about_save_debug_log">Debug-Protokoll speichern</string>
+    <string name="about_debug_log_detail">Protokolliert, was die App tut, nur auf diesem Gerät. Beim Ausschalten wird das Protokoll gelöscht.</string>
+    <string name="about_export_debug_log">Debug-Protokoll exportieren</string>
     <string name="about_save_action">Speichern</string>
     <string name="about_debug_log_saved">Debug-Protokoll gespeichert</string>
     <string name="about_debug_log_not_saved">Das Debug-Protokoll konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.</string>

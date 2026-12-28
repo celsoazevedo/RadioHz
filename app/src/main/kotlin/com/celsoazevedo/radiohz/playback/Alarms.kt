@@ -422,9 +422,9 @@ internal class Alarms(
             val id = next.alarm.id
             val how =
                 when {
-                    next.trial -> "Try it rings alarm $id"
-                    next.again -> "ringing alarm $id again, as the app ended"
-                    else -> "ringing alarm $id"
+                    next.trial -> "alarm $id rings, by Try it"
+                    next.again -> "alarm $id rings again, as the app ended"
+                    else -> "alarm $id rings"
                 }
             val inTheWay = obstacles().joinToString().ifEmpty { "nothing" }
             DebugLog.add("alarms: $how, in the way: $inTheWay")

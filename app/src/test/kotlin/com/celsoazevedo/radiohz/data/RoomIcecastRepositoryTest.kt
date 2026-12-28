@@ -533,9 +533,9 @@ class RoomIcecastRepositoryTest {
         assertEquals(
             listOf(
                 "icecast: list downloaded, 13 entries",
-                "icecast: Retry update: Fetched",
-                "icecast: download failed: Status 500",
-                "icecast: Retry update: Failed",
+                "icecast: update ended, Retry: Fetched",
+                "icecast: download failed: status 500",
+                "icecast: update ended, Retry: Failed",
                 "icecast: waiting for Wi-Fi",
             ),
             log.lines("icecast: "),

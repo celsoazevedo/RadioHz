@@ -34,6 +34,8 @@
     <string name="settings_alarms_tab_note">در حالت خاموش، \"زنگ ساعت\" را از منو باز کنید.</string>
     <string name="settings_alarm_defaults">پیش‌فرض‌های زنگ</string>
     <string name="settings_alarm_defaults_summary">تنظیمات اولیه زنگ‌های جدید</string>
+    <string name="settings_cast_note">در حالت خاموش، دکمه \"پخش محتوا\" پنهان می‌شود.</string>
+    <string name="settings_cast_options">گزینه‌های پخش محتوا</string>
     <string name="settings_start_page_automatic">خودکار • %1$s</string>
     <string name="start_page_automatic">خودکار</string>
     <string name="start_page_automatic_detail">اگر علاقه‌مندی دارید \"علاقه‌مندی‌ها\"، وگرنه \"ایستگاه‌ها\"</string>
@@ -195,9 +197,10 @@
 
     <string name="about_report_problem">گزارش مشکل</string>
     <string name="about_report_problem_detail">از طریق Issues در GitHub</string>
+    <string name="about_debug">اشکال‌زدایی</string>
     <string name="about_debug_log">گزارش اشکال‌زدایی</string>
-    <string name="about_debug_log_detail">آنچه برنامه انجام می‌دهد را فقط روی این دستگاه ثبت می‌کند تا به یافتن مشکل کمک کند. خاموش کردن آن، گزارش را حذف می‌کند.</string>
-    <string name="about_save_debug_log">ذخیره گزارش اشکال‌زدایی</string>
+    <string name="about_debug_log_detail">آنچه را برنامه انجام می‌دهد، فقط روی این دستگاه ثبت می‌کند. خاموش کردن آن، گزارش را حذف می‌کند.</string>
+    <string name="about_export_debug_log">صادر کردن گزارش اشکال‌زدایی</string>
     <string name="about_save_action">ذخیره</string>
     <string name="about_debug_log_saved">گزارش اشکال‌زدایی ذخیره شد</string>
     <string name="about_debug_log_not_saved">گزارش اشکال‌زدایی ذخیره نشد. لطفاً دوباره تلاش کنید.</string>

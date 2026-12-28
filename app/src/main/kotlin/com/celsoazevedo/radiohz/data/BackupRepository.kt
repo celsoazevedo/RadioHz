@@ -217,7 +217,8 @@ internal class OneTransfer {
         try {
             val result = block()
             val told = outcome(result)
-            DebugLog.add("backup: $kind ended" + told?.let { ": $it" }.orEmpty())
+            val how = if (told is TransferOutcome.Import) told.result else told
+            DebugLog.add("backup: $kind ended" + how?.let { ": $it" }.orEmpty())
             told?.let { owed.update { it + told } }
             return result
         } catch (e: CancellationException) {

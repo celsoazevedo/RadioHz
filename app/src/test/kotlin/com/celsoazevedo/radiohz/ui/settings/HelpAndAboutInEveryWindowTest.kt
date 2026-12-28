@@ -40,7 +40,7 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
 import org.robolectric.annotation.Config
 
-/** One page of Add a station, Help and About, and how to open it from the app menu or Settings. */
+/** One page of Add a station, Help and About, and how to open it from the app menu. */
 class MenuPage(
     private val name: String,
     val destination: Destination,
@@ -167,15 +167,9 @@ class HelpAndAboutInEveryWindowTest(private val page: MenuPage) {
         compose.waitUntilAtLeastOneExists(hasText(words, substring = true), WAIT)
     }
 
-    /** Opens About, the last item of Settings. */
-    private fun openAbout() {
-        menu(R.string.menu_settings)
-        open(text(R.string.menu_about))
-    }
-
     /** Opens Open-source licences from About, and waits for the list. */
     private fun openLicences() {
-        openAbout()
+        menu(R.string.menu_about)
         open(text(R.string.licences_title))
         waitFor(text(R.string.licences_texts))
     }
@@ -193,10 +187,10 @@ class HelpAndAboutInEveryWindowTest(private val page: MenuPage) {
                         menu(R.string.menu_add_station)
                     },
                     MenuPage("help", Destination.Help) { menu(R.string.menu_help) },
-                    MenuPage("about", Destination.About) { openAbout() },
+                    MenuPage("about", Destination.About) { menu(R.string.menu_about) },
                     MenuPage("licences", Destination.Licences) { openLicences() },
                     MenuPage("app licence", Destination.LicenceText(APP_LICENCE)) {
-                        openAbout()
+                        menu(R.string.menu_about)
                         open(text(R.string.about_licence))
                         waitFor("Permission is hereby granted")
                     },

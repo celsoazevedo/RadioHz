@@ -7,7 +7,8 @@
     <!-- The same button while another device plays. %1$s: that device's name, for example "Living
          room television". -->
     <string name="cast_button_on">Casting to %1$s</string>
-    <!-- Title of the sheet the Cast button opens, and the heading of Settings' Cast section. -->
+    <!-- Title of the sheet the Cast button opens, and the heading and the switch
+         of Settings' Cast section. -->
     <string name="cast_title">Cast</string>
     <!-- What a tap on a device in the list does, which TalkBack reads after the row: "double-tap
          to cast". -->
@@ -46,8 +47,9 @@
     <string name="cast_volume">Volume</string>
     <!-- Button in the sheet, which stops the device cast to; the station is then paused here. -->
     <string name="cast_stop_casting">Stop casting</string>
-    <!-- The switch in the sheet and in Settings' Cast section: this device receives the station, converts
-         it if needed and sends it on to the device cast to, which otherwise plays it by itself. -->
+    <!-- The switch in the sheet and in Settings › Cast options, and the line under Cast options in
+         Settings: this device receives the station, converts it if needed and sends it on to the
+         device cast to, which otherwise plays it by itself. -->
     <string name="cast_through_phone">Play through this device</string>
     <!-- Under that switch in the sheet and in Settings: what it is for, that a recording made
          while casting always plays through this device, and its cost. -->

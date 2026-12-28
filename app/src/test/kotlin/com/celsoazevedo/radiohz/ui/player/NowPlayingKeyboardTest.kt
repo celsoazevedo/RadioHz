@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.playback.FakeRadioPlayer
 import com.celsoazevedo.radiohz.playback.PlayerState
 import com.celsoazevedo.radiohz.testing.SampleData
@@ -90,6 +91,24 @@ class NowPlayingKeyboardTest {
                 // Then on to the bottom bar, kept under the page on a phone.
                 "Stations",
             ),
+            reached,
+        )
+    }
+
+    /** With Cast off in Settings, Tab goes from the close button to the menu. */
+    @Test
+    fun withCastOffTabPassesFromTheCloseButtonToTheMenu() {
+        graph.settings.settings.value = Settings(cast = false)
+        openWithTheKeyboard()
+
+        val reached = mutableListOf(compose.focusedLabel())
+        repeat(2) {
+            press(Key.Tab)
+            reached += compose.focusedLabel()
+        }
+
+        assertEquals(
+            listOf("Close player", "More options for Now playing", "Add to favourites"),
             reached,
         )
     }

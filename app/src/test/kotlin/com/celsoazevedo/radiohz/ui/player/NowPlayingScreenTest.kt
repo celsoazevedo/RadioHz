@@ -41,6 +41,7 @@ import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.SongState
 import com.celsoazevedo.radiohz.playback.StreamCodec
 import com.celsoazevedo.radiohz.playback.StreamFormat
+import com.celsoazevedo.radiohz.playback.cast.FakeCastOutput
 import com.celsoazevedo.radiohz.testing.Reads
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
@@ -816,6 +817,44 @@ class NowPlayingScreenTest {
         compose.assertAccessible()
     }
 
+    /** docs/features/player.md, casting: with Cast off, nothing on Now playing leads to it. */
+    @Test
+    fun castOffHidesTheCastButton() {
+        show(features = Features(cast = false))
+
+        label("Cast").assertDoesNotExist()
+        label("More options for Now playing").assertIsDisplayed()
+        compose.assertAccessible()
+    }
+
+    /** A device chosen elsewhere is not named for the moment until the player leaves it. */
+    @Test
+    fun castOffHidesTheChipOfADeviceChosen() {
+        graph.player.cast.choose(FakeCastOutput.TELEVISION)
+        show(features = Features(cast = false))
+
+        text("Television").assertDoesNotExist()
+        label("Casting to Television").assertDoesNotExist()
+        text("Harbour Jazz").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp")
+    fun castOffHidesTheCastButtonOnThePane() {
+        show(pane = true, features = Features(cast = false))
+
+        label("Cast").assertDoesNotExist()
+        text("Harbour Jazz").assertIsDisplayed()
+    }
+
+    @Test
+    fun castOffHidesTheCastButtonOnATabletop() {
+        show(layout = WindowLayout(tabletop = true), features = Features(cast = false))
+
+        label("Cast").assertDoesNotExist()
+        text("Harbour Jazz").assertIsDisplayed()
+    }
+
     @Test
     fun recordingOffShowsNoReasonAFormatCannotBeRecorded() {
         show(
@@ -974,7 +1013,7 @@ class NowPlayingScreenTest {
         show(menu = menu)
 
         openMenu("More options for Now playing")
-        listOf("Station details", "Settings", "Help", "Exit").forEach {
+        listOf("Station details", "Settings", "Help", "About", "Exit").forEach {
             text(it).assertIsDisplayed()
         }
         compose.assertAccessible()

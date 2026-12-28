@@ -33,8 +33,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * About's Debug log and Save debug log (docs/features/settings-and-menu.md, about): the switch, the
- * row that shows while it is on, and the file it saves through the system file picker.
+ * About's Debug log and Export debug log (docs/features/settings-and-menu.md, about): the switch,
+ * the row that shows while it is on, and the file it saves through the system file picker.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
@@ -58,7 +58,7 @@ class AboutDebugLogTest {
 
     private fun row(label: String) = compose.onNode(hasClickAction() and hasText(label))
 
-    private fun saveRow() = row("Save debug log")
+    private fun exportRow() = row("Export debug log")
 
     /** The picker answers with [address], or is closed without a document when it is null. */
     private fun answer(address: String?) {
@@ -74,32 +74,32 @@ class AboutDebugLogTest {
         compose.waitForIdle()
     }
 
-    /** The switch writes the setting, and Save debug log shows only while it is on. */
+    /** The switch writes the setting, and Export debug log shows only while it is on. */
     @Test
-    fun theSwitchTurnsTheLogOnAndShowsSaveDebugLog() {
+    fun theSwitchTurnsTheLogOnAndShowsExportDebugLog() {
         show()
-        saveRow().assertDoesNotExist()
+        exportRow().assertDoesNotExist()
 
         row("Debug log").performScrollTo().performClick()
 
         assertEquals(true, runBlocking { graph.settings.debugLog.first() })
-        saveRow().performScrollTo().assertIsDisplayed()
+        exportRow().performScrollTo().assertIsDisplayed()
         compose.assertAccessible()
 
         row("Debug log").performScrollTo().performClick()
 
         assertEquals(false, runBlocking { graph.settings.debugLog.first() })
-        saveRow().assertDoesNotExist()
+        exportRow().assertDoesNotExist()
     }
 
-    /** TalkBack reads what a tap on Save debug log does after the row: "double-tap to save". */
+    /** TalkBack reads what a tap on Export debug log does after the row: "double-tap to save". */
     @Test
-    fun saveDebugLogSaysATapSavesIt() {
+    fun exportDebugLogSaysATapSavesIt() {
         graph.settings.debugLog.value = true
         show()
 
         val label =
-            saveRow()
+            exportRow()
                 .performScrollTo()
                 .serviceInfo()
                 .actionList
@@ -111,17 +111,17 @@ class AboutDebugLogTest {
     }
 
     /**
-     * Save debug log opens the picker for a plain-text file named for the day, then writes the
+     * Export debug log opens the picker for a plain-text file named for the day, then writes the
      * header, the lines kept and Android's log to the file chosen, and says so.
      */
     @Test
-    fun saveDebugLogWritesTheLogToTheFileChosen() {
+    fun exportDebugLogWritesTheLogToTheFileChosen() {
         graph.settings.debugLog.value = true
         DebugLog.keep(true, file)
         DebugLog.add("player: Playing")
         show()
 
-        saveRow().performScrollTo().performClick()
+        exportRow().performScrollTo().performClick()
         val picker = shadowOf(compose.activity).peekNextStartedActivityForResult()
         assertEquals(Intent.ACTION_CREATE_DOCUMENT, picker.intent.action)
         assertEquals("text/plain", picker.intent.type)
@@ -144,7 +144,7 @@ class AboutDebugLogTest {
         graph.settings.debugLog.value = true
         show()
 
-        saveRow().performScrollTo().performClick()
+        exportRow().performScrollTo().performClick()
         answer(null)
 
         assertEquals(emptyMap<String, ByteArray>(), documents.files)
@@ -158,7 +158,7 @@ class AboutDebugLogTest {
         documents.breaking += LOG
         show()
 
-        saveRow().performScrollTo().performClick()
+        exportRow().performScrollTo().performClick()
         answer(LOG)
 
         compose
@@ -173,7 +173,7 @@ class AboutDebugLogTest {
         shadowOf(compose.activity.application).checkActivities(true)
         show()
 
-        saveRow().performScrollTo().performClick()
+        exportRow().performScrollTo().performClick()
 
         compose.onNodeWithText("This device has no app for choosing files").assertIsDisplayed()
         assertNull(shadowOf(compose.activity).peekNextStartedActivityForResult())

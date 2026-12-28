@@ -664,10 +664,10 @@ class RadioBrowserApiTest {
 
         assertEquals(
             listOf(
-                "radio-browser: 2 server(s) found",
-                "radio-browser: list search failed at $DE1: Status 500",
+                "radio-browser: 2 servers found",
+                "radio-browser: list search failed at $DE1: status 500",
                 "radio-browser: next server $DE2",
-                "radio-browser: list search refused by $DE2: Status 400",
+                "radio-browser: list search refused by $DE2: status 400",
                 "radio-browser: countries not sent: offline",
             ),
             log.lines("radio-browser: "),

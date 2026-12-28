@@ -306,7 +306,7 @@ class RoomFavouriteRepositoryTest {
         assertEquals(
             listOf(
                 "radio-browser: favourites re-checked, 1 of 2 found",
-                "radio-browser: favourites re-check failed: Status 500",
+                "radio-browser: favourites re-check failed: status 500",
             ),
             log.lines("radio-browser: favourites"),
         )

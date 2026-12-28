@@ -217,6 +217,7 @@ val EVERY_SETTING_CHANGED =
         icecastWifiOnly = true,
         bufferBeforePlaying = BufferBeforePlaying.Longer,
         keepTrying = KeepTrying.UntilStopped,
+        cast = false,
         castThroughPhone = true,
         castFormat = CastFormat.Flac,
         castAacBitrate = 192,

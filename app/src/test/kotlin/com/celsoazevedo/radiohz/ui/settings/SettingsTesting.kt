@@ -110,6 +110,8 @@ fun ComposeContentTestRule.showSettingsPage(
                         viewModel { AlarmDefaultsViewModel(graph.settings) },
                         navigator,
                     )
+                Destination.CastOptions ->
+                    CastOptionsScreen(viewModel { CastOptionsViewModel(graph.settings) }, navigator)
                 Destination.ExportBackup ->
                     ExportBackupScreen(
                         viewModel { ExportBackupViewModel(backup, documents, io) },

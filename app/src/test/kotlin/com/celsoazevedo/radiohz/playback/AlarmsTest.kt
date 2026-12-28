@@ -901,7 +901,7 @@ class AlarmsTest(post: Boolean) {
                 "alarms: alarm $id stopped",
             )
             .forEach { assertTrue("$it in $lines", it in lines) }
-        assertEquals(2, lines.count { it.startsWith("alarms: ringing alarm $id, in the way: ") })
+        assertEquals(2, lines.count { it.startsWith("alarms: alarm $id rings, in the way: ") })
     }
 
     /** Without the exact alarm permission it cannot be set; once its time has passed, missed. */
@@ -1121,7 +1121,7 @@ class AlarmsTest(post: Boolean) {
         rig.passTime(0)
 
         assertEquals(false, alarms.ringing.value!!.phoneSound)
-        val lines = log.lines("alarms: the phone's alarm sound rings")
+        val lines = log.lines().filter { "rings the phone's alarm sound" in it }
         assertEquals(emptyList<String>(), lines)
     }
 
@@ -1231,13 +1231,13 @@ class AlarmsTest(post: Boolean) {
     @Test
     fun thePhonesSoundSaysWhyInTheDebugLog() {
         log.on()
-        save(alarm())
+        val id = save(alarm())
         ringAtSeven()
 
         ringsFor(NO_SOUND_FALLBACK_MS)
 
         assertEquals(true, alarms.ringing.value!!.phoneSound)
-        val lines = log.lines("alarms: the phone's alarm sound rings: ")
+        val lines = log.lines("alarms: alarm $id rings the phone's alarm sound: ")
         assertEquals(lines.toString(), 1, lines.size)
     }
 

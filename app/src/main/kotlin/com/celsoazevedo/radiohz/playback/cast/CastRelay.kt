@@ -163,6 +163,13 @@ internal sealed interface RelayOutput {
     }
 }
 
+/** What is sent as the debug log writes it: "Aac (converted)", "Mp3 (kept)", or "Wav" and "L16". */
+internal fun RelayOutput.forLog(): String =
+    when (this) {
+        is RelayOutput.Encoded -> "$format (${if (converted) "converted" else "kept"})"
+        is RelayOutput.Pcm -> form.toString()
+    }
+
 /** How uncompressed audio is laid out for a device of [kind]: L16 for DLNA, WAV for Google Cast. */
 internal fun pcmFormOf(kind: CastKind?): PcmForm =
     if (kind == CastKind.Dlna) PcmForm.L16 else PcmForm.Wav

@@ -59,18 +59,13 @@ class NavigatorTest {
     @Test
     fun aPageBroughtUpWithNothingOpenedFromItLeavesTheOthersAsTheyAre() {
         navigator.navigate(Destination.Settings)
-        navigator.navigate(Destination.AddStation)
+        navigator.navigate(Destination.About)
         navigator.navigate(Destination.Help)
 
         navigator.navigate(Destination.Settings)
 
         assertEquals(
-            listOf(
-                Destination.Stations,
-                Destination.AddStation,
-                Destination.Help,
-                Destination.Settings,
-            ),
+            listOf(Destination.Stations, Destination.About, Destination.Help, Destination.Settings),
             backStack,
         )
     }
@@ -211,7 +206,7 @@ class NavigatorTest {
         navigator.navigate(Destination.Settings)
         navigator.navigate(Destination.Appearance)
         navigator.navigate(Destination.NowPlaying)
-        navigator.navigate(Destination.AddStation)
+        navigator.navigate(Destination.About)
 
         navigator.navigate(Destination.Settings)
 
@@ -219,7 +214,7 @@ class NavigatorTest {
             listOf(
                 Destination.Stations,
                 Destination.NowPlaying,
-                Destination.AddStation,
+                Destination.About,
                 Destination.Settings,
             ),
             backStack,

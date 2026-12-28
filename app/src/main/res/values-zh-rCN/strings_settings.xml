@@ -33,6 +33,8 @@
     <string name="settings_alarms_tab_note">关闭后，请从菜单打开\"闹钟\"。</string>
     <string name="settings_alarm_defaults">闹钟默认设置</string>
     <string name="settings_alarm_defaults_summary">新闹钟的初始设置</string>
+    <string name="settings_cast_note">关闭后，\"投放\"按钮会隐藏。</string>
+    <string name="settings_cast_options">投放选项</string>
     <string name="settings_start_page_automatic">自动 · %1$s</string>
     <string name="start_page_automatic">自动</string>
     <string name="start_page_automatic_detail">有收藏时显示\"收藏\"，否则显示\"电台\"</string>
@@ -192,9 +194,10 @@
 
     <string name="about_report_problem">报告问题</string>
     <string name="about_report_problem_detail">通过 GitHub Issues</string>
+    <string name="about_debug">调试</string>
     <string name="about_debug_log">调试日志</string>
-    <string name="about_debug_log_detail">记录应用的运行情况，仅保存在此设备上，用于帮助排查问题。关闭后即删除。</string>
-    <string name="about_save_debug_log">保存调试日志</string>
+    <string name="about_debug_log_detail">记录应用的运行情况，仅保存在此设备上。关闭后会删除该日志。</string>
+    <string name="about_export_debug_log">导出调试日志</string>
     <string name="about_save_action">保存</string>
     <string name="about_debug_log_saved">调试日志已保存</string>
     <string name="about_debug_log_not_saved">无法保存调试日志，请重试。</string>

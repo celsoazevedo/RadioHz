@@ -53,12 +53,12 @@ class CastV2ClientLogTest {
         assertEquals(emptyList<String>(), log.lines().filter { SECRET in it })
         assertEquals(
             listOf(
-                "< MEDIA_STATUS to request 3, stream 1 PLAYING",
-                "< RECEIVER_STATUS, volume 0.25, our player, another app",
-                "< MEDIA_STATUS, stream 7 something else something else",
-                "< something else",
+                "cast: received MEDIA_STATUS to request 3, stream 1 PLAYING",
+                "cast: received RECEIVER_STATUS, volume 0.25, our player, another app",
+                "cast: received MEDIA_STATUS, stream 7 something else something else",
+                "cast: received something else",
             ),
-            log.lines("< ").takeLast(4),
+            log.lines("cast: received ").takeLast(4),
         )
     }
 

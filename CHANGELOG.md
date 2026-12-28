@@ -6,15 +6,14 @@ The changes in each version of RadioHz, newest first. Each version has a heading
 
 ### Added
 
-- Cast to a Chromecast or a DLNA device, such as a TV or a speaker: tap the Cast button on "Now playing". On Android 17, the app asks for the "Nearby devices" permission the first time it looks for devices. Control it from the app, the notification or the device's remote. An alarm always rings on this device, and ends casting as it starts.
-- "Play through this device": this device receives the station and sends it on, converted if needed, for stations the device you cast to cannot play. Choose the audio format and bitrate in "Settings › Cast". It is always used while recording, so you can record while casting.
+- Cast to a Chromecast or a DLNA device, such as a TV or a speaker: tap the Cast button on "Now playing". On Android 17, the app asks for the "Nearby devices" permission the first time it looks for devices. Control it from the app, the notification or the device's remote. An alarm always rings on this device, and ends casting as it starts. To hide the button, switch "Cast" off in "Settings".
+- "Play through this device": this device receives the station and sends it on, converted if needed, for stations the device you cast to cannot play. Choose the audio format and bitrate in "Settings › Cast options". It is always used while recording, so you can record while casting.
 - Saved recordings play on the device you cast to, through this device. Seek and pause from the app.
 - Two versions: the FOSS version, on GitHub, casts to Chromecasts with the app's own code; the Google Play version, on Google Play and GitHub, with Google's Cast library.
-- "Debug log" in "Settings › About": when you switch it on, the app keeps a record of what it does, on this device only, which you can save as a text file to help find a problem.
+- "Debug log" in "About": when you switch it on, the app keeps a record of what it does, on this device only, to help find a problem. "Export debug log", under it, saves the record as a text file.
 
 ### Changed
 
-- "About" is at the end of "Settings", and no longer in the menus.
 - Texts that name a setting or a button put it in quotes, such as "Delete history".
 - On a device with no alarm sounds of its own, the sound that rings in their place is three beeps every second. Before, it was mostly silence.
 
@@ -26,6 +25,7 @@ The changes in each version of RadioHz, newest first. Each version has a heading
 
 - "Keep listening" on a ringing alarm shows only once the station plays. Before, it could end the alarm with a station that never started.
 - An alarm whose station had failed earlier no longer starts with a moment of the device's alarm sound.
+- The station no longer stops for a moment when you tap "Keep listening", or when an alarm takes over a station that plays.
 - After moving to a new device while an alarm was snoozed, its next ring offers "Snooze" again.
 - Windows opened from a sheet, such as "Custom length" in the sleep timer, keep their margins on devices whose maker restyles them.
 - The names of Android's alarm switches in ten languages.

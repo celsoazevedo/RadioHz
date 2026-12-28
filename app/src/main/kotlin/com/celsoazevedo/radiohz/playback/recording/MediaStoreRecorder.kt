@@ -716,7 +716,7 @@ internal class MediaStoreRecorder(
     private fun end(recording: Session, message: PlayerMessage?) {
         synchronized(lock) {
             if (session !== recording) return
-            DebugLog.add("recording: stopped, ${message?.key ?: "as asked"}")
+            DebugLog.add("recording: stopped: ${message?.key ?: "as asked"}")
             session = null
             recording.frames.close()
             recording.wake.close()
@@ -814,7 +814,7 @@ internal class MediaStoreRecorder(
         recording.target = target
         if (first) {
             // The kind of place alone: a folder's name is the user's.
-            val instead = target.missing?.let { ", as $it is not there" }.orEmpty()
+            val instead = target.missing?.let { ": $it is not there" }.orEmpty()
             DebugLog.add("recording: saving to ${target.place}$instead")
             target.missing?.let { send(notAvailable(it)) }
         }
@@ -1006,13 +1006,14 @@ internal class MediaStoreRecorder(
             // A recording on storage that cannot be reached waits until it can.
             if (recording.volume !in volumes) {
                 DebugLog.add(
-                    "recording: recording ${recording.id}, left in progress, waits for its storage",
+                    "recording: recording ${recording.id} waits for its storage, " +
+                        "was left in progress",
                 )
                 continue
             }
             try {
                 repair(recording.id, recording.uri, recording.format, places.filesOf(recording.uri))
-                DebugLog.add("recording: recording ${recording.id}, left in progress, recovered")
+                DebugLog.add("recording: recording ${recording.id} recovered, was left in progress")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

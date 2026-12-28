@@ -52,6 +52,22 @@ class BuildRuleTest {
     }
 
     @Test
+    fun theReleaseKeepsTheNamesOfExceptions() {
+        assertNoViolations(
+            rule =
+                "The release build type must take $R8_RULES, which must hold " +
+                    "\"$KEEP_EXCEPTION_NAMES\": the debug log says what failed by its " +
+                    "exception's class, which R8 would rename.",
+            fix =
+                "In android { buildTypes { release { ... } } }, add \"proguard-rules.pro\" to " +
+                    "proguardFiles(...), and the rule to $R8_RULES.",
+            violations =
+                rulesFile(BUILD_FILE, SourceTree.code(BUILD_FILE)) +
+                    exceptionNames(R8_RULES, SourceTree.read(R8_RULES)),
+        )
+    }
+
+    @Test
     fun thePreviewInstallsBesideTheRelease() {
         assertNoViolations(
             rule =
@@ -140,6 +156,8 @@ class BuildRuleTest {
 
     companion object {
         const val BUILD_FILE = "app/build.gradle.kts"
+        const val R8_RULES = "app/proguard-rules.pro"
+        const val KEEP_EXCEPTION_NAMES = "-keepnames class * extends java.lang.Throwable"
         const val WORKFLOW = ".github/workflows/ci.yml"
         const val PREVIEW_NAME = "app/src/preview/res/values/strings.xml"
         const val PLAY_PREVIEW_NAME = "app/src/playPreview/res/values/strings.xml"
@@ -162,6 +180,22 @@ class BuildRuleTest {
             val ok = VCS_INFO_OFF.containsMatchIn(code.substring(release.first, release.last + 1))
             return if (ok) emptyList() else listOf(at(path, code, release.first))
         }
+
+        /** Where [code], a comment-free build file at [path], builds a release without R8_RULES. */
+        fun rulesFile(path: String, code: String): List<Violation> {
+            val release =
+                block(code, "android", 0 until code.length)
+                    ?.let { block(code, "buildTypes", it) }
+                    ?.let { block(code, "release", it) }
+                    ?: return listOf(Violation(path, 1, code.lineSequence().first()))
+            val ok = R8_RULES_TAKEN.containsMatchIn(code.substring(release.first, release.last + 1))
+            return if (ok) emptyList() else listOf(at(path, code, release.first))
+        }
+
+        /** Where [rules], R8's rules at [path], let it rename exception classes. */
+        fun exceptionNames(path: String, rules: String): List<Violation> =
+            if (rules.lines().any { it.trim() == KEEP_EXCEPTION_NAMES }) emptyList()
+            else listOf(Violation(path, 1, rules.lineSequence().first()))
 
         /** Where [code], a comment-free build file at [path], keeps the dependency block. */
         fun dependencyBlock(path: String, code: String): List<Violation> {
@@ -303,6 +337,8 @@ class BuildRuleTest {
 
         private val VCS_INFO_OFF =
             Regex("""\bvcsInfo\s*(\{\s*include\s*=\s*false\s*}|\.\s*include\s*=\s*false\b)""")
+
+        private val R8_RULES_TAKEN = Regex("""\bproguardFiles\s*\([^;{}]*"proguard-rules\.pro"""")
 
         private val RELEASE_VARIANTS =
             Regex(

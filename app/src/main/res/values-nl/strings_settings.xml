@@ -33,6 +33,8 @@
     <string name="settings_alarms_tab_note">Als dit uitstaat, opent u \"Wekkers\" via het menu.</string>
     <string name="settings_alarm_defaults">Standaardwaarden wekkers</string>
     <string name="settings_alarm_defaults_summary">Instellingen voor nieuwe wekkers</string>
+    <string name="settings_cast_note">Als dit uitstaat, is de knop \"Casten\" verborgen.</string>
+    <string name="settings_cast_options">Castopties</string>
     <string name="settings_start_page_automatic">Automatisch · %1$s</string>
     <string name="start_page_automatic">Automatisch</string>
     <string name="start_page_automatic_detail">\"Favorieten\" als u die hebt, anders \"Zenders\"</string>
@@ -194,9 +196,10 @@
 
     <string name="about_report_problem">Probleem melden</string>
     <string name="about_report_problem_detail">Via GitHub-issues</string>
+    <string name="about_debug">Foutopsporing</string>
     <string name="about_debug_log">Foutopsporingslogboek</string>
-    <string name="about_debug_log_detail">Houdt bij wat de app doet, alleen op dit apparaat, om een probleem te helpen vinden. Uitschakelen verwijdert het logboek.</string>
-    <string name="about_save_debug_log">Foutopsporingslogboek opslaan</string>
+    <string name="about_debug_log_detail">Houdt bij wat de app doet, alleen op dit apparaat. Uitschakelen verwijdert het logboek.</string>
+    <string name="about_export_debug_log">Foutopsporingslogboek exporteren</string>
     <string name="about_save_action">Opslaan</string>
     <string name="about_debug_log_saved">Foutopsporingslogboek opgeslagen</string>
     <string name="about_debug_log_not_saved">Kan het foutopsporingslogboek niet opslaan. Probeer het opnieuw.</string>

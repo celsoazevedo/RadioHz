@@ -723,6 +723,31 @@ class RulesSelfTest {
         )
     }
 
+    /** A release without the app's R8 rules, or rules that let R8 rename exceptions. */
+    @Test
+    fun renamedExceptionsAreFound() {
+        val good =
+            """
+            android {
+                buildTypes {
+                    release {
+                        proguardFiles(getDefaultProguardFile("a.txt"), "proguard-rules.pro")
+                    }
+                }
+            }
+            """
+                .trimIndent()
+        assertEquals(emptyList<Violation>(), BuildRuleTest.rulesFile("b", good))
+        val without = good.replace(", \"proguard-rules.pro\"", "")
+        assertEquals(listOf(3), BuildRuleTest.rulesFile("b", without).map { it.line })
+        val inDebug = good.replace("release {", "debug {")
+        assertEquals(listOf(1), BuildRuleTest.rulesFile("b", inDebug).map { it.line })
+
+        val rule = BuildRuleTest.KEEP_EXCEPTION_NAMES
+        assertEquals(emptyList<Violation>(), BuildRuleTest.exceptionNames("r", "# Why\n$rule\n"))
+        assertEquals(1, BuildRuleTest.exceptionNames("r", "# $rule\n").size)
+    }
+
     /** A preview that would not install beside the release, or a release given its settings. */
     @Test
     fun previewSettingsAreFoundMissing() {

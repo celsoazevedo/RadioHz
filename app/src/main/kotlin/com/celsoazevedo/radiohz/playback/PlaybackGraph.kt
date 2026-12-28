@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.annotation.OptIn
 import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import androidx.media3.session.MediaSessionService
 import com.celsoazevedo.radiohz.data.DataGraph
 import com.celsoazevedo.radiohz.data.DebugLog
@@ -183,6 +184,7 @@ internal constructor(
                         // the station then plays there without the notification.
                     }
                 },
+                newAudioSession = { Util.generateAudioSessionId(context) },
                 // An alarm that rings with the phone's sound alone is nothing to the player.
                 onExit = {
                     alarms.stop()
@@ -192,6 +194,11 @@ internal constructor(
                 },
                 scope = scope,
                 cast = cast,
+                castOn =
+                    data.settings.settings
+                        .map { it.cast }
+                        .distinctUntilChanged()
+                        .readAgainAfterStorageFailures(),
                 relay = relay,
                 castDetails = castDetails,
                 castPicture = { artwork.jpeg(it) },
@@ -292,7 +299,7 @@ internal constructor(
 internal suspend fun logPlayerStates(states: Flow<PlayerState>): Nothing =
     DebugLog.on.collectLatest { on ->
         if (!on) return@collectLatest
-        states.map(::logLine).distinctUntilChanged().collect(DebugLog::add)
+        states.map(::logLine).distinctUntilChanged().collect { DebugLog.add("player: $it") }
     }
 
 private fun logLine(state: PlayerState): String {
@@ -300,7 +307,8 @@ private fun logLine(state: PlayerState): String {
         when (val item = state.item) {
             null -> "nothing loaded"
             is PlayerItem.LiveStation -> "station ${item.station.name} (${item.station.id})"
-            is PlayerItem.SavedRecording -> "saved recording of ${item.station.name}"
+            is PlayerItem.SavedRecording ->
+                "saved recording of ${item.station.name} (${item.station.id})"
         }
-    return "player: ${state.status}, $item, recording ${state.recording}"
+    return "${state.status}, $item, recording ${state.recording}"
 }

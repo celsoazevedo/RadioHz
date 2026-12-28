@@ -33,7 +33,7 @@ data class AboutState(
 )
 
 /**
- * The logic of About's debug log: its switch, written to [settings], and Save debug log, which
+ * The logic of About's debug log: its switch, written to [settings], and Export debug log, which
  * writes the log, after [header], to the document the file picker gives, opened through [documents]
  * on [io].
  */
@@ -91,7 +91,7 @@ class AboutViewModel(
     }
 }
 
-/** The name Save debug log suggests for its file on [date]: `RadioHz-log-2026-12-27.txt`. */
+/** The name Export debug log suggests for its file on [date]: `RadioHz-log-2026-12-27.txt`. */
 internal fun debugLogFileName(date: LocalDate) = "RadioHz-log-$date.txt"
 
 /** The type of the debug log's file, plain text. */

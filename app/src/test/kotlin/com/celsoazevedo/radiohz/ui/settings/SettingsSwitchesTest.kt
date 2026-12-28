@@ -108,7 +108,7 @@ class SettingsSwitchesTest {
     fun eachSwitchReadsAsASwitch() {
         show()
 
-        for (name in listOf("History", "Recording", "Alarms", "Alarms tab")) {
+        for (name in listOf("History", "Recording", "Alarms", "Alarms tab", "Cast")) {
             switch(name)
                 .performScrollTo()
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))

@@ -33,6 +33,8 @@
     <string name="settings_alarms_tab_note">Jika nonaktif, buka \"Alarm\" dari menu.</string>
     <string name="settings_alarm_defaults">Setelan default alarm</string>
     <string name="settings_alarm_defaults_summary">Setelan awal alarm baru</string>
+    <string name="settings_cast_note">Jika nonaktif, tombol \"Transmisikan\" disembunyikan.</string>
+    <string name="settings_cast_options">Opsi transmisi</string>
     <string name="settings_start_page_automatic">Otomatis · %1$s</string>
     <string name="start_page_automatic">Otomatis</string>
     <string name="start_page_automatic_detail">\"Favorit\" jika Anda memilikinya, jika tidak \"Stasiun\"</string>
@@ -192,9 +194,10 @@
 
     <string name="about_report_problem">Laporkan masalah</string>
     <string name="about_report_problem_detail">Melalui issue GitHub</string>
+    <string name="about_debug">Proses debug</string>
     <string name="about_debug_log">Log debug</string>
-    <string name="about_debug_log_detail">Menyimpan catatan tentang apa yang dilakukan aplikasi, hanya di perangkat ini, untuk membantu menemukan masalah. Menonaktifkannya akan menghapus catatan tersebut.</string>
-    <string name="about_save_debug_log">Simpan log debug</string>
+    <string name="about_debug_log_detail">Menyimpan catatan tentang apa yang dilakukan aplikasi, hanya di perangkat ini. Menonaktifkannya akan menghapus catatan tersebut.</string>
+    <string name="about_export_debug_log">Ekspor log debug</string>
     <string name="about_save_action">Simpan</string>
     <string name="about_debug_log_saved">Log debug disimpan</string>
     <string name="about_debug_log_not_saved">Tidak dapat menyimpan log debug. Silakan coba lagi.</string>

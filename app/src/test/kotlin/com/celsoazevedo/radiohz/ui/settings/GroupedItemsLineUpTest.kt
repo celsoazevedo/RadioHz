@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.testing.SampleData
@@ -101,9 +102,10 @@ class GroupedItemsLineUpTest(private val state: PageState) {
                         showSettingsPage(it.withOwnStation(), Destination.Sources)
                     },
                     PageState("playback") { showSettingsPage(it, Destination.Playback) },
-                    PageState("settings, casting through this device") {
-                        it.settings.settings.value = Settings(castThroughPhone = true)
-                        showSettingsPage(it)
+                    PageState("cast options, casting through this device") {
+                        it.settings.settings.value =
+                            Settings(castThroughPhone = true, castFormat = CastFormat.Opus)
+                        showSettingsPage(it, Destination.CastOptions)
                     },
                     PageState("recording options") {
                         showSettingsPage(it, Destination.RecordingOptions)
@@ -111,6 +113,10 @@ class GroupedItemsLineUpTest(private val state: PageState) {
                     PageState("alarm defaults") { showSettingsPage(it, Destination.AlarmDefaults) },
                     PageState("add a station") { showSettingsPage(it, Destination.AddStation) },
                     PageState("about") { showSettingsPage(it, Destination.About) },
+                    PageState("about, debug log on") {
+                        it.settings.debugLog.value = true
+                        showSettingsPage(it, Destination.About)
+                    },
                 )
                 .map { arrayOf(it) }
     }

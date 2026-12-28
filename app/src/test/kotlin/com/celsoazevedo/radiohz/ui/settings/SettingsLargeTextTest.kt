@@ -17,7 +17,9 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.celsoazevedo.radiohz.data.TransferOutcome
 import com.celsoazevedo.radiohz.data.export
+import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.Country
+import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.assertAccessible
 import com.celsoazevedo.radiohz.ui.navigation.Destination
@@ -173,6 +175,16 @@ class SettingsLargeTextTest(private val state: PageState) {
                         item("Keep recordings").performClick()
                         onNode(hasText("1 month") and hasAnyAncestor(isDialog())).performClick()
                     },
+                    PageState("cast options") {
+                        it.settings.settings.value =
+                            Settings(castThroughPhone = true, castFormat = CastFormat.Opus)
+                        showSettingsPage(it, Destination.CastOptions)
+                    },
+                    PageState("cast options, audio format window") {
+                        it.settings.settings.value = Settings(castThroughPhone = true)
+                        showSettingsPage(it, Destination.CastOptions)
+                        item("Audio format").performClick()
+                    },
                     PageState("appearance") { showSettingsPage(it, Destination.Appearance) },
                     PageState("language") { showSettingsPage(it, Destination.Language) },
                     PageState("country") { showSettingsPage(it, Destination.Country) },
@@ -182,6 +194,10 @@ class SettingsLargeTextTest(private val state: PageState) {
                     },
                     PageState("help") { showSettingsPage(it, Destination.Help) },
                     PageState("about") { showSettingsPage(it, Destination.About) },
+                    PageState("about, debug log on") {
+                        it.settings.debugLog.value = true
+                        showSettingsPage(it, Destination.About)
+                    },
                     PageState("licences") { showSettingsPage(it, Destination.Licences) },
                     PageState("licences, loading") {
                         showSettingsPage(it, Destination.Licences, io = StandardTestDispatcher())

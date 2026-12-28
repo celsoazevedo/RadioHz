@@ -3,13 +3,17 @@ package com.celsoazevedo.radiohz.playback.cast
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** Reading the records of services found, where some devices never answer. */
 @RunWith(AndroidJUnit4::class)
 class ServiceReaderTest {
+    @get:Rule val log = DebugLogLines(fromTheStart = true)
+
     /** What each manager was asked and has not answered, in the order the managers were made. */
     private val managers = mutableListOf<MutableMap<String, NsdManager.ResolveListener>>()
     private val found = mutableListOf<String>()

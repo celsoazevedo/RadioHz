@@ -46,12 +46,13 @@ import java.time.LocalDate
 
 /**
  * About (docs/features/settings-and-menu.md, about): the app's icon, name and version at the top,
- * then three groups, each item with its icon: the source code, Report a problem, the project's
- * issue tracker, the debug log's switch and, while it is on, Save debug log, which opens the system
- * file picker to save it, the privacy policy and the licence, which opens its text; under
- * "Sources", the directories the stations come from, Radio Browser and the Icecast directory, each
- * by its address; and under "More", the open-source licences of the libraries. The source code, the
- * issue tracker, the privacy policy and the directories open in the browser; nothing is downloaded.
+ * then four groups, each item with its icon: the source code, Report a problem, the project's issue
+ * tracker, the privacy policy and the licence, which opens its text; under "Debug", the debug log's
+ * switch and, while it is on, Export debug log, which opens the system file picker to save it;
+ * under "Sources", the directories the stations come from, Radio Browser and the Icecast directory,
+ * each by its address; and under "More", the open-source licences of the libraries. The source
+ * code, the issue tracker, the privacy policy and the directories open in the browser; nothing is
+ * downloaded.
  */
 @Composable
 fun AboutScreen(model: AboutViewModel, navigator: Navigator) {
@@ -98,27 +99,6 @@ fun AboutScreen(model: AboutViewModel, navigator: Navigator) {
                     )
                 }
                 item {
-                    SwitchRow(
-                        label = stringResource(R.string.about_debug_log),
-                        checked = state.debugLog,
-                        onCheckedChange = model::setDebugLog,
-                        description = stringResource(R.string.about_debug_log_detail),
-                        icon = R.drawable.ic_notes,
-                    )
-                }
-                item(visible = state.debugLog) {
-                    ListRow(
-                        headline = stringResource(R.string.about_save_debug_log),
-                        leading = { TonalIcon(R.drawable.ic_upload) },
-                        onClick = {
-                            openPicker(model::noFilePicker) {
-                                picker.launch(debugLogFileName(LocalDate.now(clock)))
-                            }
-                        },
-                        onClickLabel = stringResource(R.string.about_save_action),
-                    )
-                }
-                item {
                     ListRow(
                         headline = stringResource(R.string.about_privacy_policy),
                         supporting = stringResource(R.string.about_privacy_policy_detail),
@@ -135,6 +115,29 @@ fun AboutScreen(model: AboutViewModel, navigator: Navigator) {
                         leading = { TonalIcon(R.drawable.ic_description) },
                         onClick = { navigator.navigate(Destination.LicenceText(APP_LICENCE)) },
                         onClickLabel = stringResource(R.string.settings_read),
+                    )
+                }
+            }
+            Group(heading = stringResource(R.string.about_debug)) {
+                item {
+                    SwitchRow(
+                        label = stringResource(R.string.about_debug_log),
+                        checked = state.debugLog,
+                        onCheckedChange = model::setDebugLog,
+                        description = stringResource(R.string.about_debug_log_detail),
+                        icon = R.drawable.ic_notes,
+                    )
+                }
+                item(visible = state.debugLog) {
+                    ListRow(
+                        headline = stringResource(R.string.about_export_debug_log),
+                        leading = { TonalIcon(R.drawable.ic_file_export) },
+                        onClick = {
+                            openPicker(model::noFilePicker) {
+                                picker.launch(debugLogFileName(LocalDate.now(clock)))
+                            }
+                        },
+                        onClickLabel = stringResource(R.string.about_save_action),
                     )
                 }
             }

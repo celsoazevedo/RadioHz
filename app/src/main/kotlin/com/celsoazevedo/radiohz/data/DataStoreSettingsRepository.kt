@@ -82,6 +82,7 @@ internal data class StoredSettings(
     @SerialName("icecast_wifi_only") val icecastWifiOnly: Boolean? = null,
     @SerialName("buffer_before_playing") val bufferBeforePlaying: String? = null,
     @SerialName("keep_trying") val keepTrying: String? = null,
+    val cast: Boolean? = null,
     @SerialName("cast_through_phone") val castThroughPhone: Boolean? = null,
     @SerialName("cast_format") val castFormat: String? = null,
     @SerialName("cast_aac_bitrate") val castAacBitrate: Int? = null,
@@ -129,6 +130,7 @@ internal fun StoredSettings.toSettings(wallpaperAvailable: Boolean): Settings {
         icecastWifiOnly = icecastWifiOnly ?: defaults.icecastWifiOnly,
         bufferBeforePlaying = BUFFERS.parse(bufferBeforePlaying) ?: defaults.bufferBeforePlaying,
         keepTrying = KEEP_TRYING.parse(keepTrying) ?: defaults.keepTrying,
+        cast = cast ?: defaults.cast,
         castThroughPhone = castThroughPhone ?: defaults.castThroughPhone,
         castFormat = CAST_FORMATS.parse(castFormat) ?: defaults.castFormat,
         castAacBitrate =
@@ -194,6 +196,7 @@ internal fun Settings.toStored() =
         icecastWifiOnly = icecastWifiOnly,
         bufferBeforePlaying = BUFFERS.stored(bufferBeforePlaying),
         keepTrying = KEEP_TRYING.stored(keepTrying),
+        cast = cast,
         castThroughPhone = castThroughPhone,
         castFormat = CAST_FORMATS.stored(castFormat),
         castAacBitrate = castAacBitrate,
@@ -325,6 +328,7 @@ internal class DataStoreSettingsRepository(
             icecastWifiOnly = this[ICECAST_WIFI_ONLY],
             bufferBeforePlaying = this[BUFFER_BEFORE_PLAYING],
             keepTrying = this[KEEP_TRYING_KEY],
+            cast = this[CAST],
             castThroughPhone = this[CAST_THROUGH_PHONE],
             castFormat = this[CAST_FORMAT],
             castAacBitrate = this[CAST_AAC_BITRATE],
@@ -365,6 +369,7 @@ internal class DataStoreSettingsRepository(
         set(ICECAST_WIFI_ONLY, stored.icecastWifiOnly)
         set(BUFFER_BEFORE_PLAYING, stored.bufferBeforePlaying)
         set(KEEP_TRYING_KEY, stored.keepTrying)
+        set(CAST, stored.cast)
         set(CAST_THROUGH_PHONE, stored.castThroughPhone)
         set(CAST_FORMAT, stored.castFormat)
         set(CAST_AAC_BITRATE, stored.castAacBitrate)
@@ -409,6 +414,7 @@ internal class DataStoreSettingsRepository(
         val ICECAST_WIFI_ONLY = booleanPreferencesKey("icecast_wifi_only")
         val BUFFER_BEFORE_PLAYING = stringPreferencesKey("buffer_before_playing")
         val KEEP_TRYING_KEY = stringPreferencesKey("keep_trying")
+        val CAST = booleanPreferencesKey("cast")
         val CAST_THROUGH_PHONE = booleanPreferencesKey("cast_through_phone")
         val CAST_FORMAT = stringPreferencesKey("cast_format")
         val CAST_AAC_BITRATE = intPreferencesKey("cast_aac_bitrate")

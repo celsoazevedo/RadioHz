@@ -223,6 +223,7 @@ class ComponentReadingTest(private val case: Case) {
                         "Alarms {click}",
                         "Settings {click}",
                         "Help {click}",
+                        "About {click}",
                         "Exit {click}",
                     ),
                 "menu of a row's own" to listOf("Open with another app {click}", "Delete {click}"),

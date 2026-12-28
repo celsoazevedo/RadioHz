@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.map
 
 /**
  * Play through this device and what it sends (docs/settings.md), the settings that two places show:
- * Settings' Cast section and the Cast sheet over Now playing. Each has them in its own view
+ * Settings' Cast options and the Cast sheet over Now playing. Each has them in its own view
  * [model], and changes them through here; the player, which reads them, follows at once.
  */
 class CastThroughPhone(private val model: ViewModel, private val settings: SettingsRepository) {
@@ -83,7 +83,8 @@ fun CastThroughPhoneMessage(setting: CastThroughPhone) {
 
 /**
  * The switch of [setting], which is [on]; and while it is on, what is sent, [sound]: the audio
- * format, and the bitrate for a format that has one. Each row has its icon in Settings, [icons].
+ * format, and the bitrate for a format that has one. Each row has its icon in Cast options,
+ * [icons].
  */
 fun GroupScope.castThroughPhone(
     setting: CastThroughPhone,

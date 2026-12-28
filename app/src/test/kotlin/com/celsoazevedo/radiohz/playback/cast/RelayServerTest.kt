@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.playback.cast
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.playback.recording.PcmForm
+import com.celsoazevedo.radiohz.testing.DebugLogLines
 import java.io.IOException
 import java.net.ConnectException
 import java.net.InetAddress
@@ -18,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -27,6 +29,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class RelayServerTest {
+    @get:Rule val log = DebugLogLines(fromTheStart = true)
+
     private val stream = RelayStream()
     private val open = mutableListOf<AutoCloseable>()
 
@@ -365,6 +369,10 @@ class RelayServerTest {
 
         assertTrue(first.ended())
         assertEquals((1..31).toList(), third.numbers(31))
+        assertEquals(
+            listOf("1 connection", "2 connections", "2 connections"),
+            log.lines("relay: playing to ").map { it.removePrefix("relay: playing to ") },
+        )
         add(32..32)
         assertEquals(listOf(32), second.numbers(1))
         assertEquals(listOf(32), third.numbers(1))

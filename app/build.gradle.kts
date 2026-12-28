@@ -59,7 +59,10 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             // AGP's META-INF/version-control-info.textproto holds the Git revision in a plain
             // clone and an error in a worktree. Left out, the APK's bytes do not depend on how
             // the source was checked out, so a build can be reproduced.

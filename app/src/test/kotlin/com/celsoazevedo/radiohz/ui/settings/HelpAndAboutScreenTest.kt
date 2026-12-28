@@ -219,31 +219,39 @@ class HelpAndAboutScreenTest {
     /**
      * About reads row by row, in the order it shows, each row one item: first the header, once, as
      * the app's name and version, its icon a picture that says nothing; then the rows, with the
-     * headings Sources and More over theirs.
+     * headings Debug, Sources and More over theirs. Export debug log comes after the switch while
+     * the debug log is on.
      */
     @Test
     fun aboutReadsRowByRowInOrder() {
         compose.showSettingsPage(graph, Destination.About, navigator)
 
-        assertEquals(
-            listOf(
-                "RadioHz, Version ${builtVersionName()}",
-                "Source code, github.com/celsoazevedo/RadioHz, Opens in browser {click: Open}",
-                "Report a problem, Via GitHub issues, Opens in browser {click: Open}",
-                "Debug log, Keeps a record of what the app does, on this device only, to help " +
-                    "find a problem. Turning it off deletes it. [switch, off] {click}",
-                "Privacy policy, What leaves the device and what is stored on it, " +
-                    "Opens in browser {click: Open}",
-                "Licence, MIT {click: Read}",
-                "Sources [heading]",
-                "Radio Browser, $RADIO_BROWSER_SHOWN_ADDRESS, Opens in browser {click: Open}",
-                "Icecast directory, dir.xiph.org, Opens in browser {click: Open}",
-                "More [heading]",
-                "Open-source licences, Licences for what we use {click: Open}",
-            ),
-            readInOrder(),
-        )
+        assertEquals(aboutsRows(debugLog = false), readInOrder())
+
+        link("Debug log").performScrollTo().performClick()
+
+        assertEquals(aboutsRows(debugLog = true), readInOrder())
     }
+
+    /** About's rows as they read, with the [debugLog] on or off. */
+    private fun aboutsRows(debugLog: Boolean) =
+        listOfNotNull(
+            "RadioHz, Version ${builtVersionName()}",
+            "Source code, github.com/celsoazevedo/RadioHz, Opens in browser {click: Open}",
+            "Report a problem, Via GitHub issues, Opens in browser {click: Open}",
+            "Privacy policy, What leaves the device and what is stored on it, " +
+                "Opens in browser {click: Open}",
+            "Licence, MIT {click: Read}",
+            "Debug [heading]",
+            "Debug log, Records what the app does, on this device only. Turning it off " +
+                "deletes it. [switch, ${if (debugLog) "on" else "off"}] {click}",
+            "Export debug log {click: Save}".takeIf { debugLog },
+            "Sources [heading]",
+            "Radio Browser, $RADIO_BROWSER_SHOWN_ADDRESS, Opens in browser {click: Open}",
+            "Icecast directory, dir.xiph.org, Opens in browser {click: Open}",
+            "More [heading]",
+            "Open-source licences, Licences for what we use {click: Open}",
+        )
 
     /** After Android ends the app's process, Help comes back scrolled where it was. */
     @Test
@@ -386,9 +394,9 @@ class HelpAndAboutScreenTest {
 
     /**
      * About shows the header, the app's name over its version in one item, then its rows, Report a
-     * problem saying it goes through GitHub's issues among them, the two sources under their
-     * heading, and Open-source licences under More. There is no credit row, "Stations from
-     * radio-browser.info".
+     * problem saying it goes through GitHub's issues among them, the debug log and the two sources
+     * under their headings, and Open-source licences under More. There is no credit row, "Stations
+     * from radio-browser.info".
      */
     @Test
     fun aboutShowsTheHeaderLicenceSourceCodeAndSources() {
@@ -402,6 +410,8 @@ class HelpAndAboutScreenTest {
         compose.onNodeWithText("github.com/celsoazevedo/RadioHz").assertIsDisplayed()
         link("Privacy policy").assertIsDisplayed()
         link("Report a problem").assert(hasText("Via GitHub issues")).assertIsDisplayed()
+        compose.onNodeWithText("Debug").assert(isHeading())
+        link("Debug log").assertIsDisplayed()
         compose.onNodeWithText("Sources").assert(isHeading())
         link("Radio Browser").assert(hasText(RADIO_BROWSER_SHOWN_ADDRESS)).assertIsDisplayed()
         link("Icecast directory").assert(hasText("dir.xiph.org")).assertIsDisplayed()
@@ -418,6 +428,7 @@ class HelpAndAboutScreenTest {
     @Test
     @Config(qualifiers = "en-rGB-w320dp-h4000dp-xhdpi", fontScale = 2f)
     fun aboutShowsEveryWordAtLargeText() {
+        graph.settings.debugLog.value = true
         compose.showSettingsPage(graph, Destination.About, navigator)
 
         assertEquals(emptyList<String>(), ellipsizedTexts())

@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.playback.cast
 
 import com.celsoazevedo.radiohz.data.DebugLog
+import com.celsoazevedo.radiohz.data.counted
 import com.celsoazevedo.radiohz.playback.cast.dlna.dlnaProfileOf
 import java.io.Closeable
 import java.io.IOException
@@ -211,7 +212,7 @@ internal class RelayServer(
         if (closed || !asking.remove(connection)) return false
         if (playing.size == MAX_PLAYING) playing.removeFirst().end()
         playing.add(connection)
-        DebugLog.add("relay: playing to ${playing.size} connection(s)")
+        DebugLog.add("relay: playing to ${counted(playing.size, "connection", "connections")}")
         return true
     }
 

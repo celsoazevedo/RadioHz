@@ -710,6 +710,7 @@ class HostileBackupTest {
                 "icecast_wifi_only",
                 "buffer_before_playing",
                 "keep_trying",
+                "cast",
                 "cast_through_phone",
                 "cast_format",
                 "cast_aac_bitrate",

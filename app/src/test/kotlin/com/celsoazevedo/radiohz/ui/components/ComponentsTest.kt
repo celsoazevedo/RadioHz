@@ -380,12 +380,12 @@ class ComponentsTest {
         compose.showComponents(menu = menu.actions) { PageHeader("Stations") }
 
         compose.onNodeWithText("Stations").assert(isHeading())
-        listOf("Add a station", "Settings", "Help", "Exit").forEach {
+        listOf("Add a station", "Settings", "Help", "About", "Exit").forEach {
             compose.onNodeWithContentDescription("More options").performClick()
             compose.onNodeWithText(it).performClick()
             compose.onNodeWithText(it).assertDoesNotExist()
         }
-        assertEquals(listOf("add station", "settings", "help", "exit"), menu.calls)
+        assertEquals(listOf("add station", "settings", "help", "about", "exit"), menu.calls)
     }
 
     @Test

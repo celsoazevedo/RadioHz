@@ -9,7 +9,11 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 /** The device refused an action, with UPnP's [error] number when it gave one. */
-internal class RefusedException(val error: Int?) : IOException("Refused, error $error")
+internal class RefusedException(val error: Int?) : IOException("Refused, ${errorForLog(error)}")
+
+/** The [error] number of a refusal as the debug log writes it. */
+internal fun errorForLog(error: Int?): String =
+    if (error == null) "no error number" else "error $error"
 
 /** What a renderer does, in UPnP's terms. */
 internal enum class Transport {

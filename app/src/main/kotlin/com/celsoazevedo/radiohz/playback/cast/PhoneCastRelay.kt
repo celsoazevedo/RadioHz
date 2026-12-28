@@ -84,7 +84,7 @@ internal class PhoneCastRelay(
                     output = it
                     stream.output = it
                     if (!it.converted) copied = format
-                    DebugLog.add("relay: sending $it")
+                    DebugLog.add("relay: sending ${it.forLog()}")
                 }
 
         fun close() {
@@ -243,7 +243,7 @@ internal class PhoneCastRelay(
                     phone.reaches(it) || it == device
                 }
             } catch (e: IOException) {
-                DebugLog.add("relay: cannot listen: ${e.javaClass.simpleName}")
+                DebugLog.add("relay: cannot listen: $e")
                 return null
             }
         val converter =

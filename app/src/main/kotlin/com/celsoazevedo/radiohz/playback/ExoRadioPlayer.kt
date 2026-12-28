@@ -36,8 +36,10 @@ import com.celsoazevedo.radiohz.playback.cast.CastSound
 import com.celsoazevedo.radiohz.playback.cast.CastState
 import com.celsoazevedo.radiohz.playback.cast.RelayEnd
 import com.celsoazevedo.radiohz.playback.cast.RelayOutput
+import com.celsoazevedo.radiohz.playback.cast.castLog
 import com.celsoazevedo.radiohz.playback.cast.castMediaOf
 import com.celsoazevedo.radiohz.playback.cast.castRelayOf
+import com.celsoazevedo.radiohz.playback.cast.forLog
 import com.celsoazevedo.radiohz.playback.cast.pcmFormOf
 import com.celsoazevedo.radiohz.playback.recording.Recorder
 import com.celsoazevedo.radiohz.playback.recording.RecordingProgress
@@ -193,8 +195,10 @@ internal fun StreamFormat.withMeasuredBitrate(listed: Int, measured: Int): Strea
  * @param setStationInUse tells the data layer which station is in use: the one loaded, or one
  *   chosen, from before its row is read.
  * @param startService starts the playback service, so that playing goes on outside the app.
+ * @param newAudioSession gives the ID of a new audio session of Android's.
  * @param onExit does what Exit does besides stopping the player.
  * @param cast where a station or a saved recording plays while a Cast device is chosen.
+ * @param castOn Settings' Cast: off, a device chosen is left, and nothing is looked for or cast to.
  * @param relay sends the station on to the Cast device while [castThroughPhone], Settings' choice,
  *   is on, otherwise the device fetches the station itself; and a saved recording, always.
  * @param castSound what the [relay] sends the station as.
@@ -219,9 +223,11 @@ internal class ExoRadioPlayer(
     private val connections: StreamConnections,
     private val setStationInUse: (String?) -> Unit,
     val startService: () -> Unit,
+    private val newAudioSession: () -> Int,
     private val onExit: () -> Unit,
     private val scope: CoroutineScope,
     override val cast: CastOutput,
+    castOn: Flow<Boolean>,
     private val relay: CastRelay,
     castThroughPhone: Flow<Boolean>,
     castSound: Flow<CastSound>,
@@ -320,6 +326,9 @@ internal class ExoRadioPlayer(
 
     /** Casting, as the player last took it in ([onCast]). */
     private var castSeen = CastState()
+
+    /** Settings' Cast, as last read: on until read, as by default. */
+    private var castAllowed = true
 
     /** Settings' choice to cast through the phone, as last read. */
     private var throughPhone = false
@@ -494,8 +503,10 @@ internal class ExoRadioPlayer(
                 if (loaded is Live && (failed || ended)) {
                     val error = player.playerError
                     DebugLog.add(
-                        if (error == null) "the stream ended"
-                        else "connection failed: ${error.errorCodeName}, ${error.cause ?: error}",
+                        if (error == null) "player: the stream ended"
+                        else
+                            "player: connection failed: ${error.errorCodeName}, " +
+                                "${error.cause ?: error}",
                     )
                     connectionFailed()
                 }
@@ -551,6 +562,7 @@ internal class ExoRadioPlayer(
         scope.launch { keepTrying.collect(::onKeepTrying) }
         scope.launch { continueAfterPause.collect(::onContinueAfterPause) }
         scope.launch { cast.state.collect(::onCast) }
+        scope.launch { castOn.collect(::onCastSwitched) }
         scope.launch { castThroughPhone.collect(::onThroughPhone) }
         scope.launch { castSound.collect(::onCastSoundChosen) }
         scope.launch {
@@ -847,13 +859,12 @@ internal class ExoRadioPlayer(
      * An alarm rings on this phone: a Cast device is left, and what plays there plays on here until
      * the alarm's station replaces it, so that the alarm's own station goes on, recording and all.
      *
-     * Each has an audio session of its own: Android keeps a session to one stream, and refuses
-     * sound on the other for as long as the old output lingers, which a station that plays on
-     * through the change would be heard to stop for.
+     * Each change is to an audio session of its own ([moveSoundTo]): Android keeps a session to one
+     * stream, and refuses sound on the other for as long as the old output lingers, which a station
+     * that plays on through the change would be heard to stop for.
      */
     fun ringOnAlarmStream(ringing: Boolean) {
-        exo.setAudioAttributes(if (ringing) ALARM_AUDIO else MEDIA_AUDIO, !ringing)
-        exo.audioSessionId = C.AUDIO_SESSION_ID_UNSET
+        exo.moveSoundTo(if (ringing) ALARM_AUDIO else MEDIA_AUDIO, !ringing, newAudioSession())
         exo.setHandleAudioBecomingNoisy(!ringing)
         this.ringing = ringing
         if (ringing) leaveDevice(playOn = true)
@@ -1078,7 +1089,7 @@ internal class ExoRadioPlayer(
                     val saved = live.station.source != StationSource.RadioBrowser
                     resolver.resolve(url, live.station.hls, byType = saved)
                 } catch (e: IOException) {
-                    DebugLog.add("no stream found at $url: $e")
+                    DebugLog.add("player: no stream found at $url: $e")
                     null
                 }
             if (stream == null) {
@@ -1105,7 +1116,7 @@ internal class ExoRadioPlayer(
      */
     private suspend fun giveStation(live: Live, stream: StreamAddress): Boolean {
         if (resolver.refuses(stream.url)) {
-            DebugLog.add("not given to the device: ${stream.url} is not a public address")
+            castLog("stream not given to the device: ${stream.url} is not a public address")
             connectionFailed()
             return false
         }
@@ -1329,8 +1340,9 @@ internal class ExoRadioPlayer(
 
     /** Casting changed: the device chosen, or what it does with the station. */
     private fun onCast(now: CastState) {
-        // Nothing rings on a device: one chosen while an alarm rings here is left at once.
-        if (ringing && now.device != null) {
+        // Left at once: a device chosen while an alarm rings here, as nothing rings on a device, or
+        // while Cast is off, as in Android's output menu.
+        if ((ringing || !castAllowed) && now.device != null) {
             cast.leave()
             return
         }
@@ -1420,6 +1432,17 @@ internal class ExoRadioPlayer(
         applyOutput()
     }
 
+    /**
+     * Settings' Cast changed: off, the app looks for no device, and one chosen is left as Stop
+     * casting leaves it.
+     */
+    private fun onCastSwitched(on: Boolean) {
+        castAllowed = on
+        if (on) return
+        cast.search(false)
+        cast.leave()
+    }
+
     /** Has the device play the live station from a new connection. */
     private fun castAgain() {
         stopConnection()
@@ -1488,7 +1511,7 @@ internal class ExoRadioPlayer(
                 relayRefused.cancel()
                 if (relayPlayingSinceMs == null) {
                     relayPlayingSinceMs = clock.elapsedRealtime()
-                    DebugLog.add("the device plays")
+                    castLog("the device plays")
                 }
                 if (relaySent.let { it != null && it !in doubted }) doubted = emptySet()
                 val stopped =
@@ -1687,7 +1710,7 @@ internal class ExoRadioPlayer(
             val sent = relay.output.value
             if (sent == null) return@launch relayEndedItself(relay.ended.value)
             val picture = jpeg?.let { relay.picture(it) }
-            DebugLog.add("relay: given to the device, sending $sent")
+            DebugLog.add("relay: given to the device, sending ${sent.forLog()}")
             cast.load(castRelayOf(station, url, sent, castDetails(station), picture))
             given = true
             relaySent = sent
@@ -1773,7 +1796,7 @@ internal class ExoRadioPlayer(
     private fun sendNextInLine(sent: RelayOutput?): Boolean {
         val device = castSeen.device?.id
         if (sent == null || sent is RelayOutput.Pcm || device == null) return false
-        DebugLog.add("relay: $sent did not play")
+        DebugLog.add("relay: ${sent.forLog()} did not play")
         refusedBy[device] = refusedBy[device].orEmpty() + sent
         doubted = doubted + sent
         sendAnew()
@@ -1837,7 +1860,7 @@ internal class ExoRadioPlayer(
      */
     private fun relayEndedItself(end: RelayEnd?) {
         if (relayUrl == null || !active() && !savedPlays()) return
-        DebugLog.add("relay: ended by itself: ${end?.why}")
+        DebugLog.add("relay: ended by itself: ${end?.why ?: "reason not known"}")
         if (end?.why == RelayEnd.Why.ConversionFailed) {
             if (sendNextInLine(end.sent)) return
             trustDoubted()
