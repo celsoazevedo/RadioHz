@@ -312,7 +312,7 @@ class NowPlayingRecordingPositionTest {
         compose.onNodeWithTag(NOW_PLAYING_TAG).fetchSemanticsNode()
 
         val reached = mutableListOf(compose.focusedLabel())
-        repeat(6) {
+        repeat(7) {
             compose.onRoot().performKeyInput { pressKey(Key.Tab) }
             compose.waitForIdle()
             reached += compose.focusedLabel()
@@ -321,6 +321,7 @@ class NowPlayingRecordingPositionTest {
         assertEquals(
             listOf(
                 "Close player",
+                "Cast",
                 "More options for Now playing",
                 "Position",
                 "Back 10 seconds",

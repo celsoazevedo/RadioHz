@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.lifecycle.Lifecycle
 import androidx.room.Room
@@ -18,17 +19,23 @@ import com.celsoazevedo.radiohz.data.DataGraph
 import com.celsoazevedo.radiohz.data.HttpClientFactory
 import com.celsoazevedo.radiohz.data.api.ServerDns
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.networkCapabilities
+import com.celsoazevedo.radiohz.playback.ACTION_KEEP_LISTENING
 import com.celsoazevedo.radiohz.playback.ACTION_SHOW_ALARMS
 import com.celsoazevedo.radiohz.playback.ACTION_SHOW_NOW_PLAYING
+import com.celsoazevedo.radiohz.playback.runMainLooperUntil
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TEST_USER_AGENT
+import com.celsoazevedo.radiohz.ui.alarms.RingingActivity
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import java.net.UnknownHostException
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -154,6 +161,32 @@ class AppStartTest {
             }
             showsPage(Destination.NowPlaying)
         }
+    }
+
+    /**
+     * Keep listening pressed in the notification on the lock screen comes once the device is
+     * unlocked, when the phone's sound may ring in the station's place: the alarm rings on, on its
+     * page, and nothing else opens.
+     */
+    @Test
+    fun keepListeningThatComesTooLateShowsTheAlarmThatRingsOn() {
+        setOnline(false)
+        val ringing = app.graph.alarmControls.ringing
+        app.alarms.ringTrial(Alarm(stationId = "gone", hour = 7, minute = 0))
+        runMainLooperUntil { ringing.value?.phoneSound == true }
+        val pressed = Intent(app, RingingActivity::class.java).setAction(ACTION_KEEP_LISTENING)
+
+        ActivityScenario.launch<RingingActivity>(pressed).use { scenario ->
+            assertNotNull(ringing.value)
+            compose.waitUntil(FIRST_PAGE_GUARD) {
+                compose
+                    .onAllNodesWithText("Test alarm", substring = true)
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+            scenario.onActivity { assertNull(shadowOf(it).nextStartedActivity) }
+        }
+        app.graph.alarmControls.stop()
     }
 
     private fun setOnline(internet: Boolean) {

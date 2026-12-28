@@ -11,6 +11,7 @@ import java.net.InetAddress
 import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.yield
 
 /**
  * A relay that hands out a new address at each start, and counts the [frames] the player reads from
@@ -57,6 +58,9 @@ internal class FakeRelay : CastRelay {
     var sound: CastSound? = null
     var endsAtOnce = false
 
+    /** Why its next start alone ends by itself before the player has its address; null: it runs. */
+    var endsInStart: RelayEnd.Why? = null
+
     /**
      * Whether what it sends is known only at the next frame read, as the real relay's is, which
      * [nextFrame] stands for: the test rig's player reads a short stream all at once.
@@ -73,17 +77,30 @@ internal class FakeRelay : CastRelay {
     }
 
     override val output = MutableStateFlow<RelayOutput?>(null)
-    override var reached = true
+    override val ended = MutableStateFlow<RelayEnd?>(null)
+    override val reached = MutableStateFlow(false)
+    override val fetched = MutableStateFlow(false)
+
+    /** Whether the device asks for each stream at once; otherwise the test has it [ask]. */
+    var asksAtOnce = true
+
+    /** The device asks to be sent the stream; one that only looks at it sets [reached] alone. */
+    fun ask() {
+        reached.value = true
+        fetched.value = true
+    }
 
     override suspend fun start(
         device: InetAddress,
         sound: CastSound,
         refused: Set<RelayOutput>,
         pcm: PcmForm,
+        anew: Boolean,
     ): String? {
         if (!canStart) return null
         running = true
         finished = false
+        ended.value = null
         this.sound = sound
         val chosen =
             if (endsAtOnce) null
@@ -96,6 +113,15 @@ internal class FakeRelay : CastRelay {
         } else {
             output.value = chosen
         }
+        reached.value = false
+        fetched.value = false
+        if (asksAtOnce) ask()
+        endsInStart?.let {
+            endsInStart = null
+            end(it)
+            // The real relay starts off the main thread: the player sees the end first.
+            yield()
+        }
         return "http://relay.example/${++starts}"
     }
 
@@ -105,9 +131,20 @@ internal class FakeRelay : CastRelay {
         if (running) finished = true
     }
 
+    /** Ends the stream by itself, as the real relay does for the reason [why]. */
+    fun end(why: RelayEnd.Why) {
+        val sent = output.value
+        output.value = null
+        // Last: the player may start it again at once, within this.
+        ended.value = RelayEnd(why, sent)
+    }
+
     override fun stop() {
         running = false
         finished = false
         output.value = null
+        ended.value = null
+        reached.value = false
+        fetched.value = false
     }
 }

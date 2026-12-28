@@ -67,11 +67,11 @@
     <string name="alarms_cannot_ring">Ihre Wecker können nicht klingeln</string>
 
     <string name="alarms_allow_title">Wecker erlauben</string>
-    <string name="alarms_allow_text">Ohne diese Berechtigung können Wecker nicht klingeln.\n\nAktivieren Sie auf dem nächsten Bildschirm \"Einstellen von Weckern und Erinnerungen erlauben\".</string>
+    <string name="alarms_allow_text">Ohne diese Berechtigung können Wecker nicht klingeln.\n\nAktivieren Sie auf dem nächsten Bildschirm \"Erlauben, Wecker und Erinnerungen einzurichten\".</string>
     <string name="alarms_notifications_title">Benachrichtigungen erlauben</string>
     <string name="alarms_notifications_text">Mit Benachrichtigungen können Sie einen Wecker schlummern lassen oder beenden.</string>
     <string name="alarms_full_screen_title">Wecker auf dem Sperrbildschirm anzeigen</string>
-    <string name="alarms_full_screen_text">Lassen Sie einen Wecker schlummern oder beenden Sie ihn, ohne das Gerät zu entsperren.\n\nAktivieren Sie auf dem nächsten Bildschirm \"Vollbildbenachrichtigungen von dieser App zulassen\".</string>
+    <string name="alarms_full_screen_text">Lassen Sie einen Wecker schlummern oder beenden Sie ihn, ohne das Gerät zu entsperren.\n\nAktivieren Sie auf dem nächsten Bildschirm \"Vollbildbenachrichtigungen von dieser App erlauben\".</string>
     <string name="alarms_continue">Weiter</string>
 
     <string name="alarms_trial">Testwecker</string>

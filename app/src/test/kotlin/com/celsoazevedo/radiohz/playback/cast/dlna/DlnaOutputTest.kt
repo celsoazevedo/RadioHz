@@ -37,7 +37,9 @@ class DlnaOutputTest {
     /** Where the output runs, one thread as the app's main one is. */
     private val main = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
     private val scope = CoroutineScope(main)
-    private val output =
+    private val output = output(group)
+
+    private fun output(group: FakeSearchGroup) =
         DlnaOutput(
             networks = { listOf(loopbackNetwork()) },
             scope = scope,
@@ -71,11 +73,11 @@ class DlnaOutputTest {
     private suspend fun untilTrue(condition: () -> Boolean) =
         withTimeout(10.seconds) { while (!condition()) delay(5) }
 
-    /** Both devices, found: the speaker and the television. */
+    /** Both devices, found, which come in no order: the speaker, then the television. */
     private suspend fun found(): List<CastDevice> {
         answers = listOf(searchAnswer(television.location), searchAnswer(speaker.location))
         onMain { output.search(true) }
-        return untilDevices { it.size == 2 }
+        return untilDevices { it.size == 2 }.sortedBy { it.name }
     }
 
     @Test
@@ -87,11 +89,14 @@ class DlnaOutputTest {
         assertEquals(1, television.requests.size)
         assertEquals(2, group.questions.map { it.substringAfter("ST: ") }.toSet().size)
         onMain { output.search(false) }
-        // The round that was on may still ask; after it, nothing does.
-        delay(400)
-        val asked = group.questions.size
-        delay(400)
-        assertEquals(asked, group.questions.size)
+        // The round that was on may still ask; after it, nothing does, while another search asks.
+        FakeSearchGroup { emptyList() }
+            .use { others ->
+                val other = output(others)
+                onMain { other.search(true) }
+                untilStill({ group.questions.size }, pace = { others.questions.size })
+                onMain { other.search(false) }
+            }
     }
 
     @Test

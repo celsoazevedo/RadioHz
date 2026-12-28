@@ -6,6 +6,7 @@ import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.playback.CastSent
 import com.celsoazevedo.radiohz.playback.GIVE_UP_AFTER_MS
+import com.celsoazevedo.radiohz.playback.HEARD_EVERY_MS
 import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.PlayerRig
 import com.celsoazevedo.radiohz.playback.PlayerStatus
@@ -14,6 +15,8 @@ import com.celsoazevedo.radiohz.playback.RELAY_PLAYS_AFTER_MS
 import com.celsoazevedo.radiohz.playback.RELAY_REFUSED_AFTER_MS
 import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.audio
+import com.celsoazevedo.radiohz.playback.cast.RelayEnd.Why.ConversionFailed
+import com.celsoazevedo.radiohz.playback.cast.RelayEnd.Why.FormatChanged
 import com.celsoazevedo.radiohz.playback.fixture
 import com.celsoazevedo.radiohz.playback.repeated
 import com.celsoazevedo.radiohz.testing.SampleData
@@ -51,16 +54,16 @@ class CastThroughPhoneTest {
 
     private fun status() = player.state.value.status
 
-    private fun choose() {
-        cast.choose(FakeCastOutput.TELEVISION)
+    private fun choose(device: CastDevice = FakeCastOutput.TELEVISION) {
+        cast.choose(device)
         rig.passTime(0)
     }
 
     private fun loads() = cast.calls.count { it.startsWith("load") }
 
-    /** The station playing on the television through the phone. */
-    private fun castStation() {
-        choose()
+    /** The station playing on [device] through the phone. */
+    private fun castStation(device: CastDevice = FakeCastOutput.TELEVISION) {
+        choose(device)
         player.playStation(station.id)
         rig.runUntil { cast.media != null }
         cast.playback(CastPlayback.Playing)
@@ -171,6 +174,19 @@ class CastThroughPhoneTest {
         assertEquals(1, rig.server.requests.size)
     }
 
+    /** Media3, which plays on, says nothing of it: History has a session of what is heard here. */
+    @Test
+    fun movedToThePhoneTheStationIsStillCountedAsHeard() {
+        castStation()
+        rig.runUntil { "start" in rig.historyWrites }
+        cast.state.value = CastState(movedHere = true)
+        rig.runUntil { rig.exo.volume == 1f }
+        rig.passTime(HEARD_EVERY_MS)
+        assertEquals(PlayerStatus.Playing, status())
+        assertEquals(listOf("start", "end", "start", "heard"), rig.historyWrites)
+        assertEquals("One play, moved", listOf(station.id), rig.stations.reportedPlays)
+    }
+
     /** The phone's connection goes on, and so does its recording. */
     @Test
     fun choosingADeviceKeepsTheConnectionAndTheRecording() {
@@ -205,6 +221,46 @@ class CastThroughPhoneTest {
         assertEquals(0f, rig.exo.volume)
         rig.recorder.state.value = RecordingState.Available
         rig.runUntil { player.state.value.recording == RecordingState.InProgress }
+    }
+
+    /**
+     * Only once the phone reads the station does it know that its format cannot be recorded: the
+     * device fetches the station itself again, and Record is disabled, with the reason.
+     */
+    @Test
+    fun aStationThatCannotBeRecordedGoesBackToTheDevice() {
+        rig.settings.settings.update { it.copy(castThroughPhone = false) }
+        choose()
+        player.playStation(station.id)
+        rig.runUntil { cast.media != null }
+        player.startRecording()
+        rig.runUntil { cast.media?.url == "http://relay.example/1" }
+
+        rig.recorder.state.value = RecordingState.UnsupportedFormat
+        assertTrue(rig.holdsSoon { cast.media?.url == station.urlResolved })
+        assertFalse(relay.running)
+        assertFalse(rig.exo.playWhenReady)
+        cast.playback(CastPlayback.Playing)
+        rig.runUntilStatus(PlayerStatus.Playing)
+        assertEquals(RecordingState.UnsupportedFormat, player.state.value.recording)
+        assertTrue(rig.recorder.calls.none { it.startsWith("start") })
+    }
+
+    /** Nor does the phone read it on beside a device that cannot reach the phone. */
+    @Test
+    fun aStationThatCannotBeRecordedIsNotReadBesideTheDevice() {
+        rig.settings.settings.update { it.copy(castThroughPhone = false) }
+        relay.canStart = false
+        choose()
+        player.playStation(station.id)
+        rig.runUntil { cast.media != null }
+        player.startRecording()
+        rig.runUntil { rig.exo.isPlaying && loads() == 2 }
+
+        rig.recorder.state.value = RecordingState.UnsupportedFormat
+        rig.runUntil { !rig.exo.playWhenReady && loads() == 3 }
+        assertEquals(station.urlResolved, cast.media?.url)
+        assertEquals(RecordingState.UnsupportedFormat, player.state.value.recording)
     }
 
     /** A device chosen while recording gets the station through the phone, switch or not. */
@@ -244,7 +300,7 @@ class CastThroughPhoneTest {
     @Test
     fun aDeviceThatCannotReachThePhoneFetchesTheStationBesideIt() {
         rig.settings.settings.update { it.copy(castThroughPhone = false) }
-        relay.reached = false
+        relay.asksAtOnce = false
         player.playStation(station.id)
         rig.runUntilStatus(PlayerStatus.Playing)
         rig.recorder.state.value = RecordingState.Available
@@ -265,7 +321,7 @@ class CastThroughPhoneTest {
      */
     @Test
     fun throughThePhoneByChoiceADeviceThatCannotReachItIsLeft() {
-        relay.reached = false
+        relay.asksAtOnce = false
         choose()
         player.playStation(station.id)
         rig.runUntil { cast.media != null && rig.exo.isPlaying }
@@ -277,6 +333,22 @@ class CastThroughPhoneTest {
         assertTrue(rig.exo.playWhenReady)
         assertEquals(RecordingState.InProgress, player.state.value.recording)
         rig.runUntil { rig.messages.pending.value == setOf(PlayerMessage.CastingPlaysHere) }
+    }
+
+    /** It first sounds here, which is when it counts as heard, and as played by the user. */
+    @Test
+    fun aStationThatPlaysHereInPlaceOfADeviceThatCannotReachThePhoneCountsAsHeard() {
+        relay.asksAtOnce = false
+        choose()
+        player.playStation(station.id)
+        rig.runUntil { cast.media != null && rig.exo.isPlaying }
+        assertEquals(emptyList<String>(), rig.stations.reportedPlays)
+        rig.passTime(RELAY_REFUSED_AFTER_MS)
+        rig.runUntil { rig.exo.volume == 1f }
+        rig.passTime(HEARD_EVERY_MS)
+        assertEquals(PlayerStatus.Playing, status())
+        assertEquals(listOf("start", "heard"), rig.historyWrites)
+        assertEquals(listOf(station.id), rig.stations.reportedPlays)
     }
 
     @Test
@@ -324,6 +396,147 @@ class CastThroughPhoneTest {
         assertEquals("The phone's connection went on", 1, rig.server.requests.size)
         cast.playback(CastPlayback.Playing)
         rig.runUntilStatus(PlayerStatus.Playing)
+    }
+
+    /**
+     * The relay ends a stream sent as it is where the station changes its format. The phone knows,
+     * whatever the device makes of it: a DLNA device only says that it is stopped, which otherwise
+     * is someone's doing there and pauses the station.
+     */
+    @Test
+    fun aStreamThatEndedByItselfIsFollowedByAnotherOnADlnaDevice() {
+        castStation(FakeCastOutput.RECEIVER)
+        relay.end(FormatChanged)
+        rig.passTime(0)
+        assertEquals(PlayerStatus.Reconnecting, status())
+        cast.playback(CastPlayback.Idle)
+        rig.passTime(1_000)
+        rig.runUntil { loads() == 2 }
+        assertEquals("http://relay.example/2", cast.media?.url)
+        cast.playback(CastPlayback.Playing)
+        rig.runUntilStatus(PlayerStatus.Playing)
+        assertEquals("The phone's connection went on", 1, rig.server.requests.size)
+    }
+
+    /** A Chromecast says too that the stream ended, and is given one new stream for the two. */
+    @Test
+    fun aStreamThatEndedByItselfIsFollowedByOneOnAChromecast() {
+        castStation()
+        relay.end(FormatChanged)
+        rig.passTime(0)
+        cast.playback(CastPlayback.Ended)
+        rig.passTime(1_000)
+        rig.runUntil { loads() == 2 }
+        cast.playback(CastPlayback.Playing)
+        rig.passTime(60_000)
+        assertEquals(2, loads())
+        assertEquals(2, relay.starts)
+        assertEquals(PlayerStatus.Playing, status())
+    }
+
+    /**
+     * The content types [device] is given as the relay ends each stream before it plays, as where
+     * the phone cannot convert the station: the first, and those after each of the three.
+     */
+    private fun sentAsEachStreamEndsBeforeItPlays(device: CastDevice): List<String?> {
+        relay.sends = OPUS
+        choose(device)
+        player.playStation(station.id)
+        rig.runUntil { cast.media != null }
+        val sent = mutableListOf(cast.media?.contentType)
+        repeat(3) {
+            relay.end(ConversionFailed)
+            // Longer than the wait of any of the three.
+            rig.passTime(4_000)
+            rig.runUntil { loads() == sent.size + 1 }
+            sent += cast.media?.contentType
+        }
+        return sent
+    }
+
+    /** As with a device that plays none of them, the first comes again after the last. */
+    @Test
+    fun aStreamThatEndsBeforeAChromecastPlaysItIsFollowedByTheNextInLine() {
+        assertEquals(
+            listOf("audio/ogg", "audio/aac", "audio/wav", "audio/ogg"),
+            sentAsEachStreamEndsBeforeItPlays(FakeCastOutput.TELEVISION),
+        )
+    }
+
+    @Test
+    fun aStreamThatEndsBeforeADlnaDevicePlaysItIsFollowedByTheNextInLine() {
+        assertEquals(
+            listOf("audio/ogg", "audio/aac", "audio/L16;rate=44100;channels=2", "audio/ogg"),
+            sentAsEachStreamEndsBeforeItPlays(FakeCastOutput.RECEIVER),
+        )
+    }
+
+    /** The device can play what it is sent, and the station goes on in its new format. */
+    @Test
+    fun aStationThatChangesItsFormatIsSentTheSameWayAgain() {
+        for (device in listOf(FakeCastOutput.TELEVISION, FakeCastOutput.RECEIVER)) {
+            relay.sends = COPY
+            castStation(device)
+            // While the device plays it, and then before it has begun to.
+            repeat(2) {
+                val before = loads()
+                relay.end(FormatChanged)
+                rig.passTime(4_000)
+                rig.runUntil { loads() == before + 1 }
+                assertEquals("audio/mpeg", cast.media?.contentType)
+            }
+        }
+    }
+
+    /**
+     * The station is not yet with the device, which waits for its picture, as the stream in [sends]
+     * ends for the reason [why]; returns the content type the device is then given first.
+     */
+    private fun givenAfterAnEndBeforeThePicture(
+        sends: RelayOutput,
+        why: RelayEnd.Why,
+    ): String? {
+        val picture = CompletableDeferred<ByteArray?>()
+        rig.castPicture = { picture.await() }
+        relay.sends = sends
+        choose()
+        player.playStation(station.id)
+        rig.runUntil { relay.running }
+        rig.passTime(0)
+        relay.end(why)
+        picture.complete(null)
+        rig.passTime(1_000)
+        rig.runUntil { loads() == 1 }
+        assertEquals(2, relay.starts)
+        return cast.media?.contentType
+    }
+
+    @Test
+    fun aConversionThatFailsBeforeItIsGivenIsFollowedByTheNextInLine() {
+        assertEquals("audio/aac", givenAfterAnEndBeforeThePicture(OPUS, ConversionFailed))
+    }
+
+    @Test
+    fun aStationThatChangesItsFormatBeforeItIsGivenIsSentTheSameWay() {
+        assertEquals("audio/mpeg", givenAfterAnEndBeforeThePicture(COPY, FormatChanged))
+    }
+
+    /** However long the device played it: the phone cannot go on making it. */
+    @Test
+    fun aConversionThatFailsWhileTheDevicePlaysIsFollowedByTheNextInLine() {
+        relay.sends = OPUS
+        castStation()
+        val sent = mutableListOf(cast.media?.contentType)
+        repeat(2) {
+            rig.passTime(RELAY_PLAYS_AFTER_MS)
+            relay.end(ConversionFailed)
+            rig.passTime(1_000)
+            rig.runUntil { loads() == sent.size + 1 }
+            sent += cast.media?.contentType
+            cast.playback(CastPlayback.Playing)
+            rig.passTime(0)
+        }
+        assertEquals(listOf("audio/ogg", "audio/aac", "audio/wav"), sent)
     }
 
     /** What the device says after a pause, as that the stream it no longer gets has ended. */
@@ -587,6 +800,18 @@ class CastThroughPhoneTest {
         rig.runUntil { loads() == 1 }
     }
 
+    /** The next in line follows at once, without the time a relay has to know what it sends. */
+    @Test
+    fun aConversionThatFailsBeforeItsAddressIsKnownIsFollowedByTheNextInLine() {
+        relay.sends = OPUS
+        relay.endsInStart = ConversionFailed
+        choose()
+        player.playStation(station.id)
+        assertTrue("Another was given at once", rig.holdsSoon { loads() == 1 })
+        assertEquals("audio/aac", cast.media?.contentType)
+        assertEquals(2, relay.starts)
+    }
+
     /**
      * The format chosen changes while the station plays through the phone: the new stream is known
      * at the next frame read, and given then, without being taken for one that ended and started
@@ -626,5 +851,6 @@ class CastThroughPhoneTest {
 
     private companion object {
         val COPY = RelayOutput.Encoded(RecordingFormat.Mp3, converted = false)
+        val OPUS = RelayOutput.Encoded(RecordingFormat.Opus, converted = true)
     }
 }

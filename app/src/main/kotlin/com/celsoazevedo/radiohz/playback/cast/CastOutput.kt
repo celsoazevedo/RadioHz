@@ -138,7 +138,7 @@ data class CastState(
  * one's.
  */
 interface CastOutput {
-    /** The devices found while [search] is on. */
+    /** The devices found while [search] is on, in no order. */
     val devices: StateFlow<List<CastDevice>>
     val state: StateFlow<CastState>
 
@@ -173,9 +173,9 @@ const val CAST_VOLUME_STEPS = 20
 internal fun castMediaOf(
     station: Station,
     stream: StreamAddress,
-    details: String? = null,
-    logo: HttpUrl? = null,
-    segments: HlsSegments? = null,
+    details: String?,
+    logo: HttpUrl?,
+    segments: HlsSegments?,
 ) =
     CastMedia(
         url = stream.url.toString(),

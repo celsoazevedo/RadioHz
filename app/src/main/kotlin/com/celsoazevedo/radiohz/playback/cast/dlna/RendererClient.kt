@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.playback.cast.dlna
 
+import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.playback.cast.CastLink
 import com.celsoazevedo.radiohz.playback.cast.CastMedia
 import com.celsoazevedo.radiohz.playback.cast.CastPlayback
@@ -82,8 +83,7 @@ internal enum class DlnaEnd {
 internal class RendererClient(
     private val reach: suspend () -> RendererControl,
     private val sonos: Boolean,
-    private val timing: DlnaTiming = DlnaTiming(),
-    private val log: (String) -> Unit = {},
+    private val timing: DlnaTiming,
 ) {
     data class State(
         val link: CastLink = CastLink.Connecting,
@@ -215,6 +215,8 @@ internal class RendererClient(
                 try {
                     val device = control ?: connect()
                     everReached = true
+                    // What was asked while the device was being reached takes the place of now's.
+                    if (wanted.value != now) continue
                     if (now.leave) {
                         stopOurs(device, now)
                         return DlnaEnd.Left
@@ -225,7 +227,7 @@ internal class RendererClient(
                     wait = timing.firstWait
                     restAfterStep()
                 } catch (e: IOException) {
-                    log("no answer: $e")
+                    DebugLog.add("no answer: $e")
                     val limit = if (everReached) timing.giveUp else timing.connect
                     if (leaving != null && leaving.isOver(timing.leave)) return DlnaEnd.Left
                     if (leaving == null && answered.isOver(limit)) {
@@ -250,7 +252,7 @@ internal class RendererClient(
     private suspend fun connect(): RendererControl {
         val device = reach()
         device.status()
-        log("reached")
+        DebugLog.add("reached")
         control = device
         volumeAsked = null
         mutableState.update { it.copy(link = CastLink.Connected) }
@@ -287,7 +289,7 @@ internal class RendererClient(
                 if (failing != now.number) failures = 0
                 failing = now.number
                 if (++failures < MOST_FAILURES) throw e
-                log("given up: $e")
+                DebugLog.add("given up: $e")
                 if (now.order is Order.Play) failed(device, now)
             }
             ordered = now.number
@@ -340,10 +342,10 @@ internal class RendererClient(
             act()
             true
         } catch (e: RefusedException) {
-            log("refused: ${e.error}")
+            DebugLog.add("refused: ${e.error}")
             false
         } catch (_: NoAnswerException) {
-            log("no answer in time")
+            DebugLog.add("no answer in time")
             true
         }
 
@@ -361,7 +363,7 @@ internal class RendererClient(
             if (wanted.value.supersedes(now)) return
             val ours = Given(offer.url)
             given = ours
-            log("offered ${offer.url}")
+            DebugLog.add("offered ${offer.url}")
             when (settled(now, stopFirst = device) { device.setAddress(offer) }) {
                 Taken.No -> continue
                 Taken.NotReady -> break
@@ -388,7 +390,7 @@ internal class RendererClient(
                 mutableState.update { it.copy(listsPcmNotAac = listsPcmNotAac(read)) }
             }
         } catch (e: IOException) {
-            log("no list of formats: $e")
+            DebugLog.add("no list of formats: $e")
             emptyList()
         }
 
@@ -438,7 +440,7 @@ internal class RendererClient(
                 } catch (e: RefusedException) {
                     e.error
                 }
-            log("refused: $refusal")
+            DebugLog.add("refused: $refusal")
             if (refusal !in NOT_READY) return Taken.No
             val does = playsAlready?.status()?.transport
             if (does == Transport.Playing || does == Transport.Moving) return Taken.Yes
@@ -460,7 +462,7 @@ internal class RendererClient(
         try {
             quiet(device)
         } catch (e: IOException) {
-            log("not stopped: $e")
+            DebugLog.add("not stopped: $e")
         }
     }
 
@@ -470,7 +472,7 @@ internal class RendererClient(
         val ours = given ?: return true
         val does = status.transport
         if (does != ours.last || addressAsked.isOver(timing.seldom)) {
-            log("does $does${if (status.error) ", with an error" else ""}")
+            DebugLog.add("does $does${if (status.error) ", with an error" else ""}")
             if (takenOver(device, ours, does)) return false
         }
         if (does.isStopped && ours.last?.isStopped != true) ours.beforeStop = ours.last
@@ -503,7 +505,7 @@ internal class RendererClient(
                 ours.begun = true
                 val since = ours.moving ?: mark().also { ours.moving = it }
                 if (!since.isOver(timing.load)) return show(now, CastPlayback.Loading)
-                log("never played")
+                DebugLog.add("never played")
                 if (ours.playing == null) return failed(device, now)
                 quiet(device)
                 ours.over = true
@@ -589,7 +591,7 @@ internal class RendererClient(
             try {
                 device.address().replace("&amp;", "&")
             } catch (e: IOException) {
-                log("no address: $e")
+                DebugLog.add("no address: $e")
                 ours.held = false
                 return false
             }
@@ -603,7 +605,7 @@ internal class RendererClient(
                 false
             }
             else -> {
-                log("taken over")
+                DebugLog.add("taken over")
                 true
             }
         }

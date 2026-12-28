@@ -12,6 +12,8 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -199,6 +201,22 @@ internal class FakeRenderer(private val id: String = "uuid:1234") : AutoCloseabl
 
     override fun close() = server.close()
 }
+
+/**
+ * Returns once what [count] counts has stopped: it stays as it is while [pace], which counts
+ * something done over and over on this computer meanwhile, goes up by [PACE_STEPS]. So a busy
+ * computer only makes it take longer, and what goes on counting never ends it.
+ */
+internal suspend fun untilStill(count: () -> Int, pace: () -> Int) =
+    withTimeout(30.seconds) {
+        do {
+            val counted = count()
+            val until = pace() + PACE_STEPS
+            while (pace() < until) delay(5)
+        } while (count() != counted)
+    }
+
+private const val PACE_STEPS = 10
 
 /** Answers every search with [answers], from this computer, and counts the questions. */
 internal class FakeSearchGroup(private val answers: () -> List<String>) : AutoCloseable {

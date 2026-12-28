@@ -75,7 +75,7 @@ class RoomStationRepositoryTest {
     private val online = MutableStateFlow(true)
     private var inUse: String? = null
     private val scope = backgroundWorkScope()
-    private val gate = RefreshGate { time.now }
+    private val gate = refreshGate(database, time)
     private val api = server.api(database, time, online = { online.value })
     private val lists = StationLists(database, api, gate, { time.now }) { inUse }
     private val repository = RoomStationRepository(database, api, lists, gate, scope, online)

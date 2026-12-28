@@ -31,6 +31,7 @@ class LogoGraph(
             httpClients.logoClient(),
             // The no-backup folder: neither cloud backup nor device transfer copies it.
             folder = { File(context.noBackupFilesDir, "logos") },
+            // Android's own answer, not the process's watch's, which can be behind it.
             isOnline = { isOnline(context) },
             scope = scope,
             ownLogos = ownLogos,

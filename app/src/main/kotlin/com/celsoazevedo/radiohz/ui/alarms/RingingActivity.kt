@@ -66,10 +66,12 @@ class RingingActivity : ComponentActivity() {
             finishAndRemoveTask()
             return
         }
-        if (intent.action == ACTION_KEEP_LISTENING) {
-            keepListening()
-            finishAndRemoveTask()
-            return
+        // Android makes the page again with the intent that opened it.
+        if (savedInstanceState == null && intent.action == ACTION_KEEP_LISTENING) {
+            if (keepListening()) {
+                finishAndRemoveTask()
+                return
+            }
         }
         lifecycleScope.launch {
             ringing.first { it == null }
@@ -79,7 +81,7 @@ class RingingActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // Dark from the first frame, before the page is drawn: the room may be.
         window.setBackgroundDrawable(ColorDrawable(Color.BLACK))
-        setContent { Ringing(graph, onKeepListening = ::keepListening) }
+        setContent { Ringing(graph, onKeepListening = { keepListening() }) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -90,12 +92,17 @@ class RingingActivity : ComponentActivity() {
     /**
      * The station goes on in Now playing. A locked device asks to be unlocked first, and shows the
      * lock screen if it is not: the app waits under it. Both are asked for before the alarm ends,
-     * as this activity ends with it.
+     * as this activity ends with it. Returns whether the station could be kept: from the
+     * notification on the lock screen the press comes once the device is unlocked, when the station
+     * may have failed, and the alarm then rings on, on its page.
      */
-    private fun keepListening() {
+    private fun keepListening(): Boolean {
+        val controls = graph.alarmControls
+        if (controls.ringing.value?.canKeep != true) return false
         getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this, null)
         startActivity(showIntent(this, ACTION_SHOW_NOW_PLAYING))
-        graph.alarmControls.keepListening()
+        controls.keepListening()
+        return true
     }
 }
 

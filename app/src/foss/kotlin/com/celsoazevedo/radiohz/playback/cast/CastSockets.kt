@@ -100,6 +100,8 @@ private fun shakeHands(plain: Socket): CastConnection {
     val tls =
         tlsWithoutChecks.socketFactory.createSocket(plain, to, plain.port, /* autoClose= */ true)
             as SSLSocket
+    // Its own: an encrypted socket may not heed the time-out of the plain one it wraps.
+    tls.soTimeout = SILENT_MS
     tls.startHandshake()
     val certificate = tls.session.peerCertificates.first() as X509Certificate
     return CastConnection(tls, CastAuthentication(certificate), plain)
@@ -123,7 +125,7 @@ private val ENCRYPTED_WITHIN = 10.seconds
 private const val CONNECT_MS = 5_000
 
 /** Three heartbeats without a word: the connection is dead. */
-private const val SILENT_MS = 15_000
+internal const val SILENT_MS = 15_000
 
 /**
  * A socket connected to [to], by the first of [ways] that works. A device that does not answer in

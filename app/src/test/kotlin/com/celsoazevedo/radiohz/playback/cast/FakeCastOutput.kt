@@ -4,12 +4,23 @@ import java.net.InetAddress
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-/** A Cast output whose device does what the test says with [playback]; [calls] is what it heard. */
-internal class FakeCastOutput : CastOutput {
+/**
+ * A Cast output whose device does what the test says with [playback]; [calls] is what the device
+ * heard. As with the real ones, a command given while no device is chosen does nothing; it is kept
+ * in [toNoDevice], which `PlayerRig` checks. [devices] are the test's to set, and are there without
+ * a search.
+ */
+class FakeCastOutput : CastOutput {
     override val devices = MutableStateFlow(listOf(TELEVISION))
     override val state = MutableStateFlow(CastState())
     val calls = mutableListOf<String>()
     var media: CastMedia? = null
+
+    /** The commands given while no device was chosen, as by a player that gives to one it left. */
+    val toNoDevice = mutableListOf<String>()
+
+    /** Whether the test means to give commands with no device chosen. */
+    var expectsNoDevice = false
 
     /** Whether the app looks for devices now. */
     var searching = false
@@ -35,22 +46,30 @@ internal class FakeCastOutput : CastOutput {
         state.value = CastState()
     }
 
-    override fun load(media: CastMedia) {
-        this.media = media
-        calls += "load ${media.title}"
-        playback(CastPlayback.Loading)
-    }
+    override fun load(media: CastMedia) =
+        toDevice("load ${media.title}") {
+            this.media = media
+            calls += it
+            playback(CastPlayback.Loading)
+        }
 
-    override fun pause() {
-        calls += "pause"
-    }
+    override fun pause() = toDevice("pause") { calls += it }
 
-    override fun stopMedia() {
-        calls += "stop"
-        playback(CastPlayback.Idle)
-    }
+    override fun stopMedia() =
+        toDevice("stop") {
+            calls += it
+            playback(CastPlayback.Idle)
+        }
 
-    override fun setVolume(level: Float) = state.update { it.copy(volume = level) }
+    override fun setVolume(level: Float) =
+        toDevice("volume $level") {
+            state.update { if (it.volume == null) it else it.copy(volume = level) }
+        }
+
+    /** Has the device do [work] as [command] asks, or keeps the command while none is chosen. */
+    private inline fun toDevice(command: String, work: (String) -> Unit) {
+        if (state.value.device == null) toNoDevice += command else work(command)
+    }
 
     /** The connection to the device chosen changes to [link]. */
     fun link(link: CastLink) = state.update { it.copy(link = link) }

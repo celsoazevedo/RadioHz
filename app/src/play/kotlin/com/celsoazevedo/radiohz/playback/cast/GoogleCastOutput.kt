@@ -153,7 +153,8 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
     private val routes =
         object : MediaRouter.Callback() {
             override fun onRouteAdded(router: MediaRouter, route: MediaRouter.RouteInfo) {
-                DebugLog.add("found ${route.name} (${route.description})")
+                // Not its description, which may say what the device plays.
+                DebugLog.add("found ${route.name}")
                 showDevices()
             }
 
@@ -210,11 +211,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
         // One chosen before the library is there would never start.
         if (library == null) return
         mutableDevices.value =
-            castRoutes()
-                .take(MOST_CAST_DEVICES)
-                .map { it.toCastDevice() }
-                .distinctBy { it.id }
-                .sortedBy { it.name }
+            castRoutes().take(MOST_CAST_DEVICES).map { it.toCastDevice() }.distinctBy { it.id }
     }
 
     override fun search(on: Boolean) {

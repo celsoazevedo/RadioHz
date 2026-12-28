@@ -67,11 +67,11 @@
     <string name="alarms_cannot_ring">Alarmlarınız çalamıyor</string>
 
     <string name="alarms_allow_title">Alarmlara izin verin</string>
-    <string name="alarms_allow_text">Bu izin olmadan alarmlar çalamaz.\n\nSonraki ekranda \"Alarm ve hatırlatıcı ayarlamaya izin ver\" seçeneğini açın.</string>
+    <string name="alarms_allow_text">Bu izin olmadan alarmlar çalamaz.\n\nSonraki ekranda \"Alarm ve hatırlatıcı ayarlamasına izin ver\" seçeneğini açın.</string>
     <string name="alarms_notifications_title">Bildirimlere izin verin</string>
     <string name="alarms_notifications_text">Bildirimler, alarmı ertelemenizi veya durdurmanızı sağlar.</string>
     <string name="alarms_full_screen_title">Alarmları kilit ekranında göster</string>
-    <string name="alarms_full_screen_text">Kilidi açmadan alarmı erteleyin veya durdurun.\n\nSonraki ekranda \"Bu uygulamadan gelen tam ekran bildirimlere izin ver\" seçeneğini açın.</string>
+    <string name="alarms_full_screen_text">Kilidi açmadan alarmı erteleyin veya durdurun.\n\nSonraki ekranda \"Bu uygulamanın tam ekran bildirim göstermesine izin ver\" seçeneğini açın.</string>
     <string name="alarms_continue">Devam</string>
 
     <string name="alarms_trial">Alarm denemesi</string>

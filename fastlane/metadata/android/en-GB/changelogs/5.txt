@@ -2,3 +2,5 @@
 - "Play through this device" sends the station from this device, converted if needed. It is always used while recording.
 - Saved recordings can be cast too.
 - The Google Play version casts to Chromecasts with Google's Cast library; the FOSS version, on GitHub, with the app's own code.
+- "Debug log" in "Settings › About" helps find a problem.
+- Fixes for alarms.

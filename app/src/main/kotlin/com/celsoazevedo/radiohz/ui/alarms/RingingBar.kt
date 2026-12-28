@@ -104,8 +104,10 @@ fun RingingBar(
 private fun Choices(ringing: RingingAlarm, controls: AlarmControls, openPlayer: () -> Unit) {
     val colours = MaterialTheme.colorScheme
     val keepListening = {
-        controls.keepListening()
-        openPlayer()
+        if (controls.ringing.value?.canKeep == true) {
+            controls.keepListening()
+            openPlayer()
+        }
     }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -152,7 +154,7 @@ internal fun whatPlays(ringing: RingingAlarm): List<String> {
     val station = ringing.station
     val sound = stringResource(R.string.alarms_device_sound)
     return when {
-        !ringing.phoneSound -> listOfNotNull(station?.name)
+        ringing.phoneSound != true -> listOfNotNull(station?.name)
         station == null -> listOf(sound)
         else ->
             listOf(

@@ -6,6 +6,10 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -76,6 +80,42 @@ class NetworkAvailabilityTest {
         val watch = DefaultNetwork(context)
         assertFalse(watch.online.value)
         assertNull(watch.network.value)
+    }
+
+    /** Being online is told once: another network, or the same one again, is no change of it. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun eachChangeIsToldOnce() =
+        runTest(UnconfinedTestDispatcher()) {
+            val watch = DefaultNetwork(context)
+            val callback = shadowOf(connectivity).networkCallbacks.single()
+            val wifi = ShadowNetwork.newInstance(1)
+            val mobile = ShadowNetwork.newInstance(2)
+            val told = mutableListOf<Boolean>()
+            backgroundScope.launch { watch.online.collect { told += it } }
+
+            callback.becomesDefault(wifi, internet = true)
+            callback.becomesDefault(mobile, internet = true)
+            callback.onLost(mobile)
+            callback.becomesDefault(wifi, internet = true)
+
+            assertEquals(listOf(true, false, true), told)
+        }
+
+    /** A request asks Android itself, which knows of a change before it has told the watch. */
+    @Test
+    fun aRequestKnowsWhatTheWatchIsYetToBeTold() {
+        val online = DefaultNetwork(context).online
+        assertTrue(isOnline(context))
+
+        shadowOf(connectivity)
+            .setNetworkCapabilities(
+                connectivity.activeNetwork,
+                networkCapabilities(internet = false),
+            )
+
+        assertFalse(isOnline(context))
+        assertTrue(online.value)
     }
 
     /** A default network without internet capability is no network. */

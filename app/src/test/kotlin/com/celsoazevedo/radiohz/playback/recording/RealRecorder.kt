@@ -14,6 +14,7 @@ import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.RecordingLimit
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.PlayerRig
 import com.celsoazevedo.radiohz.playback.RecordingState
@@ -122,13 +123,19 @@ internal fun PlayerRig<MediaStoreRecorder>.runUntilStopped(path: String, request
         !exo.playWhenReady
 }
 
-/** Plays [station] until the record button is [state]. */
+/**
+ * Plays [station] until it is the one loaded and the record button is [state], which it may be
+ * already for the station before it.
+ */
 internal fun PlayerRig<MediaStoreRecorder>.play(
     station: Station,
     state: RecordingState = RecordingState.Available,
 ) {
     player.playStation(station.id)
-    runUntilRecording(state)
+    runUntil {
+        val now = player.state.value
+        (now.item as? PlayerItem.LiveStation)?.station?.id == station.id && now.recording == state
+    }
 }
 
 /** Starts recording what plays and runs until the row of the recording exists. */

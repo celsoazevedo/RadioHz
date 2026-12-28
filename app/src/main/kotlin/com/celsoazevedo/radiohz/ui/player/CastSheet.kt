@@ -122,15 +122,13 @@ internal class CastSheetState(
 }
 
 /**
- * The state of the Cast sheet, or null where there is no casting. The permission is asked for only
- * when the button is tapped, and the sheet opens on any answer: refused, it says what the
- * permission is for. An answer given once the activity was created again, as after a rotation,
- * still arrives. The permission is read again whenever the app comes back to the screen, so one
- * given in the Android settings counts at once.
+ * The state of the Cast sheet. The permission is asked for only when the button is tapped, and the
+ * sheet opens on any answer: refused, it says what the permission is for. An answer given once the
+ * activity was created again, as after a rotation, still arrives. The permission is read again
+ * whenever the app comes back to the screen, so one given in the Android settings counts at once.
  */
 @Composable
-internal fun rememberCastSheet(cast: CastOutput?): CastSheetState? {
-    if (cast == null) return null
+internal fun rememberCastSheet(cast: CastOutput): CastSheetState {
     val context = LocalContext.current
     val open = rememberSaveable { mutableStateOf(false) }
     val allowed = remember { mutableStateOf(mayReachDevices(context)) }
@@ -209,9 +207,8 @@ internal fun CastChip(sheet: CastSheetState) {
 internal fun CastSheetWhenOpen(
     state: NowPlayingState?,
     model: NowPlayingViewModel,
-    sheet: CastSheetState?,
+    sheet: CastSheetState,
 ) {
-    if (sheet == null) return
     CastThroughPhoneMessage(model.castThroughPhone)
     if (!sheet.open) return
     val casting by sheet.cast.state.collectAsStateWithLifecycle()

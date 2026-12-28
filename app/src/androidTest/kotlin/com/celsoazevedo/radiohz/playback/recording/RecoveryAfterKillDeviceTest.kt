@@ -20,6 +20,7 @@ import com.celsoazevedo.radiohz.playback.StationLoadControl
 import com.celsoazevedo.radiohz.playback.StreamAddress
 import com.celsoazevedo.radiohz.playback.StreamConnections
 import com.celsoazevedo.radiohz.playback.buildExoPlayer
+import com.celsoazevedo.radiohz.playback.cast.PhoneCastRelay
 import com.celsoazevedo.radiohz.playback.mediaItem
 import java.net.InetAddress
 import kotlinx.coroutines.flow.first
@@ -81,6 +82,7 @@ class RecoveryAfterKillDeviceTest {
                     recorder,
                     StreamConnections(clients().streamClient()),
                     StationLoadControl(),
+                    PhoneCastRelay(context),
                 )
             exo.setMediaItem(StreamAddress(server.url(stream).toHttpUrl(), false).mediaItem())
             exo.prepare()

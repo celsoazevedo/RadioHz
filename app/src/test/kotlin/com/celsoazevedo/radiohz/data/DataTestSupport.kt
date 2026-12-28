@@ -108,6 +108,10 @@ fun <T> withinProcessorTime(seconds: Double, block: () -> T): T {
     return result
 }
 
+/** The app's refresh gate over [database], as a process builds it, on the test's [time]. */
+internal fun refreshGate(database: RadioHzDatabase, time: TestTime) =
+    RefreshGate(RoomIcecastRepository.keptBackOffs(database.referenceDao())) { time.now }
+
 /**
  * An empty in-memory database with the app's schema. Given [work], the database runs its queries
  * and change tracking in it, so that a test can end them all ([stopAndJoin]) before it closes the

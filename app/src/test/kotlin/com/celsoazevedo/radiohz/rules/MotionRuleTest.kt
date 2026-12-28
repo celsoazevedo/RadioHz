@@ -246,7 +246,7 @@ class MotionRuleTest {
         assertEquals(emptyList<MotionUse>(), motionUses(MOTION, code))
         assertTrue(inScope("${UI}RadioHzApp.kt"))
         assertTrue(inScope("${UI}favourites/FavouritesScreen.kt"))
-        assertFalse(inScope("app/src/main/kotlin/com/celsoazevedo/radiohz/playback/SleepTimer.kt"))
+        assertFalse(inScope("app/src/main/kotlin/com/celsoazevedo/radiohz/playback/PlayerState.kt"))
         assertFalse(inScope("app/src/main/kotlin/com/celsoazevedo/radiohz/data/DataGraph.kt"))
     }
 

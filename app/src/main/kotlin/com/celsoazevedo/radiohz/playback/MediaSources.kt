@@ -55,13 +55,26 @@ import com.celsoazevedo.radiohz.playback.recording.isFolderAddress
 import java.io.IOException
 
 /**
+ * The offload Media3 is built to allow (docs/playback.md, audio offload), which the player gives
+ * back after decoding a saved recording for a device. A value of its own, so that the player need
+ * not read it from Media3, which may be read only on its own thread. A function, since Android's
+ * lint takes Media3's opt-in from a function and not from a property.
+ */
+@OptIn(UnstableApi::class)
+internal fun builtOffload(): AudioOffloadPreferences =
+    AudioOffloadPreferences.Builder()
+        .setAudioOffloadMode(AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_ENABLED)
+        .build()
+
+/**
  * Builds the one ExoPlayer (docs/playback.md, the player and its service): audio only, through
  * [recorder]'s audio renderer, with a metadata renderer for song information; stations through
  * [connections]' client alone, each source wrapped by [recorder], and saved recordings from the
- * media store alone; [loadControl], which starts the sound after Buffer before playing; and the
- * four settings Media3 leaves off by default: audio focus, pausing when headphones are unplugged,
- * the network wake lock and audio offload. Its track selector can offload the audio beside song
- * information. It runs on the main thread. Tests add a clock with [configure].
+ * media store alone; both wrapped by [relay], which can send them to a Cast device; [loadControl],
+ * which starts the sound after Buffer before playing; and the four settings Media3 leaves off by
+ * default: audio focus, pausing when headphones are unplugged, the network wake lock and audio
+ * offload. Its track selector can offload the audio beside song information. It runs on the main
+ * thread. Tests add a clock with [configure].
  *
  * Outside debug builds Media3 logs nothing: it logs every playback error with its message, which
  * can quote a stream's address or a line of its playlist, and some addresses carry listener IDs.
@@ -72,7 +85,7 @@ internal fun buildExoPlayer(
     recorder: Recorder,
     connections: StreamConnections,
     loadControl: StationLoadControl,
-    relay: CastRelay? = null,
+    relay: CastRelay,
     configure: ExoPlayer.Builder.() -> Unit = {},
 ): ExoPlayer {
     if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) {
@@ -94,11 +107,8 @@ internal fun buildExoPlayer(
             },
         )
     }
-    val offload =
-        AudioOffloadPreferences.Builder()
-            .setAudioOffloadMode(AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_ENABLED)
-            .build()
-    tracks.parameters = tracks.parameters.buildUpon().setAudioOffloadPreferences(offload).build()
+    tracks.parameters =
+        tracks.parameters.buildUpon().setAudioOffloadPreferences(builtOffload()).build()
     return ExoPlayer.Builder(
             context,
             renderers,
@@ -261,7 +271,7 @@ private class StreamSources(
     context: Context,
     connections: StreamConnections,
     private val recorder: Recorder,
-    private val relay: CastRelay?,
+    private val relay: CastRelay,
 ) : MediaSource.Factory {
     private val network = OkHttpDataSource.Factory(connections.client)
     private val progressive =
@@ -308,16 +318,14 @@ private class StreamSources(
         val item = checkNotNull(mediaItem.localConfiguration)
         return when {
             item.uri.scheme == ContentResolver.SCHEME_CONTENT ->
-                relayed(saved.createMediaSource(mediaItem))
+                relay.capture(saved.createMediaSource(mediaItem))
             item.mimeType == MimeTypes.APPLICATION_M3U8 ->
                 captured(hls.createMediaSource(mediaItem))
             else -> captured(progressive.createMediaSource(mediaItem))
         }
     }
 
-    private fun captured(source: MediaSource): MediaSource = relayed(recorder.capture(source))
-
-    private fun relayed(source: MediaSource): MediaSource = relay?.capture(source) ?: source
+    private fun captured(source: MediaSource): MediaSource = relay.capture(recorder.capture(source))
 }
 
 /**

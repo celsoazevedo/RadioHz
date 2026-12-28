@@ -236,7 +236,7 @@ private fun StationCard(
                         else Detail(line, sky)
                     }
                 }
-                if (song != null && !ringing.phoneSound) {
+                if (song != null && ringing.phoneSound != true) {
                     Detail(songLine(LocalResources.current, song), sky)
                 }
             }

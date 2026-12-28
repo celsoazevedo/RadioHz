@@ -99,7 +99,6 @@ import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.SongState
-import com.celsoazevedo.radiohz.playback.cast.CastState
 import com.celsoazevedo.radiohz.ui.alarms.AlarmsFrame
 import com.celsoazevedo.radiohz.ui.alarms.AlarmsFrameViewModel
 import com.celsoazevedo.radiohz.ui.alarms.AlarmsShortcut
@@ -977,7 +976,7 @@ private fun MiniPlayerHost(
         } else {
             null
         }
-    val casting = remember(player) { player.cast?.state ?: MutableStateFlow(CastState()) }
+    val casting = player.cast.state
     // The name as it is now, read once, so that the mini player does not show it a frame late.
     val castingNow = remember(casting) { casting.value.device?.name }
     val castingTo by

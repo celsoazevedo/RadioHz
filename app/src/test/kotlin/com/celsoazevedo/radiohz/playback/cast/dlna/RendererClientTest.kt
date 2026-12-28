@@ -13,6 +13,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -37,7 +38,7 @@ class RendererClientTest {
     /** Everything the client has shown, in order. */
     private val shown = CopyOnWriteArrayList<CastPlayback>()
 
-    private fun client(timing: DlnaTiming = quickTiming) =
+    private fun client(timing: DlnaTiming = quickTiming, device: FakeRenderer = this.device) =
         RendererClient(
             reach = {
                 val local = LocalClient(loopbackNetwork())
@@ -126,13 +127,20 @@ class RendererClientTest {
             )
         playing()
         untilAsked("GetTransportInfo", 2)
-        delay(500)
-        val asked = device.asked["GetTransportInfo"]
-        delay(300)
-        assertEquals(asked, device.asked["GetTransportInfo"])
+        // Another device, asked as often as this one was at first, tells that time goes by.
+        FakeRenderer("uuid:other").use { other ->
+            val asking = client(DlnaTiming(playing = 30.milliseconds), other)
+            asking.load(media("one"))
+            val run = scope.launch { asking.run() }
+            untilStill({ device.askedWhatItDoes }, pace = { other.askedWhatItDoes })
+            run.cancelAndJoin()
+        }
         client.pause()
         untilPlayback(CastPlayback.Paused)
     }
+
+    private val FakeRenderer.askedWhatItDoes
+        get() = asked["GetTransportInfo"] ?: 0
 
     @Test
     fun aDeviceOnlyChosenAndLeftIsNotStopped() = runBlocking {
@@ -446,6 +454,27 @@ class RendererClientTest {
         untilPlayback(CastPlayback.Playing)
         assertEquals(CastLink.Connected, client.state.value.link)
         assertFalse("Set http://radio.example/two" in device.heard)
+        assertFalse("Pause" in device.heard)
+    }
+
+    /**
+     * Asked while the client reaches the device again, it takes the place of what was asked before.
+     */
+    @Test
+    fun anOrderReplacedAsTheDeviceIsReachedIsNotGiven() = runBlocking {
+        client = client(patient)
+        playing()
+        device.down = true
+        until { it.link == CastLink.Reconnecting }
+        client.pause()
+        // Reached, the device is first asked what it does.
+        device.onAsked = {
+            device.onAsked = {}
+            client.load(media("two"))
+        }
+        device.down = false
+        untilHeard("Set http://radio.example/two")
+        untilPlayback(CastPlayback.Playing)
         assertFalse("Pause" in device.heard)
     }
 

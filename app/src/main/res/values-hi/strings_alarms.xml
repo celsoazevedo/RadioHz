@@ -71,7 +71,7 @@
     <string name="alarms_notifications_title">सूचनाओं की अनुमति दें</string>
     <string name="alarms_notifications_text">सूचनाओं से आप अलार्म को स्नूज़ कर सकते हैं या रोक सकते हैं।</string>
     <string name="alarms_full_screen_title">लॉक स्क्रीन पर अलार्म दिखाएं</string>
-    <string name="alarms_full_screen_text">अनलॉक किए बिना अलार्म को स्नूज़ करें या रोकें।\n\nअगली स्क्रीन पर, \"इस ऐप्लिकेशन से फ़ुल स्क्रीन सूचनाएं पाने की अनुमति दें\" चालू करें।</string>
+    <string name="alarms_full_screen_text">अनलॉक किए बिना अलार्म को स्नूज़ करें या रोकें।\n\nअगली स्क्रीन पर, \"इस ऐप्लिकेशन को पूरी स्क्रीन पर सूचनाएं दिखाने की अनुमति दें\" चालू करें।</string>
     <string name="alarms_continue">जारी रखें</string>
 
     <string name="alarms_trial">टेस्ट अलार्म</string>

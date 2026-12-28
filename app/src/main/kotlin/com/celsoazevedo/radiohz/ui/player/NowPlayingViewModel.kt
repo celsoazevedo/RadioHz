@@ -62,7 +62,7 @@ class NowPlayingViewModel(
     favourites: FavouriteRepository,
     private val settings: SettingsRepository,
 ) : ViewModel() {
-    /** Playing on another device instead of the phone; null where there is no casting. */
+    /** Playing on another device instead of the phone. */
     val cast = player.cast
 
     /** Play through this device, which the Cast sheet shows, as Settings' Cast section does. */

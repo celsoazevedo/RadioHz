@@ -34,12 +34,16 @@ internal interface CastRelay {
      * The stream is what [sound] asks for, or AAC where that cannot be sent or is among [refused],
      * what the device did not play; or, where AAC is among them too, uncompressed audio laid out as
      * [pcm], the form the device's kind takes ([pcmFormOf]).
+     *
+     * With [anew], it takes only what the player reads of a source opened after this, as a saved
+     * recording is for its new stream: the player may still read the one before for a moment.
      */
     suspend fun start(
         device: InetAddress,
         sound: CastSound,
         refused: Set<RelayOutput> = emptySet(),
         pcm: PcmForm = PcmForm.Wav,
+        anew: Boolean = false,
     ): String?
 
     /**
@@ -50,10 +54,24 @@ internal interface CastRelay {
     val output: StateFlow<RelayOutput?>
 
     /**
-     * Whether the device asked for the stream started: one that never does cannot reach the phone,
-     * as when it is kept from it, which a VPN on the phone can do.
+     * How the stream started ended by itself; null while it has not, and again from the next start
+     * or stop.
      */
-    val reached: Boolean
+    val ended: StateFlow<RelayEnd?>
+
+    /**
+     * Whether the device reached the phone: it asked for the stream started, or for its head alone
+     * (HEAD), as DLNA devices do to look at it. One that never does is kept from the phone, which a
+     * VPN on the phone can do. False again from the next start or stop.
+     */
+    val reached: StateFlow<Boolean>
+
+    /**
+     * Whether the device asked to be sent the stream started (GET): what is sent begins then, which
+     * a saved recording waits for. Its head alone, which may come long before, does not count.
+     * False again from the next start or stop.
+     */
+    val fetched: StateFlow<Boolean>
 
     /**
      * Serves [jpeg] as the picture of the station, beside the stream, and returns the address to
@@ -93,6 +111,20 @@ data class CastSound(
 /** What [settings] choose to send. */
 fun castSoundOf(settings: Settings): CastSound =
     CastSound(settings.castFormat, settings.castAacBitrate, settings.castOpusBitrate)
+
+/**
+ * The end by itself of a stream of the relay's: [why], and what it [sent]. No two are equal, so
+ * that a flow never passes over one that comes soon after another.
+ */
+internal class RelayEnd(val why: Why, val sent: RelayOutput?) {
+    enum class Why {
+        /** The station, sent as it is, changed its format, which a stream of it cannot follow. */
+        FormatChanged,
+
+        /** The phone could not make [sent] of what it read. */
+        ConversionFailed,
+    }
+}
 
 /** A stream of the relay's. */
 internal sealed interface RelayOutput {

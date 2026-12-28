@@ -2,7 +2,7 @@ package com.celsoazevedo.radiohz.playback
 
 import com.celsoazevedo.radiohz.data.FakeRecordingIndex
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
-import com.celsoazevedo.radiohz.playback.cast.CastOutput
+import com.celsoazevedo.radiohz.playback.cast.FakeCastOutput
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineScope
@@ -26,8 +26,8 @@ class FakeRadioPlayer(private val recordings: FakeRecordingIndex = FakeRecording
     /** Where [messageShown] removes the message: dispatched, never run at once. */
     private val later = CoroutineScope(Dispatchers.Main)
 
-    /** Null, as where there is no casting, unless a test gives one. */
-    override var cast: CastOutput? = null
+    /** No device is chosen until a test chooses one. */
+    override val cast = FakeCastOutput()
 
     override val state = MutableStateFlow(PlayerState())
 

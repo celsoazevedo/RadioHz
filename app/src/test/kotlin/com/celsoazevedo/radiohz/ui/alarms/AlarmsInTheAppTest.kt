@@ -144,6 +144,23 @@ class AlarmsInTheAppTest {
         assertEquals(false, shows("Next alarm"))
     }
 
+    /** Turned off while it rings, it rings on, and its card says so. */
+    @Test
+    fun anAlarmTurnedOffWhileItRingsStillSaysItRings() {
+        runBlocking { graph.alarms.save(alarm()) }
+        graph.alarmControls.ringing.value =
+            RingingAlarm(graph.alarms.current.value.single(), station)
+        show()
+        asked.tryEmit(Destination.Alarms)
+        compose.waitForIdle()
+
+        compose.onNode(isToggleable()).performClick()
+        graph.alarmControls.ringing.update { it?.copy(turnedOff = true) }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Ringing now").assertIsDisplayed()
+    }
+
     /** Turned on again while it rings, it is a new alarm, whose next time counts. */
     @Test
     fun anAlarmForOnceSetAgainWhileItRingsIsTheNextOne() {
@@ -158,6 +175,8 @@ class AlarmsInTheAppTest {
             compose.onNode(isToggleable()).performClick()
             compose.waitForIdle()
         }
+        graph.alarmControls.ringing.update { it?.copy(changed = true) }
+        compose.waitForIdle()
 
         assertEquals(false, shows("Ringing now"))
         assertEquals(true, shows("Next alarm"))
@@ -516,8 +535,14 @@ class AlarmsInTheAppTest {
         compose.waitForIdle()
     }
 
+    /** Not offered in the bar until the station sounds. */
     private fun keepListening() {
-        graph.alarmControls.ringing.value = RingingAlarm(alarm(), station)
+        val connecting = RingingAlarm(alarm(), station)
+        graph.alarmControls.ringing.value = connecting
+        compose.waitForIdle()
+        compose.onNode(hasText("Stop") and hasClickAction()).assertIsDisplayed()
+        compose.onNodeWithText("Keep listening").assertDoesNotExist()
+        graph.alarmControls.ringing.value = connecting.copy(phoneSound = false)
         compose.waitForIdle()
         tap("Keep listening")
         assertEquals(listOf("keepListening"), graph.alarmControls.calls)

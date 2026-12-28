@@ -11,6 +11,11 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketAddress
 import java.net.SocketTimeoutException
+import java.security.KeyStore
+import javax.net.ssl.KeyManagerFactory
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocket
+import kotlin.concurrent.thread
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +57,40 @@ class CastSocketsTest {
             val work = launch(Dispatchers.IO) { encrypted(socket) }
             delay(200.milliseconds)
             work.cancelAndJoin()
+        }
+    }
+
+    /**
+     * The time-out by which a dead device is noticed is set on the encrypted socket itself, not
+     * only on the one under it, whose own it may not heed.
+     */
+    @Test
+    fun aReadFromTheEncryptedConnectionTimesOut() {
+        val key = TestCastCertificates.deviceKeys.private
+        val keys =
+            KeyStore.getInstance(KeyStore.getDefaultType()).apply {
+                load(null)
+                setKeyEntry("tls", key, CharArray(0), arrayOf(TestCastCertificates.connection))
+            }
+        val managers =
+            KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply {
+                init(keys, CharArray(0))
+            }
+        val tls = SSLContext.getInstance("TLS").apply { init(managers.keyManagers, null, null) }
+        tls.serverSocketFactory.createServerSocket(0, 1, InetAddress.getLoopbackAddress()).use {
+            server ->
+            val device =
+                thread(isDaemon = true) {
+                    (server.accept() as SSLSocket).use {
+                        it.startHandshake()
+                        it.inputStream.read()
+                    }
+                }
+            val plain = Socket(server.inetAddress, server.localPort)
+            val connection = runBlocking { withTimeout(5.seconds) { encrypted(plain) } }
+            assertEquals(SILENT_MS, connection.socket.soTimeout)
+            connection.close()
+            device.join(5_000)
         }
     }
 

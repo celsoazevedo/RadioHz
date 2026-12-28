@@ -122,6 +122,12 @@ internal class Alarms(
     /** The alarm ringing. */
     private var ring: Ring? = null
 
+    /** Whether the snoozes the table counts were checked in this process ([forgetSnoozes]). */
+    private var snoozesChecked = false
+
+    /** The alarms, by ID, whose table counts snoozes of another phone until it is told. */
+    private val snoozedElsewhere = mutableSetOf<Long>()
+
     /** The foreground service while it runs. */
     private var service: AlarmService? = null
 
@@ -210,9 +216,18 @@ internal class Alarms(
         val now = now()
         val zone = ZoneId.systemDefault()
         val before = store.read()
+        val checksSnoozes = !alarms.isNullOrEmpty() && !snoozesChecked
+        if (checksSnoozes) {
+            snoozesChecked = true
+            snoozedElsewhere +=
+                alarms
+                    .map { it.alarm }
+                    .filter { it.snoozes > 0 && !before.hasRung(it.id) }
+                    .map { it.id }
+        }
         val plan =
             before.with(
-                alarms?.map { it.alarm } ?: before.times.map { it.alarm },
+                alarms?.map { snoozedHere(it.alarm, before) } ?: before.times.map { it.alarm },
                 now,
                 zone,
                 clockSet,
@@ -229,18 +244,47 @@ internal class Alarms(
                 notifications.missed(id, missed.at, alarms?.find { it.alarm.id == id }?.station)
             }
         logNext(kept)
+        if (checksSnoozes) forgetSnoozes()
         tell()
         alarms?.let(::markChanged)
     }
 
-    /** Says whether the user changed the alarm that rings, whose Snooze then goes ([alarms]). */
+    /**
+     * [alarm] without the snoozes its table counts of another phone. The plan is written before the
+     * table is changed: with that count in it, it would know of a snooze ([AlarmPlan.hasRung]), and
+     * the next process, should this one end in between, would take the count for this phone's.
+     */
+    private fun snoozedHere(alarm: Alarm, plan: AlarmPlan): Alarm =
+        if (alarm.id in snoozedElsewhere && !plan.hasRung(alarm.id)) alarm.copy(snoozes = 0)
+        else alarm
+
+    /**
+     * Puts the count of snoozes of the alarms [snoozedElsewhere] back to none in their table, or
+     * the first ring on this phone could offer no Snooze.
+     */
+    private fun forgetSnoozes() {
+        val sources = sources ?: return
+        sources.scope.launch {
+            try {
+                snoozedElsewhere.toList().forEach { id ->
+                    sources.alarms.change(id) { it.copy(snoozes = 0) }
+                    snoozedElsewhere -= id
+                }
+            } catch (e: Exception) {
+                if (!isStorageFailure(e)) throw e
+                logStorageFailure(e)
+            }
+        }
+    }
+
+    /** Says what the user made of the alarm that rings, by [alarms], all there are now. */
     private fun markChanged(alarms: List<StationAlarm>) {
         val ring = ring?.takeIf { !it.trial } ?: return
-        val stands = alarms.any {
-            it.alarm.id == ring.alarm.id && it.alarm.on && it.alarm.isAs(ring.alarm)
-        }
-        if (mutableRinging.value?.changed == !stands) return
-        mutableRinging.value = mutableRinging.value?.copy(changed = !stands)
+        val before = mutableRinging.value ?: return
+        val stored = alarms.map { it.alarm }.find { it.id == ring.alarm.id && it.isAs(ring.alarm) }
+        val after = before.copy(changed = stored == null, turnedOff = stored?.on == false)
+        if (after == before) return
+        mutableRinging.value = after
         service?.show()
     }
 
@@ -433,8 +477,14 @@ internal class Alarms(
                 else -> "alarms: alarm $id rings the phone's alarm sound: its station not read"
             },
         )
-        // The alarm takes over from whatever plays, also when its own station cannot.
-        if (player == null) sources.playerIfBuilt()?.takeIf { it.wantsToPlay.value }?.pause()
+        // The alarm takes over from whatever plays, here or on a Cast device, also when its own
+        // station cannot.
+        if (player == null) {
+            sources.playerIfBuilt()?.run {
+                leaveDevice(playOn = false)
+                if (wantsToPlay.value) pause()
+            }
+        }
         sound(next, station, player)
         if (player == null) endOncePlayed(sources)
     }
@@ -458,7 +508,7 @@ internal class Alarms(
             mutableRinging.value?.copy(
                 alarm = alarm,
                 station = station,
-                phoneSound = player == null,
+                phoneSound = if (player == null) true else null,
             )
         service?.show()
         val since = Duration.between(next.since, now()).toMillis().coerceAtLeast(0)
@@ -494,7 +544,8 @@ internal class Alarms(
 
     override fun snooze() {
         val rings = ringing.value ?: return
-        if (rings.changed) return end("stopped: changed as it rang, so not snoozed")
+        if (rings.changed || rings.turnedOff)
+            return end("stopped: changed as it rang, so not snoozed")
         if (!rings.canSnooze) return
         val snooze = Duration.ofMinutes(rings.alarm.snoozeMinutes.toLong())
         val until = (now() + snooze).truncatedTo(ChronoUnit.SECONDS)
@@ -509,6 +560,7 @@ internal class Alarms(
      * does: the player's service is started again for it first.
      */
     override fun keepListening() {
+        if (ringing.value?.canKeep != true) return
         if (ring?.station == true) sources?.player()?.startService()
         end("kept listening", stopPlayer = false)
     }

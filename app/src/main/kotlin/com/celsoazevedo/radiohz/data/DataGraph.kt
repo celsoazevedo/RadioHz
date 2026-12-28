@@ -138,6 +138,7 @@ internal constructor(
         RadioBrowserApi(
             client = apiClient(httpClients),
             servers = servers,
+            // Android's own answer, not [online]'s, which can be behind it.
             isOnline = { isOnline(context) },
             port = apiPort,
         )
@@ -222,6 +223,7 @@ internal constructor(
     private val icecastRepository by lazy {
         RoomIcecastRepository(
             database,
+            // Android's own answer, not [online]'s, which can be behind it.
             IcecastList(httpClients.icecastClient(), isOnline = { isOnline(context) }),
             gate,
             settings.settings,

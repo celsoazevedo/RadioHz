@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.playback.cast
 
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
@@ -552,33 +553,36 @@ class CastV2ClientTest {
         }
     }
 
-    /** Anyone on the network may pass for a Cast device until it is asked to prove itself. */
+    /**
+     * Anyone on the network may pass for a Cast device until it is asked to prove itself. What such
+     * a machine asks waits with it, but for the few questions being dealt with, and the answers it
+     * does not take are few too: past [MOST_UNSAID] of them the client hangs up.
+     */
     @Test
     fun aMachineThatSendsWithoutPauseAndNeverReadsHoldsNothingUp() = runBlocking {
         FloodingMachine().use { machine ->
-            val before = heapInUse()
-            val flooded = CastV2Client(machine::connect, timing)
+            // It never gives up by itself, however long the computer takes.
+            val flooded = CastV2Client(machine::connect, CastTiming(launch = 1.hours))
             val end = scope.async { flooded.run() }
-            delay(1.seconds)
-            assertTrue("It was heard", machine.sent > 1_000_000)
-            assertTrue("What it sends does not pile up", heapInUse() - before < 40_000_000)
+            withTimeout(30.seconds) { while (machine.hungUpOn < 1) delay(5) }
+            // Besides those waiting, one being written, and one read, one passed on and one dealt
+            // with.
+            assertTrue("${machine.mostHeld} held", machine.mostHeld <= MOST_UNSAID + 4)
             flooded.leave()
-            assertEquals(CastEnd.Left, withTimeout(5.seconds) { end.await() })
+            assertEquals(CastEnd.Left, withTimeout(30.seconds) { end.await() })
         }
     }
 
     @Test
     fun aClientThatIsCancelledEndsThoughTheMachineNeverReads() = runBlocking {
         FloodingMachine().use { machine ->
-            val work = scope.async { CastV2Client(machine::connect, timing).run() }
-            delay(1.seconds)
-            withTimeout(2.seconds) { work.cancelAndJoin() }
+            val work = scope.async {
+                CastV2Client(machine::connect, CastTiming(launch = 1.hours)).run()
+            }
+            // Its answers wait: the one it writes, for the machine to read.
+            withTimeout(30.seconds) { while (machine.mostHeld < MOST_UNSAID / 2) delay(5) }
+            withTimeout(30.seconds) { work.cancelAndJoin() }
         }
-    }
-
-    private fun heapInUse(): Long {
-        System.gc()
-        return Runtime.getRuntime().run { totalMemory() - freeMemory() }
     }
 
     @Test

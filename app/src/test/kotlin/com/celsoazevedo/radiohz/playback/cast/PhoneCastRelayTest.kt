@@ -38,6 +38,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -111,8 +112,9 @@ class PhoneCastRelayTest {
         format: CastFormat = CastFormat.Aac,
         refused: Set<RelayOutput> = emptySet(),
         pcm: PcmForm = PcmForm.Wav,
+        anew: Boolean = false,
     ): String? = runBlocking {
-        relay.start(LOOPBACK, CastSound(format, aacKbps = 160, opusKbps = 96), refused, pcm)
+        relay.start(LOOPBACK, CastSound(format, aacKbps = 160, opusKbps = 96), refused, pcm, anew)
     }
 
     private fun device(url: String?): RelayClient =
@@ -216,6 +218,52 @@ class PhoneCastRelayTest {
         assertEquals(1, writers.size)
     }
 
+    /**
+     * Started anew, as for a saved recording loaded again at another position: what the player
+     * still reads of the source before is left out, and the first frame of the next is the first
+     * sent.
+     */
+    @Test
+    fun aStreamStartedAnewLeavesOutTheSourceStillOpen() {
+        connect()
+        read(1..50, fromMs = 40_000)
+        val device = device(start(anew = true))
+        station.format(period, mp3)
+        read(51..60, fromMs = 41_000)
+        assertNull("Nothing is known of the next", relay.output.value)
+
+        val next = Any()
+        connect(next)
+        read(1..200, fromMs = 10_000, next)
+        assertEquals((1..200).toList(), device.numbers(200))
+    }
+
+    /**
+     * Any request for the stream says that the device reaches the phone, and only a GET that it is
+     * sent the stream, until the relay stops or starts.
+     */
+    @Test
+    fun theRelayTellsThatTheDeviceAskedForTheStream() {
+        connect()
+        val url = checkNotNull(start())
+        val picture = checkNotNull(relay.picture(byteArrayOf(1)))
+        RelayClient(picture).also { clients += it }.ask()
+        assertFalse(relay.reached.value)
+        assertFalse(relay.fetched.value)
+        device(url)
+        assertTrue(relay.reached.value)
+        assertTrue(relay.fetched.value)
+
+        val again = checkNotNull(start())
+        assertFalse(relay.reached.value)
+        assertFalse(relay.fetched.value)
+        RelayClient(again).also { clients += it }.ask("HEAD")
+        assertTrue(relay.reached.value)
+        assertFalse(relay.fetched.value)
+        relay.stop()
+        assertFalse(relay.reached.value)
+    }
+
     @Test
     fun aNewFormatGoesOnInTheSameStream() {
         connect()
@@ -253,10 +301,13 @@ class PhoneCastRelayTest {
         assertTrue(device.ended())
         assertNoRelayThreadsLeft()
         assertThrows(ConnectException::class.java) { RelayClient(checkNotNull(url)) }
+        assertEquals(RelayEnd.Why.ConversionFailed, relay.ended.value?.why)
+        assertEquals(RelayOutput.Safe, relay.ended.value?.sent)
 
         // The next start tries again.
         writerFor = works
         val again = device(start())
+        assertNull(relay.ended.value)
         read(1..200, fromMs = 1_000)
         assertEquals((1..200).toList(), again.numbers(200))
     }
@@ -491,9 +542,13 @@ class PhoneCastRelayTest {
         assertEquals((201..210).toList(), device.numbers(10))
 
         station.format(next, aac(48_000))
+        assertNull(relay.ended.value)
         read(211..211, fromMs = 1_000, next)
         assertTrue(device.ended())
         assertNoRelayThreadsLeft()
+        assertEquals(RelayEnd.Why.FormatChanged, relay.ended.value?.why)
+        relay.stop()
+        assertNull("An end asked for is not its own", relay.ended.value)
     }
 
     /** Each format with a bitrate is converted at its own; FLAC has none. */

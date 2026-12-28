@@ -119,7 +119,7 @@ import kotlinx.coroutines.flow.Flow
  * on the page, screen readers announce each new song; not in the pane, beside the page the user is
  * in. [sleepTimerOpen] and [menuOpen] say whether the sleep timer's sheet and the three-dot menu
  * are open, kept above the layouts so that they stay open when the window changes from one to
- * another; so is [castSheet], which the Cast button opens, null where there is no casting.
+ * another; so is [castSheet], which the Cast button opens.
  */
 internal class PlayerParts(
     val item: PlayerItem,
@@ -128,7 +128,7 @@ internal class PlayerParts(
     val announceSong: Boolean,
     val sleepTimerOpen: MutableState<Boolean>,
     val menuOpen: MutableState<Boolean>,
-    val castSheet: CastSheetState?,
+    val castSheet: CastSheetState,
     val features: Features,
     private val openTracks: () -> Unit,
 ) {
@@ -257,7 +257,7 @@ internal fun StationAndSong(parts: PlayerParts) {
     StationLine(parts)
     val live = parts.liveStation
     if (live != null) {
-        parts.castSheet?.let { CastChip(it) }
+        CastChip(parts.castSheet)
         val songComes = songComes(parts)
         // A polite live region, always there, so that each new song is announced once as it
         // replaces the last, as the status line's changes are.
@@ -303,8 +303,7 @@ internal fun StationAndSong(parts: PlayerParts) {
  */
 @Composable
 private fun songComes(parts: PlayerParts): Boolean {
-    val sheet = parts.castSheet ?: return true
-    val casting by sheet.cast.state.collectAsStateWithLifecycle()
+    val casting by parts.castSheet.cast.state.collectAsStateWithLifecycle()
     val throughPhone by parts.model.castThroughPhone.on.collectAsStateWithLifecycle()
     return casting.device == null || throughPhone == true
 }

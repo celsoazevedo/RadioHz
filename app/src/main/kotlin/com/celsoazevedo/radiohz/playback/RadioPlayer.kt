@@ -43,9 +43,8 @@ interface RadioPlayer {
      */
     val messages: StateFlow<Set<PlayerMessage>>
 
-    /** Playing on a Cast device instead of the phone; null where there is none, as in tests. */
-    val cast: CastOutput?
-        get() = null
+    /** Playing on a Cast device instead of the phone. */
+    val cast: CastOutput
 
     /** Removes [message] from [messages] once a screen has shown it. */
     fun messageShown(message: PlayerMessage)

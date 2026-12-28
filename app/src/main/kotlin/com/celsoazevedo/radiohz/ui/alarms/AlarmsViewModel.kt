@@ -11,8 +11,6 @@ import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.playback.AlarmControls
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
-import com.celsoazevedo.radiohz.playback.RingingAlarm
-import com.celsoazevedo.radiohz.playback.isAs
 import com.celsoazevedo.radiohz.ui.components.asListState
 import com.celsoazevedo.radiohz.ui.components.keepListed
 import com.celsoazevedo.radiohz.ui.components.launchWrite
@@ -112,7 +110,9 @@ class AlarmsViewModel(
     val state: StateFlow<AlarmsState> =
         combine(
                 retries.flatMapLatest { alarms.alarms.asListState() },
-                controls.ringing.map { it?.takeUnless(RingingAlarm::trial)?.alarm },
+                controls.ringing.map { rings ->
+                    rings?.takeUnless { it.trial || it.changed }?.alarm?.id
+                },
                 local,
             ) { alarms, rings, local ->
                 val selected =
@@ -120,11 +120,9 @@ class AlarmsViewModel(
                 if (selected.size != local.selected.size) {
                     this.local.update { it.copy(selected = selected) }
                 }
-                val stored = (alarms as? ListState.Showing)?.items?.map { it.alarm }.orEmpty()
-                val stands = stored.any { it.id == rings?.id && it.isAs(rings) }
                 local.copy(
                     alarms = alarms,
-                    ringing = rings?.id.takeIf { stands },
+                    ringing = rings,
                     selected = selected,
                 )
             }

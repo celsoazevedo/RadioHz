@@ -124,11 +124,9 @@ class CastSettingsTest {
      */
     @Test
     fun switchingItOffWhileRecordingAsksNothing() {
-        val cast = FakeCastOutput()
-        graph.player.cast = cast
         graph.player.state.value = SampleData.recording
         graph.settings.settings.value = graph.settings.settings.value.copy(castThroughPhone = true)
-        cast.choose(FakeCastOutput.TELEVISION)
+        graph.player.cast.choose(FakeCastOutput.TELEVISION)
         show()
 
         throughPhone().performClick()

@@ -22,9 +22,7 @@ import kotlinx.coroutines.launch
 internal class CombinedCastOutput(private val outputs: List<CastOutput>, scope: CoroutineScope) :
     CastOutput {
     override val devices: StateFlow<List<CastDevice>> =
-        combine(outputs.map { it.devices }) { lists ->
-                lists.flatMap { it }.sortedBy { it.name.lowercase() }
-            }
+        combine(outputs.map { it.devices }) { lists -> lists.flatMap { it } }
             .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     private val mutableState = MutableStateFlow(CastState())

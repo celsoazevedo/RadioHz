@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.playback.cast
 
+import com.celsoazevedo.radiohz.data.DebugLog
 import java.io.IOException
 import java.net.Socket
 import java.util.concurrent.atomic.AtomicInteger
@@ -127,8 +128,7 @@ internal enum class CastEnd {
 @OptIn(ExperimentalCoroutinesApi::class) // select's onTimeout with a Duration.
 internal class CastV2Client(
     private val connect: suspend () -> CastConnection,
-    private val timing: CastTiming = CastTiming(),
-    private val log: (String) -> Unit = {},
+    private val timing: CastTiming,
 ) {
     data class State(
         val link: CastLink = CastLink.Connecting,
@@ -233,7 +233,7 @@ internal class CastV2Client(
         while (true) {
             try {
                 val connection = connect()
-                log("connected")
+                DebugLog.add("connected")
                 try {
                     return Link(connection).follow {
                         everConnected = true
@@ -246,9 +246,11 @@ internal class CastV2Client(
                     connection.close()
                 }
             } catch (e: IOException) {
-                log("connection failed: $e")
+                DebugLog.add("connection failed: $e")
             } catch (e: NotCastDevice) {
-                log("not a genuine Cast device: ${e.message}${e.cause?.let { " ($it)" }.orEmpty()}")
+                DebugLog.add(
+                    "not a genuine Cast device: ${e.message}${e.cause?.let { " ($it)" }.orEmpty()}",
+                )
                 return if (leaveBy == null) CastEnd.CouldNotConnect else CastEnd.Left
             }
             if (everConnected) mutableState.update { it.copy(link = CastLink.Reconnecting) }
@@ -383,7 +385,7 @@ internal class CastV2Client(
         /** The device's proof, which is still of use when it comes late. */
         private fun onProof(answer: ByteArray?) {
             val proof = authentication.check(answer)
-            log("the device's proof: $proof")
+            DebugLog.add("the device's proof: $proof")
             if (proof == CastProof.None) mustNotHaveProvedItself()
             mutableState.update { it.copy(verified = proof == CastProof.Genuine) }
             if (!begun) begin()
@@ -453,7 +455,7 @@ internal class CastV2Client(
             val late = loading
             when {
                 !begun -> {
-                    log("the device does not prove itself")
+                    DebugLog.add("the device does not prove itself")
                     mustNotHaveProvedItself()
                     mutableState.update { it.copy(verified = false) }
                     begin()
@@ -464,7 +466,7 @@ internal class CastV2Client(
                 else -> {
                     // Asking what it plays finds a stream that has started all the same, or the
                     // one before, neither of which is wanted now.
-                    log("load failed: no answer in time")
+                    DebugLog.add("load failed: no answer in time")
                     if (!late.unwanted) show(CastPlayback.Failed)
                     stopWhatWasLoaded()
                     askWhatPlays()
@@ -546,7 +548,7 @@ internal class CastV2Client(
                     return null
                 }
             val type = payload.text("type")
-            if (message.namespace != NS_HEARTBEAT) log("< ${message.text.take(LOGGED)}")
+            if (message.namespace != NS_HEARTBEAT) DebugLog.add("< ${said(type, payload)}")
             when (message.namespace) {
                 NS_HEARTBEAT ->
                     if (type == "PING") {
@@ -569,6 +571,44 @@ internal class CastV2Client(
             }
             return null
         }
+
+        /**
+         * A message for the debug log: only what the client reads of it, and that in words of the
+         * protocol. The device tells everyone what it shows, whatever app shows it, which is
+         * nothing for the log to keep.
+         */
+        private fun said(type: String?, payload: JsonObject): String {
+            val status = payload["status"]
+            val fields =
+                when (type) {
+                    "RECEIVER_STATUS" -> {
+                        val apps = (status as? JsonObject)?.get("applications") as? JsonArray
+                        val volume = (status as? JsonObject)?.get("volume") as? JsonObject
+                        val level = (volume?.get("level") as? JsonPrimitive)?.floatOrNull
+                        listOf("volume $level") +
+                            apps.orEmpty().filterIsInstance<JsonObject>().map {
+                                when {
+                                    it.text("appId") != DEFAULT_RECEIVER -> "another app"
+                                    it.text("sessionId") != sessionId -> "a player"
+                                    else -> "our player"
+                                }
+                            }
+                    }
+                    "MEDIA_STATUS" ->
+                        (status as? JsonArray).orEmpty().filterIsInstance<JsonObject>().map {
+                            val idle = it.text("idleReason")?.let { why -> " ${word(why)}" }
+                            "stream ${it.number("mediaSessionId")} " +
+                                word(it.text("playerState")) +
+                                idle.orEmpty()
+                        }
+                    else -> emptyList()
+                }
+            val answers = payload.number("requestId")?.let { " to request $it" }.orEmpty()
+            return (listOf(word(type) + answers) + fields).joinToString().take(LOGGED)
+        }
+
+        /** [said] by the device, if it is one of the protocol's words that the client knows. */
+        private fun word(said: String?) = if (said in WORDS) said else "something else"
 
         /**
          * The player may have closed, or only this connection to it: the device's status says
@@ -632,7 +672,7 @@ internal class CastV2Client(
             transport = address
             sessionId = player.text("sessionId")
             deadline = null
-            log("joined ${player.text("displayName")} at $address")
+            DebugLog.add("joined the player")
             send(address, NS_CONNECTION) { put("type", "CONNECT") }
             mutableState.update { it.copy(link = CastLink.Connected) }
             if (again && toLoad == null && (loading != null || mediaSessionId != null)) {
@@ -718,7 +758,7 @@ internal class CastV2Client(
 
         private fun onLoadRefused(why: String) {
             val refused = loading ?: return
-            log("load failed: $why")
+            DebugLog.add("load failed: $why")
             loading = null
             deadline = null
             if (refused.unwanted) return tell()
@@ -837,9 +877,12 @@ internal class CastV2Client(
         }
 
         private fun send(to: String, namespace: String, build: JsonObjectBuilder.() -> Unit) {
-            val text = buildJsonObject(build).toString()
-            if (namespace != NS_HEARTBEAT) log("> ${text.take(LOGGED)}")
-            send(CastMessage(SENDER, to, namespace, text))
+            val message = buildJsonObject(build)
+            // The session's ID is the device's own text.
+            if (namespace != NS_HEARTBEAT) {
+                DebugLog.add("> ${JsonObject(message - "sessionId").toString().take(LOGGED)}")
+            }
+            send(CastMessage(SENDER, to, namespace, message.toString()))
         }
 
         private fun send(message: CastMessage) {
@@ -850,10 +893,32 @@ internal class CastV2Client(
     private companion object {
         const val LOGGED = 700
 
-        /** Messages that may wait to go out. A device that reads leaves none waiting for long. */
-        const val MOST_UNSAID = 64
+        /** The words of the device's messages that the debug log keeps. */
+        val WORDS =
+            setOf(
+                "CLOSE",
+                "RECEIVER_STATUS",
+                "LAUNCH_ERROR",
+                "MEDIA_STATUS",
+                "LOAD_FAILED",
+                "LOAD_CANCELLED",
+                "INVALID_REQUEST",
+                "INVALID_PLAYER_STATE",
+                "ERROR",
+                "PLAYING",
+                "PAUSED",
+                "BUFFERING",
+                "LOADING",
+                "IDLE",
+                "CANCELLED",
+                "INTERRUPTED",
+                "FINISHED",
+            )
     }
 }
+
+/** Messages that may wait to go out. A device that reads leaves none waiting for long. */
+internal const val MOST_UNSAID = 64
 
 /**
  * The name of these HLS segments in LOAD

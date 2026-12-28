@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.ui.components
 
 import android.icu.text.NumberFormat
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,8 +34,8 @@ import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.isInputValid
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +49,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -93,8 +95,8 @@ fun ConfirmDialog(
 /**
  * Asks before an action would end the recording in progress (docs/playback.md, ending a recording):
  * Exit, playing another station or playing a saved recording, when `PlayerState.wouldEndRecording`
- * says so, Stop, and casting ([endingRecording]). [confirmLabel] names the action: "Exit", "Play",
- * "Stop", "Cast", "Turn off". Cancelling leaves everything as it was.
+ * says so, and Stop ([PlayerActions]). [confirmLabel] names the action: "Exit", "Play" or "Stop".
+ * Cancelling leaves everything as it was.
  */
 @Composable
 fun EndRecordingDialog(confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
@@ -105,30 +107,6 @@ fun EndRecordingDialog(confirmLabel: String, onConfirm: () -> Unit, onDismiss: (
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     )
-}
-
-/**
- * [act], which asks first with [EndRecordingDialog] while it [ends] the recording in progress, and
- * otherwise acts at once. The question stays through a rotation, and goes without acting once there
- * is no recording for [act] to end. For what casting ends; the player's own commands ask through
- * [PlayerActions].
- */
-@Composable
-fun endingRecording(ends: Boolean, confirmLabel: String, act: () -> Unit): () -> Unit {
-    var asking by rememberSaveable { mutableStateOf(false) }
-    if (asking && ends) {
-        EndRecordingDialog(
-            confirmLabel = confirmLabel,
-            onConfirm = {
-                asking = false
-                act()
-            },
-            onDismiss = { asking = false },
-        )
-    } else if (asking) {
-        SideEffect { asking = false }
-    }
-    return { if (ends) asking = true else act() }
 }
 
 /**
@@ -459,6 +437,12 @@ fun CheckboxDialog(
  * [content], which scrolls inside the window when the window is too short for it, as at large text
  * sizes, while the title and the buttons stay; then the buttons: [confirmButton], at the end, and
  * Cancel, or [dismissLabel], beside it, which calls [onDismiss], as Back and a tap outside do.
+ *
+ * The window is opened from the activity's own view, wherever it is called from, so that it is
+ * themed by the activity alone. Compose themes a dialog by the view it is opened from
+ * (`DialogWrapper`, ui 1.13), and inside a sheet that view is the sheet's, a dialog whose theme is
+ * built on the phone's own dialog theme (`EdgeToEdgeFloatingDialogTheme`, Material3 1.5.0), which a
+ * phone's maker can restyle: a window opened from it can lose its margins.
  */
 @Composable
 private fun DialogFrame(
@@ -468,15 +452,16 @@ private fun DialogFrame(
     dismissLabel: String = stringResource(R.string.cancel),
     content: @Composable () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title, Modifier.semantics { heading() }) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState())) { content() } },
-        confirmButton = confirmButton,
-        dismissButton = {
-            DialogButton(dismissLabel, onDismiss)
-        },
-    )
+    val opener = LocalActivity.current?.window?.decorView ?: LocalView.current
+    CompositionLocalProvider(LocalView provides opener) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text(title, Modifier.semantics { heading() }) },
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) { content() } },
+            confirmButton = confirmButton,
+            dismissButton = { DialogButton(dismissLabel, onDismiss) },
+        )
+    }
 }
 
 /** A window's button: Material's text button labelled [label], which calls [onClick]. */

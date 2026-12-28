@@ -176,7 +176,7 @@ fun NowPlayingPaneContent(model: NowPlayingViewModel, navigator: Navigator) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
-            castSheet?.let { CastButton(it) }
+            CastButton(castSheet)
             PlayerMenu(current.item, menuOpen, navigator)
         }
         ForWhatIsLoaded(current, Modifier.fillMaxSize()) { shown ->
@@ -278,15 +278,15 @@ private fun NothingPlaying(modifier: Modifier) {
 
 /**
  * The top bar of the page, at least [height] tall: the close button, which goes back with
- * [navigator], the Cast button, which opens [castSheet], where there is casting, and the player's
- * menu for [item], open while [menuOpen] is true.
+ * [navigator], the Cast button, which opens [castSheet], and the player's menu for [item], open
+ * while [menuOpen] is true.
  */
 @Composable
 private fun TopBar(
     item: PlayerItem?,
     menuOpen: MutableState<Boolean>,
     navigator: Navigator,
-    castSheet: CastSheetState?,
+    castSheet: CastSheetState,
     height: Dp = 56.dp,
 ) {
     Row(
@@ -300,7 +300,7 @@ private fun TopBar(
             )
         }
         Spacer(Modifier.weight(1f))
-        castSheet?.let { CastButton(it) }
+        CastButton(castSheet)
         PlayerMenu(item, menuOpen, navigator)
     }
 }

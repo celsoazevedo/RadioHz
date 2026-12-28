@@ -38,7 +38,7 @@ Both have the same app ID and signing key, so you can switch between them and ke
 ## Screenshots
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/1.png" width="250" alt="Stations"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/2.png" width="250" alt="Favourites as a grid of logos"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/3.png" width="250" alt="Now playing, light and dark"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/4.png" width="250" alt="History"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/5.png" width="250" alt="Songs heard"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/6.png" width="250" alt="Settings, Appearance">
+  <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/1.png" width="250" alt="Stations"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/2.png" width="250" alt="Favourites as a grid of logos"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/3.png" width="250" alt="Now playing, light and dark"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/4.png" width="250" alt="History"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/5.png" width="250" alt="Alarms"> <img src="fastlane/metadata/android/en-GB/images/phoneScreenshots/6.png" width="250" alt="Settings, Appearance">
 </p>
 
 ## Contributing

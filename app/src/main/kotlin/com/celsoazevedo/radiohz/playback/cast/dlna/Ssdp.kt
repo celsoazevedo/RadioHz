@@ -89,7 +89,7 @@ internal suspend fun askForRenderers(
     network: LocalNetwork,
     waits: List<Duration>,
     length: Duration,
-    group: SocketAddress = SSDP_GROUP,
+    group: SocketAddress,
     onAnswer: (SsdpPlace) -> Unit,
 ) {
     MulticastSocket(InetSocketAddress(network.address, 0)).use { socket ->

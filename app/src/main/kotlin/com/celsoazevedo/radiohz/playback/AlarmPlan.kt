@@ -71,6 +71,15 @@ internal data class AlarmPlan(
             zone = zone,
         )
 
+    /**
+     * Whether this knows of a ring or a snooze of the alarm with [id]: if not, the snoozes its
+     * table counts are of another phone, whose data was moved to this one without its plan.
+     */
+    fun hasRung(id: Long): Boolean =
+        times.any { it.alarm.id == id && (it.rang != null || it.alarm.snoozes > 0) } ||
+            untold.any { it.alarm.id == id } ||
+            guard?.alarm?.id == id
+
     /** The alarms whose time passed too long before [now] to ring now: missed. */
     fun missed(now: Instant): List<Planned> = times.filter { it.at + STILL_RINGS < now }
 

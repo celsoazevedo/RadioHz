@@ -51,12 +51,12 @@ internal class DlnaOutput(
 
     override val devices: StateFlow<List<CastDevice>> =
         discovery.found
-            .map { found -> found.values.map { it.renderer.device }.sortedBy { it.name } }
+            .map { found -> found.values.map { it.renderer.device } }
             .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /** The device chosen, with its own client. */
     private inner class Casting(val place: RendererPlace) {
-        val client = RendererClient({ reach(place) }, place.renderer.sonos, timing, DebugLog::add)
+        val client = RendererClient({ reach(place) }, place.renderer.sonos, timing)
     }
 
     private var casting: Casting? = null

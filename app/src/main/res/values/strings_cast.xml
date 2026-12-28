@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Prototype: casting to another device, over Google Cast or DLNA. English only until it is
-     decided. "This device" is always the one the app runs on; the other is "the device you cast
-     to", or its name. -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation" tools:locale="en">
+<!-- Casting to another device, over Google Cast or DLNA. "This device" is always the one the app
+     runs on; the other is "the device you cast to", or its name. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <!-- The Cast button on Now playing, as screen readers read it, while this device plays. -->
     <string name="cast_button">Cast</string>
     <!-- The same button while another device plays. %1$s: that device's name, for example "Living

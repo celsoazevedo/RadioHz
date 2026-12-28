@@ -26,6 +26,7 @@ import com.celsoazevedo.radiohz.data.isStorageFailure
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.readAgainAfterStorageFailures
 import com.celsoazevedo.radiohz.data.stationRow
+import com.celsoazevedo.radiohz.playback.PlaybackGraph
 import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.testing.backgroundWorkScope
 import com.celsoazevedo.radiohz.testing.stopAndJoin
@@ -129,9 +130,18 @@ class DamagedStorageTest {
     fun aMessageTheSettingsStoreCannotKeepEndsOnlyThatWrite() = runTest {
         settingsFolder.mkdirs()
         settingsFolder.setWritable(false)
-        val graph = RadioHzGraph(context)
+        val data = DataGraph(context)
+        val playback =
+            PlaybackGraph(
+                context,
+                data,
+                alarmsIn(context),
+                playingOn = { it },
+                stationDetails = { _, _ -> "" },
+                castDetails = { null },
+            )
 
-        graph.playback.messages.send(PlayerMessage.LowSpace)
+        playback.messages.send(PlayerMessage.LowSpace)
         // The settings store runs a write's change on its caller's thread: for the message, the
         // main thread, which this test runs on. So the test lets the main thread run while it
         // waits, for 10 seconds at most, for a write of its own made after the message's; as the
@@ -139,7 +149,7 @@ class DamagedStorageTest {
         shadowOf(Looper.getMainLooper()).idle()
         val write =
             async(Dispatchers.IO) {
-                runCatching { graph.settings.updatePendingMessages { it + "test" } }
+                runCatching { data.settings.updatePendingMessages { it + "test" } }
             }
         val until = System.nanoTime() + 10_000_000_000
         while (!write.isCompleted && System.nanoTime() < until) {
@@ -147,7 +157,8 @@ class DamagedStorageTest {
             Thread.sleep(10)
         }
         shadowOf(Looper.getMainLooper()).idle()
-        graph.stopBackgroundWork()
+        playback.stopBackgroundWork()
+        data.stopBackgroundWork()
 
         val failure = write.await().exceptionOrNull()
         assertTrue("$failure", failure is IOException)

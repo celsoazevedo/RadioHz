@@ -48,7 +48,7 @@ internal class SessionPlayer(
     init {
         scope.launch { player.state.collect { invalidateState() } }
         scope.launch { player.wantsToPlay.collect { invalidateState() } }
-        player.cast?.let { cast -> scope.launch { cast.state.collect { invalidateState() } } }
+        scope.launch { player.cast.state.collect { invalidateState() } }
         scope.launch {
             player.seeks.collect {
                 seekedToMs = it
@@ -130,11 +130,8 @@ internal class SessionPlayer(
         return Futures.immediateVoidFuture()
     }
 
-    /** Casting, while a device is chosen; null while the phone plays, as a saved recording does. */
-    private fun castState(): CastState? =
-        player.cast?.state?.value?.takeIf {
-            it.device != null && player.state.value.item !is PlayerItem.SavedRecording
-        }
+    /** Casting, while a device is chosen; null while the phone plays. */
+    private fun castState(): CastState? = player.cast.state.value.takeIf { it.device != null }
 
     /** A remote device, whose volume Android's volume buttons then change. */
     private fun castDeviceInfo(cast: CastState): DeviceInfo =
@@ -144,7 +141,7 @@ internal class SessionPlayer(
             .build()
 
     override fun handleSetDeviceVolume(deviceVolume: Int, flags: Int): ListenableFuture<*> {
-        player.cast?.setVolume((deviceVolume.toFloat() / CAST_VOLUME_STEPS).coerceIn(0f, 1f))
+        player.cast.setVolume((deviceVolume.toFloat() / CAST_VOLUME_STEPS).coerceIn(0f, 1f))
         return Futures.immediateVoidFuture()
     }
 
@@ -159,7 +156,7 @@ internal class SessionPlayer(
     private fun volumeBy(steps: Int): ListenableFuture<*> {
         castState()?.volume?.let {
             val step = (it * CAST_VOLUME_STEPS).roundToInt() + steps
-            player.cast?.setVolume((step.toFloat() / CAST_VOLUME_STEPS).coerceIn(0f, 1f))
+            player.cast.setVolume((step.toFloat() / CAST_VOLUME_STEPS).coerceIn(0f, 1f))
         }
         return Futures.immediateVoidFuture()
     }

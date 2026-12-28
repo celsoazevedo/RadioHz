@@ -1,7 +1,13 @@
 package com.celsoazevedo.radiohz.ui.components
 
+import android.app.Activity
+import android.content.ContextWrapper
+import android.view.ContextThemeWrapper
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.Role
@@ -32,6 +38,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * The windows' shared pieces (docs/design-system.md, states, messages and dialogs): one frame with
@@ -151,6 +158,44 @@ class DialogsTest {
         inDialog("Cancel").assertIsDisplayed()
         inDialog("Delete").assertIsDisplayed()
         compose.onNode(hasText("Delete forever?") and isHeading()).assertIsDisplayed()
+    }
+
+    /**
+     * A sheet is a dialog, and its theme is built on the phone's own dialog theme, which a phone's
+     * maker can restyle. A window opened from a sheet takes none of it: like one a page opens, it
+     * is themed by the activity alone.
+     */
+    @Test
+    fun aWindowOpenedFromASheetIsThemedAsOneAPageOpens() {
+        var inSheet by mutableStateOf(false)
+        compose.showComponents {
+            if (inSheet) {
+                Sheet("Sheet", onDismissRequest = {}) {
+                    ChoiceDialog("Keep history", KEEP, selected = 1, onSelect = {}, onDismiss = {})
+                }
+            } else {
+                ChoiceDialog("Keep history", KEEP, selected = 1, onSelect = {}, onDismiss = {})
+            }
+        }
+        compose.waitForIdle()
+        val fromPage = themesOfTheLatestDialog()
+
+        inSheet = true
+        compose.waitForIdle()
+        inDialog("6 months").assertIsDisplayed()
+
+        assertEquals(fromPage, themesOfTheLatestDialog())
+    }
+
+    /**
+     * How many themed contexts lie between the window of the dialog shown last and its activity:
+     * the dialog's own and Compose's, and no other dialog's.
+     */
+    private fun themesOfTheLatestDialog(): Int {
+        val window = checkNotNull(ShadowDialog.getLatestDialog().window)
+        return generateSequence(window.context) { (it as? ContextWrapper)?.baseContext }
+            .takeWhile { it !is Activity }
+            .count { it is ContextThemeWrapper }
     }
 
     private companion object {

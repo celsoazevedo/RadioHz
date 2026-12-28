@@ -20,6 +20,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.celsoazevedo.radiohz.data.HttpClientFactory
 import com.celsoazevedo.radiohz.data.RoomRecordingIndex
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
+import com.celsoazevedo.radiohz.playback.cast.PhoneCastRelay
 import com.celsoazevedo.radiohz.playback.recording.FixtureServer
 import com.celsoazevedo.radiohz.playback.recording.MediaStoreRecorder
 import com.celsoazevedo.radiohz.playback.recording.PhoneRecordingPlaces
@@ -268,6 +269,7 @@ class PlaybackDeviceTest {
                 recorder,
                 StreamConnections(clients.streamClient()),
                 StationLoadControl(),
+                PhoneCastRelay(context),
             )
         exo.addListener(
             object : Player.Listener {

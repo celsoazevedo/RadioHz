@@ -3,14 +3,16 @@ package com.celsoazevedo.radiohz.playback
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.database.Cursor
+import android.database.MatrixCursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.provider.BaseColumns
 import java.io.File
 import java.io.FileNotFoundException
 
 /**
  * Stands in for Android's media store under Robolectric, at the authority `media`: it serves the
- * files the test puts in [files] by their address, and nothing else. Register it with
+ * files the test puts in [files] by their address, and lists the sounds [listed]. Register it with
  * `Robolectric.setupContentProvider(TestMediaStore::class.java, "media")`.
  */
 class TestMediaStore : ContentProvider() {
@@ -29,7 +31,12 @@ class TestMediaStore : ContentProvider() {
         selection: String?,
         selectionArgs: Array<out String>?,
         sortOrder: String?,
-    ): Cursor? = null
+    ): Cursor? =
+        MatrixCursor(checkNotNull(projection)).apply {
+            listed.forEach { id ->
+                addRow(projection.map { if (it == BaseColumns._ID) id else "Sound $id" })
+            }
+        }
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? = null
 
@@ -45,5 +52,8 @@ class TestMediaStore : ContentProvider() {
     companion object {
         /** The files served, by media store address. */
         val files = mutableMapOf<String, File>()
+
+        /** The IDs of the sounds a query gives, in order. */
+        var listed = emptyList<Long>()
     }
 }

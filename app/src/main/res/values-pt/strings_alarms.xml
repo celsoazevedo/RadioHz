@@ -69,11 +69,11 @@
     <string name="alarms_cannot_ring">Os seus alarmes não podem tocar</string>
 
     <string name="alarms_allow_title">Permitir alarmes</string>
-    <string name="alarms_allow_text">Sem esta permissão, os alarmes não podem tocar.\n\nNo ecrã seguinte, ative \"Permitir a definição de alarmes e lembretes\".</string>
+    <string name="alarms_allow_text">Sem esta permissão, os alarmes não podem tocar.\n\nNo ecrã seguinte, ative \"Permitir alarmes e lembretes\".</string>
     <string name="alarms_notifications_title">Permitir notificações</string>
     <string name="alarms_notifications_text">As notificações permitem suspender ou parar um alarme.</string>
     <string name="alarms_full_screen_title">Mostrar alarmes no ecrã de bloqueio</string>
-    <string name="alarms_full_screen_text">Suspenda ou pare um alarme sem desbloquear o dispositivo.\n\nNo ecrã seguinte, ative \"Permitir notificações de ecrã inteiro desta app\".</string>
+    <string name="alarms_full_screen_text">Suspenda ou pare um alarme sem desbloquear o dispositivo.\n\nNo ecrã seguinte, ative \"Permitir notificações desta app em ecrã inteiro\".</string>
     <string name="alarms_continue">Continuar</string>
 
     <string name="alarms_trial">Alarme de teste</string>

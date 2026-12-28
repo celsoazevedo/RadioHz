@@ -19,7 +19,7 @@ Links (a station's website, Radio Browser, the source code) open in your browser
 
 ## Casting
 
-When you cast to a Chromecast or DLNA device on your local network, it gets the station's address, name, logo and details, and fetches the station itself. With "Play through this device" on, or while recording, this device sends it the sound and logo instead, over your local network only. DLNA connections, and what this device sends, are not encrypted.
+When you cast to a Chromecast or DLNA device on your local network, it gets the station's address, name, logo and details, and fetches the station itself. With "Play through this device" on, while recording, or for a saved recording, this device sends it the sound and logo instead, over your local network only. DLNA connections, and what this device sends, are not encrypted.
 
 ## The Google Play version
 
@@ -67,4 +67,4 @@ The developer keeps nothing, since nothing reaches the developer. Radio Browser,
 
 ## Questions
 
-Ask about this policy in the project's issue tracker: https://github.com/celsoazevedo/RadioHz/issues. Issues are public, so do not post personal details there.
+Developer: Celso Azevedo. Ask about this policy in the project's issue tracker: https://github.com/celsoazevedo/RadioHz/issues.

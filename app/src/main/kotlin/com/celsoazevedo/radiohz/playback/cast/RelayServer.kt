@@ -55,6 +55,11 @@ internal class RelayServer(
     private val limits: Limits = Limits(),
     /** The address in [url], where the device reaches [address] by another (PhoneAddress.given). */
     given: InetAddress = address,
+    /**
+     * Told each time the stream is asked for, by anyone the server [admits], on any thread, and
+     * whether to be sent it: a HEAD asks for its head alone.
+     */
+    private val onAsked: (sent: Boolean) -> Unit = {},
     private val admits: (InetAddress) -> Boolean,
 ) : Closeable {
     /** How long a connection may take; tests shorten them. */
@@ -91,11 +96,6 @@ internal class RelayServer(
     }
 
     private val listening = ServerSocket(ANY_FREE_PORT, MAX_ASKING, address)
-
-    /** Whether the stream was asked for, by anyone the server [admits]. */
-    @Volatile
-    var reached = false
-        private set
 
     private val path = "/" + token()
 
@@ -183,11 +183,11 @@ internal class RelayServer(
                     if (request.method == "GET") connection.write(asksPicture.jpeg)
                 }
                 request.method == "HEAD" -> {
-                    reached = true
+                    onAsked(false)
                     connection.write(streamAnswer(request))
                 }
                 play(connection) -> {
-                    reached = true
+                    onAsked(true)
                     connection.write(streamAnswer(request))
                     var first = true
                     while (true) {

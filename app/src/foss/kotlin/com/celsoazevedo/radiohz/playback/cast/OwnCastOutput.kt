@@ -23,7 +23,6 @@ fun createCastOutput(context: Context, scope: CoroutineScope): CastOutput {
         discovery.found,
         look = { if (it) discovery.start() else discovery.stop() },
         connect = sockets::open,
-        log = DebugLog::add,
     )
 }
 
@@ -37,7 +36,6 @@ internal class OwnCastOutput(
     private val look: (Boolean) -> Unit,
     private val connect: suspend (CastEndpoint) -> CastConnection,
     private val timing: CastTiming = CastTiming(),
-    private val log: (String) -> Unit = {},
 ) : CastOutput {
     private val mutableState = MutableStateFlow(CastState())
     override val state: StateFlow<CastState> = mutableState.asStateFlow()
@@ -45,13 +43,13 @@ internal class OwnCastOutput(
     override val devices: StateFlow<List<CastDevice>> =
         found
             .map { found ->
-                found.values.map { it.device }.distinctBy { it.id }.sortedBy { it.name }
+                found.values.map { it.device }.distinctBy { it.id }
             }
             .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /** A device chosen, with its own client and where it was last seen. */
     private inner class Chosen(@Volatile var endpoint: CastEndpoint) {
-        val client = CastV2Client({ connect(endpoint) }, timing, log)
+        val client = CastV2Client({ connect(endpoint) }, timing)
         lateinit var work: Job
         var shown: Job? = null
     }
@@ -92,7 +90,7 @@ internal class OwnCastOutput(
         val endpoint = found.value.values.find { it.device.id == device.id } ?: return
         if (state.value.device?.id == device.id) return
         leaveQuietly()
-        log("chosen ${device.name}")
+        DebugLog.add("chosen ${device.name}")
         val next = Chosen(endpoint)
         chosen = next
         mutableState.value = CastState(device = device, address = endpoint.address)
@@ -119,7 +117,7 @@ internal class OwnCastOutput(
                 } finally {
                     leaving -= next
                 }
-            log("ended: $end")
+            DebugLog.add("ended: $end")
             // Left for another device, or for the phone: nothing of it shows any more.
             if (chosen !== next) return@launch
             next.shown?.cancel()

@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.LinkProperties
 import android.net.Network
 import com.celsoazevedo.radiohz.data.validation.isGloballyRoutable
+import com.celsoazevedo.radiohz.playback.cast.inSubnet
 import com.celsoazevedo.radiohz.playback.cast.phoneNetworks
 import java.io.IOException
 import java.net.DatagramSocket
@@ -31,21 +32,20 @@ internal class LocalNetwork(
 
 /** An address of the phone and how many of its first bits name the network. */
 internal class Subnet(val address: Inet4Address, private val length: Int) {
-    fun holds(other: Inet4Address): Boolean = length > 0 && differing(other) ushr hostBits == 0L
+    /**
+     * Whether [other] is in it. A network of no bits, which would be all of the internet, has none.
+     */
+    fun holds(other: Inet4Address): Boolean = length > 0 && inSubnet(other, address, length)
 
     /** Whether [other] is this network's broadcast address. */
     fun isBroadcast(other: Inet4Address): Boolean =
-        length in 1..30 && holds(other) && (other.bits() or (-1L shl hostBits)) == -1L
+        length in 1..30 && holds(other) && (other.bits() or (-1L shl (32 - length))) == -1L
 
     /**
      * Whether a public address on it can be a device beside the phone: a few networks give their
      * devices such addresses, but none is so large that it could claim much of the internet.
      */
     val mayBePublic = length >= SMALLEST_PUBLIC_PREFIX
-
-    private val hostBits = 32 - length
-
-    private fun differing(other: Inet4Address) = address.bits() xor other.bits()
 
     private fun Inet4Address.bits() =
         address.fold(0L) { bits, byte -> (bits shl 8) or (byte.toLong() and 0xff) }

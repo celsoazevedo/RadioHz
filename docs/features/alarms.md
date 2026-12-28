@@ -12,6 +12,7 @@ What the user is promised, wherever the code for it is:
 
 - An alarm rings at its time in the device's time zone, on each of its days, or, with no day chosen, once: at the next time the clock shows its time. An alarm for once turns off after it has rung.
 - An alarm takes over from whatever plays, at the device's alarm volume. A recording of another station stops, and its file is kept. When the alarm's own station is playing already, it goes on, and so does its recording; Stop then ends both, and the file is kept. The sleep timer is cleared.
+- An alarm always rings on this device, never on a device cast to. Casting ends as it starts to ring, and stays ended after it: Keep listening plays on here.
 - When two alarms are set for the same minute, the one added first rings. An alarm whose time comes while another rings, or is snoozed, takes over from it.
 - During a phone call, or any other call Android knows of, an alarm makes no sound; it shows, and vibrates if it is set to. In a call an app keeps to itself, it sounds.
 - When the station does not play, this device's own alarm sound rings in its place, within 15 seconds when it cannot be reached and 45 when it is slow, and so it does after a restart until the device is unlocked, since the user's data cannot be read before.
@@ -98,7 +99,7 @@ Several alarms can be selected, to delete them or turn them on or off together.
 | Its switch, or Turn on and Turn off while [selecting](#selecting) | Is turned on or off at once, its snooze over. Turned on, what follows follows |
 | Its days, station or any other choice | Stays on, off or snoozed as it is: a tap on a day never turns off an alarm that is snoozed. Nothing is said |
 
-An alarm given a new time, or turned on, while it rings is a new alarm from then on: ending the ringing leaves it on, and Alarms gives its days and counts its next time again. With any other change it goes on ringing as it began, with the choices it had then, and Snooze stays offered; the change counts from the next time it rings at its own time. One left with no day, though, is an alarm for once, and turns off once the ringing is over.
+An alarm given a new time, or turned on, while it rings is a new alarm from then on: ending the ringing leaves it on, and Alarms gives its days and counts its next time again. One turned off while it rings rings on, and still says "Ringing now", but Snooze is no longer offered. With any other change it goes on ringing as it began, with the choices it had then, and Snooze stays offered; the change counts from the next time it rings at its own time. One left with no day, though, is an alarm for once, and turns off once the ringing is over.
 
 Taps on the choices in quick succession each count: a change is made to the alarm as it is stored, not as the card last showed it. The switch turns the alarm to what the card did not show.
 
@@ -169,14 +170,14 @@ The same three choices everywhere, the notification included:
 
 - **Snooze** stops the sound, and the alarm rings again after its snooze. Not offered once it has been snoozed as often as Snooze limit allows, for Try it, nor for an alarm given a new time, turned off or deleted as it rings: its snooze would show nowhere, and could not be turned off.
 - **Stop** ends the alarm and the station with it.
-- **Keep listening** ends the alarm and leaves the station playing as usual, at the media volume. Offered while the station plays, not while the device's alarm sound does. It then opens Now playing, which shows that the station plays on, however low that volume is. A locked device asks to be unlocked first; if it is not, the station plays on under the lock screen, and Now playing is there at the next unlock. From the notification on the lock screen, Android asks first, and the alarm rings until the device is unlocked.
+- **Keep listening** ends the alarm and leaves the station playing as usual, at the media volume. Offered while the station plays: not before its first sound, since a station that then failed would leave no sound at all, nor while the device's alarm sound plays. Pressed as the station fails, it does nothing, and the alarm rings on. It then opens Now playing, which shows that the station plays on, however low that volume is. A locked device asks to be unlocked first; if it is not, the station plays on under the lock screen, and Now playing is there at the next unlock. From the notification on the lock screen, Android asks first, and the alarm rings until the device is unlocked; if the station has failed by then, it rings on, and its page opens.
 
 ### Over the lock screen
 
 With the screen off or locked, a page of its own turns the screen on and keeps it on. From the top it shows:
 
 1. "Alarm" ("Test alarm" for Try it) with the day, and the time now, very large, with "am" or "pm" small beside it.
-2. The station's card: its logo, its name, the song when the station sends it, and Keep listening. When the station does not play it says "Could not play Harbour Jazz" and "The alarm sound is playing instead", with no song and no Keep listening. Until the station, or that the device's sound plays, is known, the card is empty.
+2. The station's card: its logo, its name, the song when the station sends it, and, once it sounds, Keep listening. When the station does not play it says "Could not play Harbour Jazz" and "The alarm sound is playing instead", with no song and no Keep listening. Until the station, or that the device's sound plays, is known, the card is empty.
 3. **Snooze**, a tall button across the page: one tap.
 4. **Stop**, as tall, a button in the middle of a track, which slides to the left or to the right; arrows on both sides glide the way it goes. Let go after 80% of the way to an end it stops the alarm; before that it goes back, and so it does when Android takes the touch away. Past that point the button and its track exchange their colours, with a short vibration, and the line under them says "Let go to stop" in place of "Slide to stop". A tap does not stop the alarm: the line says "Tap again to stop" for 3 seconds, in which a second tap does.
 
@@ -196,7 +197,7 @@ Leaving the page, by Back or Home, leaves the alarm ringing: only the three choi
 
 ### In the app
 
-While the device is in use Android shows the alarm's notification at the top of the screen instead of the page. In the app, a bar over the top of the window says "Alarm" and what plays, with Stop, Snooze and Keep listening, on every page and at every window size. It pushes the page down as it opens, and goes once nothing rings. Keep listening opens Now playing over the page shown, where Back returns; beside the pane, which shows it already, the page stays. The status bar over it keeps the page's colour, which its icons are chosen for.
+While the device is in use Android shows the alarm's notification at the top of the screen instead of the page. In the app, a bar over the top of the window says "Alarm" and what plays, with Stop, Snooze and, once the station sounds, Keep listening, on every page and at every window size. It pushes the page down as it opens, and goes once nothing rings. Keep listening opens Now playing over the page shown, where Back returns; beside the pane, which shows it already, the page stays. The status bar over it keeps the page's colour, which its icons are chosen for.
 
 ## Window sizes
 

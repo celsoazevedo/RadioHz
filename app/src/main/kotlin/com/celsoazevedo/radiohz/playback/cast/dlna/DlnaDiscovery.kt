@@ -51,8 +51,8 @@ internal class SearchTiming(
 internal class DlnaDiscovery(
     private val networks: () -> List<LocalNetwork>,
     private val scope: CoroutineScope,
-    private val timing: SearchTiming = SearchTiming(),
-    private val group: SocketAddress = SSDP_GROUP,
+    private val timing: SearchTiming,
+    private val group: SocketAddress,
 ) {
     private val mutableFound = MutableStateFlow<Map<String, RendererPlace>>(emptyMap())
 

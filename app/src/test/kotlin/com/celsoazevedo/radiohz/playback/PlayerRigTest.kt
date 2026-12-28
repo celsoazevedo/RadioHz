@@ -3,9 +3,15 @@ package com.celsoazevedo.radiohz.playback
 import android.os.Handler
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.playback.cast.CastMedia
+import com.celsoazevedo.radiohz.playback.cast.FakeCastOutput
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,7 +22,8 @@ class PlayerRigTest {
     @get:Rule
     val codecs: ShadowMediaCodecConfig = ShadowMediaCodecConfig.withAllDefaultSupportedCodecs()
 
-    private val rig = PlayerRig()
+    private val cast = FakeCastOutput()
+    private val rig = PlayerRig(cast)
 
     @After fun tearDown() = rig.close()
 
@@ -47,6 +54,28 @@ class PlayerRigTest {
         answer.countDown()
 
         rig.runUntilStatus(PlayerStatus.Playing)
+    }
+
+    /** So that a player which goes on giving commands to a device it has left fails its test. */
+    @Test
+    fun aCommandGivenToNoCastDeviceFailsTheTest() {
+        cast.choose(FakeCastOutput.TELEVISION)
+        cast.pause()
+        cast.leave()
+        val media = CastMedia("https://a.example/x", "audio/aac", "Harbour Jazz", imageUrl = null)
+        cast.load(media)
+        cast.pause()
+        cast.stopMedia()
+        cast.setVolume(0.5f)
+        assertEquals(listOf("pause", "leave"), cast.calls)
+        assertNull(cast.media)
+
+        val error = assertThrows(AssertionError::class.java) { rig.close() }
+        val given = "[load Harbour Jazz, pause, stop, volume 0.5]"
+        assertTrue(error.message, given in error.message.orEmpty())
+
+        // Closed again after the test, it may say that it meant them.
+        cast.expectsNoDevice = true
     }
 
     private companion object {

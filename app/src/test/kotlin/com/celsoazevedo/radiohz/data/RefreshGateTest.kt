@@ -29,12 +29,11 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class RefreshGateTest {
     private val time = TestTime()
-    private val gate = RefreshGate { time.now }
     private val damaged = DamagedTables()
     private val database = inMemoryDatabase(damaged = damaged)
 
     /** The app's gate, which keeps the Icecast directory's back-off in [database]. */
-    private val keeping = keepingGate()
+    private val gate = refreshGate(database, time)
     private var fetches = 0
     private var fresh = false
 
@@ -42,10 +41,6 @@ class RefreshGateTest {
     fun close() {
         database.close()
     }
-
-    /** A gate as a new process builds it, on the same database. */
-    private fun keepingGate() =
-        RefreshGate(RoomIcecastRepository.keptBackOffs(database.referenceDao())) { time.now }
 
     private suspend fun run(
         trigger: Trigger = Trigger.Automatic,
@@ -93,7 +88,7 @@ class RefreshGateTest {
 
     @Test
     fun theBackOffStartsAtOneMinuteAndDoublesUpToOneHour() = runTest {
-        assertBacksOff(gate, NAME, HOUR_WAITS)
+        assertBacksOff(NAME, HOUR_WAITS)
     }
 
     /**
@@ -106,8 +101,8 @@ class RefreshGateTest {
             listOf(1L, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 1440, 1440)
                 .map(Duration::ofMinutes)
 
-        assertBacksOff(keeping, ICECAST, waits)
-        assertBacksOff(keeping, NAME, HOUR_WAITS)
+        assertBacksOff(ICECAST, waits)
+        assertBacksOff(NAME, HOUR_WAITS)
     }
 
     /**
@@ -116,14 +111,14 @@ class RefreshGateTest {
      */
     @Test
     fun aNewProcessWaitsOutTheIcecastBackOff() = runTest {
-        run(fail = IOException(), on = keeping, name = ICECAST)
+        run(fail = IOException(), name = ICECAST)
         time.advance(FIRST_BACK_OFF)
-        run(fail = IOException(), on = keeping, name = ICECAST)
-        run(fail = IOException(), on = keeping)
+        run(fail = IOException(), name = ICECAST)
+        run(fail = IOException())
         assertEquals(RefreshFailureEntity(ICECAST, 2, time.now), kept())
         assertNull(database.referenceDao().refreshFailure(NAME))
 
-        val next = keepingGate()
+        val next = refreshGate(database, time)
         assertFalse(next.isBackingOff(NAME))
         time.advance(Duration.ofMinutes(2).minusSeconds(1))
         assertEquals(Outcome.Failed, run(on = next, name = ICECAST))
@@ -132,7 +127,7 @@ class RefreshGateTest {
         time.advance(Duration.ofSeconds(1))
         assertEquals(Outcome.Failed, run(fail = IOException(), on = next, name = ICECAST))
         assertEquals(4, fetches)
-        val third = keepingGate()
+        val third = refreshGate(database, time)
         time.advance(Duration.ofMinutes(4).minusSeconds(1))
         assertTrue("The third failure waits 4 minutes", third.isBackingOff(ICECAST))
         time.advance(Duration.ofSeconds(1))
@@ -142,30 +137,30 @@ class RefreshGateTest {
     /** A success, automatic or the user's Update, ends the Icecast back-off where it is kept. */
     @Test
     fun aSuccessClearsTheKeptIcecastBackOff() = runTest {
-        run(fail = IOException(), on = keeping, name = ICECAST)
+        run(fail = IOException(), name = ICECAST)
         time.advance(FIRST_BACK_OFF)
-        assertEquals(Outcome.Fetched, run(on = keeping, name = ICECAST))
+        assertEquals(Outcome.Fetched, run(name = ICECAST))
         assertNull(kept())
 
-        run(fail = IOException(), on = keeping, name = ICECAST)
-        val next = keepingGate()
+        run(fail = IOException(), name = ICECAST)
+        val next = refreshGate(database, time)
         assertEquals(Outcome.Fetched, run(Trigger.Retry, on = next, name = ICECAST))
         assertNull(kept())
-        assertFalse(keepingGate().isBackingOff(ICECAST))
+        assertFalse(refreshGate(database, time).isBackingOff(ICECAST))
 
         // Starting again from one minute, not two.
         run(fail = IOException(), on = next, name = ICECAST)
         time.advance(FIRST_BACK_OFF)
-        assertFalse(keepingGate().isBackingOff(ICECAST))
+        assertFalse(refreshGate(database, time).isBackingOff(ICECAST))
     }
 
     /** An Icecast failure kept at a time ahead of the clock holds nothing back (docs/data.md). */
     @Test
     fun aKeptIcecastFailureAheadOfTheClockHoldsNothingBack() = runTest {
-        run(fail = IOException(), on = keeping, name = ICECAST)
+        run(fail = IOException(), name = ICECAST)
         time.advance(Duration.ofHours(-1))
 
-        val next = keepingGate()
+        val next = refreshGate(database, time)
         assertFalse(next.isBackingOff(ICECAST))
         assertEquals(Outcome.Fetched, run(on = next, name = ICECAST))
     }
@@ -173,22 +168,22 @@ class RefreshGateTest {
     /** Ending the back-off, as switching the directory off does, ends it where it is kept too. */
     @Test
     fun endingTheIcecastBackOffClearsItWhereItIsKept() = runTest {
-        run(fail = IOException(), on = keeping, name = ICECAST)
+        run(fail = IOException(), name = ICECAST)
 
-        keeping.endBackOff(ICECAST)
+        gate.endBackOff(ICECAST)
 
-        assertFalse(keeping.isBackingOff(ICECAST))
+        assertFalse(gate.isBackingOff(ICECAST))
         assertNull(kept())
-        assertFalse(keepingGate().isBackingOff(ICECAST))
+        assertFalse(refreshGate(database, time).isBackingOff(ICECAST))
     }
 
     /** Being offline, and a failed Update, start no Icecast back-off, in memory or kept. */
     @Test
     fun offlineAndAFailedRetryKeepNoIcecastBackOff() = runTest {
-        run(fail = OfflineException(), on = keeping, name = ICECAST)
-        run(Trigger.Retry, fail = IOException(), on = keeping, name = ICECAST)
+        run(fail = OfflineException(), name = ICECAST)
+        run(Trigger.Retry, fail = IOException(), name = ICECAST)
 
-        assertFalse(keeping.isBackingOff(ICECAST))
+        assertFalse(gate.isBackingOff(ICECAST))
         assertNull(kept())
     }
 
@@ -198,12 +193,12 @@ class RefreshGateTest {
      */
     @Test
     fun anIcecastBackOffTheStorageCannotKeepHoldsInMemory() = runTest {
-        assertFalse(keeping.isBackingOff(ICECAST))
+        assertFalse(gate.isBackingOff(ICECAST))
         damaged.damage("refresh_failures")
 
-        assertEquals(Outcome.Failed, run(fail = IOException(), on = keeping, name = ICECAST))
+        assertEquals(Outcome.Failed, run(fail = IOException(), name = ICECAST))
 
-        assertTrue(keeping.isBackingOff(ICECAST))
+        assertTrue(gate.isBackingOff(ICECAST))
     }
 
     /**
@@ -215,24 +210,24 @@ class RefreshGateTest {
     fun anIcecastBackOffTheStorageCannotReadFetchesNothing() = runTest {
         damaged.damage("refresh_failures")
 
-        val failure = runCatching { run(on = keeping, name = ICECAST) }.exceptionOrNull()
+        val failure = runCatching { run(name = ICECAST) }.exceptionOrNull()
 
         assertTrue("$failure", failure != null && isStorageFailure(failure))
         assertEquals(0, fetches)
-        assertEquals(Outcome.Fetched, run(Trigger.Retry, on = keeping, name = ICECAST))
+        assertEquals(Outcome.Fetched, run(Trigger.Retry, name = ICECAST))
     }
 
-    private suspend fun assertBacksOff(on: RefreshGate, name: String, waits: List<Duration>) {
+    private suspend fun assertBacksOff(name: String, waits: List<Duration>) {
         for (wait in waits) {
-            assertEquals(Outcome.Failed, run(fail = IOException(), on = on, name = name))
+            assertEquals(Outcome.Failed, run(fail = IOException(), name = name))
             val before = fetches
 
             time.advance(wait.minusSeconds(1))
-            assertEquals("$name backing off for $wait", Outcome.Failed, run(on = on, name = name))
+            assertEquals("$name backing off for $wait", Outcome.Failed, run(name = name))
             assertEquals(before, fetches)
 
             time.advance(Duration.ofSeconds(1))
-            assertFalse(on.isBackingOff(name))
+            assertFalse(gate.isBackingOff(name))
         }
     }
 

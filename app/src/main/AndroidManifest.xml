@@ -7,6 +7,8 @@
     <!-- Knowing when the phone has no network: the player waits instead of failing, and data
          refreshes do not count being offline as a server failure. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Finding devices to cast to and connecting to them, which Android 17 asks the user about. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <!-- The player's network wake lock, so playback and recording continue with the screen off,
          and its own wake lock while it waits to reconnect. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />

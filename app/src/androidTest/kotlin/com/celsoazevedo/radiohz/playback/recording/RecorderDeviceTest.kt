@@ -32,6 +32,7 @@ import com.celsoazevedo.radiohz.playback.StationLoadControl
 import com.celsoazevedo.radiohz.playback.StreamAddress
 import com.celsoazevedo.radiohz.playback.StreamConnections
 import com.celsoazevedo.radiohz.playback.buildExoPlayer
+import com.celsoazevedo.radiohz.playback.cast.PhoneCastRelay
 import com.celsoazevedo.radiohz.playback.mediaItem
 import java.io.FileOutputStream
 import java.net.InetAddress
@@ -86,6 +87,7 @@ class RecorderDeviceTest {
                     recorder,
                     StreamConnections(clients.streamClient()),
                     StationLoadControl(),
+                    PhoneCastRelay(context),
                 )
         }
     }

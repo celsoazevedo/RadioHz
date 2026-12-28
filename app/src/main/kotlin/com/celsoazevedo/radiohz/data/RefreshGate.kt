@@ -67,7 +67,7 @@ internal class KeptBackOffs(val dao: ReferenceDao, val longest: Map<String, Dura
  * - A retry is never backed off, but runs at most once every [RETRY_INTERVAL].
  * - Refreshes of one name run one at a time.
  */
-internal class RefreshGate(private val kept: KeptBackOffs? = null, private val now: () -> Instant) {
+internal class RefreshGate(private val kept: KeptBackOffs, private val now: () -> Instant) {
     /** @param dao Where the failures are kept, for a name in [kept]; null for the others. */
     private class Entry(val longest: Duration, val dao: ReferenceDao?) {
         val mutex = Mutex()
@@ -88,7 +88,7 @@ internal class RefreshGate(private val kept: KeptBackOffs? = null, private val n
 
     private fun entry(name: String) =
         entries.computeIfAbsent(name) {
-            val longest = kept?.longest?.get(name)
+            val longest = kept.longest[name]
             if (longest == null) Entry(LONGEST_BACK_OFF, null) else Entry(longest, kept.dao)
         }
 

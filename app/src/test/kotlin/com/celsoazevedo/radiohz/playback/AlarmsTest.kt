@@ -11,7 +11,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.os.Vibrator
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.AlarmReceiver
 import com.celsoazevedo.radiohz.AlarmResetReceiver
 import com.celsoazevedo.radiohz.data.AlarmRepository
@@ -26,8 +25,12 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import mockwebserver3.MockResponse
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,22 +44,27 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowAlarmManager
+import org.robolectric.shadows.ShadowSystemClock
 
 /**
  * An alarm from its time to its end, with the plan on the disk and the table it is told to
- * (docs/playback.md, alarms). The station gives no sound: its address is missing.
+ * (docs/playback.md, alarms). The station gives no sound: its address is missing. Each runs with
+ * coroutines that [post], as the app's do, and that start and resume at once: the two have the
+ * player, the alarm and the table hear of each other in another order.
  */
-@RunWith(AndroidJUnit4::class)
-class AlarmsTest {
+@RunWith(ParameterizedRobolectricTestRunner::class)
+class AlarmsTest(post: Boolean) {
     @get:Rule
     val codecs: ShadowMediaCodecConfig = ShadowMediaCodecConfig.withAllDefaultSupportedCodecs()
 
     @get:Rule val log = DebugLogLines()
 
-    private val rig = PlayerRig()
+    private val rig = PlayerRig(main = if (post) Dispatchers.Main else Dispatchers.Main.immediate)
     private val station = rig.station("/missing.aac")
     private val table = FakeAlarmRepository(rig.stations)
     /** Whether alarms are on in Settings. */
@@ -127,6 +135,28 @@ class AlarmsTest {
         now = seven.atZone(zone).toInstant()
         alarms.ring(null)
         rings()
+    }
+
+    /**
+     * Moves the alarm's own timers, which are on Robolectric's clock, on by [ms], and runs what
+     * falls due, as [PlayerRig.passTime] does for the player's. `idleFor` could run for ever, for
+     * as long as Media3's clock keeps the main looper busy, which also moves Robolectric's on, by
+     * up to a few seconds: a test leaves room for that.
+     */
+    private fun ringsFor(ms: Long) {
+        ShadowSystemClock.advanceBy(Duration.ofMillis(ms))
+        rig.passTime(0)
+    }
+
+    /**
+     * Waits for a try at the station to fail, in real time: Robolectric's clock, which the alarm's
+     * own times run on, stays, where [PlayerRig.runUntil] can move it past them.
+     */
+    private fun aTryFails() {
+        while (rig.player.awakeUntilMs.value == null) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(1)
+        }
     }
 
     private fun stored() = table.current.value.single()
@@ -200,6 +230,45 @@ class AlarmsTest {
         assertEquals(9, stored().hour)
         assertNull(stored().snoozedUntil)
         assertEquals(listOf(seven.withHour(9)), set())
+    }
+
+    /** It stays the alarm that rings, which Alarms says, but its snooze could not be turned off. */
+    @Test
+    fun anAlarmTurnedOffWhileItRingsRingsOnWithoutSnooze() {
+        val id = save(alarm(DayOfWeek.entries.toSet()))
+        ringAtSeven()
+
+        runBlocking { table.setOn(listOf(id), false) }
+        rig.runUntil { !alarms.ringing.value!!.canSnooze }
+        assertFalse(alarms.ringing.value!!.changed)
+
+        alarms.snooze()
+        ends()
+        assertFalse(stored().on)
+        assertNull(stored().snoozedUntil)
+    }
+
+    @Test
+    fun anAlarmSetAgainOrDeletedWhileItRingsIsNoLongerTheOneThatRings() {
+        val id = save(alarm())
+        ringAtSeven()
+        runBlocking {
+            table.setOn(listOf(id), false)
+            table.setOn(listOf(id), true)
+        }
+        rig.runUntil { alarms.ringing.value!!.changed }
+        alarms.stop()
+        ends()
+        rig.runUntil { plan().times.singleOrNull()?.let { it.at > now } == true }
+
+        now += Duration.ofDays(1)
+        alarms.ring(null)
+        rings()
+        assertFalse(alarms.ringing.value!!.changed)
+        runBlocking { table.delete(listOf(id)) }
+        rig.runUntil { alarms.ringing.value!!.changed }
+        assertFalse(alarms.ringing.value!!.canSnooze)
+        alarms.stop()
     }
 
     /** Any choice but its time leaves it the alarm that rings: Snooze stays, and is kept. */
@@ -294,6 +363,100 @@ class AlarmsTest {
         assertNull(stored().snoozedUntil)
     }
 
+    /** Its limit of snoozes reached, an alarm for every day waits for the end of its snooze. */
+    private fun snoozedToItsLimit(): Long {
+        val id = save(alarm(DayOfWeek.entries.toSet()).copy(snoozeLimit = 1))
+        ringAtSeven()
+        alarms.snooze()
+        ends()
+        assertEquals(1, stored().snoozes)
+        return id
+    }
+
+    /** A move to another phone takes the table, with the count in it, and never the plan. */
+    @Test
+    fun theSnoozesOfAnAlarmMovedFromAnotherPhoneDoNotCount() {
+        snoozedToItsLimit()
+        // The last process has followed the table to its end, and writes no plan after this.
+        rig.passTime(0)
+        AlarmStore(rig.context).write(AlarmPlan())
+
+        now += Duration.ofHours(1)
+        val here = process()
+        rig.runUntil { stored().snoozes == 0 }
+        rig.runUntil { plan().times.singleOrNull()?.alarm?.snoozes == 0 }
+        now = seven.plusDays(1).atZone(zone).toInstant()
+        here.ring(null)
+        rings(here)
+
+        assertTrue(here.ringing.value!!.canSnooze)
+        here.stop()
+    }
+
+    /** The app ended after the plan was written and before the table was changed. */
+    @Test
+    fun theSnoozesOfAnotherPhoneAreForgottenByTheProcessAfterOneThatEnded() {
+        snoozedToItsLimit()
+        rig.passTime(0)
+        AlarmStore(rig.context).write(AlarmPlan())
+        val ending =
+            object : AlarmRepository by table {
+                override suspend fun change(id: Long, change: (Alarm) -> Alarm) =
+                    awaitCancellation()
+            }
+        val ended = lockedProcess().apply { unlock(ending) }
+        rig.runUntil { plan().times.isNotEmpty() }
+        // It worked the plan out again too, from the table as it still is.
+        var checked = false
+        ended.check { checked = true }
+        rig.runUntil { checked }
+        assertEquals(1, stored().snoozes)
+
+        process()
+
+        assertTrue("The count is forgotten", rig.holdsSoon { stored().snoozes == 0 })
+        rig.runUntil { plan().times.single().alarm.snoozes == 0 }
+        // Its snooze is still to end, and rings.
+        assertEquals(stored().snoozedUntil, plan().times.single().at)
+        assertNotNull(stored().snoozedUntil)
+    }
+
+    /** The app ended while it was snoozed, and again as it rang after that. */
+    @Test
+    fun theSnoozesOfThisPhoneCountInTheNextProcess() {
+        snoozedToItsLimit()
+
+        val next = process()
+        rig.passTime(0)
+        now = stored().snoozedUntil!!
+        next.ring(null)
+        rings(next)
+        assertFalse(next.ringing.value!!.canSnooze)
+
+        val last = process()
+        rig.passTime(0)
+        now += GUARD_AHEAD
+        last.ringAgain()
+        rings(last)
+        assertFalse(last.ringing.value!!.canSnooze)
+        next.stop()
+        last.stop()
+    }
+
+    /** Deleted while it is snoozed, it leaves the plan, and comes back as it was. */
+    @Test
+    fun undoGivesASnoozedAlarmItsSnoozesBack() {
+        val id = snoozedToItsLimit()
+        val deleted = runBlocking { table.delete(listOf(id)) }
+        rig.runUntil { plan().times.isEmpty() }
+
+        runBlocking { table.restore(deleted) }
+        rig.runUntil { plan().times.isNotEmpty() }
+        rig.passTime(0)
+
+        assertEquals(1, stored().snoozes)
+    }
+
     /** The app ended as it rang: the next process rings it with the phone's sound, or misses it. */
     @Test
     fun theGuardRingsAgainInTheNextProcess() {
@@ -304,9 +467,9 @@ class AlarmsTest {
         val next = process()
         next.ringAgain()
         rings(next)
-        rig.runUntil { next.ringing.value!!.phoneSound }
+        rig.runUntil { next.ringing.value!!.phoneSound == true }
 
-        assertTrue(next.ringing.value!!.phoneSound)
+        assertEquals(true, next.ringing.value!!.phoneSound)
         assertEquals(station, next.ringing.value!!.station)
         next.stop()
         rig.runUntil { plan().untold.isEmpty() }
@@ -326,7 +489,7 @@ class AlarmsTest {
         assertTrue(checked)
         now = seven.atZone(zone).toInstant()
         locked.ring(null)
-        assertTrue(locked.ringing.value!!.phoneSound)
+        assertEquals(true, locked.ringing.value!!.phoneSound)
         assertNull(locked.ringing.value!!.station)
 
         locked.snooze()
@@ -338,7 +501,7 @@ class AlarmsTest {
         locked.ring(null)
         locked.unlock()
         rig.runUntil { stored().snoozes == 1 }
-        assertTrue(locked.ringing.value!!.phoneSound)
+        assertEquals(true, locked.ringing.value!!.phoneSound)
 
         locked.stop()
         rig.runUntil { !stored().on }
@@ -464,21 +627,17 @@ class AlarmsTest {
     @Test
     fun thePhonesSoundComesSoonerForAStationWhoseTriesFail() {
         save(alarm())
-        val main = shadowOf(Looper.getMainLooper())
         now = seven.atZone(zone).toInstant()
         alarms.ring(null)
         val sinceMs = SystemClock.elapsedRealtime()
-        while (rig.player.awakeUntilMs.value == null) {
-            main.idle()
-            Thread.sleep(1)
-        }
+        aTryFails()
         assertEquals(PlayerStatus.Connecting, rig.player.state.value.status)
 
         val leftMs = sinceMs + FAILING_FALLBACK_MS - SystemClock.elapsedRealtime()
-        main.idleFor(Duration.ofMillis(leftMs - 1_000))
-        assertFalse(alarms.ringing.value!!.phoneSound)
-        main.idleFor(Duration.ofMillis(1_100))
-        assertTrue(alarms.ringing.value!!.phoneSound)
+        ringsFor(leftMs / 2)
+        assertNull(alarms.ringing.value!!.phoneSound)
+        ringsFor(leftMs / 2 + 1)
+        assertEquals(true, alarms.ringing.value!!.phoneSound)
     }
 
     /** As just after the phone started: the alarm sounds, and its service is started again. */
@@ -496,7 +655,7 @@ class AlarmsTest {
 
         assertEquals(AlarmService::class.java.name, app.nextStartedService.component?.className)
         assertEquals(now + GUARD_AHEAD, plan().guard!!.at)
-        assertFalse(alarms.ringing.value!!.phoneSound)
+        assertNull(alarms.ringing.value!!.phoneSound)
     }
 
     @Test
@@ -615,11 +774,11 @@ class AlarmsTest {
         vibrator.cancel()
         assertFalse(shadowOf(vibrator).isVibrating)
 
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(VIBRATE_AGAIN_MS))
+        ringsFor(VIBRATE_AGAIN_MS)
         assertTrue(shadowOf(vibrator).isVibrating)
 
         alarms.stop()
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(VIBRATE_AGAIN_MS))
+        ringsFor(VIBRATE_AGAIN_MS)
         assertFalse(shadowOf(vibrator).isVibrating)
     }
 
@@ -633,11 +792,11 @@ class AlarmsTest {
         val refused = audio.lastAudioFocusRequest
         audio.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
 
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+        ringsFor(5_000)
         val given = audio.lastAudioFocusRequest
         assertNotSame(refused, given)
 
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        ringsFor(10_000)
         assertSame(given, audio.lastAudioFocusRequest)
     }
 
@@ -691,7 +850,7 @@ class AlarmsTest {
         AlarmStore(rig.context).write(AlarmPlan())
         val locked = lockedProcess()
         locked.ring(fired)
-        assertTrue(locked.ringing.value!!.phoneSound)
+        assertEquals(true, locked.ringing.value!!.phoneSound)
     }
 
     /** A clock that ran fast is put right after Stop. */
@@ -764,6 +923,310 @@ class AlarmsTest {
             .forEach { assertTrue("$it in $lines", it in lines) }
     }
 
+    /** A station with sound, at the address the alarm's station had none at. */
+    private fun soundingStation() =
+        rig.station("/live").also {
+            rig.server.answer("/live", audio(repeated(fixture("lc.aac"), 20)))
+        }
+
+    /** Whether the station's tries are answered with its sound again, in [soundsThenDrops]. */
+    @Volatile private var back = false
+
+    /** The alarm's station sounds until its stream ends, and every try after that fails. */
+    private fun soundsThenDrops() {
+        rig.station("/live")
+        rig.server.answer("/live") { n ->
+            if (n == 1 || back) audio(repeated(fixture("lc.aac"), 2))
+            else MockResponse.Builder().code(503).build()
+        }
+        save(alarm().copy(riseSeconds = 0, playMinutes = null))
+        ringAtSeven()
+        rig.runUntil { alarms.ringing.value!!.canKeep }
+        rig.runUntilStopped(1)
+        rig.passTime(0)
+    }
+
+    /** The phone's sound rings once a station that has sounded stays silent this long. */
+    @Test
+    fun aStationThatStopsSoundingHasThePhonesSoundAfterAWhile() {
+        soundsThenDrops()
+
+        ringsFor(STUCK_FALLBACK_MS / 2)
+        assertEquals(PlayerStatus.Reconnecting, rig.player.state.value.status)
+        assertEquals(false, alarms.ringing.value!!.phoneSound)
+        ringsFor(STUCK_FALLBACK_MS / 2)
+        assertEquals(true, alarms.ringing.value!!.phoneSound)
+        assertFalse(alarms.ringing.value!!.canKeep)
+    }
+
+    /** Back in time, the phone's sound never rings; back later, it gives way to the station. */
+    @Test
+    fun aStationThatSoundsAgainNeedsNoPhonesSound() {
+        soundsThenDrops()
+        ringsFor(STUCK_FALLBACK_MS / 2)
+        back = true
+        rig.passTime(FIRST_WAIT_MS)
+        rig.runUntil { rig.server.requestsTo("/live") == 2 && sounds() }
+        back = false
+        rig.runUntilStopped(2)
+        rig.passTime(0)
+
+        ringsFor(STUCK_FALLBACK_MS / 2)
+        assertEquals(false, alarms.ringing.value!!.phoneSound)
+        ringsFor(STUCK_FALLBACK_MS / 2)
+        assertEquals(true, alarms.ringing.value!!.phoneSound)
+
+        back = true
+        rig.passTime(FIRST_WAIT_MS)
+        rig.runUntil { alarms.ringing.value!!.phoneSound == false }
+        assertTrue(alarms.ringing.value!!.canKeep)
+    }
+
+    private fun sounds() = rig.player.state.value.status == PlayerStatus.Playing
+
+    /** How often the player asked for the station: it reads its row for each. */
+    private fun asked() = rig.dataEvents.count { it == "read ${station.id}" }
+
+    /** Each giving up asks radio-browser for the station anew, so the tries come ever later. */
+    @Test
+    fun aStationThePlayerGaveUpIsTriedAgainAfterWaitsThatDouble() {
+        rig.stations.put(station.copy(urlResolved = "", url = ""))
+        save(alarm().copy(playMinutes = null))
+        ringAtSeven()
+        var triedMs = SystemClock.uptimeMillis()
+        rig.passTime(0)
+        assertEquals(PlayerStatus.Error, rig.player.state.value.status)
+
+        for (waitMs in listOf(5_000L, 10_000, 20_000, 40_000, 80_000, 120_000, 120_000)) {
+            val before = asked()
+            while (asked() == before) ringsFor(500)
+            val sinceMs = SystemClock.uptimeMillis() - triedMs
+            assertTrue("$sinceMs ms, not $waitMs", sinceMs in waitMs * 2 / 3..waitMs * 5 / 3)
+            triedMs += sinceMs
+        }
+        assertEquals(true, alarms.ringing.value!!.phoneSound)
+    }
+
+    /** The waits start again with the first of them once the station has sounded. */
+    @Test
+    fun aStationThatCameBackAndFailsAgainIsTriedSoonAgain() {
+        soundsThenDrops()
+        rig.passTime(GIVE_UP_AFTER_MS)
+        ringsFor(FIRST_RETRY_MS)
+        rig.passTime(GIVE_UP_AFTER_MS)
+        assertEquals(PlayerStatus.Error, rig.player.state.value.status)
+        back = true
+        ringsFor(FIRST_RETRY_MS * 2)
+        rig.runUntil { alarms.ringing.value!!.phoneSound == false }
+        val played = rig.server.requestsTo("/live")
+        val before = asked()
+        back = false
+        rig.runUntilStopped(played)
+        rig.passTime(0)
+        rig.passTime(GIVE_UP_AFTER_MS)
+        ringsFor(FIRST_RETRY_MS)
+        assertEquals(before + 1, asked())
+    }
+
+    private val audio = rig.context.getSystemService(AudioManager::class.java)
+
+    /** Has Android tell the alarm of a [change] of audio focus, as when another app takes it. */
+    private fun focus(change: Int) {
+        shadowOf(audio).lastAudioFocusRequest.listener.onAudioFocusChange(change)
+        rig.passTime(0)
+    }
+
+    private fun silences() = log.lines().filter { "silenced" in it || "heard again" in it }
+
+    /** The station plays on unheard, however long the call, and is heard once it is over. */
+    @Test
+    fun aCallSilencesTheAlarmUntilItIsOver() {
+        log.on()
+        soundsThenDrops()
+        assertEquals(1f, rig.exo.volume)
+
+        audio.mode = AudioManager.MODE_IN_CALL
+        focus(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        assertEquals(0f, rig.exo.volume)
+        val asked = shadowOf(audio).lastAudioFocusRequest
+        repeat(20) { ringsFor(RETAKE_FOCUS_MS / 2) }
+        assertEquals(0f, rig.exo.volume)
+        assertSame("Not asked for during a call", asked, shadowOf(audio).lastAudioFocusRequest)
+        assertNotNull(alarms.ringing.value)
+
+        audio.mode = AudioManager.MODE_NORMAL
+        focus(AudioManager.AUDIOFOCUS_GAIN)
+        assertEquals(1f, rig.exo.volume)
+        assertEquals(
+            listOf(
+                "alarms: silenced: another app has the sound",
+                "alarms: heard again",
+            ),
+            silences(),
+        )
+    }
+
+    /** Without a call nobody may keep the alarm silent, whether or not the sound is given back. */
+    @Test
+    fun anotherAppThatTakesTheSoundSilencesTheAlarmOnlyForAWhile() {
+        soundsThenDrops()
+
+        focus(AudioManager.AUDIOFOCUS_LOSS)
+        assertEquals(0f, rig.exo.volume)
+        ringsFor(RETAKE_FOCUS_MS / 2)
+        assertEquals(0f, rig.exo.volume)
+        ringsFor(RETAKE_FOCUS_MS / 2)
+
+        assertEquals(1f, rig.exo.volume)
+        assertNotNull(alarms.ringing.value)
+    }
+
+    /** One that comes during a call is silent from its start. */
+    @Test
+    fun anAlarmThatComesDuringACallIsSilentAndSoundsAfterIt() {
+        audio.mode = AudioManager.MODE_IN_COMMUNICATION
+        shadowOf(audio).setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_DELAYED)
+        soundsThenDrops()
+        assertEquals(0f, rig.exo.volume)
+
+        audio.mode = AudioManager.MODE_NORMAL
+        focus(AudioManager.AUDIOFOCUS_GAIN)
+
+        assertEquals(1f, rig.exo.volume)
+    }
+
+    /** A sound that only asks others to be quieter, as a message's, changes nothing. */
+    @Test
+    fun aShortSoundOfAnotherAppLeavesTheAlarmAsItIs() {
+        soundsThenDrops()
+
+        focus(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK)
+
+        assertEquals(1f, rig.exo.volume)
+    }
+
+    /** As when the player gave it up the evening before, and it is back in the morning. */
+    @Test
+    fun aStationThatFailedBeforeTheAlarmRingsWithoutThePhonesSoundFirst() {
+        log.on()
+        rig.stations.put(station.copy(urlResolved = "", url = ""))
+        rig.player.playStation(station.id)
+        rig.runUntilStatus(PlayerStatus.Error)
+        soundingStation()
+        rig.passTime(0)
+        save(alarm().copy(playMinutes = null))
+
+        ringAtSeven()
+        rig.runUntilStatus(PlayerStatus.Playing)
+        rig.passTime(0)
+
+        assertEquals(false, alarms.ringing.value!!.phoneSound)
+        val lines = log.lines("alarms: the phone's alarm sound rings")
+        assertEquals(emptyList<String>(), lines)
+    }
+
+    /** One without any address to try, too: the player gives it up without a try. */
+    @Test
+    fun aStationThePlayerGivesUpAtOnceHasThePhonesSoundAtOnce() {
+        rig.stations.put(station.copy(urlResolved = "", url = ""))
+        save(alarm().copy(playMinutes = null))
+        ringAtSeven()
+
+        rig.passTime(0)
+
+        assertEquals(PlayerStatus.Error, rig.player.state.value.status)
+        assertEquals(true, alarms.ringing.value!!.phoneSound)
+    }
+
+    /** The player's read of the row fails, though the alarm's did not. */
+    @Test
+    fun aStationWhoseRowThePlayerCannotReadHasThePhonesSoundAtOnce() {
+        rig.rowsUnreadable = true
+        save(alarm().copy(playMinutes = null))
+        ringAtSeven()
+
+        rig.passTime(0)
+
+        assertEquals(PlayerStatus.Error, rig.player.state.value.status)
+        assertEquals(true, alarms.ringing.value!!.phoneSound)
+    }
+
+    /**
+     * It failed before the alarm and its row cannot be read as it rings: nothing in the player
+     * changes, and the phone's sound comes with the time a station has.
+     */
+    @Test
+    fun aStationThatFailedBeforeAndCannotBeReadHasThePhonesSoundInTime() {
+        rig.stations.put(station.copy(urlResolved = "", url = ""))
+        rig.player.playStation(station.id)
+        rig.runUntilStatus(PlayerStatus.Error)
+        rig.rowsUnreadable = true
+        save(alarm().copy(playMinutes = null))
+        ringAtSeven()
+
+        ringsFor(NO_SOUND_FALLBACK_MS)
+
+        assertEquals(PlayerStatus.Error, rig.player.state.value.status)
+        assertEquals(true, alarms.ringing.value!!.phoneSound)
+    }
+
+    /** What the notification of the alarm that rings offers. */
+    private fun offered() = alarms.notification().actions.map { it.title.toString() }
+
+    /** Pressed before, it would end the alarm with a station that may never sound. */
+    @Test
+    fun keepListeningIsOfferedOnceTheStationSounds() {
+        val live = rig.station("/live", id = SampleData.meadowTalk.id)
+        rig.server.answer("/live", audio(repeated(fixture("lc.aac"), 20)))
+        rig.readsHeld = CompletableDeferred()
+        save(alarm().copy(stationId = live.id, playMinutes = null))
+        ringAtSeven()
+        assertFalse(alarms.ringing.value!!.canKeep)
+        assertEquals(listOf("Snooze", "Stop"), offered())
+
+        rig.readsHeld!!.complete(Unit)
+
+        rig.runUntilStatus(PlayerStatus.Playing)
+        rig.passTime(0)
+        assertTrue(alarms.ringing.value!!.canKeep)
+        assertEquals(listOf("Snooze", "Stop", "Keep listening"), offered())
+    }
+
+    /**
+     * Pressed on the lock screen just before the station failed, as it does while the user unlocks:
+     * the alarm would be over with nothing sounding.
+     */
+    @Test
+    fun keepListeningPressedAsTheStationFailedLeavesTheAlarmRinging() {
+        soundsThenDrops()
+        rig.passTime(GIVE_UP_AFTER_MS)
+        assertFalse(alarms.ringing.value!!.canKeep)
+
+        alarms.keepListening()
+
+        assertNotNull(alarms.ringing.value)
+        assertEquals(true, alarms.ringing.value!!.phoneSound)
+    }
+
+    /** From its time, through the tries, to the phone's sound. */
+    @Test
+    fun keepListeningIsNeverOfferedForAStationThatDoesNotSound() {
+        save(alarm())
+        now = seven.atZone(zone).toInstant()
+        alarms.ring(null)
+        assertFalse(alarms.ringing.value!!.canKeep)
+        rings()
+        assertFalse(alarms.ringing.value!!.canKeep)
+        aTryFails()
+        assertFalse(alarms.ringing.value!!.canKeep)
+        assertEquals(listOf("Snooze", "Stop"), offered())
+
+        ringsFor(NO_SOUND_FALLBACK_MS)
+
+        assertEquals(true, alarms.ringing.value!!.phoneSound)
+        assertFalse(alarms.ringing.value!!.canKeep)
+    }
+
     /** The phone's alarm sound says why it rings in the station's place. */
     @Test
     fun thePhonesSoundSaysWhyInTheDebugLog() {
@@ -771,9 +1234,9 @@ class AlarmsTest {
         save(alarm())
         ringAtSeven()
 
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(NO_SOUND_FALLBACK_MS))
+        ringsFor(NO_SOUND_FALLBACK_MS)
 
-        assertTrue(alarms.ringing.value!!.phoneSound)
+        assertEquals(true, alarms.ringing.value!!.phoneSound)
         val lines = log.lines("alarms: the phone's alarm sound rings: ")
         assertEquals(lines.toString(), 1, lines.size)
     }
@@ -827,5 +1290,9 @@ class AlarmsTest {
         runBlocking { table.restore(deleted) }
         rig.runUntil { plan().times.isNotEmpty() }
         assertTrue(listening())
+    }
+
+    companion object {
+        @JvmStatic @Parameters(name = "post={0}") fun posts() = listOf(true, false)
     }
 }

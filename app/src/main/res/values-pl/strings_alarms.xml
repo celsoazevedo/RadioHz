@@ -77,7 +77,7 @@
     <string name="alarms_notifications_title">Zezwól na powiadomienia</string>
     <string name="alarms_notifications_text">Dzięki powiadomieniom można włączyć drzemkę lub zatrzymać alarm.</string>
     <string name="alarms_full_screen_title">Pokazywanie alarmów na ekranie blokady</string>
-    <string name="alarms_full_screen_text">Włącz drzemkę lub zatrzymaj alarm bez odblokowywania urządzenia.\n\nNa następnym ekranie włącz \"Zezwalaj tej aplikacji na powiadomienia pełnoekranowe\".</string>
+    <string name="alarms_full_screen_text">Włącz drzemkę lub zatrzymaj alarm bez odblokowywania urządzenia.\n\nNa następnym ekranie włącz \"Zezwalaj na powiadomienia pełnoekranowe z tej aplikacji\".</string>
     <string name="alarms_continue">Dalej</string>
 
     <string name="alarms_trial">Próbny alarm</string>

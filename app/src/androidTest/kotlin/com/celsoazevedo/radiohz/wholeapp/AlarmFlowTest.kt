@@ -20,6 +20,7 @@ import com.celsoazevedo.radiohz.playback.ALARM_NOTIFICATION_ID
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.testing.WholeApp
 import com.celsoazevedo.radiohz.testing.hasPane
+import com.celsoazevedo.radiohz.testing.resumedActivity
 import com.celsoazevedo.radiohz.testing.showsPage
 import com.celsoazevedo.radiohz.testing.string
 import com.celsoazevedo.radiohz.testing.tapWhenShown
@@ -230,6 +231,9 @@ class AlarmFlowTest {
         press(R.string.alarms_keep_listening)
 
         waitForQuiet()
+        // Android takes the app's activity off the screen for a moment as it hands it the
+        // notification's intent: the window's layout can be read only once it is back.
+        app.waitFor("the app back on screen") { app.resumedActivity() != null }
         if (!app.hasPane()) compose.showsPage(Destination.NowPlaying)
         app.holdsFor("playing on in the player's service", seconds = 10) {
             app.status() == PlayerStatus.Playing && app.serviceInForeground()

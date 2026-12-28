@@ -37,6 +37,7 @@ import com.celsoazevedo.radiohz.data.FakeRecordingIndex
 import com.celsoazevedo.radiohz.playback.StationLoadControl
 import com.celsoazevedo.radiohz.playback.StreamConnections
 import com.celsoazevedo.radiohz.playback.buildExoPlayer
+import com.celsoazevedo.radiohz.playback.cast.FakeRelay
 import com.celsoazevedo.radiohz.playback.runMainLooperUntil
 import com.celsoazevedo.radiohz.testing.backgroundWorkScope
 import com.celsoazevedo.radiohz.testing.stopAndJoin
@@ -189,6 +190,7 @@ class OffloadPaceTest {
                 recorder,
                 StreamConnections(testHttpClientFactory().streamClient()),
                 StationLoadControl(),
+                FakeRelay(),
             ) {
                 setClock(clock)
                 setStuckBufferingDetectionTimeoutMs(Int.MAX_VALUE)

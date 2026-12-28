@@ -82,6 +82,15 @@ class RingingScreenTest {
         compose.onNodeWithText("Keep listening").assertDoesNotExist()
     }
 
+    /** The station connects: Keep listening could leave it silent. */
+    @Test
+    fun beforeAnySoundKeepListeningIsNotOffered() {
+        show("09:00", ringing.copy(phoneSound = null))
+        compose.onNodeWithText(SampleData.harbourJazz.name).assertExists()
+        compose.onNodeWithText("Snooze").assertExists()
+        compose.onNodeWithText("Keep listening").assertDoesNotExist()
+    }
+
     /** The volume has not begun to rise: the sun is still behind the card. */
     @Test
     fun theSunComesUpWithTheVolume() {
@@ -261,7 +270,7 @@ class RingingScreenTest {
     }
 
     private val alarm = Alarm(stationId = SampleData.harbourJazz.id, hour = 7, minute = 0)
-    private val ringing = RingingAlarm(alarm, SampleData.harbourJazz)
+    private val ringing = RingingAlarm(alarm, SampleData.harbourJazz, phoneSound = false)
 
     private fun at(time: String) = Instant.parse("2026-12-24T$time:00Z")
 

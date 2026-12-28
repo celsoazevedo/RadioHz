@@ -24,17 +24,22 @@ internal class PhoneAddress(
 ) {
     /** Whether [other] is in this address's network. */
     fun reaches(other: InetAddress): Boolean {
-        val own = address.address
-        val bytes = other.address
-        if (own.size != bytes.size) return false
         // Every interface has the same link-local IPv6 network; the scope says which it is.
         if (address is Inet6Address && other is Inet6Address && other.isLinkLocalAddress) {
             if (other.scopeId != 0 && other.scopeId != address.scopeId) return false
         }
-        return (0 until prefixLength.coerceIn(0, own.size * 8)).all { bit ->
-            val mask = 0x80 shr bit % 8
-            own[bit / 8].toInt() and mask == bytes[bit / 8].toInt() and mask
-        }
+        return inSubnet(other, address, prefixLength)
+    }
+}
+
+/** Whether [address] is in the subnet of [own], whose first [prefixLength] bits name it. */
+internal fun inSubnet(address: InetAddress, own: InetAddress, prefixLength: Int): Boolean {
+    val bytes = address.address
+    val ownBytes = own.address
+    if (bytes.size != ownBytes.size) return false
+    return (0 until prefixLength.coerceIn(0, bytes.size * 8)).all { bit ->
+        val mask = 0x80 shr bit % 8
+        bytes[bit / 8].toInt() and mask == ownBytes[bit / 8].toInt() and mask
     }
 }
 

@@ -413,9 +413,9 @@ fun CheckboxRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    description: String? = null,
-    enabled: Boolean = true,
-    @DrawableRes icon: Int? = null,
+    description: String?,
+    enabled: Boolean,
+    @DrawableRes icon: Int?,
 ) {
     ToggleRow(
         label,

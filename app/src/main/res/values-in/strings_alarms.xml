@@ -65,7 +65,7 @@
     <string name="alarms_cannot_ring">Alarm Anda tidak dapat berdering</string>
 
     <string name="alarms_allow_title">Izinkan alarm</string>
-    <string name="alarms_allow_text">Tanpa izin ini, alarm tidak dapat berdering.\n\nDi layar berikutnya, aktifkan \"Izinkan penyetelan alarm dan pengingat\".</string>
+    <string name="alarms_allow_text">Tanpa izin ini, alarm tidak dapat berdering.\n\nDi layar berikutnya, aktifkan \"Izinkan menyetel alarm dan pengingat\".</string>
     <string name="alarms_notifications_title">Izinkan notifikasi</string>
     <string name="alarms_notifications_text">Dengan notifikasi, Anda dapat menunda atau menghentikan alarm.</string>
     <string name="alarms_full_screen_title">Tampilkan alarm di layar kunci</string>

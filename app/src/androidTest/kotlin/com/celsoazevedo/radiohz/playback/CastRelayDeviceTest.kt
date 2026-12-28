@@ -5,7 +5,6 @@ import android.util.Log
 import androidx.core.net.toUri
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.MediaSource
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -21,7 +20,6 @@ import com.celsoazevedo.radiohz.playback.recording.FixtureServer
 import com.celsoazevedo.radiohz.playback.recording.MediaStoreRecorder
 import com.celsoazevedo.radiohz.playback.recording.PcmForm
 import com.celsoazevedo.radiohz.playback.recording.PhoneRecordingPlaces
-import com.celsoazevedo.radiohz.playback.recording.Recorder
 import com.celsoazevedo.radiohz.playback.recording.decode
 import com.celsoazevedo.radiohz.playback.recording.onMain
 import com.celsoazevedo.radiohz.playback.recording.recorderScope
@@ -63,7 +61,7 @@ class CastRelayDeviceTest {
     private lateinit var exo: ExoPlayer
 
     init {
-        val real =
+        val recorder =
             MediaStoreRecorder(
                 context,
                 PhoneRecordingPlaces(context),
@@ -71,10 +69,6 @@ class CastRelayDeviceTest {
                 {},
                 scope,
             )
-        val recorder =
-            object : Recorder by real {
-                override fun capture(source: MediaSource) = relay.capture(real.capture(source))
-            }
         val clients =
             HttpClientFactory(
                 { "RadioHz/test" },
@@ -88,6 +82,7 @@ class CastRelayDeviceTest {
                     recorder,
                     StreamConnections(clients.streamClient()),
                     StationLoadControl(),
+                    relay,
                 )
             exo.volume = 0f
         }

@@ -75,7 +75,7 @@
     <string name="alarms_notifications_title">Consenti le notifiche</string>
     <string name="alarms_notifications_text">Con le notifiche può posticipare o interrompere una sveglia.</string>
     <string name="alarms_full_screen_title">Mostra le sveglie sulla schermata di blocco</string>
-    <string name="alarms_full_screen_text">Posticipi o interrompa una sveglia senza sbloccare il dispositivo.\n\nNella schermata successiva, attivi \"Consenti notifiche a schermo intero da questa app\".</string>
+    <string name="alarms_full_screen_text">Posticipi o interrompa una sveglia senza sbloccare il dispositivo.\n\nNella schermata successiva, attivi \"Consenti notifiche a schermo intero di questa app\".</string>
     <string name="alarms_continue">Continua</string>
 
     <string name="alarms_trial">Sveglia di prova</string>

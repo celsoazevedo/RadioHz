@@ -110,7 +110,7 @@ internal class RadioBrowserApi(
     private val client: OkHttpClient,
     private val servers: ServerList,
     private val isOnline: () -> Boolean,
-    private val port: Int = 443,
+    private val port: Int,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val permits = Semaphore(MAX_REQUESTS_AT_ONCE)

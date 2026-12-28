@@ -20,7 +20,14 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 internal fun isOnline(capabilities: NetworkCapabilities?): Boolean =
     capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
 
-/** Whether the phone is online now, by [isOnline] of its default network's capabilities. */
+/**
+ * Whether the phone is online now, by [isOnline] of its default network's capabilities. Each
+ * request asks Android this rather than take [DefaultNetwork.online], as the two can differ:
+ * - Android tells the watch of a change some time after it. A request that failed because the
+ *   network had just gone would count as the server's failure, or a logo's, and be held back.
+ * - While Android blocks the app's use of the network, as Data Saver does in the background, it
+ *   gives no default network here, but does not tell the watch that one is lost.
+ */
 internal fun isOnline(context: Context): Boolean {
     val connectivity = context.getSystemService(ConnectivityManager::class.java)
     return isOnline(connectivity.getNetworkCapabilities(connectivity.activeNetwork))
@@ -41,6 +48,8 @@ internal class DefaultNetwork(context: Context) {
                 connectivity.getNetworkCapabilities(connectivity.activeNetwork),
             ),
         )
+
+    // The same fact as [mutableNetwork] having a value: the two are set together, below.
     private val mutableOnline = MutableStateFlow(mutableNetwork.value != null)
 
     val network: StateFlow<Long?> = mutableNetwork.asStateFlow()

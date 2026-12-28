@@ -73,7 +73,7 @@ class RoomIcecastRepositoryTest {
                 isOnline = { online.value },
                 address = server.url("/yp.xml"),
             ),
-            RefreshGate(RoomIcecastRepository.keptBackOffs(database.referenceDao())) { time.now },
+            refreshGate(database, time),
             settings,
             online,
             unmetered,

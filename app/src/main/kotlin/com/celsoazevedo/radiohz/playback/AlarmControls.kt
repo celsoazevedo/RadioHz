@@ -26,7 +26,10 @@ interface AlarmControls {
     /** Ends the alarm and stops the station. */
     fun stop()
 
-    /** Ends the alarm; the station goes on as ordinary playback, at the media volume. */
+    /**
+     * Ends the alarm, while [RingingAlarm.canKeep]; the station goes on as ordinary playback, at
+     * the media volume. Pressed as the station fails, it does nothing: the alarm rings on.
+     */
     fun keepListening()
 
     /**
@@ -44,25 +47,36 @@ data class RingingAlarm(
     val alarm: Alarm,
     /** The station, or null for the moment until its row is read, and when it cannot be. */
     val station: Station?,
-    /** Whether the phone's alarm sound plays in the station's place, once that is known. */
-    val phoneSound: Boolean = false,
+    /**
+     * Whether the phone's alarm sound plays in the station's place; null until one of them sounds.
+     */
+    val phoneSound: Boolean? = null,
     /** Whether it rings for Try it. */
     val trial: Boolean = false,
-    /** Whether the user saved, turned off or deleted the alarm since it rang. */
+    /**
+     * Whether the user set the alarm anew, by a new time or turning it on, or deleted it since it
+     * rang: the one among the user's alarms, if any, is no longer the one that rings.
+     */
     val changed: Boolean = false,
+    /** Whether the user turned the alarm off since it rang, which leaves it the one that rings. */
+    val turnedOff: Boolean = false,
     /** When it began to ring, and its volume to rise. */
     val since: Instant = Instant.EPOCH,
 ) {
     /**
      * Whether Snooze is offered: until the alarm's limit is reached. Not for Try it nor for an
-     * alarm changed meanwhile, whose snooze would show nowhere and could not be turned off.
+     * alarm changed or turned off meanwhile, whose snooze would show nowhere and could not be
+     * turned off.
      */
     val canSnooze: Boolean
-        get() = alarm.canSnooze && !trial && !changed
+        get() = alarm.canSnooze && !trial && !changed && !turnedOff
 
-    /** Whether Keep listening, which leaves the station playing, is offered: while that plays. */
+    /**
+     * Whether Keep listening, which leaves the station playing, is offered: while that plays. Not
+     * before its first sound, as it may never come, and the alarm would be over.
+     */
     val canKeep: Boolean
-        get() = station != null && !phoneSound
+        get() = station != null && phoneSound == false
 }
 
 /** What can stand in the way of an alarm, the ones that stop it from ringing first. */

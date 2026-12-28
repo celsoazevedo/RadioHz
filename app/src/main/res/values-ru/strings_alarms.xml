@@ -75,7 +75,7 @@
     <string name="alarms_notifications_title">Разрешите уведомления</string>
     <string name="alarms_notifications_text">Уведомления позволяют отложить или остановить будильник.</string>
     <string name="alarms_full_screen_title">Будильники на заблокированном экране</string>
-    <string name="alarms_full_screen_text">Откладывайте или останавливайте будильник без разблокировки.\n\nНа следующем экране включите \"Разрешить полноэкранные уведомления от этого приложения\".</string>
+    <string name="alarms_full_screen_text">Откладывайте или останавливайте будильник без разблокировки.\n\nНа следующем экране включите \"Разрешить этому приложению отправлять уведомления в полноэкранном режиме\".</string>
     <string name="alarms_continue">Продолжить</string>
 
     <string name="alarms_trial">Проверка будильника</string>

@@ -40,8 +40,8 @@ import kotlinx.coroutines.withContext
  * taken: the device hears a gap while there is nothing to read, and then the station again.
  *
  * It ends by itself when the station cannot be converted, and when one sent as it is changes its
- * format, which a stream of it cannot follow: the device then finds the stream ended, and nothing
- * at the address after.
+ * format, which a stream of it cannot follow, and says which ([ended]): the device then finds the
+ * stream ended, and nothing at the address after.
  *
  * Finished ([finish]), as at the end of a saved recording, it sends what is left and then ends the
  * stream, so that the device plays to the end.
@@ -67,6 +67,8 @@ internal class PhoneCastRelay(
         private val stream: RelayStream,
         val converter: RelayConverter,
         val server: RelayServer,
+        /** The connection it takes nothing of, if any. */
+        val leavesOut: Any?,
         private val choose: (Format) -> RelayOutput,
     ) {
         var output: RelayOutput? = null
@@ -127,7 +129,7 @@ internal class PhoneCastRelay(
             override fun format(period: Any, format: Format) =
                 from(period) {
                     this@PhoneCastRelay.format = format
-                    session?.let(::choose)
+                    taking()?.let(::choose)
                 }
 
             override fun frame(period: Any, timeUs: Long, buffer: ByteBuffer, from: Int, to: Int) =
@@ -149,10 +151,11 @@ internal class PhoneCastRelay(
         sound: CastSound,
         refused: Set<RelayOutput>,
         pcm: PcmForm,
+        anew: Boolean,
     ): String? {
         val number = synchronized(lock) { end() }
         return try {
-            withContext(Dispatchers.IO) { open(device, sound, refused, pcm, number) }
+            withContext(Dispatchers.IO) { open(device, sound, refused, pcm, anew, number) }
         } catch (e: CancellationException) {
             // Nobody was given the address.
             synchronized(lock) { if (asked == number) end() }
@@ -163,14 +166,20 @@ internal class PhoneCastRelay(
     private val mutableOutput = MutableStateFlow<RelayOutput?>(null)
     override val output: StateFlow<RelayOutput?> = mutableOutput.asStateFlow()
 
+    private val mutableEnded = MutableStateFlow<RelayEnd?>(null)
+    override val ended: StateFlow<RelayEnd?> = mutableEnded.asStateFlow()
+
     /** Chooses what [session] sends, once the station's format is known. Under the lock. */
     private fun choose(session: Session) {
         val format = format ?: return
         mutableOutput.value = session.outputFor(format)
     }
 
-    override val reached: Boolean
-        get() = synchronized(lock) { session?.server?.reached == true }
+    private val mutableReached = MutableStateFlow(false)
+    override val reached: StateFlow<Boolean> = mutableReached.asStateFlow()
+
+    private val mutableFetched = MutableStateFlow(false)
+    override val fetched: StateFlow<Boolean> = mutableFetched.asStateFlow()
 
     override fun picture(jpeg: ByteArray): String? =
         synchronized(lock) { session?.server?.picture(jpeg) }
@@ -183,11 +192,17 @@ internal class PhoneCastRelay(
         synchronized(lock) { end() }
     }
 
-    /** Ends the stream, if there is one, and returns the number of this ask. Under the lock. */
-    private fun end(): Int {
+    /**
+     * Ends the stream, if there is one, and returns the number of this ask; [why], where it ends by
+     * itself. Under the lock.
+     */
+    private fun end(why: RelayEnd.Why? = null): Int {
+        mutableEnded.value = why?.let { RelayEnd(it, session?.output) }
         session?.close()
         session = null
         mutableOutput.value = null
+        mutableReached.value = false
+        mutableFetched.value = false
         return ++asked
     }
 
@@ -197,6 +212,7 @@ internal class PhoneCastRelay(
         sound: CastSound,
         refused: Set<RelayOutput>,
         pcm: PcmForm,
+        anew: Boolean,
         number: Int,
     ): String? {
         val encoders = encoders
@@ -211,7 +227,19 @@ internal class PhoneCastRelay(
         val server =
             try {
                 // The device's own network, and the device itself where it is on another.
-                RelayServer(phone.address, stream, given = phone.given) {
+                RelayServer(
+                    phone.address,
+                    stream,
+                    given = phone.given,
+                    onAsked = { sent ->
+                        synchronized(lock) {
+                            if (asked == number) {
+                                mutableReached.value = true
+                                if (sent) mutableFetched.value = true
+                            }
+                        }
+                    },
+                ) {
                     phone.reaches(it) || it == device
                 }
             } catch (e: IOException) {
@@ -220,28 +248,35 @@ internal class PhoneCastRelay(
             }
         val converter =
             RelayConverter(stream, { writer(it, stream.output, sound) }) {
-                synchronized(lock) { if (asked == number) end() }
+                synchronized(lock) {
+                    if (asked == number) end(RelayEnd.Why.ConversionFailed)
+                }
             }
-        val opened =
-            Session(stream, converter, server) {
+        fun opened(leavesOut: Any?) =
+            Session(stream, converter, server, leavesOut) {
                 relayOutput(sound.format, it, encoders, refused, pcm)
             }
         synchronized(lock) {
             if (asked == number) {
-                session = opened
+                session = opened(leavesOut = period.takeIf { anew })
                 newestUs = C.TIME_UNSET
                 // What it sends is chosen from the next format or frame read, never from a format
                 // read before: that may be of the connection before, still open.
                 return server.url
             }
         }
-        opened.close()
+        opened(leavesOut = null).close()
         return null
+    }
+
+    /** The session, unless it takes nothing of the connection now. Under the lock. */
+    private fun taking(): Session? = session?.takeUnless {
+        it.leavesOut != null && it.leavesOut === period
     }
 
     /** Takes one frame of the station's, unless it was taken before. Under the lock. */
     private fun take(timeUs: Long, buffer: ByteBuffer, from: Int, to: Int) {
-        val session = session ?: return
+        val session = taking() ?: return
         val format = format ?: return
         if (newestUs != C.TIME_UNSET && (timeUs < newestUs || timeUs == newestUs && readingAgain)) {
             return
@@ -252,7 +287,7 @@ internal class PhoneCastRelay(
         session.copied?.let {
             if (it !== format && !sameStream(it, format)) {
                 DebugLog.add("relay: the station's format changed")
-                end()
+                end(RelayEnd.Why.FormatChanged)
                 return
             }
         }

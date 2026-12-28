@@ -72,7 +72,7 @@ class NowPlayingKeyboardTest {
         openWithTheKeyboard()
 
         val reached = mutableListOf(compose.focusedLabel())
-        repeat(7) {
+        repeat(8) {
             press(Key.Tab)
             reached += compose.focusedLabel()
         }
@@ -80,6 +80,7 @@ class NowPlayingKeyboardTest {
         assertEquals(
             listOf(
                 "Close player",
+                "Cast",
                 "More options for Now playing",
                 "Add to favourites",
                 "Low Tide, Blue Pier Quartet",
@@ -99,7 +100,7 @@ class NowPlayingKeyboardTest {
      * [button], as it was, and the player as it was.
      */
     private fun assertTheQuestionByKeyboard(button: String, confirm: String) {
-        repeat(4) { press(Key.Tab) }
+        repeat(5) { press(Key.Tab) }
         assertEquals(button, compose.focusedLabel())
 
         press(Key.Enter)

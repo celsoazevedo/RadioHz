@@ -101,7 +101,7 @@ class DataTestRig(recordStatements: Boolean = false) : TestRule {
     val online = MutableStateFlow(true)
 
     /** The refresh gate the repositories share, whose status a test may read. */
-    internal val gate = RefreshGate { time.now }
+    internal val gate = refreshGate(database, time)
     /** The server names requests go to, which Clear cache forgets. */
     internal val servers =
         ServerList(

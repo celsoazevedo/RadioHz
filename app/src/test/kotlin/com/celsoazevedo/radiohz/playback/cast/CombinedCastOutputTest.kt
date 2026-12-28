@@ -23,7 +23,7 @@ class CombinedCastOutputTest {
 
     @Test
     fun theDevicesAreOneList() = test { output ->
-        assertEquals(listOf(radio, FakeCastOutput.TELEVISION), output.devices.value)
+        assertEquals(setOf(radio, FakeCastOutput.TELEVISION), output.devices.value.toSet())
         renderers.devices.value = emptyList()
         assertEquals(listOf(FakeCastOutput.TELEVISION), output.devices.value)
     }

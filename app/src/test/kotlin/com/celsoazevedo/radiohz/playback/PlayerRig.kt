@@ -28,6 +28,8 @@ import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.playback.cast.CastOutput
 import com.celsoazevedo.radiohz.playback.cast.CastRelay
+import com.celsoazevedo.radiohz.playback.cast.FakeCastOutput
+import com.celsoazevedo.radiohz.playback.cast.FakeRelay
 import com.celsoazevedo.radiohz.playback.cast.castSoundOf
 import com.celsoazevedo.radiohz.playback.recording.FakeRecorder
 import com.celsoazevedo.radiohz.playback.recording.Recorder
@@ -39,6 +41,7 @@ import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeoutException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -48,6 +51,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.yield
+import org.junit.Assert.assertEquals
 import org.robolectric.Shadows.shadowOf
 
 /**
@@ -105,13 +109,20 @@ internal class SleepingClock(bootTimeMs: Long) :
     @Synchronized override fun uptimeMillis(): Long = super.elapsedRealtime()
 }
 
-/** The rig with the recorder seam's fake, for the player's own tests. */
+/**
+ * The rig with the recorder seam's fake, for the player's own tests. The player can cast, as in the
+ * app: with the test's [cast] and [relay], or with fakes, and then no device is chosen. It runs on
+ * [main].
+ */
 @OptIn(UnstableApi::class)
 internal fun PlayerRig(
-    cast: CastOutput? = null,
-    relay: CastRelay? = null,
+    cast: CastOutput = FakeCastOutput(),
+    relay: CastRelay = FakeRelay(),
+    main: CoroutineDispatcher = Dispatchers.Main.immediate,
 ): PlayerRig<FakeRecorder> =
-    PlayerRig(cast, relay) { context, clock, index, _, _ -> FakeRecorder(context, clock, index) }
+    PlayerRig(cast, relay, main) { context, clock, index, _, _ ->
+        FakeRecorder(context, clock, index)
+    }
 
 /**
  * The real player for JVM tests, under Robolectric, with the shared data fakes, the recorder
@@ -121,17 +132,25 @@ internal fun PlayerRig(
  * [SampleData.NOW] and moves only when the test calls [passTime] or lets the phone sleep, so every
  * wait the player makes is the test's to give.
  *
+ * The player's coroutines run on [main]. `Dispatchers.Main.immediate` starts and resumes each at
+ * once. `Dispatchers.Main` posts, as the app's `MainScope()` does, so that whatever the main thread
+ * is doing ends first: a test about the order of things runs on it too.
+ *
  * Tests that decode MP3 or AAC need `ShadowMediaCodecConfig` as a rule. Call [close] after each: it
- * stops the player's and the recorder's work and releases Media3's player.
+ * stops the player's and the recorder's work, releases Media3's player, and fails a test whose
+ * player gave [cast] a command with no device chosen.
  */
 @OptIn(UnstableApi::class)
 internal class PlayerRig<R : Recorder>(
-    cast: CastOutput?,
-    relay: CastRelay?,
+    private val cast: CastOutput,
+    relay: CastRelay,
+    main: CoroutineDispatcher = Dispatchers.Main.immediate,
     makeRecorder: MakeRecorder<R>,
 ) {
-    /** Without a Cast output, as every test but casting's. */
-    constructor(makeRecorder: MakeRecorder<R>) : this(null, null, makeRecorder)
+    /** With no Cast device chosen, as every test but casting's. */
+    constructor(
+        makeRecorder: MakeRecorder<R>,
+    ) : this(FakeCastOutput(), FakeRelay(), makeRecorder = makeRecorder)
 
     val context: Context = ApplicationProvider.getApplicationContext()
     val server = StreamServer()
@@ -168,7 +187,7 @@ internal class PlayerRig<R : Recorder>(
     /** The picture of a station that a relay serves; none unless a test gives one. */
     var castPicture: suspend (Station) -> ByteArray? = { null }
 
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val scope = CoroutineScope(SupervisorJob() + main)
     val messages = PlayerMessages(settings, scope)
     private val background = backgroundWorkScope()
     val recorder = makeRecorder(context, mediaClock, recordings, messages::send, background)
@@ -402,6 +421,10 @@ internal class PlayerRig<R : Recorder>(
         player.release()
         background.stopAndJoin()
         server.close()
+        // The real outputs do nothing with them, so nothing else would show the fault.
+        if (cast is FakeCastOutput && !cast.expectsNoDevice) {
+            assertEquals("Given to no Cast device", emptyList<String>(), cast.toNoDevice)
+        }
     }
 
     private companion object {

@@ -7,7 +7,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.KeepTrying
 import com.celsoazevedo.radiohz.playback.GIVE_UP_AFTER_MS
 import com.celsoazevedo.radiohz.playback.LONGEST_WAIT_MS
-import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.PlayerRig
 import com.celsoazevedo.radiohz.playback.PlayerStatus
@@ -17,7 +16,6 @@ import com.celsoazevedo.radiohz.playback.StreamAddress
 import com.celsoazevedo.radiohz.playback.audio
 import com.celsoazevedo.radiohz.playback.fixture
 import com.celsoazevedo.radiohz.playback.repeated
-import com.celsoazevedo.radiohz.testing.SampleData
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.update
 import mockwebserver3.MockResponse
@@ -67,7 +65,8 @@ class CastingTest {
         assertFalse(rig.exo.playWhenReady)
         assertTrue(rig.server.requests.isEmpty())
         assertEquals(1, rig.serviceStarts)
-        assertEquals(RecordingState.NotKnownYet, player.state.value.recording)
+        // Record is offered: it gives the device the station through the phone, which records it.
+        assertEquals(RecordingState.Available, player.state.value.recording)
     }
 
     /**
@@ -106,38 +105,6 @@ class CastingTest {
         rig.runUntil { cast.media != null }
         assertEquals("https://radio.example/logo.png", cast.media?.imageUrl)
         assertEquals("About ${station.name}", cast.media?.subtitle)
-    }
-
-    @Test
-    fun choosingADeviceMovesWhatPlaysAndEndsTheRecording() {
-        rig.server.answer("/live", audio(repeated(fixture("lc.aac"), 20)))
-        val station = rig.station("/live")
-        player.playStation(station.id)
-        rig.runUntilStatus(PlayerStatus.Playing)
-        rig.recorder.state.value = RecordingState.Available
-        player.startRecording()
-        assertEquals(RecordingState.InProgress, player.state.value.recording)
-        cast.choose(FakeCastOutput.TELEVISION)
-        rig.runUntil { cast.media != null }
-        assertFalse(rig.exo.playWhenReady)
-        assertEquals("stop", rig.recorder.calls.last())
-        assertEquals(RecordingState.NotKnownYet, player.state.value.recording)
-    }
-
-    /** A recording a pause holds ends too: nothing more of its stream comes. */
-    @Test
-    fun choosingADeviceEndsARecordingAPauseHolds() {
-        rig.continueAfterPause(true)
-        rig.server.answer("/live", audio(repeated(fixture("lc.aac"), 20)))
-        player.playStation(rig.station("/live").id)
-        rig.runUntilStatus(PlayerStatus.Playing)
-        rig.recorder.state.value = RecordingState.Available
-        player.startRecording()
-        player.pause()
-        assertEquals(RecordingState.InProgress, rig.recorder.state.value)
-        cast.choose(FakeCastOutput.TELEVISION)
-        rig.passTime(0)
-        assertEquals(RecordingState.Available, rig.recorder.state.value)
     }
 
     /** The station before stops at once, and nothing the device says of it is the next one's. */
@@ -344,18 +311,6 @@ class CastingTest {
         session.setDeviceMuted(true, 0)
         rig.passTime(0)
         assertEquals(PlayerStatus.Playing, status())
-    }
-
-    /** It plays on the phone, so the phone's volume buttons are the phone's. */
-    @Test
-    fun aSavedRecordingPlaysOnThePhone() {
-        castStation()
-        rig.recordings.put(SampleData.recordingAac)
-        player.playRecording(SampleData.recordingAac.id)
-        rig.runUntil { player.state.value.item is PlayerItem.SavedRecording }
-        assertEquals("stop", cast.calls.last())
-        val session = SessionPlayer(rig.context, player, rig.scope, { "On $it" }) { _, _ -> "" }
-        assertEquals(DeviceInfo.PLAYBACK_TYPE_LOCAL, session.deviceInfo.playbackType)
     }
 
     @Test

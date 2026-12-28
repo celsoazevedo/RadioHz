@@ -121,11 +121,12 @@ internal class AlarmRinger(private val context: Context, private val listener: L
         player.setSleepTimer(null)
         player.ringOnAlarmStream(true)
         takeFocus()
+        val before = player.state.value
         player.playStation(alarm.stationId)
         handler.postDelayed(noSound, NO_SOUND_FALLBACK_MS)
         follower = scope.launch {
             launch { hurryOnceItFails(player) }
-            follow(player, alarm.stationId)
+            follow(player, alarm.stationId, before)
         }
     }
 
@@ -175,16 +176,16 @@ internal class AlarmRinger(private val context: Context, private val listener: L
      * Follows the player: the station's sound ends the phone's. The phone's starts at once when the
      * station cannot come, without a network or after an error, and when a station that has sounded
      * stays away; after an error the player tries again. Once the station has loaded, the user's
-     * pause, Close or another item loaded answers the alarm.
+     * pause, Close or another item loaded answers the alarm. The state [before] the alarm asked for
+     * the station stands until its row is read, and an error in it is of an earlier time.
      */
-    private suspend fun follow(player: ExoRadioPlayer, id: String) {
+    private suspend fun follow(player: ExoRadioPlayer, id: String, before: PlayerState) {
         var loaded = false
         var sounded = false
         player.state.collect { state ->
             val here = (state.item as? PlayerItem.LiveStation)?.station?.id == id
-            if (here && (player.wantsToPlay.value || state.status == PlayerStatus.Error)) {
-                loaded = true
-            }
+            val failed = state.status == PlayerStatus.Error && state != before
+            if (here && (player.wantsToPlay.value || failed)) loaded = true
             if (
                 loaded &&
                     (!here || state.status == PlayerStatus.Paused && !player.wantsToPlay.value)

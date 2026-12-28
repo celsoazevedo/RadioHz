@@ -51,7 +51,6 @@ import com.celsoazevedo.radiohz.playback.cast.CastFailure
 import com.celsoazevedo.radiohz.playback.cast.CastKind
 import com.celsoazevedo.radiohz.playback.cast.CastLink
 import com.celsoazevedo.radiohz.playback.cast.CastState
-import com.celsoazevedo.radiohz.playback.cast.FakeCastOutput
 import com.celsoazevedo.radiohz.playback.cast.FakeCastOutput.Companion.RECEIVER
 import com.celsoazevedo.radiohz.playback.cast.FakeCastOutput.Companion.TELEVISION
 import com.celsoazevedo.radiohz.testing.SampleData
@@ -92,13 +91,9 @@ import org.robolectric.util.ReflectionHelpers
 class CastSheetTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private val cast = FakeCastOutput()
+    private val graph = TestAppGraph().apply { player.state.value = SampleData.playing }
 
-    private val graph =
-        TestAppGraph().apply {
-            player.cast = cast
-            player.state.value = SampleData.playing
-        }
+    private val cast = graph.player.cast
 
     private val sdk = Build.VERSION.SDK_INT
 
@@ -865,15 +860,6 @@ class CastSheetTest {
         show()
 
         castingTo("Television").assertCountEquals(1)
-    }
-
-    @Test
-    fun whereThereIsNoCastingThereIsNoButton() {
-        graph.player.cast = null
-        show()
-
-        compose.onNodeWithContentDescription("Cast").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Close player").assertIsDisplayed()
     }
 
     /** What a screen reader reads while casting, in order. */

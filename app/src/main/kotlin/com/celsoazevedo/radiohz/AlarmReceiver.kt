@@ -59,6 +59,6 @@ private fun alarms(context: Context): Alarms {
     return app.alarms
 }
 
-/** The alarms of the process, for the application, or for a graph without it. */
+/** The alarms of the process, for the application. */
 internal fun alarmsIn(context: Context) =
     Alarms(context, ComponentName(context, AlarmResetReceiver::class.java))

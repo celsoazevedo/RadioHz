@@ -48,7 +48,7 @@ class StationEditsTest {
     private val time = TestTime()
     private val server = ApiTestServer()
     private val scope = backgroundWorkScope()
-    private val gate = RefreshGate { time.now }
+    private val gate = refreshGate(database, time)
     private val api = server.api(database, time)
     private var inUse: String? = null
     private val lists = StationLists(database, api, gate, { time.now }) { inUse }

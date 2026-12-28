@@ -20,8 +20,8 @@ internal const val SOUND_STARTS_WITHIN_MS = 3_000L
 /**
  * The phone's alarm sound, over and over on the alarm stream until [stop]: the one chosen in
  * Android's settings; when that is None, missing or does not play, the first of the phone's own
- * alarm sounds, from Android's list or, failing that, from its files; and on a phone without any, a
- * tone Android makes. Of the chosen sound Android keeps a copy, which can be read without a
+ * alarm sounds, from Android's list or, failing that, from its files; and on a phone without any,
+ * beeps Android makes. Of the chosen sound Android keeps a copy, which can be read without a
  * permission and before the first unlock.
  *
  * Android's player is given what the phone itself opened, never an address: it would fetch one from
@@ -54,6 +54,7 @@ internal class PhoneSound(private val context: Context) {
         }
 
     private val passOver = Runnable { if (player?.isPlaying != true) playNext() }
+    private val beep = Runnable { playTone() }
 
     init {
         playNext()
@@ -100,9 +101,16 @@ internal class PhoneSound(private val context: Context) {
         return true
     }
 
+    /** Three beeps, which Android ends by itself, again each second for as long as it sounds. */
     private fun playTone() {
-        if (volume > 0) tone?.startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK)
-        else tone?.stopTone()
+        handler.removeCallbacks(beep)
+        val tone = tone ?: return
+        if (volume > 0) {
+            tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD)
+            handler.postDelayed(beep, BEEP_EVERY_MS)
+        } else {
+            tone.stopTone()
+        }
     }
 
     fun stop() {
@@ -133,6 +141,9 @@ internal class PhoneSound(private val context: Context) {
         ALARM_SOUNDS.firstNotNullOfOrNull { File(it).listFiles()?.minOrNull() }?.toUri()
 
     private companion object {
+        /** The tone's three beeps take 750 ms. */
+        const val BEEP_EVERY_MS = 1_000L
+
         /** Android's copy of the chosen alarm sound (`Settings.System`, not in its public API). */
         const val CHOSEN_COPY = "content://settings/system/alarm_alert_cache"
 

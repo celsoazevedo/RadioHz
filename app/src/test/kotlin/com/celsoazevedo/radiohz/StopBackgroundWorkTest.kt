@@ -15,6 +15,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 /**
  * The test seam that ends a graph (docs/testing.md, whole-app emulator tests): once
@@ -36,9 +37,10 @@ class StopBackgroundWorkTest {
     }
 
     @Test
+    @Config(application = RadioHzApplication::class)
     fun stoppingTheAppGraphEndsTheWorkOfEveryPart() = runBlocking {
         val before = playbackThreads()
-        val graph = RadioHzGraph(ApplicationProvider.getApplicationContext())
+        val graph = ApplicationProvider.getApplicationContext<RadioHzApplication>().graph
         assertNotNull(graph.player)
         val recovery = (graph.playback.recorder as MediaStoreRecorder).recover()
         val started = playbackThreads() - before

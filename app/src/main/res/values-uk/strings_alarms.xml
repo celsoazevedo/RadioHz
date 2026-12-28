@@ -71,11 +71,11 @@
     <string name="alarms_cannot_ring">Ваші будильники не можуть дзвонити</string>
 
     <string name="alarms_allow_title">Дозвольте будильники</string>
-    <string name="alarms_allow_text">Без цього будильники не зможуть дзвонити.\n\nНа наступному екрані увімкніть \"Дозволити налаштовувати будильники й нагадування\".</string>
+    <string name="alarms_allow_text">Без цього будильники не зможуть дзвонити.\n\nНа наступному екрані увімкніть \"Дозволити встановлювати будильники й нагадування\".</string>
     <string name="alarms_notifications_title">Дозвольте сповіщення</string>
     <string name="alarms_notifications_text">Сповіщення дають змогу відкласти або зупинити будильник.</string>
     <string name="alarms_full_screen_title">Будильники на заблокованому екрані</string>
-    <string name="alarms_full_screen_text">Відкладайте або зупиняйте будильник без розблокування.\n\nНа наступному екрані увімкніть \"Дозволити повноекранні сповіщення від цього додатка\".</string>
+    <string name="alarms_full_screen_text">Відкладайте або зупиняйте будильник без розблокування.\n\nНа наступному екрані увімкніть \"Дозволити сповіщення на весь екран із цього додатка\".</string>
     <string name="alarms_continue">Продовжити</string>
 
     <string name="alarms_trial">Перевірка будильника</string>

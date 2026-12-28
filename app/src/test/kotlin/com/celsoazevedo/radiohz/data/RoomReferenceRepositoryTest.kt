@@ -46,7 +46,7 @@ class RoomReferenceRepositoryTest {
         RoomReferenceRepository(
             database,
             server.api(database, time, online = { online.value }),
-            RefreshGate { time.now },
+            refreshGate(database, time),
             { time.now },
             scope,
             online,
