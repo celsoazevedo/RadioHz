@@ -183,17 +183,16 @@ class HostileBackupTest {
     }
 
     /**
-     * A track keeps the session it names only when it is of that session's station and was played
-     * within it, from its start to the later of its end and last-heard time; otherwise it is kept
-     * without a session (docs/data.md, import).
+     * A track keeps the session it names only when it is of that session's station; otherwise it is
+     * kept without a session. Its time does not decide, since the player's own tracks can be dated
+     * outside their session (docs/data.md, history and import).
      */
     @Test
-    fun aTrackKeepsItsSessionOnlyOfItsStationAndWithinItsTime() = runTest {
+    fun aTrackKeepsItsSessionOnlyOfItsStationWhateverItsTime() = runTest {
         val file =
             file(
                 station(1),
                 station(2),
-                // Ended at 60 s, last heard at 90 s: its time runs to 90 s.
                 """{"type":"session","id":1,"station_id":"${testStationId(1)}","started_at":10000,"ended_at":60000,"last_heard_at":90000,"sent_song_info":true}""",
                 track(sessionId = 1, playedAt = 10_000, text = "At its start"),
                 track(sessionId = 1, playedAt = 90_000, text = "At its last-heard time"),
@@ -206,11 +205,11 @@ class HostileBackupTest {
 
         assertEquals(
             listOf(
-                "After it|null",
+                "After it|10000",
                 "Another station|null",
                 "At its last-heard time|10000",
                 "At its start|10000",
-                "Before it|null",
+                "Before it|10000",
             ),
             rows(
                 "SELECT t.text || '|' || ifnull(s.started_at, 'null') FROM tracks t " +

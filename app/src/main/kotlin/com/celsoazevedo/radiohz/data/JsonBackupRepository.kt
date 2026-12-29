@@ -910,10 +910,10 @@ private const val BATCH = 500
  * is a station the user added whose ID is not of the form the app gives those, is refused alone. A
  * station the user added comes as one of theirs when they are imported; otherwise the phone's own
  * row of it stands for it, and with none it comes only once an imported record refers to it. A
- * track keeps the session it names only when it was heard on that session's station within its
- * time. A station of a file of [version] 1 is radio-browser's; from version 2 a station without its
- * source makes the file not a backup. More settings records or alarms than their cap make the file
- * too large.
+ * track keeps the session it names only when that session is of its station, whatever its time: the
+ * player's own tracks can be dated outside their session (docs/data.md, history). A station of a
+ * file of [version] 1 is radio-browser's; from version 2 a station without its source makes the
+ * file not a backup. More settings records or alarms than their cap make the file too large.
  *
  * Rows are written [BATCH] at a time: a database call for each of 100,000 tracks took most of a
  * minute on a phone. What waits is written whenever a record of another kind comes, which may refer
@@ -1080,12 +1080,7 @@ private class ImportWriter(
                 if (record.id in sessions) return
                 if (!checks.session(record.startedAt, record.endedAt, record.lastHeardAt)) return
                 val station = referTo(record.stationId) ?: return
-                sessions[record.id] =
-                    ImportedSession(
-                        station,
-                        record.startedAt,
-                        maxOf(record.endedAt ?: 0, record.lastHeardAt),
-                    )
+                sessions[record.id] = ImportedSession(station)
                 waitingSessions[record.id] =
                     SessionEntity(
                         0,
@@ -1107,9 +1102,7 @@ private class ImportWriter(
                 referTo(row.id)
                 // Without the history imported, no session of the file is there to keep.
                 val session =
-                    record.sessionId?.let(sessions::get)?.takeIf {
-                        it.station == record.stationId && it.holds(record.playedAt)
-                    }
+                    record.sessionId?.let(sessions::get)?.takeIf { it.station == record.stationId }
                 waitingTracks +=
                     TrackEntity(
                         0,
@@ -1256,13 +1249,9 @@ private class ImportWriter(
 }
 
 /**
- * What a track needs of an imported session: its [station], the times it holds, from [startedAt] to
- * [endsAt], its end or last-heard time, whichever is later, and its new [id], given once it is
+ * What a track needs of an imported session: its [station], and its new [id], given once it is
  * written, before any track is read.
  */
-private class ImportedSession(val station: String, val startedAt: Long, val endsAt: Long) {
+private class ImportedSession(val station: String) {
     var id = 0L
-
-    /** Whether [time] is within the session. */
-    fun holds(time: Long) = time in startedAt..endsAt
 }

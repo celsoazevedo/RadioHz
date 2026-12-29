@@ -166,6 +166,9 @@ internal class PlayerRig<R : Recorder>(
     val favourites = FakeFavouriteRepository(stations)
     val history = FakeHistoryRepository(stations, favourites)
 
+    /** Where the player's writes to History go: [history], or the app's own, given by a test. */
+    var historyStore: HistoryRepository = history
+
     /** The History switch the player's listening history follows. */
     val historyOn = MutableStateFlow(true)
     val recordings = FakeRecordingIndex(stations)
@@ -234,19 +237,19 @@ internal class PlayerRig<R : Recorder>(
     private val watchedHistory =
         object : HistoryRepository by history {
             override suspend fun startSession(stationId: String, at: Instant) =
-                history.startSession(stationId, at).also { historyWrites += "start" }
+                historyStore.startSession(stationId, at).also { historyWrites += "start" }
 
             override suspend fun heard(sessionId: Long, at: Instant) =
-                history.heard(sessionId, at).also { historyWrites += "heard" }
+                historyStore.heard(sessionId, at).also { historyWrites += "heard" }
 
             override suspend fun addTrack(sessionId: Long, at: Instant, song: Song) =
-                history.addTrack(sessionId, at, song).also {
+                historyStore.addTrack(sessionId, at, song).also {
                     trackTimes += at
                     historyWrites += "track ${song.text}"
                 }
 
             override suspend fun endSession(sessionId: Long, at: Instant) =
-                history.endSession(sessionId, at).also { historyWrites += "end" }
+                historyStore.endSession(sessionId, at).also { historyWrites += "end" }
         }
 
     /**

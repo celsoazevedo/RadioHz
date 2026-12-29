@@ -43,6 +43,10 @@ internal const val NS_HEARTBEAT = "urn:x-cast:com.google.cast.tp.heartbeat"
 internal const val NS_RECEIVER = "urn:x-cast:com.google.cast.receiver"
 internal const val NS_MEDIA = "urn:x-cast:com.google.cast.media"
 
+/** The kinds of details a media's metadata can be, as the Cast protocol numbers them. */
+private const val GENERIC = 0
+private const val MUSIC_TRACK = 3
+
 /** This app and the device itself, as each names itself in messages. */
 internal const val SENDER = "sender-0"
 internal const val RECEIVER = "receiver-0"
@@ -718,10 +722,17 @@ internal class CastV2Client(
                         put("contentType", media.contentType)
                         put("streamType", "LIVE")
                         media.hlsSegments?.let { put("hlsSegmentFormat", it.castName()) }
+                        // HLS told apart as audio, with a music track's details, whose line
+                        // under the title is its artist ([CastMedia.audioToldApart]).
+                        val audio = media.audioToldApart
+                        if (audio) put("mediaCategory", "AUDIO")
                         putJsonObject("metadata") {
-                            put("metadataType", 0)
+                            put("metadataType", if (audio) MUSIC_TRACK else GENERIC)
                             put("title", media.title)
-                            media.subtitle?.let { put("subtitle", it) }
+                            media.subtitle?.let {
+                                put("subtitle", it)
+                                if (audio) put("artist", it)
+                            }
                             media.imageUrl?.let { image ->
                                 putJsonArray("images") { addJsonObject { put("url", image) } }
                             }

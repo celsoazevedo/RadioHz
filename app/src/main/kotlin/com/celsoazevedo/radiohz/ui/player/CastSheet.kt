@@ -781,13 +781,15 @@ private fun Volume(volume: Float, onSet: (Float) -> Unit) {
     }
 }
 
-/** A line of explanation in the sheet. */
+/** A line of explanation in the sheet, in line with the text in its cards. */
 @Composable
 private fun Note(@StringRes text: Int) {
     Text(
         stringResource(text),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = Dimens.pageMargin).padding(top = 8.dp),
+        modifier =
+            Modifier.padding(horizontal = Dimens.pageMargin + Dimens.groupMargin)
+                .padding(top = 8.dp),
     )
 }

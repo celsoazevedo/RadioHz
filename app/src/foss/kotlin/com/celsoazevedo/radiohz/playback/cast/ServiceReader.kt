@@ -60,7 +60,7 @@ internal class ServiceReader(
             service,
             object : NsdManager.ResolveListener {
                 override fun onResolveFailed(info: NsdServiceInfo, errorCode: Int) = answered {
-                    castLog("service $name could not be read: code $errorCode")
+                    castLog("a service could not be read: code $errorCode")
                 }
 
                 override fun onServiceResolved(info: NsdServiceInfo) = answered {

@@ -7,6 +7,7 @@ import android.net.LinkProperties
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.provider.Settings as AndroidSettings
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.ComponentDialog
 import androidx.activity.compose.setContent
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -280,6 +282,41 @@ class CastSheetTest {
         cast.devices.value = listOf(RECEIVER)
         row("Hi-fi").assertIsDisplayed()
     }
+
+    /** A line of explanation starts and ends in line with the text in the cards around it. */
+    private fun assertInLineWithTheCards(note: Int) {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val line = text(app.getString(note)).getUnclippedBoundsInRoot()
+        val card = row(app.getString(R.string.cast_options)).getUnclippedBoundsInRoot()
+        val rightToLeft = app.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val inset = if (rightToLeft) card.right - line.right else line.left - card.left
+        assertEquals("In from the card's edge", 16f, inset.value, 1f)
+    }
+
+    private fun assertNotAvailableIsInLine() {
+        cast.devices.value = listOf(RECEIVER)
+        cast.fail(CastFailure.NotAvailable)
+        show(pane = compose.activity.resources.configuration.screenWidthDp >= 1200)
+        compose
+            .onNodeWithContentDescription(compose.activity.getString(R.string.cast_button))
+            .performClick()
+        compose.waitForIdle()
+        assertInLineWithTheCards(R.string.cast_not_available)
+    }
+
+    @Test fun withoutGooglePlayServicesTheLineIsInLineWithTheCards() = assertNotAvailableIsInLine()
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h640dp-xhdpi", fontScale = 2f)
+    fun withoutGooglePlayServicesTheLineIsInLineAtLargeText() = assertNotAvailableIsInLine()
+
+    @Test
+    @Config(qualifiers = "en-rGB-w1280dp-h800dp-xhdpi")
+    fun withoutGooglePlayServicesTheLineIsInLineInALargeWindow() = assertNotAvailableIsInLine()
+
+    @Test
+    @Config(qualifiers = "ar-ldrtl-w411dp-h891dp-xhdpi")
+    fun withoutGooglePlayServicesTheLineIsInLineRightToLeft() = assertNotAvailableIsInLine()
 
     // The connection
 
@@ -734,6 +771,7 @@ class CastSheetTest {
         answer(given = false)
 
         text(PERMISSION_TEXT).assertIsDisplayed()
+        assertInLineWithTheCards(R.string.cast_permission)
         text("Looking for devices").assertDoesNotExist()
         row("Television").assertDoesNotExist()
         assertFalse(cast.searching)

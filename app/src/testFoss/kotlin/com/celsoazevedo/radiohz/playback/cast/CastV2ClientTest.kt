@@ -14,6 +14,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -473,6 +475,38 @@ class CastV2ClientTest {
         untilTheDevicePlays("two")
         assertEquals("aac", device.asset?.get("hlsSegmentFormat")?.jsonPrimitive?.content)
     }
+
+    /**
+     * docs/features/player.md, casting: Google's player takes HLS for video, and shows a black
+     * picture without the station, unless it is told that it is audio, with a music track's
+     * details.
+     */
+    @Test
+    fun anHlsStationIsGivenAsAudioWithAMusicTracksDetails() = runBlocking {
+        playOne()
+        val plain = checkNotNull(device.asset)
+        assertNull(plain["mediaCategory"])
+        assertEquals("0", plain.detail("metadataType"))
+        assertNull(plain.detail("artist"))
+        client.load(
+            CastMedia(
+                "http://radio.example/two",
+                HLS_CONTENT_TYPE,
+                "two",
+                imageUrl = null,
+                subtitle = "Lisbon",
+            ),
+        )
+        untilTheDevicePlays("two")
+        val hls = checkNotNull(device.asset)
+        assertEquals("AUDIO", hls["mediaCategory"]?.jsonPrimitive?.content)
+        assertEquals("3", hls.detail("metadataType"))
+        assertEquals("two", hls.detail("title"))
+        assertEquals("Lisbon", hls.detail("artist"))
+    }
+
+    private fun JsonObject.detail(name: String) =
+        this["metadata"]?.jsonObject?.get(name)?.jsonPrimitive?.content
 
     @Test
     fun aDeviceProvesItselfBeforeAnythingIsAskedOfIt() = runBlocking {

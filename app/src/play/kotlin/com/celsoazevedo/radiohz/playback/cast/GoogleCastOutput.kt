@@ -152,8 +152,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
     private val routes =
         object : MediaRouter.Callback() {
             override fun onRouteAdded(router: MediaRouter, route: MediaRouter.RouteInfo) {
-                // Not its description, which may say what the device plays.
-                castLog("found ${route.name}")
+                castLog("found ${route.forLog()}")
                 showDevices()
             }
 
@@ -163,7 +162,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
             }
 
             override fun onRouteRemoved(router: MediaRouter, route: MediaRouter.RouteInfo) {
-                castLog("gone ${route.name}")
+                castLog("gone ${route.forLog()}")
                 showDevices()
             }
         }
@@ -192,6 +191,9 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
 
     private fun MediaRouter.RouteInfo.toCastDevice() =
         device()?.toCastDevice() ?: castDevice(id, name, description)
+
+    /** Not with the route's own description, which may say what the device plays. */
+    private fun MediaRouter.RouteInfo.forLog() = device()?.toCastDevice()?.forLog() ?: name
 
     private fun GoogleCastDevice.toCastDevice() =
         castDevice(deviceId, friendlyName, modelName)
@@ -226,7 +228,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
     override fun choose(device: CastDevice) {
         val route = castRoutes().find { it.toCastDevice().id == device.id } ?: return
         if (state.value.device?.id == device.id) return
-        castLog("chosen ${device.name}")
+        castLog("chosen ${device.forLog()}")
         // Left while out of reach and chosen again, its session is still there to come back.
         val again = leaving?.takeIf { it.device == device.id }?.session
         stopLeaving()
@@ -536,22 +538,14 @@ private class GooglePlayer(private val client: RemoteMediaClient) : CastCommands
             }
 
     override fun load(media: CastMedia, answered: (CastCommands.Answer) -> Unit) {
-        val details =
-            MediaMetadata(MediaMetadata.MEDIA_TYPE_GENERIC).apply {
-                putString(MediaMetadata.KEY_TITLE, media.title)
-                media.subtitle?.let { putString(MediaMetadata.KEY_SUBTITLE, it) }
-                media.imageUrl?.let { addImage(WebImage(Uri.parse(it))) }
-            }
-        val info =
-            MediaInfo.Builder(media.url)
-                .setContentType(media.contentType)
-                .setStreamType(MediaInfo.STREAM_TYPE_LIVE)
-                .setHlsSegmentFormat(media.hlsSegments?.castName())
-                .setMetadata(details)
-                .build()
         castLog("load ${media.contentType} ${media.url}")
         client
-            .load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build())
+            .load(
+                MediaLoadRequestData.Builder()
+                    .setMediaInfo(mediaInfoOf(media))
+                    .setAutoplay(true)
+                    .build(),
+            )
             .then("load", answered)
     }
 
@@ -588,6 +582,31 @@ private class GooglePlayer(private val client: RemoteMediaClient) : CastCommands
                 }
             else -> null
         }
+}
+
+/**
+ * [media] as Google's library is given it to load. HLS is told apart as audio by a music track's
+ * details, whose line under the title is its artist ([CastMedia.audioToldApart]); the library has
+ * no way to name the media's category.
+ */
+internal fun mediaInfoOf(media: CastMedia): MediaInfo {
+    val audio = media.audioToldApart
+    val kind = if (audio) MediaMetadata.MEDIA_TYPE_MUSIC_TRACK else MediaMetadata.MEDIA_TYPE_GENERIC
+    val details =
+        MediaMetadata(kind).apply {
+            putString(MediaMetadata.KEY_TITLE, media.title)
+            media.subtitle?.let {
+                putString(MediaMetadata.KEY_SUBTITLE, it)
+                if (audio) putString(MediaMetadata.KEY_ARTIST, it)
+            }
+            media.imageUrl?.let { addImage(WebImage(Uri.parse(it))) }
+        }
+    return MediaInfo.Builder(media.url)
+        .setContentType(media.contentType)
+        .setStreamType(MediaInfo.STREAM_TYPE_LIVE)
+        .setHlsSegmentFormat(media.hlsSegments?.castName())
+        .setMetadata(details)
+        .build()
 }
 
 private fun HlsSegments.castName() =

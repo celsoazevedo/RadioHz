@@ -16,8 +16,9 @@ import org.junit.Test
  * it, an `if` without an `else`. So is any way to `add` that hides the call: a reference to it, an
  * import of it or of the log under another name, or the log given to something else.
  *
- * `castLog` and `dlnaLog` (playback/cast/CastLog.kt) take a line without its area: their own calls
- * of `DebugLog.add` put it first, and are held to the rule as any other.
+ * `castLog`, `relayLog` and `dlnaLog` (playback/cast/CastLog.kt) take a line without its area:
+ * their own calls of `DebugLog.add` put it first, and are held to the rule as any other. They also
+ * take the numeric addresses out of it, so no other file writes a line of theirs.
  */
 class DebugLogRuleTest {
     @Test
@@ -29,8 +30,9 @@ class DebugLogRuleTest {
                     ".",
             fix =
                 "Write the area at the start of the string in the call, in each branch of an if " +
-                    "or a when, and call DebugLog.add itself; for casting call castLog or " +
-                    "dlnaLog, which put it on (docs/features/settings-and-menu.md, the debug log).",
+                    "or a when, and call DebugLog.add itself; for casting call castLog, " +
+                    "relayLog or dlnaLog, which put it on " +
+                    "(docs/features/settings-and-menu.md, the debug log).",
             violations =
                 SourceTree.mainSources.flatMap { linesWithoutArea(it, SourceTree.read(it)) },
         )
@@ -99,6 +101,56 @@ class DebugLogRuleTest {
         }
     }
 
+    /** Text that starts with one of casting's areas is a line for the log, whoever is given it. */
+    @Test
+    fun onlyCastingsOwnFunctionsWriteItsLines() {
+        assertNoViolations(
+            rule = "Lines of casting reach the debug log without numeric addresses.",
+            fix =
+                "Call castLog, relayLog or dlnaLog, which take them out, with the line without " +
+                    "its area (docs/features/settings-and-menu.md, the debug log).",
+            violations =
+                SourceTree.mainSources
+                    .filterNot { it == CAST_LOG }
+                    .flatMap { castingsLines(it, SourceTree.read(it)) },
+        )
+        assertEquals(3, castingsLines(CAST_LOG, SourceTree.read(CAST_LOG)).size)
+        listOf("cast", "relay", "DLNA").forEach {
+            assertEquals(1, castingsLines("a.kt", "DebugLog.add(\"$it: \$e\")").size)
+        }
+        assertEquals(emptyList<Violation>(), castingsLines("a.kt", "castLog(\"\$e\") // \"cast: "))
+    }
+
+    /**
+     * What takes the addresses out is given text from the network, which may only look like an
+     * address: to ask Android what it is would look it up as a name, which ends the app on the main
+     * thread. The JDK refuses such text without a look-up, so no JVM test shows it. So the file
+     * uses nothing but the log and Kotlin itself.
+     */
+    @Test
+    fun whatTakesTheAddressesOutCannotLookANameUp() {
+        assertNoViolations(
+            rule = "The file of castLog, relayLog and dlnaLog must use nothing but the debug log.",
+            fix = "Take every address out by the pattern alone, and ask nothing of it.",
+            violations = othersUsed(CAST_LOG, SourceTree.read(CAST_LOG)),
+        )
+        listOf(
+                "import com.celsoazevedo.radiohz.data.numericHost",
+                "import java.net.*",
+                "val a = java.net.InetAddress.getByName(text)",
+                "val a = \"\${okhttp3.HttpUrl.parse(text)}\"",
+            )
+            .forEach { assertEquals("Not found in: $it", 1, othersUsed("a.kt", it).size) }
+        assertEquals(
+            emptyList<Violation>(),
+            othersUsed(
+                "a.kt",
+                "package com.celsoazevedo.radiohz\nimport com.celsoazevedo.radiohz.data.DebugLog\n" +
+                    "// java.net\nval a = \"java.net\"",
+            ),
+        )
+    }
+
     /** The log's own file calls `add` by its bare name. */
     @Test
     fun theLogsOwnCallsAreHeldToIt() {
@@ -119,6 +171,28 @@ class DebugLogRuleTest {
 
     companion object {
         private const val LOG = "app/src/main/kotlin/com/celsoazevedo/radiohz/data/DebugLog.kt"
+
+        private const val CAST_LOG =
+            "app/src/main/kotlin/com/celsoazevedo/radiohz/playback/cast/CastLog.kt"
+
+        private val CASTINGS_LINE = Regex(""""(cast|relay|DLNA): """)
+
+        /** Where [source], the text of [path], writes a line of casting's. */
+        private fun castingsLines(path: String, source: String): List<Violation> =
+            CASTINGS_LINE.findAll(codeOf(source))
+                .map { violationAt(path, source, it.range.first) }
+                .toList()
+
+        /** The start of a package's name, as in an import or a name in full. */
+        private val PACKAGE =
+            Regex("""(?<![\w.])(com|java|javax|android|androidx|okhttp3|okio)\.""")
+
+        /** Where [source], the text of [path], names something of a package but the debug log. */
+        private fun othersUsed(path: String, source: String): List<Violation> =
+            PACKAGE.findAll(codeOf(source, blankStrings = true))
+                .map { violationAt(path, source, it.range.first) }
+                .filterNot { it.text.startsWith("package ") || IMPORT.matches(it.text) }
+                .toList()
 
         private val NAMED = Regex("""\bDebugLog\b""")
 

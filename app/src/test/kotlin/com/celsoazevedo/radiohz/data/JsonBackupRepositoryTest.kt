@@ -220,6 +220,31 @@ class JsonBackupRepositoryTest {
     }
 
     /**
+     * docs/data.md, import: a backup 0.5.0 wrote can hold a song that began to play before its
+     * session started, carried there from a listen too short to keep. The session counts it still.
+     */
+    @Test
+    fun aSongThatBeganBeforeItsSessionStaysInIt() = runTest {
+        val start = T0.minusSeconds(3_600).toEpochMilli()
+        val end = start + 300_000
+        val file =
+            """[{"type":"radiohz_backup","version":5,"types":["history","tracks"]},""" +
+                station(1, source = "radio_browser") +
+                "," +
+                session(7, startedAt = start, endedAt = end, lastHeardAt = end) +
+                "," +
+                track(sessionId = 7, playedAt = start - 51_000, text = "Carried - Song") +
+                "," +
+                track(sessionId = 7, playedAt = start + 120_000, text = "Next - Song") +
+                "]"
+
+        assertEquals(ImportResult.Imported, backup.import { file.byteInputStream() })
+
+        val session = checkNotNull(history.session(history.endedSessionIds().single()).first())
+        assertEquals(2, session.songCount)
+    }
+
+    /**
      * docs/data.md, export: history is read in one transaction, so the file is one moment's history
      * even while the player writes. A session and its track written from another thread as the
      * export, having read the sessions, starts on the tracks must wait for the end of that

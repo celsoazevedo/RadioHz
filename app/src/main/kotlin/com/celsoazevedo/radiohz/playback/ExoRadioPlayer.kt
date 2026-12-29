@@ -41,6 +41,7 @@ import com.celsoazevedo.radiohz.playback.cast.castMediaOf
 import com.celsoazevedo.radiohz.playback.cast.castRelayOf
 import com.celsoazevedo.radiohz.playback.cast.forLog
 import com.celsoazevedo.radiohz.playback.cast.pcmFormOf
+import com.celsoazevedo.radiohz.playback.cast.relayLog
 import com.celsoazevedo.radiohz.playback.recording.Recorder
 import com.celsoazevedo.radiohz.playback.recording.RecordingProgress
 import com.celsoazevedo.radiohz.playback.recording.recorded
@@ -527,7 +528,7 @@ internal class ExoRadioPlayer(
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (output == Output.Relay && isPlaying) DebugLog.add("relay: the phone plays")
+                if (output == Output.Relay && isPlaying) relayLog("the phone plays")
                 if (output == Output.Phone) onSound(isPlaying) else onCastSound()
             }
 
@@ -1116,7 +1117,7 @@ internal class ExoRadioPlayer(
      */
     private suspend fun giveStation(live: Live, stream: StreamAddress): Boolean {
         if (resolver.refuses(stream.url)) {
-            castLog("stream not given to the device: ${stream.url} is not a public address")
+            castLog("stream not given to the device: its address is not public")
             connectionFailed()
             return false
         }
@@ -1630,7 +1631,7 @@ internal class ExoRadioPlayer(
     /** The device has asked for the stream of the saved recording held, if it has: it plays. */
     private fun playHeld() {
         if (!held || !given || !relay.fetched.value) return
-        DebugLog.add("relay: the device asked for the recording, which waited for it")
+        relayLog("the device asked for the recording, which waited for it")
         // It has had no sound to play until now.
         relayRefused.start(RELAY_REFUSED_AFTER_MS)
         playHere()
@@ -1661,7 +1662,7 @@ internal class ExoRadioPlayer(
         relayRetry.cancel()
         given = false
         pausedOnDevice = false
-        DebugLog.add("relay: starting")
+        relayLog("starting")
         val station = loaded?.station
         relayPicture = station?.let {
             scope.async { withTimeoutOrNull(PICTURE_WAIT_MS) { castPicture(it) } }
@@ -1710,7 +1711,7 @@ internal class ExoRadioPlayer(
             val sent = relay.output.value
             if (sent == null) return@launch relayEndedItself(relay.ended.value)
             val picture = jpeg?.let { relay.picture(it) }
-            DebugLog.add("relay: given to the device, sending ${sent.forLog()}")
+            relayLog("given to the device, sending ${sent.forLog()}")
             cast.load(castRelayOf(station, url, sent, castDetails(station), picture))
             given = true
             relaySent = sent
@@ -1750,7 +1751,7 @@ internal class ExoRadioPlayer(
      * device cannot follow, casting ends, and the station plays on here, recording and all.
      */
     private fun cannotReachPhone() {
-        DebugLog.add("relay: the device cannot reach the phone")
+        relayLog("the device cannot reach the phone")
         stopRelay()
         given = false
         if (!throughPhone && forRecording) {
@@ -1796,7 +1797,7 @@ internal class ExoRadioPlayer(
     private fun sendNextInLine(sent: RelayOutput?): Boolean {
         val device = castSeen.device?.id
         if (sent == null || sent is RelayOutput.Pcm || device == null) return false
-        DebugLog.add("relay: ${sent.forLog()} did not play")
+        relayLog("${sent.forLog()} did not play")
         refusedBy[device] = refusedBy[device].orEmpty() + sent
         doubted = doubted + sent
         sendAnew()
@@ -1860,7 +1861,7 @@ internal class ExoRadioPlayer(
      */
     private fun relayEndedItself(end: RelayEnd?) {
         if (relayUrl == null || !active() && !savedPlays()) return
-        DebugLog.add("relay: ended by itself: ${end?.why ?: "reason not known"}")
+        relayLog("ended by itself: ${end?.why ?: "reason not known"}")
         if (end?.why == RelayEnd.Why.ConversionFailed) {
             if (sendNextInLine(end.sent)) return
             trustDoubted()

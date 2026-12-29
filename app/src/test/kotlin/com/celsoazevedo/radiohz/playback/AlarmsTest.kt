@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.playback
 
 import android.app.AlarmManager
 import android.app.Application
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
@@ -711,6 +712,68 @@ class AlarmsTest(post: Boolean) {
         ends()
         assertEquals(emptyList<Alarm>(), table.current.value)
     }
+
+    /** As the page over the lock screen and the bar in the app say it. */
+    @Test
+    fun theNotificationOfTryItSaysThatItIsATest() {
+        fun title() = alarms.notification().extras.getCharSequence(Notification.EXTRA_TITLE)
+        alarms.ringTrial(alarm())
+        assertEquals("Test alarm", title())
+        rings()
+        assertEquals("Test alarm", title())
+        alarms.stop()
+
+        save(alarm())
+        ringAtSeven()
+        assertEquals("Alarm: 7:00 AM", title())
+    }
+
+    /**
+     * Each way an alarm stops, over nothing, over a paused station and over one that plays: its own
+     * station stays in the player, paused. The notification, the bar in the app, the page over the
+     * lock screen and the media controls all press [Alarms.stop].
+     */
+    @Test
+    fun howeverAnAlarmStopsItsStationIsLeftPaused() {
+        val other = rig.station("/other.aac", id = "other")
+        val ways =
+            mapOf<String, () -> Unit>(
+                "Stop" to { alarms.stop() },
+                "Play for is over" to { ringsFor(Duration.ofMinutes(15).toMillis()) },
+                "alarms switched off" to { on.value = false },
+            )
+        for ((way, stops) in ways) {
+            for (before in listOf(null, PlayerStatus.Paused, PlayerStatus.Connecting)) {
+                val case = "$way, before: $before"
+                on.value = true
+                now = seven.minusHours(1).atZone(zone).toInstant()
+                rig.player.stop()
+                if (before != null) {
+                    rig.player.playStation(other.id)
+                    rig.runUntil { rig.player.state.value.item != null }
+                }
+                if (before == PlayerStatus.Paused) rig.player.pause()
+                assertEquals(case, before != PlayerStatus.Paused && before != null, plays())
+                table.current.value = emptyList()
+                rig.runUntil { plan().times.isEmpty() }
+                save(alarm().copy(playMinutes = 15))
+                ringAtSeven()
+                rig.runUntil { loaded() == station.id && plays() }
+
+                stops()
+
+                ends()
+                assertEquals(case, station.id, loaded())
+                assertEquals(case, PlayerStatus.Paused, rig.player.state.value.status)
+                assertFalse(case, plays())
+            }
+        }
+    }
+
+    private fun plays() = rig.player.wantsToPlay.value
+
+    /** The ID of the station in the player. */
+    private fun loaded() = (rig.player.state.value.item as? PlayerItem.LiveStation)?.station?.id
 
     /**
      * Also when the phone's sound rings alone, which the player knows nothing of. It is not the end

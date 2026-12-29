@@ -2,6 +2,18 @@
 
 The changes in each version of RadioHz, newest first. Each version has a heading with its version name, its version code and its release date, which reads "Unreleased" until the version is published. Under it, the changes are grouped as Added, Changed, Fixed and Removed, leaving out a group with nothing in it.
 
+## 0.5.1 (version code 7) - Unreleased
+
+### Fixed
+
+- Importing a backup keeps the number of songs of every listening session. Before, a session could lose a song that had started before it, as after pausing and playing within the first seconds.
+- On Android 10, the alarm's notification no longer covers the page of a ringing alarm.
+- The notification of an alarm started with "Try it" says "Test alarm", not the alarm's set time.
+- Stopping an alarm on its full-screen page leaves its station paused in the player, as every other way to stop does.
+- A Chromecast shows the name and logo of a station whose stream is HLS, as it does for other stations. Before, the screen stayed black while the station played.
+- The Cast sheet's notes about Google Play services and the "Nearby devices" permission line up with the rest of the sheet.
+- The debug log's lines about casting name a device by its name and model, and give "(IPv4 address)" or "(IPv6 address)" in place of a numeric address.
+
 ## 0.5.0 (version code 5) - 2026-12-28
 
 ### Added

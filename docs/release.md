@@ -6,7 +6,7 @@
 |---|---|
 | Version name | [Semantic Versioning 2.0.0](https://semver.org/): `MAJOR.MINOR.PATCH` |
 | First release | Version name `0.1.0`, version code 1 |
-| Each release | The version code goes up by one |
+| Each release | The version code goes up by one. Code 6 is 0.5.0 again, uploaded to Google Play alone, so 0.5.1 has code 7 |
 | PATCH | A release that only fixes faults: `0.1.1` |
 | MINOR | A release that adds features or changes behaviour, PATCH back to 0: `0.2.0` |
 | MAJOR | `1.0.0` when the owner declares the app stable. From then on, MAJOR goes up when a release drops something users rely on, such as reading the backups of an earlier version or a feature, and MINOR and PATCH go back to 0. While MAJOR is 0, anything may change in a MINOR release |

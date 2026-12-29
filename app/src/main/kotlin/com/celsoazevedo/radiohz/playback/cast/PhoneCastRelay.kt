@@ -6,7 +6,6 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.source.MediaSource
-import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.model.CastFormat
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.playback.recording.Capture
@@ -84,7 +83,7 @@ internal class PhoneCastRelay(
                     output = it
                     stream.output = it
                     if (!it.converted) copied = format
-                    DebugLog.add("relay: sending ${it.forLog()}")
+                    relayLog("sending ${it.forLog()}")
                 }
 
         fun close() {
@@ -217,12 +216,12 @@ internal class PhoneCastRelay(
     ): String? {
         val encoders = encoders
         if (ConvertedFormat.Aac !in encoders) {
-            DebugLog.add("relay: no AAC encoder")
+            relayLog("no AAC encoder")
             return null
         }
         val phone =
             addressFor(device)
-                ?: return null.also { DebugLog.add("relay: no address on the device's network") }
+                ?: return null.also { relayLog("no address on the device's network") }
         val stream = RelayStream()
         val server =
             try {
@@ -243,7 +242,7 @@ internal class PhoneCastRelay(
                     phone.reaches(it) || it == device
                 }
             } catch (e: IOException) {
-                DebugLog.add("relay: cannot listen: $e")
+                relayLog("cannot listen: $e")
                 return null
             }
         val converter =
@@ -286,7 +285,7 @@ internal class PhoneCastRelay(
         choose(session)
         session.copied?.let {
             if (it !== format && !sameStream(it, format)) {
-                DebugLog.add("relay: the station's format changed")
+                relayLog("the station's format changed")
                 end(RelayEnd.Why.FormatChanged)
                 return
             }

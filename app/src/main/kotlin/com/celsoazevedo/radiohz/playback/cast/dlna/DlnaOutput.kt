@@ -7,6 +7,7 @@ import com.celsoazevedo.radiohz.playback.cast.CastMedia
 import com.celsoazevedo.radiohz.playback.cast.CastOutput
 import com.celsoazevedo.radiohz.playback.cast.CastState
 import com.celsoazevedo.radiohz.playback.cast.dlnaLog
+import com.celsoazevedo.radiohz.playback.cast.forLog
 import java.io.IOException
 import java.net.SocketAddress
 import kotlinx.coroutines.CoroutineScope
@@ -70,7 +71,7 @@ internal class DlnaOutput(
         val place = discovery.found.value[device.id] ?: return
         if (state.value.device?.id == device.id) return
         casting?.client?.leave()
-        dlnaLog("chosen ${device.name}")
+        dlnaLog("chosen ${device.forLog()}")
         val next = Casting(place)
         casting = next
         mutableState.value = CastState(device = device, address = place.address)

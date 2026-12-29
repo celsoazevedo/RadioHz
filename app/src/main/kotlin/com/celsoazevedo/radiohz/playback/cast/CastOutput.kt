@@ -41,6 +41,9 @@ private const val LONGEST_DEVICE_TEXT = 60
 /** So many devices of one kind are listed at most: anyone can announce any number of them. */
 internal const val MOST_CAST_DEVICES = 64
 
+/** The content type a Cast device is given for an HLS stream. */
+internal const val HLS_CONTENT_TYPE = "application/x-mpegURL"
+
 /** What a Cast device is asked to play: a live stream, which it fetches itself. */
 data class CastMedia(
     val url: String,
@@ -51,7 +54,14 @@ data class CastMedia(
     val hlsSegments: HlsSegments? = null,
     /** The line under the title, where the device shows one. */
     val subtitle: String? = null,
-)
+) {
+    /**
+     * Whether a Chromecast must be told that this is audio, with a music track's details: Google's
+     * player takes HLS for video, and shows a black picture without the station's name and logo.
+     */
+    val audioToldApart: Boolean
+        get() = contentType == HLS_CONTENT_TYPE
+}
 
 /** The containers of HLS segments a Cast device is told of. */
 enum class HlsSegments {
@@ -204,7 +214,7 @@ internal fun castContentType(stream: StreamAddress, codec: String): String {
     val listed = codec.uppercase()
     val path = stream.url.encodedPath.lowercase()
     return when {
-        stream.hls -> "application/x-mpegURL"
+        stream.hls -> HLS_CONTENT_TYPE
         listed.startsWith("AAC") || path.endsWith(".aac") -> "audio/aac"
         listed in setOf("OGG", "VORBIS", "OPUS") -> "audio/ogg"
         path.endsWith(".ogg") || path.endsWith(".opus") -> "audio/ogg"

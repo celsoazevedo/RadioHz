@@ -598,6 +598,25 @@ class PlaybackServiceTest {
         assertTrue("Out of the foreground while shown", shadow.isForegroundAttached())
     }
 
+    /**
+     * The page of an alarm that rang closes, a task of its own, once the alarm has stopped or been
+     * snoozed and its station is paused: Android tells the service as when the app is swiped away,
+     * but the station stays in the player.
+     */
+    @Test
+    fun theRingingPageClosingLeavesThePausedStation() {
+        for (action in listOf(ACTION_SHOW_RINGING, ACTION_KEEP_LISTENING)) {
+            pausedInTheForeground()
+
+            service.get().onTaskRemoved(Intent(action))
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertFalse(shadowOf(service.get()).isStoppedBySelf)
+            assertEquals(PlayerStatus.Paused, player.state.value.status)
+            assertNotNull(player.state.value.item)
+        }
+    }
+
     /** Swiped away in the error state: the service stops. */
     @Test
     fun swipedAwayInTheErrorStateStops() {

@@ -155,7 +155,7 @@ class AlarmFlowTest {
 
     /**
      * Stop on the page over the lock screen takes more than a touch: one tap leaves the alarm
-     * ringing, and a slide to its end stops it and its station.
+     * ringing, and a slide to its end stops it and its station, which stays in the player.
      */
     @Test
     fun aSlideOfStopEndsTheAlarmAndItsStation() {
@@ -172,7 +172,10 @@ class AlarmFlowTest {
         }
 
         waitForQuiet()
-        assertFalse(app.status() == PlayerStatus.Playing)
+        // The page's task is gone a moment later, which Android tells the player's service.
+        app.holdsFor("the station paused in the player", seconds = 5) {
+            app.status() == PlayerStatus.Paused && app.player.state.value.item != null
+        }
         app.waitFor("the alarm to be off") { !alarm(id).on }
     }
 

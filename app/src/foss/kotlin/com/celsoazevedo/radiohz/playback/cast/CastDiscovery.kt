@@ -94,17 +94,23 @@ internal class CastDiscovery(private val context: Context) {
         }
 
         override fun onServiceFound(service: NsdServiceInfo) = onMain {
-            castLog("service ${service.serviceName} found")
+            // Not its name, which holds the device's ID.
+            castLog("a service found")
             if (ended) return@onMain
             if (Build.VERSION.SDK_INT >= 34) watch(service) else reader.read(service)
         }
 
         override fun onServiceLost(service: NsdServiceInfo) = onMain {
-            castLog("service ${service.serviceName} gone")
             if (Build.VERSION.SDK_INT >= 34) {
                 watches.remove(service.serviceName)?.let(::unwatch)
             }
-            mutableFound.update { it - service.serviceName }
+            lose(service.serviceName)
+        }
+
+        private fun lose(name: String) {
+            val gone = found.value[name] ?: return
+            castLog("gone ${gone.device.forLog()}")
+            mutableFound.update { it - name }
         }
 
         override fun onDiscoveryStopped(serviceType: String) = Unit
@@ -124,14 +130,14 @@ internal class CastDiscovery(private val context: Context) {
             val callback =
                 object : NsdManager.ServiceInfoCallback {
                     override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {
-                        castLog("service $name could not be read: code $errorCode")
+                        castLog("a service could not be read: code $errorCode")
                         watches.remove(name)
                     }
 
                     override fun onServiceUpdated(info: NsdServiceInfo) =
                         add(name, info, info.hostAddresses)
 
-                    override fun onServiceLost() = mutableFound.update { it - name }
+                    override fun onServiceLost() = lose(name)
 
                     override fun onServiceInfoCallbackUnregistered() = Unit
                 }
@@ -145,7 +151,7 @@ internal class CastDiscovery(private val context: Context) {
                 addresses.firstOrNull { it is Inet4Address } ?: addresses.firstOrNull() ?: return
             if (name !in found.value && found.value.size >= MOST_CAST_DEVICES) return
             val device = castDeviceOf(name, info.attributes)
-            castLog("found ${device.forLog()} at ${address.hostAddress}:${info.port}")
+            castLog("found ${device.forLog()}")
             mutableFound.update { it + (name to CastEndpoint(device, address, info.port)) }
         }
     }

@@ -620,7 +620,7 @@ internal class Alarms(
         if (service === ended) service = null
     }
 
-    fun notification() = notifications.ringing(ringing.value)
+    fun notification(silent: Boolean = false) = notifications.ringing(ringing.value, silent)
 
     /**
      * The user swiped the notification away, as Android 14 and later let them: it comes back while

@@ -6,6 +6,7 @@ import com.celsoazevedo.radiohz.playback.cast.CastFailure
 import com.celsoazevedo.radiohz.playback.cast.CastLink
 import com.celsoazevedo.radiohz.playback.cast.CastPlayback
 import com.celsoazevedo.radiohz.playback.cast.CastState
+import com.celsoazevedo.radiohz.playback.cast.forLog
 import com.celsoazevedo.radiohz.testing.DebugLogLines
 import java.net.InetAddress
 import java.util.concurrent.Executors
@@ -89,6 +90,11 @@ class DlnaOutputTest {
         answers = listOf(searchAnswer("http://127.0.0.1:1/nothing"), "rubbish")
         val devices = found()
         assertEquals(listOf("Speaker", "Television"), devices.map { it.name })
+        // By name and model, and not where they are.
+        assertEquals(
+            devices.map { "DLNA: found ${it.forLog()}" },
+            log.lines("DLNA: found ").sorted(),
+        )
         untilTrue { group.questions.size >= 6 }
         assertEquals(1, television.requests.size)
         assertEquals(2, group.questions.map { it.substringAfter("ST: ") }.toSet().size)

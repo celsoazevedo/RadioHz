@@ -122,13 +122,12 @@ internal class DlnaDiscovery(
                 try {
                     turn.withPermit { client.renderer(location, address, timing.description) }
                 } catch (e: IOException) {
-                    dlnaLog("$location could not be read: $e")
+                    dlnaLog("a device could not be read: $e")
                     // An answer after this one may try again.
                     read.computeIfPresent(location) { _, times -> times - READING + 1 }
                     return
                 }
-            val device = renderer.device
-            dlnaLog("found ${device.forLog()} at $location")
+            dlnaLog("found ${renderer.device.forLog()}")
             mutableFound.update { it.with(RendererPlace(renderer, location, address)) }
         }
     }

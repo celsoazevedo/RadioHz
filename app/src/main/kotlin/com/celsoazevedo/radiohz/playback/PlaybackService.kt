@@ -195,8 +195,13 @@ class PlaybackService : MediaSessionService() {
      * stops, and playback and any recording stop with it. Media3's own stops unless the player
      * plays at that moment. An alarm that rings goes on, also with the phone's alarm sound while
      * its station has failed.
+     *
+     * Android tells the same of the ringing alarm's page, a task of its own that closes as the
+     * alarm ends. The app was not swiped away then: what is loaded stays, as however else the alarm
+     * ends.
      */
     override fun onTaskRemoved(rootIntent: Intent?) {
+        if (rootIntent?.action in RINGING_PAGE_ACTIONS) return
         if (!playback.radioPlayer.wantsToPlay.value && playback.alarms.ringing.value == null) stop()
     }
 
@@ -208,6 +213,9 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 }
+
+/** What opens the ringing alarm's page, and so is the action of its task. */
+private val RINGING_PAGE_ACTIONS = setOf(ACTION_SHOW_RINGING, ACTION_KEEP_LISTENING)
 
 /** The notification of [PlaybackService.answerForegroundStart], apart from Media3's own. */
 internal const val ANSWER_NOTIFICATION_ID = 2001

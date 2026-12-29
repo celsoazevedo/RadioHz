@@ -89,7 +89,7 @@ internal class OwnCastOutput(
         val endpoint = found.value.values.find { it.device.id == device.id } ?: return
         if (state.value.device?.id == device.id) return
         leaveQuietly()
-        castLog("chosen ${device.name}")
+        castLog("chosen ${device.forLog()}")
         val next = Chosen(endpoint)
         chosen = next
         mutableState.value = CastState(device = device, address = endpoint.address)

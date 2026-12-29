@@ -78,6 +78,8 @@ class ServiceReaderTest {
         reader.stop()
         answer("d")
         assertEquals("What waited for a turn is forgotten", emptySet<String>(), managers[1].keys)
+        // Not which: a service is named after its device's ID.
+        assertEquals(listOf("cast: a service could not be read: code 0"), log.lines())
     }
 
     @Test

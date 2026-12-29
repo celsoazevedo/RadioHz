@@ -169,7 +169,7 @@ A device without the page for one opens the app's own page in Android's settings
 The same three choices everywhere, the notification included:
 
 - **Snooze** stops the sound, and the alarm rings again after its snooze. Not offered once it has been snoozed as often as Snooze limit allows, for Try it, nor for an alarm given a new time, turned off or deleted as it rings: its snooze would show nowhere, and could not be turned off.
-- **Stop** ends the alarm and the station with it.
+- **Stop** ends the alarm and the station with it. Wherever it is pressed, and when the alarm ends by its own length or as alarms are switched off, the station stays in the player, paused, in place of what was there before the alarm.
 - **Keep listening** ends the alarm and leaves the station playing as usual, at the media volume. Offered while the station plays: not before its first sound, since a station that then failed would leave no sound at all, nor while the device's alarm sound plays. Pressed as the station fails, it does nothing, and the alarm rings on. It then opens Now playing, which shows that the station plays on, however low that volume is. A locked device asks to be unlocked first; if it is not, the station plays on under the lock screen, and Now playing is there at the next unlock. From the notification on the lock screen, Android asks first, and the alarm rings until the device is unlocked; if the station has failed by then, it rings on, and its page opens.
 
 ### Over the lock screen

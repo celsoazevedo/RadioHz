@@ -26,13 +26,20 @@ import java.util.Date
 internal class AlarmNotifications(private val context: Context) {
     private val manager = NotificationManagerCompat.from(context)
 
-    /** The notification of the alarm [ringing], or of one about to, for null. */
-    fun ringing(ringing: RingingAlarm?): Notification {
+    /**
+     * The notification of the alarm [ringing], or of one about to, for null. A [silent] one never
+     * drops down over what is on screen.
+     */
+    fun ringing(ringing: RingingAlarm?, silent: Boolean): Notification {
         val alarm = ringing?.alarm
         val show = activity(ACTION_SHOW_RINGING)
         val title =
-            if (alarm == null) context.getString(R.string.playback_alarm)
-            else titled(R.string.playback_alarm_at, todayAt(alarm.hour, alarm.minute))
+            when {
+                alarm == null -> context.getString(R.string.playback_alarm)
+                // It rings now, not at the alarm's own time.
+                ringing.trial -> context.getString(R.string.alarms_trial)
+                else -> titled(R.string.playback_alarm_at, todayAt(alarm.hour, alarm.minute))
+            }
         return builder()
             .setContentTitle(title)
             .setContentText(
@@ -47,6 +54,7 @@ internal class AlarmNotifications(private val context: Context) {
             .setOngoing(true)
             .setDeleteIntent(broadcast(ACTION_NOTIFICATION_GONE))
             .setOnlyAlertOnce(true)
+            .setSilent(silent)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .apply {
                 if (ringing?.canSnooze == true) {

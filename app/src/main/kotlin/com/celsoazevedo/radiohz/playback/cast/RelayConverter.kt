@@ -3,7 +3,6 @@ package com.celsoazevedo.radiohz.playback.cast
 import androidx.annotation.OptIn
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
-import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.playback.recording.Conversion
 import com.celsoazevedo.radiohz.playback.recording.Converter
@@ -113,7 +112,7 @@ internal class RelayConverter(
             }
         } catch (e: Exception) {
             // A codec that failed or stalled, or a frame it refused.
-            DebugLog.add("relay: conversion failed: $e")
+            relayLog("conversion failed: $e")
             writer?.release()
             writer = null
             if (++failures == MAX_FAILURES || stream.header != null) onFailed()
@@ -135,7 +134,7 @@ internal class RelayConverter(
                 pendingUs += writer.durationUs - before
             } catch (e: Exception) {
                 // What it held is lost; what was written before goes out.
-                DebugLog.add("relay: converting the rest failed: $e")
+                relayLog("converting the rest failed: $e")
                 converted.reset()
             }
         }

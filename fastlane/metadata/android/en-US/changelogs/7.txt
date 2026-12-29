@@ -1,0 +1,4 @@
+- A Chromecast shows the name and logo of stations whose stream is HLS. Before, the screen stayed black.
+- Fixes for alarms: on Android 10 the notification no longer covers a ringing alarm's page, and "Stop" on that page leaves the station paused.
+- Importing a backup keeps each listening session's number of songs.
+- The debug log's lines about casting leave numeric addresses out.
