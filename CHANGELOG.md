@@ -2,7 +2,7 @@
 
 The changes in each version of RadioHz, newest first. Each version has a heading with its version name, its version code and its release date, which reads "Unreleased" until the version is published. Under it, the changes are grouped as Added, Changed, Fixed and Removed, leaving out a group with nothing in it.
 
-## 0.5.1 (version code 7) - Unreleased
+## 0.5.1 (version code 7) - 2026-12-29
 
 ### Fixed
 
