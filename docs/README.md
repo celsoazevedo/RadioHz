@@ -45,4 +45,4 @@ One document per area. Each gives what the screen shows, every action, its state
 | [quality.md](quality.md) | Accessibility, security and performance checklists |
 | [testing.md](testing.md) | Kinds of test, what "covering everything" means, what each change needs |
 | [text.md](text.md) | Writing style, spelling, the hyphen rule, translation rules, glossary |
-| [release.md](release.md) | Versions, build types, signing, what a release carries, channels, changelog and store listing, Google Play, F-Droid, before the first release |
+| [release.md](release.md) | Versions, build types, the signing certificate, publishing a release, what a release carries, channels, changelog and store listing, F-Droid, before the first release |

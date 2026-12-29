@@ -386,7 +386,7 @@ Then four groups: Source code, Report a problem, Privacy policy and Licence; und
 |---|---|
 | Source code (`ic_code`) | github.com/celsoazevedo/RadioHz, opened in the browser |
 | Report a problem (`ic_bug_report`) | "Via GitHub issues". Opens the project's issue tracker in the browser (github.com/celsoazevedo/RadioHz/issues) |
-| Privacy policy (`ic_shield`) | "What leaves the device and what is stored on it". Opens the repository's `PRIVACY.md` in the browser (github.com/celsoazevedo/RadioHz/blob/main/PRIVACY.md), the address given to Google Play too ([release.md](../release.md#google-play)) |
+| Privacy policy (`ic_shield`) | "What leaves the device and what is stored on it". Opens the repository's `PRIVACY.md` in the browser (github.com/celsoazevedo/RadioHz/blob/main/PRIVACY.md) |
 | Licence (`ic_description`) | MIT. Opens the licence's text in the app ([A licence's text](#about--a-licences-text)) |
 | Debug log (`ic_notes`, under "Debug") | A switch, off by default, with "Records what the app does, on this device only. Turning it off deletes it." under it ([The debug log](#the-debug-log)) |
 | Export debug log (`ic_file_export`, under "Debug"), only while Debug log is on | Opens the system file picker to save the log as a plain-text file, suggesting `RadioHz-log-YYYY-MM-DD.txt`, the day's date; the snackbar then says "Debug log saved", or "Could not save the debug log. Please try again.", and a file the picker made for it is deleted. On a device with no file picker it says "This device has no app for choosing files" |

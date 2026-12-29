@@ -492,10 +492,7 @@ class HelpAndAboutScreenTest {
         assertEquals("https://dir.xiph.org/", openedPage())
     }
 
-    /**
-     * Privacy policy opens PRIVACY.md, the policy the repository holds, on its website, the address
-     * given to Google Play too (docs/release.md, Google Play).
-     */
+    /** Privacy policy opens PRIVACY.md, the policy the repository holds, on its website. */
     @Test
     fun thePrivacyPolicyOpensTheRepositorysPolicyInTheBrowser() {
         compose.showSettingsPage(graph, Destination.About, navigator)

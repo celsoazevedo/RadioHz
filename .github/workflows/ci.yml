@@ -79,7 +79,7 @@ jobs:
           retention-days: 7
 
   # The release build runs R8, so a problem R8 finds while building shows before a release. A
-  # missing keep rule shows only when the app runs: docs/release.md, Before the first release.
+  # missing keep rule shows only when the app runs: docs/release.md, Publishing a release.
   release:
     runs-on: macos-latest
     timeout-minutes: 100

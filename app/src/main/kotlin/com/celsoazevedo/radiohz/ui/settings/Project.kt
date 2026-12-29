@@ -5,10 +5,7 @@ import android.net.Uri
 /** The project's repository: About's Source code. */
 internal const val SOURCE_CODE_ADDRESS = "https://github.com/celsoazevedo/RadioHz"
 
-/**
- * The app's privacy policy, the repository's PRIVACY.md on its website: About's Privacy policy, and
- * the address given to Google Play (docs/release.md, Google Play).
- */
+/** The app's privacy policy, the repository's PRIVACY.md on its website: About's Privacy policy. */
 internal const val PRIVACY_POLICY_ADDRESS = "$SOURCE_CODE_ADDRESS/blob/main/PRIVACY.md"
 
 /**
