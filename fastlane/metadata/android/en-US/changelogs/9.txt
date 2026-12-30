@@ -1,0 +1,5 @@
+- 19 more languages, Korean, Vietnamese, Greek, Czech and Swedish among them.
+- A logo that is not square is shown whole, with a margin in its own color, where its sides would be cut off.
+- Logos are downloaded again after 7 days, so that a station's new logo shows.
+- When a station cannot be played, the app gets its latest details from Radio Browser and tries once more by itself if its address has changed.
+- The app asks Radio Browser less often.

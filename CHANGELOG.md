@@ -2,6 +2,19 @@
 
 The changes in each version of RadioHz, newest first. Each version has a heading with its version name, its version code and its release date, which reads "Unreleased" until the version is published. Under it, the changes are grouped as Added, Changed, Fixed and Removed, leaving out a group with nothing in it.
 
+## 0.7.0 (version code 9) - 2026-12-30
+
+### Added
+
+- 19 more languages: Bengali, Bulgarian, Catalan, Croatian, Czech, Danish, Filipino, Finnish, Greek, Hungarian, Korean, Norwegian, Romanian, Serbian, Slovak, Swedish, Thai, Urdu and Vietnamese.
+
+### Changed
+
+- A logo that is not square is shown whole, with a margin in its own colour, where its sides would be cut off.
+- Logos are downloaded again after 7 days, so that a station's new logo shows. "Clear cache" has the logos of favourites downloaded again too.
+- When a station cannot be played, the app gets its latest details from Radio Browser and tries once more by itself if its address has changed.
+- The app asks Radio Browser less often: favourites are checked at most once in 7 days, and the lists of languages and countries are kept for 7 days.
+
 ## 0.6.0 (version code 8) - 2026-12-30
 
 ### Added
