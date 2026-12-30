@@ -28,10 +28,10 @@ import org.robolectric.Shadows.shadowOf
 /**
  * docs/playback.md, the player interface: the player reports sound starting and stopping, sound
  * heard and songs to History, in order, each write with the session the one before returned; and
- * docs/data.md, play reports: one report when the user starts a station and a new session begins,
- * and none again for that station within the continuation window; docs/data.md, history: a title
- * becomes a track only once it has stayed 60 seconds of the stream's sound, with the time its sound
- * played. The other history rules are History's, here the shared fake's.
+ * docs/data.md, play reports: one play reported for each listen the user starts, as it passes the
+ * 30 seconds that keep its session, with History on or off; docs/data.md, history: a title becomes
+ * a track only once it has stayed 60 seconds of the stream's sound, with the time its sound played.
+ * The other history rules are History's, here the shared fake's.
  *
  * The stream plays as the clock's elapsed time moves, from [streamStartMs]: a title reported with
  * the song alone came into the stream where it plays then.
@@ -52,7 +52,7 @@ class ListeningHistoryTest {
     private val song = Song("Miles Davis - So What", "Miles Davis", "So What")
 
     @Test
-    fun soundStartingBeginsASessionAndSendsOnePlayReport() = runTest {
+    fun soundStartingBeginsASessionAndAfter30SecondsReportsOnePlay() = runTest {
         val listening = listening()
 
         listening.soundStarted(station, byUser = true)
@@ -61,7 +61,17 @@ class ListeningHistoryTest {
         val session = history.sessions().asSnapshot().single()
         assertEquals(SampleData.NOW, session.startedAt)
         assertNull(session.endedAt)
+        pass(29_999)
+        assertEquals(emptyList<String>(), stations.reportedPlays)
+        pass(1)
         assertEquals(listOf(station), stations.reportedPlays)
+
+        repeat(3) {
+            pass(DAY * 1000)
+            listening.heard()
+        }
+        runCurrent()
+        assertEquals("One listen, however long", listOf(station), stations.reportedPlays)
     }
 
     @Test
@@ -80,8 +90,8 @@ class ListeningHistoryTest {
     }
 
     /**
-     * docs/data.md, history: with History off nothing is written, while play reports still go by
-     * their rule, none again within 5 minutes of the sound stopping on the station.
+     * docs/data.md, history: with History off nothing is written, while plays are reported by the
+     * same rule: none again within 5 minutes of the sound stopping on the station, one later.
      */
     @Test
     fun historyOffSavesNothingAndPlayReportsKeepTheirRule() = runTest {
@@ -97,9 +107,11 @@ class ListeningHistoryTest {
         listening.soundStarted(station, byUser = true)
         clock.advanceTime(MINUTE)
         listening.soundStopped()
+        runCurrent()
+        assertEquals(listOf(station), stations.reportedPlays)
         clock.advanceTime(6 * MINUTE)
         listening.soundStarted(station, byUser = true)
-        runCurrent()
+        pass(30_000)
 
         assertEquals(emptyList<Any>(), history.sessions().asSnapshot())
         assertEquals(emptyList<Any>(), history.tracks(null).asSnapshot())
@@ -140,19 +152,19 @@ class ListeningHistoryTest {
 
     /** Play reports: none when the player started sound itself, after a reconnect or a call. */
     @Test
-    fun soundThePlayerStartedSendsNoPlayReport() = runTest {
+    fun soundThePlayerStartedReportsNoPlay() = runTest {
         val listening = listening()
 
         listening.soundStarted(station, byUser = false)
-        runCurrent()
+        pass(MINUTE)
 
         assertEquals(1, history.sessions().asSnapshot().size)
         assertEquals(emptyList<String>(), stations.reportedPlays)
     }
 
-    /** Play reports: resuming within the 5-minute window continues the session and sends none. */
+    /** Play reports: resuming within 5 minutes continues the session, which is one listen. */
     @Test
-    fun resumingWithinFiveMinutesSendsNoPlayReport() = runTest {
+    fun resumingWithinFiveMinutesReportsNoSecondPlay() = runTest {
         val listening = listening()
         listening.soundStarted(station, byUser = true)
         clock.advanceTime(MINUTE)
@@ -160,14 +172,14 @@ class ListeningHistoryTest {
         clock.advanceTime(4 * MINUTE)
 
         listening.soundStarted(station, byUser = true)
-        runCurrent()
+        pass(MINUTE)
 
         assertEquals(1, history.sessions().asSnapshot().size)
         assertEquals(listOf(station), stations.reportedPlays)
     }
 
     @Test
-    fun resumingLaterSendsAnotherPlayReport() = runTest {
+    fun resumingLaterReportsAnotherPlay() = runTest {
         val listening = listening()
         listening.soundStarted(station, byUser = true)
         clock.advanceTime(MINUTE)
@@ -175,52 +187,150 @@ class ListeningHistoryTest {
         clock.advanceTime(6 * MINUTE)
 
         listening.soundStarted(station, byUser = true)
-        runCurrent()
+        pass(MINUTE)
 
         assertEquals(2, history.sessions().asSnapshot().size)
         assertEquals(listOf(station, station), stations.reportedPlays)
     }
 
     /**
-     * Play reports: none again for the same station within the 5-minute window, although the
-     * session before was under 30 seconds and so dropped, and resuming begins a new one.
+     * Play reports: a listen under 30 seconds, whose session is dropped, is not reported, and
+     * resuming, however soon, begins another, which is reported once it has lasted 30 seconds of
+     * its own. The same with History off, where no session says so.
      */
     @Test
-    fun resumingAShortSessionWithinFiveMinutesSendsNoPlayReport() = runTest {
+    fun aShortListenIsNotReportedAndTheNextIsCountedByItself() = runTest {
+        for (historyOn in listOf(true, false)) {
+            saving.value = historyOn
+            val listening = listening()
+            val before = stations.reportedPlays.size
+            listening.soundStarted(station, byUser = true)
+            pass(29_999)
+            listening.soundStopped()
+            pass(MINUTE)
+
+            listening.soundStarted(station, byUser = true)
+            pass(29_999)
+            assertEquals("$historyOn", before, stations.reportedPlays.size)
+
+            pass(1)
+            assertEquals("$historyOn", before + 1, stations.reportedPlays.size)
+            listening.soundStopped()
+            pass(10 * MINUTE)
+        }
+    }
+
+    /**
+     * Play reports: a listen the user started that a dropped connection cuts short of 30 seconds is
+     * still the user's when the player brings the sound back.
+     */
+    @Test
+    fun aListenAReconnectBrokeInItsFirstSecondsIsReportedOnce() = runTest {
         val listening = listening()
         listening.soundStarted(station, byUser = true)
-        clock.advanceTime(10_000)
+        pass(20_000)
         listening.soundStopped()
-        clock.advanceTime(5 * MINUTE)
+        pass(2_000)
 
-        listening.soundStarted(station, byUser = true)
-        runCurrent()
+        listening.soundStarted(station, byUser = false)
+        pass(29_999)
+        assertEquals(emptyList<String>(), stations.reportedPlays)
+        pass(1)
+        listening.soundStopped()
+        listening.soundStarted(station, byUser = false)
+        pass(MINUTE)
 
-        assertEquals(SampleData.NOW.plusMillis(10_000 + 5 * MINUTE), onlySession().startedAt)
         assertEquals(listOf(station), stations.reportedPlays)
     }
 
+    /**
+     * Play reports: History switched off, or on, in a listen's first 30 seconds changes neither
+     * when its play is reported nor that it is once, whatever sessions History makes of it.
+     */
     @Test
-    fun resumingAShortSessionLaterSendsAnotherPlayReport() = runTest {
+    fun switchingHistoryInTheFirstSecondsReportsTheListenOnce() = runTest {
+        for (historyOn in listOf(true, false)) {
+            saving.value = historyOn
+            val listening = listening()
+            val before = stations.reportedPlays.size
+            listening.soundStarted(station, byUser = true)
+            pass(10_000)
+            saving.value = !historyOn
+            pass(19_999)
+            assertEquals("$historyOn", before, stations.reportedPlays.size)
+
+            pass(1)
+            assertEquals("$historyOn", before + 1, stations.reportedPlays.size)
+            pass(MINUTE)
+            listening.heard()
+            pass(MINUTE)
+            assertEquals("$historyOn", before + 1, stations.reportedPlays.size)
+            listening.soundStopped()
+            pass(10 * MINUTE)
+        }
+    }
+
+    /** Play reports: a station left within 30 seconds is not reported, only the one heard on. */
+    @Test
+    fun onlyTheStationHeardLongEnoughIsReported() = runTest {
+        val other = SampleData.meadowTalk.id
+        stations.put(SampleData.meadowTalk)
         val listening = listening()
         listening.soundStarted(station, byUser = true)
-        clock.advanceTime(10_000)
+        pass(20_000)
         listening.soundStopped()
-        clock.advanceTime(5 * MINUTE + 1)
 
+        listening.soundStarted(other, byUser = true)
+        pass(MINUTE)
+
+        assertEquals(listOf(other), stations.reportedPlays)
+    }
+
+    /** Play reports: with the timer late, as while the phone slept, sound stopping reports. */
+    @Test
+    fun aListenLongEnoughIsReportedAsItsSoundStops() = runTest {
+        val listening = listening()
         listening.soundStarted(station, byUser = true)
         runCurrent()
+        clock.sleep(30_000)
 
-        assertEquals(SampleData.NOW.plusMillis(10_001 + 5 * MINUTE), onlySession().startedAt)
+        listening.soundStopped()
+        runCurrent()
+
+        assertEquals(listOf(station), stations.reportedPlays)
+    }
+
+    /**
+     * Play reports: the 30 seconds are those History keeps the session by, on the same clock: set
+     * back a little, both wait for it; set back past the start, both keep the listen.
+     */
+    @Test
+    fun theClockSetBackHoldsAReportAsItHoldsTheSession() = runTest {
+        val listening = listening()
+        listening.soundStarted(station, byUser = true)
+        pass(10_000)
+        clock.setBack(5_000)
+        pass(20_000)
+        assertEquals(emptyList<String>(), stations.reportedPlays)
+        pass(5_000)
+        assertEquals(listOf(station), stations.reportedPlays)
+        listening.soundStopped()
+        pass(10 * MINUTE)
+
+        listening.soundStarted(station, byUser = true)
+        pass(10_000)
+        clock.setBack(60 * MINUTE)
+        pass(20_000)
+
         assertEquals(listOf(station, station), stations.reportedPlays)
     }
 
     /**
      * Play reports: a stop recorded ahead of the clock, as before the clock was set back, is not
-     * within the window, so starting the station again sends a report.
+     * within the window, so starting the station again is another listen.
      */
     @Test
-    fun aStopAheadOfTheClockHoldsBackNoPlayReport() = runTest {
+    fun aStopAheadOfTheClockContinuesNoListen() = runTest {
         val listening = listening()
         clock.advanceTime(DAY * 1000)
         listening.soundStarted(station, byUser = true)
@@ -229,7 +339,7 @@ class ListeningHistoryTest {
         clock.advanceTime(-DAY * 1000)
 
         listening.soundStarted(station, byUser = true)
-        runCurrent()
+        pass(MINUTE)
 
         assertEquals(2, history.sessions().asSnapshot().size)
         assertEquals(listOf(station, station), stations.reportedPlays)
@@ -237,10 +347,10 @@ class ListeningHistoryTest {
 
     /**
      * Play reports: after the process ends, returning to the station within the window continues
-     * its session, and a session continued is not a new one, so it sends none.
+     * its session, and a session continued is not a new listen, so it is not reported again.
      */
     @Test
-    fun aSessionContinuedAfterARestartSendsNoPlayReport() = runTest {
+    fun aSessionContinuedAfterARestartReportsNoPlay() = runTest {
         listening().apply {
             soundStarted(station, byUser = true)
             clock.advanceTime(MINUTE)
@@ -250,33 +360,18 @@ class ListeningHistoryTest {
         clock.advanceTime(2 * MINUTE)
 
         listening().soundStarted(station, byUser = true)
-        runCurrent()
+        pass(MINUTE)
 
         assertEquals(1, history.sessions().asSnapshot().size)
         assertEquals(listOf(station), stations.reportedPlays)
     }
 
-    /** Play reports: none again within the window after Clear listening history while paused. */
+    /**
+     * Play reports: with History on, a listen is what it makes one session of. Its sessions deleted
+     * while paused, or replaced by an import, resuming starts a new one, which is reported.
+     */
     @Test
-    fun resumingAfterClearingHistoryWhilePausedSendsNoPlayReport() = runTest {
-        val listening = listening()
-        listening.soundStarted(station, byUser = true)
-        clock.advanceTime(MINUTE)
-        listening.soundStopped()
-        runCurrent()
-        history.clearSessions()
-        clock.advanceTime(MINUTE)
-
-        listening.soundStarted(station, byUser = true)
-        runCurrent()
-
-        assertEquals(SampleData.NOW.plusMillis(2 * MINUTE), onlySession().startedAt)
-        assertEquals(listOf(station), stations.reportedPlays)
-    }
-
-    /** Play reports: none again within the window after an import replaced the history. */
-    @Test
-    fun resumingAfterAnImportSendsNoPlayReport() = runTest {
+    fun resumingAfterTheSessionWentReportsTheNewOne() = runTest {
         val listening = listening()
         listening.soundStarted(station, byUser = true)
         clock.advanceTime(MINUTE)
@@ -290,10 +385,10 @@ class ListeningHistoryTest {
         clock.advanceTime(MINUTE)
 
         listening.soundStarted(station, byUser = true)
-        runCurrent()
+        pass(MINUTE)
 
         assertEquals(2, history.sessions().asSnapshot().size)
-        assertEquals(listOf(station), stations.reportedPlays)
+        assertEquals(listOf(station, station), stations.reportedPlays)
     }
 
     /** History: a title that stays 60 seconds of sound becomes a track, with the time it played. */

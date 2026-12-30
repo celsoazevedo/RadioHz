@@ -52,7 +52,16 @@ class StationEditsTest {
     private val api = server.api(database, time)
     private var inUse: String? = null
     private val lists = StationLists(database, api, gate, { time.now }) { inUse }
-    private val stations = RoomStationRepository(database, api, lists, gate, scope, flowOf(true))
+    private val stations =
+        RoomStationRepository(
+            database,
+            api,
+            lists,
+            gate,
+            playReports(database, api, gate, time),
+            scope,
+            flowOf(true),
+        )
     private val favourites = RoomFavouriteRepository(database, api) { time.now }
     private val history = RoomHistoryRepository(database, scope) { inUse }
     private val recordings = RoomRecordingIndex(database)

@@ -49,6 +49,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.selects.select
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -111,6 +112,18 @@ fun <T> withinProcessorTime(seconds: Double, block: () -> T): T {
 /** The app's refresh gate over [database], as a process builds it, on the test's [time]. */
 internal fun refreshGate(database: RadioHzDatabase, time: TestTime) =
     RefreshGate(RoomIcecastRepository.keptBackOffs(database.referenceDao())) { time.now }
+
+/**
+ * The play reports over [database], as [DataGraph] builds them, on [time]: switched on and online.
+ */
+internal fun playReports(
+    database: RadioHzDatabase,
+    api: RadioBrowserApi,
+    gate: RefreshGate,
+    time: TestTime,
+    on: Flow<Boolean> = flowOf(true),
+    online: () -> Boolean = { true },
+) = PlayReports(database, api, gate, on, online) { time.now }
 
 /**
  * An empty in-memory database with the app's schema. Given [work], the database runs its queries
@@ -212,6 +225,7 @@ val EVERY_SETTING_CHANGED =
         opusBitrate = 64,
         aacBitrate = 160,
         recordingLimit = RecordingLimit.SixHours,
+        playReports = false,
         icecastDirectory = true,
         icecastUpdate = IcecastUpdate.EveryMonth,
         icecastWifiOnly = true,

@@ -224,13 +224,15 @@ class SongAndHistoryTest {
         assertEquals(SongState.NotKnownYet, player.state.value.song)
     }
 
-    /** History: sound starting begins a session, with one play report; Pause ends it. */
+    /** History: sound starting begins a session, whose play is reported; Pause ends it. */
     @Test
     fun soundStartingAndStoppingAreReportedToHistory() {
         rig.server.answer("/live.aac", audio(live))
         player.playStation(station.id)
         rig.runUntilStatus(PlayerStatus.Playing)
         rig.runUntil { rig.historyWrites == listOf("start") }
+        assertEquals(emptyList<String>(), rig.stations.reportedPlays)
+        rig.passTime(30_000)
 
         player.pause()
 
@@ -365,9 +367,9 @@ class SongAndHistoryTest {
         assertEquals("My Jazz", (player.state.value.item as PlayerItem.LiveStation).station.name)
     }
 
-    /** Play reports: none on reconnects. */
+    /** Play reports: a reconnect is no play of its own, and the listen it goes on with is one. */
     @Test
-    fun aReconnectSendsNoPlayReport() {
+    fun aReconnectReportsNoPlayOfItsOwn() {
         rig.server.answer("/live.aac") { audio(repeated(fixture("lc.aac"), 2)) }
         player.playStation(station.id)
         rig.runUntilStatus(PlayerStatus.Playing)
@@ -377,6 +379,21 @@ class SongAndHistoryTest {
         rig.runUntilStatus(PlayerStatus.Playing)
 
         rig.runUntil { rig.historyWrites == listOf("start", "end", "start") }
+        rig.passTime(30_000)
+        assertEquals(listOf(station.id), rig.stations.reportedPlays)
+    }
+
+    /** Play reports: an alarm's start counts as the user's, who chose its station. */
+    @Test
+    fun aStationAnAlarmStartsIsReported() {
+        rig.server.answer("/live.aac", audio(live))
+        rig.player.ringOnAlarmStream(true)
+        player.playStation(station.id)
+        rig.runUntilStatus(PlayerStatus.Playing)
+        rig.runUntil { rig.historyWrites == listOf("start") }
+
+        rig.passTime(30_000)
+
         assertEquals(listOf(station.id), rig.stations.reportedPlays)
     }
 

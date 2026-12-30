@@ -8,7 +8,7 @@ The app contacts only the services below. Each request carries your IP address, 
 
 | Who | What they receive | When |
 |---|---|---|
-| Radio Browser (radio-browser.info) | The lists and searches you ask for (a country, language or genre, and the text you search for); the IDs of your favourites from Radio Browser, to check them; a station's ID when you open its details or it fails to play; and a play report, the ID of the station you start, which Radio Browser counts for its lists of popular stations. Nothing about stations you add yourself or play from the Icecast directory | When "Stations" is shown, for its lists, where the saved ones are out of date, and when you open other lists or search; the favourites check at most once a day, when you open the app; a play report when you start a station, or an alarm does, but not again within 5 minutes of its last sound |
+| Radio Browser (radio-browser.info) | The lists and searches you ask for (a country, language or genre, and the text you search for); the IDs of your favourites from Radio Browser, to check them; a station's ID when you open its details or it fails to play; and, unless you switch off "Send play reports" in "Settings › Sources", the IDs of its stations that you, or an alarm, played for at least 30 seconds, without the times you listened. Radio Browser counts them for its lists of popular stations. Nothing about stations you add yourself or play from the Icecast directory | When "Stations" is shown, for its lists, where the saved ones are out of date, and when you open other lists or search; the favourites check at most once a day, when you open the app; the stations played together, at most once a day, when you open the app, and at least a day after you played them |
 | The station, and any playlist host | The request for its stream | While a station plays, and for a few seconds when you add or edit a station, to try its address |
 | The logo's host | The request for the logo | When a logo is shown that is not yet stored on the device |
 | The Icecast directory (dir.xiph.org) | A request for its list of streams, with nothing about you, your searches or your stations | Only if you switch it on in "Settings › Sources" |
@@ -45,7 +45,7 @@ The app asks for no location, storage, microphone or contacts permission.
 
 ## What is stored on the device
 
-In the app's private storage: your settings, favourites, the stations you added and their logos, the names, logos and websites you gave stations, your alarms, listening history and the songs heard (unless "History" is switched off), saved station lists and logos, the Icecast directory's list while it is switched on, the list of recordings, which of the stations you recorded change their audio format or need converting, and, if the database is ever damaged, one copy of it, kept aside only until the app has read your data back from it.
+In the app's private storage: your settings, favourites, the stations you added and their logos, the names, logos and websites you gave stations, your alarms, listening history and the songs heard (unless "History" is switched off), the stations you played that Radio Browser is still to be told of (unless "Send play reports" is switched off), saved station lists and logos, the Icecast directory's list while it is switched on, the list of recordings, which of the stations you recorded change their audio format or need converting, and, if the database is ever damaged, one copy of it, kept aside only until the app has read your data back from it.
 
 If you switch on "Debug log" in "About", the app also keeps a record of what it does, such as the stations it plays, its alarms, and the names and models of the devices it finds and casts to. It stays on the device unless you save it with "Export debug log" and send it to someone, and switching it off deletes it.
 
@@ -57,10 +57,11 @@ Android's cloud backup is off. Moving to a new device with Android's device-to-d
 
 ## How long it is kept, and how to delete it
 
-- Listening history and songs heard: 3 months, or as long as you choose with "Keep history" in "Settings", or until you delete them in "History" or "Settings". Switching "History" off stops saving them and keeps what was saved, without deleting it by age, until you delete it.
+- Listening history and songs heard: 3 months, or as long as you choose with "Keep history" in "Settings", or until you delete them in "History" or "Settings". Switching "History" off stops saving them; what was saved is still deleted by age, or when you delete it.
+- The stations Radio Browser is still to be told of: until they are sent, or until you delete your listening history with "Delete history" or switch off "Send play reports". Only their IDs are kept, whether each is ready to be sent, and one time, when they were last made ready.
 - Favourites, the stations you added, the names, logos and websites you gave stations, alarms, and settings: until you remove or change them.
-- Saved station lists: deleted when not opened for 30 days; "Settings › Clear cache" deletes them at once, with the logos other than those of your favourites and of the stations you added.
-- Recordings: until you delete them, or, while "Recording" is on, until they are older than the period you choose with "Keep recordings". Backups: until you delete them.
+- Saved station lists: deleted when not opened for 30 days, search results when not opened for a day; "Settings › Clear cache" deletes them at once, with the saved logos other than those of your favourites and the images you chose from the device.
+- Recordings: until you delete them, or until they are older than the period you choose with "Keep recordings", whether "Recording" is on or off. Backups: until you delete them.
 - Which of the stations you recorded change their audio format or need converting: until you use "Delete history" with "Listening history" or "Recordings" ticked.
 - Uninstalling the app or clearing its data deletes everything in its private storage. Recordings and backups stay.
 

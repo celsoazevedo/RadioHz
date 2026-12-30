@@ -27,6 +27,15 @@ internal val CONTINUATION_WINDOW: Duration = Duration.ofMinutes(5)
 /** Sessions shorter than this are dropped. */
 internal val SHORTEST_SESSION: Duration = Duration.ofSeconds(30)
 
+/**
+ * Whether a session that started at [startedAt] and ended at [endedAt] is kept, not dropped as too
+ * short (docs/data.md, history). The one rule for a listen that counts: the play of a station is
+ * reported by it too (docs/data.md, play reports). An end before the start, as after the clock was
+ * set back, is not short.
+ */
+internal fun sessionIsKept(startedAt: Instant, endedAt: Instant): Boolean =
+    !within(startedAt, endedAt, SHORTEST_SESSION)
+
 /** Rows read from the database per page of a long list. */
 internal const val ROWS_PER_PAGE = 50
 
@@ -103,6 +112,7 @@ internal class RoomHistoryRepository(
         database.withTransaction {
             dao.deleteEndedSessions()
             database.favouriteDao().keepPlayedAtOfSessionsLeft()
+            database.clearPlayReports()
         }
         deleteSearches()
     }
@@ -185,8 +195,7 @@ internal class RoomHistoryRepository(
             when {
                 // The clock went back since it started: its last-heard time is the end it has.
                 at < session.startedAt -> dao.endSession(sessionId, session.lastHeardAt)
-                within(session.startedAt, at, SHORTEST_SESSION, false) ->
-                    dao.deleteSession(sessionId)
+                !sessionIsKept(session.startedAt, at) -> dao.deleteSession(sessionId)
                 else -> dao.endSession(sessionId, at)
             }
         }

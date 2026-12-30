@@ -31,6 +31,8 @@ import kotlinx.coroutines.flow.map
 data class SourcesState(
     /** The stations the user added, by name. */
     val stations: ListState<List<Station>> = ListState.Loading,
+    /** Whether radio-browser is told which of its stations were played. */
+    val playReports: Boolean = true,
     /** The Icecast directory's settings; null until the settings are read. */
     val icecast: IcecastChoice? = null,
     /**
@@ -68,13 +70,13 @@ sealed interface SourcesMessage {
 }
 
 /**
- * The logic of Settings › Sources: the Icecast directory's switch and its settings, each written at
- * once, and updating its list, which, once stored, takes Update away for as long as the page is
- * open, so that the directory is not asked again and again; the stations the user added, and
- * deleting one, which the screen asks about first. A station the player has loaded is not deleted,
- * and the page says why. The page is open while it is on the back stack: a rotation, a page opened
- * over it and Android ending the app in the background keep it so, as [savedState] keeps the list's
- * time as the page opened.
+ * The logic of Settings › Sources: the play reports' switch; the Icecast directory's switch and its
+ * settings, each written at once, and updating its list, which, once stored, takes Update away for
+ * as long as the page is open, so that the directory is not asked again and again; the stations the
+ * user added, and deleting one, which the screen asks about first. A station the player has loaded
+ * is not deleted, and the page says why. The page is open while it is on the back stack: a
+ * rotation, a page opened over it and Android ending the app in the background keep it so, as
+ * [savedState] keeps the list's time as the page opened.
  */
 class SourcesViewModel(
     private val ownStations: OwnStationRepository,
@@ -95,7 +97,8 @@ class SourcesViewModel(
                 retries.flatMapLatest { ownStations.stations.asListState() },
                 settings.settings
                     .map {
-                        IcecastChoice(it.icecastDirectory, it.icecastUpdate, it.icecastWifiOnly)
+                        it.playReports to
+                            IcecastChoice(it.icecastDirectory, it.icecastUpdate, it.icecastWifiOnly)
                     }
                     .distinctUntilChanged(),
                 combine(icecast.status, updating) { status, updating ->
@@ -106,8 +109,16 @@ class SourcesViewModel(
                 alarms.alarms
                     .map { all -> all.groupBy({ it.station.id }, { it.alarm }) }
                     .catch { emit(emptyMap()) },
-            ) { stations, icecast, status, message, alarms ->
-                SourcesState(stations, icecast, status, updatedSinceOpened(status), message, alarms)
+            ) { stations, (playReports, icecast), status, message, alarms ->
+                SourcesState(
+                    stations,
+                    playReports,
+                    icecast,
+                    status,
+                    updatedSinceOpened(status),
+                    message,
+                    alarms,
+                )
             }
             .stateForPage(viewModelScope, SourcesState())
 
@@ -115,6 +126,8 @@ class SourcesViewModel(
     fun retry() {
         retries.value++
     }
+
+    fun setPlayReports(on: Boolean) = write { it.copy(playReports = on) }
 
     fun setIcecast(on: Boolean) = write { it.copy(icecastDirectory = on) }
 

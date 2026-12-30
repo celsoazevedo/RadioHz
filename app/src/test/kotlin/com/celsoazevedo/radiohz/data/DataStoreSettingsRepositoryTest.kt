@@ -123,6 +123,7 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(KeepFor.ThreeMonths, settings.keepHistory)
         assertEquals(KeepFor.Forever, settings.keepRecordings)
         assertEquals(RecordingLimit.NoLimit, settings.recordingLimit)
+        assertEquals(true, settings.playReports)
         assertEquals(false, settings.icecastDirectory)
         assertEquals(IcecastUpdate.EveryTwoWeeks, settings.icecastUpdate)
         assertEquals(false, settings.icecastWifiOnly)
@@ -165,6 +166,7 @@ class DataStoreSettingsRepositoryTest {
                 opusBitrate = 160,
                 aacBitrate = 192,
                 recordingLimit = RecordingLimit.TwentyFourHours,
+                playReports = false,
                 icecastDirectory = true,
                 icecastUpdate = IcecastUpdate.EveryTwoWeeks,
                 icecastWifiOnly = false,
@@ -208,6 +210,7 @@ class DataStoreSettingsRepositoryTest {
                 "opus_bitrate" to 160,
                 "aac_bitrate" to 192,
                 "recording_limit" to "24_hours",
+                "play_reports" to false,
                 "icecast_directory" to true,
                 "icecast_update" to "every_2_weeks",
                 "icecast_wifi_only" to false,

@@ -32,11 +32,13 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.job
 import kotlinx.coroutines.joinAll
@@ -169,8 +171,20 @@ internal constructor(
             context.preferencesDataStoreFile(SETTINGS_STORE)
         }
 
+    private val playReports by lazy {
+        PlayReports(
+            database,
+            api,
+            gate,
+            on = settings.settings.map { it.playReports },
+            // Android's own answer, not [online]'s, which can be behind it.
+            isOnline = { isOnline(context) },
+            now,
+        )
+    }
+
     val stations: StationRepository by lazy {
-        RoomStationRepository(database, api, stationLists, gate, scope, online)
+        RoomStationRepository(database, api, stationLists, gate, playReports, scope, online)
     }
 
     val references: ReferenceRepository
@@ -256,6 +270,9 @@ internal constructor(
 
     private val opened = AtomicBoolean(false)
 
+    /** The favourites re-check of this process, once the app's screen was opened. */
+    @Volatile private var recheck: Job? = null
+
     init {
         // The debug log keeps its lines while its switch is on, and its file goes when it is off.
         // It goes on again first from its file, off the main thread, before the settings are read.
@@ -266,6 +283,7 @@ internal constructor(
                 DebugLog.keep(it, debugLog)
             }
         }
+        scope.launch { playReports.clearWhileOff() }
     }
 
     private val startUpWork =
@@ -323,7 +341,21 @@ internal constructor(
      * again does nothing.
      */
     fun onAppOpened() {
-        if (opened.compareAndSet(false, true)) scope.launch { favouriteRepository.recheck() }
+        if (opened.compareAndSet(false, true)) {
+            recheck = scope.launch { favouriteRepository.recheck() }
+        }
+    }
+
+    /**
+     * Called each time the app's screen comes to the front: sends the play reports if they are due
+     * (docs/data.md, play reports), without blocking. They wait for the favourites re-check, so
+     * that the two never take both of the requests allowed at once from a list the user waits for.
+     */
+    fun onAppShown() {
+        scope.launch {
+            recheck?.join()
+            playReports.sendIfDue()
+        }
     }
 
     /**

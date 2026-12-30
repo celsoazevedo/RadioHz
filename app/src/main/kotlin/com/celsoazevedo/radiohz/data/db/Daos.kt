@@ -903,6 +903,33 @@ interface AlarmDao {
     }
 }
 
+/** The plays to report (docs/data.md, play reports). */
+@Dao
+interface PlayReportDao {
+    /**
+     * In the order of the stations' IDs, which tells nothing of when each was played, a station's
+     * waiting one before its ready one.
+     */
+    @Query("SELECT * FROM play_reports ORDER BY station_id, ready")
+    suspend fun reports(): List<PlayReportEntity>
+
+    /** Leaves a report that is there already, of the same station and state, as it is. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun add(report: PlayReportEntity)
+
+    /**
+     * Makes every report that waits ready, and returns how many did. It takes the place of a ready
+     * one of the same station, were there one: a turn comes only once none is left.
+     */
+    @Query("UPDATE OR REPLACE play_reports SET ready = 1 WHERE NOT ready")
+    suspend fun makeReady(): Int
+
+    /** Deletes the station's ready report, and returns how many went: 0 when it has none. */
+    @Query("DELETE FROM play_reports WHERE station_id = :stationId AND ready")
+    suspend fun deleteReady(stationId: String): Int
+
+    @Query("DELETE FROM play_reports") suspend fun deleteAll()
+}
+
 /** The Icecast directory's list (docs/data.md, the Icecast directory). */
 @Dao
 interface IcecastDao {

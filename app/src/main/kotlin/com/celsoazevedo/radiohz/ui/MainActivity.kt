@@ -72,6 +72,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        graph.onAppShown()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         openAsAsked(intent)

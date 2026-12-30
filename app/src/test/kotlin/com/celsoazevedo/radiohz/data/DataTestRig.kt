@@ -114,7 +114,15 @@ class DataTestRig(recordStatements: Boolean = false) : TestRule {
     private val lists = StationLists(database, api, gate, { time.now }) { stationInUse }
 
     val stations: StationRepository =
-        RoomStationRepository(database, api, lists, gate, scope, online)
+        RoomStationRepository(
+            database,
+            api,
+            lists,
+            gate,
+            playReports(database, api, gate, time),
+            scope,
+            online,
+        )
     private val referenceRepository =
         RoomReferenceRepository(database, api, gate, { time.now }, scope, online)
     val references: ReferenceRepository = referenceRepository

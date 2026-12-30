@@ -134,6 +134,7 @@ internal object BackupCoverage {
             "servers" to "Found again through DNS",
             "refresh_times" to "When caches were filled, which a new device has not done",
             "refresh_failures" to "Failed updates of a cache, which a new device has not had",
+            "play_reports" to "Plays to report, which the device they were played on reports",
             "recordings" to "Recordings and their index are never in a backup",
             "station_conversions" to
                 "What the recorder learned of each station's recordings: learned again",
@@ -647,7 +648,8 @@ internal class JsonBackupRepository(
                 // DataStore cannot join the database's transaction, so the settings follow it at
                 // once. Outside the checks of the file: a failure here is not a bad file. Keep
                 // recordings is never made shorter, which would delete recordings at the next
-                // start.
+                // start, and play reports are never switched on, which would send what this phone's
+                // user chose not to.
                 val replacement = outcome.settings.toSettings(wallpaperAvailable = true)
                 settings.update {
                     replacement.copy(
@@ -657,6 +659,7 @@ internal class JsonBackupRepository(
                                 replacement.keepRecordings,
                                 compareBy { keep -> keep.months ?: Long.MAX_VALUE },
                             ),
+                        playReports = it.playReports && replacement.playReports,
                     )
                 }
             }

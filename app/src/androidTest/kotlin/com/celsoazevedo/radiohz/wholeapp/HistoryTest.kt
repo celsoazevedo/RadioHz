@@ -1,10 +1,18 @@
 package com.celsoazevedo.radiohz.wholeapp
 
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.db.PlayReportEntity
+import com.celsoazevedo.radiohz.data.db.RefreshTimeEntity
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.testing.LocalNetwork
 import com.celsoazevedo.radiohz.testing.WholeApp
+import com.celsoazevedo.radiohz.ui.MainActivity
+import java.time.Duration
+import java.time.Instant
 import java.util.concurrent.TimeUnit.SECONDS
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -40,16 +48,35 @@ class HistoryTest {
     }
 
     /**
-     * One report when the user starts the station, sent to the server discovery found, and none
-     * when it resumes within the continuation window after a session long enough to keep.
+     * A station heard for 30 seconds waits on the list. The next time the app's screen comes to the
+     * front it is made ready, and a day after that, as the screen comes to the front again, its
+     * report reaches the server discovery found, once. Resumed within 5 minutes the listen goes on,
+     * and is not listed again. The day passes by moving the time it was made ready back.
      */
     @Test
-    fun aPlayReportReachesRadioBrowserOncePerNewSession() {
+    fun aPlayReachesRadioBrowserOnceADayLater() {
         val station = app.givenStation(1)
         val report = "/json/url/${station.id}"
-        app.openApp()
+        val screen = app.openApp()
 
         app.play(station)
+
+        app.waitFor("playing") { app.status() == PlayerStatus.Playing }
+        assertEquals(emptyList<PlayReportEntity>(), listed())
+        app.waitFor("the station on the list", LISTED_SECONDS) {
+            listed() == listOf(PlayReportEntity(station.id))
+        }
+        comeBack(screen)
+        app.waitFor("the station ready") {
+            listed() == listOf(PlayReportEntity(station.id, ready = true))
+        }
+        comeBack(screen)
+        app.holdsFor("no report the same day", seconds = 3) {
+            app.radioBrowser.requestsTo(report) == 0
+        }
+
+        aDayPasses()
+        comeBack(screen)
 
         app.waitFor("the play report") { app.radioBrowser.requestsTo(report) == 1 }
         val request = app.radioBrowser.requests.single { it.url.encodedPath == report }
@@ -57,36 +84,79 @@ class HistoryTest {
         assertEquals(LocalNetwork.SERVER_NAME, request.url.host)
         assertEquals("RadioHz/test", request.headers["User-Agent"])
         assertEquals(listOf(LocalNetwork.SERVER_NAME), request.handshakeServerNames)
+        assertEquals(emptyList<PlayReportEntity>(), listed())
 
-        app.waitFor("playing") { app.status() == PlayerStatus.Playing }
-        app.holdsFor("one report while it plays past 30 seconds", seconds = 32) {
-            app.radioBrowser.requestsTo(report) == 1
-        }
         pauseAndResume()
-        app.holdsFor("one report after resuming", seconds = 3) {
-            app.radioBrowser.requestsTo(report) == 1
-        }
+        app.holdsFor("one listen, resumed", seconds = 32) { listed().isEmpty() }
+        comeBack(screen)
+        app.holdsFor("one report", seconds = 3) { app.radioBrowser.requestsTo(report) == 1 }
         assertEquals(1, app.rows("SELECT id FROM sessions").size)
     }
 
     /**
-     * No second report on resuming within the continuation window, although the session was under
-     * 30 seconds and so was dropped when the sound stopped.
+     * A listen under 30 seconds, whose session is dropped when the sound stops, is not listed; the
+     * next, though resumed at once, is counted by itself.
      */
     @Test
-    fun resumingAShortSessionSendsNoSecondReport() {
+    fun aShortListenIsNotListedAndTheNextIs() {
         val station = app.givenStation(1)
-        val report = "/json/url/${station.id}"
         app.openApp()
         app.play(station)
-        app.waitFor("the play report") { app.radioBrowser.requestsTo(report) == 1 }
         app.waitFor("playing") { app.status() == PlayerStatus.Playing }
 
         pauseAndResume()
 
-        app.holdsFor("one report after resuming", seconds = 3) {
-            app.radioBrowser.requestsTo(report) == 1
+        app.holdsFor("nothing on the list", seconds = 20) { listed().isEmpty() }
+        app.waitFor("the station on the list", LISTED_SECONDS) {
+            listed() == listOf(PlayReportEntity(station.id))
         }
+    }
+
+    /** A batch whose first report the server holds, on its way as the user plays a station. */
+    @Test
+    fun aSlowPlayReportNeverDelaysPlayback() {
+        val reported = app.givenStation(1)
+        val station = app.givenStation(2)
+        val report = "/json/url/${reported.id}"
+        app.radioBrowser.answer(
+            report,
+            WholeApp.json(app.network.savedResponse("click.json"))
+                .newBuilder()
+                .headersDelay(30, SECONDS)
+                .build(),
+        )
+        runBlocking {
+            app.database.playReportDao().add(PlayReportEntity(reported.id, ready = true))
+            app.database
+                .referenceDao()
+                .setRefreshTime(RefreshTimeEntity("play_reports", Instant.now()))
+        }
+        aDayPasses()
+        app.openApp()
+        app.waitFor("the play report to arrive") { app.radioBrowser.requestsTo(report) == 1 }
+
+        app.play(station)
+
+        app.waitFor("playing while the report waits", seconds = 10) {
+            app.status() == PlayerStatus.Playing
+        }
+        app.waitFor("the session") { app.rows("SELECT id FROM sessions").size == 1 }
+    }
+
+    /** The stations to report, waiting or ready. */
+    private fun listed() = runBlocking { app.database.playReportDao().reports() }
+
+    /** The ready stations were made so a day before they were. */
+    private fun aDayPasses() = runBlocking {
+        val times = app.database.referenceDao()
+        val turn = checkNotNull(times.refreshTime("play_reports"))
+        times.setRefreshTime(RefreshTimeEntity("play_reports", turn - Duration.ofDays(1)))
+    }
+
+    /** The app's screen goes to the background and comes back to the front. */
+    private fun comeBack(screen: ActivityScenario<MainActivity>) {
+        screen.moveToState(Lifecycle.State.CREATED)
+        screen.moveToState(Lifecycle.State.RESUMED)
     }
 
     private fun pauseAndResume() {
@@ -96,25 +166,8 @@ class HistoryTest {
         app.waitFor("playing again") { app.status() == PlayerStatus.Playing }
     }
 
-    @Test
-    fun aSlowPlayReportNeverDelaysPlayback() {
-        val station = app.givenStation(1)
-        val report = "/json/url/${station.id}"
-        app.radioBrowser.answer(
-            report,
-            WholeApp.json(app.network.savedResponse("click.json"))
-                .newBuilder()
-                .headersDelay(30, SECONDS)
-                .build(),
-        )
-        app.openApp()
-
-        app.play(station)
-
-        app.waitFor("the play report to arrive") { app.radioBrowser.requestsTo(report) == 1 }
-        app.waitFor("playing while the report waits", seconds = 10) {
-            app.status() == PlayerStatus.Playing
-        }
-        app.waitFor("the session") { app.rows("SELECT id FROM sessions").size == 1 }
+    private companion object {
+        /** The 30 seconds of a listen that counts, and room for a busy emulator. */
+        const val LISTED_SECONDS = 50
     }
 }

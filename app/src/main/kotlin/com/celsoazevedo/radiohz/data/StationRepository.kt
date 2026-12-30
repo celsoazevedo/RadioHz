@@ -56,8 +56,11 @@ interface StationRepository {
     fun station(id: String): Flow<Station?>
 
     /**
-     * Reports one play of [stationId] to radio-browser. Returns at once; the report is sent in the
-     * background and its reply is not awaited.
+     * Has a play of [stationId] reported to radio-browser: puts it on the list of stations to
+     * report, once however often it is played, which is sent together at most once a day, unless
+     * the user switched play reports off (docs/data.md, play reports). Nothing is reported of a
+     * saved station or one the phone does not have. Returns at once; the list is written in the
+     * background.
      */
     fun reportPlay(stationId: String)
 

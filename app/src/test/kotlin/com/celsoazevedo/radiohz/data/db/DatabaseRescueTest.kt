@@ -17,6 +17,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -191,6 +192,7 @@ class DatabaseRescueTest {
             execSQL("DROP TABLE station_edits")
             execSQL("DROP TABLE station_conversions")
             execSQL("DROP TABLE alarms")
+            execSQL("DROP TABLE play_reports")
             execSQL("ALTER TABLE recordings DROP COLUMN converted_from")
             version = 1
         }
@@ -267,6 +269,28 @@ class DatabaseRescueTest {
         open().run {
             assertEquals(listOf(1L to "aac_plus", 2L to null, 3L to null), convertedFrom())
             assertEquals(0, count("station_conversions"))
+            close()
+        }
+        assertEquals(emptyList<Rescued>(), told)
+    }
+
+    /**
+     * The stations to report as played, and when they were last made ready, are not the user's
+     * data: they are not read back, and nothing is said of them (docs/data.md, play reports).
+     */
+    @Test
+    fun theStationsToReportAreNotReadBack() = runTest {
+        filled(favourites = 5, listEntries = 3_000)
+        rawDatabase {
+            execSQL("INSERT INTO play_reports VALUES (?, 1)", arrayOf(testId(1)))
+            execSQL("INSERT INTO refresh_times VALUES ('play_reports', 1000)")
+        }
+        damageLeaf("list_entries")
+
+        open().run {
+            assertEquals(5, favouriteDao().idsInYourOrder().size)
+            assertEquals(emptyList<PlayReportEntity>(), playReportDao().reports())
+            assertNull(referenceDao().refreshTime("play_reports"))
             close()
         }
         assertEquals(emptyList<Rescued>(), told)

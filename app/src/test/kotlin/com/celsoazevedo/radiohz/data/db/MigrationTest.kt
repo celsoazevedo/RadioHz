@@ -267,6 +267,41 @@ class MigrationTest {
     }
 
     /**
+     * Version 5 adds the plays to report: a database of version 4 with rows in every table keeps
+     * each of them, and the new table is there, empty, and takes one.
+     */
+    @Test
+    fun fromFourToFiveEveryRowIsKept() = runTest {
+        createVersion(4)
+        val tables = VERSION_1_TABLES + listOf("station_edits", "station_conversions", "alarms")
+        val before =
+            SQLiteDatabase.openDatabase(
+                    context.getDatabasePath(FILE_NAME).path,
+                    null,
+                    SQLiteDatabase.OPEN_READWRITE,
+                )
+                .use { db ->
+                    VERSION_4_ROWS.forEach(db::execSQL)
+                    tables.associateWith { db.rows(it) }
+                }
+        assertTrue(before.values.all { it.isNotEmpty() })
+
+        RadioHzDatabase.build(context, { told += it }, FILE_NAME).run {
+            val db = openHelper.writableDatabase
+            assertEquals(version, db.version)
+            for (table in tables) assertEquals(table, before[table], db.rows(table))
+            assertEquals(emptyList<List<String?>>(), db.rows("play_reports"))
+            val report = PlayReportEntity(STATION)
+            playReportDao().add(report)
+            assertEquals(listOf(report), playReportDao().reports())
+            close()
+        }
+
+        assertEquals(emptyList<Rescued>(), told)
+        assertFalse(File(context.noBackupFilesDir, "$FILE_NAME.corrupt").exists())
+    }
+
+    /**
      * The stations heard to change their format are [stations], each at the time of the migration;
      * the others have no time.
      */
@@ -413,6 +448,17 @@ class MigrationTest {
                     "INSERT INTO station_conversions VALUES ('$GONE', 1, 1, 1)",
                     "INSERT INTO alarms VALUES (1, '$STATION', 7, 30, 0, 1, 60, 10, NULL, 30, 0, " +
                         "NULL, 0, 13000)",
+                )
+
+        /**
+         * The rows of version 3, as version 4 holds them: when each station was last heard to
+         * change its format, in place of whether it was.
+         */
+        val VERSION_4_ROWS =
+            VERSION_3_ROWS.filterNot { it.startsWith("INSERT INTO station_conversions") } +
+                listOf(
+                    "INSERT INTO station_conversions VALUES ('$STATION', 14000, 2, 0)",
+                    "INSERT INTO station_conversions VALUES ('$ICECAST', NULL, 0, 1)",
                 )
 
         val SCHEMAS = File(SourceTree.root, "app/schemas/${RadioHzDatabase::class.java.name}")

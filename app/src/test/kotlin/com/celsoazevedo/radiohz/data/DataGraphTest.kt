@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.data
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.net.ConnectivityManager
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -10,6 +11,7 @@ import com.celsoazevedo.radiohz.data.api.storedKey
 import com.celsoazevedo.radiohz.data.db.CountryEntity
 import com.celsoazevedo.radiohz.data.db.LanguageEntity
 import com.celsoazevedo.radiohz.data.db.ListEntity
+import com.celsoazevedo.radiohz.data.db.PlayReportEntity
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.RefreshTimeEntity
 import com.celsoazevedo.radiohz.data.db.SessionEntity
@@ -24,6 +26,7 @@ import com.celsoazevedo.radiohz.testing.testHttpClientFactory
 import java.io.File
 import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit.MILLISECONDS
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +37,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,6 +50,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 
 /**
  * docs/architecture.md, the app graph: every member of the data part is built. Building the graph
@@ -102,8 +109,15 @@ class DataGraphTest {
                 dao.setRefreshTime(RefreshTimeEntity(name, Instant.now()))
             }
 
+            // Not a cache: the stations to report stay (docs/data.md, play reports).
+            givenAReportDue(database)
+            val reports = database.playReportDao().reports()
+            val turn = dao.refreshTime("play_reports")
+
             graph.cache.clear()
 
+            assertEquals(reports, database.playReportDao().reports())
+            assertEquals(turn, dao.refreshTime("play_reports"))
             assertEquals(emptyList<LanguageEntity>(), dao.languages().first())
             assertEquals(emptyList<CountryEntity>(), dao.countries().first())
             assertNull(dao.refreshTime("languages"))
@@ -334,6 +348,89 @@ class DataGraphTest {
     fun openingTheAppTwiceIsSafe() {
         graph.onAppOpened()
         graph.onAppOpened()
+    }
+
+    /**
+     * docs/data.md, play reports: the graph's list is sent each time the app's screen comes to the
+     * front when it is due, not only the first in the process, and waits for the favourites
+     * re-check; switching play reports off empties it, and nothing goes on it.
+     */
+    @Test
+    fun thePlayReportsAreSentAsTheAppIsShownAfterTheRecheck() = runBlocking {
+        // One settings store per file at a time: the class's graph reads it at start-up.
+        graph.stopBackgroundWork()
+        val connectivity = context.getSystemService(ConnectivityManager::class.java)
+        shadowOf(connectivity)
+            .setNetworkCapabilities(connectivity.activeNetwork, networkCapabilities(true))
+        val server = ApiTestServer()
+        // What the server did, in order. It holds the re-check's answer until a report comes, or
+        // long enough for one to come, were it not waiting for the re-check.
+        val order = CopyOnWriteArrayList<String>()
+        val reported = CountDownLatch(1)
+        server.server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    if ("byuuid" in request.target) {
+                        reported.await(MOMENTS_MS, MILLISECONDS)
+                        order += "re-check answered"
+                    } else {
+                        order += "report"
+                        reported.countDown()
+                    }
+                    return MockResponse.Builder()
+                        .addHeader("Content-Type", "application/json")
+                        .body("[]")
+                        .build()
+                }
+            }
+        val database = Room.inMemoryDatabaseBuilder(context, RadioHzDatabase::class.java).build()
+        val graph =
+            DataGraph(
+                context,
+                database,
+                testHttpClientFactory(),
+                { server.client },
+                discoveryDns(TestTls.SERVER_NAMES.take(2)),
+                server.server.port,
+            )
+        try {
+            graph.awaitStartUpWork()
+            database.stationDao().upsert(listOf(stationRow(1)))
+            graph.favourites.add(testStationId(1))
+            givenAReportDue(database)
+
+            graph.onAppOpened()
+            graph.onAppShown()
+            assertTrue("byuuid" in server.takeRequest().target)
+            assertEquals("/json/url/${testStationId(1)}", server.takeRequest().target)
+            assertEquals(listOf("re-check answered", "report"), order)
+            // The turn is the end of the batch, before which the next would find nothing due.
+            database.referenceDao().refreshTimeFlow("play_reports").first {
+                checkNotNull(it) > Instant.now() - Duration.ofDays(1)
+            }
+
+            givenAReportDue(database)
+            graph.onAppShown()
+            assertEquals("/json/url/${testStationId(1)}", server.takeRequest().target)
+
+            givenAReportDue(database)
+            graph.settings.update { it.copy(playReports = false) }
+            database.referenceDao().refreshTimeFlow("play_reports").first { it == null }
+            assertEquals(emptyList<PlayReportEntity>(), database.playReportDao().reports())
+            graph.onAppShown()
+            server.assertNoMoreRequests()
+        } finally {
+            graph.stopBackgroundWork()
+            server.close()
+            database.close()
+        }
+    }
+
+    /** A station on the list to report, made ready two days ago. */
+    private suspend fun givenAReportDue(database: RadioHzDatabase) {
+        database.playReportDao().add(PlayReportEntity(testStationId(1), ready = true))
+        val at = Instant.now() - Duration.ofDays(2)
+        database.referenceDao().setRefreshTime(RefreshTimeEntity("play_reports", at))
     }
 
     /**

@@ -15,6 +15,7 @@ import com.celsoazevedo.radiohz.data.db.FavouriteEntity
 import com.celsoazevedo.radiohz.data.db.IcecastEntryEntity
 import com.celsoazevedo.radiohz.data.db.ListEntity
 import com.celsoazevedo.radiohz.data.db.ListEntryEntity
+import com.celsoazevedo.radiohz.data.db.PlayReportEntity
 import com.celsoazevedo.radiohz.data.db.RecordingEntity
 import com.celsoazevedo.radiohz.data.db.SessionEntity
 import com.celsoazevedo.radiohz.data.db.StationEntity
@@ -78,7 +79,16 @@ class RoomStationRepositoryTest {
     private val gate = refreshGate(database, time)
     private val api = server.api(database, time, online = { online.value })
     private val lists = StationLists(database, api, gate, { time.now }) { inUse }
-    private val repository = RoomStationRepository(database, api, lists, gate, scope, online)
+    private val repository =
+        RoomStationRepository(
+            database,
+            api,
+            lists,
+            gate,
+            playReports(database, api, gate, time),
+            scope,
+            online,
+        )
 
     @After
     fun close() {
@@ -1028,25 +1038,16 @@ class RoomStationRepositoryTest {
         server.assertNoMoreRequests()
     }
 
+    /** Play reports: a play puts its station on the list, once, and sends nothing itself. */
     @Test
-    fun aPlayReportReturnsAtOnceAndIsSentInTheBackground() = runTest {
-        server.server.enqueue(
-            MockResponse.Builder()
-                .headersDelay(2, java.util.concurrent.TimeUnit.SECONDS)
-                .body("{}")
-                .build(),
-        )
-        dao.upsert(listOf(stationRow(1).copy(id = "d1a54d2e-623e-4970-ab11-35f7b56c5ec3")))
+    fun aPlayPutsItsStationOnTheListAndSendsNothing() = runTest {
+        dao.upsert(listOf(stationRow(1), stationRow(2)))
 
-        repository.reportPlay("d1a54d2e-623e-4970-ab11-35f7b56c5ec3")
-
-        assertEquals("/json/url/d1a54d2e-623e-4970-ab11-35f7b56c5ec3", server.takeRequest().target)
-    }
-
-    @Test
-    fun aPlayReportForAnIdThatIsNotAStationIdIsNotSent() = runTest {
+        for (n in listOf(2, 1, 2)) repository.reportPlay(testStationId(n))
         repository.reportPlay("../vote/960e57c5")
+        scope.coroutineContext.job.children.toList().joinAll()
 
+        assertEquals(ids(1..2), database.playReportDao().reports().map { it.stationId })
         server.assertNoMoreRequests()
     }
 
@@ -1068,6 +1069,7 @@ class RoomStationRepositoryTest {
         scope.coroutineContext.job.children.toList().joinAll()
 
         server.assertNoMoreRequests()
+        assertEquals(emptyList<PlayReportEntity>(), database.playReportDao().reports())
         assertEquals(OWN, dao.stationEntity(testStationId(1))?.source)
     }
 

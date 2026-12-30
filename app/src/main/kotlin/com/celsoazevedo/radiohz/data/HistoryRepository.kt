@@ -30,7 +30,8 @@ interface HistoryRepository {
      * Deletes every session except the one in progress. Tracks are kept. Each favourite's
      * last-played time follows the sessions left, as with every delete of sessions: the start of
      * its station's latest session left, never later than it was, or none (docs/data.md, history).
-     * The searches stored as lists go too.
+     * The searches stored as lists go too, and the stations to report as played (docs/data.md, play
+     * reports).
      */
     suspend fun clearSessions()
 

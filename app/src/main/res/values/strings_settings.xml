@@ -495,6 +495,12 @@
     <string name="sources_radio_browser">Radio Browser</string>
     <!-- Under Radio Browser in Sources, beside a switch that is always on. -->
     <string name="sources_radio_browser_detail">The main directory. Always used.</string>
+    <!-- A switch under Radio Browser in Sources: tells it which stations were played. A "play
+         report" says that a station was played. -->
+    <string name="sources_play_reports">Send play reports</string>
+    <!-- Under Send play reports. "Radio Browser" is a name and is not translated. "they" are the
+         stations played. -->
+    <string name="sources_play_reports_detail">Tells Radio Browser which of its stations you played, so that they count towards its lists of popular stations. Sent together at most once a day, without the times you listened.</string>
     <!-- The name of the directory at dir.xiph.org. In Sources, a switch: adds the streams it lists
          to search results. In About, the link to its website. "Icecast" is a name and is not
          translated. -->

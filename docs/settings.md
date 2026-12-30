@@ -24,6 +24,7 @@ Every setting the app stores, its default and its effect. Settings are kept with
 | Bitrate | Settings › Recording options, when the phone can convert | Opus: 64, 96, 128, 160 or 192 kbps. AAC: 64, 96, 128, 160 or 192 kbps. Not shown for FLAC, which is lossless | Opus 96, AAC 128 | The encoder's bitrate for that converted format; each format keeps its own |
 | Recording limit | Settings › Recording options | 6 hours, 12 hours, 24 hours, 48 hours, No limit | No limit | A recording stops by itself, keeping its file, with a message, once its recorded audio reaches this length; pauses do not count ([playback.md](playback.md#recording-limit)). Applies to the recording in progress too |
 | Continue after a pause | Settings › Recording options | On, off | Off | Off: the user's Pause, from anywhere, and another app taking audio focus for good end a recording as Stop does, keeping the file, without asking; switched off while the user's pause holds a recording, it ends that one. On: a pause holds the recording, and Play continues the same file if the stream's format is unchanged. Off, 5 minutes waiting for the network end a recording too; on, the recording waits however long. A call and a dropped connection with a network present never end it, short of the error state ([playback.md](playback.md#ending-a-recording)) |
+| Send play reports | Settings › Sources | On, off | On | On: radio-browser is told which of its stations the user played, all together, at most once a day and at least a day after. Off: nothing is told, and the list of stations to tell of is emptied ([data.md](data.md#play-reports)). An import may switch it off, never on ([data.md](data.md#import)) |
 | Icecast directory | Settings › Sources | On, off | Off | On, the Icecast directory's list is downloaded and its streams join search results; off, the list is deleted ([data.md](data.md#the-icecast-directory)) |
 | Update the list | Settings › Sources, while the Icecast directory is on | Every week, Every 2 weeks, Every month | Every 2 weeks | How long the Icecast directory's list is kept before it is downloaded again |
 | Only on Wi-Fi | Settings › Sources, while the Icecast directory is on | On, off | Off | On, the Icecast directory's list is downloaded only on a network that is not metered, as Wi-Fi usually is; off, on any network. Update downloads it on any network |
@@ -78,6 +79,7 @@ A setting that is not stored has its default, and so has a stored value the app 
 | `opus_bitrate` | Int | The kbit/s: `64`, `96`, `128`, `160`, `192` |
 | `aac_bitrate` | Int | The kbit/s: `64`, `96`, `128`, `160`, `192` |
 | `recording_limit` | String | `6_hours`, `12_hours`, `24_hours`, `48_hours`, `no_limit` |
+| `play_reports` | Boolean | |
 | `icecast_directory` | Boolean | |
 | `icecast_update` | String | `every_week`, `every_2_weeks`, `every_month` |
 | `icecast_wifi_only` | Boolean | |
@@ -126,4 +128,4 @@ These follow the phone and have no setting in the app:
 - **Contrast:** Standard, Medium or High, from Android 14's contrast setting.
 - **Text size:** the phone's font size, up to 200%.
 - **Animations:** Android's Remove animations setting stops the playing line, the playing icon and the loading ring.
-- **Sources:** radio-browser is always used, and the stations the user added are data, stored and backed up as stations ([data.md](data.md#sources)). Settings › Sources stores only the Icecast directory's settings, above.
+- **Sources:** radio-browser is always used, and the stations the user added are data, stored and backed up as stations ([data.md](data.md#sources)). Settings › Sources stores only Send play reports and the Icecast directory's settings, above.

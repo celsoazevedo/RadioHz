@@ -21,7 +21,7 @@ import kotlinx.coroutines.Dispatchers
  * ([KeepingOpenHelperFactory]).
  */
 @Database(
-    version = 4,
+    version = 5,
     entities =
         [
             StationEntity::class,
@@ -32,6 +32,7 @@ import kotlinx.coroutines.Dispatchers
             ServerEntity::class,
             RefreshTimeEntity::class,
             RefreshFailureEntity::class,
+            PlayReportEntity::class,
             FavouriteEntity::class,
             StationEditEntity::class,
             SessionEntity::class,
@@ -49,6 +50,8 @@ abstract class RadioHzDatabase : RoomDatabase() {
     abstract fun stationDao(): StationDao
 
     abstract fun referenceDao(): ReferenceDao
+
+    abstract fun playReportDao(): PlayReportDao
 
     abstract fun favouriteDao(): FavouriteDao
 
@@ -73,7 +76,7 @@ abstract class RadioHzDatabase : RoomDatabase() {
          * its test in MigrationTest (docs/architecture.md, schema changes).
          */
         internal val MIGRATIONS: List<Migration> =
-            listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 
         /**
          * Builds the database in the file [name] as the app opens it: kept aside when SQLite finds
@@ -174,5 +177,21 @@ internal val MIGRATION_3_4 =
                     "`change_messages`, `conversion_messages` FROM `station_conversions_3`",
             )
             db.execSQL("DROP TABLE `station_conversions_3`")
+        }
+    }
+
+/**
+ * Version 5 adds the plays to report (docs/data.md, play reports), `play_reports`, which starts
+ * empty; every row of version 4 stays as it was. The statement is Room's own, from the exported
+ * schema 5.json.
+ */
+internal val MIGRATION_4_5 =
+    object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `play_reports` " +
+                    "(`station_id` TEXT NOT NULL, `ready` INTEGER NOT NULL, " +
+                    "PRIMARY KEY(`station_id`, `ready`))",
+            )
         }
     }

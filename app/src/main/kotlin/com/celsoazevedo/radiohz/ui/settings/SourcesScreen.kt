@@ -64,11 +64,12 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
  * Settings › Sources (docs/features/settings-and-menu.md, sources): radio-browser, whose switch is
- * always on; the Icecast directory's switch, and while it is on, its settings, and when its list
- * was last updated, with Update; then Your stations: Add a station, which opens the page the app
- * menu's Add a station opens, and the stations the user added, each opening its form to edit it,
- * with a menu to add it to radio-browser in the browser or to delete it, asked first. Each of the
- * three is a group. The page is a lazy list, since backups can bring many stations the user added.
+ * always on, and the switch of the play reports sent to it; the Icecast directory's switch, and
+ * while it is on, its settings, and when its list was last updated, with Update; then Your
+ * stations: Add a station, which opens the page the app menu's Add a station opens, and the
+ * stations the user added, each opening its form to edit it, with a menu to add it to radio-browser
+ * in the browser or to delete it, asked first. Each of the three is a group. The page is a lazy
+ * list, since backups can bring many stations the user added.
  */
 @Composable
 fun SourcesScreen(model: SourcesViewModel, navigator: Navigator) {
@@ -107,6 +108,15 @@ fun SourcesScreen(model: SourcesViewModel, navigator: Navigator) {
                             onCheckedChange = {},
                             enabled = false,
                             icon = R.drawable.ic_public,
+                        )
+                    }
+                    item {
+                        SwitchRow(
+                            label = stringResource(R.string.sources_play_reports),
+                            description = stringResource(R.string.sources_play_reports_detail),
+                            checked = state.playReports,
+                            onCheckedChange = model::setPlayReports,
+                            icon = R.drawable.ic_upload,
                         )
                     }
                 }

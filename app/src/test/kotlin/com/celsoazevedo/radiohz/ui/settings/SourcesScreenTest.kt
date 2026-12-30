@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.ui.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.IcecastStatus
 import com.celsoazevedo.radiohz.data.model.IcecastUpdate
@@ -41,6 +43,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -94,6 +97,53 @@ class SourcesScreenTest {
             compose.onNodeWithText(name).fetchSemanticsNode().boundsInRoot.top
         }
         assertTrue(top("Harbour Jazz") < top("Zephyr Radio"))
+        compose.assertAccessible()
+    }
+
+    /**
+     * Send play reports stands under Radio Browser, over the Icecast directory, and reads as one
+     * switch with its line and its state; a tap anywhere on it switches it.
+     */
+    @Test
+    fun sendPlayReportsIsASwitchUnderRadioBrowser() {
+        show()
+        val row = compose.onNode(hasText("Send play reports") and hasText(PLAY_REPORTS_DETAIL))
+        val state = { state: ToggleableState ->
+            SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, state)
+        }
+
+        row.assert(state(ToggleableState.On)).assertIsEnabled()
+        val tops =
+            listOf("Radio Browser", "Send play reports", "Icecast directory").map {
+                compose.onNodeWithText(it).fetchSemanticsNode().boundsInRoot.top
+            }
+        assertEquals(tops.sorted(), tops)
+
+        row.performClick()
+        compose.waitForIdle()
+
+        row.assert(state(ToggleableState.Off))
+        assertFalse(graph.settings.settings.value.playReports)
+        compose.assertAccessible()
+    }
+
+    /** At 200% on a small phone every word of the row shows, beside its switch. */
+    @Test
+    @Config(qualifiers = "en-rGB-w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun sendPlayReportsShowsWholeInLargeText() {
+        show()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(PLAY_REPORTS_DETAIL))
+
+        for (text in listOf("Send play reports", PLAY_REPORTS_DETAIL)) {
+            val layouts = mutableListOf<TextLayoutResult>()
+            val layout =
+                compose
+                    .onNodeWithText(text, useUnmergedTree = true)
+                    .fetchSemanticsNode()
+                    .config[SemanticsActions.GetTextLayoutResult]
+            assertTrue(checkNotNull(layout.action)(layouts))
+            assertFalse(text, layouts.single().hasVisualOverflow)
+        }
         compose.assertAccessible()
     }
 
@@ -415,6 +465,11 @@ class SourcesScreenTest {
     }
 
     private companion object {
+        const val PLAY_REPORTS_DETAIL =
+            "Tells Radio Browser which of its stations you played, so that they count towards " +
+                "its lists of popular stations. Sent together at most once a day, without the " +
+                "times you listened."
+
         const val ICECAST_DETAIL =
             "Adds streams from the Icecast directory to your search results. Its list, around " +
                 "10MB, is downloaded from time to time while you use the app. Streams you play or " +

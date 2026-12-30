@@ -141,8 +141,13 @@ internal fun PlayerRig<MediaStoreRecorder>.play(
 /** Starts recording what plays and runs until the row of the recording exists. */
 internal fun PlayerRig<MediaStoreRecorder>.startRecording(): Recording {
     player.startRecording()
-    runUntil { recordings.current.any { it.inProgress } }
-    return recordings.current.first { it.inProgress }
+    // Kept as it is seen: one that cannot be written ends by itself, perhaps before another look.
+    var started: Recording? = null
+    runUntil {
+        started = recordings.current.firstOrNull { it.inProgress }
+        started != null
+    }
+    return checkNotNull(started)
 }
 
 /** Stops recording and runs until the writer has finished with the recording [id]. */

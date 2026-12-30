@@ -92,6 +92,21 @@ class SourcesViewModelTest {
         )
     }
 
+    /** docs/settings.md: Send play reports is on by default, and written at once. */
+    @Test
+    fun playReportsAreOnByDefaultAndSwitchedAtOnce() = runTest {
+        val model = model()
+        backgroundScope.launch { model.state.collect {} }
+        runCurrent()
+        assertTrue(model.state.value.playReports)
+
+        model.setPlayReports(false)
+        runCurrent()
+
+        assertEquals(Settings(playReports = false), graph.settings.settings.value)
+        assertFalse(model.state.value.playReports)
+    }
+
     @Test
     fun aFailedWriteSaysTheChangeCouldNotBeMade() = runTest {
         val failing =

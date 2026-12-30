@@ -54,8 +54,8 @@ internal class OfflineException : IOException("The phone is offline")
 internal class BadResponseException(message: String, cause: Throwable? = null) :
     IOException(message, cause)
 
-/** A 4xx: the server's answer to the request, not a failure of the server. */
-internal class RefusedRequestException(code: Int) : IOException("Status $code")
+/** A 4xx, [code]: the server's answer to the request, not a failure of the server. */
+internal class RefusedRequestException(val code: Int) : IOException("Status $code")
 
 /**
  * What the debug log says of the failed request [e]: the app's own reason, as a status, or the

@@ -115,7 +115,8 @@ data class LanguageEntity(@PrimaryKey val code: String, val name: String)
 /**
  * When each refreshed thing that is not a station list was last done: [name] is `languages`,
  * `countries`, `servers` (found), `favourites` (re-checked) or `icecast` (the Icecast directory's
- * list stored).
+ * list stored); or `play_reports`, when the reports waiting in [PlayReportEntity] were last made
+ * ready.
  */
 @Entity(tableName = "refresh_times")
 data class RefreshTimeEntity(@PrimaryKey val name: String, val at: Instant)
@@ -130,4 +131,17 @@ data class RefreshFailureEntity(
     @PrimaryKey val name: String,
     val failures: Int,
     @ColumnInfo(name = "failed_at") val failedAt: Instant,
+)
+
+/**
+ * A play of a station to report to radio-browser (docs/data.md, play reports): the station's ID,
+ * and whether the report is [ready] for the next batch or waits for the turn that makes it so;
+ * neither when nor how often it was played. A station has at most one of each, so that one played
+ * again while its report is ready has the next one waiting. It has no foreign key, so it keeps no
+ * station's row that nothing else needs.
+ */
+@Entity(tableName = "play_reports", primaryKeys = ["station_id", "ready"])
+data class PlayReportEntity(
+    @ColumnInfo(name = "station_id") val stationId: String,
+    val ready: Boolean = false,
 )

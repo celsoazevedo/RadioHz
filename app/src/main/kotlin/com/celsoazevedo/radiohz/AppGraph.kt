@@ -152,6 +152,11 @@ class RadioHzGraph internal constructor(context: Context, private val data: Data
         data.onAppOpened()
     }
 
+    /** Called by the app's screen each time it comes to the front; sends the play reports due. */
+    fun onAppShown() {
+        data.onAppShown()
+    }
+
     /**
      * Stops the background work of every part of the graph and returns once what can be waited for
      * has ended; the graph is unusable after. For tests only, which end the app's graph before the

@@ -335,15 +335,16 @@ internal class StationListMediator(private val list: ListKey, private val lists:
 
 /**
  * The station repository over the database and radio-browser. Screens read the database only; the
- * network only updates it. Background refreshes, play reports and their writes run in [scope], so
- * they finish even when the screen that started them has gone. [online] gives whether the phone is
- * online, at once and then each time that changes.
+ * network only updates it. Background refreshes and their writes, and those of [playReports], run
+ * in [scope], so they finish even when the screen that started them has gone. [online] gives
+ * whether the phone is online, at once and then each time that changes.
  */
 internal class RoomStationRepository(
     private val database: RadioHzDatabase,
     private val api: RadioBrowserApi,
     private val lists: StationLists,
     private val gate: RefreshGate,
+    private val playReports: PlayReports,
     private val scope: CoroutineScope,
     private val online: Flow<Boolean>,
 ) : StationRepository {
@@ -496,14 +497,7 @@ internal class RoomStationRepository(
 
     override fun reportPlay(stationId: String) {
         val id = stationIdOrNull(stationId) ?: return
-        scope.launch {
-            if (!isRadioBrowsers(id)) return@launch
-            try {
-                api.reportPlay(id)
-            } catch (_: IOException) {
-                // A play report that fails is not sent again: it must never delay or block playing.
-            }
-        }
+        scope.launch { if (isRadioBrowsers(id)) playReports.add(id) }
     }
 
     override suspend fun refreshStation(stationId: String) {

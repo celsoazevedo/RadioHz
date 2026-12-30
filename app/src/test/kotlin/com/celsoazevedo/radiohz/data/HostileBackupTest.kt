@@ -704,6 +704,7 @@ class HostileBackupTest {
                 "opus_bitrate",
                 "aac_bitrate",
                 "recording_limit",
+                "play_reports",
                 "icecast_directory",
                 "icecast_update",
                 "icecast_wifi_only",

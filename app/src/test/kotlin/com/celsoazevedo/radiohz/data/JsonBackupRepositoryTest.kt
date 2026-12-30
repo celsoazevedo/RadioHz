@@ -7,8 +7,10 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.db.AlarmEntity
 import com.celsoazevedo.radiohz.data.db.FavouriteEntity
+import com.celsoazevedo.radiohz.data.db.PlayReportEntity
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.db.RecordingEntity
+import com.celsoazevedo.radiohz.data.db.RefreshTimeEntity
 import com.celsoazevedo.radiohz.data.db.SessionEntity
 import com.celsoazevedo.radiohz.data.db.StationEditEntity
 import com.celsoazevedo.radiohz.data.db.StoredSource
@@ -565,6 +567,63 @@ class JsonBackupRepositoryTest {
                 settings.settings.first(),
             )
         }
+    }
+
+    /**
+     * docs/data.md, import: an import may switch play reports off, and never switches them on; a
+     * file from before the setting changes nothing.
+     */
+    @Test
+    fun anImportNeverSwitchesPlayReportsOn() = runTest {
+        for ((here, there, kept) in
+            listOf(
+                Triple(true, true, true),
+                Triple(true, false, false),
+                Triple(false, true, false),
+                Triple(false, false, false),
+                Triple(true, null, true),
+                Triple(false, null, false),
+            )) {
+            settings.update { Settings(theme = Theme.Pink, playReports = there ?: true) }
+            val file =
+                export().decodeToString().let {
+                    if (there == null) it.replace("\"play_reports\":true,", "") else it
+                }
+            assertEquals("$here, $there", there != null, "play_reports" in file)
+            settings.update { Settings(playReports = here) }
+
+            assertEquals(
+                ImportResult.Imported,
+                backup.import { ByteArrayInputStream(file.encodeToByteArray()) },
+            )
+
+            assertEquals(
+                "$here, $there",
+                Settings(theme = Theme.Pink, playReports = kept),
+                settings.settings.first(),
+            )
+        }
+    }
+
+    /**
+     * docs/data.md, play reports: the list is not in a backup, and an import leaves it alone, which
+     * of its stations are ready and the time they were made so with it.
+     */
+    @Test
+    fun theStationsWaitingToBeReportedAreInNoBackup() = runTest {
+        val waiting = "00000000-0000-4000-8000-00000000abcd"
+        val ready = "00000000-0000-4000-8000-00000000abce"
+        val reports = listOf(PlayReportEntity(waiting), PlayReportEntity(ready, ready = true))
+        reports.forEach { database.playReportDao().add(it) }
+        val turn = RefreshTimeEntity("play_reports", T0)
+        database.referenceDao().setRefreshTime(turn)
+
+        val file = export()
+        assertEquals(ImportResult.Imported, backup.import { ByteArrayInputStream(file) })
+
+        for (id in listOf(waiting, ready)) assertFalse(id in file.decodeToString())
+        assertEquals(reports, database.playReportDao().reports())
+        assertEquals(turn.at, database.referenceDao().refreshTime(turn.name))
     }
 
     // Chosen types (docs/data.md, export and import).

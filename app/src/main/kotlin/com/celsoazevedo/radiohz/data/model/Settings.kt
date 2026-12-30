@@ -57,6 +57,8 @@ data class Settings(
      * it applies to the recording in progress too.
      */
     val recordingLimit: RecordingLimit = RecordingLimit.NoLimit,
+    /** Whether radio-browser is told which of its stations were played (docs/data.md). */
+    val playReports: Boolean = true,
     /** Whether search results include the Icecast directory's streams (docs/data.md). */
     val icecastDirectory: Boolean = false,
     /** How often the Icecast directory's list is downloaded while it is on. */

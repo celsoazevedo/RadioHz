@@ -77,6 +77,7 @@ internal data class StoredSettings(
     @SerialName("opus_bitrate") val opusBitrate: Int? = null,
     @SerialName("aac_bitrate") val aacBitrate: Int? = null,
     @SerialName("recording_limit") val recordingLimit: String? = null,
+    @SerialName("play_reports") val playReports: Boolean? = null,
     @SerialName("icecast_directory") val icecastDirectory: Boolean? = null,
     @SerialName("icecast_update") val icecastUpdate: String? = null,
     @SerialName("icecast_wifi_only") val icecastWifiOnly: Boolean? = null,
@@ -125,6 +126,7 @@ internal fun StoredSettings.toSettings(wallpaperAvailable: Boolean): Settings {
         aacBitrate =
             aacBitrate.takeIf { it in ConvertedFormat.Aac.bitrates } ?: defaults.aacBitrate,
         recordingLimit = RECORDING_LIMITS.parse(recordingLimit) ?: defaults.recordingLimit,
+        playReports = playReports ?: defaults.playReports,
         icecastDirectory = icecastDirectory ?: defaults.icecastDirectory,
         icecastUpdate = ICECAST_UPDATES.parse(icecastUpdate) ?: defaults.icecastUpdate,
         icecastWifiOnly = icecastWifiOnly ?: defaults.icecastWifiOnly,
@@ -191,6 +193,7 @@ internal fun Settings.toStored() =
         opusBitrate = opusBitrate,
         aacBitrate = aacBitrate,
         recordingLimit = RECORDING_LIMITS.stored(recordingLimit),
+        playReports = playReports,
         icecastDirectory = icecastDirectory,
         icecastUpdate = ICECAST_UPDATES.stored(icecastUpdate),
         icecastWifiOnly = icecastWifiOnly,
@@ -323,6 +326,7 @@ internal class DataStoreSettingsRepository(
             opusBitrate = this[OPUS_BITRATE],
             aacBitrate = this[AAC_BITRATE],
             recordingLimit = this[RECORDING_LIMIT],
+            playReports = this[PLAY_REPORTS],
             icecastDirectory = this[ICECAST_DIRECTORY],
             icecastUpdate = this[ICECAST_UPDATE],
             icecastWifiOnly = this[ICECAST_WIFI_ONLY],
@@ -364,6 +368,7 @@ internal class DataStoreSettingsRepository(
         set(OPUS_BITRATE, stored.opusBitrate)
         set(AAC_BITRATE, stored.aacBitrate)
         set(RECORDING_LIMIT, stored.recordingLimit)
+        set(PLAY_REPORTS, stored.playReports)
         set(ICECAST_DIRECTORY, stored.icecastDirectory)
         set(ICECAST_UPDATE, stored.icecastUpdate)
         set(ICECAST_WIFI_ONLY, stored.icecastWifiOnly)
@@ -409,6 +414,7 @@ internal class DataStoreSettingsRepository(
         val OPUS_BITRATE = intPreferencesKey("opus_bitrate")
         val AAC_BITRATE = intPreferencesKey("aac_bitrate")
         val RECORDING_LIMIT = stringPreferencesKey("recording_limit")
+        val PLAY_REPORTS = booleanPreferencesKey("play_reports")
         val ICECAST_DIRECTORY = booleanPreferencesKey("icecast_directory")
         val ICECAST_UPDATE = stringPreferencesKey("icecast_update")
         val ICECAST_WIFI_ONLY = booleanPreferencesKey("icecast_wifi_only")

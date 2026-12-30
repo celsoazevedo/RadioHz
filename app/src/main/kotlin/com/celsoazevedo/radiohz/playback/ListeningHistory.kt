@@ -10,10 +10,13 @@ import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.ExoPlayer
 import com.celsoazevedo.radiohz.data.CONTINUATION_WINDOW
 import com.celsoazevedo.radiohz.data.HistoryRepository
+import com.celsoazevedo.radiohz.data.SHORTEST_SESSION
 import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.model.Song
+import com.celsoazevedo.radiohz.data.sessionIsKept
 import com.celsoazevedo.radiohz.data.within
 import com.celsoazevedo.radiohz.playback.recording.LONGEST_LOOP_WAIT_US
+import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -51,9 +54,14 @@ internal fun ExoPlayer.streamPositionUs(): Long {
  * on as a track only once it has stayed for [TITLE_HOLDS_MS] of the stream's sound, with the time
  * its sound played; one that changes first is dropped, so slogans, adverts and jingles sent in the
  * song's place never reach Tracks. This keeps the writes in order, one at a time, each with the
- * session the one before returned, and sends the play report when the user started a station and
- * that began a new session, unless sound stopped on that station within the continuation window, as
- * when a session too short to keep was resumed (docs/data.md, play reports).
+ * session the one before returned.
+ *
+ * It also reports the play of a station the user started (docs/data.md, play reports), once for
+ * each listen, as the listen passes the time that has History keep its session ([sessionIsKept]). A
+ * listen is what History makes one session of: a session continued reports nothing again. One that
+ * sound stopping cut short of that time is counted again from when its sound comes back, whoever
+ * starts it, as History starts its session again, and is still the user's. As with a title's stay,
+ * a timer only says when to look.
  *
  * A title's stay is counted in the stream's own time, the sound played, from where the title came
  * into the stream, its presentation time, to where the next title came in, or to where the sound
@@ -70,9 +78,9 @@ internal fun ExoPlayer.streamPositionUs(): Long {
  * changing drops it.
  *
  * While the History switch, [saving], is off, nothing is written (docs/data.md, history): a session
- * in progress ends as it goes off, and while sound plays a new one starts as it comes back on. With
- * no session to tell, the play report goes when the user started a station on which sound had not
- * stopped within the continuation window. The first write waits until the switch is read.
+ * in progress ends as it goes off, and while sound plays a new one starts as it comes back on. The
+ * plays are reported all the same: with no session to tell by, the listens are told apart here, by
+ * the rules History has for its sessions. The first write waits until the switch is read.
  *
  * The times are taken when the player reports, from [clock]. The members are called on the main
  * thread, where [position] is read.
@@ -104,6 +112,9 @@ internal class ListeningHistory(
     /** Time to look whether the title has stayed. */
     private class Check(val report: Report) : Write
 
+    /** Time to look whether the listen has lasted long enough for its play to be reported. */
+    private class ListenCheck(val report: Report) : Write
+
     private class Stopped(val report: Report) : Write
 
     /** The History switch went [on] or off. */
@@ -125,20 +136,32 @@ internal class ListeningHistory(
         }
     }
 
+    /** Sound stopped at [at], in a listen that began at [from]. */
+    private class Stop(val from: Instant, val at: Instant) {
+        /** Whether History keeps the session of this listen, or would were it on. */
+        val kept
+            get() = sessionIsKept(from, at)
+    }
+
     private val writes = Channel<Write>(Channel.UNLIMITED)
 
     private val handler = clock.createHandler(Looper.getMainLooper(), null)
 
     private val check = Runnable { writes.trySend(Check(report())) }
 
-    // Used only by the writes, one at a time: the station sound last started on, whether sound
-    // plays, where in the stream it started, whether the History switch is on, when sound last
-    // stopped on each station within the continuation window, and the title not yet passed on.
+    private val listenCheck = Runnable { writes.trySend(ListenCheck(report())) }
+
+    // Used only by the writes, one at a time: the station sound last started on, when the listen
+    // began, whether its play is still to be reported, whether sound plays, where in the stream it
+    // started, whether the History switch is on, the last stop on each station within the
+    // continuation window, and the title not yet passed on.
     private var station: String? = null
+    private var listenFrom = Instant.EPOCH
+    private var toReport = false
     private var playing = false
     private var soundFromUs = C.TIME_UNSET
     private var on = true
-    private val soundStopped = HashMap<String, Instant>()
+    private val stops = HashMap<String, Stop>()
     private var title: Pending? = null
 
     init {
@@ -200,29 +223,38 @@ internal class ListeningHistory(
             is Started -> {
                 val at = write.report.at
                 // A stop ahead of this start, as after the clock was set back, is not within it.
-                soundStopped.values.removeIf {
-                    !within(it, at, CONTINUATION_WINDOW, inclusive = true)
+                stops.values.removeIf {
+                    !within(it.at, at, CONTINUATION_WINDOW, inclusive = true)
                 }
+                val last = stops[write.stationId]
                 // A title whose sound stopped on this station within the window waits for its
                 // song to be reported again.
                 val paused = title?.fromUs == null
-                if (!paused || write.stationId != station || write.stationId !in soundStopped) {
-                    title = null
-                }
+                if (!paused || write.stationId != station || last == null) title = null
+                val byUser = write.byUser || toReport && write.stationId == station
+                toReport = false
                 station = write.stationId
                 playing = true
                 soundFromUs = write.report.positionUs
                 val started = if (on) history.startSession(write.stationId, at) else null
-                if (started?.isNew != false && write.byUser && write.stationId !in soundStopped) {
-                    stations.reportPlay(write.stationId)
-                }
+                val continues = if (started != null) !started.isNew else last?.kept == true
+                listenFrom = last?.from?.takeIf { continues } ?: at
+                toReport = byUser && !continues
+                reportPlayOnceKept(write.report)
                 started?.id
             }
-            is Heard ->
+            is Heard -> {
+                reportPlayOnceKept(write.report)
                 passOnIfStayed(session?.let { history.heard(it, write.report.at) }, write.report)
+            }
             is Title -> if (playing) title(write, session) else session
             is Check -> passOnIfStayed(session, write.report)
+            is ListenCheck -> {
+                reportPlayOnceKept(write.report)
+                session
+            }
             is Stopped -> {
+                reportPlayOnceKept(write.report)
                 // The count pauses where the sound stopped; a title that has stayed by then is
                 // passed on.
                 val held = title?.let {
@@ -231,7 +263,7 @@ internal class ListeningHistory(
                     it.takeIf { it.stayedUs >= TITLE_HOLDS_US }
                 }
                 playing = false
-                station?.let { soundStopped[it] = write.report.at }
+                station?.let { stops[it] = Stop(listenFrom, write.report.at) }
                 val next = held?.let { passOn(it, session) } ?: session
                 next?.let { history.endSession(it, write.report.at) }
                 null
@@ -252,6 +284,28 @@ internal class ListeningHistory(
                 }
             }
         }
+
+    /**
+     * Reports the play of the station playing, if it is still to be reported, once its listen has
+     * lasted long enough by [report] for History to keep it; or looks again when it may have.
+     */
+    private fun reportPlayOnceKept(report: Report) {
+        val station = station
+        if (!toReport || !playing || station == null) return
+        if (sessionIsKept(listenFrom, report.at)) {
+            toReport = false
+            stations.reportPlay(station)
+            return
+        }
+        val left = SHORTEST_SESSION - Duration.between(listenFrom, report.at)
+        lookAt(report.uptimeMs + left.toMillis(), listenCheck)
+    }
+
+    /** Runs [look] when the uptime is [atMs], in place of when it was to run. */
+    private fun lookAt(atMs: Long, look: Runnable) {
+        handler.removeCallbacks(look)
+        handler.postDelayed(look, (atMs - clock.uptimeMillis()).coerceAtLeast(0))
+    }
 
     /**
      * The title [write] while sound plays: the same song as the title waiting goes on counting;
@@ -295,11 +349,9 @@ internal class ListeningHistory(
      * position moves only as Media3's playback loop runs, at most a second apart.
      */
     private fun lookLater(title: Pending, report: Report) {
-        handler.removeCallbacks(check)
-        if (title.fromUs == null) return
+        if (title.fromUs == null) return handler.removeCallbacks(check)
         val leftMs = (TITLE_HOLDS_US - title.stayedBy(report.positionUs) + 999) / 1000
-        val atMs = report.uptimeMs + leftMs.coerceAtLeast(LONGEST_LOOP_WAIT_US / 1000)
-        handler.postDelayed(check, (atMs - clock.uptimeMillis()).coerceAtLeast(0))
+        lookAt(report.uptimeMs + leftMs.coerceAtLeast(LONGEST_LOOP_WAIT_US / 1000), check)
     }
 
     /** Saves [title] as a track; returns the session to use next. */

@@ -18,7 +18,9 @@ import com.celsoazevedo.radiohz.RadioHzGraph
 import com.celsoazevedo.radiohz.data.DataGraph
 import com.celsoazevedo.radiohz.data.HttpClientFactory
 import com.celsoazevedo.radiohz.data.api.ServerDns
+import com.celsoazevedo.radiohz.data.db.PlayReportEntity
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
+import com.celsoazevedo.radiohz.data.db.RefreshTimeEntity
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.networkCapabilities
 import com.celsoazevedo.radiohz.playback.ACTION_KEEP_LISTENING
@@ -30,6 +32,8 @@ import com.celsoazevedo.radiohz.testing.TEST_USER_AGENT
 import com.celsoazevedo.radiohz.ui.alarms.RingingActivity
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import java.net.UnknownHostException
+import java.time.Duration
+import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -187,6 +191,34 @@ class AppStartTest {
             scenario.onActivity { assertNull(shadowOf(it).nextStartedActivity) }
         }
         app.graph.alarmControls.stop()
+    }
+
+    /**
+     * docs/data.md, play reports: the list is looked at each time the screen comes to the front. A
+     * station that comes due after the app was opened leaves the list as the screen comes back; its
+     * request is refused here.
+     */
+    @Test
+    fun thePlayReportsGoWhenTheScreenComesBackInTheSameProcess() {
+        setOnline(true)
+        val reports = app.graph.let { app.database.playReportDao() }
+
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            showsPage(Destination.Stations)
+            scenario.moveToState(Lifecycle.State.CREATED)
+            runBlocking {
+                app.database
+                    .referenceDao()
+                    .setRefreshTime(
+                        RefreshTimeEntity("play_reports", Instant.now() - Duration.ofDays(2)),
+                    )
+                reports.add(PlayReportEntity(SampleData.harbourJazz.id, ready = true))
+            }
+
+            scenario.moveToState(Lifecycle.State.RESUMED)
+
+            runMainLooperUntil { runBlocking { reports.reports() }.isEmpty() }
+        }
     }
 
     private fun setOnline(internet: Boolean) {
