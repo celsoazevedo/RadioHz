@@ -23,6 +23,10 @@ interface LogoDao {
     @Query("UPDATE logos SET used_at = :usedAt WHERE url = :url")
     suspend fun touch(url: String, usedAt: Instant)
 
+    /** Notes when the last download of the logo at [url] failed, null for not since it came. */
+    @Query("UPDATE logos SET failed_at = :failedAt WHERE url = :url")
+    suspend fun setFailedAt(url: String, failedAt: Instant?)
+
     @Delete suspend fun delete(logos: List<LogoEntity>)
 
     /** The bytes of every stored logo, favourites' included. */

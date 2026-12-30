@@ -30,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -150,14 +151,186 @@ class FileLogoStoreTest {
     }
 
     @Test
-    fun aLogoIsKeptAtMostTheLargestSideOnItsLongerSide() = runTest {
+    fun aLogoIsStoredSquareAfterItsLongerSideIsMadeTheLargestKept() = runTest {
         server.enqueue(image(TestImages.png(4000, 2000)))
 
         val webp = assertNotNull(store.logo(address("/big.png")))
 
         val bitmap = BitmapFactory.decodeByteArray(webp, 0, webp.size)
-        assertEquals(MAX_LOGO_SIDE, bitmap.width)
+        assertEquals(MAX_LOGO_SIDE / 2, bitmap.width)
         assertEquals(MAX_LOGO_SIDE / 2, bitmap.height)
+        assertArrayEquals("Stored so", webp, store.fileFor(address("/big.png")).readBytes())
+    }
+
+    /** A logo is made square only as it is stored: one stored before stays as it is. */
+    @Test
+    fun aLogoStoredInAnotherShapeStaysAsItIs() = runTest {
+        plant("wide", megabytes = 1, usedAt = time)
+        val file = store.fileFor(planted("wide"))
+        file.writeBytes(TestImages.webp(40, 20))
+        // Stored now, by the store's clock: not yet to be fetched again.
+        file.setLastModified(time.toEpochMilli())
+
+        assertArrayEquals(TestImages.webp(40, 20), store.logo(planted("wide")))
+
+        assertArrayEquals(TestImages.webp(40, 20), file.readBytes())
+        assertEquals(0, server.requestCount)
+    }
+
+    // Fetching a stored logo again.
+
+    @Test
+    fun aStoredLogoIsShownAndFetchedAgainOnceItIs7DaysOld() = runTest {
+        server.enqueue(image(TestImages.png(64, 64)))
+        server.enqueue(image(TestImages.png(64, 64, TestImages.BLUE)))
+        val address = address("/logo.png")
+        val first = assertNotNull(store.logo(address))
+
+        time = time.plus(REFRESH_AFTER).minusSeconds(1)
+        assertArrayEquals(first, store.logo(address))
+        awaitRefreshes()
+        assertEquals("Not before", 1, server.requestCount)
+
+        time = time.plusSeconds(1)
+        assertArrayEquals("The one stored shows meanwhile", first, store.logo(address))
+        awaitRefreshes()
+
+        assertEquals(2, server.requestCount)
+        val second = assertNotNull(store.logo(address))
+        assertFalse("The new one is stored", first.contentEquals(second))
+        assertArrayEquals(second, store.fileFor(address).readBytes())
+        assertEquals(second.size.toLong(), dao.get(address)?.bytes)
+        awaitRefreshes()
+        assertEquals("And is not fetched again at once", 2, server.requestCount)
+        assertEquals(7, REFRESH_AFTER.toDays())
+    }
+
+    @Test
+    fun aLogoFetchedAgainUnchangedStaysAndWaitsAnother7Days() = runTest {
+        repeat(3) { server.enqueue(image(TestImages.png(64, 64))) }
+        val address = address("/logo.png")
+        val first = assertNotNull(store.logo(address))
+        val file = store.fileFor(address)
+
+        time = time.plus(REFRESH_AFTER)
+        store.logo(address)
+        awaitRefreshes()
+
+        assertEquals(2, server.requestCount)
+        assertArrayEquals(first, file.readBytes())
+        time = time.plus(REFRESH_AFTER).minusSeconds(1)
+        store.logo(address)
+        awaitRefreshes()
+        assertEquals("Not within 7 days of the last time", 2, server.requestCount)
+    }
+
+    /** The server is told when the logo was stored, and need not send it again. */
+    @Test
+    fun aServerThatSaysTheLogoHasNotChangedSendsNoneAndIsAskedAgainAfter7Days() = runTest {
+        server.enqueue(image(TestImages.png(64, 64)))
+        repeat(2) { server.enqueue(MockResponse.Builder().code(304).build()) }
+        val address = address("/logo.png")
+        val first = assertNotNull(store.logo(address))
+        assertNull(
+            "Not asked of a logo not stored",
+            server.takeRequest().headers["If-Modified-Since"],
+        )
+        val storedAt = "Sun, 06 Dec 2026 10:00:00 GMT"
+
+        time = time.plus(REFRESH_AFTER)
+        store.logo(address)
+        awaitRefreshes()
+
+        assertEquals(storedAt, server.takeRequest().headers["If-Modified-Since"])
+        assertArrayEquals(first, store.fileFor(address).readBytes())
+        assertNull("Not a failure", dao.get(address)?.failedAt)
+        time = time.plus(REFRESH_AFTER).minusSeconds(1)
+        store.logo(address)
+        awaitRefreshes()
+        assertEquals("Stored as of the answer", 2, server.requestCount)
+
+        time = time.plusSeconds(1)
+        store.logo(address)
+        awaitRefreshes()
+        assertEquals(
+            "Sun, 13 Dec 2026 10:00:00 GMT",
+            server.takeRequest().headers["If-Modified-Since"],
+        )
+    }
+
+    @Test
+    fun aLogoThatFailsWhenFetchedAgainStaysAndIsTriedAgainAfter7Days() = runTest {
+        server.enqueue(image(TestImages.png(64, 64)))
+        server.enqueue(MockResponse.Builder().code(404).build())
+        server.enqueue(image(TestImages.png(64, 64, TestImages.BLUE)))
+        val address = address("/logo.png")
+        val first = assertNotNull(store.logo(address))
+
+        time = time.plus(REFRESH_AFTER)
+        store.logo(address)
+        awaitRefreshes()
+
+        assertEquals(2, server.requestCount)
+        assertArrayEquals("The one stored stays", first, store.logo(address))
+        assertEquals(time, dao.get(address)?.failedAt)
+        time = time.plus(RETRY_AFTER).minusSeconds(1)
+        store.logo(address)
+        awaitRefreshes()
+        assertEquals("Not within the wait", 2, server.requestCount)
+
+        time = time.plusSeconds(1)
+        store.logo(address)
+        awaitRefreshes()
+        assertEquals(3, server.requestCount)
+        assertNull(dao.get(address)?.failedAt)
+        assertFalse(first.contentEquals(store.logo(address)))
+    }
+
+    @Test
+    fun aStoredLogoIsNotFetchedAgainWhileOffline() = runTest {
+        repeat(2) { server.enqueue(image(TestImages.png(64, 64))) }
+        val address = address("/logo.png")
+        store.logo(address)
+        time = time.plus(REFRESH_AFTER)
+
+        online = false
+        assertNotNull(store.logo(address))
+        awaitRefreshes()
+        assertEquals(1, server.requestCount)
+        assertNull("Not a failure", dao.get(address)?.failedAt)
+
+        online = true
+        store.logo(address)
+        awaitRefreshes()
+        assertEquals(2, server.requestCount)
+    }
+
+    /** A long list flung through, every logo of it old, starts no more than the most allowed. */
+    @Test
+    fun noMoreStoredLogosWaitToBeFetchedAgainThanTheMostAllowed() = runTest {
+        val release = CountDownLatch(1)
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    release.await(10, TimeUnit.SECONDS)
+                    return image(TestImages.png(8, 8))
+                }
+            }
+        val logos = List(MAX_REFRESHES + 5) { address("/$it.png") }
+        for (logo in logos) {
+            store.fileFor(logo).apply { parentFile?.mkdirs() }.writeBytes(TestImages.webp(4, 4))
+            store.fileFor(logo).setLastModified(0)
+            dao.upsert(LogoEntity(logo, bytes = 1, usedAt = time, failedAt = null))
+        }
+
+        for (logo in logos) assertNotNull(store.logo(logo))
+        release.countDown()
+        awaitRefreshes()
+
+        assertEquals(MAX_REFRESHES, server.requestCount)
+        for (logo in logos.takeLast(5)) store.logo(logo)
+        awaitRefreshes()
+        assertEquals("Those left are fetched when they next show", logos.size, server.requestCount)
     }
 
     @Test
@@ -606,6 +779,57 @@ class FileLogoStoreTest {
         assertEquals(1024L * 1024, store.usedBytes.first())
     }
 
+    /** Kept, so that a favourite has its logo offline, and due, whatever failed before. */
+    @Test
+    fun clearingLeavesFavouritesLogosToBeFetchedAgainWhenNextShown() = runTest {
+        server.enqueue(image(TestImages.png(64, 64)))
+        server.enqueue(MockResponse.Builder().code(404).build())
+        server.enqueue(image(TestImages.png(64, 64, TestImages.BLUE)))
+        val address = address("/favourite.png")
+        favourite(address)
+        val first = assertNotNull(store.logo(address))
+        time = time.plus(REFRESH_AFTER)
+        store.logo(address)
+        awaitRefreshes()
+        assertEquals("It failed when fetched again", time, dao.get(address)?.failedAt)
+
+        store.clear()
+
+        assertArrayEquals("Kept", first, store.fileFor(address).readBytes())
+        assertEquals(2, server.requestCount)
+        assertArrayEquals("And shown", first, store.logo(address))
+        awaitRefreshes()
+        assertEquals(3, server.requestCount)
+        assertFalse(first.contentEquals(store.logo(address)))
+    }
+
+    /** One fetched again as Clear cache removes it is not stored after all. */
+    @Test
+    fun aLogoClearedWhileItIsFetchedAgainIsNotStoredAgain() = runTest {
+        val release = CountDownLatch(1)
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    release.await(10, TimeUnit.SECONDS)
+                    return image(TestImages.png(8, 8))
+                }
+            }
+        val address = address("/logo.png")
+        val file = store.fileFor(address).apply { parentFile?.mkdirs() }
+        file.writeBytes(TestImages.webp(4, 4))
+        file.setLastModified(0)
+        dao.upsert(LogoEntity(address, bytes = 1, usedAt = time, failedAt = null))
+        assertNotNull(store.logo(address))
+        assertNotNull("It is asked for", server.takeRequest(5, TimeUnit.SECONDS))
+
+        store.clear()
+        release.countDown()
+        awaitRefreshes()
+
+        assertNull(dao.get(address))
+        assertFalse(file.exists())
+    }
+
     /**
      * docs/data.md, clear cache: a logo shown before, which the image loader keeps decoded, is
      * fetched again once shown after Clear cache, and a favourite's is read again from the store.
@@ -969,6 +1193,12 @@ class FileLogoStoreTest {
             turns = NO_GAP,
         )
 
+    /** Waits until no stored logo is being fetched again. */
+    private suspend fun awaitRefreshes() =
+        withContext(Dispatchers.IO) {
+            withTimeout(10.seconds) { scope.coroutineContext.job.children.forEach { it.join() } }
+        }
+
     /** Shows the logo at [address] as a row does, and gives where the image came from. */
     private suspend fun show(address: String): DataSource {
         val station = SampleData.harbourJazz.copy(favicon = address)
@@ -1037,6 +1267,8 @@ class FileLogoStoreTest {
         val address = planted(name)
         folder.mkdirs()
         store.fileFor(address).writeBytes(TestImages.webp(4, 4))
+        // Stored now, by the store's clock: not yet to be fetched again.
+        store.fileFor(address).setLastModified(time.toEpochMilli())
         dao.upsert(LogoEntity(address, megabytes * 1024 * 1024, usedAt, failedAt = null))
     }
 

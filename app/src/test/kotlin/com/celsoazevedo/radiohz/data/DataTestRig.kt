@@ -345,7 +345,8 @@ class DataTestRig(recordStatements: Boolean = false) : TestRule {
             )
             if (state is ListState.Showing) {
                 dao.insertLanguages(state.items.map { LanguageEntity(it.code, it.name) })
-                val fetchedAt = if (state.refreshFailed) time.now - LIST_FRESHNESS else time.now
+                val fetchedAt =
+                    if (state.refreshFailed) time.now - REFERENCE_FRESHNESS else time.now
                 dao.setRefreshTime(RefreshTimeEntity(LANGUAGES, fetchedAt))
             }
             answers[LANGUAGES] = answer
@@ -385,7 +386,8 @@ class DataTestRig(recordStatements: Boolean = false) : TestRule {
             }
             if (state is ListState.Showing && !keepSaved) {
                 dao.insertCountries(state.items.map { CountryEntity(it.code) })
-                val fetchedAt = if (state.refreshFailed) time.now - LIST_FRESHNESS else time.now
+                val fetchedAt =
+                    if (state.refreshFailed) time.now - REFERENCE_FRESHNESS else time.now
                 dao.setRefreshTime(RefreshTimeEntity(COUNTRIES, fetchedAt))
             }
             answers[COUNTRIES] = answer

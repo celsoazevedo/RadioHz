@@ -9,9 +9,9 @@ import java.time.Instant
 /**
  * A logo in the logo store, by its address. [bytes] is the stored file's size, 0 while none is
  * stored; [usedAt] orders eviction, least recently used first; [failedAt] is when the last download
- * failed, so it is not tried again too soon (docs/data.md, logos). Favourites' logos are found by
- * joining favourites to their stations' logo addresses. A record whose file is missing is removed
- * when the app starts.
+ * failed, so it is not tried again too soon (docs/data.md, logos); a stored logo has one while the
+ * last try to fetch it again failed. Favourites' logos are found by joining favourites to their
+ * stations' logo addresses. A record whose file is missing is removed when the app starts.
  */
 @Entity(tableName = "logos", indices = [Index("used_at")])
 data class LogoEntity(

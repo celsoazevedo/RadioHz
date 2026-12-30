@@ -54,10 +54,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.launch
 
-/**
- * How long a fetched list stays fresh: a station list, the languages and the countries with
- * stations (docs/data.md, numbers).
- */
+/** How long a fetched station list stays fresh (docs/data.md, numbers). */
 internal val LIST_FRESHNESS: Duration = Duration.ofHours(24)
 
 /** Cached lists not opened for this long are deleted at start-up. */

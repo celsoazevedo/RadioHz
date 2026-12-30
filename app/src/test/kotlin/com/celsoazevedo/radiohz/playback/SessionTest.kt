@@ -894,7 +894,7 @@ class SessionTest {
     /** From the logo store itself: a device's image is as large as the logo kept, and no larger. */
     @Test
     fun theArtworkOfADeviceIsAtMost1280PixelsASide() {
-        rig.server.answer("/logo.jpg", audio(TestImages.jpeg(2000, 1000), "image/jpeg"))
+        rig.server.answer("/logo.jpg", audio(TestImages.jpeg(2000, 2000), "image/jpeg"))
         val folder = File(rig.context.cacheDir, "device-logos")
         val database =
             Room.inMemoryDatabaseBuilder(rig.context, RadioHzDatabase::class.java).build()
@@ -919,7 +919,7 @@ class SessionTest {
             }
 
             val logo = station.copy(favicon = rig.server.url("/logo.jpg"))
-            assertEquals(1280 to 640, sizeOf(logo))
+            assertEquals(1280 to 1280, sizeOf(logo))
             assertEquals("The radio icon", 1280 to 1280, sizeOf(station.copy(favicon = "")))
         } finally {
             background.stopAndJoin()

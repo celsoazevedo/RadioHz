@@ -78,7 +78,7 @@ class OwnLogosTest {
         val webp = ownLogo(source(TestImages.jpeg(4000, 2000)))
 
         val size = BitmapFactory.decodeByteArray(webp, 0, webp.size)
-        assertEquals(MAX_LOGO_SIDE, size.width)
+        assertEquals("Square", MAX_LOGO_SIDE / 2, size.width)
         assertEquals(MAX_LOGO_SIDE / 2, size.height)
         assertTrue(String(webp, 8, 4, Charsets.US_ASCII) == "WEBP")
         assertTrue(webp.size <= MAX_OWN_LOGO_BYTES)
@@ -176,8 +176,8 @@ class OwnLogosTest {
         check(heavy.size > MAX_OWN_LOGO_BYTES)
 
         assertArrayEquals(small, ownLogoFromBackup(small))
-        val wide = ownLogoFromBackup(TestImages.webp(MAX_LOGO_SIDE + 1, 20))
-        assertEquals(MAX_LOGO_SIDE, BitmapFactory.decodeByteArray(wide, 0, wide.size).width)
+        val large = ownLogoFromBackup(TestImages.webp(MAX_LOGO_SIDE + 1, MAX_LOGO_SIDE + 1))
+        assertEquals(MAX_LOGO_SIDE, BitmapFactory.decodeByteArray(large, 0, large.size).width)
         assertTrue(TestImages.isLossyWebp(ownLogoFromBackup(TestImages.png(30, 30))))
         assertTrue(ownLogoFromBackup(heavy).size <= MAX_OWN_LOGO_BYTES)
         assertThrows(IOException::class.java) {

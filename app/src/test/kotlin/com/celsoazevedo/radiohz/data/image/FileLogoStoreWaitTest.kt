@@ -254,6 +254,8 @@ class FileLogoStoreWaitTest {
             val stored = server.url("/stored.png").toString()
             val webp = shrinkLogo(TestImages.png(16, 16))
             store.fileFor(stored).writeBytes(webp)
+            // Stored now, by the store's clock: not yet to be fetched again.
+            store.fileFor(stored).setLastModified(time.toEpochMilli())
             dao.upsert(LogoEntity(stored, webp.size.toLong(), usedAt = time, failedAt = null))
             val failed = server.url("/failed.png").toString()
             dao.upsert(LogoEntity(failed, bytes = 0, usedAt = time, failedAt = time))

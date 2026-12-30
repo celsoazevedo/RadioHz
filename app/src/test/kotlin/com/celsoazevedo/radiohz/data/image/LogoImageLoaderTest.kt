@@ -151,6 +151,15 @@ class LogoImageLoaderTest {
     }
 
     @Test
+    fun aSongsArtworkThatIsNotSquareIsGivenSquare() = runTest {
+        serve("/song.jpg" to image(TestImages.jpeg(400, 200)))
+
+        val shown = success(load(SongArtwork(station(""), address("/song.jpg"))))
+
+        assertEquals(200 to 200, shown.width to shown.height)
+    }
+
+    @Test
     fun concurrentRequestsForOneLogoFetchItOnce() = runTest {
         server.enqueue(
             image(TestImages.png(64, 64))
@@ -195,6 +204,24 @@ class LogoImageLoaderTest {
         assertTrue("Offline: $offline", offline is ErrorResult)
         assertTrue("Back online: $back", back is SuccessResult)
         assertEquals(1, server.requestCount)
+    }
+
+    /** What was decoded of the old one is dropped, for screens and for the media session. */
+    @Test
+    fun aLogoFetchedAgainAndChangedIsTheOneGivenNext() = runTest {
+        serve("/logo.png" to redPicture)
+        val station = station(address("/logo.png"))
+        assertTrue(isRed(success(load(station) { artwork() }).getPixel(8, 8)))
+        serve("/logo.png" to bluePicture)
+        store.fileFor(station.favicon).setLastModified(0)
+
+        assertTrue("The one stored shows", isRed(success(load(station)).getPixel(8, 8)))
+        scope.coroutineContext.job.children.forEach {
+            withContext(Dispatchers.IO) { withTimeout(5.seconds) { it.join() } }
+        }
+
+        assertTrue(isBlue(success(load(station)).getPixel(8, 8)))
+        assertTrue(isBlue(success(load(station) { artwork() }).getPixel(8, 8)))
     }
 
     // A song's artwork, or else its station's logo.

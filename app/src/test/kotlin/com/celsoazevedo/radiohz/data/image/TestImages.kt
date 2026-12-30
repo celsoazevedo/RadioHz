@@ -1,6 +1,9 @@
 package com.celsoazevedo.radiohz.data.image
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
 import android.os.Build
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
@@ -10,8 +13,9 @@ import java.util.zip.Deflater
 
 /**
  * Test images, made in code so that no real logo is in the repository. Each is filled with one
- * colour (ARGB), so a test can tell which frame was decoded. The formats Android cannot write (GIF,
- * BMP, ICO, animated WebP) are written byte by byte from their specifications.
+ * colour (ARGB), so a test can tell which frame was decoded, but for [logo], which has a mark. The
+ * formats Android cannot write (GIF, BMP, ICO, animated WebP) are written byte by byte from their
+ * specifications.
  *
  * The emulator tests keep a copy of this file (app/src/androidTest/.../data/image/TestImages.kt),
  * since the two test source sets share no code; change both together.
@@ -37,6 +41,26 @@ object TestImages {
             else Bitmap.CompressFormat.WEBP,
             100,
         )
+
+    /**
+     * A logo as stations have them, [width] by [height] pixels: a [mark] across its middle, from a
+     * twentieth of the width in from each side and half as high as the picture, on [background],
+     * which may be transparent.
+     */
+    fun logo(
+        width: Int,
+        height: Int,
+        background: Int,
+        mark: Int,
+        format: Bitmap.CompressFormat = Bitmap.CompressFormat.PNG,
+        quality: Int = 100,
+    ): ByteArray {
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        bitmap.eraseColor(background)
+        val place = Rect(width / 20, height / 4, width - width / 20, height - height / 4)
+        Canvas(bitmap).drawRect(place, Paint().apply { color = mark })
+        return ByteArrayOutputStream().also { bitmap.compress(format, quality, it) }.toByteArray()
+    }
 
     /** A GIF of one frame per colour in [frames], each shown for a tenth of a second. */
     fun gif(width: Int, height: Int, vararg frames: Int = intArrayOf(RED)): ByteArray =

@@ -28,11 +28,11 @@ internal class LogoRefusedException(message: String) : IOException(message)
 
 /**
  * Checks an untrusted download and returns it as a lossy WebP of at most [MAX_LOGO_SIDE] pixels on
- * its longer side, never enlarged, on its background ([putOnBackground]). Only PNG, JPEG, WebP,
- * GIF, BMP and ICO are accepted, told by their first bytes, whatever the server called them;
- * anything else, SVG included, is refused before any decoder sees it. An animated image gives its
- * first frame. A truncated or broken image fails: ImageDecoder throws on incomplete input unless
- * asked for a partial picture.
+ * its longer side, never enlarged, on its background ([putOnBackground]) and square ([squared]).
+ * Only PNG, JPEG, WebP, GIF, BMP and ICO are accepted, told by their first bytes, whatever the
+ * server called them; anything else, SVG included, is refused before any decoder sees it. An
+ * animated image gives its first frame. A truncated or broken image fails: ImageDecoder throws on
+ * incomplete input unless asked for a partial picture.
  *
  * Throws [LogoRefusedException] for a format or size refused here, and [IOException] when Android
  * cannot decode or encode it. Blocks: call it off the main thread.
@@ -52,7 +52,9 @@ internal fun shrinkLogo(download: ByteArray): ByteArray {
  */
 internal fun shrinkPicture(download: ByteArray): Bitmap {
     if (!isAcceptedRaster(download)) throw LogoRefusedException("Not a raster format the app keeps")
-    return shrinkBitmap(ImageDecoder.createSource(ByteBuffer.wrap(download)), MAX_LOGO_PIXELS)
+    return madeSquare(
+        shrinkBitmap(ImageDecoder.createSource(ByteBuffer.wrap(download)), MAX_LOGO_PIXELS),
+    )
 }
 
 /**
@@ -65,13 +67,13 @@ internal const val MAX_PHONE_IMAGE_PIXELS = 16384L * 16384
 /**
  * An image from the phone, from [source], made a logo of a station the user added (docs/data.md,
  * logos of stations the user added): any picture Android decodes, HEIF included, at most
- * [MAX_LOGO_SIDE] pixels on its longer side, on its background ([putOnBackground]), as lossy WebP
- * at [LOGO_QUALITY] or lower, down to the quality that makes it at most [MAX_OWN_LOGO_BYTES].
- * Throws [IOException] when it cannot be decoded or made that small. Blocks: call it off the main
- * thread.
+ * [MAX_LOGO_SIDE] pixels on its longer side, on its background ([putOnBackground]) and square
+ * ([squared]), as lossy WebP at [LOGO_QUALITY] or lower, down to the quality that makes it at most
+ * [MAX_OWN_LOGO_BYTES]. Throws [IOException] when it cannot be decoded or made that small. Blocks:
+ * call it off the main thread.
  */
 internal fun ownLogo(source: ImageDecoder.Source): ByteArray =
-    fitted(shrinkBitmap(source, MAX_PHONE_IMAGE_PIXELS))
+    fitted(madeSquare(shrinkBitmap(source, MAX_PHONE_IMAGE_PIXELS)))
 
 /**
  * A logo from a backup, [logo], checked as a download is and made small as an image from the phone
@@ -93,7 +95,7 @@ internal fun ownLogoFromBackup(logo: ByteArray): ByteArray {
         bitmap.recycle()
         return logo
     }
-    return fitted(bitmap)
+    return fitted(madeSquare(bitmap))
 }
 
 /**
@@ -127,6 +129,13 @@ private fun shrinkBitmap(
     putOnBackground(bitmap)
     return bitmap
 }
+
+/**
+ * [bitmap] made square ([squared]), the last step before a logo is encoded, and recycled when the
+ * square is another.
+ */
+private fun madeSquare(bitmap: Bitmap): Bitmap =
+    squared(bitmap).also { if (it !== bitmap) bitmap.recycle() }
 
 /**
  * [bitmap] as WebP of at most [MAX_OWN_LOGO_BYTES], at [LOGO_QUALITY] or, when that is larger, at

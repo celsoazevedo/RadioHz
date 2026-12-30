@@ -133,9 +133,9 @@ internal fun logoImageLoader(
             add(
                 Keyer<Station> { station, options ->
                     if (options.getExtra(DRAW_ICON)) {
-                        "artwork:${station.id}:${station.favicon}"
+                        "$ARTWORK_KEY${station.id}:${station.favicon}"
                     } else {
-                        "logo:${station.favicon}"
+                        logoKey(station.favicon)
                     }
                 },
             )
@@ -166,6 +166,18 @@ internal fun logoImageLoader(
         }
         .build()
 
+/** What the loader's memory holds the logo at [address] by, as screens are given it. */
+internal fun logoKey(address: String) = "logo:$address"
+
+/**
+ * What the keys of the media session's artwork start with: the station's ID and its logo follow.
+ */
+private const val ARTWORK_KEY = "artwork:"
+
+/** Whether [key] is what the loader's memory holds a media session's artwork of [address] by. */
+internal fun isArtworkOf(key: String, address: String) =
+    key.startsWith(ARTWORK_KEY) && key.endsWith(":$address")
+
 /**
  * How often a picture of [width] by [height] pixels can be halved and stay at least [size], which
  * it fills or fits as [scale] says.
@@ -191,7 +203,9 @@ private fun halvings(width: Int, height: Int, size: Size, scale: Scale): Int {
 internal fun halvedFor(picture: Bitmap, size: Size, scale: Scale): Bitmap {
     var shown = picture
     repeat(halvings(picture.width, picture.height, size, scale)) {
-        shown = Bitmap.createScaledBitmap(shown, shown.width / 2, shown.height / 2, true)
+        val halved = Bitmap.createScaledBitmap(shown, shown.width / 2, shown.height / 2, true)
+        if (shown !== picture) shown.recycle()
+        shown = halved
     }
     return shown
 }

@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /** The shortest time between two favourites re-checks (docs/data.md, numbers). */
-internal val RECHECK_INTERVAL: Duration = Duration.ofDays(1)
+internal val RECHECK_INTERVAL: Duration = Duration.ofDays(7)
 
 /**
  * The favourites in the database. "Your order" is kept dense: positions run from 0 without gaps, so

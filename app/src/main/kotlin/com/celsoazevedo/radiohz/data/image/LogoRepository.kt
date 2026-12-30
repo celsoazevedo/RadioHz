@@ -35,8 +35,9 @@ interface LogoStore : LogoRepository {
     val usedBytes: Flow<Long>
 
     /**
-     * Deletes every stored logo except favourites' logos, forgets the logos the image loader keeps
-     * in memory, and then counts one more in [clears].
+     * Deletes every stored logo except favourites' logos, which stay to be fetched again the next
+     * time each shows, forgets the logos the image loader keeps in memory, and then counts one more
+     * in [clears].
      */
     suspend fun clear()
 }

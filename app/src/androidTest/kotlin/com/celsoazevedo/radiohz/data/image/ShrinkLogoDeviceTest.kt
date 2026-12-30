@@ -14,6 +14,7 @@ import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -46,7 +47,7 @@ class ShrinkLogoDeviceTest {
 
             assertTrue("$format is stored as lossy WebP", TestImages.isLossyWebp(stored))
             val bitmap = decode(stored)
-            assertEquals(format, if (format.startsWith("ICO")) 32 else 40, bitmap.width)
+            assertEquals(format, if (format.startsWith("ICO")) 32 else 30, bitmap.width)
             assertTrue("$format keeps its colour", isRed(bitmap.getPixel(1, 1)))
             Log.i(TAG, "API ${Build.VERSION.SDK_INT}: $format decodes, ${stored.size} bytes")
         }
@@ -61,11 +62,34 @@ class ShrinkLogoDeviceTest {
     }
 
     @Test
-    fun theLongerSideIsScaledToTheLargestSideKept() {
+    fun theLongerSideIsScaledToTheLargestSideKeptAndTheLogoMadeSquare() {
         val bitmap = decode(shrinkLogo(TestImages.png(2048, 1200)))
 
-        assertEquals(MAX_LOGO_SIDE, bitmap.width)
+        assertEquals(750, bitmap.width)
         assertEquals(750, bitmap.height)
+    }
+
+    /** A logo that is not square, made square by the phone's own decoder, drawing and encoder. */
+    @Test
+    fun aWideLogoIsStoredWholeOnItsOwnColour() {
+        val navy = Color.rgb(20, 40, 120)
+        val yellow = Color.rgb(250, 230, 30)
+        fun isNear(colour: Int, pixel: Int) =
+            listOf(Color::red, Color::green, Color::blue).all { abs(it(colour) - it(pixel)) < 40 }
+        val jpeg = TestImages.logo(400, 100, navy, yellow, Bitmap.CompressFormat.JPEG, 60)
+
+        val stored = decode(shrinkLogo(jpeg))
+
+        // The mark, 360 pixels wide, and the few pixels beside it that the compression coloured,
+        // between two margins of 6% of the side.
+        assertTrue("${stored.width} pixels", stored.width in 405..425)
+        assertEquals(stored.width, stored.height)
+        val middle = stored.height / 2
+        assertTrue(isNear(navy, stored.getPixel(2, 2)))
+        assertTrue(isNear(navy, stored.getPixel(stored.width * 3 / 100, middle)))
+        for (share in listOf(8, 50, 92)) {
+            assertTrue(isNear(yellow, stored.getPixel(stored.width * share / 100, middle)))
+        }
     }
 
     @Test
@@ -98,11 +122,11 @@ class ShrinkLogoDeviceTest {
     /**
      * The native memory the largest allowed logos take while shrunk, sampled every 0.1 ms, and
      * logged. A whole 4096 by 4096 picture is 64 MB, so the bound of 32 MB fails a decoder that
-     * keeps it, and leaves room for the logo kept, 6.25 MB at 1280 px, and its encoding. The most
-     * measured with a logo kept at 1024 px, 4 MB, on an Android 16 emulator: PNG +6.2 MB, JPEG +6.0
-     * MB, WebP +12.4 MB, and GIF +20.1 MB, which builds its whole 2048 by 2048 frame (16 MB) as
-     * docs/data.md says; on an Android 10 emulator: PNG +9.0 MB, JPEG +9.4 MB, WebP +14.3 MB, and
-     * GIF +9.2 MB.
+     * keeps it, and leaves room for the logo kept, 6.25 MB at 1280 px, its encoding and, for one
+     * that is not square, the square made of it, as large again at most. The most measured with a
+     * logo kept at 1024 px, 4 MB, on an Android 16 emulator: PNG +6.2 MB, JPEG +6.0 MB, WebP +12.4
+     * MB, and GIF +20.1 MB, which builds its whole 2048 by 2048 frame (16 MB) as docs/data.md says;
+     * on an Android 10 emulator: PNG +9.0 MB, JPEG +9.4 MB, WebP +14.3 MB, and GIF +9.2 MB.
      */
     @Test
     fun theLargestAllowedLogoIsDecodedWithoutItsFullSizeInMemory() {
@@ -112,6 +136,9 @@ class ShrinkLogoDeviceTest {
                 "JPEG 4096x4096" to compress(4096, Bitmap.CompressFormat.JPEG),
                 "WebP 4096x4096" to TestImages.webp(4096, 4096),
                 "GIF 2048x2048" to TestImages.gif(2048, 2048),
+                // Shown whole: a second bitmap of the largest side beside the one decoded.
+                "PNG 4096x3000, not square" to
+                    TestImages.logo(4096, 3000, Color.WHITE, Color.BLACK),
             )
         for ((name, download) in largest) {
             System.gc()

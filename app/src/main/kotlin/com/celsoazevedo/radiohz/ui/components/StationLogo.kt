@@ -266,6 +266,8 @@ fun StationLogo(
                     if (songArtwork == null) failed?.add(station.favicon)
                     showIcon = true
                 },
+                // A square logo fills its place whole. One kept in another shape, as an image
+                // from the phone may be, shows its middle (docs/data.md, keeping).
                 contentScale = ContentScale.Crop,
                 modifier = box.background(MaterialTheme.colorScheme.surfaceContainerHighest),
             )

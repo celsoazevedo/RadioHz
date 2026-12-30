@@ -10,6 +10,7 @@ import com.celsoazevedo.radiohz.data.image.TestImages.BLUE
 import com.celsoazevedo.radiohz.data.image.TestImages.RED
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import kotlin.math.abs
 import kotlin.random.Random
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -44,7 +45,7 @@ class ShrinkLogoTest {
 
             assertTrue("$format is stored as lossy WebP", TestImages.isLossyWebp(stored))
             val bitmap = decode(stored)
-            assertEquals(format, if (format.startsWith("ICO")) 32 else 40, bitmap.width)
+            assertEquals(format, if (format.startsWith("ICO")) 32 else 30, bitmap.width)
             assertTrue("$format keeps its colour", isRed(bitmap.getPixel(1, 1)))
         }
     }
@@ -81,17 +82,55 @@ class ShrinkLogoTest {
     }
 
     @Test
-    fun theLongerSideIsScaledToTheLargestSideKept() {
+    fun theLongerSideIsScaledToTheLargestSideKeptAndTheLogoMadeSquare() {
         assertEquals(1280, MAX_LOGO_SIDE)
-        assertSize(1280, 750, shrinkLogo(TestImages.png(2048, 1200)))
-        assertSize(750, 1280, shrinkLogo(TestImages.jpeg(1200, 2048)))
-        assertSize(1280, 3, shrinkLogo(TestImages.png(4096, 8)))
+        assertSize(750, 750, shrinkLogo(TestImages.png(2048, 1200)))
+        assertSize(750, 750, shrinkLogo(TestImages.jpeg(1200, 2048)))
+        assertSize(3, 3, shrinkLogo(TestImages.png(4096, 8)))
+    }
+
+    /** Through the whole path a download takes, from a picture that lossy compression blurred. */
+    @Test
+    fun aWideLogoIsStoredWholeOnItsOwnColour() {
+        val jpeg = TestImages.logo(400, 100, NAVY, YELLOW, Bitmap.CompressFormat.JPEG, 60)
+
+        val stored = decode(shrinkLogo(jpeg))
+
+        // The mark, 360 pixels wide, and the few pixels beside it that the compression coloured,
+        // between two margins of 6% of the side.
+        assertTrue("${stored.width} pixels", stored.width in 405..425)
+        assertEquals(stored.width, stored.height)
+        val middle = stored.height / 2
+        assertTrue("Its own colour", isNear(NAVY, stored.getPixel(2, 2)))
+        assertTrue("Its own colour", isNear(NAVY, stored.getPixel(stored.width - 3, middle)))
+        assertTrue("The margin", isNear(NAVY, stored.getPixel(stored.width * 3 / 100, middle)))
+        for (share in listOf(8, 50, 92)) {
+            assertTrue("Whole", isNear(YELLOW, stored.getPixel(stored.width * share / 100, middle)))
+        }
+    }
+
+    /** The margin is the background the logo was put on (docs/design-system.md, station logos). */
+    @Test
+    fun aWideLogoWithTransparencyIsStoredWholeOnTheBackgroundItIsPutOn() {
+        val backgrounds = mapOf(NAVY to LOGO_LIGHT_BACKGROUND, Color.WHITE to LOGO_DARK_BACKGROUND)
+        for ((mark, background) in backgrounds) {
+            val webp = shrinkLogo(TestImages.logo(400, 100, Color.TRANSPARENT, mark))
+
+            val stored = decode(webp)
+            assertEquals(stored.width, stored.height)
+            assertEquals(409f, stored.width.toFloat(), 6f)
+            assertFalse("No transparency is stored", webpMayHaveAlpha(webp))
+            val middle = stored.height / 2
+            assertTrue(isNear(background, stored.getPixel(2, 2)))
+            assertTrue(isNear(background, stored.getPixel(stored.width * 3 / 100, middle)))
+            assertTrue(isNear(mark, stored.getPixel(stored.width / 2, middle)))
+        }
     }
 
     @Test
-    fun aSmallerLogoIsNotEnlarged() {
-        assertSize(100, 50, shrinkLogo(TestImages.png(100, 50)))
-        assertSize(1000, 600, shrinkLogo(TestImages.png(1000, 600)))
+    fun aSmallerLogoIsMadeSquareAndNotEnlarged() {
+        assertSize(50, 50, shrinkLogo(TestImages.png(100, 50)))
+        assertSize(600, 600, shrinkLogo(TestImages.png(1000, 600)))
         assertSize(MAX_LOGO_SIDE, MAX_LOGO_SIDE, shrinkLogo(TestImages.png(1280, 1280)))
     }
 
@@ -146,6 +185,11 @@ class ShrinkLogoTest {
         }
     }
 
+    private companion object {
+        val NAVY = Color.rgb(20, 40, 120)
+        val YELLOW = Color.rgb(250, 230, 30)
+    }
+
     private fun decode(webp: ByteArray): Bitmap =
         checkNotNull(BitmapFactory.decodeByteArray(webp, 0, webp.size)) { "Not decodable" }
 
@@ -154,6 +198,10 @@ class ShrinkLogoTest {
         assertEquals("width", width, bitmap.width)
         assertEquals("height", height, bitmap.height)
     }
+
+    /** [pixel] as [colour] is after lossy compression: near, not equal. */
+    private fun isNear(colour: Int, pixel: Int) =
+        listOf(Color::red, Color::green, Color::blue).all { abs(it(colour) - it(pixel)) < 40 }
 
     /** Red after lossy compression: near, not equal. */
     private fun isRed(pixel: Int) =

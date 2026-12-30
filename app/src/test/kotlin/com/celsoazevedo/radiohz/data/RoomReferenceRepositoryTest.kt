@@ -81,10 +81,11 @@ class RoomReferenceRepositoryTest {
     }
 
     @Test
-    fun languagesFetchedWithinADayAreShownWithoutARequest() = runTest {
+    fun languagesFetchedWithin7DaysAreShownWithoutARequest() = runTest {
+        assertEquals(7, REFERENCE_FRESHNESS.toDays())
         save(
             listOf(LanguageEntity("pt", "portuguese")),
-            age = LIST_FRESHNESS - Duration.ofMinutes(1),
+            age = REFERENCE_FRESHNESS - Duration.ofMinutes(1),
         )
 
         assertEquals(listOf(Language("pt", "portuguese")), showing())
@@ -93,7 +94,7 @@ class RoomReferenceRepositoryTest {
 
     @Test
     fun olderLanguagesAreShownAndRefreshedInTheBackground() = runTest {
-        save(listOf(LanguageEntity("pt", "portuguese")), age = LIST_FRESHNESS)
+        save(listOf(LanguageEntity("pt", "portuguese")), age = REFERENCE_FRESHNESS)
         server.enqueue("""[{"name":"german","iso_639":"de","stationcount":5}]""")
 
         repository.languages.first { it == ListState.Showing(listOf(Language("de", "german"))) }
@@ -116,7 +117,7 @@ class RoomReferenceRepositoryTest {
 
     @Test
     fun aFailedRefreshKeepsTheSavedLanguagesWithCouldNotUpdate() = runTest {
-        save(listOf(LanguageEntity("pt", "portuguese")), age = LIST_FRESHNESS)
+        save(listOf(LanguageEntity("pt", "portuguese")), age = REFERENCE_FRESHNESS)
         repeat(2) { server.enqueue("", code = 500) }
 
         repository.languages.first {
@@ -154,7 +155,7 @@ class RoomReferenceRepositoryTest {
         keepLanguagesFresh()
         server.assertNoMoreRequests()
 
-        time.advance(LIST_FRESHNESS)
+        time.advance(REFERENCE_FRESHNESS)
         server.enqueue("""[{"name":"german","iso_639":"de","stationcount":5}]""")
         keepLanguagesFresh()
         server.takeRequest()
@@ -198,8 +199,8 @@ class RoomReferenceRepositoryTest {
      */
     @Test
     fun anEmptyAnswerKeepsTheSavedListsWithCouldNotUpdate() = runTest {
-        save(listOf(LanguageEntity("pt", "portuguese")), age = LIST_FRESHNESS)
-        saveCountries(listOf("PT"), age = LIST_FRESHNESS)
+        save(listOf(LanguageEntity("pt", "portuguese")), age = REFERENCE_FRESHNESS)
+        saveCountries(listOf("PT"), age = REFERENCE_FRESHNESS)
         server.enqueue("[]")
 
         repository.languages.first {
@@ -229,8 +230,8 @@ class RoomReferenceRepositoryTest {
     }
 
     @Test
-    fun countriesByStationsFetchedWithinADayAreShownWithoutARequest() = runTest {
-        saveCountries(listOf("PT", "ES"), age = LIST_FRESHNESS - Duration.ofMinutes(1))
+    fun countriesByStationsFetchedWithin7DaysAreShownWithoutARequest() = runTest {
+        saveCountries(listOf("PT", "ES"), age = REFERENCE_FRESHNESS - Duration.ofMinutes(1))
 
         repository.countriesByStations.first {
             it == ListState.Showing(listOf(Country("PT"), Country("ES")))
@@ -240,7 +241,7 @@ class RoomReferenceRepositoryTest {
 
     @Test
     fun olderCountriesAreShownAndRefreshedAndAFailedRefreshKeepsThemWithCouldNotUpdate() = runTest {
-        saveCountries(listOf("PT"), age = LIST_FRESHNESS)
+        saveCountries(listOf("PT"), age = REFERENCE_FRESHNESS)
         repeat(2) { server.enqueue("", code = 500) }
 
         repository.countriesByStations.first {

@@ -212,9 +212,8 @@ class StationsFreshListsTest {
 
         back()
 
-        // The countries and the languages, fresh for as long as the station lists, are asked for
-        // with them.
-        assertRequests(7, 7, "Stations shown again did not ask once for each list gone stale")
+        // The countries and the languages stay fresh for longer, and are not asked for.
+        assertRequests(5, 5, "Stations shown again did not ask once for each list gone stale")
         openFavourites()
         back()
         assertNoRequests("A fresh list was asked for again")
@@ -230,7 +229,7 @@ class StationsFreshListsTest {
 
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
 
-        assertRequests(7, 7, "The app's return did not ask once for each list gone stale")
+        assertRequests(5, 5, "The app's return did not ask once for each list gone stale")
     }
 
     /**

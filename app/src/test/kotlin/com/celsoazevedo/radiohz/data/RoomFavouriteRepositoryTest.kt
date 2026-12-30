@@ -242,7 +242,8 @@ class RoomFavouriteRepositoryTest {
     }
 
     @Test
-    fun theReCheckRunsAtMostOnceADay() = runTest {
+    fun theReCheckRunsAtMostOnceAWeek() = runTest {
+        assertEquals(7, RECHECK_INTERVAL.toDays())
         addAll(1..2)
         server.enqueue(stationsJson(1..2))
         repository.recheck()

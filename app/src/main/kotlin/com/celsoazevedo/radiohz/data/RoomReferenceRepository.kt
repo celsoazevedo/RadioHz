@@ -8,6 +8,7 @@ import com.celsoazevedo.radiohz.data.db.RefreshTimeEntity
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.Language
 import com.celsoazevedo.radiohz.data.model.ListState
+import java.time.Duration
 import java.time.Instant
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+
+/**
+ * How long the languages and the countries with stations stay fresh (docs/data.md, numbers): they
+ * change little from one week to the next, so they are asked for far less often than a station
+ * list.
+ */
+internal val REFERENCE_FRESHNESS: Duration = Duration.ofDays(7)
 
 /**
  * The reference lists (docs/data.md, reference lists): every country from the phone, and from
@@ -81,8 +89,8 @@ internal class RoomReferenceRepository(
 
     /**
      * A reference list from radio-browser, stored in its own table, its [rows] read in the order
-     * stored, and fresh for [LIST_FRESHNESS] from the time it was stored, its `refresh_times` row
-     * [name], which is also its name in the refresh gate. [fetch] fetches it, and [replace]
+     * stored, and fresh for [REFERENCE_FRESHNESS] from the time it was stored, its `refresh_times`
+     * row [name], which is also its name in the refresh gate. [fetch] fetches it, and [replace]
      * replaces the stored rows, in one transaction with that time. radio-browser always has some,
      * so an empty answer is a failure while rows are stored, and never deletes them (docs/data.md,
      * refreshing).
@@ -122,7 +130,7 @@ internal class RoomReferenceRepository(
         private fun check() = scope.launch { refresh(Trigger.Automatic) }
 
         private fun isFresh(fetchedAt: Instant?) =
-            fetchedAt != null && within(fetchedAt, now(), LIST_FRESHNESS)
+            fetchedAt != null && within(fetchedAt, now(), REFERENCE_FRESHNESS)
 
         suspend fun refresh(trigger: Trigger) {
             gate.run(name, trigger, isFresh = { isFresh(dao.refreshTime(name)) }) {
