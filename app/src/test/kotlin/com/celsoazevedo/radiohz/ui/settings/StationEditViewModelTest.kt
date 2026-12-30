@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.ui.settings
 
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.graphics.ImageDecoder
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
@@ -11,7 +12,9 @@ import com.celsoazevedo.radiohz.data.model.EditedStation
 import com.celsoazevedo.radiohz.data.model.StationEdit
 import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.testing.SampleData
+import com.celsoazevedo.radiohz.testing.SnapshotWrites
 import com.celsoazevedo.radiohz.testing.TestAppGraph
+import com.celsoazevedo.radiohz.testing.throughAParcel
 import java.io.IOException
 import java.nio.ByteBuffer
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +34,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -41,6 +45,8 @@ import org.junit.runner.RunWith
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class StationEditViewModelTest {
+    @get:Rule val snapshotWrites = SnapshotWrites()
+
     private val graph = TestAppGraph()
     private val main = StandardTestDispatcher()
 
@@ -116,20 +122,20 @@ class StationEditViewModelTest {
     fun whatDiffersFollowsTheFields() = runTest {
         val model = page()
 
-        model.setName("Riverside")
-        model.setWebsite("https://other.example")
+        model.name.setTextAndPlaceCursorAtEnd("Riverside")
+        model.website.setTextAndPlaceCursorAtEnd("https://other.example")
         runCurrent()
         assertTrue(model.state.value.nameDiffers)
         assertTrue(model.state.value.websiteDiffers)
 
-        model.setName("  Riverside FM 96.4 - Best Hits!  ")
-        model.setWebsite("HTTPS://Riverside.example")
+        model.name.setTextAndPlaceCursorAtEnd("  Riverside FM 96.4 - Best Hits!  ")
+        model.website.setTextAndPlaceCursorAtEnd("HTTPS://Riverside.example")
         runCurrent()
         assertFalse(model.state.value.nameDiffers)
         assertFalse(model.state.value.websiteDiffers)
 
-        model.setName("")
-        model.setWebsite("")
+        model.name.setTextAndPlaceCursorAtEnd("")
+        model.website.setTextAndPlaceCursorAtEnd("")
         runCurrent()
         assertFalse(model.state.value.nameDiffers)
         assertTrue(model.state.value.websiteDiffers)
@@ -168,7 +174,7 @@ class StationEditViewModelTest {
     @Test
     fun saveStoresTheEditAndCloses() = runTest {
         val model = page()
-        model.setName("Riverside")
+        model.name.setTextAndPlaceCursorAtEnd("Riverside")
         model.useImage(image())
         runCurrent()
         val image = checkNotNull(model.state.value.image)
@@ -186,7 +192,7 @@ class StationEditViewModelTest {
     fun anEmptyNameIsSavedAsTheSources() = runTest {
         graph.stationEdits.put(StationEdit(riverside.id, name = "Riverside"))
         val model = page()
-        model.setName("")
+        model.name.setTextAndPlaceCursorAtEnd("")
         runCurrent()
 
         model.save()
@@ -199,7 +205,7 @@ class StationEditViewModelTest {
     @Test
     fun aWebsiteThatIsNotAnAddressSaysSoAndIsNotSaved() = runTest {
         val model = page()
-        model.setWebsite("riverside.example")
+        model.website.setTextAndPlaceCursorAtEnd("riverside.example")
         runCurrent()
 
         model.save()
@@ -209,7 +215,7 @@ class StationEditViewModelTest {
         assertEquals(FormStep.Editing, model.state.value.step)
         assertNull(edit())
 
-        model.setWebsite("https://riverside.example/new")
+        model.website.setTextAndPlaceCursorAtEnd("https://riverside.example/new")
         runCurrent()
         assertFalse(model.state.value.websiteWrong)
     }
@@ -217,7 +223,7 @@ class StationEditViewModelTest {
     @Test
     fun anEmptyWebsiteIsSavedAsNone() = runTest {
         val model = page()
-        model.setWebsite("")
+        model.website.setTextAndPlaceCursorAtEnd("")
         runCurrent()
 
         model.save()
@@ -238,7 +244,7 @@ class StationEditViewModelTest {
                 ) = throw IOException()
             }
         val model = page(edits = failing)
-        model.setName("Riverside")
+        model.name.setTextAndPlaceCursorAtEnd("Riverside")
         runCurrent()
 
         model.save()
@@ -328,12 +334,12 @@ class StationEditViewModelTest {
     fun theFieldsAreKeptInTheSavedState() = runTest {
         val saved = SavedStateHandle()
         val model = page(saved = saved)
-        model.setName("Riverside")
+        model.name.setTextAndPlaceCursorAtEnd("Riverside")
         model.useImage(image())
         runCurrent()
         val image = model.state.value.image
 
-        val restored = page(saved = saved)
+        val restored = page(saved = throughAParcel(saved))
 
         assertEquals("Riverside", restored.state.value.name)
         assertEquals(image, restored.state.value.image)

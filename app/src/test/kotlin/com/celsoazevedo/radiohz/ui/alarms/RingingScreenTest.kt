@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui.alarms
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -10,6 +11,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -69,6 +71,23 @@ class RingingScreenTest {
     @Test
     @Config(qualifiers = "en-rGB-w360dp-h640dp-mdpi")
     fun smallPhone() = looks("ringing_small", "06:30")
+
+    // At a text size at which a star would fall among the words, as at those after it.
+    @Test @Config(fontScale = 1.15f) fun noStarIsAmongTheText() = assertNoStarAmongTheText()
+
+    @Test @Config(fontScale = 2f) fun noStarIsAmongLargeText() = assertNoStarAmongTheText()
+
+    @Test
+    @Config(qualifiers = "+ldrtl", fontScale = 1.15f)
+    fun noStarIsAmongTheTextRightToLeft() = assertNoStarAmongTheText()
+
+    @Test
+    @Config(qualifiers = "en-rGB-w891dp-h411dp-mdpi")
+    fun noStarIsAmongTheTextSideways() = assertNoStarAmongTheText()
+
+    @Test
+    @Config(qualifiers = "de-w1280dp-h800dp-mdpi")
+    fun noStarIsAmongTheTextOnATablet() = assertNoStarAmongTheText()
 
     /** The station did not play and no snooze is left: Stop alone. */
     @Test
@@ -247,6 +266,25 @@ class RingingScreenTest {
         assertTrue("$what: $contrast", contrast >= least)
     }
 
+    /**
+     * Behind the test alarm's day and time, drawn here without their letters, there is only the
+     * sky, whose lines are each one colour but for a step or two of its gradient.
+     */
+    private fun assertNoStarAmongTheText() {
+        show("02:30", ringing.copy(trial = true), letters = false)
+        val page = compose.onRoot().captureToImage().toPixelMap()
+        val day = hasText("24", substring = true)
+        val time = hasText("02:30")
+        val texts = compose.onAllNodes(day or time).fetchSemanticsNodes().map { it.boundsInRoot }
+        assertEquals(2, texts.size)
+        texts.forEach { text ->
+            for (y in text.top.toInt() until text.bottom.toInt()) {
+                val line = (text.left.toInt() until text.right.toInt()).map { page[it, y].red }
+                assertTrue("A star in $text at $y", line.max() - line.min() < 0.02f)
+            }
+        }
+    }
+
     /** Drags Stop [by] dp from its middle, and holds it there. */
     private fun TouchInjectionScope.slide(by: Float) {
         down(center)
@@ -274,18 +312,32 @@ class RingingScreenTest {
 
     private fun at(time: String) = Instant.parse("2026-12-24T$time:00Z")
 
-    private fun show(time: String, ringing: RingingAlarm = this.ringing) =
+    private fun show(
+        time: String,
+        ringing: RingingAlarm = this.ringing,
+        letters: Boolean = true,
+    ) =
         compose.showComponents(SchemeStyle.Dark) {
+            val type = MaterialTheme.typography
+            val colour = if (letters) Color.Unspecified else Color.Transparent
             CompositionLocalProvider(
                 LocalClock provides Clock.fixed(at(time), ZoneOffset.UTC),
             ) {
-                RingingScreen(
-                    ringing,
-                    Song("Chet Baker - Almost Blue", "Chet Baker", "Almost Blue"),
-                    onSnooze = { snoozed++ },
-                    onStop = { stopped++ },
-                    onKeepListening = {},
-                )
+                MaterialTheme(
+                    typography =
+                        type.copy(
+                            titleMedium = type.titleMedium.copy(color = colour),
+                            displayLarge = type.displayLarge.copy(color = colour),
+                        ),
+                ) {
+                    RingingScreen(
+                        ringing,
+                        Song("Chet Baker - Almost Blue", "Chet Baker", "Almost Blue"),
+                        onSnooze = { snoozed++ },
+                        onStop = { stopped++ },
+                        onKeepListening = {},
+                    )
+                }
             }
         }
 }

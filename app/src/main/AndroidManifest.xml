@@ -47,9 +47,12 @@
         android:theme="@style/Theme.RadioHz">
         <!-- singleTop, so that the device's own next alarm and the launcher's shortcut
              (SHOW_ALARMS), and a ringing alarm's Keep listening (SHOW_NOW_PLAYING), open their page
-             in the app that is open while this activity is in front, not in a second copy of it. -->
+             in the app that is open while this activity is in front, not in a second copy of it.
+             It takes a change between light and dark itself, as Compose draws it: made again, it
+             would blink. -->
         <activity
             android:name=".ui.MainActivity"
+            android:configChanges="uiMode"
             android:exported="true"
             android:launchMode="singleTop">
             <intent-filter>
@@ -72,6 +75,7 @@
             android:launchMode="singleInstance"
             android:showWhenLocked="true"
             android:taskAffinity=""
+            android:theme="@style/Theme.RadioHz.Ringing"
             android:turnScreenOn="true">
             <intent-filter>
                 <action android:name="com.celsoazevedo.radiohz.SHOW_RINGING" />

@@ -2,4 +2,10 @@
 <resources>
     <!-- Window theme shown before Compose draws. Compose draws the Material 3 theme itself. -->
     <style name="Theme.RadioHz" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- The ringing alarm's page, over the lock screen: black from the window Android shows as it
+         starts, in light mode too, since the room may be dark. -->
+    <style name="Theme.RadioHz.Ringing" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
 </resources>

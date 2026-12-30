@@ -4,7 +4,6 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.media.AudioManager
 import android.os.Bundle
 import android.view.WindowManager
@@ -79,8 +78,6 @@ class RingingActivity : ComponentActivity() {
         }
         volumeControlStream = AudioManager.STREAM_ALARM
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        // Dark from the first frame, before the page is drawn: the room may be.
-        window.setBackgroundDrawable(ColorDrawable(Color.BLACK))
         setContent { Ringing(graph, onKeepListening = { keepListening() }) }
     }
 

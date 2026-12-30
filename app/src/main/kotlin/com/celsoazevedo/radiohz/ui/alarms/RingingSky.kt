@@ -163,11 +163,11 @@ internal enum class Sky(
 internal const val DIGITS_FOOT = 0.225f
 
 /**
- * Draws [sky] with its hills, and by night its stars, which leave [time] free, the bounds of the
- * time on the page. The sky is stretched where the time would reach its light part.
+ * Draws [sky] with its hills, and by night its stars, which leave [day] and [time] free, the bounds
+ * of the texts on it. The sky is stretched where the time would reach its light part.
  */
 @Composable
-internal fun Modifier.sky(sky: Sky, time: () -> Rect): Modifier {
+internal fun Modifier.sky(sky: Sky, day: () -> Rect, time: () -> Rect): Modifier {
     val stars = remember { stars() }
     return drawBehind {
         val digits = time()
@@ -177,7 +177,10 @@ internal fun Modifier.sky(sky: Sky, time: () -> Rect): Modifier {
                 endY = maxOf(size.height, digits.bottom / DIGITS_FOOT),
             ),
         )
-        if (sky == Sky.Night) stars.forEach { star(it, digits) }
+        if (sky == Sky.Night) {
+            val texts = listOf(day(), digits).map { it.inflate(4.dp.toPx()) }
+            stars.forEach { star(it, texts) }
+        }
         hill(sky.farHill, 46f, -14f, 90f, 190f, 30f, 22f)
         hill(sky.nearHill, 74f, 26f, 120f, 220f, 62f, 58f)
     }
@@ -199,9 +202,9 @@ private fun stars(): List<Star> {
     }
 }
 
-private fun DrawScope.star(star: Star, digits: Rect) {
+private fun DrawScope.star(star: Star, texts: List<Rect>) {
     val at = Offset(star.x.dp.toPx(), star.y.dp.toPx())
-    if (at.x > size.width || at.y > size.height || digits.inflate(4.dp.toPx()).contains(at)) return
+    if (at.x > size.width || at.y > size.height || texts.any { at in it }) return
     drawCircle(Color.White, star.radius.dp.toPx(), at, star.alpha)
 }
 

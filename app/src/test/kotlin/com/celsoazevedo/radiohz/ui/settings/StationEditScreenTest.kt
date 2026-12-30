@@ -35,6 +35,7 @@ import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.assertAccessible
 import com.celsoazevedo.radiohz.testing.screenReaderStops
+import com.celsoazevedo.radiohz.testing.throughAParcel
 import com.celsoazevedo.radiohz.testing.useKeyboard
 import com.celsoazevedo.radiohz.ui.components.LocalSnackbarHostState
 import com.celsoazevedo.radiohz.ui.navigation.Destination
@@ -375,7 +376,7 @@ class StationEditScreenTest {
     @Test
     fun theFieldsComeBack() {
         graph.stations.put(RIVERSIDE)
-        val saved = SavedStateHandle()
+        var saved = SavedStateHandle()
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
             RadioHzTheme(mode = Mode.Light) {
@@ -385,6 +386,7 @@ class StationEditScreenTest {
                             // A new view model on each restore, from the saved state, as after
                             // the end of the process.
                             remember {
+                                saved = throughAParcel(saved)
                                 StationEditViewModel(
                                     RIVERSIDE.id,
                                     graph.stationEdits,

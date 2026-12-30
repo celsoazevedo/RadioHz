@@ -24,10 +24,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.stringResource
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
@@ -67,6 +70,10 @@ import kotlin.math.roundToInt
  * row marks the playing station, as Favourites' rows do. [showSource] shows where a saved station
  * came from, as only the search results do.
  *
+ * Playing takes the focus from the search bar, which hides the keyboard, so that it does not cover
+ * the mini player and the results. With a keyboard the focus stays where it is, on the row: let go,
+ * Android would give it to the bar.
+ *
  * Press and hold, right-click, the keyboard's menu key and screen readers' "Open menu" open its
  * menu, as a favourite's opens (docs/features/stations.md, actions): Play; Edit station, which
  * calls [onEdit]; Set alarm, while alarms are on, which calls [onSetAlarm]; and Add to favourites
@@ -86,7 +93,12 @@ private fun StationsPageRow(
     val actions = LocalPlayerActions.current
     val favourites = LocalFavouriteActions.current
     val isFavourite = favouriteIds?.let { station.id in it }
-    val play = { actions.playStation(station.id) }
+    val focus = LocalFocusManager.current
+    val inputMode = LocalInputModeManager.current
+    val play = {
+        if (inputMode.inputMode == InputMode.Touch) focus.clearFocus()
+        actions.playStation(station.id)
+    }
     val toggleFavourite: () -> Unit = {
         isFavourite?.let { favourites.toggle(station.id, station.name, it) }
     }

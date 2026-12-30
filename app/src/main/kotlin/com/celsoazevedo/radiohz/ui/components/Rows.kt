@@ -149,7 +149,7 @@ fun ListRow(
         steadyLines = supportingChanges,
     ) {
         val lines = if (summary) ROW_LINES else Int.MAX_VALUE
-        Headline(headline, textColour, maxLines = lines, locale = headlineLocale)
+        Headline(headline, colour = textColour, maxLines = lines, locale = headlineLocale)
         if (supportingChanges) {
             // The line opens its room as it comes and closes it as it goes, showing the last
             // value it had, and keeping to the headline above it as the lines move to their
@@ -411,7 +411,7 @@ fun StationRow(
             alignment = Alignment.CenterStart,
         ) {
             Column {
-                Headline(station.name, textColour)
+                Headline(station.name, colour = textColour)
                 // As wide as the lines, so that only its height follows: a width that followed
                 // would cut the line from its end as it fades. The line keeps its own width at
                 // the lines' start, where a text as wide as the lines would be drawn at the start
@@ -749,12 +749,15 @@ private class SteadyPlace {
 }
 
 /**
- * A row's first line, in [colour] when given (a selected row's), in at most [ROW_LINES] lines and
- * at least [minLines], as a room of that many lines, marked as text in [locale] when given.
+ * A row's first line, the one style of every row's: in [colour] when given (a selected row's), in
+ * at most [maxLines] lines and at least [minLines], as a room of that many lines, marked as text in
+ * [locale] when given. A row with a layout of its own, as a switch's or an alarm's choice, uses it
+ * for its name.
  */
 @Composable
-private fun Headline(
+internal fun Headline(
     text: String,
+    modifier: Modifier = Modifier,
     colour: Color = Color.Unspecified,
     maxLines: Int = ROW_LINES,
     locale: Locale? = null,
@@ -762,6 +765,7 @@ private fun Headline(
 ) {
     Text(
         text = inLanguage(text, locale),
+        modifier = modifier,
         style = MaterialTheme.typography.titleSmall,
         color = colour.takeOrElse { MaterialTheme.colorScheme.onSurface },
         maxLines = maxLines,

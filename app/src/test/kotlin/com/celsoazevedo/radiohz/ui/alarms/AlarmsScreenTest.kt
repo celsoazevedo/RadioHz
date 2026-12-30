@@ -21,6 +21,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -66,6 +67,7 @@ import com.celsoazevedo.radiohz.testing.assertAccessible
 import com.celsoazevedo.radiohz.testing.menuActions
 import com.celsoazevedo.radiohz.testing.performServiceAction
 import com.celsoazevedo.radiohz.testing.screenReaderStops
+import com.celsoazevedo.radiohz.testing.textLayouts
 import com.celsoazevedo.radiohz.testing.throughAParcel
 import com.celsoazevedo.radiohz.ui.components.LocalSnackbarHostState
 import com.celsoazevedo.radiohz.ui.components.TEST_CLOCK
@@ -577,6 +579,24 @@ class AlarmsScreenTest {
             ),
             stored().single(),
         )
+    }
+
+    /** The card's rows are rows as any other (docs/design-system.md, type). */
+    @Test
+    fun theNamesOfTheChoicesAreInOneStyle() {
+        save(alarm(7))
+        show()
+        tap(hasText("07:00"))
+
+        fun styleOf(name: SemanticsMatcher) =
+            textLayouts(compose.onNode(name, useUnmergedTree = true).fetchSemanticsNode())
+                .single()
+                .layoutInput
+                .style
+        val station = styleOf(hasText(jazz.name) and hasAnySibling(hasText("Station")))
+        listOf("Snooze", "Snooze limit", "Volume rises over", "Play for", "Vibrate").forEach {
+            assertEquals(it, station, styleOf(hasText(it)))
+        }
     }
 
     /** Taps the card has not been drawn again between: each counts from what is stored. */

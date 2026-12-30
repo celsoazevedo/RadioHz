@@ -1,8 +1,10 @@
 package com.celsoazevedo.radiohz.ui.history
 
 import android.content.res.Resources
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
@@ -11,12 +13,18 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.paging.compose.LazyPagingItems
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Session
@@ -38,6 +46,7 @@ import com.celsoazevedo.radiohz.ui.format.songTitle
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import java.time.Instant
+import java.time.LocalTime
 
 /**
  * How a list's rows are selected (docs/features/history.md, selecting): [selected] holds the IDs
@@ -238,11 +247,13 @@ internal fun TrackList(
     selection: RowSelection? = null,
 ) {
     val formats = rememberTimeFormats()
+    val timeWidth = rememberTimeWidth(formats)
     val resources = LocalResources.current
     DayList(tracks, listState, Track::id, Track::playedAt, Modifier.fillMaxSize()) { track ->
         SongRow(
             track,
             formats,
+            timeWidth,
             selection = selection,
             supporting =
                 track.song.artist?.let {
@@ -290,15 +301,41 @@ private fun <T : Any> DayList(
     )
 }
 
+/** The style of a song's time. */
+private val songTimeStyle: TextStyle
+    @Composable @ReadOnlyComposable get() = MaterialTheme.typography.bodyMediumEmphasized
+
 /**
- * A song: the time it was heard, its title (or the station's text when it could not be split),
- * [supporting] under it, and the copy button, labelled with the song. With [selection], press and
- * hold selects it, and while selecting its tick stands in place of the copy button.
+ * The width of the widest time of day [formats] writes, at the current text size: the room every
+ * [SongRow] of a list gives its time, so that the titles start at one edge. A list works it out
+ * once, from two texts of a time a line: the minutes of an hour, for the widest of them, since not
+ * every font has figures of one width, as Burmese's; then the hours of the day at that minute.
+ */
+@Composable
+internal fun rememberTimeWidth(formats: TimeFormats): Dp {
+    val measurer = rememberTextMeasurer()
+    val style = songTimeStyle
+    val density = LocalDensity.current
+    return remember(formats, measurer, style, density) {
+        fun measured(times: List<LocalTime>) =
+            measurer.measure(times.joinToString("\n") { formats.time(it) }, style)
+        val minutes = measured(List(60) { LocalTime.of(0, it) }).multiParagraph
+        val widest = (0 until minutes.lineCount).maxBy(minutes::getLineWidth)
+        with(density) { measured(List(24) { LocalTime.of(it, widest) }).size.width.toDp() }
+    }
+}
+
+/**
+ * A song: the time it was heard, in a room of [timeWidth] ([rememberTimeWidth]), its title (or the
+ * station's text when it could not be split), [supporting] under it, and the copy button, labelled
+ * with the song. With [selection], press and hold selects it, and while selecting its tick stands
+ * in place of the copy button.
  */
 @Composable
 internal fun SongRow(
     track: Track,
     formats: TimeFormats,
+    timeWidth: Dp,
     supporting: String?,
     selection: RowSelection? = null,
 ) {
@@ -309,11 +346,13 @@ internal fun SongRow(
         supporting = supporting,
         summary = true,
         leading = {
-            Text(
-                text = formats.time(track.playedAt),
-                style = MaterialTheme.typography.bodyMediumEmphasized,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Box(Modifier.widthIn(min = timeWidth)) {
+                Text(
+                    text = formats.time(track.playedAt),
+                    style = songTimeStyle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         },
         trailing = {
             CopyButton(

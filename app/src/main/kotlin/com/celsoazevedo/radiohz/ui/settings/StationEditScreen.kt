@@ -65,8 +65,7 @@ fun StationEditScreen(
         Group(heading = stringResource(R.string.station_form_station)) {
             item {
                 NameField(
-                    value = state.name,
-                    onValueChange = model::setName,
+                    state = model.name,
                     supporting =
                         sourceLine(original.source, original.name).takeIf { state.nameDiffers },
                     trailing =
@@ -77,8 +76,7 @@ fun StationEditScreen(
             }
             item {
                 WebsiteField(
-                    value = state.website,
-                    onValueChange = model::setWebsite,
+                    state = model.website,
                     wrong = state.websiteWrong,
                     supporting =
                         sourceLine(original.source, original.homepage).takeIf {

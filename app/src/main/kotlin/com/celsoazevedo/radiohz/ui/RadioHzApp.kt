@@ -41,7 +41,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.IntState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -59,6 +58,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -252,6 +252,7 @@ fun RadioHzApp(graph: AppGraph, pagesAsked: Flow<Destination> = emptyFlow()) {
     val current = appearance ?: return
     val shown = features ?: return
     val start = startTab ?: return
+    TellAndroidTheMode(current.mode)
     RadioHzTheme(current.theme, current.mode, current.pureBlack, current.wallpaperColours) {
         SystemBarIcons()
         ProvidePlayerActions(graph.player, shown.recording, recordingLimit) {
@@ -1136,14 +1137,15 @@ private val PlayerMessage.toldOfConversion: Boolean
 
 /**
  * Sets the status and navigation bar icons dark on light colours and light on dark ones, following
- * the app's mode rather than the phone's.
+ * the app's mode rather than the phone's. Set again at each change of configuration, at which
+ * `enableEdgeToEdge` sets them by the phone's mode.
  */
 @Composable
 private fun SystemBarIcons() {
     val view = LocalView.current
     val window = LocalActivity.current?.window ?: return
     val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-    SideEffect {
+    LaunchedEffect(LocalConfiguration.current, light) {
         WindowCompat.getInsetsController(window, view).apply {
             isAppearanceLightStatusBars = light
             isAppearanceLightNavigationBars = light

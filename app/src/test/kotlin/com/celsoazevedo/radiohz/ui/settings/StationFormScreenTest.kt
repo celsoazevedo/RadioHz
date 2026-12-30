@@ -7,6 +7,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.text.AnnotatedString
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,15 +41,21 @@ import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.assertAccessible
 import com.celsoazevedo.radiohz.testing.screenReaderStops
+import com.celsoazevedo.radiohz.testing.throughAParcel
 import com.celsoazevedo.radiohz.testing.useKeyboard
 import com.celsoazevedo.radiohz.ui.components.LocalSnackbarHostState
 import com.celsoazevedo.radiohz.ui.components.showComponents
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.theme.RadioHzTheme
 import com.celsoazevedo.radiohz.ui.theme.SchemeStyle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -56,6 +64,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** The form of a station the user adds (docs/features/settings-and-menu.md, add a station). */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
 class StationFormScreenTest {
@@ -247,6 +256,48 @@ class StationFormScreenTest {
             ),
             reached,
         )
+    }
+
+    /**
+     * Letters that come faster than the page follows, as from a keyboard that sends words at once,
+     * are all kept, in order: the page drawn late, for an earlier letter, does not put the text
+     * back as it was then. The view model's own work waits here for the test, one letter behind.
+     */
+    @Test
+    fun lettersTypedFasterThanThePageFollowsAreKeptInOrder() {
+        val main = StandardTestDispatcher()
+        Dispatchers.setMain(main)
+        try {
+            show()
+            compose.waitUntil {
+                main.scheduler.runCurrent()
+                compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+            }
+            listOf("Name", "Stream address", "Website (optional)").forEach { label ->
+                field(label).performClick()
+                val insert =
+                    checkNotNull(
+                        field(label)
+                            .fetchSemanticsNode()
+                            .config[SemanticsActions.InsertTextAtCursor]
+                            .action,
+                    )
+                "Harbour Jazz"
+                    .forEach { letter ->
+                        main.scheduler.runCurrent()
+                        compose.runOnUiThread { insert(AnnotatedString(letter.toString())) }
+                        compose.waitForIdle()
+                    }
+                main.scheduler.runCurrent()
+                compose.waitForIdle()
+                assertEquals(
+                    "Harbour Jazz",
+                    field(label).fetchSemanticsNode().config[SemanticsProperties.EditableText].text,
+                )
+            }
+        } finally {
+            Dispatchers.resetMain()
+        }
     }
 
     /** From this device, a row of the logo's group, opens the photo picker for an image. */
@@ -467,7 +518,7 @@ class StationFormScreenTest {
     @Test
     fun theFormAndTheWindowComeBack() {
         val id = withAnImage()
-        val saved = SavedStateHandle()
+        var saved = SavedStateHandle()
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
             RadioHzTheme(mode = Mode.Light) {
@@ -477,6 +528,7 @@ class StationFormScreenTest {
                             // A new view model on each restore, from the saved state, as after
                             // the end of the process.
                             remember {
+                                saved = throughAParcel(saved)
                                 StationFormViewModel(
                                     id,
                                     graph.ownStations,

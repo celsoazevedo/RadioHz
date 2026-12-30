@@ -1,6 +1,8 @@
 package com.celsoazevedo.radiohz.ui.settings
 
 import android.graphics.ImageDecoder
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -44,7 +46,7 @@ data class StationEditState(
     /** The `favicon` naming the image from the device chosen as the logo, or null. */
     val image: String? = null,
     val website: String = "",
-    /** Whether the last Save found the website not a usable address. */
+    /** Whether the last Save found the website, not changed since, not a usable address. */
     val websiteWrong: Boolean = false,
     /** Editing, then [FormStep.Saved], when the page closes. */
     val step: FormStep = FormStep.Editing,
@@ -109,8 +111,15 @@ class StationEditViewModel(
     private var reading: Job? = null
 
     val state: StateFlow<StationEditState> =
-        combine(fields.texts, fields.image, station, local, ::editState)
+        combine(fields.values, station, local, ::editState)
             .stateForPage(viewModelScope, StationEditState())
+
+    /** The text of each field, which the page's fields hold and change themselves. */
+    val name: TextFieldState
+        get() = fields.name
+
+    val website: TextFieldState
+        get() = fields.website
 
     init {
         read()
@@ -120,14 +129,6 @@ class StationEditViewModel(
     fun retry() {
         local.update { it.copy(unread = false) }
         read()
-    }
-
-    fun setName(text: String) {
-        fields.set(StationFields.NAME, text)
-    }
-
-    fun setWebsite(text: String) {
-        if (fields.set(StationFields.WEBSITE, text)) local.update { it.copy(websiteWrong = false) }
     }
 
     /**
@@ -157,7 +158,7 @@ class StationEditViewModel(
 
     /** The name's reset button: the source's name, in the field. */
     fun useSourceName() {
-        station.value?.let { fields.set(StationFields.NAME, it.original.name) }
+        station.value?.let { name.setTextAndPlaceCursorAtEnd(it.original.name) }
     }
 
     /** The logo's reset button: the source's logo, or none, as the logo. */
@@ -167,7 +168,7 @@ class StationEditViewModel(
 
     /** The website's reset button: the source's website, in the field. */
     fun useSourceWebsite() {
-        station.value?.let { setWebsite(it.original.homepage) }
+        station.value?.let { website.setTextAndPlaceCursorAtEnd(it.original.homepage) }
     }
 
     /**
@@ -176,12 +177,12 @@ class StationEditViewModel(
      * a Save or Use Radio Browser's details is under way.
      */
     fun save() {
-        val form = editState(fields.texts.value, fields.image.value, station.value, local.value)
+        val form = editState(fields.current, station.value, local.value)
         val original = form.original
         if (!form.loaded || original == null || form.step != FormStep.Editing) return
         if (local.value.writing) return
         if (!usableAddress(form.website)) {
-            local.update { it.copy(websiteWrong = true) }
+            local.update { it.copy(refused = form.website) }
             return
         }
         local.update { it.copy(writing = true) }
@@ -200,16 +201,16 @@ class StationEditViewModel(
      */
     fun useSourceDetails() {
         val original = station.value?.original ?: return
-        if (!fields.loaded || local.value.writing) return
-        val before = Fields(fields.texts.value, fields.image.value)
+        val before = fields.current ?: return
+        if (local.value.writing) return
         local.update { it.copy(writing = true) }
         write {
             val removed = stationEdits.reset(stationId)
-            fields.fill(original.name, "", original.favicon, original.homepage)
+            fields.fill(original.values())
             local.update {
                 it.copy(
                     writing = false,
-                    websiteWrong = false,
+                    refused = null,
                     removed = removed?.let { edit -> Removed(edit, before) } ?: it.removed,
                 )
             }
@@ -221,13 +222,7 @@ class StationEditViewModel(
         val removed = local.value.removed?.takeIf { it.edit == edit } ?: return
         write {
             stationEdits.restore(edit)
-            val texts = removed.before.texts
-            fields.fill(
-                texts[StationFields.NAME],
-                "",
-                removed.before.image ?: texts[StationFields.LOGO],
-                texts[StationFields.WEBSITE],
-            )
+            fields.fill(removed.before)
         }
     }
 
@@ -256,10 +251,7 @@ class StationEditViewModel(
                         station.value = null
                         local.update { it.copy(unread = true) }
                     } else {
-                        if (!fields.loaded) {
-                            val shown = found.shown
-                            fields.fill(shown.name, "", shown.favicon, shown.homepage)
-                        }
+                        if (fields.current == null) fields.fill(found.shown.values())
                         station.value = found
                         local.update { it.copy(unread = false) }
                     }
@@ -277,36 +269,39 @@ class StationEditViewModel(
             block()
         }
 
+    /** What the page's fields hold for this station, as it is. */
+    private fun Station.values() =
+        StationFields.Values(name = name, logo = favicon, website = homepage)
+
     private fun editState(
-        texts: List<String>,
-        image: String?,
+        fields: StationFields.Values?,
         station: EditedStation?,
         local: Local,
-    ) =
-        StationEditState(
-            loaded = texts.isNotEmpty() && station != null,
+    ): StationEditState {
+        val values = fields ?: StationFields.Values()
+        return StationEditState(
+            loaded = fields != null && station != null,
             unread = local.unread,
             original = station?.original,
             edited = station?.edit != null,
-            name = texts.getOrElse(StationFields.NAME) { "" },
-            logoAddress = texts.getOrElse(StationFields.LOGO) { "" },
-            image = image,
-            website = texts.getOrElse(StationFields.WEBSITE) { "" },
-            websiteWrong = local.websiteWrong,
+            name = values.name,
+            logoAddress = values.logoAddress,
+            image = values.image,
+            website = values.website,
+            websiteWrong = values.website == local.refused,
             step = local.step,
             message = local.message,
             removed = local.removed?.edit,
         )
-
-    /** The fields as they were: their [texts] and the [image] chosen. */
-    private data class Fields(val texts: List<String>, val image: String?)
+    }
 
     /** The [edit] Use Radio Browser's details removed, and the fields as they were [before]. */
-    private data class Removed(val edit: StationEdit, val before: Fields)
+    private data class Removed(val edit: StationEdit, val before: StationFields.Values)
 
     private data class Local(
         val unread: Boolean = false,
-        val websiteWrong: Boolean = false,
+        /** The website Save last refused: its error shows until the field changes. */
+        val refused: String? = null,
         /** Whether a Save or Use Radio Browser's details is under way. */
         val writing: Boolean = false,
         val step: FormStep = FormStep.Editing,

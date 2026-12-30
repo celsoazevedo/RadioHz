@@ -82,6 +82,7 @@ import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.ui.components.ChoiceTiles
 import com.celsoazevedo.radiohz.ui.components.Group
+import com.celsoazevedo.radiohz.ui.components.Headline
 import com.celsoazevedo.radiohz.ui.components.ItemMenu
 import com.celsoazevedo.radiohz.ui.components.ListRow
 import com.celsoazevedo.radiohz.ui.components.MenuEntry
@@ -810,10 +811,10 @@ private fun AlarmChoices(
                     actions.onChange { it.copy(vibrate = !it.vibrate) }
                 },
             ) {
-                Text(
+                Headline(
                     stringResource(R.string.alarms_vibrate),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.weight(1f),
+                    Modifier.weight(1f),
+                    maxLines = Int.MAX_VALUE,
                 )
                 Switch(checked = alarm.vibrate, onCheckedChange = null)
             }
@@ -850,10 +851,10 @@ private fun ChoiceHead(
             itemVerticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.weight(1f),
         ) {
-            Text(
+            Headline(
                 stringResource(choice.title),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(end = 12.dp),
+                Modifier.padding(end = 12.dp),
+                maxLines = Int.MAX_VALUE,
             )
             Text(
                 choice.text(resources, alarm.choices, FormatWidth.SHORT),

@@ -26,7 +26,7 @@ The station data is in the public domain. Its row under About's Sources is a cou
 |---|---|
 | Playing never needs radio-browser | A station the app already knows (a favourite, a history entry, any row in a saved list) plays from its stored stream address. If radio-browser is down or blocked, those stations still play. The play report is never used to get the address |
 | On-demand queries | Lists are fetched when needed: most clicked, most voted, newest, by country code, by tag, by language, by name. radio-browser's whole directory is never downloaded |
-| Popular | Most clicked, not most voted: votes are easy to manipulate. Most voted is a list of its own, by radio-browser's vote count, named as what it is and never called popular ([features/stations.md](features/stations.md#most-voted)). There is no Trending list: radio-browser's trend figure equals its click count, because the server keeps clicks for 24 hours only |
+| Popular | Most clicked, not most voted: votes are easy to manipulate. Most voted is a list of its own, by radio-browser's vote count, named as what it is and never called popular ([features/stations.md](features/stations.md#most-voted)). There is no Trending list. Radio-browser's trend figure is a station's clicks in the last 24 hours less those in the 24 hours before; its click count is over the 48 hours the server keeps clicks (`clicks_timeout_seconds` in `/json/config`) |
 | Local first | Screens read lists from the database only. The network only updates the database. What was fetched is kept and shown until a refresh succeeds |
 | Broken stations | Hidden: every list asks for `hidebroken=true` |
 | Own copies | Favourites and history entries keep their own copy of the station ([The station copy](#the-station-copy)) |
@@ -207,7 +207,7 @@ Each field is read by a screen or a rule in the documents:
 
 The user's own `name`, `favicon` and `homepage` for a station are kept apart from these, which the source keeps current, and shown in their place ([Station edits](#station-edits)).
 
-Not stored: `country` (deprecated), `clicktrend` (equals `clickcount`), `clickcount` and `votes` (the server sorts by clicks or votes; the app keeps the server's order), `lastchangetime` (the server sorts New stations by it; the app keeps the server's order), `language` and `languagecodes` (the server filters by language), `lastcheckok` (the server hides broken stations), `changeuuid` (every refresh updates the row in place), coordinates, and the check and click times. A station's details page shows some of these from the station's record, fetched as it opens and not stored ([Requests](#requests)).
+Not stored: `country` (deprecated), `clicktrend` (no list uses it), `clickcount` and `votes` (the server sorts by clicks or votes; the app keeps the server's order), `lastchangetime` (the server sorts New stations by it; the app keeps the server's order), `language` and `languagecodes` (the server filters by language), `lastcheckok` (the server hides broken stations), `changeuuid` (every refresh updates the row in place), coordinates, and the check and click times. A station's details page shows some of these from the station's record, fetched as it opens and not stored ([Requests](#requests)).
 
 ### Reference lists
 

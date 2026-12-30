@@ -467,7 +467,7 @@ private fun ToggleRow(
             Spacer(Modifier.width(Dimens.rowGap))
         }
         Column(Modifier.weight(1f).padding(end = Dimens.pageMargin)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Headline(label, maxLines = Int.MAX_VALUE)
             if (description != null) {
                 Text(
                     description,

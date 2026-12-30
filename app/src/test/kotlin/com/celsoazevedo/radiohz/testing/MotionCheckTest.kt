@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -53,6 +54,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -829,6 +831,50 @@ class MotionCheckTest {
         }
     }
 
+    /**
+     * A text moves over the place of one in a room still closed, which cuts all of it away: only a
+     * picture of its words shows there, and the text itself does not.
+     */
+    @Test
+    fun acceptsATextPassingWhereARoomStillCutsAnotherAway() {
+        compose.setContent { PassesARoom(changed, opensAtOnce = false) }
+
+        compose.assertMotion(CROSSING_RULE.copy(limitMillis = 600)) { changed = true }
+    }
+
+    /** Its twin: in the room already open, the text shows as the other passes. */
+    @Test
+    fun findsATextPassingOverOneInAnOpenRoom() {
+        compose.setContent { PassesARoom(changed, opensAtOnce = true) }
+
+        assertFails("\"$ARRIVING\"", "\"$NEIGHBOUR\"", "are drawn over each other at ", " ms (") {
+            compose.assertMotion(CROSSING_RULE.copy(limitMillis = 600)) { changed = true }
+        }
+    }
+
+    /**
+     * A third text, transparent and cut to a strip, hides nothing of two that meet beyond the strip
+     * though laid out there too.
+     */
+    @Test
+    fun findsATextPassingOverOneBesideATextCutAway() {
+        compose.setContent {
+            PassesARoom(changed, opensAtOnce = true)
+            Box(Modifier.offset(y = 100.dp).size(20.dp, 60.dp).clipToBounds()) {
+                Text(
+                    LONGER,
+                    Modifier.wrapContentWidth(Alignment.Start, unbounded = true),
+                    color = Color.Transparent,
+                    fontSize = 24.sp,
+                )
+            }
+        }
+
+        assertFails("\"$ARRIVING\"", "\"$NEIGHBOUR\"", "are drawn over each other at ", " ms (") {
+            compose.assertMotion(CROSSING_RULE.copy(limitMillis = 600)) { changed = true }
+        }
+    }
+
     @Test
     fun acceptsNothingMoving() {
         compose.setContent { Text(STILL, color = if (changed) Color.Red else Color.Black) }
@@ -1129,6 +1175,32 @@ private fun HiddenMeeting(arrived: Boolean) {
         Text(NEIGHBOUR, Modifier.offset(y = y).alpha(alpha.value), fontSize = 24.sp)
         val x by animateDpAsState(if (arrived) 300.dp else 0.dp, tween(400))
         Text(PASSING, Modifier.offset(x = x - 150.dp, y = 60.dp), fontSize = 24.sp)
+    }
+}
+
+/**
+ * When [passed], a text moves 200 dp down over the place of one that comes in a room, which is
+ * closed until the other has moved, or open as the text comes when [opensAtOnce]. A picture of that
+ * text's words, no text itself, is there from the start.
+ */
+@Composable
+private fun PassesARoom(passed: Boolean, opensAtOnce: Boolean) {
+    Box(Modifier.fillMaxSize().background(Color.White)) {
+        val place = Modifier.offset(y = 100.dp)
+        Text(ARRIVING, place.clearAndSetSemantics {}, fontSize = 24.sp)
+        if (passed) {
+            val room = remember { Animatable(if (opensAtOnce) 60f else 0f) }
+            LaunchedEffect(Unit) { room.animateTo(60f, tween(200, delayMillis = 350)) }
+            Box(place.height(room.value.dp).clipToBounds()) {
+                Text(
+                    ARRIVING,
+                    Modifier.wrapContentHeight(Alignment.Top, unbounded = true),
+                    fontSize = 24.sp,
+                )
+            }
+        }
+        val y by animateDpAsState(if (passed) 200.dp else 0.dp, tween(300))
+        Text(NEIGHBOUR, Modifier.offset(y = y), fontSize = 24.sp)
     }
 }
 

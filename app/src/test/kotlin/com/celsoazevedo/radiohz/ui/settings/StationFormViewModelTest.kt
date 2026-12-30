@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.ui.settings
 
 import android.graphics.ImageDecoder
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
@@ -8,7 +9,9 @@ import com.celsoazevedo.radiohz.data.image.TestImages
 import com.celsoazevedo.radiohz.data.model.FavouritesSort
 import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.testing.SampleData
+import com.celsoazevedo.radiohz.testing.SnapshotWrites
 import com.celsoazevedo.radiohz.testing.TestAppGraph
+import com.celsoazevedo.radiohz.testing.throughAParcel
 import java.nio.ByteBuffer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,6 +29,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -36,6 +40,8 @@ import org.junit.runner.RunWith
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class StationFormViewModelTest {
+    @get:Rule val snapshotWrites = SnapshotWrites()
+
     private val graph = TestAppGraph()
     private val main = StandardTestDispatcher()
 
@@ -60,8 +66,8 @@ class StationFormViewModelTest {
     }
 
     private fun TestScope.fill(model: StationFormViewModel) {
-        model.setName("Harbour Jazz")
-        model.setStreamAddress("https://jazz.example/live")
+        model.name.setTextAndPlaceCursorAtEnd("Harbour Jazz")
+        model.streamAddress.setTextAndPlaceCursorAtEnd("https://jazz.example/live")
         runCurrent()
     }
 
@@ -69,7 +75,7 @@ class StationFormViewModelTest {
     fun aStationIsTriedThenAddedToTheFavourites() = runTest {
         val model = form()
         fill(model)
-        model.setWebsite("https://jazz.example")
+        model.website.setTextAndPlaceCursorAtEnd("https://jazz.example")
         model.useLogoAddress("https://jazz.example/logo.png")
 
         model.save()
@@ -92,9 +98,9 @@ class StationFormViewModelTest {
     @Test
     fun theRequiredFieldsAndTheAddressesAreChecked() = runTest {
         val model = form()
-        model.setName("   ")
-        model.setStreamAddress("jazz.example/live")
-        model.setWebsite("ftp://jazz.example")
+        model.name.setTextAndPlaceCursorAtEnd("   ")
+        model.streamAddress.setTextAndPlaceCursorAtEnd("jazz.example/live")
+        model.website.setTextAndPlaceCursorAtEnd("ftp://jazz.example")
         runCurrent()
 
         model.save()
@@ -111,7 +117,7 @@ class StationFormViewModelTest {
         assertEquals(FormStep.Editing, model.state.value.step)
         assertEquals(emptyList<String>(), graph.checkedStreams)
 
-        model.setName("A")
+        model.name.setTextAndPlaceCursorAtEnd("A")
         runCurrent()
         assertEquals(emptySet<FormField>(), model.state.value.wrong)
     }
@@ -154,8 +160,8 @@ class StationFormViewModelTest {
         val favourite = SampleData.favourites.first().station
         graph.favourites.put(listOf(SampleData.favourites.first()))
         val model = form()
-        model.setName("Mine")
-        model.setStreamAddress(favourite.url)
+        model.name.setTextAndPlaceCursorAtEnd("Mine")
+        model.streamAddress.setTextAndPlaceCursorAtEnd(favourite.url)
         runCurrent()
 
         model.save()
@@ -206,7 +212,7 @@ class StationFormViewModelTest {
         assertEquals("Harbour Jazz", model.state.value.name)
         assertEquals("https://jazz.example/logo.png", model.state.value.logoAddress)
 
-        model.setName("Harbour Jazz FM")
+        model.name.setTextAndPlaceCursorAtEnd("Harbour Jazz FM")
         runCurrent()
         model.save()
         runCurrent()
@@ -277,7 +283,7 @@ class StationFormViewModelTest {
         runCurrent()
         val image = model.state.value.image
 
-        val restored = form(saved = saved)
+        val restored = form(saved = throughAParcel(saved))
 
         assertEquals("Harbour Jazz", restored.state.value.name)
         assertEquals("https://jazz.example/live", restored.state.value.streamAddress)

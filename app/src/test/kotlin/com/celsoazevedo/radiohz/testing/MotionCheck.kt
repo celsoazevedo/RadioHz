@@ -117,13 +117,14 @@ object AnimationsRemoved : MotionDurationScale {
  *   frame, of the pixels where only the area's image before the change has ink, and of those where
  *   only its image after has ink, at most one set may show more than 5% of its ink.
  * - **No text is drawn over other text**, in [MotionRule.textArea], the whole content unless the
- *   rule says otherwise. On every frame, where the bounds of two nodes with text in it meet by more
- *   than 1 dp each way, and either is away from its place in the image it is drawn in (after the
- *   change, or before it for what goes), at most one may show more than 5% of its ink: each judged
- *   where only it has ink in its image, its ink looked for where it is on the frame, by how far its
- *   glyphs stand out there from the frame between them, so that what something opaque covers does
- *   not show, whatever its colour. A text in the same place before and after, unchanged, whose
- *   pixels there differ is not judged: something over it changed.
+ *   rule says otherwise. On every frame, where the bounds of two nodes with text in it, cut by what
+ *   they are in that clips, meet by more than 1 dp each way, and either is away from its place in
+ *   the image it is drawn in (after the change, or before it for what goes), at most one may show
+ *   more than 5% of its ink: each judged where only it has ink in its image, its ink looked for
+ *   where it is on the frame, by how far its glyphs stand out there from the frame between them, so
+ *   that what something opaque covers does not show, whatever its colour. A text in the same place
+ *   before and after, unchanged, whose pixels there differ is not judged: something over it
+ *   changed.
  * - **What must stay still stays still, to the pixel**, in [MotionRule.stillArea] if given: on
  *   every frame, and once settled, its pixels are those before the change.
  * - **What stays keeps showing.** On every frame, each pixel of the content within the bounds of a
@@ -1033,7 +1034,7 @@ private fun crossings(run: Run): List<String> {
                     .flatMap { listOf(it.a, it.b) }
                     .distinct()
                     .mapNotNull { id ->
-                        frame.nodes.getValue(id).bounds.takeIf {
+                        frame.nodes.getValue(id).clipped.takeIf {
                             id != meeting.a && id != meeting.b && it.overlaps(meet)
                         }
                     }
@@ -1051,15 +1052,16 @@ private fun crossings(run: Run): List<String> {
 }
 
 /**
- * The IDs of each two of [nodes] with text in the text area whose bounds meet by more than [dp]
- * each way, with where they meet.
+ * The IDs of each two of [nodes] with text in the text area that meet by more than [dp] each way as
+ * they are drawn, with where they meet: a text shows nowhere that what it is in cuts it away, as in
+ * a room still closed.
  */
 private fun meetingTexts(nodes: Map<Int, NodeShot>, dp: Float): List<Triple<Int, Int, Rect>> {
     val texts = nodes.filter { it.value.text }.entries.toList()
     val meetings = mutableListOf<Triple<Int, Int, Rect>>()
     for (i in texts.indices) {
         for (j in i + 1 until texts.size) {
-            val meet = texts[i].value.bounds.intersect(texts[j].value.bounds)
+            val meet = texts[i].value.clipped.intersect(texts[j].value.clipped)
             if (meet.width > dp && meet.height > dp)
                 meetings += Triple(texts[i].key, texts[j].key, meet)
         }

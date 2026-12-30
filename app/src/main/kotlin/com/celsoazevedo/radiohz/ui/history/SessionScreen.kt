@@ -164,6 +164,7 @@ private fun SessionHeader(session: Session) {
 private fun SessionSongs(session: Session, tracks: LazyPagingItems<Track>?, retryLabel: String?) {
     if (tracks == null) return SessionHeader(session)
     val formats = rememberTimeFormats()
+    val timeWidth = rememberTimeWidth(formats)
     val songs = tracks.listState
     val short = LocalWindowLayout.current.short
     val headerInList = short && songs is ListState.Showing
@@ -189,7 +190,7 @@ private fun SessionSongs(session: Session, tracks: LazyPagingItems<Track>?, retr
                 rememberLazyListState(),
                 Track::id,
                 Modifier.fillMaxSize(),
-                row = { SongRow(it, formats, supporting = it.song.artist) },
+                row = { SongRow(it, formats, timeWidth, supporting = it.song.artist) },
                 header = if (headerInList) ({ SessionHeader(session) }) else null,
                 retryLabel = retryLabel,
             )

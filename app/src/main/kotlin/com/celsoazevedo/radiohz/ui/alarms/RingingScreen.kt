@@ -92,15 +92,18 @@ internal fun RingingScreen(
     val now = rememberNow(clock)
     val sky = Sky.at(now.atZone(clock.zone).toLocalTime())
     val risen = rememberRisen(ringing, clock)
+    var day by remember { mutableStateOf(Rect.Zero) }
     var time by remember { mutableStateOf(Rect.Zero) }
-    val clockText: @Composable () -> Unit = { Time(title, now) { time = it } }
+    val clockText: @Composable () -> Unit = {
+        Time(title, now, onDayPlaced = { day = it }, onTimePlaced = { time = it })
+    }
     val card: @Composable () -> Unit = { StationCard(ringing, song, sky, onKeepListening) }
     val buttons: @Composable () -> Unit = { Buttons(ringing, sky, onSnooze, onStop) }
     CompositionLocalProvider(LocalContentColor provides Color.White) {
         BoxWithConstraints(
             Modifier.fillMaxSize()
                 .semantics { paneTitle = title }
-                .sky(sky) { time }
+                .sky(sky, day = { day }, time = { time })
                 .windowInsetsPadding(WindowInsets.safeDrawing),
         ) {
             if (maxHeight < ShortHeight && maxWidth > maxHeight) {
@@ -164,14 +167,23 @@ private fun rememberRisen(ringing: RingingAlarm, clock: Clock): () -> Float {
     return { risen.value }
 }
 
-/** [title] and the day, over the time at [now]; [onPlaced] hears where the time is. */
+/**
+ * [title] and the day, over the time at [now]; [onDayPlaced] and [onTimePlaced] hear where they
+ * are.
+ */
 @Composable
-private fun Time(title: String, now: Instant, onPlaced: (Rect) -> Unit) {
+private fun Time(
+    title: String,
+    now: Instant,
+    onDayPlaced: (Rect) -> Unit,
+    onTimePlaced: (Rect) -> Unit,
+) {
     val formats = rememberTimeFormats()
     Text(
         stringResource(R.string.alarms_ringing_day, title, formats.date(now)),
         style = MaterialTheme.typography.titleMedium,
         textAlign = TextAlign.Center,
+        modifier = Modifier.onGloballyPositioned { onDayPlaced(it.boundsInRoot()) },
     )
     Text(
         withSmallLetters(formats.time(now)),
@@ -185,7 +197,7 @@ private fun Time(title: String, now: Instant, onPlaced: (Rect) -> Unit) {
         autoSize = TextAutoSize.StepBased(minFontSize = 40.sp, maxFontSize = 96.sp),
         maxLines = 1,
         textAlign = TextAlign.Center,
-        modifier = Modifier.onGloballyPositioned { onPlaced(it.boundsInRoot()) },
+        modifier = Modifier.onGloballyPositioned { onTimePlaced(it.boundsInRoot()) },
     )
 }
 

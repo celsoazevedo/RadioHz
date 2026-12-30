@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -115,15 +117,13 @@ internal fun ClosesOnceSaved(step: FormStep, close: () -> Unit) {
  */
 @Composable
 internal fun NameField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     error: String? = null,
     supporting: String? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     FormTextField(
-        value = value,
-        onValueChange = onValueChange,
+        state = state,
         label = stringResource(R.string.station_form_name),
         icon = R.drawable.ic_radio,
         error = error,
@@ -144,15 +144,13 @@ internal fun NameField(
  */
 @Composable
 internal fun WebsiteField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     wrong: Boolean,
     supporting: String? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     FormTextField(
-        value = value,
-        onValueChange = onValueChange,
+        state = state,
         label = stringResource(R.string.station_form_website),
         icon = R.drawable.ic_public,
         error = addressError(wrong),
@@ -181,8 +179,7 @@ internal fun addressError(wrong: Boolean): String? =
  */
 @Composable
 internal fun FormTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     label: String,
     @DrawableRes icon: Int,
     error: String?,
@@ -191,14 +188,13 @@ internal fun FormTextField(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     TextField(
-        value = value,
-        onValueChange = onValueChange,
+        state = state,
         label = { Text(label) },
         leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
         trailingIcon = trailing,
         isError = error != null,
         supportingText = (error ?: supporting)?.let { { Text(it) } },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = keyboard,
         // The item gives the shape and the colour.
         shape = RectangleShape,

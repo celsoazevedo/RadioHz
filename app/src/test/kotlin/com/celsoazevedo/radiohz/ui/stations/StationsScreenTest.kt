@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -28,14 +29,19 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.height
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -62,6 +68,7 @@ import com.celsoazevedo.radiohz.testing.assertNoRemoveQuestion
 import com.celsoazevedo.radiohz.testing.assertRemoveQuestion
 import com.celsoazevedo.radiohz.testing.assertScrollsClear
 import com.celsoazevedo.radiohz.testing.textLayouts
+import com.celsoazevedo.radiohz.testing.useKeyboard
 import com.celsoazevedo.radiohz.ui.components.WidthClass
 import com.celsoazevedo.radiohz.ui.components.WindowLayout
 import com.celsoazevedo.radiohz.ui.format.countryName
@@ -721,6 +728,48 @@ class StationsScreenTest {
         compose.onNodeWithContentDescription("Close").performClick()
         compose.waitForIdle()
         bar.assertIsNotFocused()
+    }
+
+    /**
+     * Playing a result, by a tap or by its menu's Play, closes the keyboard: the search bar gives
+     * up its focus, and the search stays as it is. The heart leaves the focus, and so the keyboard.
+     */
+    @Test
+    fun theSearchBarLetsGoOfTheKeyboardWhenAResultPlays() {
+        graph.stations.setList(jazzSearch, ListState.Showing(listOf(found)))
+        show()
+        val bar = compose.onNode(hasSetTextAction())
+        compose.searchFor("jazz")
+        compose.awaitRow("Found Jazz")
+        bar.performClick().assertIsFocused()
+
+        compose.onNodeWithContentDescription("Add Found Jazz to favourites").performClick()
+        bar.assertIsFocused()
+
+        compose.row("Found Jazz").performClick()
+        bar.assertIsNotFocused().assert(hasText("jazz"))
+        compose.row("Found Jazz").assertExists()
+
+        bar.performClick().assertIsFocused()
+        compose.row("Found Jazz").performTouchInput { longClick() }
+        compose.onNodeWithText("Play").performClick()
+        bar.assertIsNotFocused().assert(hasText("jazz"))
+        assertEquals(List(2) { Command.PlayStation(found.id) }, graph.player.commands)
+    }
+
+    /** With a keyboard, Enter on a result plays it and the focus stays on it. */
+    @Test
+    fun withAKeyboardAResultPlayedKeepsTheFocus() {
+        graph.stations.setList(jazzSearch, ListState.Showing(listOf(found)))
+        show()
+        compose.searchFor("jazz")
+        compose.awaitRow("Found Jazz")
+        compose.useKeyboard()
+
+        compose.row("Found Jazz").requestFocus().performKeyInput { pressKey(Key.Enter) }
+
+        assertEquals(listOf(Command.PlayStation(found.id)), graph.player.commands)
+        compose.row("Found Jazz").assertIsFocused()
     }
 
     @Test

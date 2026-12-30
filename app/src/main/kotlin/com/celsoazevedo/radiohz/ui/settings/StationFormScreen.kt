@@ -66,8 +66,7 @@ fun StationFormScreen(
         Group(heading = stringResource(R.string.station_form_station)) {
             item {
                 NameField(
-                    value = state.name,
-                    onValueChange = model::setName,
+                    state = model.name,
                     error =
                         stringResource(R.string.station_form_name_missing).takeIf {
                             FormField.Name in wrong
@@ -76,8 +75,7 @@ fun StationFormScreen(
             }
             item {
                 FormTextField(
-                    value = state.streamAddress,
-                    onValueChange = model::setStreamAddress,
+                    state = model.streamAddress,
                     label = stringResource(R.string.station_form_stream),
                     icon = R.drawable.ic_link,
                     error = addressError(FormField.StreamAddress in wrong),
@@ -86,8 +84,7 @@ fun StationFormScreen(
             }
             item {
                 WebsiteField(
-                    value = state.website,
-                    onValueChange = model::setWebsite,
+                    state = model.website,
                     wrong = FormField.Website in wrong,
                 )
             }

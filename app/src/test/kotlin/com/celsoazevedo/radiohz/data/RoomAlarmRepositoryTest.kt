@@ -10,6 +10,7 @@ import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.StationAlarm
 import java.time.DayOfWeek
 import java.time.Duration
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -302,7 +303,8 @@ class RoomAlarmRepositoryTest {
         store(1, 2)
         val ids = listOf(1, 1, 2).map { repository.save(alarm(it)) }
         val before = repository.alarms.first()
-        val lists = mutableListOf<List<Long>>()
+        // Filled on Room's thread, and read here while it may still be.
+        val lists = CopyOnWriteArrayList<List<Long>>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             repository.alarms.collect { all -> lists += all.map { it.alarm.id } }
         }

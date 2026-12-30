@@ -183,7 +183,7 @@ The place on the page is kept through a rotation and when Android ends the app i
 |---|---|
 | Wallpaper colours switch | On: the app takes the phone's wallpaper colours at once, and the swatches dim. Off: the theme chosen applies again |
 | Tap a swatch | Applies that theme at once; not while Wallpaper colours is on |
-| Tap a mode | Applies it at once |
+| Tap a mode | Applies it at once, in place, also to the window Android shows as the app starts, on Android 12 and later ([design-system.md](../design-system.md#mode-pure-black-and-contrast)) |
 | Pure black switch | Turns black backgrounds on or off for dark mode |
 
 A failed write says "Could not make the change. Please try again."
@@ -281,7 +281,7 @@ The photo picker needs no permission. Where the phone has no photo picker, Andro
 
 ### Save
 
-1. The fields are checked. An empty name shows "Enter a name." under it; a stream address or website that is not an `http` or `https` web address shows "Enter an address that starts with http:// or https://." under it, in the error colour, inside its item. Nothing is saved; typing in any field, or setting or removing the logo, clears the errors. The logo's web address needs no check here: From the web's window checked it.
+1. The fields are checked. An empty name shows "Enter a name." under it; a stream address or website that is not an `http` or `https` web address shows "Enter an address that starts with http:// or https://." under it, in the error colour, inside its item. Nothing is saved; changing any field, or setting or removing the logo, clears the errors; a form put back exactly as it was when Save refused it shows them again. The logo's web address needs no check here: From the web's window checked it.
 2. A station the user added, or a favourite, that already plays from the stream address (as its stream address or its resolved one) is pointed out: "This address is already saved", "Harbour Jazz plays from this address.", with Edit and Save anyway. Editing a station leaves itself out.
 3. The address is tried for up to 8 seconds, as the player would play it ([playback.md](../playback.md#trying-an-address)): Save is replaced by a loading indicator and "Trying the address", centred in its room, which TalkBack reads as it appears. If it does not play: "Could not play this address", "It may be off the air, or the address may be wrong.", with Edit and Save anyway. Edit, Back or a tap outside goes back to the form as it was.
 4. The station is saved. A station added gets a random UUID as its ID and goes into the favourites, at the end of Your order, in one change ([favourites.md](favourites.md#adding-and-removing)). The page closes, and with a station added Add a station under it too, so the flow ends on the page Add a station was opened from, and the frame says, on whichever page is open, for the snackbar's long duration: after one added, "Harbour Jazz added to favourites. Help others find this station: add it to Radio Browser." with "Open Radio Browser", which opens Radio Browser's page for adding a station (https://www.radio-browser.info/add) in the browser; after one changed, "Changes saved". The app sends Radio Browser nothing.
