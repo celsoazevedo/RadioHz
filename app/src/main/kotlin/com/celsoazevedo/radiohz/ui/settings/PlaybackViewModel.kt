@@ -17,14 +17,19 @@ import kotlinx.coroutines.flow.map
 
 /** What Settings › Playback shows (docs/features/settings-and-menu.md, playback). */
 data class PlaybackState(
-    /** Buffer before playing and Keep trying for; null until the settings are read. */
+    /** The page's settings; null until they are read. */
     val playback: PlaybackChoice? = null,
     /** A one-off message, such as a failed write, for the snackbar; null once it has shown. */
     @StringRes val message: Int? = null,
 )
 
 /** The settings Playback changes. */
-data class PlaybackChoice(val buffer: BufferBeforePlaying, val keepTrying: KeepTrying)
+data class PlaybackChoice(
+    val buffer: BufferBeforePlaying,
+    val keepTrying: KeepTrying,
+    val songArtwork: Boolean,
+    val songArtworkWifiOnly: Boolean,
+)
 
 /**
  * The logic of Settings › Playback: each choice is written to the settings at once, and the player,
@@ -36,7 +41,14 @@ class PlaybackViewModel(private val settings: SettingsRepository) : ViewModel() 
     val state: StateFlow<PlaybackState> =
         combine(
                 settings.settings
-                    .map { PlaybackChoice(it.bufferBeforePlaying, it.keepTrying) }
+                    .map {
+                        PlaybackChoice(
+                            it.bufferBeforePlaying,
+                            it.keepTrying,
+                            it.songArtwork,
+                            it.songArtworkWifiOnly,
+                        )
+                    }
                     .distinctUntilChanged(),
                 message,
             ) { playback, message ->
@@ -47,6 +59,10 @@ class PlaybackViewModel(private val settings: SettingsRepository) : ViewModel() 
     fun setBuffer(buffer: BufferBeforePlaying) = write { it.copy(bufferBeforePlaying = buffer) }
 
     fun setKeepTrying(keepTrying: KeepTrying) = write { it.copy(keepTrying = keepTrying) }
+
+    fun setSongArtwork(on: Boolean) = write { it.copy(songArtwork = on) }
+
+    fun setSongArtworkWifiOnly(on: Boolean) = write { it.copy(songArtworkWifiOnly = on) }
 
     /** The message has shown. */
     fun messageShown() {

@@ -1002,6 +1002,7 @@ private fun MiniPlayerHost(
         modifier = modifier,
         windowInsets = windowInsets,
         castingTo = castingTo(device, item, current.castSent),
+        songArtwork = current.songArtwork,
     )
 }
 
@@ -1010,6 +1011,7 @@ private data class MiniPlayerState(
     val item: PlayerItem?,
     val status: PlayerStatus,
     val song: SongState,
+    val songArtwork: String?,
     val recording: Boolean,
     val castSent: CastSent?,
 ) {
@@ -1019,6 +1021,7 @@ private data class MiniPlayerState(
         state.item,
         state.status,
         state.song,
+        state.songArtwork,
         state.recording == RecordingState.InProgress,
         state.castSent,
     )

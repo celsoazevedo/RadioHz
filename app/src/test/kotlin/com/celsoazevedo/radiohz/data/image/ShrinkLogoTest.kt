@@ -82,17 +82,17 @@ class ShrinkLogoTest {
 
     @Test
     fun theLongerSideIsScaledToTheLargestSideKept() {
-        assertEquals(1024, MAX_LOGO_SIDE)
-        assertSize(1024, 600, shrinkLogo(TestImages.png(2048, 1200)))
-        assertSize(600, 1024, shrinkLogo(TestImages.jpeg(1200, 2048)))
-        assertSize(1024, 2, shrinkLogo(TestImages.png(4096, 8)))
+        assertEquals(1280, MAX_LOGO_SIDE)
+        assertSize(1280, 750, shrinkLogo(TestImages.png(2048, 1200)))
+        assertSize(750, 1280, shrinkLogo(TestImages.jpeg(1200, 2048)))
+        assertSize(1280, 3, shrinkLogo(TestImages.png(4096, 8)))
     }
 
     @Test
     fun aSmallerLogoIsNotEnlarged() {
         assertSize(100, 50, shrinkLogo(TestImages.png(100, 50)))
         assertSize(1000, 600, shrinkLogo(TestImages.png(1000, 600)))
-        assertSize(MAX_LOGO_SIDE, MAX_LOGO_SIDE, shrinkLogo(TestImages.png(1024, 1024)))
+        assertSize(MAX_LOGO_SIDE, MAX_LOGO_SIDE, shrinkLogo(TestImages.png(1280, 1280)))
     }
 
     @Test

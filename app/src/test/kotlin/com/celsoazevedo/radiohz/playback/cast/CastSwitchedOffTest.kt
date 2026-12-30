@@ -203,7 +203,8 @@ class CastSwitchedOffTest {
         assertLeftPausedHere()
         assertEquals(starts, relay.starts)
         assertEquals(calls, cast.calls)
-        val session = SessionPlayer(rig.context, player, rig.scope, { it }) { _, _ -> "" }
+        val session =
+            SessionPlayer(rig.context, player, rig.artwork, rig.scope, { it }) { _, _ -> "" }
         assertEquals(DeviceInfo.PLAYBACK_TYPE_LOCAL, session.deviceInfo.playbackType)
         player.play()
         rig.runUntilStatus(PlayerStatus.Playing)

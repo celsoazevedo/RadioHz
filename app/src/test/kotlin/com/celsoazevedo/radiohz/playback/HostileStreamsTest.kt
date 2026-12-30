@@ -375,11 +375,9 @@ class HostileStreamsTest {
 }
 
 /** An ID3 tag of [version] holding [frames], its size synchsafe as the standard has it. */
-private fun id3Tag(version: Int, frames: ByteArray): ByteArray =
+internal fun id3Tag(version: Int, frames: ByteArray): ByteArray =
     byteArrayOf(0x49, 0x44, 0x33, version.toByte(), 0, 0) + synchsafe(frames.size) + frames
 
 /** An ID3 frame [id] whose header declares [declared] bytes, holding [body] as it is. */
 private fun frame(id: String, declared: Int, body: String): ByteArray =
     id.toByteArray() + synchsafe(declared) + byteArrayOf(0, 0) + body.toByteArray()
-
-private fun synchsafe(value: Int) = ByteArray(4) { ((value shr (7 * (3 - it))) and 0x7F).toByte() }

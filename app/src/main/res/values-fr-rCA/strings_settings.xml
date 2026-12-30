@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- French (Canada): the text of Settings, Help and feedback, and About where usage in Quebec differs from France; the rest comes from values-fr. -->
 <resources>
+    <string name="settings_playback_summary">Mise en mémoire tampon, reconnexion et image de la chanson</string>
+    <string name="playback_song_artwork">Image de la chanson</string>
+    <string name="playback_song_artwork_note">Certaines stations envoient la pochette de la chanson en cours de lecture. Cette option affiche cette pochette, si elle est disponible, à la place du logo de la station. Elle utilise un peu plus de données.</string>
+    <string name="playback_song_artwork_wifi_only_note">Avec les données cellulaires et sur les autres réseaux facturés à l\'usage, les images ne sont pas téléchargées et le logo de la station s\'affiche.</string>
     <string name="settings_cast_note">Si cette option est désactivée, le bouton \"Diffuser\" est masqué.</string>
     <string name="settings_delete_recordings_title">Supprimer tous les enregistrements?</string>
     <string name="settings_keep_recordings_title">Supprimer les enregistrements plus anciens?</string>

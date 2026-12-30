@@ -8,13 +8,17 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import coil3.decode.DataSource
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
+import com.celsoazevedo.radiohz.data.HttpClientFactory
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
+import com.celsoazevedo.radiohz.data.validation.isGloballyRoutable
+import com.celsoazevedo.radiohz.testing.MapDns
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TEST_USER_AGENT
 import com.celsoazevedo.radiohz.testing.backgroundWorkScope
 import com.celsoazevedo.radiohz.testing.stopAndJoin
 import com.celsoazevedo.radiohz.testing.testHttpClientFactory
 import java.io.File
+import java.net.InetAddress
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.CountDownLatch
@@ -28,11 +32,14 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import okhttp3.OkHttpClient
 import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -40,6 +47,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -70,16 +78,7 @@ class FileLogoStoreTest {
     fun setUp() {
         server.start()
         folder = File(temporary.root, "logos")
-        store =
-            FileLogoStore(
-                context,
-                dao,
-                testHttpClientFactory().logoClient(),
-                folder = { folder },
-                isOnline = { online },
-                scope = scope,
-                now = { time },
-            )
+        store = storeWith(testHttpClientFactory().logoClient())
     }
 
     @After
@@ -676,7 +675,299 @@ class FileLogoStoreTest {
         assertNull(dao.get("http://c/"))
     }
 
+    // Songs' artwork: every check a logo goes through, and nothing on disk.
+
+    @Test
+    fun aSongsArtworkIsFetchedAndShrunkAsALogoIsAndKeptInMemory() = runTest {
+        server.enqueue(image(TestImages.jpeg(3000, 3000), contentType = "binary/octet-stream"))
+        val address = address("/song.jpg")
+
+        val picture = assertNotNull(store.songArtwork(address))
+
+        assertEquals(TEST_USER_AGENT, server.takeRequest().headers["User-Agent"])
+        assertEquals(MAX_LOGO_SIDE, picture.width)
+        assertEquals(MAX_LOGO_SIDE, picture.height)
+        assertSame("Held in memory", picture, store.songArtwork(address))
+        assertEquals(1, server.requestCount)
+        assertNothingWritten()
+    }
+
+    @Test
+    fun aSongsArtworkIsFetchedOnlyFromHttpAndHttpsAddresses() = runTest {
+        val refused =
+            listOf(
+                "",
+                "null",
+                "not an address",
+                "ftp://localhost:${server.port}/song.jpg",
+                "file:///etc/hosts",
+                "content://media/external/images/1",
+                "data:image/png;base64,iVBORw0KGgo=",
+                "javascript:alert(1)",
+                "radiohz://artwork/1",
+                OWN_LOGO_PREFIX + "0".repeat(64),
+                address("/" + "a".repeat(2000)),
+            )
+        for (address in refused) assertNull(address, store.songArtwork(address))
+
+        assertEquals(0, server.requestCount)
+        assertTrue(dao.clearable().isEmpty())
+    }
+
+    /** With the app's own address rule, which refuses the local server too. */
+    @Test
+    fun aSongsArtworkIsNeverFetchedFromAPrivateOrLocalAddress() = runTest {
+        val names = mapOf("home.example" to listOf(InetAddress.getByName("192.168.1.1")))
+        val client =
+            HttpClientFactory({ TEST_USER_AGENT }, MapDns(names), ::isGloballyRoutable).logoClient()
+        val guarded = storeWith(client)
+        val refused =
+            listOf(
+                address("/song.jpg"),
+                "http://127.0.0.1:${server.port}/song.jpg",
+                "http://[::1]:${server.port}/song.jpg",
+                "http://10.0.0.1/song.jpg",
+                "http://192.168.1.1/song.jpg",
+                "http://169.254.169.254/song.jpg",
+                "http://[fd00::1]/song.jpg",
+                "http://2130706433:${server.port}/song.jpg",
+                "http://home.example/song.jpg",
+            )
+
+        for (address in refused) {
+            assertNull(address, guarded.songArtwork(address))
+        }
+
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun aRedirectOfASongsArtworkToARefusedAddressFails() = runTest {
+        server.enqueue(redirectTo("http://10.0.0.1/song.jpg"))
+        server.enqueue(redirectTo("http://[fe80::1]/song.jpg"))
+        server.enqueue(redirectTo("file:///etc/hosts"))
+
+        for (path in listOf("/a", "/b", "/c")) {
+            assertNull(path, store.songArtwork(address(path)))
+        }
+        assertEquals(3, server.requestCount)
+        assertNothingWritten()
+    }
+
+    /** What a logo is refused for: its size, its format, its dimensions, the server's answer. */
+    @Test
+    fun aSongsArtworkThatIsNotAUsablePictureFails() = runTest {
+        val answers =
+            mapOf(
+                "/huge" to
+                    MockResponse.Builder()
+                        .chunkedBody(Buffer().write(padded(FIVE_MB + 1)), 64 * 1024)
+                        .build(),
+                "/page" to image(TestImages.HTML, contentType = "image/jpeg"),
+                "/svg" to image(TestImages.SVG, contentType = "image/svg+xml"),
+                "/bomb" to image(TestImages.pngClaiming(100_000, 100_000)),
+                "/cut" to image(TestImages.png(200, 200).copyOf(40)),
+                "/missing" to MockResponse.Builder().code(404).build(),
+            )
+
+        for ((path, answer) in answers) {
+            server.enqueue(answer)
+            assertNull(path, store.songArtwork(address(path)))
+        }
+        assertEquals(answers.size, server.requestCount)
+        assertNothingWritten()
+    }
+
+    @Test
+    fun aSongsArtworkThatDripsFailsAtTheCallTimeOut() = runTest {
+        val client =
+            testHttpClientFactory()
+                .logoClient()
+                .newBuilder()
+                .callTimeout(300, TimeUnit.MILLISECONDS)
+                .build()
+        // 2 KB a second: the whole 64 KB would take 32 seconds.
+        server.enqueue(
+            image(padded(64 * 1024)).newBuilder().throttleBody(2048, 1, TimeUnit.SECONDS).build(),
+        )
+
+        assertNull(storeWith(client).songArtwork(address("/slow.jpg")))
+
+        assertNothingWritten()
+    }
+
+    /** As [atMost4DownloadsRunAtOnce]: songs' artwork and logos share the 4. */
+    @Test
+    fun songsArtworkAndLogosShareTheDownloads() = runTest {
+        val release = CountDownLatch(1)
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    release.await(10, TimeUnit.SECONDS)
+                    return image(TestImages.png(8, 8))
+                }
+            }
+
+        val logos = List(3) { async(Dispatchers.IO) { store.logo(address("/$it.png")) } }
+        val songs = List(3) { async(Dispatchers.IO) { store.songArtwork(address("/$it.jpg")) } }
+        val received = List(MAX_DOWNLOADS) { server.takeRequest(5, TimeUnit.SECONDS) }
+        // Longer than the songs take their turns, one after another.
+        val fifth = server.takeRequest(LOGO_WAIT.inWholeMilliseconds * 4, TimeUnit.MILLISECONDS)
+        release.countDown()
+
+        assertTrue(received.all { it != null })
+        assertNull("The fifth waits for a free download", fifth)
+        assertEquals(6, (logos + songs).awaitAll().count { it != null })
+    }
+
+    @Test
+    fun aSongsArtworkThatFailedIsTriedAgainAfterAnHour() = runTest {
+        server.enqueue(MockResponse.Builder().code(500).build())
+        server.enqueue(image(TestImages.png(8, 8)))
+        val address = address("/song.jpg")
+        assertNull(store.songArtwork(address))
+
+        time = time.plus(ONE_HOUR).minusMillis(1)
+        assertNull(store.songArtwork(address))
+        assertEquals(1, server.requestCount)
+
+        time = time.plusMillis(1)
+        assertNotNull(store.songArtwork(address))
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun aSongsArtworkThatFailedWhileOfflineIsTriedAgainAtOnce() = runTest {
+        online = false
+        server.enqueue(MockResponse.Builder().code(503).build())
+        server.enqueue(image(TestImages.png(8, 8)))
+        val address = address("/song.jpg")
+
+        assertNull(store.songArtwork(address))
+        online = true
+        assertNotNull(store.songArtwork(address))
+    }
+
+    /** A failed picture says nothing about a logo at the same address, nor the reverse. */
+    @Test
+    fun aFailureOfASongsArtworkHoldsNoLogoBackNorTheReverse() = runTest {
+        repeat(2) {
+            server.enqueue(MockResponse.Builder().code(500).build())
+            server.enqueue(image(TestImages.png(8, 8)))
+        }
+
+        assertNull(store.songArtwork(address("/a")))
+        assertNotNull(store.logo(address("/a")))
+        assertNull(store.logo(address("/b")))
+        assertNotNull(store.songArtwork(address("/b")))
+    }
+
+    /** Beside a logo and a failed one, neither a picture nor a failure adds a file or a record. */
+    @Test
+    fun aSongsArtworkIsNeverWrittenToDisk() = runTest {
+        server.enqueue(image(TestImages.png(8, 8)))
+        repeat(2) { server.enqueue(MockResponse.Builder().code(404).build()) }
+        server.enqueue(image(TestImages.png(300, 300)))
+        store.logo(address("/logo.png"))
+        store.logo(address("/missing.png"))
+        val files = folder.list().orEmpty().toList()
+        val records = dao.clearable()
+        val used = store.usedBytes.first()
+        assertEquals(1, files.size)
+        assertEquals(2, records.size)
+
+        assertNull(store.songArtwork(address("/missing.jpg")))
+        assertNotNull(store.songArtwork(address("/song.jpg")))
+
+        assertEquals(files, folder.list().orEmpty().toList())
+        assertEquals(records, dao.clearable())
+        assertEquals(used, store.usedBytes.first())
+        assertEquals(listOf("logos"), temporary.root.list().orEmpty().toList())
+    }
+
+    /** As when the memory is needed elsewhere, or the process ended: the accepted cost. */
+    @Test
+    fun aSongsArtworkTheLoaderNoLongerHoldsIsDownloadedAgain() = runTest {
+        repeat(3) { server.enqueue(image(TestImages.png(8, 8))) }
+        val address = address("/song.jpg")
+        repeat(3) { assertNotNull(store.songArtwork(address)) }
+        assertEquals("Held", 1, server.requestCount)
+
+        store.imageLoader.memoryCache?.clear()
+        assertNotNull(store.songArtwork(address))
+        assertEquals("Dropped", 2, server.requestCount)
+
+        store.clear()
+        assertNotNull(store.songArtwork(address))
+        assertEquals("After Clear cache", 3, server.requestCount)
+    }
+
+    /** As [atMost2DecodesRunAtOnce]: a song's artwork waits while two logos are decoded. */
+    @Test
+    fun songsArtworkAndLogosShareTheDecodes() = runTest {
+        val started = Semaphore(0)
+        val release = CountDownLatch(1)
+        val held =
+            storeWith(testHttpClientFactory().logoClient()) { download ->
+                started.release()
+                release.await(10, TimeUnit.SECONDS)
+                shrinkLogo(download)
+            }
+        repeat(3) { server.enqueue(image(TestImages.png(8, 8))) }
+        val logos = List(2) { async(Dispatchers.IO) { held.logo(address("/$it.png")) } }
+        assertTrue("Two decodes did not start", started.tryAcquire(2, 10, TimeUnit.SECONDS))
+        repeat(2) { server.takeRequest(5, TimeUnit.SECONDS) }
+
+        val song = async(Dispatchers.IO) { held.songArtwork(address("/song.jpg")) }
+        assertNotNull("It is downloaded", server.takeRequest(5, TimeUnit.SECONDS))
+        val early = withContext(Dispatchers.IO) { withTimeoutOrNull(300) { song.join() } }
+        release.countDown()
+
+        assertNull("It did not wait for a free decode", early)
+        assertNotNull(song.await())
+        assertTrue(logos.awaitAll().all { it != null })
+    }
+
+    /**
+     * What a station sends between songs, should it ever be asked for: no picture, once an hour.
+     */
+    @Test
+    fun theAddressBauersStationsSendBetweenSongsGivesNoPicture() = runTest {
+        server.enqueue(image("""{"error":"invalid paramaters"}""".toByteArray()))
+        val address = address("/api9.2/eventdata/-1")
+
+        repeat(2) { assertNull(store.songArtwork(address)) }
+
+        assertEquals(1, server.requestCount)
+        assertNothingWritten()
+    }
+
+    @Test
+    fun clearCacheForgetsTheFailuresOfSongsArtwork() = runTest {
+        server.enqueue(MockResponse.Builder().code(500).build())
+        server.enqueue(image(TestImages.png(8, 8)))
+        assertNull(store.songArtwork(address("/song.jpg")))
+
+        store.clear()
+
+        assertNotNull(store.songArtwork(address("/song.jpg")))
+    }
+
     // Helpers.
+
+    /** A store like the test's own, with [client]. */
+    private fun storeWith(client: OkHttpClient, shrink: (ByteArray) -> ByteArray = ::shrinkLogo) =
+        FileLogoStore(
+            context,
+            dao,
+            client,
+            folder = { folder },
+            isOnline = { online },
+            scope = scope,
+            now = { time },
+            shrink = shrink,
+            turns = NO_GAP,
+        )
 
     /** Shows the logo at [address] as a row does, and gives where the image came from. */
     private suspend fun show(address: String): DataSource {
@@ -711,6 +1002,9 @@ class FileLogoStoreTest {
 
         /** The wait of docs/data.md before a logo that failed is tried again. */
         val SEVEN_DAYS: Duration = Duration.ofDays(7)
+
+        /** The same for a song's artwork. */
+        val ONE_HOUR: Duration = Duration.ofHours(1)
     }
 
     /**
@@ -771,6 +1065,12 @@ class FileLogoStoreTest {
                 )
             }
         }
+    }
+
+    /** No picture and no failure is on disk. */
+    private suspend fun assertNothingWritten() {
+        assertTrue(dao.clearable().isEmpty())
+        assertTrue(folder.list().isNullOrEmpty())
     }
 
     private suspend fun assertFailed(address: String) {

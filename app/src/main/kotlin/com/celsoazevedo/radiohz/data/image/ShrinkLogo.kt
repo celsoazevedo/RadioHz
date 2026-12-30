@@ -9,8 +9,8 @@ import java.nio.ByteBuffer
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** The longest side of a stored logo, in pixels (docs/data.md, logos). */
-internal const val MAX_LOGO_SIDE = 1024
+/** The longest side of a logo or a song's artwork, in pixels (docs/data.md, logos). */
+internal const val MAX_LOGO_SIDE = 1280
 
 /**
  * The most pixels a logo's header may claim: 4096 by 4096. Checked before any pixel is decoded, so
@@ -38,8 +38,21 @@ internal class LogoRefusedException(message: String) : IOException(message)
  * cannot decode or encode it. Blocks: call it off the main thread.
  */
 internal fun shrinkLogo(download: ByteArray): ByteArray {
+    val bitmap = shrinkPicture(download)
+    try {
+        return webp(bitmap, LOGO_QUALITY)
+    } finally {
+        bitmap.recycle()
+    }
+}
+
+/**
+ * Checks and shrinks an untrusted download as [shrinkLogo] does, and gives the picture itself, as a
+ * song's artwork is kept (docs/data.md, song artwork). Throws as [shrinkLogo] does. Blocks.
+ */
+internal fun shrinkPicture(download: ByteArray): Bitmap {
     if (!isAcceptedRaster(download)) throw LogoRefusedException("Not a raster format the app keeps")
-    return shrink(ImageDecoder.createSource(ByteBuffer.wrap(download)), MAX_LOGO_PIXELS)
+    return shrinkBitmap(ImageDecoder.createSource(ByteBuffer.wrap(download)), MAX_LOGO_PIXELS)
 }
 
 /**
@@ -81,18 +94,6 @@ internal fun ownLogoFromBackup(logo: ByteArray): ByteArray {
         return logo
     }
     return fitted(bitmap)
-}
-
-/**
- * [source] decoded at most [MAX_LOGO_SIDE] pixels on its longer side, as WebP at [LOGO_QUALITY].
- */
-private fun shrink(source: ImageDecoder.Source, maxPixels: Long): ByteArray {
-    val bitmap = shrinkBitmap(source, maxPixels)
-    try {
-        return webp(bitmap, LOGO_QUALITY)
-    } finally {
-        bitmap.recycle()
-    }
 }
 
 /**
@@ -143,8 +144,11 @@ private fun fitted(bitmap: Bitmap): ByteArray {
     }
 }
 
-/** The qualities an image from the phone is tried at, highest first. */
-internal val OWN_LOGO_QUALITIES = listOf(LOGO_QUALITY, 70, 60, 40, 20)
+/**
+ * The qualities an image from the phone is tried at, highest first. At the last, even noise of the
+ * largest side fits.
+ */
+internal val OWN_LOGO_QUALITIES = listOf(LOGO_QUALITY, 70, 60, 40, 20, 10)
 
 /** [bitmap] as lossy WebP at [quality]. */
 private fun webp(bitmap: Bitmap, quality: Int): ByteArray {

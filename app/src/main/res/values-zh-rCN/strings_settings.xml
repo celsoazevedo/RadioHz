@@ -12,7 +12,7 @@
     <string name="settings_sources">来源</string>
     <string name="settings_sources_summary">电台的来源</string>
     <string name="settings_playback">播放</string>
-    <string name="settings_playback_summary">缓冲与重新连接</string>
+    <string name="settings_playback_summary">缓冲、重新连接与歌曲图片</string>
     <string name="playback_buffer">播放前缓冲</string>
     <string name="playback_buffer_note">播放前预先加载的电台内容量。加载越多，开始播放越慢，但在网络较弱或变化时中断越少。</string>
     <string name="playback_buffer_shorter">较短</string>
@@ -27,6 +27,9 @@
     <string name="playback_keep_trying_10_minutes">10 分钟</string>
     <string name="playback_keep_trying_until_stopped">直到您停止</string>
     <string name="playback_keep_trying_until_stopped_detail">2 分钟后，为节省电量，仅在设备处于唤醒状态时重试。</string>
+    <string name="playback_song_artwork">歌曲图片</string>
+    <string name="playback_song_artwork_note">部分电台会发送正在播放的歌曲的封面。此选项会在有封面时显示该封面，而不是电台的台标。这会多消耗少量流量。</string>
+    <string name="playback_song_artwork_wifi_only_note">使用移动数据或其他按流量计费的网络时，不会下载图片，而会显示电台的台标。</string>
     <string name="settings_start_page">起始页</string>
     <string name="settings_alarms_note">关闭后，您的闹钟会保留，但不会响铃。</string>
     <string name="settings_alarms_tab">\"闹钟\"标签页</string>

@@ -12,7 +12,7 @@
     <string name="settings_sources">來源</string>
     <string name="settings_sources_summary">電台的來源</string>
     <string name="settings_playback">播放</string>
-    <string name="settings_playback_summary">緩衝與重新連線</string>
+    <string name="settings_playback_summary">緩衝、重新連線與歌曲圖片</string>
     <string name="playback_buffer">播放前緩衝</string>
     <string name="playback_buffer_note">播放前載入電台內容的量。載入越多，開始播放越久，但在連線不穩或變動時較不易中斷。</string>
     <string name="playback_buffer_shorter">較短</string>
@@ -27,6 +27,9 @@
     <string name="playback_keep_trying_10_minutes">10 分鐘</string>
     <string name="playback_keep_trying_until_stopped">直到您停止</string>
     <string name="playback_keep_trying_until_stopped_detail">2 分鐘後，為節省電力，僅在裝置喚醒時嘗試。</string>
+    <string name="playback_song_artwork">歌曲圖片</string>
+    <string name="playback_song_artwork_note">部分電台會傳送正在播放的歌曲的封面。此選項會在有封面時顯示該封面，而不是電台的標誌。這會多使用少量數據。</string>
+    <string name="playback_song_artwork_wifi_only_note">使用行動數據或其他計量付費網路時，不會下載圖片，而會顯示電台的標誌。</string>
     <string name="settings_start_page">起始頁面</string>
     <string name="settings_alarms_note">關閉後，您的鬧鐘會保留，但不會響鈴。</string>
     <string name="settings_alarms_tab">「鬧鐘」分頁</string>

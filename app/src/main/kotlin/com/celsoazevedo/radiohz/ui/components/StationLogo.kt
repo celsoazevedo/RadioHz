@@ -1,8 +1,10 @@
 package com.celsoazevedo.radiohz.ui.components
 
 import android.content.Context
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -10,11 +12,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -45,9 +49,13 @@ import coil3.size.Scale
 import com.celsoazevedo.radiohz.data.image.NO_LOGO_ICON
 import com.celsoazevedo.radiohz.data.image.NO_LOGO_ICON_COLOUR
 import com.celsoazevedo.radiohz.data.image.NO_LOGO_ICON_SHARE
+import com.celsoazevedo.radiohz.data.image.SongArtwork
 import com.celsoazevedo.radiohz.data.image.ahead
 import com.celsoazevedo.radiohz.data.image.noLogoColour
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.ui.theme.Motion
+import com.celsoazevedo.radiohz.ui.theme.fadedTo
+import kotlinx.coroutines.delay
 
 /**
  * The logo store's image loader (`AppGraph.logos.imageLoader`), which the frame provides. Without
@@ -214,35 +222,48 @@ val LogoShape = RoundedCornerShape(percent = 30)
  * A station's logo, at whatever size [modifier] gives it: the stored logo, cropped to [shape], or,
  * when the station has no usable logo, the radio icon in white on its own colour
  * (docs/design-system.md, station logos). It is decorative: the row or tile around it names the
- * station for TalkBack.
+ * station for TalkBack. With [songArtwork], the address of the picture the station sends for the
+ * song on air, that picture takes the logo's place, drawn the same; the loader gives the logo when
+ * the picture cannot be had ([SongArtwork]). [onShown] is called once there is something to see:
+ * the picture, the logo or the radio icon.
  */
 @Composable
-fun StationLogo(station: Station, modifier: Modifier = Modifier, shape: Shape = LogoShape) {
+fun StationLogo(
+    station: Station,
+    modifier: Modifier = Modifier,
+    shape: Shape = LogoShape,
+    songArtwork: String? = null,
+    onShown: (() -> Unit)? = null,
+) {
     val loader = LocalLogoLoader.current
     val failed = LocalFailedLogos.current
     // After Clear cache, shown as if for the first time, so the logo is asked for again.
     key(LocalLogoClears.current) {
         // A station with no logo address has no logo to ask for (docs/data.md, untidy data), and
         // one whose logo failed on this page has none to give: the radio icon shows at once,
-        // rather than after a request that can only fail.
+        // rather than after a request that can only fail. A song's picture is asked for either way.
         var showIcon by
-            remember(station, loader) {
+            remember(station, songArtwork, loader) {
                 mutableStateOf(
                     loader == null ||
-                        station.favicon.isEmpty() ||
-                        failed?.contains(station.favicon) == true,
+                        songArtwork == null &&
+                            (station.favicon.isEmpty() ||
+                                failed?.contains(station.favicon) == true),
                 )
             }
         val box = modifier.clip(shape)
         if (showIcon || loader == null) {
             NoLogo(station, box)
+            if (onShown != null) LaunchedEffect(Unit) { onShown() }
         } else {
             AsyncImage(
-                model = station,
+                model = songArtwork?.let { SongArtwork(station, it) } ?: station,
                 contentDescription = null,
                 imageLoader = loader,
+                onSuccess = { onShown?.invoke() },
                 onError = {
-                    failed?.add(station.favicon)
+                    // Only a request for the logo itself says that the logo failed.
+                    if (songArtwork == null) failed?.add(station.favicon)
                     showIcon = true
                 },
                 contentScale = ContentScale.Crop,
@@ -251,6 +272,110 @@ fun StationLogo(station: Station, modifier: Modifier = Modifier, shape: Shape = 
         }
     }
 }
+
+/**
+ * What the player shows of a station in Now playing and in the mini player: the picture the station
+ * sends for the song on air, at the address [songArtwork], or, while that is null, its logo
+ * ([StationLogo]). As one replaces another, the same station's or another's, what shows stays,
+ * whole, until the next is there to see, which then fades in over it, in place, so that the artwork
+ * is never empty between two (docs/design-system.md, station logos). A fade once begun ends before
+ * the next, which is to what is wanted by then: what came and went meanwhile is never shown. A
+ * switch of station fades faster than a song's picture ([Motion.fastEffects]), as the answer to a
+ * tap.
+ *
+ * What it shows first comes as soon as it is there, with no fade, as a page opened shows what is
+ * known. But a station's first image that takes longer than [STAND_IN_AFTER_MILLIS], as one still
+ * downloading, leaves its place until it comes to the logo, for a picture, or to the radio icon,
+ * for a logo: neither no image nor the last station's stays beside the station's name.
+ */
+@Composable
+fun PlayerLogo(
+    station: Station,
+    songArtwork: String?,
+    modifier: Modifier = Modifier,
+    shape: Shape = LogoShape,
+) {
+    val wanted = PlayerImage(station, songArtwork)
+    // What shows, null until the first image is there, and what fades in over it.
+    var shown by remember { mutableStateOf<PlayerImage?>(null) }
+    var fading by remember { mutableStateOf<PlayerImage?>(null) }
+    val opacity = remember { Animatable(0f) }
+    val loaded = remember { mutableStateSetOf<PlayerImage>() }
+    var late by remember(station.id) { mutableStateOf(false) }
+    LaunchedEffect(station.id) {
+        delay(STAND_IN_AFTER_MILLIS)
+        late = true
+    }
+    // The least wanted first. One of the station's own images stays until the next has loaded.
+    val candidates =
+        if (late && shown?.station?.id != station.id) listOf(wanted.standIn(), wanted)
+        else listOf(wanted)
+    val next = fading ?: candidates.lastOrNull { it in loaded }
+    if (next != null && next != shown) {
+        LaunchedEffect(next) {
+            // However the fade ends: left set, nothing else would ever fade in.
+            try {
+                opacity.snapTo(0f)
+                fading = next
+                if (next.station.id == shown?.station?.id) {
+                    opacity.animateTo(1f, Motion.effects())
+                } else {
+                    opacity.animateTo(1f, Motion.fastEffects())
+                }
+                shown = next
+            } finally {
+                fading = null
+            }
+        }
+    }
+    Box(modifier, propagateMinConstraints = true) {
+        // Its place, until there is something to see in it.
+        if (shown == null) {
+            Spacer(
+                Modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            )
+        }
+        (listOfNotNull(shown, fading) + candidates).distinct().forEach { image ->
+            key(image) {
+                DisposableEffect(Unit) { onDispose { loaded -= image } }
+                StationLogo(
+                    image.station,
+                    Modifier.fadedTo {
+                        when {
+                            image == shown -> 1f
+                            image == fading -> opacity.value
+                            else -> 0f
+                        }
+                    },
+                    shape,
+                    songArtwork = image.songArtwork,
+                    onShown = {
+                        loaded += image
+                        if (shown == null) shown = image
+                    },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * An image the player shows: the picture [station] sends at [songArtwork], or, with none, its logo.
+ * It holds the station it is of, so that what is left of one station while the next one's fades in
+ * is drawn, and asked for, as it was.
+ */
+private data class PlayerImage(val station: Station, val songArtwork: String?) {
+    /** What shows while this one loads: the logo for a picture, the radio icon for a logo. */
+    fun standIn(): PlayerImage =
+        if (songArtwork != null) PlayerImage(station, null)
+        else PlayerImage(station.copy(favicon = ""), null)
+}
+
+/**
+ * How long a station's first image may take before another stands in for it: time to read a stored
+ * one, so that none stands in for a moment each time the player opens or another station plays.
+ */
+private const val STAND_IN_AFTER_MILLIS = 200L
 
 /**
  * Draws the radio icon on the colour of [station], at the size share the notification's drawing

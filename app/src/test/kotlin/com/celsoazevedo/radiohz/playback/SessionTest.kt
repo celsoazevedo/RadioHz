@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -19,18 +20,26 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
+import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.StorageFailures
+import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.image.FakeLogoStore
+import com.celsoazevedo.radiohz.data.image.FileLogoStore
+import com.celsoazevedo.radiohz.data.image.TestImages
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationEdit
 import com.celsoazevedo.radiohz.testing.SampleData
+import com.celsoazevedo.radiohz.testing.backgroundWorkScope
+import com.celsoazevedo.radiohz.testing.stopAndJoin
+import com.celsoazevedo.radiohz.testing.testHttpClientFactory
 import com.celsoazevedo.radiohz.ui.format.stationDetails
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.ListenableFuture
+import java.io.File
 import java.util.concurrent.ExecutionException
 import kotlin.io.path.createTempFile
 import kotlin.time.Duration.Companion.seconds
@@ -65,13 +74,13 @@ class SessionTest {
     private val rig = PlayerRig()
     private val player = rig.player
     private val sessionPlayer =
-        SessionPlayer(rig.context, player, rig.scope, { it }) { station, stream ->
+        SessionPlayer(rig.context, player, rig.artwork, rig.scope, { it }) { station, stream ->
             stationDetails(rig.context.resources, station, stream)
         }
     private val alarm = FakeAlarmControls()
     private val callback = SessionCallback(player, alarm, rig.stations, rig.scope)
-    private val logos = FakeLogoStore()
-    private val artwork = StationArtwork(rig.context, rig.stations, logos.imageLoader, rig.scope)
+    private val logos = rig.logos
+    private val artwork = rig.artwork
     private val session =
         MediaSession.Builder(rig.context, sessionPlayer)
             .setBitmapLoader(artwork)
@@ -880,6 +889,43 @@ class SessionTest {
 
         assertEquals(listOf(0xFF, 0xD8), jpeg.take(2).map { it.toInt() and 0xFF })
         assertEquals(listOf(station), logos.requested)
+    }
+
+    /** From the logo store itself: a device's image is as large as the logo kept, and no larger. */
+    @Test
+    fun theArtworkOfADeviceIsAtMost1280PixelsASide() {
+        rig.server.answer("/logo.jpg", audio(TestImages.jpeg(2000, 1000), "image/jpeg"))
+        val folder = File(rig.context.cacheDir, "device-logos")
+        val database =
+            Room.inMemoryDatabaseBuilder(rig.context, RadioHzDatabase::class.java).build()
+        val background = backgroundWorkScope()
+        try {
+            val store =
+                FileLogoStore(
+                    rig.context,
+                    database.logoDao(),
+                    testHttpClientFactory().logoClient(),
+                    folder = { folder },
+                    isOnline = { true },
+                    scope = background,
+                )
+            val real = StationArtwork(rig.context, rig.stations, store.imageLoader, rig.scope)
+            val station = rig.station("/live.aac")
+            fun sizeOf(station: Station): Pair<Int, Int> {
+                val jpeg = checkNotNull(runBlocking { real.jpeg(station) })
+                return BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size).let {
+                    it.width to it.height
+                }
+            }
+
+            val logo = station.copy(favicon = rig.server.url("/logo.jpg"))
+            assertEquals(1280 to 640, sizeOf(logo))
+            assertEquals("The radio icon", 1280 to 1280, sizeOf(station.copy(favicon = "")))
+        } finally {
+            background.stopAndJoin()
+            database.close()
+            folder.deleteRecursively()
+        }
     }
 
     /** Artwork sent inside a stream never shows, and Media3 fetches nothing. */

@@ -235,14 +235,15 @@ class TypographyRuleTest {
             if (form.length == 1) "[U+%04X]".format(form[0].code) else "[$form]"
 
         /**
-         * Files or folders (ending in "/") whose text must stay verbatim: licence texts and saved
-         * API responses, where real station names contain dashes and curly quotes.
+         * Files or folders (ending in "/") whose text must stay verbatim: licence texts, saved API
+         * responses and saved song information, where real names contain dashes and curly quotes.
          */
         val EXCLUDED_PATHS =
             setOf(
                 "LICENSE",
                 "app/src/main/assets/licences/",
                 "app/src/test/resources/radio-browser/",
+                "app/src/test/resources/stream-metadata/",
             )
 
         /**

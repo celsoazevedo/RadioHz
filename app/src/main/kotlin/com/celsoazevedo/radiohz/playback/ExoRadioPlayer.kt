@@ -14,6 +14,7 @@ import androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences
 import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.extractor.metadata.id3.Id3Frame
 import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.RecordingRepository
 import com.celsoazevedo.radiohz.data.StationEditRepository
@@ -23,6 +24,7 @@ import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.EditedStation
 import com.celsoazevedo.radiohz.data.model.KeepTrying
 import com.celsoazevedo.radiohz.data.model.Recording
+import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationSource
 import com.celsoazevedo.radiohz.data.songOf
@@ -64,6 +66,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -134,11 +137,24 @@ internal const val RELAY_PLAYS_AFTER_MS = 10_000L
  */
 internal const val DEVICE_PLAYS_WITHIN_MS = 30_000L
 
+/**
+ * How long after an ID3 tag with a picture's address alone, in the stream's time, its song's title
+ * may come (docs/playback.md, song artwork). RTL 102.5's stations send the two within a fifth of a
+ * second.
+ */
+internal const val TITLE_AFTER_ARTWORK_US = 2_000_000L
+
 /** How often the position in a saved recording is updated while it plays and is shown. */
 internal const val POSITION_EVERY_MS = 250L
 
 /** How often the sleep timer's time left is updated while it counts down and is shown. */
 internal const val TICK_MS = 1_000L
+
+/** Settings' Song artwork and its Only on Wi-Fi, in one value, so that a change of both is one. */
+internal data class SongArtworkChoice(val on: Boolean, val wifiOnly: Boolean)
+
+internal fun songArtworkChoiceOf(settings: Settings) =
+    SongArtworkChoice(settings.songArtwork, settings.songArtworkWifiOnly)
 
 /** The wait after one of [waitMs]: double, up to [LONGEST_WAIT_MS]. */
 internal fun waitAfterMs(waitMs: Long): Long = (waitMs * 2).coerceAtMost(LONGEST_WAIT_MS)
@@ -199,6 +215,10 @@ internal fun StreamFormat.withMeasuredBitrate(listed: Int, measured: Int): Strea
  * @param continueAfterPause Settings' Continue after a pause: off, the user's pause ends a
  *   recording; on, it holds it (docs/playback.md, ending a recording).
  * @param keepTrying Settings' Keep trying for.
+ * @param songArtwork Settings' Song artwork and its Only on Wi-Fi: no picture's address is in
+ *   [state] while the first is off, or the second is on and the phone's network metered.
+ * @param unmetered whether the phone's network is not metered, or without one, the last was not:
+ *   for songs' artwork, and for what is said when a station goes through this device.
  * @param setStationInUse tells the data layer which station is in use: the one loaded, or one
  *   chosen, from before its row is read.
  * @param startService starts the playback service, so that playing goes on outside the app.
@@ -211,7 +231,6 @@ internal fun StreamFormat.withMeasuredBitrate(listed: Int, measured: Int): Strea
  * @param castSound what the [relay] sends the station as.
  * @param castDetails the line a Cast device shows under a station's name.
  * @param castPicture the station's picture, a JPEG, that the [relay] serves beside the station.
- * @param unmetered whether the phone's default network is not metered, now.
  */
 @OptIn(UnstableApi::class)
 internal class ExoRadioPlayer(
@@ -228,6 +247,8 @@ internal class ExoRadioPlayer(
     private val online: StateFlow<Boolean>,
     network: StateFlow<Long?>,
     keepTrying: Flow<KeepTrying>,
+    songArtwork: Flow<SongArtworkChoice>,
+    private val unmetered: StateFlow<Boolean>,
     private val connections: StreamConnections,
     private val setStationInUse: (String?) -> Unit,
     val startService: () -> Unit,
@@ -241,7 +262,6 @@ internal class ExoRadioPlayer(
     castSound: Flow<CastSound>,
     private val castDetails: (Station) -> String?,
     private val castPicture: suspend (Station) -> ByteArray?,
-    private val unmetered: () -> Boolean,
 ) : RadioPlayer {
     private sealed interface Loaded {
         val item: PlayerItem
@@ -447,8 +467,36 @@ internal class ExoRadioPlayer(
     private var soundReported = false
     private var song: SongState = SongState.NotKnownYet
 
+    /**
+     * How many stops of a connection Media3 has not yet done: until then, metadata that comes is
+     * the stopped connection's ([stopConnection]).
+     */
+    private var stopsUnderWay = 0
+
     /** Where the song known came into the stream, its metadata's presentation time. */
     private var songTimeUs = C.TIME_UNSET
+
+    /**
+     * The checked address of the picture the stream sent for the song on air, or null, whether or
+     * not it may show ([artworkAllowed]).
+     */
+    private var artworkAddress: String? = null
+
+    /** Whether [artworkAddress] came on a connection before this one, whose song may have ended. */
+    private var artworkFromBefore = false
+
+    /**
+     * Where [artworkAddress] came into the stream when it came in an ID3 tag of its own, without
+     * song information: a title right after it is its song's ([TITLE_AFTER_ARTWORK_US]). Unset once
+     * any song information has come after it.
+     */
+    private var artworkAloneAtUs = C.TIME_UNSET
+
+    /**
+     * Whether [publish] shows [artworkAddress]: while Settings' Song artwork is on and, with its
+     * Only on Wi-Fi, the phone's network is not metered. Not until the settings are read.
+     */
+    private var artworkAllowed = false
 
     /** The live station's stream format, once read; kept until another item is loaded. */
     private var streamFormat: StreamFormat? = null
@@ -559,9 +607,7 @@ internal class ExoRadioPlayer(
                 }
             }
 
-            override fun onMetadata(metadata: Metadata) {
-                songText(metadata)?.let { onSongText(it, metadata.presentationTimeUs) }
-            }
+            override fun onMetadata(metadata: Metadata) = onStreamMetadata(metadata)
         }
 
     /**
@@ -580,6 +626,15 @@ internal class ExoRadioPlayer(
         scope.launch { online.collect(::onNetwork) }
         scope.launch { network.collect(::onDefaultNetwork) }
         scope.launch { keepTrying.collect(::onKeepTrying) }
+        scope.launch {
+            combine(songArtwork, unmetered) { choice, unmetered ->
+                    choice.on && (unmetered || !choice.wifiOnly)
+                }
+                .collect {
+                    artworkAllowed = it
+                    publish()
+                }
+        }
         scope.launch { continueAfterPause.collect(::onContinueAfterPause) }
         scope.launch { cast.state.collect(::onCast) }
         scope.launch { castOn.collect(::onCastSwitched) }
@@ -931,7 +986,7 @@ internal class ExoRadioPlayer(
         loaded = null
         applyOutput()
         phase = Phase.Stopped
-        song = SongState.NotKnownYet
+        forgetSong()
         streamFormat = null
         sleepSet = false
         setStationInUse(null)
@@ -1085,7 +1140,7 @@ internal class ExoRadioPlayer(
             loaded = next
             applyOutput()
             phase = Phase.Stopped
-            song = SongState.NotKnownYet
+            forgetSong()
             streamFormat = null
         } finally {
             replacing = false
@@ -1102,6 +1157,11 @@ internal class ExoRadioPlayer(
         phase = Phase.Connecting
         soundOnThisConnection = false
         song = SongState.NotKnownYet
+        // The last connection's picture stays until this one's metadata decides, but nothing comes
+        // here from a device that fetches the station itself.
+        artworkFromBefore = true
+        artworkAloneAtUs = C.TIME_UNSET
+        if (output == Output.Device) artworkAddress = null
         noSongInfo.cancel()
         if (output == Output.Device || output == Output.Beside) {
             given = false
@@ -1272,6 +1332,8 @@ internal class ExoRadioPlayer(
         val live = loaded as? Live ?: return
         stopConnection()
         phase = Phase.Failed
+        // The last tries brought no metadata: the song is not known any more, and its picture goes.
+        if (artworkFromBefore) artworkAddress = null
         if (output != Output.Phone) {
             stopRelay()
             onCastSound()
@@ -1366,7 +1428,11 @@ internal class ExoRadioPlayer(
         retrying = false
         held = false
         exo.playWhenReady = false
+        // Media3's playback thread posts each piece of metadata to the main thread and takes none
+        // back. The message goes the same way, so it comes after the last of what is stopped.
+        stopsUnderWay++
         exo.stop()
+        exo.createMessage { _, _ -> stopsUnderWay-- }.setLooper(Looper.getMainLooper()).send()
     }
 
     /** Casting changed: the device chosen, or what it does with the station. */
@@ -1527,7 +1593,7 @@ internal class ExoRadioPlayer(
         deviceCouldNot = true
         applyOutput()
         playerMessages.send(
-            if (unmetered()) PlayerMessage.CastingThroughPhone
+            if (unmetered.value) PlayerMessage.CastingThroughPhone
             else PlayerMessage.CastingThroughPhoneMetered,
         )
         connect()
@@ -2009,8 +2075,49 @@ internal class ExoRadioPlayer(
     private fun onNoSongInfo() {
         if (song == SongState.NotKnownYet) {
             song = SongState.None
+            if (artworkFromBefore) artworkAddress = null
             publish()
         }
+    }
+
+    /** No song is known, nor its picture, as something else is loaded, or nothing. */
+    private fun forgetSong() {
+        song = SongState.NotKnownYet
+        artworkAddress = null
+    }
+
+    /**
+     * One piece of the stream's timed [metadata]: its song information and the address of its
+     * picture, shown in one change. The address is text from the network, so it is checked as any
+     * address is, and one that fails counts as none. A piece with neither text nor an address, as
+     * stations send between songs, keeps the song and its picture. HLS stations may send a song's
+     * address and its title in two tags, one right after the other: a title keeps the address that
+     * came alone right before it (docs/playback.md, song artwork).
+     *
+     * A piece of a connection already stopped is not read ([stopsUnderWay]): another station may be
+     * loaded by then.
+     */
+    private fun onStreamMetadata(metadata: Metadata) {
+        if (loaded !is Live || stopsUnderWay > 0) return
+        val timeUs = metadata.presentationTimeUs
+        val text = songText(metadata)
+        val address = webAddressOrNull(songArtworkAddress(metadata))?.toString()
+        if (address != null) {
+            artworkAddress = address
+            artworkFromBefore = false
+        } else if (!text.isNullOrEmpty()) {
+            val justBefore =
+                artworkAloneAtUs != C.TIME_UNSET &&
+                    timeUs - artworkAloneAtUs <= TITLE_AFTER_ARTWORK_US
+            if (!justBefore) artworkAddress = null
+            artworkFromBefore = false
+        }
+        if (address != null || text != null) {
+            val alone = text == null && metadata.get(0) is Id3Frame
+            artworkAloneAtUs = if (alone) timeUs else C.TIME_UNSET
+        }
+        text?.let { onSongText(it, timeUs) }
+        publish()
     }
 
     /** Song information [text] that came into the stream at [timeUs]. */
@@ -2125,6 +2232,7 @@ internal class ExoRadioPlayer(
                 item = item?.item,
                 status = status,
                 song = if (item is Live) song else SongState.NotKnownYet,
+                songArtwork = artworkAddress.takeIf { artworkAllowed && item is Live },
                 recording = recording,
                 streamFormat =
                     if (item is Live) {

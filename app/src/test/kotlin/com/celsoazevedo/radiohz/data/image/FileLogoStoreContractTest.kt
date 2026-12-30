@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import coil3.asImage
+import coil3.memory.MemoryCache
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.testing.backgroundWorkScope
@@ -47,6 +49,13 @@ class FileLogoStoreContractTest : LogoStoreContract() {
         database
             .logoDao()
             .upsert(LogoEntity(station.favicon, webp.size.toLong(), Instant.now(), null))
+    }
+
+    /** Puts the picture where the store keeps it, in the image loader's memory. */
+    override suspend fun givenSongArtwork(address: String) {
+        val picture = shrinkPicture(TestImages.png(16, 16)).asImage(shareable = true)
+        checkNotNull(real.imageLoader.memoryCache)[MemoryCache.Key("picture:$address")] =
+            MemoryCache.Value(picture)
     }
 
     @After

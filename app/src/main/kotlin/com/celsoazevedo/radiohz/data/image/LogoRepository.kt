@@ -9,8 +9,10 @@ interface LogoRepository {
     /**
      * The only image loader in the app, for screens and for the media session's artwork. A request
      * takes a [com.celsoazevedo.radiohz.data.model.Station] as its data and gives the station's
-     * stored logo, fetched through the logo store the first time. It never reads the network
-     * itself.
+     * stored logo, fetched through the logo store the first time; or a [SongArtwork], and gives the
+     * picture the station sends for the song, fetched and checked the same way but kept in memory
+     * only, or what the request for its station gives when there is none. It never reads the
+     * network itself.
      *
      * For a station with no usable logo, screens get an error result and draw the radio icon
      * themselves, with the one composable in ui.components, at any size. Only for the media

@@ -32,11 +32,11 @@
     <!-- Under Sources in Settings. -->
     <string name="settings_sources_summary">Where stations come from</string>
     <!-- Opens Settings › Playback, the page of the choices about how stations play: how much is
-         loaded before the sound starts, and how long the app tries to reconnect; also that
-         page's title. -->
+         loaded before the sound starts, how long the app tries to reconnect, and whether a
+         song's picture shows; also that page's title. -->
     <string name="settings_playback">Playback</string>
     <!-- Under Playback in Settings: what the page is for. -->
-    <string name="settings_playback_summary">Buffering and reconnecting</string>
+    <string name="settings_playback_summary">Buffering, reconnecting and song artwork</string>
     <!-- On the Playback page: how much of a station is loaded before its sound starts, and
          starts again after it stopped. -->
     <string name="playback_buffer">Buffer before playing</string>
@@ -68,6 +68,18 @@
     <string name="playback_keep_trying_until_stopped">Until you stop it</string>
     <!-- Under Until you stop it in the Keep trying for window. -->
     <string name="playback_keep_trying_until_stopped_detail">After 2 minutes, it tries only while the device is awake, to save battery.</string>
+    <!-- On the Playback page, a switch, off at first: the player shows the picture a station sends
+         for the song it plays, such as its album's cover, in place of the station's logo. -->
+    <string name="playback_song_artwork">Song artwork</string>
+    <!-- Under the Song artwork switch. "Artwork" is the cover of the song, or another picture the
+         station sends for it, and "it" in "shows it" is that artwork. "This option" is the switch,
+         and so is "It" in the last sentence: downloading the artwork uses more of the internet
+         connection's data, as counted on mobile data. -->
+    <string name="playback_song_artwork_note">Some stations send artwork for the song that is playing. This option shows it, if available, in place of the station\'s logo. It uses a little more data.</string>
+    <!-- Under the Only on Wi-Fi switch, which shows under Song artwork while that is on: what
+         happens while the device is not on Wi-Fi. A "metered" network is one whose data may be
+         limited or cost money; use Android's own word for it. -->
+    <string name="playback_song_artwork_wifi_only_note">On mobile data and other metered networks, pictures are not downloaded and the station\'s logo shows.</string>
     <!-- The page the app opens on: Stations, Favourites, or the third tab, History or
          Recordings, named as the tabs are. -->
     <string name="settings_start_page">Start page</string>
@@ -515,8 +527,9 @@
     <string name="sources_icecast_every_week">Every week</string>
     <string name="sources_icecast_every_2_weeks">Every 2 weeks</string>
     <string name="sources_icecast_every_month">Every month</string>
-    <!-- A switch: the Icecast directory's list is downloaded only on Wi-Fi, never on mobile
-         data. -->
+    <!-- A switch: something is downloaded only on Wi-Fi, never on mobile data. In Sources, under
+         the Icecast directory, its list; on the Playback page, under Song artwork, the songs'
+         pictures. -->
     <string name="sources_icecast_wifi_only">Only on Wi-Fi</string>
     <!-- When the Icecast directory's list was last downloaded. Under it, a day and a time, for
          example "Today, 18:32"; beside it, the Update button. -->

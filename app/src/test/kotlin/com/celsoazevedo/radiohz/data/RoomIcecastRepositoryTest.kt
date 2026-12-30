@@ -1,5 +1,8 @@
 package com.celsoazevedo.radiohz.data
 
+import android.content.Context
+import android.net.ConnectivityManager
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.api.IcecastList
 import com.celsoazevedo.radiohz.data.db.StoredSource
@@ -18,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -35,6 +39,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowNetwork
 
 /**
  * docs/data.md, the Icecast directory: the list is downloaded while the app is on screen, at most
@@ -61,7 +67,10 @@ class RoomIcecastRepositoryTest {
     private val repository = newRepository()
 
     /** The repository as a process builds it, with its own refresh gate, on the same database. */
-    private fun newRepository() =
+    private fun newRepository(
+        online: Flow<Boolean> = this.online,
+        unmetered: Flow<Boolean> = this.unmetered,
+    ) =
         RoomIcecastRepository(
             database,
             IcecastList(
@@ -70,7 +79,7 @@ class RoomIcecastRepositoryTest {
                     .newBuilder()
                     .sslSocketFactory(TestTls.shared.clientSockets, TestTls.shared.trustManager)
                     .build(),
-                isOnline = { online.value },
+                isOnline = { this.online.value },
                 address = server.url("/yp.xml"),
             ),
             refreshGate(database, time),
@@ -174,6 +183,44 @@ class RoomIcecastRepositoryTest {
         assertNoRequest()
         unmetered.value = true
 
+        awaitUpdatedAt(time.now)
+    }
+
+    /**
+     * The same with the app's own watch of the network, whose changes reach the repository on
+     * several threads: when mobile data follows a Wi-Fi network that was not metered, with a time
+     * offline between the two, the list is never downloaded, however often that happens. The Wi-Fi
+     * here has no internet, so the phone is offline on it too and nothing may ever be asked for.
+     */
+    @Test
+    fun onlyOnWifiNeverTakesMobileDataForTheWifiBeforeIt() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val connectivity = context.getSystemService(ConnectivityManager::class.java)
+        val watch = DefaultNetwork(context)
+        val callback = shadowOf(connectivity).networkCallbacks.single()
+        val wifi = ShadowNetwork.newInstance(1)
+        val mobile = ShadowNetwork.newInstance(2)
+        settings.update { it.copy(icecastWifiOnly = true) }
+        show(newRepository(watch.online, watch.onlineUnmetered))
+
+        var changes = 0
+        while (changes < 1_000 && server.requestCount == 0) {
+            changes++
+            callback.onCapabilitiesChanged(
+                wifi,
+                networkCapabilities(internet = false, unmetered = true),
+            )
+            callback.onLost(wifi)
+            letItBeHeard()
+            callback.onCapabilitiesChanged(mobile, networkCapabilities(internet = true))
+            letItBeHeard()
+            callback.onLost(mobile)
+            letItBeHeard()
+        }
+        assertNoRequest()
+
+        callback.onCapabilitiesChanged(wifi, networkCapabilities(internet = true, unmetered = true))
+        server.enqueue(sample())
         awaitUpdatedAt(time.now)
     }
 
@@ -554,6 +601,9 @@ class RoomIcecastRepositoryTest {
     private fun show(on: RoomIcecastRepository = repository) {
         shown = scope.launch { on.keepUpdated() }
     }
+
+    /** Time for every reader of the network to hear of its change, as between real ones. */
+    private fun letItBeHeard() = Thread.sleep(1)
 
     /** The app leaves the screen and comes back. */
     private fun showAgain(on: RoomIcecastRepository = repository) {

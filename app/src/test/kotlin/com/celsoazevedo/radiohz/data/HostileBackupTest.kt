@@ -710,6 +710,8 @@ class HostileBackupTest {
                 "icecast_wifi_only",
                 "buffer_before_playing",
                 "keep_trying",
+                "song_artwork",
+                "song_artwork_wifi_only",
                 "cast",
                 "cast_through_phone",
                 "cast_format",

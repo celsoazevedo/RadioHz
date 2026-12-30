@@ -12,7 +12,7 @@
     <string name="settings_sources">Fuentes</string>
     <string name="settings_sources_summary">De dónde vienen las emisoras</string>
     <string name="settings_playback">Reproducción</string>
-    <string name="settings_playback_summary">Búfer y reconexión</string>
+    <string name="settings_playback_summary">Búfer, reconexión e imagen de la canción</string>
     <string name="playback_buffer">Búfer antes de reproducir</string>
     <string name="playback_buffer_note">Cuánto de una emisora se carga antes de reproducirla. Cuanto más, más tarda en empezar, pero menos se corta cuando la conexión es débil o cambia.</string>
     <string name="playback_buffer_shorter">Más corto</string>
@@ -27,6 +27,9 @@
     <string name="playback_keep_trying_10_minutes">10 minutos</string>
     <string name="playback_keep_trying_until_stopped">Hasta que usted lo detenga</string>
     <string name="playback_keep_trying_until_stopped_detail">Pasados 2 minutos, solo lo intenta mientras el dispositivo está activo, para ahorrar batería.</string>
+    <string name="playback_song_artwork">Imagen de la canción</string>
+    <string name="playback_song_artwork_note">Algunas emisoras envían la carátula de la canción que se está reproduciendo. Esta opción muestra esa carátula, si está disponible, en lugar del logotipo de la emisora. Usa un poco más de datos.</string>
+    <string name="playback_song_artwork_wifi_only_note">Con datos móviles y en otras redes de uso medido, las imágenes no se descargan y se muestra el logotipo de la emisora.</string>
     <string name="settings_start_page">Página de inicio</string>
     <string name="settings_alarms_note">Si está desactivado, sus alarmas se conservan, pero no suenan.</string>
     <string name="settings_alarms_tab">Pestaña Alarmas</string>

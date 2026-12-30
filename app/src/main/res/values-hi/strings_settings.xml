@@ -12,7 +12,7 @@
     <string name="settings_sources">स्रोत</string>
     <string name="settings_sources_summary">स्टेशन कहां से आते हैं</string>
     <string name="settings_playback">प्लेबैक</string>
-    <string name="settings_playback_summary">बफ़रिंग और दोबारा कनेक्ट करना</string>
+    <string name="settings_playback_summary">बफ़रिंग, दोबारा कनेक्ट करना और गाने की इमेज</string>
     <string name="playback_buffer">चलाने से पहले बफ़र</string>
     <string name="playback_buffer_note">चलने से पहले स्टेशन का कितना हिस्सा लोड किया जाए। ज़्यादा होने पर शुरू होने में अधिक समय लगता है, लेकिन कमज़ोर या बदलते कनेक्शन में आवाज़ कम रुकती है।</string>
     <string name="playback_buffer_shorter">कम</string>
@@ -27,6 +27,9 @@
     <string name="playback_keep_trying_10_minutes">10 मिनट</string>
     <string name="playback_keep_trying_until_stopped">जब तक आप न रोकें</string>
     <string name="playback_keep_trying_until_stopped_detail">2 मिनट के बाद, बैटरी बचाने के लिए यह केवल तभी कोशिश करता है जब डिवाइस चालू हो।</string>
+    <string name="playback_song_artwork">गाने की इमेज</string>
+    <string name="playback_song_artwork_note">कुछ स्टेशन चल रहे गाने की इमेज भेजते हैं। इमेज उपलब्ध होने पर यह विकल्प उसे स्टेशन के लोगो की जगह दिखाता है। इसमें थोड़ा ज़्यादा डेटा खर्च होता है।</string>
+    <string name="playback_song_artwork_wifi_only_note">मोबाइल डेटा और सीमित डेटा वाले अन्य नेटवर्क पर इमेज डाउनलोड नहीं की जातीं और स्टेशन का लोगो दिखता है।</string>
     <string name="settings_start_page">शुरुआती पेज</string>
     <string name="settings_alarms_note">बंद होने पर, आपके अलार्म सुरक्षित रहते हैं पर बजते नहीं।</string>
     <string name="settings_alarms_tab">अलार्म टैब</string>

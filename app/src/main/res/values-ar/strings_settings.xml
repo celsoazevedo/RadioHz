@@ -13,7 +13,7 @@
     <string name="settings_sources">المصادر</string>
     <string name="settings_sources_summary">من أين تأتي المحطات</string>
     <string name="settings_playback">التشغيل</string>
-    <string name="settings_playback_summary">التخزين المؤقت وإعادة الاتصال</string>
+    <string name="settings_playback_summary">التخزين المؤقت وإعادة الاتصال وصورة الأغنية</string>
     <string name="playback_buffer">التخزين المؤقت قبل التشغيل</string>
     <string name="playback_buffer_note">مقدار ما يُحمَّل من المحطة قبل تشغيلها. كلما زاد، طال وقت البدء، لكن قلّ الانقطاع عند ضعف الاتصال أو تغيّره.</string>
     <string name="playback_buffer_shorter">أقصر</string>
@@ -28,6 +28,9 @@
     <string name="playback_keep_trying_10_minutes">١٠ دقائق</string>
     <string name="playback_keep_trying_until_stopped">حتى توقفها</string>
     <string name="playback_keep_trying_until_stopped_detail">بعد دقيقتين، لا تتم المحاولة إلا عندما يكون الجهاز نشطًا، لتوفير البطارية.</string>
+    <string name="playback_song_artwork">صورة الأغنية</string>
+    <string name="playback_song_artwork_note">ترسل بعض المحطات غلاف الأغنية قيد التشغيل. يعرض هذا الخيار ذلك الغلاف، إن توفر، بدلًا من شعار المحطة. ويستهلك بيانات أكثر قليلًا.</string>
+    <string name="playback_song_artwork_wifi_only_note">عند استخدام بيانات الجوّال والشبكات الأخرى التي تفرض تكلفة استخدام، لا تُنزَّل الصور ويظهر شعار المحطة.</string>
     <string name="settings_start_page">صفحة البدء</string>
     <string name="settings_alarms_note">عند الإيقاف، يُحتفظ بمنبّهاتك لكنها لا ترنّ.</string>
     <string name="settings_alarms_tab">علامة تبويب المنبّهات</string>

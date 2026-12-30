@@ -11,6 +11,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.common.util.UnstableApi
 import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.data.image.SongArtwork
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.validation.stationIdOrNull
 import com.celsoazevedo.radiohz.playback.cast.CAST_VOLUME_STEPS
@@ -20,14 +21,17 @@ import com.google.common.util.concurrent.ListenableFuture
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
  * The player as the media session shows it to the notification, the lock screen and other apps'
  * controllers (docs/playback.md, notification and lock screen). Its state is made from [player]'s,
  * never from the stream: the station's name, a second line that says what the player shows, and an
- * artwork address that only the app's own bitmap loader reads ([StationArtwork]). Its commands go
- * to [player]: Play and Pause as in the app, Stop as [ExoRadioPlayer.stop], seeking only in a saved
+ * artwork address that only the app's own bitmap loader reads ([artwork]). Its commands go to
+ * [player]: Play and Pause as in the app, Stop as [ExoRadioPlayer.stop], seeking only in a saved
  * recording, and setting an item only by a station ID, which the session callback has already
  * checked against the database. [stationDetails] gives a station's details as the player shows them
  * under its name, with the stream's format once the player has read it, from the code that shows
@@ -38,12 +42,16 @@ import kotlinx.coroutines.launch
 internal class SessionPlayer(
     private val context: Context,
     private val player: ExoRadioPlayer,
+    private val artwork: StationArtwork,
     scope: CoroutineScope,
     private val playingOn: (String) -> String,
     private val stationDetails: (Station, StreamFormat?) -> String,
 ) : SimpleBasePlayer(Looper.getMainLooper()) {
     /** Where the player last seeked to, until the session's next state has shown it. */
     private var seekedToMs: Long? = null
+
+    /** The song's picture the session shows: [artwork] has its bitmap ready ([showPicture]). */
+    private var picture: SongArtwork? = null
 
     init {
         scope.launch { player.state.collect { invalidateState() } }
@@ -55,6 +63,30 @@ internal class SessionPlayer(
                 invalidateState()
             }
         }
+        scope.launch {
+            player.state
+                .map { (it.item as? PlayerItem.LiveStation)?.station to it.songArtwork }
+                .distinctUntilChanged()
+                .collectLatest { (station, address) -> showPicture(station, address) }
+        }
+    }
+
+    /**
+     * Has the session show the picture at [address] in place of [station]'s logo, or with none the
+     * logo again, once its bitmap is ready: until then it keeps the picture it shows. Media3 asks
+     * for the bitmap as the artwork address changes, and shows no artwork for as long as it waits
+     * for one, so an address given sooner would leave the notification without an image between two
+     * pictures. A newer picture cancels the wait for one that is late.
+     */
+    private suspend fun showPicture(station: Station?, address: String?) {
+        val next = if (station != null && address != null) SongArtwork(station, address) else null
+        if (station != null && (next != null || picture?.station?.id == station.id)) {
+            artwork.prepare(station, address)
+        } else {
+            artwork.forget()
+        }
+        picture = next
+        invalidateState()
     }
 
     override fun getState(): State {
@@ -180,12 +212,17 @@ internal class SessionPlayer(
 
     private fun itemData(state: PlayerState, item: PlayerItem): MediaItemData {
         val station = item.station
+        // The picture of a station just replaced is not the next one's, and one prepared before an
+        // edit of its station keeps the address its bitmap has until it is prepared again.
+        val shown = picture?.takeIf {
+            item is PlayerItem.LiveStation && it.station.id == station.id
+        }
         val metadata =
             MediaMetadata.Builder()
                 .setTitle(station.name)
                 .setStation(station.name)
                 .setArtist(secondLine(state, item))
-                .setArtworkUri(artworkUri(station))
+                .setArtworkUri(artworkUri(shown?.station ?: station, shown?.address))
                 .setIsPlayable(true)
                 .setIsBrowsable(false)
                 .setMediaType(

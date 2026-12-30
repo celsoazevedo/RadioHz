@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.data.image
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import coil3.ColorImage
 import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import com.celsoazevedo.radiohz.data.model.Station
@@ -22,6 +23,8 @@ class FakeLogoStoreTest : LogoStoreContract() {
     // Every usable logo address gives an image in the fake.
     override suspend fun givenLogo(station: Station) = Unit
 
+    override suspend fun givenSongArtwork(address: String) = Unit
+
     @Test
     fun aFailingStationGetsAnErrorAndEveryRequestIsRecorded() = runTest {
         fake.failing += SampleData.harbourJazz.id
@@ -34,5 +37,17 @@ class FakeLogoStoreTest : LogoStoreContract() {
 
         assertTrue(result is ErrorResult)
         assertEquals(listOf(SampleData.harbourJazz), fake.requested)
+    }
+
+    @Test
+    fun aSongsFailingArtworkGivesTheStationsLogoAndBothAreRecorded() = runTest {
+        val artwork = SongArtwork(SampleData.harbourJazz, "https://art.example/song.jpg")
+        fake.failing += artwork.address
+        val context = ApplicationProvider.getApplicationContext<Context>()
+
+        val result = fake.imageLoader.execute(ImageRequest.Builder(context).data(artwork).build())
+
+        assertEquals(FakeLogoStore.LOGO_COLOUR, (result.image as ColorImage).color)
+        assertEquals(listOf(artwork, SampleData.harbourJazz), fake.asked)
     }
 }

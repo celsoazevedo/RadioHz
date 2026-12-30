@@ -12,6 +12,7 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.toBitmap
 import com.celsoazevedo.radiohz.data.StationRepository
+import com.celsoazevedo.radiohz.data.image.SongArtwork
 import com.celsoazevedo.radiohz.data.image.artwork
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.validation.stationIdOrNull
@@ -26,10 +27,12 @@ import kotlinx.coroutines.withContext
 
 /**
  * The media session's only bitmap loader (docs/playback.md, notification and lock screen): the
- * station's stored logo, or the radio icon, from the logo store's [imageLoader]. It reads only
- * [artworkUri] addresses, which [SessionPlayer] gives every item, and never decodes artwork bytes,
- * so artwork sent inside a stream never shows and nothing is fetched by Media3. The same picture is
- * what a device gets with a station cast through the phone ([jpeg]).
+ * station's stored logo, or the radio icon, or, while Song artwork is on, the picture the station
+ * sends the address of for the song on air ([prepare]), all from the logo store's [imageLoader]. It
+ * reads only [artworkUri] addresses, which [SessionPlayer] gives every item, and never decodes
+ * artwork bytes, so artwork sent inside a stream never shows and nothing is fetched by Media3. The
+ * logo or icon, never the song's picture, is what a device gets with a station cast through the
+ * phone ([jpeg]).
  */
 @OptIn(UnstableApi::class)
 internal class StationArtwork(
@@ -38,20 +41,42 @@ internal class StationArtwork(
     private val imageLoader: ImageLoader,
     private val scope: CoroutineScope,
 ) : BitmapLoader {
+    /** The bitmap [prepare] last loaded, by the address the session gives it. */
+    private var prepared: Pair<Uri, Bitmap>? = null
+
+    /**
+     * Loads the picture at [address] that [station] sends for the song on air, or with null the
+     * station's logo, so that [loadBitmap] gives it at once when the session shows its
+     * [artworkUri]. The logo store gives the logo in place of a picture that cannot be had.
+     */
+    suspend fun prepare(station: Station, address: String?) {
+        val image = bitmap(if (address == null) station else SongArtwork(station, address))
+        prepared = image?.let { artworkUri(station, address) to it }
+    }
+
+    /** Drops what [prepare] loaded: the session shows another station, or none. */
+    fun forget() {
+        prepared = null
+    }
+
     override fun supportsMimeType(mimeType: String): Boolean = false
 
     override fun decodeBitmap(data: ByteArray): ListenableFuture<Bitmap> = refused()
 
     override fun loadBitmap(uri: Uri): ListenableFuture<Bitmap> {
         val stationId = stationIdOf(uri) ?: return refused()
+        prepared?.let { (address, bitmap) ->
+            if (address == uri) return Futures.immediateFuture(bitmap)
+        }
         return scope.future {
             stations.station(stationId).first()?.let { bitmap(it) }
                 ?: throw IOException("No artwork for $stationId")
         }
     }
 
-    private suspend fun bitmap(station: Station): Bitmap? {
-        val request = ImageRequest.Builder(context).data(station).artwork().build()
+    /** The image of [shown], a [Station] or a [SongArtwork]. */
+    private suspend fun bitmap(shown: Any): Bitmap? {
+        val request = ImageRequest.Builder(context).data(shown).artwork().build()
         return (imageLoader.execute(request) as? SuccessResult)?.image?.toBitmap()
     }
 
@@ -76,14 +101,21 @@ internal class StationArtwork(
 /**
  * The artwork address of [station]: `radiohz://artwork/<id>?logo=<n>`, where `n` changes with its
  * logo, so that Media3, which keeps the last bitmap by its address, loads a logo the user changed.
- * The logo's own address is not in it: other apps read the session's metadata.
+ * With the address of the [picture] it sends for the song on air, `&song=<n>` follows, which
+ * changes with the picture. Both numbers are hashes, and the logo's and the picture's own addresses
+ * are not in it: other apps read the session's metadata.
  */
-internal fun artworkUri(station: Station): Uri =
+internal fun artworkUri(station: Station, picture: String? = null): Uri =
     Uri.Builder()
         .scheme(ARTWORK_SCHEME)
         .authority(ARTWORK_AUTHORITY)
         .appendPath(station.id)
         .appendQueryParameter(LOGO_PARAMETER, Integer.toHexString(station.favicon.hashCode()))
+        .apply {
+            if (picture != null) {
+                appendQueryParameter(SONG_PARAMETER, Integer.toHexString(picture.hashCode()))
+            }
+        }
         .build()
 
 private fun stationIdOf(uri: Uri): String? =
@@ -99,3 +131,4 @@ private const val JPEG_QUALITY = 90
 private const val ARTWORK_SCHEME = "radiohz"
 private const val ARTWORK_AUTHORITY = "artwork"
 private const val LOGO_PARAMETER = "logo"
+private const val SONG_PARAMETER = "song"

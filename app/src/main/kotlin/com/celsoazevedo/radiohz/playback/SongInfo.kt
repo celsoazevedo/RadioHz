@@ -6,6 +6,8 @@ import androidx.media3.common.Metadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.icy.IcyInfo
 import androidx.media3.extractor.metadata.id3.TextInformationFrame
+import androidx.media3.extractor.metadata.id3.UrlLinkFrame
+import com.celsoazevedo.radiohz.data.image.isOnSongArtworkDocumentServer
 import com.celsoazevedo.radiohz.data.validation.TextCap
 import com.celsoazevedo.radiohz.data.validation.cleanText
 import java.io.StringReader
@@ -14,38 +16,89 @@ import org.xmlpull.v1.XmlPullParser
 /**
  * The song information in one piece of timed metadata from the stream, checked and capped as text
  * from the network: from ICY (`StreamTitle`), or from ID3 in HLS (`TPE1`, the artist, and `TIT2`,
- * the title). A value that is markup ([isMarkup]) gives only the song it holds ([xmlSong]), and is
- * otherwise not song information. An empty string when the station sent song information with no
- * text in it, and null when the metadata holds none, such as an HLS timestamp.
+ * the title, or `TIT1` when the tag has neither). A value that is markup ([isMarkup]) gives only
+ * the song it holds ([xmlSong]), and is otherwise not song information. What is not a song's but
+ * the station software's is taken off or read ([plainSong]). An empty string when the station sent
+ * song information with no text in it, or something in its place that is not a song, such as an
+ * advert's marker; null when the metadata holds none, such as an HLS timestamp. Only the first
+ * frames of a tag are read ([firstFrames]).
  */
 @OptIn(UnstableApi::class)
 internal fun songText(metadata: Metadata): String? {
-    var text: String? = null
-    var artist: String? = null
-    var title: String? = null
-    for (index in 0 until metadata.length()) {
-        when (val entry = metadata.get(index)) {
-            is IcyInfo -> entry.title?.let(::songValue)?.let { text = it }
-            is TextInformationFrame ->
-                when (entry.id) {
-                    "TPE1" -> artist = entry.values.firstOrNull()?.let(::songValue)
-                    "TIT2" -> title = entry.values.firstOrNull()?.let(::songValue)
-                }
+    val frames = firstFrames(metadata)
+    val icy = frames.filterIsInstance<IcyInfo>().lastOrNull()
+    val artist = textOf(frames, "TPE1")
+    val title = textOf(frames, "TIT2")
+    val text =
+        if (artist != null || title != null) {
+            val values = listOfNotNull(artist, title).mapNotNull(::songValue)
+            if (values.isEmpty()) null else joined(values)
+        } else {
+            (textOf(frames, "TIT1") ?: icy?.title)?.let(::songValue)
         }
+    return when {
+        text == null -> null
+        saysNoSong(frames) -> ""
+        else -> plainSong(text, titleComesFirst = icy != null && isBauer(icy))
     }
-    if (artist != null || title != null) text = joined(artist, title)
-    return text?.let { cleanText(it, TextCap.Song) }
 }
 
-/** [value] itself, or for markup the song it holds, or null when it holds none. */
-private fun songValue(value: String): String? = if (isMarkup(value)) xmlSong(value) else value
+/**
+ * The first frames of a tag, or the one entry of an ICY block, as [metadata] holds them: all of
+ * them that are read ([MAX_FRAMES]).
+ */
+@OptIn(UnstableApi::class)
+internal fun firstFrames(metadata: Metadata): List<Metadata.Entry> =
+    (0 until minOf(metadata.length(), MAX_FRAMES)).map(metadata::get)
 
-/** An artist and a title, each cleaned, joined into one text, "Artist - Title". */
-private fun joined(artist: String?, title: String?): String =
-    listOf(artist, title)
-        .map { cleanText(it, TextCap.Song) }
-        .filter { it.isNotEmpty() }
-        .joinToString(SEPARATOR)
+/**
+ * How many frames of a tag are read, from its first. The largest tags stations send have 17; one
+ * made to be slow to read may hold a million.
+ */
+internal const val MAX_FRAMES = 64
+
+/** The text of the last frame [id] with one in an ID3 tag's [frames], or null. */
+@OptIn(UnstableApi::class)
+private fun textOf(frames: List<Metadata.Entry>, id: String): String? =
+    frames
+        .filterIsInstance<TextInformationFrame>()
+        .lastOrNull { it.id == id && it.values.any() }
+        ?.values
+        ?.first()
+
+/**
+ * Whether [frames] beside the title in an ID3 tag say that no song is on air, so that the tag gives
+ * neither a song nor a picture: Triton Digital's text named `cue_type`, which is `ad` for an
+ * advert, and `song_spot` in iHeart's fields, a link or a text ([isIHeartSong]).
+ */
+@OptIn(UnstableApi::class)
+internal fun saysNoSong(frames: List<Metadata.Entry>): Boolean {
+    val texts = frames.filterIsInstance<TextInformationFrame>().filter { it.id == "TXXX" }
+    if (texts.any { it.description == "cue_type" && it.values.firstOrNull() == "ad" }) return true
+    val links = frames.filterIsInstance<UrlLinkFrame>().filter { it.id == "WXXX" }
+    val spot =
+        (links.map { it.url } + texts.mapNotNull { it.values.firstOrNull() }).firstNotNullOfOrNull {
+            quotedField(it.take(TextCap.Song.readLength), "song_spot")
+        }
+    return spot != null && !isIHeartSong(spot, cleanText(textOf(frames, "TPE1"), TextCap.Song))
+}
+
+/** [value] decoded ([decoded]) and cleaned, or for markup the song it holds, or null for none. */
+private fun songValue(value: String): String? =
+    if (isMarkup(value)) xmlSong(value) else cleanText(decoded(value), TextCap.Song)
+
+/**
+ * Whether [icy] is from a Bauer Media station of its British and Nordic services, which send the
+ * title before the artist: beside it they send an address on Bauer's own server, which tells them
+ * and is never requested for this. A document in the title names its own artist ([xmlSong]).
+ */
+@OptIn(UnstableApi::class)
+private fun isBauer(icy: IcyInfo): Boolean =
+    icy.url?.let(::isOnSongArtworkDocumentServer) == true && icy.title?.let(::isMarkup) == false
+
+/** An artist and a title, cleaned, joined into one text, "Artist - Title"; each may be missing. */
+internal fun joined(values: List<String?>): String =
+    values.map { cleanText(it, TextCap.Song) }.filter { it.isNotEmpty() }.joinToString(SEPARATOR)
 
 /**
  * Whether [value] is markup, an XML document or fragment, which some stations send in place of the
@@ -82,7 +135,7 @@ private fun xmlSong(value: String): String? {
         return null
     }
     val (artist, title) = if (fields.hasText(DALET)) DALET else LEAD
-    return joined(fields[artist], fields[title]).ifEmpty { null }
+    return joined(listOf(fields[artist], fields[title])).ifEmpty { null }
 }
 
 private fun Map<String, String>.hasText(names: List<String>) = names.all {
@@ -94,4 +147,4 @@ private val DALET = listOf("DB_DALET_ARTIST_NAME", "DB_DALET_TITLE_NAME")
 private val LEAD = listOf("DB_LEAD_ARTIST_NAME", "DB_SONG_NAME")
 
 /** How ID3's artist and title are joined into one text, "Artist - Title" (docs/playback.md). */
-private const val SEPARATOR = " - "
+internal const val SEPARATOR = " - "

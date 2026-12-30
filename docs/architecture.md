@@ -26,9 +26,9 @@ The app requests these, and no others. The manifest test fails when the merged m
 
 | Permission | Why |
 |---|---|
-| `INTERNET` | radio-browser, station streams and their playlists, logos, and the Icecast directory's list while the user has it switched on |
+| `INTERNET` | radio-browser, station streams and their playlists, logos, song artwork while the user has it switched on, and the Icecast directory's list while the user has it switched on |
 | `ACCESS_LOCAL_NETWORK` | Casting: finding devices on the local network and connecting to them. Android 17 asks the user for it, as "Nearby devices", when the Cast sheet first looks for devices: never while Cast is off in Settings |
-| `ACCESS_NETWORK_STATE` | Knowing when the phone has no network: the player waits instead of failing, and a data refresh does not count being offline as a server failure; and whether its network is metered, for the Icecast directory's Only on Wi-Fi |
+| `ACCESS_NETWORK_STATE` | Knowing when the phone has no network: the player waits instead of failing, and a data refresh does not count being offline as a server failure; and whether its network is metered, for Only on Wi-Fi, the Icecast directory's and song artwork's |
 | `WAKE_LOCK` | The player's network wake lock, so playback and recording continue with the screen off; and its own partial wake lock while it waits to reconnect, at most until it gives up ([playback.md](playback.md#live-behaviour)); another while casting ([playback.md](playback.md#awake-while-casting)); and another while an alarm rings ([playback.md](playback.md#as-it-rings)) |
 | `FOREGROUND_SERVICE` | The playback service runs in the foreground while playing, and the alarms' service while one rings |
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | The type of those foreground services, which Android 14 and later require |
@@ -48,7 +48,7 @@ There is one Gradle module, `:app`. Its code is split into three packages:
 | Package | Holds | May import |
 |---|---|---|
 | `data` | Models, the HTTP client factory, the radio-browser client and the Icecast directory's list, the database, repositories, settings, validators, backup and cache clearing, the debug log (`DebugLog`), the logo store (`data.image`) | Neither of the others |
-| `playback` | The playback service, the player interface the UI uses, stream resolving, reconnecting, song information, sleep timer, alarms and their service, notifications, click reporting, Exit, and the recorder (`playback.recording`) | `data` |
+| `playback` | The playback service, the player interface the UI uses, stream resolving, reconnecting, song information, the address of the song's picture, sleep timer, alarms and their service, notifications, click reporting, Exit, and the recorder (`playback.recording`) | `data` |
 | `ui` | The frame and navigation, the theme (`ui.theme`), shared components (`ui.components`), formatters (`ui.format`), and one package per feature with its view models | `data` and `playback` |
 
 A test fails if `data` imports `playback` or `ui`, or if `playback` imports `ui`.
@@ -61,8 +61,8 @@ screen -> view model -> repository (data) -> database <- network refresh (data)
 ```
 
 - **Local first.** Screens read lists from the database only. The network only updates the database. What was fetched is kept and shown until a refresh succeeds. The rules and numbers are in [data.md](data.md).
-- **One HTTP client factory** in `data` builds every OkHttp client: for the radio-browser API and the Icecast directory's list, for logos, and for streams (Media3 plays through it). It applies the address rules, size caps and User-Agent. No other route to the network exists, and a static test enforces this ([quality.md](quality.md#network)).
-- **Untrusted data is checked once.** One implementation of the text and address checks serves every source: the API, the Icecast directory's list, playlists, stream metadata, logos and imported backups.
+- **One HTTP client factory** in `data` builds every OkHttp client: for the radio-browser API and the Icecast directory's list, for logos and song artwork, and for streams (Media3 plays through it). It applies the address rules, size caps and User-Agent. No other route to the network exists, and a static test enforces this ([quality.md](quality.md#network)).
+- **Untrusted data is checked once.** One implementation of the text and address checks serves every source: the API, the Icecast directory's list, playlists, stream metadata, logos, song artwork and imported backups.
 - **The player service.** One Media3 player runs in a media session service. The UI talks to it through the player interface in `playback`. The player's commands are called on the main thread. See [playback.md](playback.md#the-player-interface).
 - **The alarms.** `AlarmReceiver`, not exported, takes Android's alarms and their notification's Snooze and Stop; `AlarmResetReceiver`, on only while an alarm is on, takes Android's broadcasts after which the alarms are set again. Each hands them to `Alarms` in `playback`, which rings them and tells their table what became of them. See [playback.md](playback.md#alarms).
 - **Narrow reads.** Screens and view models read the narrowest flow they need, such as `state.map { it.item }.distinctUntilChanged()` for what is loaded, and read the player's ticking progress only where a ticking value is shown. A screen-level composable never reads the whole player state.
@@ -142,7 +142,7 @@ A database of a version Room has no migration for, newer than the app's or older
 |---|---|
 | Talking to radio-browser, caching, the database, settings, validation | `data` |
 | Backup export and import, Clear cache, and the backup coverage test | `data`. The settings screens only call `BackupRepository` and `CacheRepository` |
-| Downloading, checking and storing logos | `data.image` |
+| Downloading, checking and storing logos; downloading and checking song artwork, which is kept in memory only, and reading the documents that name a song's picture | `data.image` |
 | What a station without a logo shows: the icon, its size and colour, and the colour behind it | `data.image`, `NoLogo.kt`: constants and one pure function, used by both drawings below |
 | Drawing that icon on screen, at any size | One composable in `ui.components` |
 | Drawing that icon as a bitmap for the notification and lock screen | The logo store's image loader, in `data.image` |

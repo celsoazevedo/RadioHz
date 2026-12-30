@@ -12,11 +12,18 @@ import coil3.fetch.Fetcher
 import coil3.fetch.ImageFetchResult
 import coil3.fetch.SourceFetchResult
 import coil3.getExtra
+import coil3.intercept.Interceptor
 import coil3.key.Keyer
+import coil3.request.ErrorResult
 import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.serviceLoaderEnabled
+import coil3.size.Scale
+import coil3.size.Size
+import coil3.size.pxOrElse
 import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.data.validation.webAddress
 import java.io.IOException
 import kotlin.math.roundToInt
 import okio.Buffer
@@ -47,13 +54,49 @@ private val DRAW_ICON = Extras.Key(default = false)
 private val AHEAD = Extras.Key(default = false)
 
 /**
+ * Answers a request for a [SongArtwork]: with the picture at its address or, when that gives none
+ * for any reason, by making the same request for the station instead. So the station's logo is
+ * decoded, drawn and kept in memory only as the station's, and the memory never holds it as the
+ * song's picture, which is asked for again the next time. When the address is the station's own
+ * logo, as some stations send it, the request for the station is the one made, so that the logo is
+ * stored once.
+ */
+private fun songArtworkOrLogo(store: FileLogoStore) = Interceptor { chain ->
+    val artwork = chain.request.data as? SongArtwork ?: return@Interceptor chain.proceed()
+    val picture =
+        if (webAddress(artwork.address) == artwork.station.favicon) null
+        else heldWhole(store, artwork, chain) ?: chain.proceed()
+    if (picture == null || picture is ErrorResult) {
+        chain.withRequest(chain.request.newBuilder().data(artwork.station).build()).proceed()
+    } else {
+        picture
+    }
+}
+
+/**
+ * The picture of [artwork] when it is in memory and the request of [chain] shows it whole, given at
+ * once, as Coil gives a logo it holds. Coil itself never holds a whole picture, which the store
+ * already does: it would count the same bitmap twice.
+ */
+private fun heldWhole(
+    store: FileLogoStore,
+    artwork: SongArtwork,
+    chain: Interceptor.Chain,
+): SuccessResult? =
+    store
+        .heldSongArtwork(artwork.address)
+        ?.takeIf { halvings(it.width, it.height, chain.size, chain.request.scale) == 0 }
+        ?.let { SuccessResult(it, chain.request, DataSource.MEMORY_CACHE) }
+
+/**
  * The image loader: requests take a [Station] and read only from [store], or from [ownLogos] for a
- * station the user added whose logo is an image from the phone. Coil's own disk cache is off, since
- * the store is the disk cache, and its service loader too, so no fetcher other than the ones given
- * here (such as Coil's network part, should it ever be on the class path) can join. Coil's memory
- * cache stays on, keyed by the logo's address, so a scrolled list reuses what it has decoded, and
- * Clear cache empties it ([FileLogoStore.clear]); stored logos are at most [MAX_LOGO_SIDE] pixels
- * and Coil samples them down to the size shown.
+ * station the user added whose logo is an image from the phone; or a [SongArtwork], whose picture
+ * comes only from [store], and which falls back to its station ([songArtworkOrLogo]). Coil's own
+ * disk cache is off, since the store is the disk cache, and its service loader too, so no fetcher
+ * other than the ones given here (such as Coil's network part, should it ever be on the class path)
+ * can join. Coil's memory cache stays on, keyed by the logo's address, so a scrolled list reuses
+ * what it has decoded, and Clear cache empties it ([FileLogoStore.clear]); stored logos are at most
+ * [MAX_LOGO_SIDE] pixels and Coil samples them down to the size shown.
  */
 internal fun logoImageLoader(
     context: Context,
@@ -64,6 +107,29 @@ internal fun logoImageLoader(
         .diskCache(null)
         .serviceLoaderEnabled(false)
         .components {
+            add(songArtworkOrLogo(store))
+            // With the size, as Coil would give a copy made for a larger place to a smaller one.
+            add(
+                Keyer<SongArtwork> { artwork, options ->
+                    "song:${options.size}:${artwork.address}"
+                },
+            )
+            add(
+                Fetcher.Factory<SongArtwork> { artwork, options, _ ->
+                    Fetcher {
+                        val picture =
+                            store.songArtwork(artwork.address, options.getExtra(AHEAD))
+                                ?: throw NoLogoException()
+                        val shown = halvedFor(picture, options.size, options.scale)
+                        ImageFetchResult(
+                            // Coil holds what is shareable: a smaller copy ([heldWhole]).
+                            shown.asImage(shareable = shown !== picture),
+                            isSampled = shown !== picture,
+                            dataSource = DataSource.MEMORY,
+                        )
+                    }
+                },
+            )
             add(
                 Keyer<Station> { station, options ->
                     if (options.getExtra(DRAW_ICON)) {
@@ -99,6 +165,36 @@ internal fun logoImageLoader(
             )
         }
         .build()
+
+/**
+ * How often a picture of [width] by [height] pixels can be halved and stay at least [size], which
+ * it fills or fits as [scale] says.
+ */
+private fun halvings(width: Int, height: Int, size: Size, scale: Scale): Int {
+    val across = size.width.pxOrElse { width }.toFloat() / width
+    val down = size.height.pxOrElse { height }.toFloat() / height
+    var share = if (scale == Scale.FILL) maxOf(across, down) else minOf(across, down)
+    var halvings = 0
+    while (share <= 0.5f && minOf(width, height) shr halvings > 1) {
+        halvings++
+        share *= 2
+    }
+    return halvings
+}
+
+/**
+ * [picture] halved for as long as it stays at least [size], which it fills or fits as [scale] says,
+ * or itself when it is less than twice that. Coil sizes only what it decodes, and drawing a picture
+ * many times larger than its place, as in the mini player, skips most of its pixels and looks
+ * jagged; each halving averages four into one.
+ */
+internal fun halvedFor(picture: Bitmap, size: Size, scale: Scale): Bitmap {
+    var shown = picture
+    repeat(halvings(picture.width, picture.height, size, scale)) {
+        shown = Bitmap.createScaledBitmap(shown, shown.width / 2, shown.height / 2, true)
+    }
+    return shown
+}
 
 /**
  * The radio icon in white on the station's colour (docs/design-system.md, station logos), as a

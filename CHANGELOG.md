@@ -6,6 +6,7 @@ The changes in each version of RadioHz, newest first. Each version has a heading
 
 ### Added
 
+- "Song artwork" in "Settings › Playback": some stations send artwork for the song that is playing. When you switch this on, "Now playing", the player at the bottom and the notification show it in place of the station's logo. It uses a little more data. The pictures come from the station's server or one it names, and are not stored. It is off by default. "Only on Wi-Fi", under it, is on by default: on mobile data, the station's logo shows.
 - "Send play reports" in "Settings › Sources": switch it off, and Radio Browser is never told which stations you listen to.
 - On a keyboard, a clear ring shows what is selected, on every page and in every theme.
 - When the device you cast to cannot play a station, or loads it for 30 seconds without playing, the station goes through this device by itself. A message says so, and whether it may use mobile data.
@@ -26,10 +27,14 @@ The changes in each version of RadioHz, newest first. Each version has a heading
 - The player on tablets shows a larger station logo.
 - A session's songs in "History" are shown as cards, as in "Tracks".
 - On a foldable half open on a table, the card of a ringing alarm stays above the fold.
+- Logos are kept at up to 1,280 pixels a side, up from 1,024, so they look sharper on large screens. A logo already stored stays as it is until it is downloaded again.
 - The debug log's lines about what a Chromecast plays give how far into the stream it is.
 
 ### Fixed
 
+- The song shows, and is saved in "Tracks", as the artist and the title on many stations whose streams send it in a form of their own. Before, iHeart's stations showed only the artist, or a line of codes; Bauer Media's, such as Planet Rock and KISS, showed the two the wrong way round; Virgin Radio Italy, R101, Radio Monte Carlo and RDS showed codes around the song; and RTL 102.5 showed "No song info".
+- Advert markers, codes and placeholders sent in the song's place, such as "AD 5", "-" or "Unknown", no longer show as the song and are not saved in "Tracks".
+- A song's title is no longer lost when the station's web address follows it, and codes for characters, a file's ending or "Now playing:" no longer show in it.
 - A station whose MP3, Ogg Vorbis or Ogg FLAC stream changes its audio format goes on playing correctly. Before, the sound after the change could be wrong, or missing from a recording.
 - Recordings converted from 24-bit FLAC stations work on newer Android versions. Before, the recording stopped at once with nothing saved. Casting these stations with conversion works too.
 - On Android 10, a station that sends Ogg FLAC songs one after another goes on playing, and its converted recordings are whole. Before, the sound could stop after the first song.

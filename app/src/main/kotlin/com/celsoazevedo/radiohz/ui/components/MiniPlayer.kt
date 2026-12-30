@@ -82,11 +82,13 @@ fun RadioPlayer.playOrPause() {
  * null; and Play or Pause. A saved recording shows "Saved recording" and its date instead of a
  * song. The name and the second line take one line each, ending in an ellipsis when longer; screen
  * readers get them in full. While the station plays on another device, the second line is that
- * device's name, [castingTo], with its icon. Tapping it calls [onClick], which opens Now playing;
- * it reads as one item, and its button is labelled with the action it performs. It is attached to
- * what lies below it, the bottom bar or the window's edge, so only its top corners are rounded;
- * beside a rail its logo starts in line with the page's cards over it; its colour reaches under
- * [windowInsets], which its content keeps clear of, and a tap there does not open the player.
+ * device's name, [castingTo], with its icon. The picture at [songArtwork], which the station sends
+ * for the song on air, takes the place of its logo ([PlayerLogo]). Tapping it calls [onClick],
+ * which opens Now playing; it reads as one item, and its button is labelled with the action it
+ * performs. It is attached to what lies below it, the bottom bar or the window's edge, so only its
+ * top corners are rounded; beside a rail its logo starts in line with the page's cards over it; its
+ * colour reaches under [windowInsets], which its content keeps clear of, and a tap there does not
+ * open the player.
  */
 @Composable
 fun MiniPlayer(
@@ -99,6 +101,7 @@ fun MiniPlayer(
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = WindowInsets(0),
     castingTo: CastingTo? = null,
+    songArtwork: String? = null,
 ) {
     val resources = LocalResources.current
     val times = rememberTimeFormats()
@@ -146,9 +149,12 @@ fun MiniPlayer(
                         bottom = 8.dp,
                     ),
         ) {
-            // What is loaded fades through as a whole when another station or recording is, so
-            // that one station's name never shows with another's song; what leaves is drawn from
-            // what it showed. Within it, a new song replaces the last in place.
+            // The logo is outside what fades through, as it changes by a fade of its own.
+            PlayerLogo(item.station, songArtwork, Modifier.size(Dimens.listRowLogo))
+            Spacer(Modifier.width(12.dp))
+            // The lines fade through as one when another station or recording is loaded, so that
+            // one station's name never shows with another's song; what leaves is drawn from what it
+            // showed. Within them, a new song replaces the last in place.
             FadeThroughContent(
                 Shown(
                     item,
@@ -159,30 +165,26 @@ fun MiniPlayer(
                 contentKey = { it.item.identity },
                 alignment = Alignment.CenterStart,
             ) { shown ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    StationLogo(shown.item.station, Modifier.size(Dimens.listRowLogo))
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        val name = MaterialTheme.typography.titleSmall
-                        LineInRoom(name) {
-                            Text(
-                                text = shown.item.station.name,
-                                style = name,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        // The second line keeps its room until the song is known, so that the mini
-                        // player keeps its height, and a new song replaces the last in place.
-                        LineInRoom(MaterialTheme.typography.bodyMedium) {
-                            // The line fades through as its text changes, or casting starts or
-                            // ends; a change of the way it is cast changes the icon alone.
-                            FadeThroughContent(
-                                shown.subtitle to shown.castingTo,
-                                contentKey = { (line, castingTo) -> line to (castingTo != null) },
-                            ) { (line, castingTo) ->
-                                if (line != null) SecondLine(line, castingTo)
-                            }
+                Column {
+                    val name = MaterialTheme.typography.titleSmall
+                    LineInRoom(name) {
+                        Text(
+                            text = shown.item.station.name,
+                            style = name,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    // The second line keeps its room until the song is known, so that the mini
+                    // player keeps its height, and a new song replaces the last in place.
+                    LineInRoom(MaterialTheme.typography.bodyMedium) {
+                        // The line fades through as its text changes, or casting starts or
+                        // ends; a change of the way it is cast changes the icon alone.
+                        FadeThroughContent(
+                            shown.subtitle to shown.castingTo,
+                            contentKey = { (line, castingTo) -> line to (castingTo != null) },
+                        ) { (line, castingTo) ->
+                            if (line != null) SecondLine(line, castingTo)
                         }
                     }
                 }
@@ -221,8 +223,8 @@ val PlayerItem.identity: Any
         }
 
 /**
- * What the mini player shows of [item]: its name and logo, and the [subtitle] under them, which is
- * the device's name while it is cast, [castingTo].
+ * What the mini player's lines show of [item]: its name, and the [subtitle] under it, which is the
+ * device's name while it is cast, [castingTo].
  */
 private data class Shown(val item: PlayerItem, val subtitle: String?, val castingTo: CastingTo?)
 

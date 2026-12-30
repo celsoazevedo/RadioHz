@@ -13,7 +13,7 @@
     <string name="settings_sources">Sources</string>
     <string name="settings_sources_summary">D\'où viennent les stations</string>
     <string name="settings_playback">Lecture</string>
-    <string name="settings_playback_summary">Mise en mémoire tampon et reconnexion</string>
+    <string name="settings_playback_summary">Mise en mémoire tampon, reconnexion et image du morceau</string>
     <string name="playback_buffer">Tampon avant la lecture</string>
     <string name="playback_buffer_note">Quantité d\'une station chargée avant sa lecture. Plus elle est grande, plus le démarrage est long, mais moins le son se coupe quand la connexion est faible ou change.</string>
     <string name="playback_buffer_shorter">Plus court</string>
@@ -28,6 +28,9 @@
     <string name="playback_keep_trying_10_minutes">10 minutes</string>
     <string name="playback_keep_trying_until_stopped">Jusqu\'à ce que vous l\'arrêtiez</string>
     <string name="playback_keep_trying_until_stopped_detail">Après 2 minutes, l\'application n\'essaie que lorsque l\'appareil est actif, pour économiser la batterie.</string>
+    <string name="playback_song_artwork">Image du morceau</string>
+    <string name="playback_song_artwork_note">Certaines stations envoient la pochette du morceau en cours de lecture. Cette option affiche cette pochette, si elle est disponible, à la place du logo de la station. Elle utilise un peu plus de données.</string>
+    <string name="playback_song_artwork_wifi_only_note">Avec les données mobiles et sur les autres réseaux facturés à l\'usage, les images ne sont pas téléchargées et le logo de la station s\'affiche.</string>
     <string name="settings_start_page">Page de démarrage</string>
     <string name="settings_alarms_note">Si cette option est désactivée, vos alarmes sont conservées mais ne sonnent pas.</string>
     <string name="settings_alarms_tab">Onglet Alarmes</string>

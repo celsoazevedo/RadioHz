@@ -121,7 +121,7 @@ class CastThroughPhoneInsteadTest {
 
     @Test
     fun onAMeteredNetworkTheMessageSaysSo() {
-        rig.unmetered = false
+        rig.unmetered.value = false
         failAndGoThroughPhone()
         rig.runUntil {
             rig.messages.pending.value == setOf(PlayerMessage.CastingThroughPhoneMetered)

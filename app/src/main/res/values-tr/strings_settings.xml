@@ -12,7 +12,7 @@
     <string name="settings_sources">Kaynaklar</string>
     <string name="settings_sources_summary">İstasyonların geldiği yerler</string>
     <string name="settings_playback">Oynatma</string>
-    <string name="settings_playback_summary">Ön belleğe alma ve yeniden bağlanma</string>
+    <string name="settings_playback_summary">Ön belleğe alma, yeniden bağlanma ve şarkı görseli</string>
     <string name="playback_buffer">Oynatmadan önce ön belleğe alma</string>
     <string name="playback_buffer_note">Bir istasyonun oynatılmadan önce ne kadarının yükleneceği. Daha fazlası başlamayı geciktirir, ancak bağlantı zayıfken veya değişirken daha az kesilir.</string>
     <string name="playback_buffer_shorter">Daha kısa</string>
@@ -27,6 +27,9 @@
     <string name="playback_keep_trying_10_minutes">10 dakika</string>
     <string name="playback_keep_trying_until_stopped">Siz durdurana kadar</string>
     <string name="playback_keep_trying_until_stopped_detail">2 dakikadan sonra, pilden tasarruf etmek için yalnızca cihaz uyanıkken dener.</string>
+    <string name="playback_song_artwork">Şarkı görseli</string>
+    <string name="playback_song_artwork_note">Bazı istasyonlar çalan şarkının kapak görselini gönderir. Bu seçenek, varsa bu görseli istasyonun logosu yerine gösterir. Biraz daha fazla veri kullanır.</string>
+    <string name="playback_song_artwork_wifi_only_note">Mobil veride ve diğer sayaçlı ağlarda görseller indirilmez ve istasyonun logosu gösterilir.</string>
     <string name="settings_start_page">Başlangıç sayfası</string>
     <string name="settings_alarms_note">Kapalıyken alarmlarınız saklanır ama çalmaz.</string>
     <string name="settings_alarms_tab">Alarmlar sekmesi</string>

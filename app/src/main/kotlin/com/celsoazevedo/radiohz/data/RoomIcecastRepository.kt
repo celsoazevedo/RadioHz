@@ -54,8 +54,8 @@ internal val LONGEST_ICECAST_BACK_OFF: Duration = Duration.ofDays(1)
  *
  * @param settings The settings: the switch, the interval and Only on Wi-Fi.
  * @param online Whether the phone is online, at once and on each change.
- * @param unmetered Whether the phone's network is not metered, at once and on each change, while
- *   collected.
+ * @param unmetered Whether the phone is online on a network that is not metered, at once and on
+ *   each change, as one value: [online] beside another may be of the network before.
  */
 internal class RoomIcecastRepository(
     private val database: RadioHzDatabase,
@@ -94,10 +94,7 @@ internal class RoomIcecastRepository(
             .flatMapLatest { choice ->
                 when {
                     !choice.on -> flowOf(choice to false)
-                    choice.wifiOnly ->
-                        combine(online, unmetered) { online, unmetered ->
-                            choice to (online && unmetered)
-                        }
+                    choice.wifiOnly -> unmetered.map { choice to it }
                     else -> online.map { choice to it }
                 }
             }

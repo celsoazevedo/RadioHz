@@ -69,6 +69,16 @@ data class Settings(
     val bufferBeforePlaying: BufferBeforePlaying = BufferBeforePlaying.Standard,
     /** How long the player tries to reconnect without sound before it stops with an error. */
     val keepTrying: KeepTrying = KeepTrying.TwoMinutes,
+    /**
+     * Whether the player shows the picture a station sends for the song on air in place of the
+     * station's logo (docs/playback.md, song artwork). Off, no such picture is asked for.
+     */
+    val songArtwork: Boolean = false,
+    /**
+     * Whether a song's artwork is downloaded only on a network that is not metered, as Wi-Fi
+     * usually is, while [songArtwork] is on. On a metered network the station's logo shows.
+     */
+    val songArtworkWifiOnly: Boolean = true,
     /** Whether the app casts to other devices; off, it neither offers it nor looks for any. */
     val cast: Boolean = true,
     /**

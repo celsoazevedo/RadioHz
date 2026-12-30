@@ -128,6 +128,7 @@ class SettingsPageKeyboardTest {
 
     @Test
     fun onPlaybackTabFollowsTheOrderOnScreenAndEnterOpensAWindow() {
+        graph.settings.settings.value = Settings(songArtwork = true)
         show(Destination.Playback)
 
         val reached =
@@ -301,8 +302,15 @@ class SettingsPageKeyboardTest {
                 "Open-source licences",
             )
 
-        /** Playback's controls, in the order they show from the top. */
-        val PLAYBACK = listOf("Back", "Buffer before playing", "Keep trying for")
+        /** Playback's controls with Song artwork on, in the order they show from the top. */
+        val PLAYBACK =
+            listOf(
+                "Back",
+                "Buffer before playing",
+                "Keep trying for",
+                "Song artwork",
+                "Only on Wi-Fi",
+            )
 
         /** Recording options' controls, in the order they show from the top. */
         val RECORDING_OPTIONS =

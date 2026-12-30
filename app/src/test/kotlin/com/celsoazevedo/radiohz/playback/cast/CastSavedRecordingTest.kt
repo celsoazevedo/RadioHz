@@ -149,7 +149,8 @@ class CastSavedRecordingTest {
     @Test
     fun theSessionIsRemoteAndItsVolumeTheDevices() {
         castRecording()
-        val session = SessionPlayer(rig.context, player, rig.scope, { "On $it" }) { _, _ -> "" }
+        val session =
+            SessionPlayer(rig.context, player, rig.artwork, rig.scope, { "On $it" }) { _, _ -> "" }
         assertEquals(DeviceInfo.PLAYBACK_TYPE_REMOTE, session.deviceInfo.playbackType)
         assertEquals(10, session.deviceVolume)
         assertTrue(session.isCommandAvailable(Player.COMMAND_ADJUST_DEVICE_VOLUME_WITH_FLAGS))

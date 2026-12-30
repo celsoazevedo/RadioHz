@@ -13,7 +13,7 @@
     <string name="settings_sources">מקורות</string>
     <string name="settings_sources_summary">מהיכן מגיעות התחנות</string>
     <string name="settings_playback">השמעה</string>
-    <string name="settings_playback_summary">אגירה וחיבור מחדש</string>
+    <string name="settings_playback_summary">אגירה, חיבור מחדש ותמונת השיר</string>
     <string name="playback_buffer">אגירה לפני ההשמעה</string>
     <string name="playback_buffer_note">כמה מהתחנה נטען לפני ההשמעה. אגירה גדולה יותר מאריכה את ההתחלה, אך מפחיתה הפסקות כשהחיבור חלש או משתנה.</string>
     <string name="playback_buffer_shorter">קצרה יותר</string>
@@ -28,6 +28,9 @@
     <string name="playback_keep_trying_10_minutes">10 דקות</string>
     <string name="playback_keep_trying_until_stopped">עד לעצירה ידנית</string>
     <string name="playback_keep_trying_until_stopped_detail">לאחר 2 דקות, הניסיונות נמשכים רק כשהמכשיר ער, כדי לחסוך בסוללה.</string>
+    <string name="playback_song_artwork">תמונת השיר</string>
+    <string name="playback_song_artwork_note">חלק מהתחנות שולחות את עטיפת השיר שמתנגן. האפשרות הזו מציגה את העטיפה, אם היא זמינה, במקום הלוגו של התחנה. היא צורכת מעט יותר נתונים.</string>
+    <string name="playback_song_artwork_wifi_only_note">בשימוש בחבילת הגלישה או ברשתות אחרות עם חיוב לפי שימוש בנתונים, התמונות לא מורדות ומוצג הלוגו של התחנה.</string>
     <string name="settings_start_page">דף הפתיחה</string>
     <string name="settings_alarms_note">במצב כבוי, השעונים המעוררים שלך נשמרים אבל לא מצלצלים.</string>
     <string name="settings_alarms_tab">לשונית שעונים מעוררים</string>

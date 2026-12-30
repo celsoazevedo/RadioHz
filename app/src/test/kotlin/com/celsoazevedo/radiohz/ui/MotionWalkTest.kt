@@ -170,8 +170,9 @@ class MotionWalkTest {
 
     /**
      * Another station, a saved recording and a station again loaded each replace what the mini
-     * player shows as a whole, by fade-through: one station's name and logo never show with
-     * another's song, nor the two items' text at once, and nothing moves.
+     * player's lines show as a whole, by fade-through, and its logo fades into the next: one
+     * station's name never shows with another's song, nor the two items' text at once, and nothing
+     * moves.
      */
     private fun assertAnotherItemReplacesTheWhole() {
         showStations(paused)

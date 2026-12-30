@@ -86,11 +86,11 @@ class OwnLogosTest {
 
     /**
      * The qualities an image from the phone is tried at: the stored logos' quality, then down by
-     * ten to 60, then 40 and 20 (docs/data.md, logos of stations the user added).
+     * ten to 60, then 40, 20 and 10 (docs/data.md, logos of stations the user added).
      */
     @Test
     fun theQualityGoesDownByTenBeforeLargerSteps() {
-        assertEquals(listOf(LOGO_QUALITY, 70, 60, 40, 20), OWN_LOGO_QUALITIES)
+        assertEquals(listOf(LOGO_QUALITY, 70, 60, 40, 20, 10), OWN_LOGO_QUALITIES)
     }
 
     /** Noise compresses badly: the quality goes down until it fits the cap. */
@@ -107,7 +107,7 @@ class OwnLogosTest {
 
     /**
      * A photo of the largest side kept stays at the stored logos' quality: the cap is there for
-     * noise, not for photos. This one, smooth colour with grain, comes out at about 235 KB, as a
+     * noise, not for photos. This one, smooth colour with grain, comes out at about 370 KB, as a
      * detailed photo does, and above the cap of logos half its side (docs/data.md, logos of
      * stations the user added).
      */
@@ -150,7 +150,7 @@ class OwnLogosTest {
     }
 
     /**
-     * A logo from a backup that is already a WebP of at most 1024 px and 512 KB, which decodes
+     * A logo from a backup that is already a WebP of at most 1280 px and 512 KB, which decodes
      * whole, is kept byte for byte, so it loses nothing each time it goes through a backup; any
      * other is made small again, and a WebP cut short is refused.
      */

@@ -134,6 +134,12 @@ internal constructor(
      */
     internal val network by lazy { defaultNetwork.network }
 
+    /**
+     * Whether the phone's network is not metered, or without one, the last it had was not: what
+     * Only on Wi-Fi asks for songs' artwork (docs/playback.md, song artwork).
+     */
+    internal val unmetered by lazy { defaultNetwork.unmetered }
+
     private val servers by lazy { ServerList(database.referenceDao(), serverDns, now) }
 
     private val api by lazy {
@@ -242,7 +248,7 @@ internal constructor(
             gate,
             settings.settings,
             online,
-            unmeteredNetwork(context),
+            defaultNetwork.onlineUnmetered,
             scope,
             now,
         )

@@ -296,7 +296,8 @@ class CastingTest {
     @Test
     fun theSessionIsRemoteAndItsVolumeTheDevices() {
         castStation()
-        val session = SessionPlayer(rig.context, player, rig.scope, { "On $it" }) { _, _ -> "" }
+        val session =
+            SessionPlayer(rig.context, player, rig.artwork, rig.scope, { "On $it" }) { _, _ -> "" }
         assertEquals(DeviceInfo.PLAYBACK_TYPE_REMOTE, session.deviceInfo.playbackType)
         assertEquals(10, session.deviceVolume)
         assertEquals("On Television", session.mediaMetadata.artist)
@@ -310,7 +311,8 @@ class CastingTest {
     @Test
     fun mutingFromTheSessionDoesNothing() {
         castStation()
-        val session = SessionPlayer(rig.context, player, rig.scope, { "On $it" }) { _, _ -> "" }
+        val session =
+            SessionPlayer(rig.context, player, rig.artwork, rig.scope, { "On $it" }) { _, _ -> "" }
         session.setDeviceMuted(true, 0)
         rig.passTime(0)
         assertEquals(PlayerStatus.Playing, status())

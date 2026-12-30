@@ -83,6 +83,8 @@ internal data class StoredSettings(
     @SerialName("icecast_wifi_only") val icecastWifiOnly: Boolean? = null,
     @SerialName("buffer_before_playing") val bufferBeforePlaying: String? = null,
     @SerialName("keep_trying") val keepTrying: String? = null,
+    @SerialName("song_artwork") val songArtwork: Boolean? = null,
+    @SerialName("song_artwork_wifi_only") val songArtworkWifiOnly: Boolean? = null,
     val cast: Boolean? = null,
     @SerialName("cast_through_phone") val castThroughPhone: Boolean? = null,
     @SerialName("cast_format") val castFormat: String? = null,
@@ -132,6 +134,8 @@ internal fun StoredSettings.toSettings(wallpaperAvailable: Boolean): Settings {
         icecastWifiOnly = icecastWifiOnly ?: defaults.icecastWifiOnly,
         bufferBeforePlaying = BUFFERS.parse(bufferBeforePlaying) ?: defaults.bufferBeforePlaying,
         keepTrying = KEEP_TRYING.parse(keepTrying) ?: defaults.keepTrying,
+        songArtwork = songArtwork ?: defaults.songArtwork,
+        songArtworkWifiOnly = songArtworkWifiOnly ?: defaults.songArtworkWifiOnly,
         cast = cast ?: defaults.cast,
         castThroughPhone = castThroughPhone ?: defaults.castThroughPhone,
         castFormat = CAST_FORMATS.parse(castFormat) ?: defaults.castFormat,
@@ -199,6 +203,8 @@ internal fun Settings.toStored() =
         icecastWifiOnly = icecastWifiOnly,
         bufferBeforePlaying = BUFFERS.stored(bufferBeforePlaying),
         keepTrying = KEEP_TRYING.stored(keepTrying),
+        songArtwork = songArtwork,
+        songArtworkWifiOnly = songArtworkWifiOnly,
         cast = cast,
         castThroughPhone = castThroughPhone,
         castFormat = CAST_FORMATS.stored(castFormat),
@@ -332,6 +338,8 @@ internal class DataStoreSettingsRepository(
             icecastWifiOnly = this[ICECAST_WIFI_ONLY],
             bufferBeforePlaying = this[BUFFER_BEFORE_PLAYING],
             keepTrying = this[KEEP_TRYING_KEY],
+            songArtwork = this[SONG_ARTWORK],
+            songArtworkWifiOnly = this[SONG_ARTWORK_WIFI_ONLY],
             cast = this[CAST],
             castThroughPhone = this[CAST_THROUGH_PHONE],
             castFormat = this[CAST_FORMAT],
@@ -374,6 +382,8 @@ internal class DataStoreSettingsRepository(
         set(ICECAST_WIFI_ONLY, stored.icecastWifiOnly)
         set(BUFFER_BEFORE_PLAYING, stored.bufferBeforePlaying)
         set(KEEP_TRYING_KEY, stored.keepTrying)
+        set(SONG_ARTWORK, stored.songArtwork)
+        set(SONG_ARTWORK_WIFI_ONLY, stored.songArtworkWifiOnly)
         set(CAST, stored.cast)
         set(CAST_THROUGH_PHONE, stored.castThroughPhone)
         set(CAST_FORMAT, stored.castFormat)
@@ -420,6 +430,8 @@ internal class DataStoreSettingsRepository(
         val ICECAST_WIFI_ONLY = booleanPreferencesKey("icecast_wifi_only")
         val BUFFER_BEFORE_PLAYING = stringPreferencesKey("buffer_before_playing")
         val KEEP_TRYING_KEY = stringPreferencesKey("keep_trying")
+        val SONG_ARTWORK = booleanPreferencesKey("song_artwork")
+        val SONG_ARTWORK_WIFI_ONLY = booleanPreferencesKey("song_artwork_wifi_only")
         val CAST = booleanPreferencesKey("cast")
         val CAST_THROUGH_PHONE = booleanPreferencesKey("cast_through_phone")
         val CAST_FORMAT = stringPreferencesKey("cast_format")

@@ -12,7 +12,7 @@
     <string name="settings_sources">Bronnen</string>
     <string name="settings_sources_summary">Waar zenders vandaan komen</string>
     <string name="settings_playback">Afspelen</string>
-    <string name="settings_playback_summary">Bufferen en opnieuw verbinden</string>
+    <string name="settings_playback_summary">Bufferen, opnieuw verbinden en afbeelding van het nummer</string>
     <string name="playback_buffer">Buffer vóór het afspelen</string>
     <string name="playback_buffer_note">Hoeveel van een zender wordt geladen voordat deze speelt. Meer duurt langer om te starten, maar valt minder vaak weg bij een zwakke of wisselende verbinding.</string>
     <string name="playback_buffer_shorter">Korter</string>
@@ -27,6 +27,9 @@
     <string name="playback_keep_trying_10_minutes">10 minuten</string>
     <string name="playback_keep_trying_until_stopped">Totdat u stopt</string>
     <string name="playback_keep_trying_until_stopped_detail">Na 2 minuten wordt alleen geprobeerd terwijl het apparaat actief is, om batterij te besparen.</string>
+    <string name="playback_song_artwork">Afbeelding van het nummer</string>
+    <string name="playback_song_artwork_note">Sommige zenders sturen een afbeelding mee van het nummer dat wordt afgespeeld. Deze optie toont die afbeelding, indien beschikbaar, in plaats van het logo van de zender. Dit verbruikt iets meer data.</string>
+    <string name="playback_song_artwork_wifi_only_note">Via mobiele data en andere netwerken met een datalimiet worden afbeeldingen niet gedownload en wordt het logo van de zender weergegeven.</string>
     <string name="settings_start_page">Startpagina</string>
     <string name="settings_alarms_note">Als dit uitstaat, blijven uw wekkers bewaard maar gaan ze niet af.</string>
     <string name="settings_alarms_tab">Tabblad Wekkers</string>

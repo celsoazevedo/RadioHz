@@ -4,13 +4,9 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
  * Whether a default network with [capabilities] makes the phone online: it must have internet
@@ -34,11 +30,26 @@ internal fun isOnline(context: Context): Boolean {
 }
 
 /**
+ * Whether a default network with [capabilities] is one that is not metered, as Wi-Fi usually is:
+ * the one meaning of Only on Wi-Fi, for the Icecast directory's list (docs/data.md, the Icecast
+ * directory) and for songs' artwork (docs/playback.md, song artwork). A Wi-Fi network that Android
+ * counts as metered, such as a phone's hotspot, is not one.
+ */
+private fun isUnmetered(capabilities: NetworkCapabilities): Boolean =
+    capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+
+/**
  * The process's one watch of Android's default network, for as long as the process lives: whether
- * the phone is online ([online], by [isOnline] of the default network's capabilities), and which
- * network makes it so ([network], its handle; null while offline). A short list on screen is
- * checked again when the phone comes back online (docs/data.md, refreshing), and the player opens
- * its connection again over a new default network (docs/playback.md, live behaviour).
+ * the phone is online ([online], by [isOnline] of the default network's capabilities), which
+ * network makes it so ([network], its handle; null while offline), whether it is online on a
+ * network that is not metered ([onlineUnmetered], by [isUnmetered] too; false while offline), and
+ * whether the default network is not metered ([unmetered]; without one, what the last one was, or
+ * false before the first). A short list on screen is checked again when the phone comes back online
+ * (docs/data.md, refreshing), and the player opens its connection again over a new default network
+ * (docs/playback.md, live behaviour).
+ *
+ * Each value is set by itself, so two of them read together may be of two networks: what asks for
+ * both facts of [onlineUnmetered] must read that one, never [online] with [unmetered].
  */
 internal class DefaultNetwork(context: Context) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
@@ -52,12 +63,25 @@ internal class DefaultNetwork(context: Context) {
     // The same fact as [mutableNetwork] having a value: the two are set together, below.
     private val mutableOnline = MutableStateFlow(mutableNetwork.value != null)
 
+    private val mutableUnmetered =
+        MutableStateFlow(
+            connectivity.getNetworkCapabilities(connectivity.activeNetwork)?.let(::isUnmetered) ==
+                true,
+        )
+    private val mutableOnlineUnmetered =
+        MutableStateFlow(mutableOnline.value && mutableUnmetered.value)
+
     val network: StateFlow<Long?> = mutableNetwork.asStateFlow()
     val online: StateFlow<Boolean> = mutableOnline.asStateFlow()
+    val unmetered: StateFlow<Boolean> = mutableUnmetered.asStateFlow()
+    val onlineUnmetered: StateFlow<Boolean> = mutableOnlineUnmetered.asStateFlow()
 
     init {
         connectivity.registerDefaultNetworkCallback(
             DefaultNetworkCallback { network, capabilities ->
+                capabilities?.let { mutableUnmetered.value = isUnmetered(it) }
+                mutableOnlineUnmetered.value =
+                    capabilities != null && isOnline(capabilities) && isUnmetered(capabilities)
                 mutableNetwork.value = network.handleIfOnline(capabilities)
                 mutableOnline.value = isOnline(capabilities)
             },
@@ -93,31 +117,3 @@ private class DefaultNetworkCallback(
         }
     }
 }
-
-/**
- * Whether a default network with [capabilities] is one that is not metered, as Wi-Fi usually is:
- * the Icecast directory's list is downloaded only on such a network while Only on Wi-Fi is on
- * (docs/data.md, the Icecast directory). A Wi-Fi network that Android counts as metered, such as a
- * phone's hotspot, is not one.
- */
-internal fun isUnmetered(capabilities: NetworkCapabilities?): Boolean =
-    capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
-
-/** Whether the phone's default network is not metered now, by [isUnmetered] of its capabilities. */
-internal fun isUnmetered(context: Context): Boolean {
-    val connectivity = context.getSystemService(ConnectivityManager::class.java)
-    return isUnmetered(connectivity.getNetworkCapabilities(connectivity.activeNetwork))
-}
-
-/**
- * Whether the phone's default network is not metered ([isUnmetered]), at once and each time that
- * changes, while collected: it watches Android's default network only then.
- */
-internal fun unmeteredNetwork(context: Context): Flow<Boolean> = callbackFlow {
-    val connectivity = context.getSystemService(ConnectivityManager::class.java)
-    trySend(isUnmetered(context))
-    val callback = DefaultNetworkCallback { _, capabilities -> trySend(isUnmetered(capabilities)) }
-    connectivity.registerDefaultNetworkCallback(callback)
-    awaitClose { connectivity.unregisterNetworkCallback(callback) }
-}
-    .distinctUntilChanged()

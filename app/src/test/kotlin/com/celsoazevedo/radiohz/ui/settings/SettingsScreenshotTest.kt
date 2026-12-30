@@ -366,23 +366,28 @@ class SettingsScreenshotTest {
         capture("playback")
     }
 
+    /** With Song artwork on, and Only on Wi-Fi under it. */
     @Test
     fun playbackDark() {
-        graph.settings.settings.value = Settings(mode = Mode.Dark)
+        graph.settings.settings.value = Settings(mode = Mode.Dark, songArtwork = true)
         show(Destination.Playback, SchemeStyle.Dark)
         capture("playback_dark")
     }
 
+    /** With Song artwork on, and Only on Wi-Fi under it. */
     @Test
     @Config(fontScale = 2f)
     fun playbackLargeText() {
+        graph.settings.settings.value = Settings(songArtwork = true)
         show(Destination.Playback)
         capture("playback_200")
     }
 
+    /** With Song artwork on, and Only on Wi-Fi under it. */
     @Test
     @Config(qualifiers = "+ldrtl")
     fun playbackRightToLeft() {
+        graph.settings.settings.value = Settings(songArtwork = true)
         show(Destination.Playback)
         capture("playback_rtl")
     }

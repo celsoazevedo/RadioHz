@@ -450,6 +450,28 @@ abstract class SettingsWalks {
     }
 
     // ---------------------------------------------------------------------------------------
+    // Playback.
+    // ---------------------------------------------------------------------------------------
+
+    /**
+     * Only on Wi-Fi opens its room under the switch, and closes it again: with its line under its
+     * name it is, at 200% text, as tall as several rows, so it has their time.
+     */
+    @Test
+    fun onlyOnWifiComesAndGoesWithSongArtwork() {
+        compose.showSettingsPage(graph, Destination.Playback)
+        compose.waitForIdle()
+        val moving = switch or below(item("Song artwork"))
+
+        walk("On", MotionRule(ROWS_OPEN_MILLIS, mayMove = moving)) {
+            item("Song artwork").tap()
+        }
+        walk("Off", MotionRule(ROWS_CLOSE_MILLIS, mayMove = moving)) {
+            item("Song artwork").tap()
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------
     // Cast options.
     // ---------------------------------------------------------------------------------------
 

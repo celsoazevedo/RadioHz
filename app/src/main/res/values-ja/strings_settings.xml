@@ -12,7 +12,7 @@
     <string name="settings_sources">ソース</string>
     <string name="settings_sources_summary">放送局の取得元</string>
     <string name="settings_playback">再生</string>
-    <string name="settings_playback_summary">バッファリングと再接続</string>
+    <string name="settings_playback_summary">バッファリング、再接続、曲の画像</string>
     <string name="playback_buffer">再生前のバッファ</string>
     <string name="playback_buffer_note">再生前に読み込む放送局の量です。多くすると開始に時間がかかりますが、接続が不安定な場合や切り替わる場合に途切れにくくなります。</string>
     <string name="playback_buffer_shorter">短め</string>
@@ -27,6 +27,9 @@
     <string name="playback_keep_trying_10_minutes">10分</string>
     <string name="playback_keep_trying_until_stopped">停止するまで</string>
     <string name="playback_keep_trying_until_stopped_detail">2分後は、電池を節約するため、デバイスが起動している間だけ再接続します。</string>
+    <string name="playback_song_artwork">曲の画像</string>
+    <string name="playback_song_artwork_note">一部の放送局は再生中の曲のジャケット画像を送信します。このオプションでは、ジャケット画像があれば放送局のロゴの代わりに表示します。データ使用量が少し増えます。</string>
+    <string name="playback_song_artwork_wifi_only_note">モバイルデータやその他の従量制ネットワークでは、画像はダウンロードされず、放送局のロゴが表示されます。</string>
     <string name="settings_start_page">開始ページ</string>
     <string name="settings_alarms_note">オフにすると、アラームは保持されますが鳴りません。</string>
     <string name="settings_alarms_tab">アラームタブ</string>

@@ -12,7 +12,7 @@
     <string name="settings_sources">Fontes</string>
     <string name="settings_sources_summary">De onde vêm as estações</string>
     <string name="settings_playback">Reprodução</string>
-    <string name="settings_playback_summary">Memória intermédia e religação</string>
+    <string name="settings_playback_summary">Memória intermédia, religação e imagem da música</string>
     <string name="playback_buffer">Memória intermédia antes de reproduzir</string>
     <string name="playback_buffer_note">Quanto de uma estação é carregado antes de reproduzir. Quanto mais longa, mais demora a começar, mas menos falha quando a ligação é fraca ou muda.</string>
     <string name="playback_buffer_shorter">Mais curta</string>
@@ -27,6 +27,9 @@
     <string name="playback_keep_trying_10_minutes">10 minutos</string>
     <string name="playback_keep_trying_until_stopped">Até parar</string>
     <string name="playback_keep_trying_until_stopped_detail">Após 2 minutos, tenta apenas enquanto o dispositivo estiver ativo, para poupar bateria.</string>
+    <string name="playback_song_artwork">Imagem da música</string>
+    <string name="playback_song_artwork_note">Algumas estações enviam a capa da música que está a tocar. Esta opção mostra essa capa, se disponível, em vez do logótipo da estação. Usa um pouco mais de dados.</string>
+    <string name="playback_song_artwork_wifi_only_note">Com dados móveis e noutras redes de acesso limitado, as imagens não são transferidas e é mostrado o logótipo da estação.</string>
     <string name="settings_start_page">Página inicial</string>
     <string name="settings_alarms_note">Quando desativado, os alarmes são mantidos, mas não tocam.</string>
     <string name="settings_alarms_tab">Separador Alarmes</string>

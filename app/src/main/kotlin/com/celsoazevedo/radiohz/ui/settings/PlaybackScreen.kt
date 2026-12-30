@@ -19,14 +19,16 @@ import com.celsoazevedo.radiohz.ui.components.Group
 import com.celsoazevedo.radiohz.ui.components.OptionRow
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.SubPage
+import com.celsoazevedo.radiohz.ui.components.SwitchRow
 import com.celsoazevedo.radiohz.ui.components.scrollingPage
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 
 /**
- * Settings › Playback (docs/features/settings-and-menu.md, playback): Buffer before playing and
- * Keep trying for, one group, each showing its choice and opening a window of its choices, each of
- * Buffer before playing's with its upside and downside. Each choice applies at once.
+ * Settings › Playback (docs/features/settings-and-menu.md, playback), one group: Buffer before
+ * playing and Keep trying for, each showing its choice and opening a window of its choices, each of
+ * Buffer before playing's with its upside and downside; and Song artwork, a switch, with Only on
+ * Wi-Fi, another, under it while it is on. Each choice applies at once.
  */
 @Composable
 fun PlaybackScreen(model: PlaybackViewModel, navigator: Navigator) {
@@ -62,6 +64,24 @@ fun PlaybackScreen(model: PlaybackViewModel, navigator: Navigator) {
                     ) {
                         choosing = PlaybackSetting.KeepTrying
                     }
+                }
+                item {
+                    SwitchRow(
+                        label = stringResource(R.string.playback_song_artwork),
+                        checked = playback.songArtwork,
+                        onCheckedChange = model::setSongArtwork,
+                        description = stringResource(R.string.playback_song_artwork_note),
+                        icon = R.drawable.ic_image,
+                    )
+                }
+                item(visible = playback.songArtwork) {
+                    SwitchRow(
+                        label = stringResource(R.string.sources_icecast_wifi_only),
+                        checked = playback.songArtworkWifiOnly,
+                        onCheckedChange = model::setSongArtworkWifiOnly,
+                        description = stringResource(R.string.playback_song_artwork_wifi_only_note),
+                        icon = R.drawable.ic_wifi,
+                    )
                 }
             }
         }

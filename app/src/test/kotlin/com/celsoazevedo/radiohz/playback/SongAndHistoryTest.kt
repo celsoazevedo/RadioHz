@@ -209,6 +209,55 @@ class SongAndHistoryTest {
         )
     }
 
+    /**
+     * What is not a song, though it has text, counts as empty song information: from the start the
+     * station sends none, and no text but a song's ever shows.
+     */
+    @Test
+    fun whatIsNotASongMeansNone() {
+        serve(withIcy(live, listOf(" - ", IDENT, "AD 4", "Unknown")))
+        val seen = mutableSetOf<SongState>()
+
+        player.playStation(station.id)
+        rig.runUntil {
+            seen += player.state.value.song
+            rig.exo.currentPosition > 2_000
+        }
+
+        assertEquals(setOf(SongState.NotKnownYet, SongState.None), seen)
+    }
+
+    /**
+     * After a song, what is not one keeps the song and its picture, as empty song information does,
+     * until the next song. An address beside it is still the picture's.
+     */
+    @Test
+    fun whatIsNotASongKeepsTheSongAndItsPicture() {
+        rig.songArtwork(true)
+        val next = piece("B - Two", null)
+        val pieces =
+            listOf(piece("A - One", picture(1))) +
+                listOf(" - ", IDENT, "AD 4", "STOP ADBREAK 3", "Unknown").map { piece(it, "") } +
+                piece("AD 5", picture(2)) +
+                next
+        rig.server.answer(
+            "/live.aac",
+            audio(withIcyBlocks(live, pieces), "audio/aac", "icy-metaint" to "$ICY_INTERVAL"),
+        )
+        val seen = mutableListOf<Pair<SongState, String?>>()
+
+        player.playStation(station.id)
+        rig.runUntil {
+            val now = player.state.value.let { it.song to it.songArtwork }
+            if (seen.lastOrNull() != now) seen += now
+            now.first == SongState.Known(Song("B - Two", "B", "Two"))
+        }
+
+        val one = SongState.Known(Song("A - One", "A", "One"))
+        assertEquals(listOf(one to picture(1), one to picture(2)), seen.drop(1).dropLast(1))
+        assertEquals(null, seen.last().second)
+    }
+
     /** Song information: each connection starts again from not known yet. */
     @Test
     fun aNewConnectionDoesNotKnowTheSongYet() {
@@ -460,6 +509,9 @@ class SongAndHistoryTest {
             .use { it.readBytes() }
 }
 
+/** An iHeart station's own name in the song's place, with fields as it sends them. */
+private const val IDENT = "LA's #1 Hit Music Station - text=\"102.7 KIIS FM\" song_spot=\"T\""
+
 /** The longest ICY block: its length byte counts 16 bytes, at most 255 times. */
 private const val MAX_ICY_BYTES = 255 * 16
 
@@ -481,13 +533,13 @@ private fun withId3Frames(segment: ByteArray, added: ByteArray): ByteArray {
 }
 
 /** An ID3 v2.4 text frame [id] holding [text] in UTF-8. */
-private fun id3Text(id: String, text: String): ByteArray {
+internal fun id3Text(id: String, text: String): ByteArray {
     val data = byteArrayOf(3) + text.toByteArray()
     return id.toByteArray() + synchsafe(data.size) + byteArrayOf(0, 0) + data
 }
 
 /** [value] as ID3 writes sizes: four bytes of seven bits each. */
-private fun synchsafe(value: Int) = ByteArray(4) { ((value shr (7 * (3 - it))) and 0x7F).toByte() }
+internal fun synchsafe(value: Int) = ByteArray(4) { ((value shr (7 * (3 - it))) and 0x7F).toByte() }
 
 /** The length of an ID3 tag's header, before its frames. */
 private const val ID3_HEADER = 10

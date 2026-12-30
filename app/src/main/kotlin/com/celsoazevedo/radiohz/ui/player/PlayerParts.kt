@@ -83,6 +83,7 @@ import com.celsoazevedo.radiohz.ui.components.LocalPlayerActions
 import com.celsoazevedo.radiohz.ui.components.MenuEntry
 import com.celsoazevedo.radiohz.ui.components.MoreOptionsButton
 import com.celsoazevedo.radiohz.ui.components.PlayerButtonSizes
+import com.celsoazevedo.radiohz.ui.components.PlayerLogo
 import com.celsoazevedo.radiohz.ui.components.PlayingLine
 import com.celsoazevedo.radiohz.ui.components.RECORDING_SKIP
 import com.celsoazevedo.radiohz.ui.components.RecordedSoFar
@@ -90,7 +91,6 @@ import com.celsoazevedo.radiohz.ui.components.RecordingLabel
 import com.celsoazevedo.radiohz.ui.components.RecordingPosition
 import com.celsoazevedo.radiohz.ui.components.RetryButton
 import com.celsoazevedo.radiohz.ui.components.SkipButton
-import com.celsoazevedo.radiohz.ui.components.StationLogo
 import com.celsoazevedo.radiohz.ui.components.appMenuSections
 import com.celsoazevedo.radiohz.ui.components.itemClickable
 import com.celsoazevedo.radiohz.ui.components.offersPause
@@ -154,6 +154,12 @@ internal const val PLAYER_SONG_TAG = "player_song"
  */
 internal const val PLAYER_DETAILS_TAG = "player_details"
 
+/**
+ * The test tag of the part of Now playing that holds the station's name, in which one station
+ * replaces another.
+ */
+internal const val PLAYER_STATION_TAG = "player_station"
+
 /** The test tag of the status line in Now playing, in which one kind replaces another. */
 internal const val PLAYER_STATUS_TAG = "player_status"
 
@@ -179,18 +185,23 @@ internal enum class ControlSize(val buttons: PlayerButtonSizes, val gap: Dp) {
 }
 
 /**
- * The station's logo, or the radio icon, as the artwork, with the chip that says whether what is
- * loaded is a live station or a saved recording ([LiveOrRecordingChip]) over the middle of its
- * lower edge, in the room [modifier] gives: the logo as large as leaves room under it for the
- * chip's lower half, so that the chip covers nothing outside the artwork, which is as wide as the
- * logo, or as the chip where that is wider and the room allows. Decorative: the station's name
- * reads what the chip says ([StationLine]).
+ * The picture the station sends for the song on air, or else its logo or the radio icon
+ * ([PlayerLogo]), as the artwork, with the chip that says whether what is loaded is a live station
+ * or a saved recording ([LiveOrRecordingChip]) over the middle of its lower edge, in the room
+ * [modifier] gives: the logo as large as leaves room under it for the chip's lower half, so that
+ * the chip covers nothing outside the artwork, which is as wide as the logo, or as the chip where
+ * that is wider and the room allows. Decorative: the station's name reads what the chip says
+ * ([StationLine]).
  */
 @Composable
 internal fun Artwork(parts: PlayerParts, modifier: Modifier) {
     Layout(
         content = {
-            StationLogo(parts.station, Modifier, RoundedCornerShape(percent = 16))
+            PlayerLogo(
+                parts.station,
+                parts.state.songArtwork,
+                shape = RoundedCornerShape(percent = 16),
+            )
             LiveOrRecordingChip(live = parts.liveStation != null)
         },
         modifier = modifier.testTag(ARTWORK_TAG),

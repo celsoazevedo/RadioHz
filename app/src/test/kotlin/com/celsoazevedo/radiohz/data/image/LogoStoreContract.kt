@@ -30,6 +30,9 @@ abstract class LogoStoreContract {
     /** Makes [station]'s logo address give a small image the first time it is asked for. */
     protected abstract suspend fun givenLogo(station: Station)
 
+    /** Makes [address] give a small image when a song's artwork is asked for there. */
+    protected abstract suspend fun givenSongArtwork(address: String)
+
     @Test
     fun aStationWithAUsableLogoGetsAnImage() = runTest {
         givenLogo(SampleData.harbourJazz)
@@ -46,6 +49,29 @@ abstract class LogoStoreContract {
             val result = load(SampleData.meadowTalk.copy(favicon = favicon))
 
             assertTrue("Expected an error for \"$favicon\", got $result", result is ErrorResult)
+        }
+    }
+
+    @Test
+    fun aSongsArtworkGetsAnImageAlsoForAStationWithoutALogo() = runTest {
+        givenSongArtwork(ARTWORK)
+
+        val result = load(SongArtwork(SampleData.meadowTalk.copy(favicon = ""), ARTWORK))
+
+        assertTrue("Expected an image, got $result", result is SuccessResult)
+    }
+
+    /** What cannot be had gives what the station gives: its logo, or the error without one. */
+    @Test
+    fun aSongsArtworkThatCannotBeHadGivesWhatItsStationGives() = runTest {
+        givenLogo(SampleData.harbourJazz)
+
+        for (address in listOf("", "ftp://art.example/a.jpg", "art.example/a.jpg")) {
+            val logo = load(SongArtwork(SampleData.harbourJazz, address))
+            val none = load(SongArtwork(SampleData.meadowTalk.copy(favicon = ""), address))
+
+            assertTrue("Expected the logo for \"$address\", got $logo", logo is SuccessResult)
+            assertTrue("Expected an error for \"$address\", got $none", none is ErrorResult)
         }
     }
 
@@ -80,8 +106,13 @@ abstract class LogoStoreContract {
         assertEquals(2, store.clears.value)
     }
 
-    private suspend fun load(station: Station): ImageResult {
+    /** Asks for [data], a [Station] or a [SongArtwork]. */
+    private suspend fun load(data: Any): ImageResult {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        return store.imageLoader.execute(ImageRequest.Builder(context).data(station).build())
+        return store.imageLoader.execute(ImageRequest.Builder(context).data(data).build())
+    }
+
+    private companion object {
+        const val ARTWORK = "https://art.example/song.jpg"
     }
 }

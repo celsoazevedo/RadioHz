@@ -7,6 +7,7 @@ import com.celsoazevedo.radiohz.data.SettingsRepository
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.playback.CastSent
 import com.celsoazevedo.radiohz.playback.PlayerItem
+import com.celsoazevedo.radiohz.playback.PlayerState
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.playback.RecordingState
@@ -44,6 +45,8 @@ data class NowPlayingState(
     val item: PlayerItem? = null,
     val status: PlayerStatus = PlayerStatus.Paused,
     val song: SongState = SongState.NotKnownYet,
+    /** The address of the picture shown in place of the logo ([PlayerState.songArtwork]). */
+    val songArtwork: String? = null,
     val recording: RecordingState = RecordingState.NotKnownYet,
     val streamFormat: StreamFormat? = null,
     val sleepTimerSet: Boolean = false,
@@ -82,6 +85,7 @@ class NowPlayingViewModel(
                     item = player.item,
                     status = player.status,
                     song = player.song,
+                    songArtwork = player.songArtwork,
                     recording = player.recording,
                     streamFormat = player.streamFormat,
                     castSent = player.castSent,

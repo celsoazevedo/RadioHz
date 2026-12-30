@@ -102,6 +102,10 @@ class GroupedItemsLineUpTest(private val state: PageState) {
                         showSettingsPage(it.withOwnStation(), Destination.Sources)
                     },
                     PageState("playback") { showSettingsPage(it, Destination.Playback) },
+                    PageState("playback, Song artwork on") {
+                        it.settings.settings.value = Settings(songArtwork = true)
+                        showSettingsPage(it, Destination.Playback)
+                    },
                     PageState("cast options, casting through this device") {
                         it.settings.settings.value =
                             Settings(castThroughPhone = true, castFormat = CastFormat.Opus)

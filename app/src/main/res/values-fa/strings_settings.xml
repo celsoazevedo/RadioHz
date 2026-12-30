@@ -13,7 +13,7 @@
     <string name="settings_sources">منابع</string>
     <string name="settings_sources_summary">ایستگاه‌ها از کجا می‌آیند</string>
     <string name="settings_playback">پخش</string>
-    <string name="settings_playback_summary">بافر و اتصال دوباره</string>
+    <string name="settings_playback_summary">بافر، اتصال دوباره و تصویر آهنگ</string>
     <string name="playback_buffer">بافر پیش از پخش</string>
     <string name="playback_buffer_note">مقدار بارگیری ایستگاه پیش از پخش. مقدار بیشتر شروع را کندتر می‌کند، اما هنگام ضعف یا تغییر اتصال، قطعی کمتری دارد.</string>
     <string name="playback_buffer_shorter">کوتاه‌تر</string>
@@ -28,6 +28,9 @@
     <string name="playback_keep_trying_10_minutes">۱۰ دقیقه</string>
     <string name="playback_keep_trying_until_stopped">تا زمانی که متوقف کنید</string>
     <string name="playback_keep_trying_until_stopped_detail">پس از ۲ دقیقه، برای صرفه‌جویی در باتری فقط تا زمانی که دستگاه بیدار است تلاش می‌کند.</string>
+    <string name="playback_song_artwork">تصویر آهنگ</string>
+    <string name="playback_song_artwork_note">برخی ایستگاه‌ها تصویری از آهنگ در حال پخش می‌فرستند. این گزینه آن تصویر را در صورت موجود بودن به‌جای لوگوی ایستگاه نمایش می‌دهد. کمی بیشتر داده مصرف می‌کند.</string>
+    <string name="playback_song_artwork_wifi_only_note">هنگام استفاده از داده تلفن همراه و دیگر شبکه‌های محدودشده، تصویرها بارگیری نمی‌شوند و لوگوی ایستگاه نمایش داده می‌شود.</string>
     <string name="settings_start_page">صفحه شروع</string>
     <string name="settings_alarms_note">در حالت خاموش، زنگ‌هایتان نگه داشته می‌شوند اما به صدا درنمی‌آیند.</string>
     <string name="settings_alarms_tab">زبانه زنگ ساعت</string>

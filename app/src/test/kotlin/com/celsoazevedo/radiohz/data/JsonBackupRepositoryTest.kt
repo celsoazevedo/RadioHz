@@ -1523,7 +1523,7 @@ class JsonBackupRepositoryTest {
     }
 
     /**
-     * A logo that is already a WebP of at most 1024 px and 512 KB is kept as it is, so it loses
+     * A logo that is already a WebP of at most 1280 px and 512 KB is kept as it is, so it loses
      * nothing each time it goes through a backup, and keeps its name.
      */
     @Test

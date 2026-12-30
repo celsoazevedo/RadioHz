@@ -25,6 +25,7 @@ import com.celsoazevedo.radiohz.data.FakeStationRepository
 import com.celsoazevedo.radiohz.data.HistoryRepository
 import com.celsoazevedo.radiohz.data.RecordingRepository
 import com.celsoazevedo.radiohz.data.StationEditRepository
+import com.celsoazevedo.radiohz.data.image.FakeLogoStore
 import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.playback.cast.CastOutput
@@ -178,6 +179,9 @@ internal class PlayerRig<R : Recorder>(
     /** The phone's default network, by its handle; null while offline. */
     val network = MutableStateFlow<Long?>(1)
 
+    /** Whether the phone's network is not metered; it stays as it was while offline. */
+    val unmetered = MutableStateFlow(true)
+
     /**
      * What the player told the data layer and read from it, in order: `inUse <id>`, `read <id>`.
      */
@@ -191,10 +195,13 @@ internal class PlayerRig<R : Recorder>(
     /** The picture of a station that a relay serves; none unless a test gives one. */
     var castPicture: suspend (Station) -> ByteArray? = { null }
 
-    /** Whether the phone's default network is not metered, as Wi-Fi usually is. */
-    var unmetered = true
-
     val scope = CoroutineScope(SupervisorJob() + main)
+
+    val logos = FakeLogoStore()
+
+    /** The media session's artwork, from [logos], made only for the tests that build a session. */
+    val artwork by lazy { StationArtwork(context, stations, logos.imageLoader, scope) }
+
     val messages = PlayerMessages(settings, scope)
     private val background = backgroundWorkScope()
     val recorder = makeRecorder(context, mediaClock, recordings, messages::send, background)
@@ -315,6 +322,8 @@ internal class PlayerRig<R : Recorder>(
             online = online,
             network = network,
             keepTrying = settings.settings.map { it.keepTrying },
+            songArtwork = settings.settings.map(::songArtworkChoiceOf),
+            unmetered = unmetered,
             connections = connections,
             setStationInUse = { dataEvents += "inUse $it" },
             startService = { serviceStarts++ },
@@ -328,7 +337,6 @@ internal class PlayerRig<R : Recorder>(
             castSound = settings.settings.map(::castSoundOf),
             castDetails = { "About ${it.name}" },
             castPicture = { castPicture(it) },
-            unmetered = { unmetered },
         )
 
     init {
@@ -404,6 +412,12 @@ internal class PlayerRig<R : Recorder>(
             if (main.isIdle) return
             main.runOneTask()
         }
+    }
+
+    /** Turns Settings' Song artwork [on] or off, as [continueAfterPause] turns its own setting. */
+    fun songArtwork(on: Boolean) {
+        settings.settings.update { it.copy(songArtwork = on) }
+        passTime(0)
     }
 
     /**

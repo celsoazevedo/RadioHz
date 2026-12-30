@@ -12,7 +12,7 @@
     <string name="settings_sources">Источники</string>
     <string name="settings_sources_summary">Откуда берутся станции</string>
     <string name="settings_playback">Воспроизведение</string>
-    <string name="settings_playback_summary">Буферизация и переподключение</string>
+    <string name="settings_playback_summary">Буферизация, переподключение и изображение трека</string>
     <string name="playback_buffer">Буфер перед воспроизведением</string>
     <string name="playback_buffer_note">Сколько данных станции загружается перед воспроизведением. Чем больше, тем дольше запуск, но тем реже перебои при слабом или меняющемся соединении.</string>
     <string name="playback_buffer_shorter">Меньше</string>
@@ -27,6 +27,9 @@
     <string name="playback_keep_trying_10_minutes">10 минут</string>
     <string name="playback_keep_trying_until_stopped">Пока вы не остановите</string>
     <string name="playback_keep_trying_until_stopped_detail">Через 2 минуты попытки продолжаются, только когда устройство не в спящем режиме, чтобы экономить заряд.</string>
+    <string name="playback_song_artwork">Изображение трека</string>
+    <string name="playback_song_artwork_note">Некоторые станции передают обложку текущего трека. Эта функция показывает обложку, если она доступна, вместо логотипа станции. Она расходует немного больше трафика.</string>
+    <string name="playback_song_artwork_wifi_only_note">Через мобильный интернет и в других сетях с тарификацией трафика изображения не загружаются, а показывается логотип станции.</string>
     <string name="settings_start_page">Начальная страница</string>
     <string name="settings_alarms_note">Если выключено, будильники сохраняются, но не звонят.</string>
     <string name="settings_alarms_tab">Вкладка \"Будильники\"</string>

@@ -77,6 +77,20 @@ class NowPlayingViewModelTest {
         assertEquals(true, state.isFavourite)
     }
 
+    /** The song's picture comes and goes with the player's state. */
+    @Test
+    fun theSongsPictureIsThePlayers() = runTest {
+        val address = "https://pictures.example/cover.jpg"
+        graph.player.state.value = SampleData.playing.copy(songArtwork = address)
+        val model = model()
+        runCurrent()
+        assertEquals(address, model.current().songArtwork)
+
+        graph.player.state.value = SampleData.playing
+        runCurrent()
+        assertEquals(null, model.current().songArtwork)
+    }
+
     @Test
     fun aStationThatIsNotAFavourite() = runTest {
         graph.player.state.value = SampleData.connecting

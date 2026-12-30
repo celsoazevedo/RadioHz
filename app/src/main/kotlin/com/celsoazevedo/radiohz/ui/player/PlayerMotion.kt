@@ -1,21 +1,27 @@
 package com.celsoazevedo.radiohz.ui.player
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.metadata
 import androidx.navigation3.ui.NavDisplay
@@ -24,6 +30,7 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.celsoazevedo.radiohz.ui.theme.Motion
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -198,5 +205,43 @@ private class SwipeToClose(
         if (swiping) input.backCancelled()
         swiping = false
         offset = 0f
+    }
+}
+
+/**
+ * Takes the height of what replaces the content, as [key] changes, steadily from the height it had,
+ * at the default spatial spring, the content placed in it by [alignment]; any other change of the
+ * content's height at once, since what changes then moves by itself.
+ */
+@Composable
+internal fun Modifier.settlesHeight(key: Any, alignment: Alignment): Modifier {
+    val height = remember { SettlingHeight(key) }
+    val left = remember(key) { Animatable(1f) }
+    LaunchedEffect(key) { left.animateTo(0f, Motion.spatial()) }
+    return layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val shown = constraints.constrainHeight(height.of(key, placeable.height, left.value))
+        layout(placeable.width, shown) {
+            val room = IntSize(placeable.width, shown)
+            val size = IntSize(placeable.width, placeable.height)
+            placeable.place(alignment.align(size, room, layoutDirection))
+        }
+    }
+}
+
+/** The height [settlesHeight] shows. Not state: written as it is laid out, and read there alone. */
+private class SettlingHeight(private var key: Any) {
+    /** How much taller the last content was than the one that replaced it, as it did. */
+    private var difference = 0
+    private var shown = 0
+
+    /** The height for [content], with this share [left] of the way from the last still to go. */
+    fun of(key: Any, content: Int, left: Float): Int {
+        if (key != this.key) {
+            this.key = key
+            difference = shown - content
+        }
+        shown = content + (difference * left).roundToInt()
+        return shown
     }
 }

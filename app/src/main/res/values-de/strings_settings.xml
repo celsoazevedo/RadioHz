@@ -13,7 +13,7 @@
     <string name="settings_sources">Quellen</string>
     <string name="settings_sources_summary">Woher die Sender kommen</string>
     <string name="settings_playback">Wiedergabe</string>
-    <string name="settings_playback_summary">Pufferung und Wiederverbindung</string>
+    <string name="settings_playback_summary">Pufferung, Wiederverbindung und Bild zum Song</string>
     <string name="playback_buffer">Puffer vor der Wiedergabe</string>
     <string name="playback_buffer_note">Wie viel von einem Sender geladen wird, bevor er abgespielt wird. Mehr braucht länger zum Start, setzt aber bei schwacher oder wechselnder Verbindung seltener aus.</string>
     <string name="playback_buffer_shorter">Kürzer</string>
@@ -28,6 +28,9 @@
     <string name="playback_keep_trying_10_minutes">10 Minuten</string>
     <string name="playback_keep_trying_until_stopped">Bis Sie es beenden</string>
     <string name="playback_keep_trying_until_stopped_detail">Nach 2 Minuten wird nur versucht, solange das Gerät aktiv ist, um Akku zu sparen.</string>
+    <string name="playback_song_artwork">Bild zum Song</string>
+    <string name="playback_song_artwork_note">Einige Sender übermitteln ein Bild zum laufenden Song. Diese Option zeigt dieses Bild, falls verfügbar, anstelle des Senderlogos. Sie verbraucht etwas mehr Daten.</string>
+    <string name="playback_song_artwork_wifi_only_note">Über mobile Daten und in anderen kostenpflichtigen Netzwerken werden keine Bilder heruntergeladen, und das Logo des Senders wird angezeigt.</string>
     <string name="settings_start_page">Startseite</string>
     <string name="settings_alarms_note">Wenn ausgeschaltet, bleiben Ihre Wecker erhalten, klingeln aber nicht.</string>
     <string name="settings_alarms_tab">Tab Wecker</string>

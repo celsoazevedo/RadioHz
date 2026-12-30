@@ -36,7 +36,7 @@ Our own identifiers in code (classes, functions, variables, resource names) use 
 - Plain hyphens (-) only, everywhere in the repository: code, comments, documents and text in the app.
 - No em dashes, no en dashes, and none of the other dash characters (U+2010 to U+2015) or the minus sign (U+2212), nor what stands in for them: the hyphen bullet (U+2043), the two- and three-em dashes (U+2E3A, U+2E3B), and the small and fullwidth dashes (U+FE58, U+FE63, U+FF0D).
 - Ranges use a plain hyphen with spaces: "21:00 - now", "18:20 - 19:05". In prose, ranges may use "to": "Android 10 to 12".
-- The typography check enforces this and the straight-quotes rule. It skips saved API responses and licence texts.
+- The typography check enforces this and the straight-quotes rule. It skips saved API responses, saved song information and licence texts.
 
 ## Quotation marks and apostrophes
 
@@ -134,6 +134,7 @@ The words the app uses, and what they mean. Use these and no others for the same
 | Mini player | The small player above the bottom bar | |
 | Song | One piece of music as named by the station | The word used in sentences: "7 songs", "No song info", "Songs played on KEXP" |
 | Song information | The title and artist the station sends with the stream | "No song info" when a station sends none |
+| Song artwork | The picture a station sends for the song on air | The switch in Settings › Playback. In a sentence, "artwork for the song" or "the song's picture". Not "album art" or "cover" in English: some stations send another picture. A translation may use its language's everyday word for a cover where that reads more plainly |
 | Tracks | The History tab that lists every song heard | The tab's name, and in Delete history the name of that tab's songs ("Tracks", "listening history and tracks"); elsewhere say "song" ("Delete 3 songs?") |
 | Listening | The History tab that lists listening sessions | |
 | Session | One continuous stretch of listening to one station | Internal and in documents; the app shows the times, not the word |

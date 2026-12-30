@@ -59,11 +59,12 @@ private class IcyBlockDecoder : SimpleMetadataDecoder() {
         }
         return Metadata(IcyInfo(bytes, title, url))
     }
-
-    private fun decodeOrNull(bytes: ByteArray, charset: Charset): String? =
-        try {
-            charset.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
-        } catch (_: CharacterCodingException) {
-            null
-        }
 }
+
+/** [bytes] as text in [charset], or null when they are not valid in it. */
+internal fun decodeOrNull(bytes: ByteArray, charset: Charset): String? =
+    try {
+        charset.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
+    } catch (_: CharacterCodingException) {
+        null
+    }

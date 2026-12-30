@@ -65,7 +65,7 @@ class ShrinkLogoDeviceTest {
         val bitmap = decode(shrinkLogo(TestImages.png(2048, 1200)))
 
         assertEquals(MAX_LOGO_SIDE, bitmap.width)
-        assertEquals(600, bitmap.height)
+        assertEquals(750, bitmap.height)
     }
 
     @Test
@@ -98,10 +98,11 @@ class ShrinkLogoDeviceTest {
     /**
      * The native memory the largest allowed logos take while shrunk, sampled every 0.1 ms, and
      * logged. A whole 4096 by 4096 picture is 64 MB, so the bound of 32 MB fails a decoder that
-     * keeps it, and leaves room for the logo kept, 4 MB at 1024 px, and its encoding. The most
-     * measured on an Android 16 emulator: PNG +6.2 MB, JPEG +6.0 MB, WebP +12.4 MB, and GIF +20.1
-     * MB, which builds its whole 2048 by 2048 frame (16 MB) as docs/data.md says; on an Android 10
-     * emulator: PNG +9.0 MB, JPEG +9.4 MB, WebP +14.3 MB, and GIF +9.2 MB.
+     * keeps it, and leaves room for the logo kept, 6.25 MB at 1280 px, and its encoding. The most
+     * measured with a logo kept at 1024 px, 4 MB, on an Android 16 emulator: PNG +6.2 MB, JPEG +6.0
+     * MB, WebP +12.4 MB, and GIF +20.1 MB, which builds its whole 2048 by 2048 frame (16 MB) as
+     * docs/data.md says; on an Android 10 emulator: PNG +9.0 MB, JPEG +9.4 MB, WebP +14.3 MB, and
+     * GIF +9.2 MB.
      */
     @Test
     fun theLargestAllowedLogoIsDecodedWithoutItsFullSizeInMemory() {

@@ -10,8 +10,10 @@ import com.celsoazevedo.radiohz.testing.stopAndJoin
 import com.celsoazevedo.radiohz.testing.testHttpClientFactory
 import java.io.File
 import java.time.Instant
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -30,6 +32,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -56,6 +59,9 @@ class FileLogoStoreWaitTest {
     private val dao = database.logoDao()
     private val time = Instant.parse("2026-12-06T10:00:00Z")
     private val calls = AtomicInteger()
+
+    /** The virtual time each call started at, in milliseconds. */
+    private val callTimes = CopyOnWriteArrayList<Long>()
     private val scope = backgroundWorkScope()
     private lateinit var store: FileLogoStore
 
@@ -70,6 +76,7 @@ class FileLogoStoreWaitTest {
                     object : EventListener() {
                         override fun callStart(call: Call) {
                             calls.incrementAndGet()
+                            callTimes += dispatcher.scheduler.currentTime
                         }
                     },
                 )
@@ -84,6 +91,7 @@ class FileLogoStoreWaitTest {
                 scope = scope,
                 now = { time },
                 dispatcher = dispatcher,
+                turns = SongArtworkTurns(timeSource = dispatcher.scheduler.timeSource),
             )
     }
 
@@ -109,6 +117,117 @@ class FileLogoStoreWaitTest {
             assertEquals(0, calls.get())
             assertNull(dao.get(address))
             assertEquals(0, server.requestCount)
+        }
+
+    /** So a stream that sends one address after another makes the phone ask for few of them. */
+    @Test
+    fun aSongsArtworkThatChangesWithinTheWaitSendsNothing() =
+        runTest(dispatcher) {
+            server.enqueue(image())
+            for (song in 1..20) {
+                val request = launch { store.songArtwork(server.url("/$song.jpg").toString()) }
+                advanceTimeBy(LOGO_WAIT - 1.milliseconds)
+                runCurrent()
+                request.cancel()
+                runCurrent()
+            }
+            assertEquals(0, calls.get())
+
+            val last = async { store.songArtwork(server.url("/last.jpg").toString()) }
+
+            assertNotNull(last.await())
+            assertEquals(1, calls.get())
+        }
+
+    // The time between two requests for songs' artwork.
+
+    @Test
+    fun aSongsArtworkIsAskedForAtTheEarliest5SecondsAfterTheOneBefore() =
+        runTest(dispatcher) {
+            repeat(3) { server.enqueue(image()) }
+
+            for (song in 1..2) assertNotNull(store.songArtwork(song(song)))
+            advanceTimeBy(60.seconds)
+            assertNotNull(store.songArtwork(song(3)))
+
+            // The first after the wait, the second 5 seconds after it, the third after the wait.
+            assertEquals(listOf(300L, 5300L, 65_600L), callTimes)
+            assertEquals(5.seconds, SONG_ARTWORK_GAP)
+        }
+
+    /** As with an address that a stream replaces while it waits: the song on air's is next. */
+    @Test
+    fun ofTheSongsArtworkThatWaitsTheNewestIsAskedForFirst() =
+        runTest(dispatcher) {
+            repeat(3) { server.enqueue(image()) }
+            assertNotNull(store.songArtwork(song(1)))
+
+            val old = async { store.songArtwork(song(2)) }
+            // Asked for so late that its own wait ends after the time between two has passed.
+            advanceTimeBy(4900.milliseconds)
+            val new = async { store.songArtwork(song(3)) }
+            assertNotNull(new.await())
+            assertNotNull(old.await())
+
+            assertEquals(
+                listOf("/1.jpg", "/3.jpg", "/2.jpg"),
+                List(3) { server.takeRequest().url.encodedPath },
+            )
+            assertEquals(listOf(300L, 5500L, 10_500L), callTimes)
+        }
+
+    @Test
+    fun aSongsArtworkReplacedWhileItWaitsForItsTurnIsNeverAskedFor() =
+        runTest(dispatcher) {
+            repeat(2) { server.enqueue(image()) }
+            assertNotNull(store.songArtwork(song(1)))
+            for (replaced in 2..4) {
+                val request = launch { store.songArtwork(song(replaced)) }
+                advanceTimeBy(1.seconds)
+                request.cancel()
+                runCurrent()
+            }
+
+            assertNotNull(store.songArtwork(song(5)))
+
+            assertEquals(listOf(300L, 5300L), callTimes)
+        }
+
+    /** The time between two holds back neither a logo nor a picture already in memory. */
+    @Test
+    fun logosAndSongsArtworkInMemoryWaitForNoTurn() =
+        runTest(dispatcher) {
+            repeat(2) { server.enqueue(image()) }
+            assertNotNull(store.songArtwork(song(1)))
+
+            assertNotNull(store.songArtwork(song(1)))
+            assertEquals(300L, testScheduler.currentTime)
+            assertNotNull(store.logo(server.url("/logo.png").toString()))
+
+            assertEquals(listOf(300L, 600L), callTimes)
+        }
+
+    /**
+     * A stream that sends one address after another that gives no picture: nothing of it is kept on
+     * the phone, and what is kept in memory is bounded, so that the first is asked for again.
+     */
+    @Test
+    fun songsArtworkThatFailsLeavesNothingOnThePhone() =
+        runTest(dispatcher) {
+            repeat(FAILURES_REMEMBERED + 2) {
+                server.enqueue(MockResponse.Builder().code(404).build())
+            }
+            val failing = List(FAILURES_REMEMBERED + 1) { song(it) }
+            for (address in failing) assertNull(store.songArtwork(address))
+            assertEquals(failing.size, calls.get())
+
+            assertNull("Remembered", store.songArtwork(failing.last()))
+            assertEquals(failing.size, calls.get())
+            assertNull("The oldest is not", store.songArtwork(failing.first()))
+            assertEquals(failing.size + 1, calls.get())
+
+            assertTrue(dao.clearable().isEmpty())
+            assertTrue(File(temporary.root, "logos").list().isNullOrEmpty())
         }
 
     @Test
@@ -145,6 +264,8 @@ class FileLogoStoreWaitTest {
             assertEquals("No virtual time passed", 0L, testScheduler.currentTime)
             assertEquals(0, calls.get())
         }
+
+    private fun song(number: Int) = server.url("/$number.jpg").toString()
 
     private fun image() =
         MockResponse.Builder()

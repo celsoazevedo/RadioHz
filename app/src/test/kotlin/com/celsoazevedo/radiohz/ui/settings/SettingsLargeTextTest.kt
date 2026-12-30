@@ -185,6 +185,10 @@ class SettingsLargeTextTest(private val state: PageState) {
                         showSettingsPage(it, Destination.CastOptions)
                         item("Audio format").performClick()
                     },
+                    PageState("playback, Song artwork on") {
+                        it.settings.settings.value = Settings(songArtwork = true)
+                        showSettingsPage(it, Destination.Playback)
+                    },
                     PageState("appearance") { showSettingsPage(it, Destination.Appearance) },
                     PageState("language") { showSettingsPage(it, Destination.Language) },
                     PageState("country") { showSettingsPage(it, Destination.Country) },

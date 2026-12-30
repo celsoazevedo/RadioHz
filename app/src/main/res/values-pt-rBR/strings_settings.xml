@@ -12,7 +12,7 @@
     <string name="settings_sources">Fontes</string>
     <string name="settings_sources_summary">De onde vêm as estações</string>
     <string name="settings_playback">Reprodução</string>
-    <string name="settings_playback_summary">Buffer e reconexão</string>
+    <string name="settings_playback_summary">Buffer, reconexão e imagem da música</string>
     <string name="playback_buffer">Buffer antes de tocar</string>
     <string name="playback_buffer_note">Quanto de uma estação é carregado antes de ela tocar. Quanto mais, mais demora para começar, mas há menos interrupções quando a conexão é fraca ou muda.</string>
     <string name="playback_buffer_shorter">Menor</string>
@@ -27,6 +27,9 @@
     <string name="playback_keep_trying_10_minutes">10 minutos</string>
     <string name="playback_keep_trying_until_stopped">Até você parar</string>
     <string name="playback_keep_trying_until_stopped_detail">Depois de 2 minutos, tenta apenas enquanto o dispositivo está ativo, para economizar bateria.</string>
+    <string name="playback_song_artwork">Imagem da música</string>
+    <string name="playback_song_artwork_note">Algumas estações enviam a capa da música que está tocando. Esta opção mostra essa capa, se disponível, em vez do logotipo da estação. Usa um pouco mais de dados.</string>
+    <string name="playback_song_artwork_wifi_only_note">Com dados móveis e em outras redes limitadas, as imagens não são baixadas e o logotipo da estação é mostrado.</string>
     <string name="settings_start_page">Página inicial</string>
     <string name="settings_alarms_note">Quando desativado, seus alarmes são mantidos, mas não tocam.</string>
     <string name="settings_alarms_tab">Aba Alarmes</string>

@@ -11,7 +11,6 @@ import androidx.media3.session.MediaSessionService
 import com.celsoazevedo.radiohz.data.DataGraph
 import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.StorageFailures
-import com.celsoazevedo.radiohz.data.isUnmetered
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.readAgainAfterStorageFailures
 import com.celsoazevedo.radiohz.playback.cast.CombinedCastOutput
@@ -173,6 +172,12 @@ internal constructor(
                         .map { it.keepTrying }
                         .distinctUntilChanged()
                         .readAgainAfterStorageFailures(),
+                songArtwork =
+                    data.settings.settings
+                        .map(::songArtworkChoiceOf)
+                        .distinctUntilChanged()
+                        .readAgainAfterStorageFailures(),
+                unmetered = data.unmetered,
                 connections = connections,
                 setStationInUse = { data.stationInUse = it },
                 startService = {
@@ -203,7 +208,6 @@ internal constructor(
                 relay = relay,
                 castDetails = castDetails,
                 castPicture = { artwork.jpeg(it) },
-                unmetered = { isUnmetered(context) },
                 castThroughPhone =
                     data.settings.settings
                         .map { it.castThroughPhone }
@@ -242,7 +246,7 @@ internal constructor(
     val streamCheck: StreamCheck by lazy { HttpStreamCheck(data.httpClients.streamClient()) }
 
     internal val sessionPlayer by lazy {
-        SessionPlayer(context, radioPlayer, scope, playingOn, stationDetails)
+        SessionPlayer(context, radioPlayer, artwork, scope, playingOn, stationDetails)
     }
 
     internal val sessionCallback by lazy {

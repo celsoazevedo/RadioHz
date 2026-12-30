@@ -1,7 +1,12 @@
 package com.celsoazevedo.radiohz.data.image
 
 import android.content.Context
+import android.graphics.Bitmap
+import coil3.Image
 import coil3.ImageLoader
+import coil3.asImage
+import coil3.memory.MemoryCache
+import coil3.toBitmap
 import com.celsoazevedo.radiohz.data.fetch
 import com.celsoazevedo.radiohz.data.validation.TooLargeException
 import com.celsoazevedo.radiohz.data.validation.capped
@@ -41,6 +46,25 @@ import okhttp3.Response
 /** The largest logo download, in bytes: 5 MB (docs/data.md, caps and time-outs). */
 internal const val MAX_LOGO_BYTES = 5L * 1024 * 1024
 
+/**
+ * The largest document that names a song's picture, in bytes: 16 KB (docs/data.md, caps and
+ * time-outs). They are about 500 bytes.
+ */
+internal const val MAX_DOCUMENT_BYTES = 16L * 1024
+
+/**
+ * How many documents the store remembers the pictures of: about an hour of songs, each with a
+ * document of its own.
+ */
+private const val DOCUMENTS_REMEMBERED = 20
+
+/**
+ * How many failures of songs' artwork and of documents the store remembers. An hour, the longest
+ * one counts, holds about 15 songs; past this number, which only a stream that keeps changing the
+ * address reaches, the oldest may be asked for again, at the pace [SongArtworkTurns] sets.
+ */
+internal const val FAILURES_REMEMBERED = 100
+
 /** The stored logos the size limit applies to, in bytes: 100 MB. Favourites' logos do not count. */
 internal const val MAX_STORE_BYTES = 100L * 1024 * 1024
 
@@ -49,6 +73,21 @@ internal const val EVICTION_PAGE = 50
 
 /** How long a logo that failed is left before it is tried again. */
 internal val RETRY_AFTER: Duration = Duration.ofDays(7)
+
+/**
+ * How long a song's artwork that failed is left before it is tried again. A song comes back within
+ * hours, so a failure that passes, as over a poor connection, must not cost it its picture for
+ * [RETRY_AFTER]; while an address that never works, which a station may send with every song, is
+ * asked for once an hour, not once a song.
+ */
+internal val SONG_ARTWORK_RETRY_AFTER: Duration = Duration.ofHours(1)
+
+/**
+ * How long a document that could not be read, or named no picture, is left before it is read again.
+ * Each time a song plays it has a document of its own, so a longer wait would save nothing later,
+ * and only cost this play its picture.
+ */
+internal val DOCUMENT_RETRY_AFTER: Duration = Duration.ofMinutes(1)
 
 /**
  * How old a logo's used time may be before showing the logo writes it again. The time only orders
@@ -77,7 +116,7 @@ internal const val MAX_DECODES = 2
  * How long a logo that is not stored waits before its download starts; the logo shows empty
  * meanwhile. A row passed in a fling is on screen for less than this, so it leaves within the wait
  * and nothing is sent. A row that stays gets its logo only this much later, beside a download that
- * itself usually takes longer.
+ * itself usually takes longer. A song's artwork waits too ([SongArtworkTurns]).
  */
 internal val LOGO_WAIT = 300.milliseconds
 
@@ -85,6 +124,9 @@ internal val LOGO_WAIT = 300.milliseconds
  * The logo store (docs/data.md, logos): logos as WebP files named by a hash of their address, in
  * [folder], with their records in the logos table. A record's key is the station's `favicon`
  * exactly as stored, so that favourites' logos are found by comparing it with that column.
+ *
+ * It also gets the artwork of songs ([songArtwork]), downloaded and checked as logos are, which it
+ * keeps in the image loader's memory only.
  *
  * Downloads go through [client], the factory's logo client, which applies the address rule and the
  * time-out; the size cap is applied here, while reading. Concurrent requests for one logo share one
@@ -110,6 +152,8 @@ internal class FileLogoStore(
     private val ownLogos: OwnLogos = OwnLogos({ File(context.filesDir, OWN_LOGOS_FOLDER) }),
     /** Decodes and shrinks a download ([shrinkLogo]); a test passes one it can hold. */
     private val shrink: (ByteArray) -> ByteArray = ::shrinkLogo,
+    /** When songs' artwork may be asked for; a test passes one on virtual time, or no gap. */
+    private val turns: SongArtworkTurns = SongArtworkTurns(),
 ) : LogoStore {
     /** Read only off the main thread: making the folder touches the disk. */
     private val folder by lazy { folder().apply { mkdirs() } }
@@ -120,8 +164,20 @@ internal class FileLogoStore(
     private val decoding = Semaphore(MAX_DECODES)
     private val disk = Mutex()
 
-    /** Downloads in progress by address. Guarded by itself. */
-    private val inFlight = HashMap<String, Flight>()
+    private val logosInFlight = InFlight<ByteArray?>()
+
+    private val picturesInFlight = InFlight<Bitmap?>()
+
+    private val documentsInFlight = InFlight<HttpUrl?>()
+
+    /**
+     * The pictures that documents name, by the documents' addresses, so that a song's document is
+     * read once however often its artwork is asked for.
+     */
+    private val namedPictures = LastOnes<HttpUrl>(DOCUMENTS_REMEMBERED)
+
+    /** When songs' artwork and documents failed, by their addresses. */
+    private val failures = LastOnes<Instant>(FAILURES_REMEMBERED)
 
     override val imageLoader: ImageLoader by lazy { logoImageLoader(context, this, ownLogos) }
 
@@ -164,9 +220,82 @@ internal class FileLogoStore(
                 return@withContext null
             }
             if (ahead && !isOnline()) return@withContext null
-            downloadOnce(address, url)
+            logosInFlight.await(address) {
+                delay(LOGO_WAIT)
+                fetchLogo(address, url)
+            }
         }
     }
+
+    /**
+     * The picture at [address], which a station sends for the song on air, or the one the document
+     * there names ([isSongArtworkDocument]), as large as it is kept. It is downloaded and checked
+     * as a logo is, when its turn comes ([SongArtworkTurns]), and kept in the image loader's memory
+     * only, by its own address: nothing of it is written to disk. Null when the address is not a
+     * usable web address, when the picture failed less than [SONG_ARTWORK_RETRY_AFTER] ago, which
+     * is remembered in memory only too, or when it fails now. One asked for [ahead] is not
+     * downloaded while the phone is offline.
+     */
+    suspend fun songArtwork(address: String, ahead: Boolean = false): Bitmap? {
+        val url = webAddressOrNull(address) ?: return null
+        return withContext(dispatcher) {
+            // Asked of the canonical form, so that every spelling of a document's address is one.
+            val isDocument = isSongArtworkDocument(url.toString())
+            val known = if (isDocument) namedPictures[url.toString()] else url
+            val picture = known ?: pictureNamedAt(url, ahead) ?: return@withContext null
+            val pictureAddress = picture.toString()
+            val key = pictureKey(picture)
+            val memory = imageLoader.memoryCache
+            memory?.get(key)?.let {
+                return@withContext it.image.toBitmap()
+            }
+            if (failedLately(pictureAddress, SONG_ARTWORK_RETRY_AFTER)) return@withContext null
+            if (ahead && !isOnline()) return@withContext null
+            picturesInFlight.await(pictureAddress) {
+                // A picture whose document was read just now had its turn with it.
+                if (known == null) turns.started() else turns.await()
+                fetch(picture, { failures[pictureAddress] = now() }, ::shrinkPicture)?.also {
+                    memory?.set(key, MemoryCache.Value(it.asImage(shareable = true)))
+                }
+            }
+        }
+    }
+
+    /**
+     * What [songArtwork] gives for [address] when it is in memory, at once and from any thread, or
+     * null when it is not.
+     */
+    fun heldSongArtwork(address: String): Image? {
+        val url = webAddressOrNull(address) ?: return null
+        val isDocument = isSongArtworkDocument(url.toString())
+        val picture = if (isDocument) namedPictures[url.toString()] else url
+        return picture?.let { imageLoader.memoryCache?.get(pictureKey(it))?.image }
+    }
+
+    /** What the image loader's memory holds the picture at [address] by, as large as it is kept. */
+    private fun pictureKey(address: HttpUrl) = MemoryCache.Key("picture:$address")
+
+    /**
+     * Reads which picture [document] names and remembers it. Null when it names none, cannot be
+     * read, or failed either way less than [DOCUMENT_RETRY_AFTER] ago.
+     */
+    private suspend fun pictureNamedAt(document: HttpUrl, ahead: Boolean): HttpUrl? {
+        val address = document.toString()
+        if (failedLately(address, DOCUMENT_RETRY_AFTER) || ahead && !isOnline()) return null
+        return documentsInFlight.await(address) {
+            turns.await()
+            orFailure({ failures[address] = now() }) {
+                val read = downloads.withPermit { download(document, MAX_DOCUMENT_BYTES) }
+                val picture = pictureNamedIn(read) ?: throw IOException("Names no picture")
+                namedPictures[address] = picture
+                picture
+            }
+        }
+    }
+
+    /** Whether the picture or document at [address] failed less than [wait] ago. */
+    private fun failedLately(address: String, wait: Duration): Boolean =
+        failures[address]?.let { within(it, now(), wait) } == true
 
     override suspend fun clear() =
         withContext(dispatcher) {
@@ -178,8 +307,11 @@ internal class FileLogoStore(
                 storedBytesAtMost = null
             }
             // The image loader would otherwise show the logos it has decoded, the deleted ones
-            // included, without asking the store; favourites' logos are read again from disk.
+            // included, without asking the store; favourites' logos are read again from disk. It is
+            // also the only place songs' artwork is kept.
             imageLoader.memoryCache?.clear()
+            namedPictures.clear()
+            failures.clear()
             clearCount.update { it + 1 }
         }
 
@@ -200,72 +332,95 @@ internal class FileLogoStore(
             }
         }
 
-    private class Flight(val download: Deferred<ByteArray?>) {
-        var waiters = 0
-    }
+    /**
+     * Downloads in progress by address, each shared by the requests for it and cancelled when every
+     * one of them has been. The wait before a download ([LOGO_WAIT]) is part of it, so that a
+     * request that joins it does not wait again, the wait holds none of [downloads], and a download
+     * no request waits for any more is cancelled within it. The logo client's time-out starts only
+     * when the call is made, after it.
+     */
+    private inner class InFlight<T> {
+        /** Guarded by itself. */
+        private val flights = HashMap<String, Flight<T>>()
 
-    private suspend fun downloadOnce(address: String, url: HttpUrl): ByteArray? {
-        val flight =
-            synchronized(inFlight) {
-                inFlight
-                    .getOrPut(address) {
-                        Flight(
-                            scope.async(dispatcher, CoroutineStart.LAZY) {
-                                // In the shared download, so a request that joins it does not
-                                // wait again, the wait holds no download permit, and a download no
-                                // request waits for any more is cancelled within it. The logo
-                                // client's time-out starts only when the call is made, after it.
-                                delay(LOGO_WAIT)
-                                fetch(address, url)
-                            },
-                        )
+        /**
+         * What the download from [address] gives: the one in progress, or [download], begun now.
+         */
+        suspend fun await(address: String, download: suspend () -> T): T {
+            val flight =
+                synchronized(flights) {
+                    flights
+                        .getOrPut(address) {
+                            Flight(scope.async(dispatcher, CoroutineStart.LAZY) { download() })
+                        }
+                        .apply { waiters++ }
+                }
+            try {
+                return flight.download.await()
+            } finally {
+                synchronized(flights) {
+                    if (--flight.waiters == 0) {
+                        flights.remove(address, flight)
+                        flight.download.cancel()
                     }
-                    .apply { waiters++ }
-            }
-        try {
-            return flight.download.await()
-        } finally {
-            synchronized(inFlight) {
-                if (--flight.waiters == 0) {
-                    inFlight.remove(address, flight)
-                    flight.download.cancel()
                 }
             }
         }
     }
 
-    private suspend fun fetch(address: String, url: HttpUrl): ByteArray? {
-        val webp =
-            try {
-                downloads.withPermit {
-                    val download = download(url)
-                    decoding.withPermit { shrink(download) }
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                if (isOnline()) {
-                    withContext(NonCancellable) {
-                        dao.upsert(LogoEntity(address, bytes = 0, usedAt = now(), failedAt = now()))
-                    }
-                }
-                return null
-            }
+    private class Flight<T>(val download: Deferred<T>) {
+        var waiters = 0
+    }
+
+    private suspend fun fetchLogo(address: String, url: HttpUrl): ByteArray? {
+        val failed: suspend () -> Unit = {
+            dao.upsert(LogoEntity(address, bytes = 0, usedAt = now(), failedAt = now()))
+        }
+        val webp = fetch(url, failed, shrink) ?: return null
         withContext(NonCancellable) { keep(address, webp) }
         return webp
     }
 
-    /**
-     * Reads the body with the cap while reading. Runs the call asynchronously so that cancelling
-     * the coroutine cancels the call, which a blocking read would not notice. The server's content
-     * type is ignored: [shrinkLogo] decides what the bytes are.
-     */
-    private suspend fun download(url: HttpUrl): ByteArray = client.fetch(Request(url), ::read)
+    /** Downloads the image at [url] and gives what [decode] makes of it; else as [orFailure]. */
+    private suspend fun <T : Any> fetch(
+        url: HttpUrl,
+        onFailure: suspend () -> Unit,
+        decode: (ByteArray) -> T,
+    ): T? =
+        orFailure(onFailure) {
+            downloads.withPermit {
+                val download = download(url, MAX_LOGO_BYTES)
+                decoding.withPermit { decode(download) }
+            }
+        }
 
-    private fun read(response: Response): ByteArray {
+    /** What [download] gives, or null when it fails, noted with [onFailure] unless offline. */
+    private suspend fun <T : Any> orFailure(
+        onFailure: suspend () -> Unit,
+        download: suspend () -> T,
+    ): T? =
+        try {
+            download()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            if (isOnline()) withContext(NonCancellable) { onFailure() }
+            null
+        }
+
+    /**
+     * Reads the body, with the cap of [maxBytes] while reading. Runs the call asynchronously so
+     * that cancelling the coroutine cancels the call, which a blocking read would not notice. The
+     * server's content type is ignored: the decoding decides what the bytes are, or
+     * [pictureNamedIn] for a document.
+     */
+    private suspend fun download(url: HttpUrl, maxBytes: Long): ByteArray =
+        client.fetch(Request(url)) { read(it, maxBytes) }
+
+    private fun read(response: Response, maxBytes: Long): ByteArray {
         if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-        if (response.body.contentLength() > MAX_LOGO_BYTES) throw TooLargeException(MAX_LOGO_BYTES)
-        return response.body.source().capped(MAX_LOGO_BYTES).readByteArray()
+        if (response.body.contentLength() > maxBytes) throw TooLargeException(maxBytes)
+        return response.body.source().capped(maxBytes).readByteArray()
     }
 
     /**
@@ -318,6 +473,24 @@ internal class FileLogoStore(
         val hash = MessageDigest.getInstance("SHA-256").digest(address.toByteArray())
         return File(folder, hash.toHexString() + ".webp")
     }
+}
+
+/** The last [size] values put in, by address. Safe to use from any thread. */
+private class LastOnes<T : Any>(private val size: Int) {
+    /** Oldest first. Guarded by itself. */
+    private val values = LinkedHashMap<String, T>()
+
+    operator fun get(address: String): T? = synchronized(values) { values[address] }
+
+    operator fun set(address: String, value: T) =
+        synchronized(values) {
+            // Removed first, so that one put in again is the newest.
+            values.remove(address)
+            values[address] = value
+            if (values.size > size) values.remove(values.keys.first())
+        }
+
+    fun clear() = synchronized(values) { values.clear() }
 }
 
 /**

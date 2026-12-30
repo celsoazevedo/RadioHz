@@ -173,22 +173,103 @@ class NetworkAvailabilityTest {
         assertNull(watch.network.value)
     }
 
+    /**
+     * Only on Wi-Fi's one meaning (docs/data.md, the Icecast directory; docs/playback.md, song
+     * artwork): whether Android counts the default network as not metered, as it starts and as it
+     * changes, also of one network, as when the user marks a Wi-Fi network as metered. Without a
+     * network it says what the last one was.
+     */
+    @Test
+    fun whetherTheNetworkIsNotMeteredFollowsTheDefaultNetwork() {
+        val watch = DefaultNetwork(context)
+        val callback = shadowOf(connectivity).networkCallbacks.single()
+        val wifi = ShadowNetwork.newInstance(1)
+        val mobile = ShadowNetwork.newInstance(2)
+        assertFalse("The default network here is metered", watch.unmetered.value)
+
+        callback.becomesDefault(wifi, internet = true, unmetered = true)
+        assertTrue(watch.unmetered.value)
+        callback.onLost(wifi)
+        assertTrue("What the last network was", watch.unmetered.value)
+
+        callback.becomesDefault(mobile, internet = true)
+        assertFalse(watch.unmetered.value)
+        callback.onLost(mobile)
+        assertFalse(watch.unmetered.value)
+
+        callback.becomesDefault(wifi, internet = true, unmetered = true)
+        callback.onCapabilitiesChanged(wifi, networkCapabilities(internet = true))
+        assertFalse("Marked as metered", watch.unmetered.value)
+
+        shadowOf(connectivity)
+            .setNetworkCapabilities(
+                connectivity.activeNetwork,
+                networkCapabilities(internet = true, unmetered = true),
+            )
+        assertTrue("From the start", DefaultNetwork(context).unmetered.value)
+    }
+
+    /**
+     * Online on a network that is not metered, in one value (docs/data.md, the Icecast directory):
+     * false without a network, whatever the last one was, so never true on the way from a Wi-Fi
+     * network lost to mobile data; false on a network without internet; and as Android says of a
+     * VPN, which has both facts of its own.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun onlineOffAMeteredNetworkIsOneValue() =
+        runTest(UnconfinedTestDispatcher()) {
+            shadowOf(connectivity).setDefaultNetworkActive(false)
+            shadowOf(connectivity).setActiveNetworkInfo(null)
+            val watch = DefaultNetwork(context)
+            val callback = shadowOf(connectivity).networkCallbacks.single()
+            val wifi = ShadowNetwork.newInstance(1)
+            val mobile = ShadowNetwork.newInstance(2)
+            val vpn = ShadowNetwork.newInstance(3)
+            val told = mutableListOf<Boolean>()
+            backgroundScope.launch { watch.onlineUnmetered.collect { told += it } }
+            assertEquals("No network at the start", listOf(false), told)
+
+            callback.becomesDefault(wifi, internet = false, unmetered = true)
+            assertEquals("No internet", listOf(false), told)
+            callback.becomesDefault(wifi, internet = true, unmetered = true)
+            callback.onLost(wifi)
+            callback.becomesDefault(mobile, internet = true)
+            assertEquals("Wi-Fi, lost, then mobile data", listOf(false, true, false), told)
+
+            told.clear()
+            callback.becomesDefault(wifi, internet = true, unmetered = true)
+            callback.onLost(mobile)
+            callback.becomesDefault(mobile, internet = true)
+            assertEquals("Wi-Fi, and mobile data straight after it", listOf(true, false), told)
+
+            told.clear()
+            callback.becomesDefault(vpn, internet = true, unmetered = true)
+            callback.onCapabilitiesChanged(vpn, networkCapabilities(internet = true))
+            assertEquals("A VPN, then metered", listOf(true, false), told)
+        }
+
     /** Android's calls for a new default [network]: onAvailable, then its capabilities. */
     private fun ConnectivityManager.NetworkCallback.becomesDefault(
         network: Network,
         internet: Boolean,
+        unmetered: Boolean = false,
     ) {
         onAvailable(network)
-        onCapabilitiesChanged(network, networkCapabilities(internet))
+        onCapabilitiesChanged(network, networkCapabilities(internet, unmetered))
     }
 }
 
 /**
  * A network's capabilities as Robolectric builds them, with internet capability if [internet]: what
  * makes the phone online. Robolectric's own default network lacks it, so a test that wants the
- * phone online gives it these.
+ * phone online gives it these. The network is metered unless [unmetered].
  */
-internal fun networkCapabilities(internet: Boolean): NetworkCapabilities =
+internal fun networkCapabilities(
+    internet: Boolean,
+    unmetered: Boolean = false,
+): NetworkCapabilities =
     ShadowNetworkCapabilities.newInstance().also {
         if (internet) shadowOf(it).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        if (unmetered) shadowOf(it).addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
     }

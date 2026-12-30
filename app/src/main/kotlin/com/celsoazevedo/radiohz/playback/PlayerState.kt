@@ -20,6 +20,14 @@ data class PlayerState(
     val status: PlayerStatus = PlayerStatus.Paused,
     /** Stations only; a saved recording shows no song line. */
     val song: SongState = SongState.NotKnownYet,
+    /**
+     * Stations only, and only while Song artwork is on and, with its Only on Wi-Fi, the phone's
+     * network is not metered: the address of the picture the station sends for the song on air, as
+     * text from the network that passed the checks on it; null when it sends none
+     * (docs/playback.md, song artwork). The logo store's image loader shows it
+     * ([com.celsoazevedo.radiohz.data.image.SongArtwork]).
+     */
+    val songArtwork: String? = null,
     /** Stations only; a saved recording shows no Record button. */
     val recording: RecordingState = RecordingState.NotKnownYet,
     /**

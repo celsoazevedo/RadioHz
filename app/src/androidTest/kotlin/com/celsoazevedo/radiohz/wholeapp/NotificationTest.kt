@@ -99,7 +99,8 @@ class NotificationTest {
                 "Tone FM",
                 title = { "Artist - Song" },
                 logo = logo,
-                // Stream artwork, which must never be fetched or shown.
+                // The song's artwork, never fetched or shown while Song artwork is off, as by
+                // default.
                 streamUrl = app.streams.url("/stream-artwork.png"),
             )
         app.streams.answer("/stream-artwork.png", WholeApp.image(Color.RED))

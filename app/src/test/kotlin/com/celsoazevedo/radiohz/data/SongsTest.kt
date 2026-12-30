@@ -179,6 +179,76 @@ class SongsTest {
         }
     }
 
+    /**
+     * An address set off after the song goes alone, and the title stays: after asterisks or bars,
+     * or in the brackets at the end. A slogan with its address still goes whole.
+     */
+    @Test
+    fun anAddressSetOffAfterTheSongLeavesTheTitle() {
+        val song = Song("Miles Davis - So What", "Miles Davis", "So What")
+        for (sent in
+            listOf(
+                "Miles Davis - So What *** www.jazzstreams.example *** Call us",
+                "Miles Davis - So What || https://jazz.example",
+                "Miles Davis - So What (harbourjazz.example)",
+                "Miles Davis - So What {+info: www.jazz.example} [harbourjazz.example]",
+                "Miles Davis - So What - Harbour Jazz (harbourjazz.example)",
+            )) {
+            assertEquals(sent, song, heard(sent))
+        }
+        for (kept in
+            listOf(
+                "Miles Davis - So What (other.example)",
+                "Miles Davis - So What *** Live",
+                "(www.jazz.example)",
+            )) {
+            assertEquals(kept, kept, heard(kept)!!.text)
+        }
+        assertEquals(
+            Song("So What", null, null),
+            heard("So What - Harbour Jazz (www.jazz.example)"),
+        )
+    }
+
+    /**
+     * The station's whole name and a colon before an artist and a title go. A name of one word may
+     * be the song's composer, and a longer name is not the station's.
+     */
+    @Test
+    fun theStationsNameAndAColonBeforeTheSongAreDropped() {
+        val song = Song("Fast Boy - Music Sounds", "Fast Boy", "Music Sounds")
+
+        assertEquals(song, songOf("VOX FM: Fast Boy - Music Sounds", "Vox FM ", ""))
+        assertEquals(song, songOf("VOX FM: VOX FM: Fast Boy - Music Sounds", "VOX FM", ""))
+        for ((name, sent) in
+            listOf(
+                "VOX FM" to "VOX FM: Music Sounds",
+                "Mozart" to "Mozart: Requiem - Karl Böhm",
+                "Frédéric Chopin Radio" to "Frédéric Chopin: Nocturne - Rubinstein",
+                "" to ": A - B",
+            )) {
+            assertEquals(sent, sent, songOf(sent, name, "")!!.text)
+        }
+    }
+
+    /** A song built again from its own text is the same song, whatever one rule brings out. */
+    @Test
+    fun aSongBuiltAgainIsTheSameSong() {
+        for (sent in
+            listOf(
+                "www.a.example - Harbour Jazz: Miles Davis - So What (www.b.example)",
+                "Harbour Jazz: www.a.example - Harbour Jazz: Miles Davis - So What",
+                "Miles Davis - So What (www.a.example) || www.b.example (www.c.example)",
+                // What may not start a text, after the colon that comes off with the name.
+                "Harbour Jazz:\u200DMiles Davis - So What",
+                "Harbour Jazz: \uFE0FMiles Davis - So What",
+            )) {
+            val song = heard(sent)
+            assertEquals(sent, "Miles Davis - So What", song!!.text)
+            assertEquals(sent, song, heard(song.text))
+        }
+    }
+
     /** The station's parts go from both ends, and so do several in a row at one end. */
     @Test
     fun theStationsPartsAtBothEndsAreDropped() {

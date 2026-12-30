@@ -110,7 +110,8 @@ class DataStoreSettingsRepositoryTest {
      * docs/settings.md: History and Recording on, Continue after a pause off, the Automatic start
      * page, history kept for 3 months, recordings kept for ever with no limit on their length; the
      * Icecast directory off, its list updated every 2 weeks, on any network; Buffer before playing
-     * Standard, 2.5 seconds, and Keep trying for 2 minutes; Cast on, not through the phone.
+     * Standard, 2.5 seconds, and Keep trying for 2 minutes; Song artwork off, and only on Wi-Fi;
+     * Cast on, not through the phone.
      */
     @Test
     fun theSwitchesStartPageAndKeepingHaveTheirDocumentedDefaults() = runTest {
@@ -131,6 +132,8 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(2_500L, settings.bufferBeforePlaying.millis)
         assertEquals(KeepTrying.TwoMinutes, settings.keepTrying)
         assertEquals(120_000L, settings.keepTrying.millis)
+        assertEquals(false, settings.songArtwork)
+        assertEquals(true, settings.songArtworkWifiOnly)
         assertEquals(true, settings.cast)
         assertEquals(false, settings.castThroughPhone)
         assertEquals(CastFormat.Automatic, settings.castFormat)
@@ -172,6 +175,8 @@ class DataStoreSettingsRepositoryTest {
                 icecastWifiOnly = false,
                 bufferBeforePlaying = BufferBeforePlaying.Longer,
                 keepTrying = KeepTrying.TenMinutes,
+                songArtwork = true,
+                songArtworkWifiOnly = false,
                 cast = false,
                 castThroughPhone = true,
                 castFormat = CastFormat.Opus,
@@ -216,6 +221,8 @@ class DataStoreSettingsRepositoryTest {
                 "icecast_wifi_only" to false,
                 "buffer_before_playing" to "longer",
                 "keep_trying" to "10_minutes",
+                "song_artwork" to true,
+                "song_artwork_wifi_only" to false,
                 "cast" to false,
                 "cast_through_phone" to true,
                 "cast_format" to "opus",

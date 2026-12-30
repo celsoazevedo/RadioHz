@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Song
+import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerState
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.RecordingState
@@ -169,9 +170,21 @@ abstract class NowPlayingStatesWalks {
                 SampleData.playingRecording.copy(status = PlayerStatus.Paused),
             "another station loaded" to
                 SampleData.playingNoSongInfo.copy(status = PlayerStatus.Paused),
+            NEXT_STATION to nextStation,
             "nothing loaded any more" to PlayerState(),
             "a station loaded again" to SampleData.playing.copy(status = PlayerStatus.Paused),
         )
+
+    /** A station with a name and a song of as many lines as the last's. */
+    private val nextStation
+        get() =
+            SampleData.playingNoSongInfo.copy(
+                item =
+                    PlayerItem.LiveStation(
+                        SampleData.quietHours.copy(id = "next", name = "Loud Hours Ambient"),
+                    ),
+                status = PlayerStatus.Paused,
+            )
 
     /** The recording's progress, with the time the sleep timer shows once it is set. */
     private val progress = SampleData.recordingProgress.copy(sleepTimerLeft = SLEEP_TIMER_SET)
@@ -205,9 +218,11 @@ abstract class NowPlayingStatesWalks {
      * place, within 500 ms, one song never readable with the song that replaces it in its room;
      * then through [loads], one item replacing another also never readable at once with it, the
      * chip on the artwork, "LIVE" or "REC", with it: a node of its own ([ARTWORK_CHIP_TAG]), it
-     * stays to the pixel through every step but the loads. Where nothing is loaded on one side, the
-     * page's colour behind the player leaves the check too few pixels where only one has ink to
-     * judge that, and the nodes alone are held.
+     * stays to the pixel through every step but the loads. One station in place of another keeps
+     * the player, its artwork fading into the next in its place: only what is under or beside the
+     * artwork is judged as an area then. Where nothing is loaded on one side, the page's colour
+     * behind the player leaves the check too few pixels where only one has ink to judge that, and
+     * the nodes alone are held.
      *
      * The song is judged as an area that a step replaces where one song replaces another, the line
      * under the station's name where the stream's details replace the listing's, and the status
@@ -234,7 +249,16 @@ abstract class NowPlayingStatesWalks {
         loads.forEach { (what, state) ->
             val both = state.item != null && graph.player.state.value.item != null
             val whole = rule.copy(replacedArea = hasTestTag(NOW_PLAYING_TAG))
-            assertStep(what, state, if (both) whole else rule)
+            val station = rule.copy(replacedArea = hasTestTag(PLAYER_STATION_TAG))
+            assertStep(
+                what,
+                state,
+                when {
+                    what == NEXT_STATION -> station
+                    both -> whole
+                    else -> rule
+                },
+            )
         }
     }
 
@@ -447,7 +471,24 @@ abstract class NowPlayingStatesWalks {
         assertStep("a song of fewer lines", paused.copy(song = nextSong), room)
     }
 
+    /**
+     * A station whose name takes more lines than the last's, and one whose takes fewer: the artwork
+     * moves with the text's room, steadily, as for a song of more lines, and nothing jumps.
+     */
+    protected fun assertAStationOfMoreLinesMovesTheArtworkSmoothly(show: () -> Unit) {
+        show()
+        val paused = SampleData.playing.copy(status = PlayerStatus.Paused)
+        assertStep("the song", paused, RULE)
+        val room = MotionRule(ROOM_MILLIS, mayMove = hasTestTag(NOW_PLAYING_TAG))
+        val long = paused.copy(item = PlayerItem.LiveStation(SampleData.longName))
+        assertStep("a station of more lines", long, room)
+        assertStep("a station of fewer lines", paused, room)
+    }
+
     protected companion object {
+        /** The load of another station in place of one, in the walk's loads. */
+        const val NEXT_STATION = "the next station loaded"
+
         /**
          * A change of state, as the walk holds each step. The playing line and the loading ring
          * move by themselves while they show, and so does the playing icon of the favourite playing
@@ -606,6 +647,32 @@ class NowPlayingStatesMotionTest : NowPlayingStatesWalks() {
     @Config(qualifiers = "w915dp-h412dp-xhdpi")
     fun inTwoColumnsASongOfMoreLinesChangesItsRoomSmoothly() =
         assertASongOfMoreLinesChangesItsRoomSmoothly()
+
+    @Test
+    fun onAPhoneAStationOfMoreLinesMovesTheArtworkSmoothly() =
+        assertAStationOfMoreLinesMovesTheArtworkSmoothly {
+            showInFrame()
+        }
+
+    @Test
+    @Config(qualifiers = "w700dp-h1000dp-xhdpi")
+    fun inTheCentredColumnAStationOfMoreLinesMovesTheArtworkSmoothly() =
+        assertAStationOfMoreLinesMovesTheArtworkSmoothly {
+            showInFrame()
+        }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-xhdpi")
+    fun inThePaneAStationOfMoreLinesMovesTheArtworkSmoothly() =
+        assertAStationOfMoreLinesMovesTheArtworkSmoothly {
+            showInFrame(pane = true)
+        }
+
+    @Test
+    fun inTheTabletopPostureAStationOfMoreLinesMovesTheArtworkSmoothly() =
+        assertAStationOfMoreLinesMovesTheArtworkSmoothly {
+            showInTheTabletopPosture()
+        }
 
     /**
      * Play after Pause connects again, and a quick stream plays within 80 ms, so that "Connecting"

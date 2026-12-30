@@ -48,11 +48,13 @@ class PlayerStateTest {
     /**
      * Until the first song information arrives, the song is not known yet, so "No song info" does
      * not show while a station connects; and the record button waits for the stream's format, which
-     * is not known yet either, so the screens show radio-browser's until then.
+     * is not known yet either, so the screens show radio-browser's until then. There is no picture
+     * of the song, so they show the station's logo.
      */
     @Test
     fun aNewStateKnowsNeitherTheSongNorWhetherItCanRecord() {
         assertEquals(SongState.NotKnownYet, PlayerState().song)
+        assertNull(PlayerState().songArtwork)
         assertEquals(RecordingState.NotKnownYet, PlayerState().recording)
         assertNull(PlayerState().streamFormat)
     }

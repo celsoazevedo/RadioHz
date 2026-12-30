@@ -52,7 +52,8 @@ class PauseEndsRecordingTest {
      */
     @Test
     fun byDefaultTheSessionsPauseEndsTheRecording() {
-        val session = SessionPlayer(rig.context, player, rig.scope, { it }) { _, _ -> "" }
+        val session =
+            SessionPlayer(rig.context, player, rig.artwork, rig.scope, { it }) { _, _ -> "" }
         startRecording()
 
         session.pause()

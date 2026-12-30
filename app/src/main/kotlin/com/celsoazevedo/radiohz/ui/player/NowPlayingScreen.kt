@@ -204,8 +204,14 @@ fun NowPlayingPaneContent(model: NowPlayingViewModel, navigator: Navigator) {
                     artwork = { Artwork(parts, Modifier) },
                     place = ArtworkPlace.UnderTheHeader,
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(bottom = Dimens.pageMargin)) {
-                        Details(parts, ControlSize.Regular, Alignment.CenterHorizontally)
+                    ForEachStation(
+                        parts,
+                        Alignment.BottomCenter,
+                        Modifier.testTag(PLAYER_STATION_TAG),
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(bottom = Dimens.pageMargin)) {
+                            Details(it, ControlSize.Regular, Alignment.CenterHorizontally)
+                        }
                     }
                 }
             }
@@ -344,14 +350,16 @@ private fun ColumnPlayer(parts: PlayerParts, navigator: Navigator, wide: Boolean
         artwork = { Artwork(parts, Modifier) },
         place = if (wide) ArtworkPlace.WithTheRest else ArtworkPlace.InTheSpace,
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier =
-                Modifier.widthIn(max = if (wide) 440.dp else Dp.Infinity)
-                    .fillMaxWidth()
-                    .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
-        ) {
-            Details(parts, ControlSize.Regular, Alignment.CenterHorizontally)
+        ForEachStation(parts, Alignment.BottomCenter, Modifier.testTag(PLAYER_STATION_TAG)) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier =
+                    Modifier.widthIn(max = if (wide) 440.dp else Dp.Infinity)
+                        .fillMaxWidth()
+                        .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+            ) {
+                Details(it, ControlSize.Regular, Alignment.CenterHorizontally)
+            }
         }
     }
 }
@@ -377,8 +385,14 @@ private fun TwoColumnPlayer(parts: PlayerParts, navigator: Navigator, modifier: 
                     TopBar(parts.state, parts.menuOpen, navigator, parts.castSheet, height = 48.dp)
                 },
             ) {
-                Column(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 16.dp)) {
-                    Details(parts, ControlSize.Small, Alignment.Start)
+                ForEachStation(
+                    parts,
+                    Alignment.BottomCenter,
+                    Modifier.testTag(PLAYER_STATION_TAG),
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 16.dp)) {
+                        Details(it, ControlSize.Small, Alignment.Start)
+                    }
                 }
             }
         }
@@ -537,27 +551,40 @@ private fun TabletopPlayer(parts: PlayerParts, navigator: Navigator, modifier: M
             ) {
                 Artwork(parts, Modifier.size(if (wide) 236.dp else 120.dp))
                 Spacer(Modifier.width(if (wide) 36.dp else 16.dp))
-                Column(Modifier.weight(1f)) { StationAndSong(parts) }
+                ForEachStation(
+                    parts,
+                    Alignment.CenterStart,
+                    Modifier.weight(1f).testTag(PLAYER_STATION_TAG),
+                ) {
+                    Column { StationAndSong(it) }
+                }
             }
         }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            // Play or Pause sits in the middle of the half and the rest under it, so the link,
-            // which takes more lines for a longer station name, does not move the controls.
-            val above =
-                ((maxHeight - ControlSize.Large.buttons.playHeight) / 2).coerceAtLeast(16.dp)
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier =
-                    Modifier.fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 16.dp, top = above, end = 16.dp, bottom = 16.dp),
-            ) {
-                PlacedControls(parts, ControlSize.Large, Alignment.CenterHorizontally)
-                val openTracks = parts.onOpenTracks
-                if (parts.liveStation != null && openTracks != null) {
-                    Spacer(Modifier.height(8.dp))
-                    SongsPlayedLink(parts.station.name, openTracks)
-                }
+        ForEachStation(parts, Alignment.TopCenter, Modifier.weight(1f).fillMaxWidth()) {
+            TabletopControls(it)
+        }
+    }
+}
+
+/** The lower half of the tabletop posture: the controls and what is under them. */
+@Composable
+private fun TabletopControls(parts: PlayerParts) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Play or Pause sits in the middle of the half and the rest under it, so the link,
+        // which takes more lines for a longer station name, does not move the controls.
+        val above = ((maxHeight - ControlSize.Large.buttons.playHeight) / 2).coerceAtLeast(16.dp)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier =
+                Modifier.fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 16.dp, top = above, end = 16.dp, bottom = 16.dp),
+        ) {
+            PlacedControls(parts, ControlSize.Large, Alignment.CenterHorizontally)
+            val openTracks = parts.onOpenTracks
+            if (parts.liveStation != null && openTracks != null) {
+                Spacer(Modifier.height(8.dp))
+                SongsPlayedLink(parts.station.name, openTracks)
             }
         }
     }
@@ -578,11 +605,13 @@ private fun Details(
 }
 
 /**
- * [content] for [state], the whole player for what is loaded, faded through in place when another
- * station or recording is loaded, as one played from the page beside the pane, or when nothing is
- * any more: everything in it changes then, so it goes as a whole and what replaces it comes as a
- * whole, each laid out in its own place, and nothing moves. A change of what the same item shows is
- * left to the parts themselves.
+ * [content] for [state], the whole player for what is loaded, faded through in place when a saved
+ * recording is loaded in place of a station, or another recording, or the reverse, or when nothing
+ * is any more: everything in it changes then, so it goes as a whole and what replaces it comes as a
+ * whole, each laid out in its own place, and nothing moves. One station in place of another, as one
+ * played from the page beside the pane, keeps the player: its artwork fades into the next, and the
+ * rest is replaced by [ForEachStation]. A change of what the same item shows is left to the parts
+ * themselves.
  */
 @Composable
 private fun ForWhatIsLoaded(
@@ -593,7 +622,33 @@ private fun ForWhatIsLoaded(
     FadeThroughContent(
         state,
         modifier,
-        contentKey = { it.item?.identity },
+        contentKey = {
+            val item = it.item
+            if (item is PlayerItem.LiveStation) PlayerItem.LiveStation::class else item?.identity
+        },
+        content = content,
+    )
+}
+
+/**
+ * [content] for the station of [parts], under or beside the artwork, faded through as a whole when
+ * another station is loaded, so that one station's name never shows with another's song. Each is
+ * placed by [alignment], and a next one of another height changes the room steadily from there
+ * ([Modifier.settlesHeight]), so that the artwork moves with it, as it does for a song of more
+ * lines, and never jumps.
+ */
+@Composable
+private fun ForEachStation(
+    parts: PlayerParts,
+    alignment: Alignment,
+    modifier: Modifier = Modifier,
+    content: @Composable (PlayerParts) -> Unit,
+) {
+    FadeThroughContent(
+        parts,
+        modifier.settlesHeight(parts.item.identity, alignment),
+        contentKey = { it.item.identity },
+        alignment = alignment,
         content = content,
     )
 }

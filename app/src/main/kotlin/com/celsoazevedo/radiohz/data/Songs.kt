@@ -9,22 +9,86 @@ import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
 /**
  * Song information as the app keeps it (docs/data.md, history), from the stream or a backup, for
  * the station named [stationName] whose website is [stationHomepage] (either may be empty): cleaned
- * and capped as untrusted text; then the parts at its start and end that are the station's own
- * ([withoutStationParts]) are dropped; then what is left is split at its first " - " into artist
- * and title when both parts are left. Null when no text is left. The player, history and the backup
- * import all build songs here, so a song built again from its own text, for the same station, is
- * the same song.
+ * and capped as untrusted text; then what is the station's own at its start and end is dropped
+ * ([songAlone]); then what is left is split at its first " - " into artist and title when both
+ * parts are left. Null when no text is left. The player, history and the backup import all build
+ * songs here, so a song built again from its own text, for the same station, is the same song.
  */
 fun songOf(raw: String?, stationName: String, stationHomepage: String): Song? {
     val sent = cleanText(raw, TextCap.Song)
     if (sent.isEmpty()) return null
-    val text = withoutStationParts(sent, StationMarks(stationName, stationHomepage))
+    val text = songAlone(sent, StationMarks(stationName, stationHomepage))
     val split = text.indexOf(SEPARATOR)
     val artist = if (split < 0) "" else text.substring(0, split).trim()
     val title = if (split < 0) "" else text.substring(split + SEPARATOR.length).trim()
     return if (artist.isEmpty() || title.isEmpty()) Song(text, null, null)
     else Song(text, artist, title)
 }
+
+/**
+ * [text] without the station's name and a colon before it ([withoutStationPrefix]), an address set
+ * off after it ([withoutAddressAtEnd]) and the parts that are the station's own
+ * ([withoutStationParts]), again until none is left, since dropping one may bring out another: so
+ * the song built again from its own text is the same. Each round shortens the text, which is
+ * capped.
+ */
+private tailrec fun songAlone(text: String, station: StationMarks): String {
+    val song =
+        withoutStationParts(
+            withoutAddressAtEnd(withoutStationPrefix(text, station), station),
+            station,
+        )
+    return if (song == text) text else songAlone(song, station)
+}
+
+/**
+ * [text] without [StationMarks.name] and a colon before it, as in "VOX FM: Artist - Title", when an
+ * artist and a title follow. Only the whole name, of two words or more: on a station named after a
+ * composer, "Mozart: Requiem - Karl Böhm" is the song.
+ */
+private fun withoutStationPrefix(text: String, station: StationMarks): String {
+    if (!station.hasLongName || !text.startsWith(station.name + ":", ignoreCase = true)) return text
+    val song = cleanText(text.substring(station.name.length + 1), TextCap.Song)
+    return if (SEPARATOR in song) song else text
+}
+
+/**
+ * [text] without the web addresses set off after the song: each one that starts right after three
+ * asterisks or two bars between spaces, with all that follows it, or in the brackets that end the
+ * text. Without this an address would take the title with it ([withoutStationParts]): "Artist -
+ * Title *** www.x.example" is a song. [text] is kept when nothing would be left before the address,
+ * or a last part that names the station.
+ */
+private tailrec fun withoutAddressAtEnd(text: String, station: StationMarks): String {
+    val mark =
+        ADDRESS_MARK.findAll(text).firstOrNull { mark ->
+            station.holdsAddress(text.substring(mark.range.last + 1).substringBefore(' '))
+        }
+    val bracket = openingBracket(text)
+    val end =
+        when {
+            mark != null -> mark.range.first
+            bracket >= 0 && station.holdsAddress(text.substring(bracket)) -> bracket
+            else -> return text
+        }
+    val song = cleanText(text.substring(0, end), TextCap.Song)
+    // A slogan with an address, "Harbour Jazz (www.x.example)", goes whole as a part.
+    val isSlogan = station.isNamedIn(song.substringAfterLast(SEPARATOR))
+    return if (song.isEmpty() || isSlogan) text else withoutAddressAtEnd(song, station)
+}
+
+/** What some stations write before their web address, after the song. */
+private val ADDRESS_MARK = Regex(""" (?:\*\*\*|\|\|) """)
+
+/** Where the brackets that end [text] open, or -1: none do, or they hold others. */
+private fun openingBracket(text: String): Int {
+    val opening = BRACKETS[text.lastOrNull()] ?: return -1
+    val at = text.lastIndexOf(opening)
+    return if (at >= 0 && text.indexOf(text.last(), at) == text.lastIndex) at else -1
+}
+
+/** The brackets that may hold an address, by the one that closes them. */
+private val BRACKETS = mapOf(')' to '(', ']' to '[', '}' to '{')
 
 /**
  * [text] without its first parts, then its last parts, while each is the station's own: the parts
@@ -66,7 +130,12 @@ private fun List<String>.keptBetween(drops: (String) -> Boolean): IntRange {
  * in doubt a part is kept, since a song shown with a slogan beside it is better than a song lost.
  */
 private class StationMarks(name: String, homepage: String) {
-    private val name = words(name)
+    /** The name as the text is compared with it: cleaned as the text is. */
+    val name = cleanText(name, TextCap.StationName)
+    private val nameWords = words(name)
+
+    /** Whether the name has more than one word, so is less often a name of the song's own. */
+    val hasLongName = nameWords.size > 1
 
     /**
      * Whether the name is sure enough to tell a part by: it has at least two words of
@@ -76,7 +145,7 @@ private class StationMarks(name: String, homepage: String) {
      * count, while "Radio Paradise" and "Heart London" do.
      */
     private val nameIsSure =
-        this.name.count { word ->
+        nameWords.count { word ->
             word.codePoints().filter(Character::isLetterOrDigit).count() >= SURE_WORD_LENGTH
         } >= 2
 
@@ -84,11 +153,16 @@ private class StationMarks(name: String, homepage: String) {
     private val host = webAddressOrNull(homepage)?.host?.removePrefix("www.")?.takeIf { '.' in it }
 
     /**
-     * Whether [part] is the station's own: it holds the station's whole name, word by word without
-     * case, spacing or punctuation ("RADIO-PARADISE.", "RadioParadise"), never within a longer
-     * word; or it holds a web address ([holdsAddress]).
+     * Whether [part] is the station's own: it names the station ([isNamedIn]), or holds a web
+     * address ([holdsAddress]).
      */
-    fun owns(part: String): Boolean = (nameIsSure && holdsName(words(part))) || holdsAddress(part)
+    fun owns(part: String): Boolean = isNamedIn(part) || holdsAddress(part)
+
+    /**
+     * Whether [part] holds the station's whole name, if it is sure, word by word without case,
+     * spacing or punctuation ("RADIO-PARADISE.", "RadioParadise"), never within a longer word.
+     */
+    fun isNamedIn(part: String): Boolean = nameIsSure && holdsName(words(part))
 
     /**
      * Whether [part] holds a web address that starts with `http://`, `https://` or `www.`, or the
@@ -102,7 +176,7 @@ private class StationMarks(name: String, homepage: String) {
 
     /** Whether some run of whole [words] reads, joined, as the name's words joined. */
     private fun holdsName(words: List<String>): Boolean {
-        val wanted = name.joinToString("")
+        val wanted = nameWords.joinToString("")
         for (start in words.indices) {
             val joined = StringBuilder()
             for (word in words.subList(start, words.size)) {
