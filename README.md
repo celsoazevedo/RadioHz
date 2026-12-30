@@ -2,7 +2,7 @@
   <img src="https://www.celsoazevedo.com/files/badges/radiohz-icon.svg" width="128" height="128" alt="RadioHz icon">
   <h1>RadioHz</h1>
   <p>An Android app for listening to internet radio stations, using the <a href="https://www.radio-browser.info/">radio-browser.info</a> directory. Built using AI.</p>
-  <p><a href="https://github.com/celsoazevedo/RadioHz/releases/latest"><img src="https://www.celsoazevedo.com/files/badges/button-github.svg" height="50" alt="Get RadioHz on GitHub"></a> <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/celsoazevedo/RadioHz"><img src="https://www.celsoazevedo.com/files/badges/button-obtainium.svg" height="50" alt="Get RadioHz on Obtainium"></a> <a href="https://www.celsoazevedo.com/radiohz/play-test/"><img src="https://www.celsoazevedo.com/files/badges/button-google-play.svg" height="50" alt="Get RadioHz on Google Play"></a></p>
+  <p><a href="https://github.com/celsoazevedo/RadioHz/releases/latest"><img src="https://www.celsoazevedo.com/files/badges/button-github.svg" height="50" alt="Get RadioHz on GitHub"></a> <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/celsoazevedo/RadioHz"><img src="https://www.celsoazevedo.com/files/badges/button-obtainium.svg" height="50" alt="Get RadioHz on Obtainium"></a> <a href="https://www.celsoazevedo.com/apps/radiohz/play-test/"><img src="https://www.celsoazevedo.com/files/badges/button-google-play.svg" height="50" alt="Get RadioHz on Google Play"></a></p>
 </div>
 
 ## Another radio app?
@@ -22,7 +22,7 @@ Main points:
 - **Local first**: stations and lists are kept on the device, so they still play if a station leaves the directory, or if Radio Browser or the Icecast directory is offline.
 - **Export and import** of your data.
 
-History and recording can be disabled in the app settings if you don't want them.
+History, recording, alarms and casting can be disabled in the app settings if you don't want them.
 
 [PRIVACY.md](PRIVACY.md) lists what leaves the device and what is stored on it.
 
