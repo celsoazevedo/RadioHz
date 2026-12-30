@@ -44,7 +44,6 @@ import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.playback.SongState
 import com.celsoazevedo.radiohz.playback.station
 import com.celsoazevedo.radiohz.ui.format.formatClock
-import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
 import com.celsoazevedo.radiohz.ui.format.songLine
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
@@ -83,11 +82,11 @@ fun RadioPlayer.playOrPause() {
  * null; and Play or Pause. A saved recording shows "Saved recording" and its date instead of a
  * song. The name and the second line take one line each, ending in an ellipsis when longer; screen
  * readers get them in full. While the station plays on another device, the second line is that
- * device's name, [castingTo], with the icon of casting. Tapping it calls [onClick], which opens Now
- * playing; it reads as one item, and its button is labelled with the action it performs. It is
- * attached to what lies below it, the bottom bar or the window's edge, so only its top corners are
- * rounded; beside a rail its logo starts in line with the page's cards over it; its colour reaches
- * under [windowInsets], which its content keeps clear of, and a tap there does not open the player.
+ * device's name, [castingTo], with its icon. Tapping it calls [onClick], which opens Now playing;
+ * it reads as one item, and its button is labelled with the action it performs. It is attached to
+ * what lies below it, the bottom bar or the window's edge, so only its top corners are rounded;
+ * beside a rail its logo starts in line with the page's cards over it; its colour reaches under
+ * [windowInsets], which its content keeps clear of, and a tap there does not open the player.
  */
 @Composable
 fun MiniPlayer(
@@ -99,7 +98,7 @@ fun MiniPlayer(
     onPlayPause: () -> Unit,
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = WindowInsets(0),
-    castingTo: String? = null,
+    castingTo: CastingTo? = null,
 ) {
     val resources = LocalResources.current
     val times = rememberTimeFormats()
@@ -111,7 +110,7 @@ fun MiniPlayer(
                     times.dayAndTime(item.recording.startedAt),
                 )
             is PlayerItem.LiveStation ->
-                if (castingTo != null) castingTo
+                if (castingTo != null) castingTo.name
                 else
                     when (song) {
                         SongState.NotKnownYet -> null
@@ -154,7 +153,7 @@ fun MiniPlayer(
                 Shown(
                     item,
                     subtitle,
-                    casting = castingTo != null && item is PlayerItem.LiveStation,
+                    castingTo = castingTo.takeIf { item is PlayerItem.LiveStation },
                 ),
                 Modifier.weight(1f),
                 contentKey = { it.item.identity },
@@ -176,8 +175,13 @@ fun MiniPlayer(
                         // The second line keeps its room until the song is known, so that the mini
                         // player keeps its height, and a new song replaces the last in place.
                         LineInRoom(MaterialTheme.typography.bodyMedium) {
-                            FadeThroughContent(shown.subtitle to shown.casting) { (line, casting) ->
-                                if (line != null) SecondLine(line, casting)
+                            // The line fades through as its text changes, or casting starts or
+                            // ends; a change of the way it is cast changes the icon alone.
+                            FadeThroughContent(
+                                shown.subtitle to shown.castingTo,
+                                contentKey = { (line, castingTo) -> line to (castingTo != null) },
+                            ) { (line, castingTo) ->
+                                if (line != null) SecondLine(line, castingTo)
                             }
                         }
                     }
@@ -217,10 +221,10 @@ val PlayerItem.identity: Any
         }
 
 /**
- * What the mini player shows of [item]: its name and logo, and the [subtitle] under them, which
- * while [casting] is the device's name.
+ * What the mini player shows of [item]: its name and logo, and the [subtitle] under them, which is
+ * the device's name while it is cast, [castingTo].
  */
-private data class Shown(val item: PlayerItem, val subtitle: String?, val casting: Boolean)
+private data class Shown(val item: PlayerItem, val subtitle: String?, val castingTo: CastingTo?)
 
 /**
  * [line] in the room of a line of [style], a space laid out in it and never drawn nor read, centred
@@ -248,11 +252,10 @@ private fun LineInRoom(style: TextStyle, line: @Composable () -> Unit) {
 
 /**
  * The mini player's second line, on one line: the song, or a saved recording's date; or while
- * [casting], the device's name after the icon of casting, which screen readers hear as "Casting to"
- * it.
+ * casting, the device's name after the icon of [castingTo], which screen readers hear as its label.
  */
 @Composable
-private fun SecondLine(text: String, casting: Boolean) {
+private fun SecondLine(text: String, castingTo: CastingTo?) {
     val line: @Composable (Modifier) -> Unit = {
         Text(
             text = text,
@@ -263,14 +266,12 @@ private fun SecondLine(text: String, casting: Boolean) {
             modifier = it,
         )
     }
-    if (!casting) return line(Modifier)
-    val label = stringResource(R.string.cast_button_on, isolated(text))
+    if (castingTo == null) return line(Modifier)
+    val label = castingTo.label
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            painterResource(R.drawable.ic_cast_connected),
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-        )
+        CrossfadeContent(castingTo.icon) {
+            Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(16.dp))
+        }
         Spacer(Modifier.width(6.dp))
         line(Modifier.clearAndSetSemantics { contentDescription = label })
     }

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -873,7 +874,7 @@ class NowPlayingScreenTest {
         show(features = Features(cast = false))
 
         text("Television").assertDoesNotExist()
-        label("Casting to Television").assertDoesNotExist()
+        compose.onNode(hasContentDescription("Casting to", substring = true)).assertDoesNotExist()
         text("Harbour Jazz").assertIsDisplayed()
     }
 

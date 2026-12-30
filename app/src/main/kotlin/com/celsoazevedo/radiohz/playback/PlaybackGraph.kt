@@ -11,6 +11,7 @@ import androidx.media3.session.MediaSessionService
 import com.celsoazevedo.radiohz.data.DataGraph
 import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.StorageFailures
+import com.celsoazevedo.radiohz.data.isUnmetered
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.readAgainAfterStorageFailures
 import com.celsoazevedo.radiohz.playback.cast.CombinedCastOutput
@@ -202,6 +203,7 @@ internal constructor(
                 relay = relay,
                 castDetails = castDetails,
                 castPicture = { artwork.jpeg(it) },
+                unmetered = { isUnmetered(context) },
                 castThroughPhone =
                     data.settings.settings
                         .map { it.castThroughPhone }

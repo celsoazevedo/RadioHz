@@ -812,6 +812,9 @@ class RadioHzAppTest {
                 PlayerMessage.CastingLost to "The connection to the device you cast to was lost",
                 PlayerMessage.CastingPlaysHere to
                     "The device you cast to could not reach this device. Playing here instead.",
+                PlayerMessage.CastingThroughPhone to "Playing through this device",
+                PlayerMessage.CastingThroughPhoneMetered to
+                    "Playing through this device. This may use mobile data.",
                 PlayerMessage.SettingsReset to "Your settings could not be read and were reset.",
             )
         assertEquals(PlayerMessage.entries.toSet(), texts.keys)

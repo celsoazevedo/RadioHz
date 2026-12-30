@@ -103,13 +103,19 @@ private class DefaultNetworkCallback(
 internal fun isUnmetered(capabilities: NetworkCapabilities?): Boolean =
     capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
 
+/** Whether the phone's default network is not metered now, by [isUnmetered] of its capabilities. */
+internal fun isUnmetered(context: Context): Boolean {
+    val connectivity = context.getSystemService(ConnectivityManager::class.java)
+    return isUnmetered(connectivity.getNetworkCapabilities(connectivity.activeNetwork))
+}
+
 /**
  * Whether the phone's default network is not metered ([isUnmetered]), at once and each time that
  * changes, while collected: it watches Android's default network only then.
  */
 internal fun unmeteredNetwork(context: Context): Flow<Boolean> = callbackFlow {
     val connectivity = context.getSystemService(ConnectivityManager::class.java)
-    trySend(isUnmetered(connectivity.getNetworkCapabilities(connectivity.activeNetwork)))
+    trySend(isUnmetered(context))
     val callback = DefaultNetworkCallback { _, capabilities -> trySend(isUnmetered(capabilities)) }
     connectivity.registerDefaultNetworkCallback(callback)
     awaitClose { connectivity.unregisterNetworkCallback(callback) }

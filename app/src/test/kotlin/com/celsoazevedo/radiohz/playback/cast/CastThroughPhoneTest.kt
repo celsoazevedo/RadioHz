@@ -25,6 +25,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.update
+import mockwebserver3.MockResponse
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -624,7 +625,7 @@ class CastThroughPhoneTest {
         assertEquals(0f, rig.exo.volume)
     }
 
-    /** Turning it on for a station the device could not play tries it that way. */
+    /** Turning it on for a station the device could not play, either way, tries it again. */
     @Test
     fun turnedOnAfterAnErrorItPlaysTheStation() {
         rig.settings.settings.update { it.copy(castThroughPhone = false) }
@@ -632,8 +633,31 @@ class CastThroughPhoneTest {
         player.playStation(station.id)
         rig.runUntil { cast.media != null }
         cast.playback(CastPlayback.Failed)
+        rig.runUntil { cast.media?.url == "http://relay.example/1" }
         rig.passTime(GIVE_UP_AFTER_MS)
         rig.runUntilStatus(PlayerStatus.Error)
+        val loads = loads()
+        rig.settings.settings.update { it.copy(castThroughPhone = true) }
+        rig.runUntil { loads() == loads + 1 }
+        assertEquals("http://relay.example/2", cast.media?.url)
+        cast.playback(CastPlayback.Playing)
+        rig.runUntilStatus(PlayerStatus.Playing)
+    }
+
+    /** A station that gave no stream was never the device's: turning it on tries it that way. */
+    @Test
+    fun turnedOnWhereNoStreamWasFoundItPlaysTheStation() {
+        rig.settings.settings.update { it.copy(castThroughPhone = false) }
+        rig.server.answer("/list.m3u") { MockResponse.Builder().code(404).build() }
+        choose()
+        player.playStation(rig.station("/list.m3u").id)
+        rig.runUntilStatus(PlayerStatus.Connecting)
+        rig.passTime(GIVE_UP_AFTER_MS)
+        rig.runUntilStatus(PlayerStatus.Error)
+        assertEquals("Never given to the device", 0, loads())
+        rig.server.answer("/list.m3u") {
+            MockResponse.Builder().body(rig.server.url("/live")).build()
+        }
         rig.settings.settings.update { it.copy(castThroughPhone = true) }
         rig.runUntil { cast.media?.url == "http://relay.example/1" }
     }

@@ -9,9 +9,11 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.StationEdit
+import com.celsoazevedo.radiohz.playback.CastSent
 import com.celsoazevedo.radiohz.playback.PlayerProgress
 import com.celsoazevedo.radiohz.playback.PlayerState
 import com.celsoazevedo.radiohz.playback.PlayerStatus
+import com.celsoazevedo.radiohz.playback.cast.FakeCastOutput
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.assertNoTextCutOff
@@ -75,6 +77,16 @@ class NowPlayingScreenshotTest {
     @Test fun error() = capture("error", SampleData.playing.copy(status = PlayerStatus.Error))
 
     @Test fun recording() = capture("recording", SampleData.recording, SampleData.recordingProgress)
+
+    /** On another device through this one: the Cast button and the chip with the device's name. */
+    @Test
+    fun castingThroughThisDevice() {
+        graph.player.cast.choose(FakeCastOutput.TELEVISION)
+        capture(
+            "casting_through_this_device",
+            SampleData.playing.copy(castSent = CastSent.Uncompressed),
+        )
+    }
 
     @Test fun savedRecording() = capture("saved_recording", SampleData.playingRecording, played)
 

@@ -43,6 +43,8 @@ class PlayerMessagesTest {
                 "casting_failed",
                 "casting_lost",
                 "casting_plays_here",
+                "casting_through_phone",
+                "casting_through_phone_metered",
             ),
             settings.pendingMessages.value,
         )

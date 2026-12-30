@@ -117,7 +117,7 @@ fun NowPlayingScreen(
             val item = shown.item
             if (item == null) {
                 Column(insets) {
-                    TopBar(null, menuOpen, navigator, castSheet)
+                    TopBar(shown, menuOpen, navigator, castSheet)
                     NothingPlaying(Modifier.fillMaxSize())
                 }
             } else {
@@ -176,7 +176,7 @@ fun NowPlayingPaneContent(model: NowPlayingViewModel, navigator: Navigator) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
-            CastButton(castSheet)
+            CastButton(castSheet, current)
             PlayerMenu(current.item, menuOpen, navigator)
         }
         ForWhatIsLoaded(current, Modifier.fillMaxSize()) { shown ->
@@ -279,12 +279,12 @@ private fun NothingPlaying(modifier: Modifier) {
 
 /**
  * The top bar of the page, at least [height] tall: the close button, which goes back with
- * [navigator], the Cast button, which opens [castSheet], and the player's menu for [item], open
- * while [menuOpen] is true.
+ * [navigator], the Cast button, which opens [castSheet], and the player's menu for what is loaded
+ * in [state], open while [menuOpen] is true.
  */
 @Composable
 private fun TopBar(
-    item: PlayerItem?,
+    state: NowPlayingState,
     menuOpen: MutableState<Boolean>,
     navigator: Navigator,
     castSheet: CastSheetState,
@@ -301,8 +301,8 @@ private fun TopBar(
             )
         }
         Spacer(Modifier.weight(1f))
-        CastButton(castSheet)
-        PlayerMenu(item, menuOpen, navigator)
+        CastButton(castSheet, state)
+        PlayerMenu(state.item, menuOpen, navigator)
     }
 }
 
@@ -337,7 +337,7 @@ private fun ColumnPlayer(parts: PlayerParts, navigator: Navigator, wide: Boolean
                 Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
             ) {
                 CompositionLocalProvider(LocalContentColor provides colours.onPrimaryContainer) {
-                    TopBar(parts.item, parts.menuOpen, navigator, parts.castSheet)
+                    TopBar(parts.state, parts.menuOpen, navigator, parts.castSheet)
                 }
             }
         },
@@ -374,7 +374,7 @@ private fun TwoColumnPlayer(parts: PlayerParts, navigator: Navigator, modifier: 
                 Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                 // As low as its buttons, to leave the short window's height to the rest.
                 top = {
-                    TopBar(parts.item, parts.menuOpen, navigator, parts.castSheet, height = 48.dp)
+                    TopBar(parts.state, parts.menuOpen, navigator, parts.castSheet, height = 48.dp)
                 },
             ) {
                 Column(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 16.dp)) {
@@ -525,7 +525,7 @@ private fun TabletopPlayer(parts: PlayerParts, navigator: Navigator, modifier: M
     val wide = LocalWindowLayout.current.width != WidthClass.Compact
     Column(modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            TopBar(parts.item, parts.menuOpen, navigator, parts.castSheet)
+            TopBar(parts.state, parts.menuOpen, navigator, parts.castSheet)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier =

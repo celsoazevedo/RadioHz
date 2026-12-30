@@ -94,6 +94,7 @@ import com.celsoazevedo.radiohz.data.db.Rescued
 import com.celsoazevedo.radiohz.data.model.RecordingLimit
 import com.celsoazevedo.radiohz.data.model.StartPage
 import com.celsoazevedo.radiohz.playback.AlarmControls
+import com.celsoazevedo.radiohz.playback.CastSent
 import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.PlayerState
@@ -129,6 +130,7 @@ import com.celsoazevedo.radiohz.ui.components.RecordedSoFar
 import com.celsoazevedo.radiohz.ui.components.SnackbarRoom
 import com.celsoazevedo.radiohz.ui.components.TransferLine
 import com.celsoazevedo.radiohz.ui.components.WindowLayout
+import com.celsoazevedo.radiohz.ui.components.castingTo
 import com.celsoazevedo.radiohz.ui.components.playOrPause
 import com.celsoazevedo.radiohz.ui.components.readOrNull
 import com.celsoazevedo.radiohz.ui.components.recordedSoFar
@@ -985,10 +987,10 @@ private fun MiniPlayerHost(
             null
         }
     val casting = player.cast.state
-    // The name as it is now, read once, so that the mini player does not show it a frame late.
-    val castingNow = remember(casting) { casting.value.device?.name }
-    val castingTo by
-        remember(casting) { casting.map { it.device?.name }.distinctUntilChanged() }
+    // The device as it is now, read once, so that the mini player does not show it a frame late.
+    val castingNow = remember(casting) { casting.value.device }
+    val device by
+        remember(casting) { casting.map { it.device }.distinctUntilChanged() }
             .collectAsStateWithLifecycle(castingNow)
     MiniPlayer(
         item = item,
@@ -999,7 +1001,7 @@ private fun MiniPlayerHost(
         onPlayPause = player::playOrPause,
         modifier = modifier,
         windowInsets = windowInsets,
-        castingTo = castingTo,
+        castingTo = castingTo(device, item, current.castSent),
     )
 }
 
@@ -1009,10 +1011,17 @@ private data class MiniPlayerState(
     val status: PlayerStatus,
     val song: SongState,
     val recording: Boolean,
+    val castSent: CastSent?,
 ) {
     constructor(
         state: PlayerState,
-    ) : this(state.item, state.status, state.song, state.recording == RecordingState.InProgress)
+    ) : this(
+        state.item,
+        state.status,
+        state.song,
+        state.recording == RecordingState.InProgress,
+        state.castSent,
+    )
 }
 
 /**
@@ -1128,6 +1137,8 @@ private val PlayerMessage.text: Int
             PlayerMessage.CastingFailed -> R.string.cast_could_not_connect
             PlayerMessage.CastingLost -> R.string.cast_connection_lost
             PlayerMessage.CastingPlaysHere -> R.string.cast_plays_here
+            PlayerMessage.CastingThroughPhone -> R.string.cast_through_phone_now
+            PlayerMessage.CastingThroughPhoneMetered -> R.string.cast_through_phone_now_metered
         }
 
 /** Whether a player message says that a station's recordings are converted. */

@@ -59,4 +59,6 @@ internal val PlayerMessage.key: String
             PlayerMessage.CastingFailed -> "casting_failed"
             PlayerMessage.CastingLost -> "casting_lost"
             PlayerMessage.CastingPlaysHere -> "casting_plays_here"
+            PlayerMessage.CastingThroughPhone -> "casting_through_phone"
+            PlayerMessage.CastingThroughPhoneMetered -> "casting_through_phone_metered"
         }

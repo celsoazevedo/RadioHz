@@ -98,9 +98,19 @@ import org.robolectric.util.ReflectionHelpers
 class CastSheetTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private val graph = TestAppGraph().apply { player.state.value = SampleData.playing }
+    /** The station playing as the device chosen, if any, fetches it itself. */
+    private val playing = SampleData.playing.copy(castSent = CastSent.FromStation)
+
+    private val graph = TestAppGraph().apply { player.state.value = playing }
 
     private val cast = graph.player.cast
+
+    /** The error of a station that the device cast to fetched itself. */
+    private val couldNotPlay =
+        SampleData.playing.copy(
+            status = PlayerStatus.Error,
+            castSent = CastSent.FromStation,
+        )
 
     private val sdk = Build.VERSION.SDK_INT
 
@@ -328,7 +338,7 @@ class CastSheetTest {
     @Test
     fun theCardSaysWhereTheStationPlays() {
         fun says(line: String, status: PlayerStatus = PlayerStatus.Playing) {
-            graph.player.state.value = SampleData.playing.copy(status = status)
+            graph.player.state.value = playing.copy(status = status)
             text(line).assertIsDisplayed()
         }
         open()
@@ -354,7 +364,7 @@ class CastSheetTest {
         cast.choose(TELEVISION)
         graph.player.state.value = SampleData.playingRecording
         show()
-        compose.onNodeWithContentDescription("Casting to Television").performClick()
+        castingTo(TELEVISION_THROUGH_HERE).onFirst().performClick()
         compose.waitForIdle()
 
         text("Playing on Television").assertIsDisplayed()
@@ -365,7 +375,7 @@ class CastSheetTest {
     /** Each change is announced, from a region that is there before what it says changes. */
     @Test
     fun eachChangeOfTheConnectionIsAnnounced() {
-        graph.player.state.value = SampleData.playing.copy(song = SongState.NotKnownYet)
+        graph.player.state.value = playing.copy(song = SongState.NotKnownYet)
         screenReaderOn()
         open()
 
@@ -390,6 +400,7 @@ class CastSheetTest {
     @Test
     fun theChipComesWithoutTheSongBeingReadAgain() {
         graph.settings.settings.value = graph.settings.settings.value.copy(castThroughPhone = true)
+        graph.player.state.value = SampleData.playing
         screenReaderOn()
         show()
 
@@ -397,7 +408,7 @@ class CastSheetTest {
             emptyList<String>(),
             compose.announcedWhile { cast.choose(TELEVISION) }.flatten(),
         )
-        castingTo("Television").assertCountEquals(2)
+        castingTo(TELEVISION_THROUGH_HERE).assertCountEquals(2)
     }
 
     /** Pause and Play act on the station wherever it plays. */
@@ -405,7 +416,7 @@ class CastSheetTest {
     fun theCardPausesAndPlays() {
         openCasting()
         row("Pause").performClick()
-        graph.player.state.value = SampleData.playing.copy(status = PlayerStatus.Paused)
+        graph.player.state.value = playing.copy(status = PlayerStatus.Paused)
         row("Play").performClick()
 
         assertEquals(listOf(Command.Pause, Command.Play), graph.player.commands)
@@ -527,17 +538,22 @@ class CastSheetTest {
         assertFalse(graph.settings.settings.value.castThroughPhone)
     }
 
-    /** What casting leaves out: less while the station plays through this device. */
+    /**
+     * What casting leaves out: less while the station goes through this device, as it does for a
+     * recording whatever the setting says.
+     */
     @Test
     fun theLimitsAreThoseOfTheWayTheStationPlays() {
         openCasting()
         openOptions()
         text(LIMITS).assertExists()
 
-        throughPhone().performScrollTo().performClick()
+        graph.player.state.value = playing.copy(castSent = CastSent.Uncompressed)
+        compose.waitForIdle()
 
         text(LIMITS).assertDoesNotExist()
         text("About this connection").assertExists()
+        throughPhone().assertIsOff()
     }
 
     /** Not casting, and through this device, there is nothing to tell under the switch. */
@@ -559,7 +575,7 @@ class CastSheetTest {
         openCasting()
         text("Television could not play this station").assertDoesNotExist()
 
-        graph.player.state.value = SampleData.playing.copy(status = PlayerStatus.Error)
+        graph.player.state.value = couldNotPlay
         text("Television could not play this station").assertIsDisplayed()
         compose.assertAccessible()
         row("Play through this device").performClick()
@@ -568,10 +584,23 @@ class CastSheetTest {
         text("Television could not play this station").assertDoesNotExist()
     }
 
+    /** Through this device it could not play it either: there is nothing more to offer. */
+    @Test
+    fun aStationTheDeviceCouldNotPlayThroughThisDeviceEitherOffersNothing() {
+        openCasting()
+
+        graph.player.state.value = couldNotPlay.copy(castSent = null)
+
+        text("Television could not play this station").assertIsDisplayed()
+        text("This device can convert the station and send it on.").assertDoesNotExist()
+        row("Play through this device").assertDoesNotExist()
+        compose.assertAccessible()
+    }
+
     /** The hint is of the device: an error on this device alone does not name it. */
     @Test
     fun anErrorWhileNoDeviceIsChosenNamesNoDevice() {
-        graph.player.state.value = SampleData.playing.copy(status = PlayerStatus.Error)
+        graph.player.state.value = playing.copy(status = PlayerStatus.Error)
         open()
 
         compose.onAllNodesWithText("could not play this station", substring = true).run {
@@ -915,6 +944,42 @@ class CastSheetTest {
         compose.onNodeWithContentDescription("Cast").assertDoesNotExist()
     }
 
+    /**
+     * The button and the chip, and the card in the sheet, say that the station goes to the device
+     * through this one, from before the player knows what it sends; the card says nothing of it
+     * while the device fetches the station itself.
+     */
+    @Test
+    fun whatGoesThroughThisDeviceIsSaid() {
+        fun sent(sent: CastSent?) {
+            graph.player.state.value = playing.copy(castSent = sent)
+            compose.waitForIdle()
+        }
+        cast.choose(TELEVISION)
+        sent(CastSent.FromStation)
+        show()
+        castingTo("Television").assertCountEquals(2)
+        castingTo(TELEVISION_THROUGH_HERE).assertCountEquals(0)
+
+        sent(null)
+        castingTo(TELEVISION_THROUGH_HERE).assertCountEquals(2)
+        sent(CastSent.Converted(RecordingFormat.Aac, 256))
+        castingTo(TELEVISION_THROUGH_HERE).assertCountEquals(2)
+        castingTo("Television").assertCountEquals(0)
+        compose.assertAccessible()
+
+        castingTo(TELEVISION_THROUGH_HERE).onFirst().performClick()
+        compose.waitForIdle()
+        inSheet(hasContentDescription("Casting to $TELEVISION_THROUGH_HERE")).assertIsDisplayed()
+        sent(CastSent.FromStation)
+        compose
+            .onNode(
+                hasContentDescription("Casting to", substring = true) and
+                    hasAnyAncestor(isDialog()),
+            )
+            .assertDoesNotExist()
+    }
+
     /** The chip names the device under the station, opens the sheet, and goes when casting ends. */
     @Test
     fun theChipNamesTheDeviceAndOpensTheSheet() {
@@ -933,14 +998,14 @@ class CastSheetTest {
         compose.onNodeWithText("Television").assertDoesNotExist()
     }
 
-    /** A saved recording plays on the phone, so the chip does not show. */
+    /** A saved recording has no chip, and the button says that it goes through this device. */
     @Test
     fun aSavedRecordingHasNoChip() {
         cast.choose(TELEVISION)
         graph.player.state.value = SampleData.playingRecording
         show()
 
-        castingTo("Television").assertCountEquals(1)
+        castingTo(TELEVISION_THROUGH_HERE).assertCountEquals(1)
     }
 
     /** What a screen reader reads while casting, in order. */
@@ -970,7 +1035,7 @@ class CastSheetTest {
     @Test
     fun darkIsAccessible() {
         openCasting(RECEIVER, SchemeStyle.Dark)
-        graph.player.state.value = SampleData.playing.copy(status = PlayerStatus.Error)
+        graph.player.state.value = couldNotPlay
 
         compose.assertAccessible()
     }
@@ -980,7 +1045,7 @@ class CastSheetTest {
     @Config(qualifiers = "en-rGB-w360dp-h640dp-xhdpi", fontScale = 2f)
     fun largeTextIsWhole() {
         openCasting(RECEIVER.copy(name = "The television in the living room upstairs"))
-        graph.player.state.value = SampleData.playing.copy(status = PlayerStatus.Error)
+        graph.player.state.value = couldNotPlay
 
         compose.assertNoTextCutOff()
         compose.assertNoWordBroken()
@@ -1018,6 +1083,7 @@ class CastSheetTest {
     }
 
     private companion object {
+        const val TELEVISION_THROUGH_HERE = "Television through this device"
         const val PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
         const val PERMISSION_TEXT =
             "To find devices to cast to, the app needs the \"Nearby devices\" permission. You " +

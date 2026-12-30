@@ -236,10 +236,13 @@ class CastingTest {
         rig.runUntil { cast.media != null }
         val until = rig.timers.elapsedRealtime() + GIVE_UP_AFTER_MS
         assertEquals("From the first try", until, player.awakeUntilMs.value)
+        // Out of reach meanwhile, or the station would go through the phone.
+        cast.link(CastLink.Reconnecting)
         rig.passTime(GIVE_UP_AFTER_MS)
+        cast.link(CastLink.Connected)
         repeat(3) {
             cast.media = null
-            cast.playback(CastPlayback.Failed)
+            cast.playback(CastPlayback.Ended)
             rig.passTime(LONGEST_WAIT_MS)
             rig.runUntil { cast.media != null }
             assertNull("The tries go on without it", player.awakeUntilMs.value)

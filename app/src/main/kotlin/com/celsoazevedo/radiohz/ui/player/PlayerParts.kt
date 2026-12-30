@@ -258,7 +258,7 @@ internal fun StationAndSong(parts: PlayerParts) {
     StationLine(parts)
     val live = parts.liveStation
     if (live != null) {
-        CastChip(parts.castSheet)
+        CastChip(parts.castSheet, parts.state)
         val songComes = songComes(parts)
         // A polite live region, always there, so that each new song is announced once as it
         // replaces the last, as the status line's changes are.
@@ -309,13 +309,14 @@ internal fun StationAndSong(parts: PlayerParts) {
 
 /**
  * Whether songs may come: not while another device plays the station by itself, when the app never
- * reads its stream, and the chip that names the device takes the place of the song's room.
+ * reads its stream, and the chip that names the device takes the place of the song's room. It is
+ * the way the station goes now that counts, which is through this device for a recording too,
+ * whatever Settings says.
  */
 @Composable
 private fun songComes(parts: PlayerParts): Boolean {
     val casting by parts.castSheet.cast.state.collectAsStateWithLifecycle()
-    val throughPhone by parts.model.castThroughPhone.on.collectAsStateWithLifecycle()
-    return casting.device == null || throughPhone == true
+    return parts.state.castingTo(casting.device)?.throughPhone != false
 }
 
 /** How far outside the song's text its focus ring is drawn at each side. */

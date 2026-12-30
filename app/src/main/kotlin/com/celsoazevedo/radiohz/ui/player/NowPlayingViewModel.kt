@@ -12,8 +12,11 @@ import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.SongState
 import com.celsoazevedo.radiohz.playback.StreamFormat
+import com.celsoazevedo.radiohz.playback.cast.CastDevice
 import com.celsoazevedo.radiohz.ui.components.CastThroughPhone
+import com.celsoazevedo.radiohz.ui.components.CastingTo
 import com.celsoazevedo.radiohz.ui.components.RecordedSoFar
+import com.celsoazevedo.radiohz.ui.components.castingTo
 import com.celsoazevedo.radiohz.ui.components.heartIds
 import com.celsoazevedo.radiohz.ui.components.launchWrite
 import com.celsoazevedo.radiohz.ui.components.playOrPause
@@ -48,7 +51,10 @@ data class NowPlayingState(
     val isFavourite: Boolean? = null,
     /** What the Cast device is sent, for the Cast sheet's Options and connection. */
     val castSent: CastSent? = null,
-)
+) {
+    /** How it is cast to [device], the one chosen, if any. */
+    fun castingTo(device: CastDevice?): CastingTo? = castingTo(device, item, castSent)
+}
 
 /**
  * The logic of Now playing, for the page and for the pane alike. [state] holds the player's values

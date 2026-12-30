@@ -191,6 +191,9 @@ internal class PlayerRig<R : Recorder>(
     /** The picture of a station that a relay serves; none unless a test gives one. */
     var castPicture: suspend (Station) -> ByteArray? = { null }
 
+    /** Whether the phone's default network is not metered, as Wi-Fi usually is. */
+    var unmetered = true
+
     val scope = CoroutineScope(SupervisorJob() + main)
     val messages = PlayerMessages(settings, scope)
     private val background = backgroundWorkScope()
@@ -325,6 +328,7 @@ internal class PlayerRig<R : Recorder>(
             castSound = settings.settings.map(::castSoundOf),
             castDetails = { "About ${it.name}" },
             castPicture = { castPicture(it) },
+            unmetered = { unmetered },
         )
 
     init {

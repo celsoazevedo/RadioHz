@@ -235,6 +235,15 @@ enum class PlayerMessage {
      * ended, and the station plays on the phone.
      */
     CastingPlaysHere,
+
+    /**
+     * The Cast device could not play the station by itself, so it plays through the phone, on a
+     * network that is not metered (docs/playback.md, a device that cannot play a station).
+     */
+    CastingThroughPhone,
+
+    /** The same on a metered network, as mobile data is. */
+    CastingThroughPhoneMetered,
 }
 
 /**

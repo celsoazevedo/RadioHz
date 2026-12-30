@@ -92,7 +92,9 @@ fun GroupScope.castThroughPhone(
     sound: CastSound,
     icons: Boolean = false,
 ) {
-    item { CastThroughPhoneRow(setting, on, if (icons) R.drawable.ic_cast else null) }
+    item {
+        CastThroughPhoneRow(setting, on, if (icons) R.drawable.ic_cast_through_device else null)
+    }
     item(visible = on) {
         ChoiceRow(
             R.string.cast_format,

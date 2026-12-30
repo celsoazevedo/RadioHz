@@ -7,6 +7,11 @@
     <!-- The same button while another device plays. %1$s: that device's name, for example "Living
          room television". -->
     <string name="cast_button_on">Casting to %1$s</string>
+    <!-- The same button while another device plays what this device sends it, instead of getting it
+         from the station by itself. "This device" is the phone or tablet the app runs on, as in
+         "Play through this device". %1$s: the other device's name, for example "Living room
+         television". -->
+    <string name="cast_button_on_through_phone">Casting to %1$s through this device</string>
     <!-- Title of the sheet the Cast button opens, and the heading and the switch
          of Settings' Cast section. -->
     <string name="cast_title">Cast</string>
@@ -116,6 +121,13 @@
     <!-- As a message on any page: the device cast to could not get the station from this device,
          so casting ended and the station plays here. -->
     <string name="cast_plays_here">The device you cast to could not reach this device. Playing here instead.</string>
+    <!-- As a message on any page: the device cast to could not play the station by itself, so this
+         device now receives the station and sends it on, as with cast_through_phone. The sound
+         still comes from the device cast to. -->
+    <string name="cast_through_phone_now">Playing through this device</string>
+    <!-- The same message while this device is on mobile data, or another network where data may
+         cost money. -->
+    <string name="cast_through_phone_now_metered">Playing through this device. This may use mobile data.</string>
     <!-- In the sheet, on a device without Google Play services; DLNA devices are still found.
          "Google Cast" and "Google Play services" are names. -->
     <string name="cast_not_available">Google Cast needs Google Play services, which this device does not have.</string>

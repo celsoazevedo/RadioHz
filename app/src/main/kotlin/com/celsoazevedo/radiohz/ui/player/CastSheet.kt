@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.playback.CastSent
 import com.celsoazevedo.radiohz.playback.PlayerItem
 import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.playback.cast.CastDevice
@@ -150,48 +151,47 @@ internal fun rememberCastSheet(cast: CastOutput): CastSheetState {
 }
 
 /**
- * The Cast button, which opens [sheet]; while casting it says, and names, the device. Not there
- * while Cast is off in Settings.
+ * The Cast button, which opens [sheet]; while casting it says, and names, the device, and whether
+ * what Now playing shows, [state], goes to it through this device. Not there while Cast is off in
+ * Settings.
  */
 @Composable
-internal fun CastButton(sheet: CastSheetState) {
+internal fun CastButton(sheet: CastSheetState, state: NowPlayingState) {
     if (!LocalFeatures.current.cast) return
     val casting by sheet.cast.state.collectAsStateWithLifecycle()
-    val device = casting.device
+    val castingTo = state.castingTo(casting.device)
+    val label = castingTo?.label ?: stringResource(R.string.cast_button)
     IconButton(onClick = sheet::tapped, shapes = IconButtonDefaults.shapes()) {
-        Icon(
-            painterResource(
-                if (device == null) R.drawable.ic_cast else R.drawable.ic_cast_connected,
-            ),
-            contentDescription =
-                if (device == null) stringResource(R.string.cast_button)
-                else stringResource(R.string.cast_button_on, isolated(device.name)),
-        )
+        CrossfadeContent(castingTo?.icon ?: R.drawable.ic_cast) {
+            Icon(painterResource(it), contentDescription = label)
+        }
     }
 }
 
 /**
- * The chip on Now playing that names the device while the station plays on it, and opens [sheet];
- * gone, with its room, while the phone itself plays, as it does whenever Cast is off in Settings: a
- * device chosen elsewhere is then left at once.
+ * The chip on Now playing that names the device while the station plays on it, as [state] says it
+ * is sent there, and opens [sheet]; gone, with its room, while the phone itself plays, as it does
+ * whenever Cast is off in Settings: a device chosen elsewhere is then left at once.
  */
 @Composable
-internal fun CastChip(sheet: CastSheetState) {
+internal fun CastChip(sheet: CastSheetState, state: NowPlayingState) {
     val casting by sheet.cast.state.collectAsStateWithLifecycle()
     val cast = LocalFeatures.current.cast
-    ShownWhileKnown(casting.device?.name?.takeIf { cast }) { name ->
-        val label = stringResource(R.string.cast_button_on, isolated(name))
+    ShownWhileKnown(state.castingTo(casting.device)?.takeIf { cast }) { castingTo ->
+        val label = castingTo.label
         // The room of a touch target, which its container is lower than.
         Box(Modifier.padding(top = 8.dp)) {
             AssistChip(
                 onClick = sheet::tapped,
-                label = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { Text(castingTo.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = {
-                    Icon(
-                        painterResource(R.drawable.ic_cast_connected),
-                        contentDescription = null,
-                        modifier = Modifier.size(AssistChipDefaults.IconSize),
-                    )
+                    CrossfadeContent(castingTo.icon) {
+                        Icon(
+                            painterResource(it),
+                            contentDescription = null,
+                            modifier = Modifier.size(AssistChipDefaults.IconSize),
+                        )
+                    }
                 },
                 colors =
                     AssistChipDefaults.assistChipColors(
@@ -251,6 +251,7 @@ internal fun CastSheetWhenOpen(
                 casting,
                 model.castThroughPhone,
                 throughPhone,
+                state?.castingTo(casting.device)?.throughPhone ?: throughPhone,
                 sound,
                 state?.castSent,
                 (state?.item as? PlayerItem.LiveStation)?.station,
@@ -334,11 +335,12 @@ private fun StationCard(
                     }
                     WhereItPlays(casting, state)
                 }
-                CrossfadeContent(casting.device != null) {
-                    if (it) {
+                CrossfadeContent(state?.castingTo(casting.device), contentKey = { it?.icon }) {
+                    if (it != null) {
                         Icon(
-                            painterResource(R.drawable.ic_cast_connected),
-                            contentDescription = null,
+                            painterResource(it.icon),
+                            // The line beside it names the device, but does not say this.
+                            contentDescription = if (it.throughPhone) it.label else null,
                             modifier = Modifier.padding(start = 12.dp),
                         )
                     }
@@ -505,8 +507,9 @@ private data class CastProblem(
 
 /**
  * What went wrong, if anything: casting to the device [chosenHere] failed, with what a VPN may have
- * to do with it; or the device could not play the station, which the phone may convert for it
- * unless it already plays [throughPhone].
+ * to do with it; or the device could not play the station, which the phone may convert for it where
+ * the device fetched it itself. With Settings' choice to play [throughPhone] on, only Now playing
+ * tells of the error.
  */
 @Composable
 private fun problemOf(
@@ -518,11 +521,12 @@ private fun problemOf(
     val device = casting.device
     val vpnOn = vpnOnWhen(casting.failure == CastFailure.CouldNotConnect)
     return when {
-        device != null ->
+        device != null -> {
+            val offers = state?.castSent == CastSent.FromStation
             CastProblem(
                     stringResource(R.string.cast_could_not_play, isolated(device.name)),
-                    stringResource(R.string.cast_could_not_play_hint),
-                    offersThroughPhone = true,
+                    if (offers) stringResource(R.string.cast_could_not_play_hint) else null,
+                    offersThroughPhone = offers,
                 )
                 .takeIf {
                     !throughPhone &&
@@ -530,6 +534,7 @@ private fun problemOf(
                         state?.status == PlayerStatus.Error &&
                         state.item is PlayerItem.LiveStation
                 }
+        }
         chosenHere == null -> null
         casting.failure == CastFailure.CouldNotConnect ->
             CastProblem(

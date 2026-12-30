@@ -3,5 +3,8 @@
 # that every translation holds, or that the English no longer has. The list only shrinks: a new
 # string is added to it only on purpose, to leave it for the translation pass, which empties it.
 # It is empty for a release (docs/text.md, Translation).
+cast_button_on_through_phone
+cast_through_phone_now
+cast_through_phone_now_metered
 sources_play_reports
 sources_play_reports_detail

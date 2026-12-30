@@ -99,6 +99,8 @@ class ConversionTest {
 
         assertEquals(SourceFormat.Other, first.convertedFrom)
         rig.runUntilMessage(PlayerMessage.ConvertedToOpus)
+        // The message can show before the row that counts it is written.
+        rig.runUntil { rig.recordings.stationConversions.value[station.id] != null }
         assertEquals(
             StationConversion(station.id, conversionMessages = 1),
             rig.recordings.stationConversions.value[station.id],

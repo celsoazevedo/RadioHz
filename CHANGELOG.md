@@ -8,10 +8,13 @@ The changes in each version of RadioHz, newest first. Each version has a heading
 
 - "Send play reports" in "Settings › Sources": switch it off, and Radio Browser is never told which stations you listen to.
 - On a keyboard, a clear ring shows what is selected, on every page and in every theme.
+- When the device you cast to cannot play a station, or loads it for 30 seconds without playing, the station goes through this device by itself. A message says so, and whether it may use mobile data.
+- "Retry" then has the device you cast to try the station by itself again.
 - "About" says which version of the app it is: "foss", with only free software in it, or "play", with Google's Cast library.
 
 ### Changed
 
+- While casting goes through this device, the Cast icon has a small phone at its corner, on "Now playing", in the mini player and in the "Cast" sheet. "Play through this device" in "Cast options" has the same icon.
 - Radio Browser is no longer told of each station as you play it. The stations you listened to for at least 30 seconds are sent together, at most once a day and at least a day later, without the times.
 - A recording goes on when the station changes its audio format, whatever the format, and also after a reconnect: the first file is saved, and the recording goes on, converted, in a second one. Before, only AAC stations did so, and other recordings stopped.
 - A station that changes its audio format has its recordings converted from the start for 90 days after the last change. Then the app tries a copy again. Before, they were converted for ever.

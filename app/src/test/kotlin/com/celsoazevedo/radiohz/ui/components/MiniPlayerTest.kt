@@ -66,7 +66,7 @@ class MiniPlayerTest {
         item: PlayerItem = PlayerItem.LiveStation(SampleData.longName),
         song: SongState = SongState.Known(longSong),
         recorded: Duration? = 10.hours + 2.minutes,
-        castingTo: String? = null,
+        castingTo: CastingTo? = null,
     ) {
         compose.showComponents {
             MiniPlayer(
@@ -81,25 +81,46 @@ class MiniPlayerTest {
         }
     }
 
-    /** While casting, the device takes the song's place, and is heard as what it is. */
+    /**
+     * While casting, the device takes the song's place, and is heard as what it is, and whether
+     * what plays goes to it through this device.
+     */
     @Test
     fun whileCastingTheSecondLineNamesTheDevice() {
-        show(castingTo = "Television")
+        var throughPhone by mutableStateOf(false)
+        compose.showComponents {
+            MiniPlayer(
+                PlayerItem.LiveStation(SampleData.longName),
+                PlayerStatus.Playing,
+                SongState.Known(longSong),
+                null,
+                {},
+                {},
+                castingTo = CastingTo("Television", throughPhone),
+            )
+        }
+        fun assertHeard(label: String) =
+            compose
+                .onNode(hasClickAction() and hasText(SampleData.longName.name))
+                .assert(hasContentDescription(label))
+                .assert(!hasText(longSong.title.orEmpty(), substring = true))
 
         compose.onNodeWithText("Television", useUnmergedTree = true).assertDoesNotExist()
-        compose
-            .onNode(hasClickAction() and hasText(SampleData.longName.name))
-            .assert(hasContentDescription("Casting to Television"))
-            .assert(!hasText(longSong.title.orEmpty(), substring = true))
+        assertHeard("Casting to Television")
+
+        throughPhone = true
+        compose.waitForIdle()
+
+        assertHeard("Casting to Television through this device")
     }
 
-    /** A saved recording plays on the phone, whatever device is chosen. */
+    /** A saved recording keeps its own line, whatever device is chosen. */
     @Test
     fun aSavedRecordingNamesNoDevice() {
-        show(item = SampleData.playingRecording.item!!, castingTo = "Television")
+        show(item = SampleData.playingRecording.item!!, castingTo = CastingTo("Television", true))
 
         compose
-            .onNodeWithContentDescription("Casting to Television", useUnmergedTree = true)
+            .onNode(hasContentDescription("Casting to", substring = true), useUnmergedTree = true)
             .assertDoesNotExist()
     }
 

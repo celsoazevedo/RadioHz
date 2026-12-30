@@ -12,6 +12,6 @@ RadioHz plays internet radio stations from radio-browser.info, a free directory 
 - Colour themes, light and dark.
 - Export and import app data.
 
-History and recording can be switched off. No accounts needed.
+History, recording, alarms and casting can be switched off. No accounts needed.
 
 Android 10 or newer. UI adapts to phones, tablets and foldables. Free software under the MIT License.

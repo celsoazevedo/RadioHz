@@ -40,13 +40,16 @@ import java.net.InetAddress
  * The options page of the Cast sheet: Play through this device, [setting], which is [throughPhone],
  * and what it sends, [sound]; and what there is to know, of the connection to the device in
  * [casting], if any, what it is [sent] of the [station], whose stream is in [streamFormat], and of
- * what casting leaves out, unless it plays through this device. Its back button calls [onBack].
+ * what casting leaves out, unless it plays through this device, [sentByPhone]: the way it goes now,
+ * which is not always the setting's, or while not casting the way it would. Its back button calls
+ * [onBack].
  */
 @Composable
 internal fun CastOptions(
     casting: CastState,
     setting: CastThroughPhone,
     throughPhone: Boolean,
+    sentByPhone: Boolean,
     sound: CastSound,
     sent: CastSent?,
     station: Station?,
@@ -92,7 +95,7 @@ internal fun CastOptions(
                     }
                 }
                 // Through this device, they show as when it plays itself.
-                item(visible = !throughPhone) {
+                item(visible = !sentByPhone) {
                     Fact(
                         R.drawable.ic_queue_music,
                         R.string.cast_limits,
