@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Stasjoner</string>
+    <string name="tab_favourites">Favoritter</string>
+    <string name="tab_history">Logg</string>
+    <string name="tab_recordings">Opptak</string>
+
+    <string name="more_options">Flere alternativer</string>
+    <string name="menu_add_station">Legg til en stasjon</string>
+    <string name="menu_settings">Innstillinger</string>
+    <string name="menu_help">Hjelp</string>
+    <string name="menu_about">Om</string>
+    <string name="menu_exit">Avslutt</string>
+
+    <string name="end_recording_title">Vil du stoppe opptaket?</string>
+    <string name="end_recording_text">Opptaket som pågår, stoppes. Filen beholdes.</string>
+
+    <string name="back">Tilbake</string>
+    <string name="cancel">Avbryt</string>
+    <string name="play">Spill av</string>
+    <string name="pause">Pause</string>
+    <string name="open_menu">Åpne menyen</string>
+
+    <string name="add_to_favourites">Legg til i favoritter</string>
+    <string name="remove_from_favourites">Fjern fra favoritter</string>
+    <string name="add_station_to_favourites">Legg til %1$s i favoritter</string>
+    <string name="remove_station_from_favourites">Fjern %1$s fra favoritter</string>
+    <string name="favourite_added">%1$s er lagt til i favoritter</string>
+    <string name="favourite_removed">%1$s er fjernet fra favoritter</string>
+    <string name="undo">Angre</string>
+    <string name="edit_station">Rediger stasjon</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: ingen</string>
+    <string name="edited_icecast_value">Icecast-katalogen: %1$s</string>
+    <string name="edited_icecast_none">Icecast-katalogen: ingen</string>
+    <string name="remove_favourite_title">Vil du fjerne fra favoritter?</string>
+    <string name="remove_favourite_text">%1$s fjernes fra favorittene dine.</string>
+    <string name="remove">Fjern</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Vil du fjerne %1$s stasjon fra favoritter?</item>
+        <item quantity="other">Vil du fjerne %1$s stasjoner fra favoritter?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s stasjon fjernes fra favorittene dine.</item>
+        <item quantity="other">%1$s stasjoner fjernes fra favorittene dine.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s stasjon er fjernet fra favoritter</item>
+        <item quantity="other">%1$s stasjoner er fjernet fra favoritter</item>
+    </plurals>
+
+    <string name="selection_close">Lukk utvalget</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s valgt</item>
+        <item quantity="other">%1$s valgt</item>
+    </plurals>
+    <string name="select_all">Velg alle</string>
+    <string name="select">Velg</string>
+    <string name="deselect">Opphev valget</string>
+
+    <string name="delete_history">Slett loggen</string>
+    <string name="delete_history_listening">Lyttelogg</string>
+    <string name="delete_history_tracks">Låter</string>
+    <string name="delete_history_recordings">Opptak</string>
+    <string name="delete">Slett</string>
+    <string name="delete_history_confirm_title">Vil du slette for godt?</string>
+    <string name="delete_history_confirm_all">Lytteloggen, låtene og opptakene dine slettes fra denne enheten. Dette kan ikke angres.</string>
+    <string name="delete_history_confirm_listening_tracks">Lytteloggen og låtene dine slettes fra denne enheten. Dette kan ikke angres.</string>
+    <string name="delete_history_confirm_listening_recordings">Lytteloggen og opptakene dine slettes fra denne enheten. Dette kan ikke angres.</string>
+    <string name="delete_history_confirm_tracks_recordings">Låtene og opptakene dine slettes fra denne enheten. Dette kan ikke angres.</string>
+    <string name="delete_history_confirm_listening">Lytteloggen din slettes fra denne enheten. Dette kan ikke angres.</string>
+    <string name="delete_history_confirm_tracks">Låtene dine slettes fra denne enheten. Dette kan ikke angres.</string>
+    <string name="delete_history_confirm_recordings">Opptakene dine slettes fra denne enheten. Dette kan ikke angres.</string>
+    <string name="history_deleted">Loggen er slettet</string>
+
+    <string name="playing_now">Spilles nå</string>
+    <string name="station_source_own">Din stasjon</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Laster inn</string>
+    <string name="retry">Prøv på nytt</string>
+    <string name="retry_named">Prøv %1$s på nytt</string>
+    <string name="could_not_update">Kunne ikke oppdatere</string>
+    <string name="could_not_load_more">Kunne ikke laste inn flere</string>
+
+    <string name="no_song_info">Ingen låtinformasjon</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Lagret opptak · %1$s</string>
+    <string name="recording_could_not_play">Kunne ikke spille av dette opptaket</string>
+    <string name="recording_position">Posisjon</string>
+    <string name="recording_position_of">%1$s av %2$s</string>
+    <string name="recording_back_10">10 sekunder tilbake</string>
+    <string name="recording_forward_10">10 sekunder frem</string>
+    <string name="recording_time">Opptak · %1$s</string>
+    <string name="stop_recording">Stopp opptaket</string>
+    <string name="stop">Stopp</string>
+
+    <string name="clear_filter">Fjern filteret</string>
+
+    <string name="clear_search">Tøm søket</string>
+
+    <string name="sort_by">Sorter: %1$s</string>
+
+    <string name="show_all">Vis alle</string>
+
+    <string name="open_player">Åpne spilleren</string>
+
+    <string name="no_browser">Denne enheten har ingen app for å åpne nettsider</string>
+
+    <string name="change_failed">Kunne ikke gjøre endringen. Prøv på nytt.</string>
+
+    <string name="copied">Kopiert</string>
+
+    <string name="day_today">I dag</string>
+    <string name="day_yesterday">I går</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - nå</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s fil</item>
+        <item quantity="other">%1$s filer</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s ledig</string>
+    <string name="storage_not_available">Ikke tilgjengelig</string>
+    <string name="open_folder">Åpne mappen</string>
+
+    <string name="message_low_space">Opptaket ble stoppet fordi enheten har lite lagringsplass. Filen ble beholdt.</string>
+    <string name="message_recording_not_started">Kunne ikke starte opptaket. Enheten kan ha lite lagringsplass.</string>
+    <string name="message_recording_lost">Et opptak ble slettet av en annen app før det var ferdig.</string>
+    <string name="message_recording_interrupted">Opptaket ble stoppet fordi strømmen ble endret eller ikke kunne lagres i tide. Filen ble beholdt.</string>
+    <string name="message_stopped_after_6_hours">Opptaket ble stoppet etter 6 timer.</string>
+    <string name="message_stopped_after_12_hours">Opptaket ble stoppet etter 12 timer.</string>
+    <string name="message_stopped_after_24_hours">Opptaket ble stoppet etter 24 timer.</string>
+    <string name="message_stopped_after_48_hours">Opptaket ble stoppet etter 48 timer.</string>
+    <string name="message_sd_card_not_available">SD-kortet er ikke tilgjengelig, så dette opptaket lagres i Music/RadioHz på denne enheten.</string>
+    <string name="message_usb_drive_not_available">USB-stasjonen er ikke tilgjengelig, så dette opptaket lagres i Music/RadioHz på denne enheten.</string>
+    <string name="message_folder_not_available">Den valgte mappen er ikke tilgjengelig, så dette opptaket lagres i Music/RadioHz på denne enheten.</string>
+    <string name="message_format_changes_converted">Denne stasjonen endrer lydformatet, så opptakene konverteres.</string>
+    <string name="message_converted_to_opus">Lydformatet til denne stasjonen kan ikke lagres som det er, så opptakene konverteres til Opus.</string>
+    <string name="message_converted_to_aac">Lydformatet til denne stasjonen kan ikke lagres som det er, så opptakene konverteres til AAC.</string>
+    <string name="message_converted_to_flac">Lydformatet til denne stasjonen kan ikke lagres som det er, så opptakene konverteres til FLAC.</string>
+    <string name="message_data_lost_some_history">Deler av loggen kunne ikke leses og gikk tapt. Favorittene og alarmene dine ble beholdt.</string>
+    <string name="message_data_lost_history">Loggen din kunne ikke leses og gikk tapt. Favorittene og alarmene dine ble beholdt.</string>
+    <string name="message_data_lost_some_favourites">Noen av favorittene eller alarmene dine kunne ikke leses og gikk tapt. Loggen din ble beholdt.</string>
+    <string name="message_data_lost_some_of_both">Noen av favorittene eller alarmene og deler av loggen din kunne ikke leses og gikk tapt. Resten ble beholdt.</string>
+    <string name="message_data_lost_some_favourites_and_history">Loggen og noen av favorittene eller alarmene dine kunne ikke leses og gikk tapt.</string>
+    <string name="message_data_lost_favourites">Favorittene og alarmene dine kunne ikke leses og gikk tapt. Loggen din ble beholdt.</string>
+    <string name="message_data_lost_favourites_and_some_history">Favorittene, alarmene og deler av loggen din kunne ikke leses og gikk tapt.</string>
+    <string name="message_data_lost_all">Favorittene, alarmene og loggen din kunne ikke leses og gikk tapt.</string>
+    <string name="settings_unread">Kunne ikke lese innstillingene dine</string>
+    <string name="message_settings_reset">Innstillingene dine kunne ikke leses og ble tilbakestilt.</string>
+</resources>

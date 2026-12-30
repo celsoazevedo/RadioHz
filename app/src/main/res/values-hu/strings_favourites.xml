@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Saját sorrend</string>
+    <string name="favourites_sort_name">Név</string>
+    <string name="favourites_sort_recently_played">Legutóbb lejátszott</string>
+    <string name="favourites_sort_recently_added">Legutóbb hozzáadott</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s állomás</item>
+        <item quantity="other">%1$s állomás</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Megjelenítés rácsban</string>
+    <string name="favourites_show_list">Megjelenítés listában</string>
+
+    <string name="favourites_empty">Még nincs kedvenc</string>
+    <string name="favourites_empty_detail">Koppintson egy állomás szív ikonjára, hogy ide kerüljön.</string>
+    <string name="favourites_find_stations">Állomások keresése</string>
+    <string name="favourites_error">Nem sikerült beolvasni a kedvenceket</string>
+
+    <string name="favourites_reorder">Átrendezés</string>
+    <string name="favourites_done">Kész</string>
+    <string name="favourites_move_up">Mozgatás felfelé</string>
+    <string name="favourites_move_down">Mozgatás lefelé</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Helye: %1$s / %2$s</item>
+        <item quantity="other">Helye: %1$s / %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Most szól, helye: %1$s / %2$s</item>
+        <item quantity="other">Most szól, helye: %1$s / %2$s</item>
+    </plurals>
+</resources>

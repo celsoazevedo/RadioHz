@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">Ανοίξτε την εφαρμογή \"Αρχεία\" και μεταβείτε στη θέση %1$s</string>
+    <string name="recordings_empty">Δεν υπάρχουν ακόμη εγγραφές</string>
+    <string name="recordings_empty_detail">Για να εγγράψετε έναν σταθμό, αναπαραγάγετέ τον και πατήστε το κουμπί εγγραφής στην οθόνη αναπαραγωγής.</string>
+    <string name="recordings_error">Δεν ήταν δυνατή η ανάγνωση των εγγραφών σας</string>
+
+    <string name="recordings_saved">Αποθηκευμένες</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">Η κάρτα SD δεν είναι διαθέσιμη</string>
+    <string name="recordings_usb_drive_not_available">Η μονάδα USB δεν είναι διαθέσιμη</string>
+    <string name="recordings_storage_not_available">Ο αποθηκευτικός χώρος δεν είναι διαθέσιμος</string>
+    <string name="recordings_insert_sd_card">Τοποθετήστε την κάρτα SD για να αναπαραγάγετε αυτήν την εγγραφή.</string>
+    <string name="recordings_connect_usb_drive">Συνδέστε τη μονάδα USB για να αναπαραγάγετε αυτήν την εγγραφή.</string>
+    <string name="recordings_connect_storage">Συνδέστε τον αποθηκευτικό χώρο αυτής της εγγραφής για να την αναπαραγάγετε.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Άνοιγμα της οθόνης αναπαραγωγής</string>
+    <string name="recordings_close_player">Κλείσιμο της οθόνης αναπαραγωγής</string>
+    <string name="recordings_more_options">Περισσότερες επιλογές για την εγγραφή του σταθμού %1$s, %2$s</string>
+    <string name="recordings_menu_share">Κοινοποίηση</string>
+    <string name="recordings_open_with">Άνοιγμα με άλλη εφαρμογή</string>
+    <string name="recordings_details">Λεπτομέρειες</string>
+    <string name="recordings_delete">Διαγραφή</string>
+    <string name="recordings_delete_title">Διαγραφή αυτής της εγγραφής;</string>
+    <string name="recordings_delete_text">Η εγγραφή του σταθμού %1$s (%2$s) θα διαγραφεί από αυτήν τη συσκευή. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Διαγραφή %1$s εγγραφής;</item>
+        <item quantity="other">Διαγραφή %1$s εγγραφών;</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">Θα διαγραφεί από αυτήν τη συσκευή. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</item>
+        <item quantity="other">Θα διαγραφούν από αυτήν τη συσκευή. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</item>
+    </plurals>
+    <string name="recordings_delete_message">Η εγγραφή διαγράφηκε</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s εγγραφή διαγράφηκε</item>
+        <item quantity="other">%1$s εγγραφές διαγράφηκαν</item>
+    </plurals>
+
+    <string name="recording_details_title">Λεπτομέρειες εγγραφής</string>
+    <string name="recording_details_station">Σταθμός</string>
+    <string name="recording_details_recorded">Ημερομηνία εγγραφής</string>
+    <string name="recording_details_length">Διάρκεια</string>
+    <string name="recording_details_size">Μέγεθος</string>
+    <string name="recording_details_status">Κατάσταση</string>
+    <string name="recording_details_finished">Ολοκληρώθηκε</string>
+    <string name="recording_details_in_progress">Σε εξέλιξη</string>
+    <string name="recording_details_audio">Ήχος</string>
+    <string name="recording_details_format">Μορφή</string>
+    <string name="recording_details_converted_from">Μετατροπή από %1$s</string>
+    <string name="recording_details_converted_from_other">Μετατροπή από άλλη μορφή</string>
+    <string name="recording_details_bitrate">Μέσος ρυθμός bit</string>
+    <string name="recording_details_sample_rate">Ρυθμός δειγματοληψίας</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Κανάλια</string>
+    <string name="recording_details_mono">Μονοφωνικό</string>
+    <string name="recording_details_stereo">Στερεοφωνικό</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s κανάλι</item>
+        <item quantity="other">%1$s κανάλια</item>
+    </plurals>
+    <string name="recording_details_file">Αρχείο</string>
+    <string name="recording_details_file_name">Όνομα αρχείου</string>
+    <string name="recording_details_place">Αποθηκεύτηκε σε</string>
+    <string name="recording_details_chosen_folder">Φάκελος που επιλέξατε</string>
+</resources>

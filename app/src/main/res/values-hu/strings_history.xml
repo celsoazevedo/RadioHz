@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Hallgatás</string>
+    <string name="history_tab_tracks">Dalok</string>
+    <string name="history_tab_recordings">Felvételek</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s dal</item>
+        <item quantity="other">%1$s dal</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">%1$s lejátszása</string>
+    <string name="history_copy_song">%1$s másolása</string>
+    <string name="history_show_songs">Dalok megjelenítése</string>
+    <string name="history_listen">Meghallgatás</string>
+
+    <string name="history_listening_empty">Még nincsenek hallgatási előzmények</string>
+    <string name="history_listening_error">Nem sikerült beolvasni a hallgatási előzményeket</string>
+    <string name="history_tracks_empty">Még nincs hallott dal</string>
+    <string name="history_tracks_empty_station">Ezen az állomáson még nincs hallott dal</string>
+    <string name="history_tracks_error">Nem sikerült beolvasni a hallott dalokat</string>
+    <string name="history_retry_beside">A lista melletti dalok újbóli betöltése</string>
+    <string name="history_session_no_songs">Nincsenek dalok</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Töröl %1$s elemet a hallgatási előzményekből?</item>
+        <item quantity="other">Töröl %1$s elemet a hallgatási előzményekből?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Töröl %1$s dalt?</item>
+        <item quantity="other">Töröl %1$s dalt?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">Törlődik erről az eszközről. Ez a művelet nem vonható vissza.</item>
+        <item quantity="other">Törlődnek erről az eszközről. Ez a művelet nem vonható vissza.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s elem törölve a hallgatási előzményekből</item>
+        <item quantity="other">%1$s elem törölve a hallgatási előzményekből</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s dal törölve</item>
+        <item quantity="other">%1$s dal törölve</item>
+    </plurals>
+</resources>

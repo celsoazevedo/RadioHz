@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Uppspelning</string>
+    <string name="playback_close">Stäng</string>
+    <string name="playback_saved_recording">Sparad inspelning</string>
+    <string name="playback_live_radio">Direktsänd radio</string>
+    <string name="playback_alarm_channel">Alarm</string>
+    <string name="playback_alarm">Alarm</string>
+    <string name="playback_alarm_at">Alarm: %1$s</string>
+    <string name="playback_alarm_missed">Missat alarm: %1$s</string>
+</resources>

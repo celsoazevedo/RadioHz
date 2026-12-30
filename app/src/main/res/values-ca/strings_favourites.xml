@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">El seu ordre</string>
+    <string name="favourites_sort_name">Nom</string>
+    <string name="favourites_sort_recently_played">Reproduïdes recentment</string>
+    <string name="favourites_sort_recently_added">Afegides recentment</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s emissora</item>
+        <item quantity="many">%1$s d\'emissores</item>
+        <item quantity="other">%1$s emissores</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Mostra com a quadrícula</string>
+    <string name="favourites_show_list">Mostra com a llista</string>
+
+    <string name="favourites_empty">Encara no hi ha preferits</string>
+    <string name="favourites_empty_detail">Toqui el cor d\'una emissora per afegir-la aquí.</string>
+    <string name="favourites_find_stations">Cerca emissores</string>
+    <string name="favourites_error">No s\'han pogut llegir els preferits</string>
+
+    <string name="favourites_reorder">Reordena</string>
+    <string name="favourites_done">Fet</string>
+    <string name="favourites_move_up">Mou amunt</string>
+    <string name="favourites_move_down">Mou avall</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Posició %1$s de %2$s</item>
+        <item quantity="many">Posició %1$s de %2$s</item>
+        <item quantity="other">Posició %1$s de %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Ara sona, posició %1$s de %2$s</item>
+        <item quantity="many">Ara sona, posició %1$s de %2$s</item>
+        <item quantity="other">Ara sona, posició %1$s de %2$s</item>
+    </plurals>
+</resources>

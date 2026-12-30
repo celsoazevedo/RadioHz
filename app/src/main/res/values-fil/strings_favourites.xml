@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Sarili mong ayos</string>
+    <string name="favourites_sort_name">Pangalan</string>
+    <string name="favourites_sort_recently_played">Kamakailang na-play</string>
+    <string name="favourites_sort_recently_added">Kamakailang idinagdag</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s istasyon</item>
+        <item quantity="other">%1$s na istasyon</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Ipakita bilang grid</string>
+    <string name="favourites_show_list">Ipakita bilang listahan</string>
+
+    <string name="favourites_empty">Wala pang paborito</string>
+    <string name="favourites_empty_detail">I-tap ang puso sa isang istasyon para idagdag ito rito.</string>
+    <string name="favourites_find_stations">Maghanap ng mga istasyon</string>
+    <string name="favourites_error">Hindi mabasa ang iyong mga paborito</string>
+
+    <string name="favourites_reorder">Baguhin ang ayos</string>
+    <string name="favourites_done">Tapos na</string>
+    <string name="favourites_move_up">Itaas</string>
+    <string name="favourites_move_down">Ibaba</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Puwesto %1$s sa %2$s</item>
+        <item quantity="other">Puwesto %1$s sa %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Nagpe-play ngayon, puwesto %1$s sa %2$s</item>
+        <item quantity="other">Nagpe-play ngayon, puwesto %1$s sa %2$s</item>
+    </plurals>
+</resources>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Ébresztők</string>
+    <string name="alarms_set">Ébresztő beállítása</string>
+    <string name="alarms_add">Ébresztő hozzáadása</string>
+    <string name="alarms_edit">Ébresztő szerkesztése</string>
+    <string name="alarms_empty">Még nincs ébresztő</string>
+    <string name="alarms_empty_detail">Ébredjen rádióállomásra.</string>
+    <string name="alarms_unread">Nem sikerült betölteni az ébresztőket</string>
+    <string name="alarms_next_in">Következő ébresztő %1$s múlva</string>
+    <string name="alarms_next_at">Következő ébresztő: %1$s</string>
+    <string name="alarms_all_off">Minden ébresztő ki van kapcsolva</string>
+    <string name="alarms_ringing">Most ébreszt</string>
+    <string name="alarms_snoozed">Szundi eddig: %1$s</string>
+    <string name="alarms_switch">Ébresztő: %1$s</string>
+    <string name="alarms_row_edit">Szerkesztés</string>
+
+    <string name="alarms_weekdays">Hétköznap</string>
+    <string name="alarms_weekends">Hétvégén</string>
+    <string name="alarms_every_day">Minden nap</string>
+    <string name="alarms_once">Egyszer</string>
+    <string name="alarms_once_today">Ma</string>
+    <string name="alarms_once_tomorrow">Holnap</string>
+
+    <string name="alarms_alarm">Ébresztő</string>
+    <string name="alarms_station">Állomás</string>
+    <string name="alarms_station_for">Állomás ehhez: %1$s</string>
+    <string name="alarms_choose">Kiválasztás</string>
+    <string name="alarms_snooze">Szundi</string>
+    <string name="alarms_snooze_limit">Szundik száma</string>
+    <string name="alarms_snooze_once">Egyszer</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s alkalom</item>
+        <item quantity="other">%1$s alkalom</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Nincs korlát</string>
+    <string name="alarms_rise">Fokozatos hangosítás</string>
+    <string name="alarms_rise_off">Ki</string>
+    <string name="alarms_play_for">Lejátszás hossza</string>
+    <string name="alarms_play_until_stopped">Leállításig</string>
+    <string name="alarms_vibrate">Rezgés</string>
+    <string name="alarms_try">Kipróbálás</string>
+    <string name="alarms_trying">1 perc múlva megszólal. Kikapcsolhatja a képernyőt.</string>
+    <string name="alarms_rings_in">%1$s múlva szólal meg</string>
+    <string name="alarms_rings_at">Megszólal: %1$s</string>
+    <string name="alarms_save">Mentés</string>
+    <string name="alarms_deleted">Ébresztő törölve</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s ébresztő törölve</item>
+        <item quantity="other">%1$s ébresztő törölve</item>
+    </plurals>
+    <string name="alarms_turn_on">Bekapcsolás</string>
+    <string name="alarms_turn_off">Kikapcsolás</string>
+    <string name="alarms_saved_in">Az ébresztő %1$s múlva szólal meg</string>
+    <string name="alarms_saved_at">Ébresztő beállítva: %1$s</string>
+    <string name="alarms_results">Keresési találatok</string>
+    <string name="alarms_search_hint">Keressen állomást.</string>
+
+    <string name="alarms_not_allowed">Az ébresztők nem tudnak megszólalni, amíg nem engedélyezi őket.</string>
+    <string name="alarms_allow">Engedélyezés</string>
+    <string name="alarms_do_not_disturb">A \"Ne zavarjanak\" mód elnémítja az ébresztőket.</string>
+    <string name="alarms_low_volume">Az ébresztés hangereje nagyon alacsony.</string>
+    <string name="alarms_change_volume">Hangerő módosítása</string>
+    <string name="alarms_no_notifications">Az értesítések ki vannak kapcsolva, ezért az ébresztők nem jelenhetnek meg a lezárási képernyőn.</string>
+    <string name="alarms_no_full_screen">Ha a lezárási képernyőn is látni szeretné az ébresztőket, engedélyezze a teljes képernyős értesítéseket.</string>
+    <string name="alarms_open_settings">Beállítások megnyitása</string>
+    <string name="alarms_cannot_ring">Az ébresztői nem tudnak megszólalni</string>
+
+    <string name="alarms_allow_title">Ébresztők engedélyezése</string>
+    <string name="alarms_allow_text">Enélkül az ébresztők nem tudnak megszólalni.\n\nA következő képernyőn kapcsolja be az \"Beállíthat ébresztéseket és emlékeztetőket\" lehetőséget.</string>
+    <string name="alarms_notifications_title">Értesítések engedélyezése</string>
+    <string name="alarms_notifications_text">Az értesítésekkel elhalaszthatja vagy leállíthatja az ébresztőt.</string>
+    <string name="alarms_full_screen_title">Ébresztők a lezárási képernyőn</string>
+    <string name="alarms_full_screen_text">Az ébresztőt feloldás nélkül is elhalaszthatja vagy leállíthatja.\n\nA következő képernyőn kapcsolja be a \"Teljes képernyős értesítések engedélyezése ettől az alkalmazástól\" lehetőséget.</string>
+    <string name="alarms_continue">Tovább</string>
+
+    <string name="alarms_trial">Próbaébresztő</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Húzza el a leállításhoz</string>
+    <string name="alarms_let_go">Engedje el a leállításhoz</string>
+    <string name="alarms_tap_again">Koppintson újra a leállításhoz</string>
+    <string name="alarms_keep_listening">Tovább hallgatom</string>
+    <string name="alarms_could_not_play">Nem sikerült lejátszani: %1$s</string>
+    <string name="alarms_device_sound">Helyette az ébresztőhang szól</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">A hozzá tartozó ébresztő (%1$s) is törlődik.</item>
+        <item quantity="other">A hozzá tartozó ébresztők (%1$s) is törlődnek.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Ébresztők</string>
+    <string name="help_alarms">Ébredjen rádióállomásra. Ébresztő hozzáadásához válassza az \"Ébresztők\" elemet a menüben, vagy az \"Ébresztő beállítása\" elemet egy állomás menüjében.\n\nAz ébresztők az ébresztés hangerejét használják, és kikapcsolt képernyőnél is megszólalnak. Leállítják az éppen szóló adást. Egy másik állomás felvétele véget ér, a fájlja megmarad. Ha az állomás nem szól, helyette az eszköz ébresztőhangja szólal meg.\n\nAz ébresztőt a \"Kipróbálás\" gombbal tesztelheti.</string>
+    <string name="help_alarms_missed_title">Ha egy ébresztő nem szólal meg</string>
+    <string name="help_alarms_missed">Az ébresztők nem tudnak megszólalni, amíg az eszköz ki van kapcsolva, illetve \"Kényszerített leállítás\" után addig, amíg újra meg nem nyitja a RadioHz alkalmazást. Újraindítás után, a feloldásig, az ébresztők az eszköz ébresztőhangját használják.\n\nEgyes eszközök energiatakarékosságból leállítják az alkalmazásokat. Ha az ébresztők késnek vagy nem szólalnak meg, keresse meg a RadioHz alkalmazást az eszköz beállításaiban:\n\nSamsung: az \"Akkumulátor\" menüben adja hozzá a \"Soha nem alvó alkalmazások\" listához.\n\nXiaomi: az \"Alkalmazások\" menüben kapcsolja be az \"Automatikus indítás\" lehetőséget, az \"Akkumulátorkímélő\" beállítást pedig állítsa \"Nincs korlátozás\" értékre.\n\nHuawei: az \"Akkumulátor\", \"Alkalmazásindítás\" menüben kezelje kézzel, és kapcsolja be mindhárom kapcsolót.\n\nOnePlus és Oppo: az \"Akkumulátor\" menüben engedélyezze az automatikus indítást és a háttértevékenységet.</string>
+</resources>

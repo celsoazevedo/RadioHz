@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Sada svira</string>
+    <string name="player_close">Zatvori player</string>
+
+    <string name="player_nothing_playing">Ništa se ne reproducira</string>
+    <string name="player_choose_station">Odaberite postaju da biste počeli slušati.</string>
+
+    <string name="player_more_options">Više opcija za zaslon Sada svira</string>
+    <string name="player_view_on_radio_browser">Prikaži na Radio Browseru</string>
+    <string name="player_station_details">Detalji postaje</string>
+
+    <string name="player_chip_live">UŽIVO</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">Uživo</string>
+    <string name="player_chip_recording_description">Snimka</string>
+
+    <string name="player_show_songs_played">Prikaži pjesme reproducirane na postaji %1$s</string>
+    <string name="player_songs_played">Pjesme reproducirane na postaji %1$s</string>
+
+    <string name="player_connecting">Povezivanje</string>
+    <string name="player_reconnecting">Ponovno povezivanje</string>
+    <string name="player_waiting_for_network">Čeka se mreža</string>
+    <string name="player_error">Ovu postaju nije moguće reproducirati</string>
+
+    <string name="player_sleep_timer">Tajmer za isključivanje</string>
+    <string name="player_sleep_timer_left">Tajmer za isključivanje: još %1$s</string>
+    <string name="player_sleep_timer_after">Nakon</string>
+    <string name="player_sleep_timer_at_a_time">U određeno vrijeme</string>
+    <string name="player_sleep_timer_custom">Prilagođeno trajanje</string>
+    <string name="player_sleep_timer_custom_length">Prilagođeno: %1$s</string>
+    <string name="player_sleep_timer_stops">Zaustavlja se u %1$s, za %2$s</string>
+    <string name="player_sleep_timer_stops_at">Zaustavlja se u %1$s</string>
+    <string name="player_sleep_timer_held">Ne odbrojava se tijekom pauze</string>
+    <string name="player_sleep_timer_time_left">Još %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">Dodaj %1$s minutu</item>
+        <item quantity="few">Dodaj %1$s minute</item>
+        <item quantity="other">Dodaj %1$s minuta</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Pokreni</string>
+    <string name="player_sleep_timer_turn_off">Isključi</string>
+    <string name="player_sleep_timer_change">Promijeni</string>
+    <string name="player_sleep_timer_done">Gotovo</string>
+    <string name="player_sleep_timer_minutes">Minute</string>
+    <string name="player_sleep_timer_minutes_range">Od %1$s do %2$s minuta</string>
+    <string name="player_sleep_timer_set">Postavi</string>
+
+    <string name="player_record">Snimaj</string>
+    <string name="player_start_recording_title">Započeti snimanje?</string>
+    <string name="player_start_recording_text">Postaja %1$s snimat će se dok ne zaustavite snimanje.</string>
+    <string name="player_start_recording_text_limit">Postaja %1$s snimat će se dok ne zaustavite snimanje ili dok se ne dosegne vaše ograničenje snimanja od %2$s.</string>
+    <string name="player_cannot_record">Format ove postaje ne može se snimati</string>
+    <string name="player_recording_time_size">Snimanje · %1$s · %2$s</string>
+
+    <string name="station_details_station">Postaja</string>
+    <string name="station_details_stream">Prijenos</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Naziv</string>
+    <string name="station_details_logo">Adresa logotipa</string>
+    <string name="station_details_website">Web-stranica</string>
+    <string name="station_details_tags">Oznake</string>
+    <string name="station_details_country">Država</string>
+    <string name="station_details_region">Regija</string>
+    <string name="station_details_languages">Jezici</string>
+    <string name="station_details_stream_address">Adresa prijenosa</string>
+    <string name="station_details_resolved_address">Razriješena adresa</string>
+    <string name="station_details_format">Format</string>
+    <string name="station_details_bitrate">Brzina prijenosa</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">ID postaje</string>
+    <string name="station_details_votes">Glasovi</string>
+    <string name="station_details_clicks">Klikovi</string>
+    <string name="station_details_last_check">Posljednja provjera</string>
+    <string name="station_details_last_check_passed">Posljednja provjera uspješna</string>
+    <string name="station_details_last_passed_check">Posljednja uspješna provjera</string>
+    <string name="station_details_last_change">Posljednja promjena</string>
+    <string name="station_details_latitude">Zemljopisna širina</string>
+    <string name="station_details_longitude">Zemljopisna dužina</string>
+    <string name="station_details_yes">Da</string>
+    <string name="station_details_no">Ne</string>
+    <string name="station_details_edited">%1$s · Uređeno</string>
+    <string name="station_details_copy">Kopiraj: %1$s</string>
+</resources>

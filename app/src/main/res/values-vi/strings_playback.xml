@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Chế độ phát</string>
+    <string name="playback_close">Đóng</string>
+    <string name="playback_saved_recording">Bản ghi âm đã lưu</string>
+    <string name="playback_live_radio">Đài trực tiếp</string>
+    <string name="playback_alarm_channel">Báo thức</string>
+    <string name="playback_alarm">Báo thức</string>
+    <string name="playback_alarm_at">Báo thức: %1$s</string>
+    <string name="playback_alarm_missed">Báo thức bị lỡ: %1$s</string>
+</resources>

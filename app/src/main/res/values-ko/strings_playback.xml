@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">재생</string>
+    <string name="playback_close">닫기</string>
+    <string name="playback_saved_recording">저장된 녹음</string>
+    <string name="playback_live_radio">라이브 라디오</string>
+    <string name="playback_alarm_channel">알람</string>
+    <string name="playback_alarm">알람</string>
+    <string name="playback_alarm_at">알람: %1$s</string>
+    <string name="playback_alarm_missed">놓친 알람: %1$s</string>
+</resources>

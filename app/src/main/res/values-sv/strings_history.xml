@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Lyssnat</string>
+    <string name="history_tab_tracks">Låtar</string>
+    <string name="history_tab_recordings">Inspelningar</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s låt</item>
+        <item quantity="other">%1$s låtar</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Spela upp %1$s</string>
+    <string name="history_copy_song">Kopiera %1$s</string>
+    <string name="history_show_songs">Visa låtar</string>
+    <string name="history_listen">Lyssna</string>
+
+    <string name="history_listening_empty">Ingen lyssningshistorik ännu</string>
+    <string name="history_listening_error">Kunde inte läsa din lyssningshistorik</string>
+    <string name="history_tracks_empty">Inga hörda låtar ännu</string>
+    <string name="history_tracks_empty_station">Inga hörda låtar på den här stationen ännu</string>
+    <string name="history_tracks_error">Kunde inte läsa låtarna du har hört</string>
+    <string name="history_retry_beside">Försök igen med låtarna bredvid listan</string>
+    <string name="history_session_no_songs">Inga låtar</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Radera %1$s post från lyssningshistoriken?</item>
+        <item quantity="other">Radera %1$s poster från lyssningshistoriken?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Radera %1$s låt?</item>
+        <item quantity="other">Radera %1$s låtar?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">Den raderas från den här enheten. Det går inte att ångra.</item>
+        <item quantity="other">De raderas från den här enheten. Det går inte att ångra.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s post har raderats från lyssningshistoriken</item>
+        <item quantity="other">%1$s poster har raderats från lyssningshistoriken</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s låt har raderats</item>
+        <item quantity="other">%1$s låtar har raderats</item>
+    </plurals>
+</resources>

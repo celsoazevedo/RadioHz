@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Přehrávání</string>
+    <string name="playback_close">Zavřít</string>
+    <string name="playback_saved_recording">Uložená nahrávka</string>
+    <string name="playback_live_radio">Živé vysílání</string>
+    <string name="playback_alarm_channel">Budíky</string>
+    <string name="playback_alarm">Budík</string>
+    <string name="playback_alarm_at">Budík: %1$s</string>
+    <string name="playback_alarm_missed">Zmeškaný budík: %1$s</string>
+</resources>

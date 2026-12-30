@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Репродукција</string>
+    <string name="playback_close">Затвори</string>
+    <string name="playback_saved_recording">Сачуван снимак</string>
+    <string name="playback_live_radio">Радио уживо</string>
+    <string name="playback_alarm_channel">Аларми</string>
+    <string name="playback_alarm">Аларм</string>
+    <string name="playback_alarm_at">Аларм: %1$s</string>
+    <string name="playback_alarm_missed">Пропуштен аларм: %1$s</string>
+</resources>

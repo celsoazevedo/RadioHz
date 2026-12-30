@@ -1,0 +1,17 @@
+RadioHz redă posturi de radio online de la radio-browser.info, un director gratuit de posturi din întreaga lume.
+
+- Posturi populare din țara dvs. și din toată lumea, genuri și căutare.
+- Favorite sub formă de listă sau de grilă cu sigle.
+- Istoric cu ce ați ascultat și melodiile auzite.
+- Înregistrare, în formatul original al postului sau convertită în alt format.
+- Temporizator.
+- Alarme care vă trezesc cu un post de radio.
+- Proiectare pe un dispozitiv Chromecast sau DLNA.
+- Adăugați propriile posturi, păstrate pe dispozitiv.
+- Posturi opționale din directorul Icecast.
+- Teme de culoare, luminoase și întunecate.
+- Exportați și importați datele aplicației.
+
+Istoricul, înregistrarea, alarmele și proiectarea pot fi dezactivate. Nu sunt necesare conturi.
+
+Android 10 sau mai nou. Interfața se adaptează la telefoane, tablete și dispozitive pliabile. Software liber sub MIT License.

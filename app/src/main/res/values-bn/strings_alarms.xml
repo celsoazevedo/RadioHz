@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">অ্যালার্ম</string>
+    <string name="alarms_set">অ্যালার্ম সেট করুন</string>
+    <string name="alarms_add">অ্যালার্ম যোগ করুন</string>
+    <string name="alarms_edit">অ্যালার্ম এডিট করুন</string>
+    <string name="alarms_empty">এখনও কোনও অ্যালার্ম নেই</string>
+    <string name="alarms_empty_detail">রেডিও স্টেশনের শব্দে ঘুম থেকে উঠুন।</string>
+    <string name="alarms_unread">অ্যালার্ম লোড করা যায়নি</string>
+    <string name="alarms_next_in">%1$s পরে পরবর্তী অ্যালার্ম</string>
+    <string name="alarms_next_at">পরবর্তী অ্যালার্ম: %1$s</string>
+    <string name="alarms_all_off">সব অ্যালার্ম বন্ধ আছে</string>
+    <string name="alarms_ringing">এখন বাজছে</string>
+    <string name="alarms_snoozed">%1$s পর্যন্ত স্নুজ করা হয়েছে</string>
+    <string name="alarms_switch">%1$s-এর অ্যালার্ম</string>
+    <string name="alarms_row_edit">এডিট করুন</string>
+
+    <string name="alarms_weekdays">কাজের দিনগুলিতে</string>
+    <string name="alarms_weekends">সপ্তাহান্তে</string>
+    <string name="alarms_every_day">প্রতিদিন</string>
+    <string name="alarms_once">একবার</string>
+    <string name="alarms_once_today">আজ</string>
+    <string name="alarms_once_tomorrow">আগামীকাল</string>
+
+    <string name="alarms_alarm">অ্যালার্ম</string>
+    <string name="alarms_station">স্টেশন</string>
+    <string name="alarms_station_for">%1$s-এর অ্যালার্মের স্টেশন</string>
+    <string name="alarms_choose">বেছে নিন</string>
+    <string name="alarms_snooze">স্নুজ</string>
+    <string name="alarms_snooze_limit">স্নুজের সীমা</string>
+    <string name="alarms_snooze_once">একবার</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s বার</item>
+        <item quantity="other">%1$s বার</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">কোনও সীমা নেই</string>
+    <string name="alarms_rise">ভলিউম ধীরে ধীরে বাড়ার সময়</string>
+    <string name="alarms_rise_off">বন্ধ</string>
+    <string name="alarms_play_for">কতক্ষণ চলবে</string>
+    <string name="alarms_play_until_stopped">বন্ধ না করা পর্যন্ত</string>
+    <string name="alarms_vibrate">ভাইব্রেট</string>
+    <string name="alarms_try">পরীক্ষা করুন</string>
+    <string name="alarms_trying">১ মিনিট পরে বাজবে। আপনি স্ক্রিন বন্ধ করতে পারেন।</string>
+    <string name="alarms_rings_in">%1$s পরে বাজবে</string>
+    <string name="alarms_rings_at">%1$s-এ বাজবে</string>
+    <string name="alarms_save">সেভ করুন</string>
+    <string name="alarms_deleted">অ্যালার্ম মোছা হয়েছে</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$sটি অ্যালার্ম মোছা হয়েছে</item>
+        <item quantity="other">%1$sটি অ্যালার্ম মোছা হয়েছে</item>
+    </plurals>
+    <string name="alarms_turn_on">চালু করুন</string>
+    <string name="alarms_turn_off">বন্ধ করুন</string>
+    <string name="alarms_saved_in">%1$s পরে অ্যালার্ম বাজবে</string>
+    <string name="alarms_saved_at">%1$s-এর জন্য অ্যালার্ম সেট করা হয়েছে</string>
+    <string name="alarms_results">সার্চের ফলাফল</string>
+    <string name="alarms_search_hint">কোনও স্টেশন সার্চ করুন।</string>
+
+    <string name="alarms_not_allowed">আপনি অনুমতি না দেওয়া পর্যন্ত অ্যালার্ম বাজতে পারবে না।</string>
+    <string name="alarms_allow">অনুমতি দিন</string>
+    <string name="alarms_do_not_disturb">\"বিরক্ত করবে না\" মোড অ্যালার্মের শব্দ বন্ধ রাখছে।</string>
+    <string name="alarms_low_volume">অ্যালার্মের ভলিউম খুব কম।</string>
+    <string name="alarms_change_volume">ভলিউম বদলান</string>
+    <string name="alarms_no_notifications">বিজ্ঞপ্তি বন্ধ আছে, তাই লক স্ক্রিনে অ্যালার্ম দেখানো যাবে না।</string>
+    <string name="alarms_no_full_screen">লক স্ক্রিনে অ্যালার্ম দেখাতে ফুল-স্ক্রিন বিজ্ঞপ্তির অনুমতি দিন।</string>
+    <string name="alarms_open_settings">সেটিংস খুলুন</string>
+    <string name="alarms_cannot_ring">আপনার অ্যালার্ম বাজতে পারবে না</string>
+
+    <string name="alarms_allow_title">অ্যালার্মের অনুমতি দিন</string>
+    <string name="alarms_allow_text">এটি ছাড়া অ্যালার্ম বাজতে পারবে না।\n\nপরের স্ক্রিনে \"অ্যালার্ম এবং রিমাইন্ডার সেট করার অনুমতি দিন\" চালু করুন।</string>
+    <string name="alarms_notifications_title">বিজ্ঞপ্তির অনুমতি দিন</string>
+    <string name="alarms_notifications_text">বিজ্ঞপ্তি থেকে আপনি অ্যালার্ম স্নুজ বা বন্ধ করতে পারবেন।</string>
+    <string name="alarms_full_screen_title">লক স্ক্রিনে অ্যালার্ম দেখান</string>
+    <string name="alarms_full_screen_text">আনলক না করেই অ্যালার্ম স্নুজ বা বন্ধ করুন।\n\nপরের স্ক্রিনে \"এই অ্যাপকে ফুল-স্ক্রিনে বিজ্ঞপ্তি দেখানোর অনুমতি দিন\" চালু করুন।</string>
+    <string name="alarms_continue">চালিয়ে যান</string>
+
+    <string name="alarms_trial">পরীক্ষামূলক অ্যালার্ম</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">বন্ধ করতে স্লাইড করুন</string>
+    <string name="alarms_let_go">বন্ধ করতে ছেড়ে দিন</string>
+    <string name="alarms_tap_again">বন্ধ করতে আবার ট্যাপ করুন</string>
+    <string name="alarms_keep_listening">শুনতে থাকুন</string>
+    <string name="alarms_could_not_play">%1$s চালানো যায়নি</string>
+    <string name="alarms_device_sound">তার বদলে অ্যালার্মের শব্দ বাজছে</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">%1$s-এর অ্যালার্মটিও মুছে যাবে।</item>
+        <item quantity="other">%1$s-এর অ্যালার্মগুলিও মুছে যাবে।</item>
+    </plurals>
+
+    <string name="help_alarms_title">অ্যালার্ম</string>
+    <string name="help_alarms">রেডিও স্টেশনের শব্দে ঘুম থেকে উঠুন। অ্যালার্ম যোগ করতে মেনুতে \"অ্যালার্ম\" বেছে নিন, অথবা কোনও স্টেশনের মেনুতে \"অ্যালার্ম সেট করুন\" বেছে নিন।\n\nঅ্যালার্ম অ্যালার্মের ভলিউমে বাজে এবং স্ক্রিন বন্ধ থাকলেও বাজে। যা চলছে, অ্যালার্ম তা থামিয়ে দেয়। অন্য স্টেশনের রেকর্ডিং বন্ধ হয়ে যায় এবং তার ফাইল রেখে দেওয়া হয়। স্টেশন না চললে তার বদলে এই ডিভাইসের অ্যালার্মের শব্দ বাজে।\n\nঅ্যালার্ম পরীক্ষা করতে \"পরীক্ষা করুন\" ব্যবহার করুন।</string>
+    <string name="help_alarms_missed_title">অ্যালার্ম না বাজলে</string>
+    <string name="help_alarms_missed">ডিভাইস বন্ধ থাকলে অ্যালার্ম বাজতে পারে না, আর \"জোর করে বন্ধ করুন\" ব্যবহারের পরে আপনি আবার RadioHz না খোলা পর্যন্তও বাজতে পারে না। রিস্টার্টের পরে ডিভাইস আনলক না করা পর্যন্ত অ্যালার্মে এই ডিভাইসের অ্যালার্মের শব্দ বাজে।\n\nকিছু ডিভাইস ব্যাটারি বাঁচাতে অ্যাপ বন্ধ করে দেয়। অ্যালার্ম দেরিতে বাজলে বা না বাজলে ডিভাইসের সেটিংসে RadioHz খুঁজুন:\n\nSamsung: \"ব্যাটারি\"-তে গিয়ে \"কখনও স্লিপ না করা অ্যাপ\"-এ এটি যোগ করুন।\n\nXiaomi: \"অ্যাপ\"-এ গিয়ে \"অটোস্টার্ট\" চালু করুন, এবং \"ব্যাটারি সেভার\"-এ \"কোনও বিধিনিষেধ নেই\" বেছে নিন।\n\nHuawei: \"ব্যাটারি\" থেকে \"অ্যাপ লঞ্চ\"-এ গিয়ে নিজে পরিচালনা করুন এবং তিনটি সুইচই চালু করুন।\n\nOnePlus ও Oppo: \"ব্যাটারি\"-তে গিয়ে অটো লঞ্চ ও ব্যাকগ্রাউন্ড অ্যাক্টিভিটির অনুমতি দিন।</string>
+</resources>

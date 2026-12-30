@@ -26,7 +26,7 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class RightToLeftTranslationsTest {
-    private val languages = listOf("ar-EG", "fa-IR", "iw-IL").map(Locale::forLanguageTag)
+    private val languages = listOf("ar-EG", "fa-IR", "iw-IL", "ur-PK").map(Locale::forLanguageTag)
 
     private fun resources(locale: Locale): Resources {
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -88,8 +88,9 @@ class RightToLeftTranslationsTest {
         }
     }
 
+    /** Bengali is here too, the one other translation whose numbers have digits of their own. */
     @Test
-    fun numbersTypedInArabicScriptAreInTheLocalesDigits() {
+    fun numbersTypedAreInTheLocalesDigits() {
         val strings =
             listOf(
                 R.string.keep_six_months,
@@ -103,7 +104,7 @@ class RightToLeftTranslationsTest {
                 R.string.playback_keep_trying_10_minutes,
                 R.string.sources_icecast_detail,
             )
-        listOf("ar-EG", "fa-IR").map(Locale::forLanguageTag).forEach { locale ->
+        listOf("ar-EG", "fa-IR", "ur-PK", "bn-BD").map(Locale::forLanguageTag).forEach { locale ->
             val resources = resources(locale)
             val zero = DecimalFormatSymbols.getInstance(locale).zeroDigit
             strings.forEach { id ->

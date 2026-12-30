@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Ascultare</string>
+    <string name="history_tab_tracks">Piese</string>
+    <string name="history_tab_recordings">Înregistrări</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s melodie</item>
+        <item quantity="few">%1$s melodii</item>
+        <item quantity="other">%1$s de melodii</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Redați %1$s</string>
+    <string name="history_copy_song">Copiați %1$s</string>
+    <string name="history_show_songs">Afișați melodiile</string>
+    <string name="history_listen">Ascultați</string>
+
+    <string name="history_listening_empty">Niciun istoric de ascultare încă</string>
+    <string name="history_listening_error">Istoricul de ascultare nu a putut fi citit</string>
+    <string name="history_tracks_empty">Nicio melodie ascultată încă</string>
+    <string name="history_tracks_empty_station">Nicio melodie ascultată încă la acest post</string>
+    <string name="history_tracks_error">Melodiile ascultate nu au putut fi citite</string>
+    <string name="history_retry_beside">Reîncercați încărcarea melodiilor de lângă listă</string>
+    <string name="history_session_no_songs">Nicio melodie</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Ștergeți %1$s element din istoricul de ascultare?</item>
+        <item quantity="few">Ștergeți %1$s elemente din istoricul de ascultare?</item>
+        <item quantity="other">Ștergeți %1$s de elemente din istoricul de ascultare?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Ștergeți %1$s melodie?</item>
+        <item quantity="few">Ștergeți %1$s melodii?</item>
+        <item quantity="other">Ștergeți %1$s de melodii?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">Se va șterge de pe acest dispozitiv. Această acțiune nu poate fi anulată.</item>
+        <item quantity="few">Se vor șterge de pe acest dispozitiv. Această acțiune nu poate fi anulată.</item>
+        <item quantity="other">Se vor șterge de pe acest dispozitiv. Această acțiune nu poate fi anulată.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s element șters din istoricul de ascultare</item>
+        <item quantity="few">%1$s elemente șterse din istoricul de ascultare</item>
+        <item quantity="other">%1$s de elemente șterse din istoricul de ascultare</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s melodie ștearsă</item>
+        <item quantity="few">%1$s melodii șterse</item>
+        <item quantity="other">%1$s de melodii șterse</item>
+    </plurals>
+</resources>

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Stationer</string>
+    <string name="tab_favourites">Favoritter</string>
+    <string name="tab_history">Historik</string>
+    <string name="tab_recordings">Optagelser</string>
+
+    <string name="more_options">Flere valgmuligheder</string>
+    <string name="menu_add_station">Tilføj en station</string>
+    <string name="menu_settings">Indstillinger</string>
+    <string name="menu_help">Hjælp</string>
+    <string name="menu_about">Om</string>
+    <string name="menu_exit">Afslut</string>
+
+    <string name="end_recording_title">Vil du stoppe optagelsen?</string>
+    <string name="end_recording_text">Den igangværende optagelse stopper. Filen bliver gemt.</string>
+
+    <string name="back">Tilbage</string>
+    <string name="cancel">Annuller</string>
+    <string name="play">Afspil</string>
+    <string name="pause">Pause</string>
+    <string name="open_menu">Åbn menu</string>
+
+    <string name="add_to_favourites">Føj til favoritter</string>
+    <string name="remove_from_favourites">Fjern fra favoritter</string>
+    <string name="add_station_to_favourites">Føj %1$s til favoritter</string>
+    <string name="remove_station_from_favourites">Fjern %1$s fra favoritter</string>
+    <string name="favourite_added">%1$s er føjet til favoritter</string>
+    <string name="favourite_removed">%1$s er fjernet fra favoritter</string>
+    <string name="undo">Fortryd</string>
+    <string name="edit_station">Rediger station</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: ingen</string>
+    <string name="edited_icecast_value">Icecast-kataloget: %1$s</string>
+    <string name="edited_icecast_none">Icecast-kataloget: ingen</string>
+    <string name="remove_favourite_title">Vil du fjerne stationen fra favoritter?</string>
+    <string name="remove_favourite_text">%1$s fjernes fra dine favoritter.</string>
+    <string name="remove">Fjern</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Vil du fjerne %1$s station fra favoritter?</item>
+        <item quantity="other">Vil du fjerne %1$s stationer fra favoritter?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s station fjernes fra dine favoritter.</item>
+        <item quantity="other">%1$s stationer fjernes fra dine favoritter.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s station er fjernet fra favoritter</item>
+        <item quantity="other">%1$s stationer er fjernet fra favoritter</item>
+    </plurals>
+
+    <string name="selection_close">Luk markering</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s valgt</item>
+        <item quantity="other">%1$s valgte</item>
+    </plurals>
+    <string name="select_all">Vælg alle</string>
+    <string name="select">Vælg</string>
+    <string name="deselect">Fravælg</string>
+
+    <string name="delete_history">Slet historik</string>
+    <string name="delete_history_listening">Lyttehistorik</string>
+    <string name="delete_history_tracks">Numre</string>
+    <string name="delete_history_recordings">Optagelser</string>
+    <string name="delete">Slet</string>
+    <string name="delete_history_confirm_title">Vil du slette permanent?</string>
+    <string name="delete_history_confirm_all">Din lyttehistorik, dine numre og dine optagelser slettes fra denne enhed. Dette kan ikke fortrydes.</string>
+    <string name="delete_history_confirm_listening_tracks">Din lyttehistorik og dine numre slettes fra denne enhed. Dette kan ikke fortrydes.</string>
+    <string name="delete_history_confirm_listening_recordings">Din lyttehistorik og dine optagelser slettes fra denne enhed. Dette kan ikke fortrydes.</string>
+    <string name="delete_history_confirm_tracks_recordings">Dine numre og optagelser slettes fra denne enhed. Dette kan ikke fortrydes.</string>
+    <string name="delete_history_confirm_listening">Din lyttehistorik slettes fra denne enhed. Dette kan ikke fortrydes.</string>
+    <string name="delete_history_confirm_tracks">Dine numre slettes fra denne enhed. Dette kan ikke fortrydes.</string>
+    <string name="delete_history_confirm_recordings">Dine optagelser slettes fra denne enhed. Dette kan ikke fortrydes.</string>
+    <string name="history_deleted">Historikken er slettet</string>
+
+    <string name="playing_now">Afspilles nu</string>
+    <string name="station_source_own">Din station</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Indlæser</string>
+    <string name="retry">Prøv igen</string>
+    <string name="retry_named">Prøv %1$s igen</string>
+    <string name="could_not_update">Kunne ikke opdatere</string>
+    <string name="could_not_load_more">Kunne ikke indlæse flere</string>
+
+    <string name="no_song_info">Ingen sangoplysninger</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Gemt optagelse · %1$s</string>
+    <string name="recording_could_not_play">Kunne ikke afspille denne optagelse</string>
+    <string name="recording_position">Position</string>
+    <string name="recording_position_of">%1$s af %2$s</string>
+    <string name="recording_back_10">10 sekunder tilbage</string>
+    <string name="recording_forward_10">10 sekunder frem</string>
+    <string name="recording_time">Optager · %1$s</string>
+    <string name="stop_recording">Stop optagelsen</string>
+    <string name="stop">Stop</string>
+
+    <string name="clear_filter">Ryd filter</string>
+
+    <string name="clear_search">Ryd søgning</string>
+
+    <string name="sort_by">Sortering: %1$s</string>
+
+    <string name="show_all">Vis alle</string>
+
+    <string name="open_player">Åbn afspilleren</string>
+
+    <string name="no_browser">Denne enhed har ingen app til at åbne websider</string>
+
+    <string name="change_failed">Kunne ikke foretage ændringen. Prøv igen.</string>
+
+    <string name="copied">Kopieret</string>
+
+    <string name="day_today">I dag</string>
+    <string name="day_yesterday">I går</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - nu</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s fil</item>
+        <item quantity="other">%1$s filer</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s ledig</string>
+    <string name="storage_not_available">Ikke tilgængelig</string>
+    <string name="open_folder">Åbn mappen</string>
+
+    <string name="message_low_space">Optagelsen stoppede, fordi enheden mangler plads. Filen blev gemt.</string>
+    <string name="message_recording_not_started">Kunne ikke starte optagelsen. Enheden mangler muligvis plads.</string>
+    <string name="message_recording_lost">En optagelse blev slettet af en anden app, før den var færdig.</string>
+    <string name="message_recording_interrupted">Optagelsen stoppede, fordi streamen ændrede sig eller ikke kunne gemmes i tide. Filen blev gemt.</string>
+    <string name="message_stopped_after_6_hours">Optagelsen stoppede efter 6 timer.</string>
+    <string name="message_stopped_after_12_hours">Optagelsen stoppede efter 12 timer.</string>
+    <string name="message_stopped_after_24_hours">Optagelsen stoppede efter 24 timer.</string>
+    <string name="message_stopped_after_48_hours">Optagelsen stoppede efter 48 timer.</string>
+    <string name="message_sd_card_not_available">SD-kortet er ikke tilgængeligt, så optagelsen gemmes i Music/RadioHz på denne enhed.</string>
+    <string name="message_usb_drive_not_available">USB-drevet er ikke tilgængeligt, så optagelsen gemmes i Music/RadioHz på denne enhed.</string>
+    <string name="message_folder_not_available">Den valgte mappe er ikke tilgængelig, så optagelsen gemmes i Music/RadioHz på denne enhed.</string>
+    <string name="message_format_changes_converted">Denne station skifter lydformat, så dens optagelser konverteres.</string>
+    <string name="message_converted_to_opus">Stationens lydformat kan ikke gemmes, som det er, så dens optagelser konverteres til Opus.</string>
+    <string name="message_converted_to_aac">Stationens lydformat kan ikke gemmes, som det er, så dens optagelser konverteres til AAC.</string>
+    <string name="message_converted_to_flac">Stationens lydformat kan ikke gemmes, som det er, så dens optagelser konverteres til FLAC.</string>
+    <string name="message_data_lost_some_history">Noget af din historik kunne ikke læses og er gået tabt. Dine favoritter og alarmer blev bevaret.</string>
+    <string name="message_data_lost_history">Din historik kunne ikke læses og er gået tabt. Dine favoritter og alarmer blev bevaret.</string>
+    <string name="message_data_lost_some_favourites">Nogle af dine favoritter eller alarmer kunne ikke læses og er gået tabt. Din historik blev bevaret.</string>
+    <string name="message_data_lost_some_of_both">Nogle af dine favoritter eller alarmer og noget af din historik kunne ikke læses og er gået tabt. Resten blev bevaret.</string>
+    <string name="message_data_lost_some_favourites_and_history">Din historik og nogle af dine favoritter eller alarmer kunne ikke læses og er gået tabt.</string>
+    <string name="message_data_lost_favourites">Dine favoritter og alarmer kunne ikke læses og er gået tabt. Din historik blev bevaret.</string>
+    <string name="message_data_lost_favourites_and_some_history">Dine favoritter, dine alarmer og noget af din historik kunne ikke læses og er gået tabt.</string>
+    <string name="message_data_lost_all">Dine favoritter, alarmer og historik kunne ikke læses og er gået tabt.</string>
+    <string name="settings_unread">Kunne ikke læse dine indstillinger</string>
+    <string name="message_settings_reset">Dine indstillinger kunne ikke læses og er nulstillet.</string>
+</resources>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">สถานี</string>
+    <string name="tab_favourites">รายการโปรด</string>
+    <string name="tab_history">ประวัติ</string>
+    <string name="tab_recordings">รายการบันทึกเสียง</string>
+
+    <string name="more_options">ตัวเลือกเพิ่มเติม</string>
+    <string name="menu_add_station">เพิ่มสถานี</string>
+    <string name="menu_settings">การตั้งค่า</string>
+    <string name="menu_help">ความช่วยเหลือ</string>
+    <string name="menu_about">เกี่ยวกับ</string>
+    <string name="menu_exit">ออก</string>
+
+    <string name="end_recording_title">หยุดการบันทึกเสียงไหม</string>
+    <string name="end_recording_text">การบันทึกเสียงที่ดำเนินอยู่จะหยุด ระบบจะเก็บไฟล์ไว้</string>
+
+    <string name="back">กลับ</string>
+    <string name="cancel">ยกเลิก</string>
+    <string name="play">เล่น</string>
+    <string name="pause">หยุดชั่วคราว</string>
+    <string name="open_menu">เปิดเมนู</string>
+
+    <string name="add_to_favourites">เพิ่มในรายการโปรด</string>
+    <string name="remove_from_favourites">นำออกจากรายการโปรด</string>
+    <string name="add_station_to_favourites">เพิ่ม %1$s ในรายการโปรด</string>
+    <string name="remove_station_from_favourites">นำ %1$s ออกจากรายการโปรด</string>
+    <string name="favourite_added">เพิ่ม %1$s ในรายการโปรดแล้ว</string>
+    <string name="favourite_removed">นำ %1$s ออกจากรายการโปรดแล้ว</string>
+    <string name="undo">เลิกทำ</string>
+    <string name="edit_station">แก้ไขสถานี</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: ไม่มี</string>
+    <string name="edited_icecast_value">ไดเรกทอรี Icecast: %1$s</string>
+    <string name="edited_icecast_none">ไดเรกทอรี Icecast: ไม่มี</string>
+    <string name="remove_favourite_title">นำออกจากรายการโปรดไหม</string>
+    <string name="remove_favourite_text">ระบบจะนำ %1$s ออกจากรายการโปรดของคุณ</string>
+    <string name="remove">นำออก</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="other">นำ %1$s สถานีออกจากรายการโปรดไหม</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="other">ระบบจะนำ %1$s สถานีออกจากรายการโปรดของคุณ</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="other">นำ %1$s สถานีออกจากรายการโปรดแล้ว</item>
+    </plurals>
+
+    <string name="selection_close">ปิดการเลือก</string>
+    <plurals name="selection_count">
+        <item quantity="other">เลือกแล้ว %1$s รายการ</item>
+    </plurals>
+    <string name="select_all">เลือกทั้งหมด</string>
+    <string name="select">เลือก</string>
+    <string name="deselect">ยกเลิกการเลือก</string>
+
+    <string name="delete_history">ลบประวัติ</string>
+    <string name="delete_history_listening">ประวัติการฟัง</string>
+    <string name="delete_history_tracks">เพลง</string>
+    <string name="delete_history_recordings">รายการบันทึกเสียง</string>
+    <string name="delete">ลบ</string>
+    <string name="delete_history_confirm_title">ลบถาวรไหม</string>
+    <string name="delete_history_confirm_all">ระบบจะลบประวัติการฟัง รายการเพลง และรายการบันทึกเสียงของคุณออกจากอุปกรณ์นี้ การดำเนินการนี้เลิกทำไม่ได้</string>
+    <string name="delete_history_confirm_listening_tracks">ระบบจะลบประวัติการฟังและรายการเพลงของคุณออกจากอุปกรณ์นี้ การดำเนินการนี้เลิกทำไม่ได้</string>
+    <string name="delete_history_confirm_listening_recordings">ระบบจะลบประวัติการฟังและรายการบันทึกเสียงของคุณออกจากอุปกรณ์นี้ การดำเนินการนี้เลิกทำไม่ได้</string>
+    <string name="delete_history_confirm_tracks_recordings">ระบบจะลบรายการเพลงและรายการบันทึกเสียงของคุณออกจากอุปกรณ์นี้ การดำเนินการนี้เลิกทำไม่ได้</string>
+    <string name="delete_history_confirm_listening">ระบบจะลบประวัติการฟังของคุณออกจากอุปกรณ์นี้ การดำเนินการนี้เลิกทำไม่ได้</string>
+    <string name="delete_history_confirm_tracks">ระบบจะลบรายการเพลงของคุณออกจากอุปกรณ์นี้ การดำเนินการนี้เลิกทำไม่ได้</string>
+    <string name="delete_history_confirm_recordings">ระบบจะลบรายการบันทึกเสียงของคุณออกจากอุปกรณ์นี้ การดำเนินการนี้เลิกทำไม่ได้</string>
+    <string name="history_deleted">ลบประวัติแล้ว</string>
+
+    <string name="playing_now">กำลังเล่น</string>
+    <string name="station_source_own">สถานีของคุณ</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">กำลังโหลด</string>
+    <string name="retry">ลองอีกครั้ง</string>
+    <string name="retry_named">ลองอีกครั้ง: %1$s</string>
+    <string name="could_not_update">อัปเดตไม่ได้</string>
+    <string name="could_not_load_more">โหลดเพิ่มเติมไม่ได้</string>
+
+    <string name="no_song_info">ไม่มีข้อมูลเพลง</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">การบันทึกเสียงที่บันทึกไว้ · %1$s</string>
+    <string name="recording_could_not_play">เล่นการบันทึกเสียงนี้ไม่ได้</string>
+    <string name="recording_position">ตำแหน่ง</string>
+    <string name="recording_position_of">%1$s จาก %2$s</string>
+    <string name="recording_back_10">ย้อนกลับ 10 วินาที</string>
+    <string name="recording_forward_10">ไปข้างหน้า 10 วินาที</string>
+    <string name="recording_time">กำลังบันทึกเสียง · %1$s</string>
+    <string name="stop_recording">หยุดบันทึกเสียง</string>
+    <string name="stop">หยุด</string>
+
+    <string name="clear_filter">ล้างตัวกรอง</string>
+
+    <string name="clear_search">ล้างการค้นหา</string>
+
+    <string name="sort_by">จัดเรียง: %1$s</string>
+
+    <string name="show_all">แสดงทั้งหมด</string>
+
+    <string name="open_player">เปิดเพลเยอร์</string>
+
+    <string name="no_browser">อุปกรณ์นี้ไม่มีแอปสำหรับเปิดหน้าเว็บ</string>
+
+    <string name="change_failed">เปลี่ยนแปลงไม่ได้ โปรดลองอีกครั้ง</string>
+
+    <string name="copied">คัดลอกแล้ว</string>
+
+    <string name="day_today">วันนี้</string>
+    <string name="day_yesterday">เมื่อวาน</string>
+    <string name="day_and_time">%1$s %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - ปัจจุบัน</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="other">%1$s ไฟล์</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">ว่าง %1$s</string>
+    <string name="storage_not_available">ไม่พร้อมใช้งาน</string>
+    <string name="open_folder">เปิดโฟลเดอร์</string>
+
+    <string name="message_low_space">หยุดบันทึกเสียงเนื่องจากพื้นที่ในอุปกรณ์เหลือน้อย ระบบเก็บไฟล์ไว้แล้ว</string>
+    <string name="message_recording_not_started">เริ่มบันทึกเสียงไม่ได้ พื้นที่ในอุปกรณ์อาจเหลือน้อย</string>
+    <string name="message_recording_lost">แอปอื่นลบการบันทึกเสียงก่อนที่จะบันทึกเสร็จ</string>
+    <string name="message_recording_interrupted">หยุดบันทึกเสียงเนื่องจากสตรีมเปลี่ยนไปหรือบันทึกไม่ทัน ระบบเก็บไฟล์ไว้แล้ว</string>
+    <string name="message_stopped_after_6_hours">หยุดบันทึกเสียงแล้วเมื่อครบ 6 ชั่วโมง</string>
+    <string name="message_stopped_after_12_hours">หยุดบันทึกเสียงแล้วเมื่อครบ 12 ชั่วโมง</string>
+    <string name="message_stopped_after_24_hours">หยุดบันทึกเสียงแล้วเมื่อครบ 24 ชั่วโมง</string>
+    <string name="message_stopped_after_48_hours">หยุดบันทึกเสียงแล้วเมื่อครบ 48 ชั่วโมง</string>
+    <string name="message_sd_card_not_available">การ์ด SD ไม่พร้อมใช้งาน จึงจะบันทึกเสียงนี้ไว้ใน Music/RadioHz ในอุปกรณ์นี้</string>
+    <string name="message_usb_drive_not_available">ไดรฟ์ USB ไม่พร้อมใช้งาน จึงจะบันทึกเสียงนี้ไว้ใน Music/RadioHz ในอุปกรณ์นี้</string>
+    <string name="message_folder_not_available">โฟลเดอร์ที่เลือกไม่พร้อมใช้งาน จึงจะบันทึกเสียงนี้ไว้ใน Music/RadioHz ในอุปกรณ์นี้</string>
+    <string name="message_format_changes_converted">สถานีนี้เปลี่ยนรูปแบบเสียง จึงจะแปลงการบันทึกเสียงของสถานีนี้</string>
+    <string name="message_converted_to_opus">บันทึกรูปแบบเสียงของสถานีนี้ตามต้นฉบับไม่ได้ จึงจะแปลงการบันทึกเสียงเป็น Opus</string>
+    <string name="message_converted_to_aac">บันทึกรูปแบบเสียงของสถานีนี้ตามต้นฉบับไม่ได้ จึงจะแปลงการบันทึกเสียงเป็น AAC</string>
+    <string name="message_converted_to_flac">บันทึกรูปแบบเสียงของสถานีนี้ตามต้นฉบับไม่ได้ จึงจะแปลงการบันทึกเสียงเป็น FLAC</string>
+    <string name="message_data_lost_some_history">อ่านประวัติบางส่วนของคุณไม่ได้และข้อมูลนั้นหายไป รายการโปรดและการปลุกของคุณยังอยู่</string>
+    <string name="message_data_lost_history">อ่านประวัติของคุณไม่ได้และข้อมูลนั้นหายไป รายการโปรดและการปลุกของคุณยังอยู่</string>
+    <string name="message_data_lost_some_favourites">อ่านรายการโปรดหรือการปลุกบางส่วนของคุณไม่ได้และข้อมูลนั้นหายไป ประวัติของคุณยังอยู่</string>
+    <string name="message_data_lost_some_of_both">อ่านรายการโปรดหรือการปลุกบางส่วนและประวัติบางส่วนของคุณไม่ได้และข้อมูลนั้นหายไป ข้อมูลที่เหลือยังอยู่</string>
+    <string name="message_data_lost_some_favourites_and_history">อ่านประวัติของคุณและรายการโปรดหรือการปลุกบางส่วนไม่ได้และข้อมูลนั้นหายไป</string>
+    <string name="message_data_lost_favourites">อ่านรายการโปรดและการปลุกของคุณไม่ได้และข้อมูลนั้นหายไป ประวัติของคุณยังอยู่</string>
+    <string name="message_data_lost_favourites_and_some_history">อ่านรายการโปรด การปลุก และประวัติบางส่วนของคุณไม่ได้และข้อมูลนั้นหายไป</string>
+    <string name="message_data_lost_all">อ่านรายการโปรด การปลุก และประวัติของคุณไม่ได้และข้อมูลนั้นหายไป</string>
+    <string name="settings_unread">อ่านการตั้งค่าของคุณไม่ได้</string>
+    <string name="message_settings_reset">อ่านการตั้งค่าของคุณไม่ได้ จึงรีเซ็ตแล้ว</string>
+</resources>

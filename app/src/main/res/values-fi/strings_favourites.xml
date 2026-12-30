@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Oma järjestys</string>
+    <string name="favourites_sort_name">Nimi</string>
+    <string name="favourites_sort_recently_played">Viimeksi toistetut</string>
+    <string name="favourites_sort_recently_added">Viimeksi lisätyt</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s asema</item>
+        <item quantity="other">%1$s asemaa</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Näytä ruudukkona</string>
+    <string name="favourites_show_list">Näytä luettelona</string>
+
+    <string name="favourites_empty">Ei vielä suosikkeja</string>
+    <string name="favourites_empty_detail">Lisää asema tähän napauttamalla sen sydäntä.</string>
+    <string name="favourites_find_stations">Etsi asemia</string>
+    <string name="favourites_error">Suosikkejasi ei voitu lukea</string>
+
+    <string name="favourites_reorder">Järjestä uudelleen</string>
+    <string name="favourites_done">Valmis</string>
+    <string name="favourites_move_up">Siirrä ylöspäin</string>
+    <string name="favourites_move_down">Siirrä alaspäin</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Sija %1$s / %2$s</item>
+        <item quantity="other">Sija %1$s / %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Toistetaan nyt, sija %1$s / %2$s</item>
+        <item quantity="other">Toistetaan nyt, sija %1$s / %2$s</item>
+    </plurals>
+</resources>

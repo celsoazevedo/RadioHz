@@ -170,10 +170,10 @@ class MainActivity : ComponentActivity() {
  * The override holds the languages too, in the order Android has already put them for the app's
  * resources. Building the activity's resources from the process's languages and this override,
  * ResourcesImpl moves first the language its resources serve best, with Configuration.setLocales,
- * which lays the configuration out in that language's direction over the override's: with the phone
- * in Central Kurdish then Urdu, it moves Urdu first, as AndroidX has text in Urdu. Given the
- * languages in that order already, it has nothing to move. setLocales sets the direction too, so
- * the direction is set after it.
+ * which lays the configuration out in that language's direction over the override's, also where
+ * only a library has text in it: with the phone in Central Kurdish then Afrikaans, it moves
+ * Afrikaans first, as AndroidX has text in Afrikaans. Given the languages in that order already, it
+ * has nothing to move. setLocales sets the direction too, so the direction is set after it.
  */
 internal fun shownConfiguration(base: Context): Configuration {
     val resources = base.resources
@@ -189,7 +189,7 @@ internal fun shownConfiguration(base: Context): Configuration {
  * Android takes the text from, or UK English, the language of res/values
  * (res/resources.properties), when none serves [phone]. Android lays an app out in the direction of
  * the first language of its configuration (Configuration.setLocales), whether the app has text in
- * it or not, so with the phone in Urdu, which the app has no translation into, the English text
+ * it or not, so with the phone in Dhivehi, which the app has no translation into, the English text
  * would be laid out right to left. [phone] is that language, the one Android looks the app's
  * resources up in (ResourcesImpl moves first the phone's language that the app's resources, its
  * libraries' included, serve best).

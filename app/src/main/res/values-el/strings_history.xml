@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Ακροάσεις</string>
+    <string name="history_tab_tracks">Κομμάτια</string>
+    <string name="history_tab_recordings">Εγγραφές</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s τραγούδι</item>
+        <item quantity="other">%1$s τραγούδια</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Αναπαραγωγή του σταθμού %1$s</string>
+    <string name="history_copy_song">Αντιγραφή: %1$s</string>
+    <string name="history_show_songs">Εμφάνιση τραγουδιών</string>
+    <string name="history_listen">Ακρόαση</string>
+
+    <string name="history_listening_empty">Δεν υπάρχει ακόμη ιστορικό ακροάσεων</string>
+    <string name="history_listening_error">Δεν ήταν δυνατή η ανάγνωση του ιστορικού ακροάσεων</string>
+    <string name="history_tracks_empty">Δεν έχουν ακουστεί ακόμη τραγούδια</string>
+    <string name="history_tracks_empty_station">Δεν έχουν ακουστεί ακόμη τραγούδια σε αυτόν τον σταθμό</string>
+    <string name="history_tracks_error">Δεν ήταν δυνατή η ανάγνωση των τραγουδιών που ακούσατε</string>
+    <string name="history_retry_beside">Επανάληψη για τα τραγούδια δίπλα στη λίστα</string>
+    <string name="history_session_no_songs">Χωρίς τραγούδια</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Διαγραφή %1$s στοιχείου από το ιστορικό ακροάσεων;</item>
+        <item quantity="other">Διαγραφή %1$s στοιχείων από το ιστορικό ακροάσεων;</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Διαγραφή %1$s τραγουδιού;</item>
+        <item quantity="other">Διαγραφή %1$s τραγουδιών;</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">Θα διαγραφεί από αυτήν τη συσκευή. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</item>
+        <item quantity="other">Θα διαγραφούν από αυτήν τη συσκευή. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s στοιχείο διαγράφηκε από το ιστορικό ακροάσεων</item>
+        <item quantity="other">%1$s στοιχεία διαγράφηκαν από το ιστορικό ακροάσεων</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s τραγούδι διαγράφηκε</item>
+        <item quantity="other">%1$s τραγούδια διαγράφηκαν</item>
+    </plurals>
+</resources>

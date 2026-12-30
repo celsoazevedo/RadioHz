@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">اسٹیشنز</string>
+    <string name="tab_favourites">پسندیدہ</string>
+    <string name="tab_history">سرگزشت</string>
+    <string name="tab_recordings">ریکارڈنگز</string>
+
+    <string name="more_options">مزید اختیارات</string>
+    <string name="menu_add_station">اسٹیشن شامل کریں</string>
+    <string name="menu_settings">ترتیبات</string>
+    <string name="menu_help">مدد</string>
+    <string name="menu_about">ایپ کے بارے میں</string>
+    <string name="menu_exit">باہر نکلیں</string>
+
+    <string name="end_recording_title">ریکارڈنگ روکیں؟</string>
+    <string name="end_recording_text">جاری ریکارڈنگ رک جائے گی۔ اس کی فائل محفوظ رہے گی۔</string>
+
+    <string name="back">واپس</string>
+    <string name="cancel">منسوخ کریں</string>
+    <string name="play">چلائیں</string>
+    <string name="pause">موقوف کریں</string>
+    <string name="open_menu">مینو کھولیں</string>
+
+    <string name="add_to_favourites">پسندیدہ میں شامل کریں</string>
+    <string name="remove_from_favourites">پسندیدہ سے ہٹائیں</string>
+    <string name="add_station_to_favourites">%1$s کو پسندیدہ میں شامل کریں</string>
+    <string name="remove_station_from_favourites">%1$s کو پسندیدہ سے ہٹائیں</string>
+    <string name="favourite_added">%1$s پسندیدہ میں شامل کر دیا گیا</string>
+    <string name="favourite_removed">%1$s پسندیدہ سے ہٹا دیا گیا</string>
+    <string name="undo">کالعدم کریں</string>
+    <string name="edit_station">اسٹیشن میں ترمیم کریں</string>
+    <string name="edited_radio_browser_value">&#x2066;Radio Browser&#x2069;: %1$s</string>
+    <string name="edited_radio_browser_none">&#x2066;Radio Browser&#x2069;: کوئی نہیں</string>
+    <string name="edited_icecast_value">&#x2066;Icecast&#x2069; ڈائرکٹری: %1$s</string>
+    <string name="edited_icecast_none">&#x2066;Icecast&#x2069; ڈائرکٹری: کوئی نہیں</string>
+    <string name="remove_favourite_title">پسندیدہ سے ہٹائیں؟</string>
+    <string name="remove_favourite_text">%1$s آپ کے پسندیدہ سے ہٹا دیا جائے گا۔</string>
+    <string name="remove">ہٹائیں</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">%1$s اسٹیشن پسندیدہ سے ہٹائیں؟</item>
+        <item quantity="other">%1$s اسٹیشنز پسندیدہ سے ہٹائیں؟</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s اسٹیشن آپ کے پسندیدہ سے ہٹا دیا جائے گا۔</item>
+        <item quantity="other">%1$s اسٹیشنز آپ کے پسندیدہ سے ہٹا دیے جائیں گے۔</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s اسٹیشن پسندیدہ سے ہٹا دیا گیا</item>
+        <item quantity="other">%1$s اسٹیشنز پسندیدہ سے ہٹا دیے گئے</item>
+    </plurals>
+
+    <string name="selection_close">انتخاب بند کریں</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s منتخب ہے</item>
+        <item quantity="other">%1$s منتخب ہیں</item>
+    </plurals>
+    <string name="select_all">سبھی منتخب کریں</string>
+    <string name="select">منتخب کریں</string>
+    <string name="deselect">انتخاب ختم کریں</string>
+
+    <string name="delete_history">سرگزشت حذف کریں</string>
+    <string name="delete_history_listening">سننے کی سرگزشت</string>
+    <string name="delete_history_tracks">ٹریکس</string>
+    <string name="delete_history_recordings">ریکارڈنگز</string>
+    <string name="delete">حذف کریں</string>
+    <string name="delete_history_confirm_title">ہمیشہ کے لیے حذف کریں؟</string>
+    <string name="delete_history_confirm_all">آپ کی سننے کی سرگزشت، ٹریکس اور ریکارڈنگز اس آلے سے حذف کر دی جائیں گی۔ اسے کالعدم نہیں کیا جا سکتا۔</string>
+    <string name="delete_history_confirm_listening_tracks">آپ کی سننے کی سرگزشت اور ٹریکس اس آلے سے حذف کر دیے جائیں گے۔ اسے کالعدم نہیں کیا جا سکتا۔</string>
+    <string name="delete_history_confirm_listening_recordings">آپ کی سننے کی سرگزشت اور ریکارڈنگز اس آلے سے حذف کر دی جائیں گی۔ اسے کالعدم نہیں کیا جا سکتا۔</string>
+    <string name="delete_history_confirm_tracks_recordings">آپ کے ٹریکس اور ریکارڈنگز اس آلے سے حذف کر دیے جائیں گے۔ اسے کالعدم نہیں کیا جا سکتا۔</string>
+    <string name="delete_history_confirm_listening">آپ کی سننے کی سرگزشت اس آلے سے حذف کر دی جائے گی۔ اسے کالعدم نہیں کیا جا سکتا۔</string>
+    <string name="delete_history_confirm_tracks">آپ کے ٹریکس اس آلے سے حذف کر دیے جائیں گے۔ اسے کالعدم نہیں کیا جا سکتا۔</string>
+    <string name="delete_history_confirm_recordings">آپ کی ریکارڈنگز اس آلے سے حذف کر دی جائیں گی۔ اسے کالعدم نہیں کیا جا سکتا۔</string>
+    <string name="history_deleted">سرگزشت حذف کر دی گئی</string>
+
+    <string name="playing_now">ابھی چل رہا ہے</string>
+    <string name="station_source_own">آپ کا اسٹیشن</string>
+    <string name="station_source_icecast">&#x2066;Icecast&#x2069;</string>
+
+    <string name="loading">لوڈ ہو رہا ہے</string>
+    <string name="retry">دوبارہ کوشش کریں</string>
+    <string name="retry_named">%1$s کے لیے دوبارہ کوشش کریں</string>
+    <string name="could_not_update">اپ ڈیٹ نہیں ہو سکا</string>
+    <string name="could_not_load_more">مزید لوڈ نہیں ہو سکا</string>
+
+    <string name="no_song_info">گانے کی معلومات نہیں ہیں</string>
+    <string name="song_artist_title">%1$s • %2$s</string>
+    <string name="saved_recording_when">محفوظ کردہ ریکارڈنگ • %1$s</string>
+    <string name="recording_could_not_play">یہ ریکارڈنگ نہیں چل سکی</string>
+    <string name="recording_position">مقام</string>
+    <string name="recording_position_of">%2$s میں سے %1$s</string>
+    <string name="recording_back_10">10 سیکنڈ پیچھے</string>
+    <string name="recording_forward_10">10 سیکنڈ آگے</string>
+    <string name="recording_time">ریکارڈنگ • %1$s</string>
+    <string name="stop_recording">ریکارڈنگ روکیں</string>
+    <string name="stop">روکیں</string>
+
+    <string name="clear_filter">فلٹر صاف کریں</string>
+
+    <string name="clear_search">تلاش صاف کریں</string>
+
+    <string name="sort_by">ترتیب: %1$s</string>
+
+    <string name="show_all">سبھی دکھائیں</string>
+
+    <string name="open_player">پلیئر کھولیں</string>
+
+    <string name="no_browser">اس آلے پر ویب صفحات کھولنے کی کوئی ایپ نہیں ہے</string>
+
+    <string name="change_failed">تبدیلی نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔</string>
+
+    <string name="copied">کاپی ہو گیا</string>
+
+    <string name="day_today">آج</string>
+    <string name="day_yesterday">گزشتہ کل</string>
+    <string name="day_and_time">%1$s، %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - اب</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s فائل</item>
+        <item quantity="other">%1$s فائلیں</item>
+    </plurals>
+    <string name="files_and_duration">%1$s • %2$s</string>
+    <string name="free_space">%1$s خالی</string>
+    <string name="storage_not_available">دستیاب نہیں ہے</string>
+    <string name="open_folder">فولڈر کھولیں</string>
+
+    <string name="message_low_space">آلے میں جگہ کم ہونے کی وجہ سے ریکارڈنگ رک گئی۔ فائل محفوظ رکھی گئی ہے۔</string>
+    <string name="message_recording_not_started">ریکارڈنگ شروع نہیں ہو سکی۔ شاید آلے میں جگہ کم ہے۔</string>
+    <string name="message_recording_lost">ایک ریکارڈنگ مکمل ہونے سے پہلے کسی دوسری ایپ نے حذف کر دی۔</string>
+    <string name="message_recording_interrupted">ریکارڈنگ رک گئی کیونکہ اسٹریم بدل گئی یا وقت پر محفوظ نہیں ہو سکی۔ فائل محفوظ رکھی گئی ہے۔</string>
+    <string name="message_stopped_after_6_hours">ریکارڈنگ 6 گھنٹے بعد رک گئی۔</string>
+    <string name="message_stopped_after_12_hours">ریکارڈنگ 12 گھنٹے بعد رک گئی۔</string>
+    <string name="message_stopped_after_24_hours">ریکارڈنگ 24 گھنٹے بعد رک گئی۔</string>
+    <string name="message_stopped_after_48_hours">ریکارڈنگ 48 گھنٹے بعد رک گئی۔</string>
+    <string name="message_sd_card_not_available">&#x2066;SD&#x2069; کارڈ دستیاب نہیں ہے، اس لیے یہ ریکارڈنگ اس آلے پر Music/RadioHz میں محفوظ ہو رہی ہے۔</string>
+    <string name="message_usb_drive_not_available">&#x2066;USB&#x2069; ڈرائیو دستیاب نہیں ہے، اس لیے یہ ریکارڈنگ اس آلے پر Music/RadioHz میں محفوظ ہو رہی ہے۔</string>
+    <string name="message_folder_not_available">منتخب کردہ فولڈر دستیاب نہیں ہے، اس لیے یہ ریکارڈنگ اس آلے پر Music/RadioHz میں محفوظ ہو رہی ہے۔</string>
+    <string name="message_format_changes_converted">یہ اسٹیشن اپنا آڈیو فارمیٹ بدلتا ہے، اس لیے اس کی ریکارڈنگز دوسرے فارمیٹ میں تبدیل کی جاتی ہیں۔</string>
+    <string name="message_converted_to_opus">اس اسٹیشن کا آڈیو فارمیٹ جوں کا توں محفوظ نہیں ہو سکتا، اس لیے اس کی ریکارڈنگز Opus میں تبدیل کی جاتی ہیں۔</string>
+    <string name="message_converted_to_aac">اس اسٹیشن کا آڈیو فارمیٹ جوں کا توں محفوظ نہیں ہو سکتا، اس لیے اس کی ریکارڈنگز AAC میں تبدیل کی جاتی ہیں۔</string>
+    <string name="message_converted_to_flac">اس اسٹیشن کا آڈیو فارمیٹ جوں کا توں محفوظ نہیں ہو سکتا، اس لیے اس کی ریکارڈنگز FLAC میں تبدیل کی جاتی ہیں۔</string>
+    <string name="message_data_lost_some_history">آپ کی کچھ سرگزشت پڑھی نہیں جا سکی اور ضائع ہو گئی۔ آپ کے پسندیدہ اور الارمز محفوظ ہیں۔</string>
+    <string name="message_data_lost_history">آپ کی سرگزشت پڑھی نہیں جا سکی اور ضائع ہو گئی۔ آپ کے پسندیدہ اور الارمز محفوظ ہیں۔</string>
+    <string name="message_data_lost_some_favourites">آپ کے کچھ پسندیدہ یا الارمز پڑھے نہیں جا سکے اور ضائع ہو گئے۔ آپ کی سرگزشت محفوظ ہے۔</string>
+    <string name="message_data_lost_some_of_both">آپ کے کچھ پسندیدہ یا الارمز اور کچھ سرگزشت پڑھی نہیں جا سکی اور ضائع ہو گئی۔ باقی سب محفوظ ہے۔</string>
+    <string name="message_data_lost_some_favourites_and_history">آپ کی سرگزشت اور کچھ پسندیدہ یا الارمز پڑھے نہیں جا سکے اور ضائع ہو گئے۔</string>
+    <string name="message_data_lost_favourites">آپ کے پسندیدہ اور الارمز پڑھے نہیں جا سکے اور ضائع ہو گئے۔ آپ کی سرگزشت محفوظ ہے۔</string>
+    <string name="message_data_lost_favourites_and_some_history">آپ کے پسندیدہ، الارمز اور کچھ سرگزشت پڑھی نہیں جا سکی اور ضائع ہو گئی۔</string>
+    <string name="message_data_lost_all">آپ کے پسندیدہ، الارمز اور سرگزشت پڑھی نہیں جا سکی اور ضائع ہو گئی۔</string>
+    <string name="settings_unread">آپ کی ترتیبات پڑھی نہیں جا سکیں</string>
+    <string name="message_settings_reset">آپ کی ترتیبات پڑھی نہیں جا سکیں اور ری سیٹ کر دی گئیں۔</string>
+</resources>

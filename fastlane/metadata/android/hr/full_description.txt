@@ -1,0 +1,17 @@
+RadioHz reproducira internetske radijske postaje s radio-browser.info, besplatnog imenika postaja iz cijelog svijeta.
+
+- Popularne postaje u vašoj državi i u svijetu, žanrovi i pretraživanje.
+- Favoriti kao popis ili rešetka logotipa.
+- Povijest onoga što ste slušali i slušanih pjesama.
+- Snimanje u izvornom formatu postaje ili uz pretvaranje u drugi format.
+- Tajmer.
+- Alarmi koji vas bude uz postaju.
+- Emitiranje na Chromecast ili DLNA uređaj.
+- Dodavanje vlastitih postaja, koje se čuvaju na uređaju.
+- Po želji i postaje iz imenika Icecast.
+- Teme u boji, svijetle i tamne.
+- Izvoz i uvoz podataka aplikacije.
+
+Povijest, snimanje, alarmi i emitiranje mogu se isključiti. Računi nisu potrebni.
+
+Android 10 ili noviji. Sučelje se prilagođava telefonima, tabletima i preklopnim uređajima. Besplatni softver pod licencom MIT License.

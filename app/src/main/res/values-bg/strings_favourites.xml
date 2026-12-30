@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Ваша подредба</string>
+    <string name="favourites_sort_name">Име</string>
+    <string name="favourites_sort_recently_played">Наскоро пускани</string>
+    <string name="favourites_sort_recently_added">Наскоро добавени</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s станция</item>
+        <item quantity="other">%1$s станции</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Показване като решетка</string>
+    <string name="favourites_show_list">Показване като списък</string>
+
+    <string name="favourites_empty">Все още няма любими</string>
+    <string name="favourites_empty_detail">Докоснете сърцето на станция, за да я добавите тук.</string>
+    <string name="favourites_find_stations">Намиране на станции</string>
+    <string name="favourites_error">Любимите ви не можаха да бъдат прочетени</string>
+
+    <string name="favourites_reorder">Пренареждане</string>
+    <string name="favourites_done">Готово</string>
+    <string name="favourites_move_up">Преместване нагоре</string>
+    <string name="favourites_move_down">Преместване надолу</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Място %1$s от %2$s</item>
+        <item quantity="other">Място %1$s от %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Изпълнява се сега, място %1$s от %2$s</item>
+        <item quantity="other">Изпълнява се сега, място %1$s от %2$s</item>
+    </plurals>
+</resources>

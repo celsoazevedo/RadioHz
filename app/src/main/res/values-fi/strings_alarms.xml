@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Herätykset</string>
+    <string name="alarms_set">Aseta herätys</string>
+    <string name="alarms_add">Lisää herätys</string>
+    <string name="alarms_edit">Muokkaa herätystä</string>
+    <string name="alarms_empty">Ei vielä herätyksiä</string>
+    <string name="alarms_empty_detail">Herää radioaseman tahtiin.</string>
+    <string name="alarms_unread">Herätyksiä ei voitu ladata</string>
+    <string name="alarms_next_in">Aikaa seuraavaan herätykseen: %1$s</string>
+    <string name="alarms_next_at">Seuraava herätys: %1$s</string>
+    <string name="alarms_all_off">Kaikki herätykset ovat pois päältä</string>
+    <string name="alarms_ringing">Soi nyt</string>
+    <string name="alarms_snoozed">Torkulla, soi klo %1$s</string>
+    <string name="alarms_switch">Herätys klo %1$s</string>
+    <string name="alarms_row_edit">Muokkaa</string>
+
+    <string name="alarms_weekdays">Arkipäivisin</string>
+    <string name="alarms_weekends">Viikonloppuisin</string>
+    <string name="alarms_every_day">Joka päivä</string>
+    <string name="alarms_once">Kerran</string>
+    <string name="alarms_once_today">Tänään</string>
+    <string name="alarms_once_tomorrow">Huomenna</string>
+
+    <string name="alarms_alarm">Herätys</string>
+    <string name="alarms_station">Asema</string>
+    <string name="alarms_station_for">Asema herätykselle klo %1$s</string>
+    <string name="alarms_choose">Valitse</string>
+    <string name="alarms_snooze">Torkku</string>
+    <string name="alarms_snooze_limit">Torkutusraja</string>
+    <string name="alarms_snooze_once">Kerran</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s kerta</item>
+        <item quantity="other">%1$s kertaa</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Ei rajaa</string>
+    <string name="alarms_rise">Äänenvoimakkuuden nousuaika</string>
+    <string name="alarms_rise_off">Pois</string>
+    <string name="alarms_play_for">Toiston kesto</string>
+    <string name="alarms_play_until_stopped">Kunnes lopetetaan</string>
+    <string name="alarms_vibrate">Värinä</string>
+    <string name="alarms_try">Kokeile</string>
+    <string name="alarms_trying">Soi 1 minuutin kuluttua. Voit sammuttaa näytön.</string>
+    <string name="alarms_rings_in">Aikaa herätykseen: %1$s</string>
+    <string name="alarms_rings_at">Soi: %1$s</string>
+    <string name="alarms_save">Tallenna</string>
+    <string name="alarms_deleted">Herätys poistettu</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s herätys poistettu</item>
+        <item quantity="other">%1$s herätystä poistettu</item>
+    </plurals>
+    <string name="alarms_turn_on">Ota käyttöön</string>
+    <string name="alarms_turn_off">Poista käytöstä</string>
+    <string name="alarms_saved_in">Aikaa herätykseen: %1$s</string>
+    <string name="alarms_saved_at">Herätys asetettu: %1$s</string>
+    <string name="alarms_results">Hakutulokset</string>
+    <string name="alarms_search_hint">Hae asemaa.</string>
+
+    <string name="alarms_not_allowed">Herätykset eivät voi soida, ennen kuin sallit ne.</string>
+    <string name="alarms_allow">Salli</string>
+    <string name="alarms_do_not_disturb">\"Älä häiritse\" -tila hiljentää herätykset.</string>
+    <string name="alarms_low_volume">Herätyksen äänenvoimakkuus on hyvin pieni.</string>
+    <string name="alarms_change_volume">Muuta äänenvoimakkuutta</string>
+    <string name="alarms_no_notifications">Ilmoitukset ovat pois päältä, joten herätykset eivät näy lukitusnäytöllä.</string>
+    <string name="alarms_no_full_screen">Salli koko näytön ilmoitukset, jotta herätykset näkyvät lukitusnäytöllä.</string>
+    <string name="alarms_open_settings">Avaa asetukset</string>
+    <string name="alarms_cannot_ring">Herätyksesi eivät voi soida</string>
+
+    <string name="alarms_allow_title">Salli herätykset</string>
+    <string name="alarms_allow_text">Ilman tätä herätykset eivät voi soida.\n\nOta seuraavassa näkymässä käyttöön \"Salli herätysten ja muistutusten lisääminen\".</string>
+    <string name="alarms_notifications_title">Salli ilmoitukset</string>
+    <string name="alarms_notifications_text">Ilmoitusten avulla voit torkuttaa tai lopettaa herätyksen.</string>
+    <string name="alarms_full_screen_title">Näytä herätykset lukitusnäytöllä</string>
+    <string name="alarms_full_screen_text">Torkuta tai lopeta herätys avaamatta lukitusta.\n\nOta seuraavassa näkymässä käyttöön \"Salli sovelluksen lähettää koko näytön ilmoituksia\".</string>
+    <string name="alarms_continue">Jatka</string>
+
+    <string name="alarms_trial">Koeherätys</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Lopeta liu\'uttamalla</string>
+    <string name="alarms_let_go">Lopeta vapauttamalla</string>
+    <string name="alarms_tap_again">Lopeta napauttamalla uudelleen</string>
+    <string name="alarms_keep_listening">Jatka kuuntelua</string>
+    <string name="alarms_could_not_play">Asemaa ei voitu toistaa: %1$s</string>
+    <string name="alarms_device_sound">Sen sijaan soi herätysääni</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Myös sen herätys klo %1$s poistetaan.</item>
+        <item quantity="other">Myös sen herätykset klo %1$s poistetaan.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Herätykset</string>
+    <string name="help_alarms">Herää radioaseman tahtiin. Lisää herätys valitsemalla valikosta \"Herätykset\" tai aseman valikosta \"Aseta herätys\".\n\nHerätykset käyttävät herätyksen äänenvoimakkuutta ja soivat näytön ollessa sammutettuna. Ne lopettavat käynnissä olevan toiston. Toisen aseman nauhoitus päättyy, ja sen tiedosto säilytetään. Jos asema ei toistu, sen sijaan soi tämän laitteen herätysääni.\n\nTestaa herätys valitsemalla \"Kokeile\".</string>
+    <string name="help_alarms_missed_title">Jos herätys ei soi</string>
+    <string name="help_alarms_missed">Herätykset eivät voi soida, kun laite on sammutettu, eivätkä \"Pakota lopetus\" -toiminnon jälkeen, ennen kuin avaat RadioHz-sovelluksen uudelleen. Uudelleenkäynnistyksen jälkeen herätykset käyttävät tämän laitteen herätysääntä, kunnes avaat laitteen lukituksen.\n\nJotkin laitteet sulkevat sovelluksia virran säästämiseksi. Jos herätykset ovat myöhässä tai eivät soi, etsi RadioHz laitteen asetuksista:\n\nSamsung: lisää se kohdassa \"Akku\" luetteloon \"Ei koskaan lepotilaan siirrettävät sovellukset\".\n\nXiaomi: ota kohdassa \"Sovellukset\" käyttöön \"Automaattinen käynnistys\" ja valitse \"Akunsäästö\"-asetukseksi \"Ei rajoituksia\".\n\nHuawei: hallitse sovellusta manuaalisesti kohdassa \"Akku\", \"Sovellusten käynnistys\" ja ota kaikki kolme kytkintä käyttöön.\n\nOnePlus ja Oppo: salli kohdassa \"Akku\" automaattinen käynnistys ja toiminta taustalla.</string>
+</resources>

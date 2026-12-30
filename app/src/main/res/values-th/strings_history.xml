@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">การฟัง</string>
+    <string name="history_tab_tracks">เพลง</string>
+    <string name="history_tab_recordings">รายการบันทึกเสียง</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="other">%1$s เพลง</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">เล่น %1$s</string>
+    <string name="history_copy_song">คัดลอก %1$s</string>
+    <string name="history_show_songs">แสดงเพลง</string>
+    <string name="history_listen">ฟัง</string>
+
+    <string name="history_listening_empty">ยังไม่มีประวัติการฟัง</string>
+    <string name="history_listening_error">อ่านประวัติการฟังของคุณไม่ได้</string>
+    <string name="history_tracks_empty">ยังไม่มีเพลงที่ได้ยิน</string>
+    <string name="history_tracks_empty_station">ยังไม่มีเพลงที่ได้ยินจากสถานีนี้</string>
+    <string name="history_tracks_error">อ่านรายการเพลงที่คุณได้ยินไม่ได้</string>
+    <string name="history_retry_beside">ลองโหลดเพลงข้างรายการอีกครั้ง</string>
+    <string name="history_session_no_songs">ไม่มีเพลง</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="other">ลบ %1$s รายการออกจากประวัติการฟังไหม</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="other">ลบ %1$s เพลงไหม</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="other">ระบบจะลบออกจากอุปกรณ์นี้ การดำเนินการนี้เลิกทำไม่ได้</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="other">ลบ %1$s รายการออกจากประวัติการฟังแล้ว</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="other">ลบ %1$s เพลงแล้ว</item>
+    </plurals>
+</resources>

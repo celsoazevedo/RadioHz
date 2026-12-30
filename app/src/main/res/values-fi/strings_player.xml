@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Nyt toistetaan</string>
+    <string name="player_close">Sulje soitin</string>
+
+    <string name="player_nothing_playing">Mitään ei toisteta</string>
+    <string name="player_choose_station">Aloita kuuntelu valitsemalla asema.</string>
+
+    <string name="player_more_options">Lisää vaihtoehtoja: Nyt toistetaan</string>
+    <string name="player_view_on_radio_browser">Näytä Radio Browserissa</string>
+    <string name="player_station_details">Aseman tiedot</string>
+
+    <string name="player_chip_live">SUORA</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">Suora lähetys</string>
+    <string name="player_chip_recording_description">Nauhoite</string>
+
+    <string name="player_show_songs_played">Näytä asemalla soineet kappaleet: %1$s</string>
+    <string name="player_songs_played">Asemalla soineet kappaleet: %1$s</string>
+
+    <string name="player_connecting">Yhdistetään</string>
+    <string name="player_reconnecting">Yhdistetään uudelleen</string>
+    <string name="player_waiting_for_network">Odotetaan verkkoyhteyttä</string>
+    <string name="player_error">Tätä asemaa ei voitu toistaa</string>
+
+    <string name="player_sleep_timer">Uniajastin</string>
+    <string name="player_sleep_timer_left">Uniajastin: jäljellä %1$s</string>
+    <string name="player_sleep_timer_after">Ajan kuluttua</string>
+    <string name="player_sleep_timer_at_a_time">Kellonaikaan</string>
+    <string name="player_sleep_timer_custom">Oma kesto</string>
+    <string name="player_sleep_timer_custom_length">Oma: %1$s</string>
+    <string name="player_sleep_timer_stops">Pysähtyy klo %1$s, aikaa jäljellä %2$s</string>
+    <string name="player_sleep_timer_stops_at">Pysähtyy klo %1$s</string>
+    <string name="player_sleep_timer_held">Odottaa toiston jatkumista</string>
+    <string name="player_sleep_timer_time_left">Jäljellä %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">Lisää %1$s minuutti</item>
+        <item quantity="other">Lisää %1$s minuuttia</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Käynnistä</string>
+    <string name="player_sleep_timer_turn_off">Poista käytöstä</string>
+    <string name="player_sleep_timer_change">Muuta</string>
+    <string name="player_sleep_timer_done">Valmis</string>
+    <string name="player_sleep_timer_minutes">Minuutit</string>
+    <string name="player_sleep_timer_minutes_range">%1$s-%2$s minuuttia</string>
+    <string name="player_sleep_timer_set">Aseta</string>
+
+    <string name="player_record">Nauhoita</string>
+    <string name="player_start_recording_title">Aloitetaanko nauhoitus?</string>
+    <string name="player_start_recording_text">%1$s nauhoitetaan, kunnes lopetat nauhoituksen.</string>
+    <string name="player_start_recording_text_limit">%1$s nauhoitetaan, kunnes lopetat nauhoituksen tai se saavuttaa nauhoitusrajan (%2$s).</string>
+    <string name="player_cannot_record">Tämän aseman äänimuotoa ei voi nauhoittaa</string>
+    <string name="player_recording_time_size">Nauhoitus · %1$s · %2$s</string>
+
+    <string name="station_details_station">Asema</string>
+    <string name="station_details_stream">Suoratoisto</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Nimi</string>
+    <string name="station_details_logo">Logon osoite</string>
+    <string name="station_details_website">Verkkosivusto</string>
+    <string name="station_details_tags">Tunnisteet</string>
+    <string name="station_details_country">Maa</string>
+    <string name="station_details_region">Alue</string>
+    <string name="station_details_languages">Kielet</string>
+    <string name="station_details_stream_address">Suoratoisto-osoite</string>
+    <string name="station_details_resolved_address">Selvitetty osoite</string>
+    <string name="station_details_format">Muoto</string>
+    <string name="station_details_bitrate">Bittinopeus</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">Aseman tunnus</string>
+    <!-- Votes; in the plural 'Äänet' can also mean sounds, but the context is a directory count.
+         -->
+    <string name="station_details_votes">Annetut äänet</string>
+    <string name="station_details_clicks">Klikkaukset</string>
+    <string name="station_details_last_check">Viimeisin tarkistus</string>
+    <string name="station_details_last_check_passed">Viimeisin tarkistus onnistui</string>
+    <string name="station_details_last_passed_check">Viimeisin onnistunut tarkistus</string>
+    <string name="station_details_last_change">Viimeksi muutettu</string>
+    <string name="station_details_latitude">Leveysaste</string>
+    <string name="station_details_longitude">Pituusaste</string>
+    <string name="station_details_yes">Kyllä</string>
+    <string name="station_details_no">Ei</string>
+    <string name="station_details_edited">%1$s · Muokattu</string>
+    <string name="station_details_copy">Kopioi %1$s</string>
+</resources>

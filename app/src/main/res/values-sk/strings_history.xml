@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Počúvanie</string>
+    <string name="history_tab_tracks">Skladby</string>
+    <string name="history_tab_recordings">Nahrávky</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s skladba</item>
+        <item quantity="few">%1$s skladby</item>
+        <item quantity="many">%1$s skladby</item>
+        <item quantity="other">%1$s skladieb</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Prehrať stanicu %1$s</string>
+    <string name="history_copy_song">Kopírovať %1$s</string>
+    <string name="history_show_songs">Zobraziť skladby</string>
+    <string name="history_listen">Počúvať</string>
+
+    <string name="history_listening_empty">Zatiaľ žiadna história počúvania</string>
+    <string name="history_listening_error">Históriu počúvania sa nepodarilo prečítať</string>
+    <string name="history_tracks_empty">Zatiaľ žiadne skladby</string>
+    <string name="history_tracks_empty_station">Na tejto stanici ste zatiaľ nepočuli žiadne skladby</string>
+    <string name="history_tracks_error">Vypočuté skladby sa nepodarilo prečítať</string>
+    <string name="history_retry_beside">Skúsiť znova načítať skladby vedľa zoznamu</string>
+    <string name="history_session_no_songs">Žiadne skladby</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Odstrániť %1$s položku z histórie počúvania?</item>
+        <item quantity="few">Odstrániť %1$s položky z histórie počúvania?</item>
+        <item quantity="many">Odstrániť %1$s položky z histórie počúvania?</item>
+        <item quantity="other">Odstrániť %1$s položiek z histórie počúvania?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Odstrániť %1$s skladbu?</item>
+        <item quantity="few">Odstrániť %1$s skladby?</item>
+        <item quantity="many">Odstrániť %1$s skladby?</item>
+        <item quantity="other">Odstrániť %1$s skladieb?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">Bude odstránená z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</item>
+        <item quantity="few">Budú odstránené z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</item>
+        <item quantity="many">Budú odstránené z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</item>
+        <item quantity="other">Budú odstránené z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s položka bola odstránená z histórie počúvania</item>
+        <item quantity="few">%1$s položky boli odstránené z histórie počúvania</item>
+        <item quantity="many">%1$s položky bolo odstránené z histórie počúvania</item>
+        <item quantity="other">%1$s položiek bolo odstránených z histórie počúvania</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s skladba bola odstránená</item>
+        <item quantity="few">%1$s skladby boli odstránené</item>
+        <item quantity="many">%1$s skladby bolo odstránené</item>
+        <item quantity="other">%1$s skladieb bolo odstránených</item>
+    </plurals>
+</resources>

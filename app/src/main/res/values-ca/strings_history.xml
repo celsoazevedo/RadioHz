@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Escoltes</string>
+    <string name="history_tab_tracks">Cançons</string>
+    <string name="history_tab_recordings">Gravacions</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s cançó</item>
+        <item quantity="many">%1$s de cançons</item>
+        <item quantity="other">%1$s cançons</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Reprodueix %1$s</string>
+    <string name="history_copy_song">Copia %1$s</string>
+    <string name="history_show_songs">Mostra les cançons</string>
+    <string name="history_listen">Escolta</string>
+
+    <string name="history_listening_empty">Encara no hi ha historial d\'escolta</string>
+    <string name="history_listening_error">No s\'ha pogut llegir l\'historial d\'escolta</string>
+    <string name="history_tracks_empty">Encara no s\'ha escoltat cap cançó</string>
+    <string name="history_tracks_empty_station">Encara no s\'ha escoltat cap cançó en aquesta emissora</string>
+    <string name="history_tracks_error">No s\'han pogut llegir les cançons escoltades</string>
+    <string name="history_retry_beside">Torna a carregar les cançons del costat de la llista</string>
+    <string name="history_session_no_songs">Cap cançó</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Vol suprimir %1$s element de l\'historial d\'escolta?</item>
+        <item quantity="many">Vol suprimir %1$s d\'elements de l\'historial d\'escolta?</item>
+        <item quantity="other">Vol suprimir %1$s elements de l\'historial d\'escolta?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Vol suprimir %1$s cançó?</item>
+        <item quantity="many">Vol suprimir %1$s de cançons?</item>
+        <item quantity="other">Vol suprimir %1$s cançons?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">Se suprimirà d\'aquest dispositiu. Aquesta acció no es pot desfer.</item>
+        <item quantity="many">Se suprimiran d\'aquest dispositiu. Aquesta acció no es pot desfer.</item>
+        <item quantity="other">Se suprimiran d\'aquest dispositiu. Aquesta acció no es pot desfer.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">S\'ha suprimit %1$s element de l\'historial d\'escolta</item>
+        <item quantity="many">S\'han suprimit %1$s d\'elements de l\'historial d\'escolta</item>
+        <item quantity="other">S\'han suprimit %1$s elements de l\'historial d\'escolta</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">S\'ha suprimit %1$s cançó</item>
+        <item quantity="many">S\'han suprimit %1$s de cançons</item>
+        <item quantity="other">S\'han suprimit %1$s cançons</item>
+    </plurals>
+</resources>

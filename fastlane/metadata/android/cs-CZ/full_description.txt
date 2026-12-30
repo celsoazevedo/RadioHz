@@ -1,0 +1,17 @@
+RadioHz přehrává internetové rozhlasové stanice z radio-browser.info, bezplatného adresáře stanic z celého světa.
+
+- Populární stanice ve vaší zemi i po celém světě, žánry a vyhledávání.
+- Oblíbené jako seznam nebo mřížka log.
+- Historie toho, co jste poslouchali, a slyšených skladeb.
+- Nahrávání v původním formátu stanice nebo s převodem do jiného formátu.
+- Časovač.
+- Budíky, které vás probudí rozhlasovou stanicí.
+- Odesílání do zařízení Chromecast nebo DLNA.
+- Přidávejte vlastní stanice, uložené v zařízení.
+- Volitelně stanice z adresáře Icecast.
+- Barevné motivy, světlé i tmavé.
+- Export a import dat aplikace.
+
+Historii, nahrávání, budíky i odesílání lze vypnout. Není potřeba žádný účet.
+
+Android 10 nebo novější. Rozhraní se přizpůsobuje telefonům, tabletům i skládacím zařízením. Svobodný software pod licencí MIT License.

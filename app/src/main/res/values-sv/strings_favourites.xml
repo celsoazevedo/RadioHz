@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Din ordning</string>
+    <string name="favourites_sort_name">Namn</string>
+    <string name="favourites_sort_recently_played">Nyligen spelade</string>
+    <string name="favourites_sort_recently_added">Nyligen tillagda</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s station</item>
+        <item quantity="other">%1$s stationer</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Visa som rutnät</string>
+    <string name="favourites_show_list">Visa som lista</string>
+
+    <string name="favourites_empty">Inga favoriter ännu</string>
+    <string name="favourites_empty_detail">Tryck på hjärtat på en station för att lägga till den här.</string>
+    <string name="favourites_find_stations">Hitta stationer</string>
+    <string name="favourites_error">Kunde inte läsa dina favoriter</string>
+
+    <string name="favourites_reorder">Ändra ordning</string>
+    <string name="favourites_done">Klar</string>
+    <string name="favourites_move_up">Flytta upp</string>
+    <string name="favourites_move_down">Flytta ned</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Plats %1$s av %2$s</item>
+        <item quantity="other">Plats %1$s av %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Spelas nu, plats %1$s av %2$s</item>
+        <item quantity="other">Spelas nu, plats %1$s av %2$s</item>
+    </plurals>
+</resources>

@@ -1,0 +1,17 @@
+RadioHz phát các đài radio trên internet từ radio-browser.info, một danh mục miễn phí gồm các đài từ khắp nơi trên thế giới.
+
+- Đài phổ biến tại quốc gia của bạn và trên thế giới, thể loại và tìm kiếm.
+- Mục yêu thích dạng danh sách hoặc lưới logo.
+- Lịch sử những gì bạn đã nghe và các bài hát đã nghe.
+- Ghi âm, giữ định dạng gốc của đài hoặc chuyển đổi sang định dạng khác.
+- Hẹn giờ.
+- Báo thức đánh thức bạn bằng một đài.
+- Truyền đến thiết bị Chromecast hoặc DLNA.
+- Thêm đài của riêng bạn, lưu trên thiết bị.
+- Tùy chọn thêm các đài từ danh mục Icecast.
+- Giao diện nhiều màu, sáng và tối.
+- Xuất và nhập dữ liệu ứng dụng.
+
+Có thể tắt lịch sử, ghi âm, báo thức và truyền. Không cần tài khoản.
+
+Android 10 trở lên. Giao diện thích ứng với điện thoại, máy tính bảng và thiết bị gập. Phần mềm tự do theo MIT License.

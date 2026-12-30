@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">กำลังเล่นอยู่</string>
+    <string name="player_close">ปิดเพลเยอร์</string>
+
+    <string name="player_nothing_playing">ไม่มีสิ่งที่กำลังเล่น</string>
+    <string name="player_choose_station">เลือกสถานีเพื่อเริ่มฟัง</string>
+
+    <string name="player_more_options">ตัวเลือกเพิ่มเติมสำหรับ \"กำลังเล่นอยู่\"</string>
+    <string name="player_view_on_radio_browser">ดูใน Radio Browser</string>
+    <string name="player_station_details">รายละเอียดสถานี</string>
+
+    <string name="player_chip_live">สด</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">สด</string>
+    <string name="player_chip_recording_description">การบันทึกเสียง</string>
+
+    <string name="player_show_songs_played">แสดงเพลงที่เล่นใน %1$s</string>
+    <string name="player_songs_played">เพลงที่เล่นใน %1$s</string>
+
+    <string name="player_connecting">กำลังเชื่อมต่อ</string>
+    <string name="player_reconnecting">กำลังเชื่อมต่ออีกครั้ง</string>
+    <string name="player_waiting_for_network">กำลังรอเครือข่าย</string>
+    <string name="player_error">เล่นสถานีนี้ไม่ได้</string>
+
+    <string name="player_sleep_timer">ตั้งเวลาปิด</string>
+    <string name="player_sleep_timer_left">ตั้งเวลาปิด: เหลือ %1$s</string>
+    <string name="player_sleep_timer_after">หลังจาก</string>
+    <string name="player_sleep_timer_at_a_time">ตามเวลา</string>
+    <string name="player_sleep_timer_custom">กำหนดระยะเวลาเอง</string>
+    <string name="player_sleep_timer_custom_length">กำหนดเอง: %1$s</string>
+    <string name="player_sleep_timer_stops">จะหยุดตอน %1$s ในอีก %2$s</string>
+    <string name="player_sleep_timer_stops_at">จะหยุดตอน %1$s</string>
+    <string name="player_sleep_timer_held">พักการนับขณะหยุดชั่วคราว</string>
+    <string name="player_sleep_timer_time_left">เหลือ %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="other">เพิ่ม %1$s นาที</item>
+    </plurals>
+    <string name="player_sleep_timer_start">เริ่ม</string>
+    <string name="player_sleep_timer_turn_off">ปิด</string>
+    <string name="player_sleep_timer_change">เปลี่ยน</string>
+    <string name="player_sleep_timer_done">เสร็จ</string>
+    <string name="player_sleep_timer_minutes">นาที</string>
+    <string name="player_sleep_timer_minutes_range">ตั้งแต่ %1$s ถึง %2$s นาที</string>
+    <string name="player_sleep_timer_set">ตั้งค่า</string>
+
+    <string name="player_record">บันทึกเสียง</string>
+    <string name="player_start_recording_title">เริ่มบันทึกเสียงไหม</string>
+    <string name="player_start_recording_text">ระบบจะบันทึกเสียง %1$s จนกว่าคุณจะหยุดการบันทึกเสียง</string>
+    <string name="player_start_recording_text_limit">ระบบจะบันทึกเสียง %1$s จนกว่าคุณจะหยุดการบันทึกเสียง หรือเมื่อครบขีดจำกัดการบันทึกเสียงที่ %2$s</string>
+    <string name="player_cannot_record">บันทึกรูปแบบเสียงของสถานีนี้ไม่ได้</string>
+    <string name="player_recording_time_size">กำลังบันทึกเสียง · %1$s · %2$s</string>
+
+    <string name="station_details_station">สถานี</string>
+    <string name="station_details_stream">สตรีม</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">ชื่อ</string>
+    <string name="station_details_logo">ที่อยู่โลโก้</string>
+    <string name="station_details_website">เว็บไซต์</string>
+    <string name="station_details_tags">แท็ก</string>
+    <string name="station_details_country">ประเทศ</string>
+    <string name="station_details_region">ภูมิภาค</string>
+    <string name="station_details_languages">ภาษา</string>
+    <string name="station_details_stream_address">ที่อยู่สตรีม</string>
+    <string name="station_details_resolved_address">ที่อยู่ปลายทาง</string>
+    <string name="station_details_format">รูปแบบ</string>
+    <string name="station_details_bitrate">บิตเรต</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">รหัสสถานี</string>
+    <string name="station_details_votes">คะแนนโหวต</string>
+    <string name="station_details_clicks">จำนวนคลิก</string>
+    <string name="station_details_last_check">ตรวจสอบล่าสุด</string>
+    <string name="station_details_last_check_passed">ผ่านการตรวจสอบล่าสุด</string>
+    <string name="station_details_last_passed_check">ผ่านการตรวจสอบครั้งล่าสุดเมื่อ</string>
+    <string name="station_details_last_change">เปลี่ยนแปลงล่าสุด</string>
+    <string name="station_details_latitude">ละติจูด</string>
+    <string name="station_details_longitude">ลองจิจูด</string>
+    <string name="station_details_yes">ใช่</string>
+    <string name="station_details_no">ไม่</string>
+    <string name="station_details_edited">%1$s · แก้ไขแล้ว</string>
+    <string name="station_details_copy">คัดลอก%1$s</string>
+</resources>

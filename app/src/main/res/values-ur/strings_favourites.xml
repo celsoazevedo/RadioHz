@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">آپ کی ترتیب</string>
+    <string name="favourites_sort_name">نام</string>
+    <string name="favourites_sort_recently_played">حال ہی میں چلائے گئے</string>
+    <string name="favourites_sort_recently_added">حال ہی میں شامل کردہ</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s اسٹیشن</item>
+        <item quantity="other">%1$s اسٹیشنز</item>
+    </plurals>
+
+    <string name="favourites_show_grid">گرڈ کی شکل میں دکھائیں</string>
+    <string name="favourites_show_list">فہرست کی شکل میں دکھائیں</string>
+
+    <string name="favourites_empty">ابھی کوئی پسندیدہ نہیں ہے</string>
+    <string name="favourites_empty_detail">کسی اسٹیشن کو یہاں شامل کرنے کے لیے اس پر دل کو تھپتھپائیں۔</string>
+    <string name="favourites_find_stations">اسٹیشنز تلاش کریں</string>
+    <string name="favourites_error">آپ کے پسندیدہ پڑھے نہیں جا سکے</string>
+
+    <string name="favourites_reorder">ترتیب بدلیں</string>
+    <string name="favourites_done">ہو گیا</string>
+    <string name="favourites_move_up">اوپر منتقل کریں</string>
+    <string name="favourites_move_down">نیچے منتقل کریں</string>
+    <plurals name="favourites_place">
+        <item quantity="one">%2$s میں سے مقام %1$s</item>
+        <item quantity="other">%2$s میں سے مقام %1$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">ابھی چل رہا ہے، %2$s میں سے مقام %1$s</item>
+        <item quantity="other">ابھی چل رہا ہے، %2$s میں سے مقام %1$s</item>
+    </plurals>
+</resources>

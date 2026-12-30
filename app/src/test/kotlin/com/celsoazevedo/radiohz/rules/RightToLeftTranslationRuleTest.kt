@@ -7,8 +7,8 @@ import org.junit.Test
  * The translations into right-to-left languages read in their own direction (docs/text.md, other
  * marks and translation): Latin text that ends in marks is isolated, the path mark points the
  * reading way without the font's mirroring, and in the Arabic script numbers are written in the
- * script's digits and a line's parts are separated by a mark that is no digit. The fixtures below
- * show each check failing.
+ * digits the app formats them in and a line's parts are separated by a mark that is no digit. The
+ * fixtures below show each check failing.
  */
 class RightToLeftTranslationRuleTest {
     private val files =
@@ -55,13 +55,13 @@ class RightToLeftTranslationRuleTest {
             rule =
                 "In a translation in the Arabic script a number typed in the text is in the " +
                     "digits the app formats numbers in there: Arabic-Indic in Arabic, extended " +
-                    "Arabic-Indic in Persian.",
-            fix = "Write ٦ (Arabic) or ۶ (Persian) for 6.",
+                    "Arabic-Indic in Persian, Western in Urdu.",
+            fix = "Write six as ٦ (Arabic), ۶ (Persian) or 6 (Urdu).",
             violations =
                 files
                     .filter { ARABIC_SCRIPT.containsMatchIn(it) }
                     .flatMap {
-                        westernDigits(it, SourceTree.read(it))
+                        otherDigits(it, SourceTree.read(it))
                     },
         )
     }
@@ -113,7 +113,13 @@ class RightToLeftTranslationRuleTest {
                 .trimIndent()
         assertEquals(listOf(3), prefixesNotIsolated(path, text).map { it.line })
         assertEquals(listOf(4), pathMarksNotLeftPointing(path, text).map { it.line })
-        assertEquals(listOf(6), westernDigits(path, text).map { it.line })
+        assertEquals(listOf(6), otherDigits(path, text).map { it.line })
+        val urdu = "app/src/main/res/values-ur/strings.xml"
+        assertEquals(listOf(6), otherDigits(urdu, text).map { it.line })
+        assertEquals(
+            emptyList<Violation>(),
+            otherDigits(urdu, text.replace("٦", "6")),
+        )
         assertEquals(listOf(7), middleDots(path, text).map { it.line })
         assertEquals(listOf(8), paragraphsStartingInLatin(path, text).map { it.line })
     }
@@ -124,10 +130,13 @@ class RightToLeftTranslationRuleTest {
             Regex("""app/src/main/res/values-([a-z]{2})(?:-r[A-Z]{2})?/[^/]+\.xml""")
 
         /** The right-to-left languages the app is translated into, by their folders' codes. */
-        private val RIGHT_TO_LEFT = setOf("ar", "fa", "iw")
+        private val RIGHT_TO_LEFT = setOf("ar", "fa", "iw", "ur")
 
         /** The folders of the languages written in the Arabic script. */
-        private val ARABIC_SCRIPT = Regex("""/values-(ar|fa)[-/]""")
+        private val ARABIC_SCRIPT = Regex("""/values-(ar|fa|ur)[-/]""")
+
+        /** The zero of the digits the app formats numbers in, by the language's folder. */
+        private val ZEROS = mapOf("ar" to '٠', "fa" to '۰', "ur" to '0')
 
         private const val LRI = "&#x2066;"
         private const val PDI = "&#x2069;"
@@ -175,8 +184,13 @@ class RightToLeftTranslationRuleTest {
             char.directionality == CharDirectionality.RIGHT_TO_LEFT ||
                 char.directionality == CharDirectionality.RIGHT_TO_LEFT_ARABIC
 
-        fun westernDigits(path: String, text: String): List<Violation> =
-            itemLines(path, text) { item -> item.replace(NOT_TEXT, "").any { it in '0'..'9' } }
+        /** Digits typed in the text that are not those of the language of [path]. */
+        fun otherDigits(path: String, text: String): List<Violation> {
+            val zero = ZEROS.getValue(ARABIC_SCRIPT.find(path)!!.groupValues[1])
+            return itemLines(path, text) { item ->
+                item.replace(NOT_TEXT, "").any { it.isDigit() && it !in zero..zero + 9 }
+            }
+        }
 
         fun middleDots(path: String, text: String): List<Violation> =
             itemLines(path, text) { item -> '·' in item }

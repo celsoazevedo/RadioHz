@@ -1,0 +1,17 @@
+RadioHz reprodueix emissores de ràdio per internet de radio-browser.info, un directori gratuït d'emissores de tot el món.
+
+- Emissores populars del seu país i de tot el món, gèneres i cerca.
+- Preferits en forma de llista o de quadrícula de logotips.
+- Historial del que ha escoltat i de les cançons que han sonat.
+- Gravació, en el format de l'emissora o convertida a un altre format.
+- Temporitzador.
+- Alarmes que el desperten amb una emissora.
+- Emeti a un Chromecast o a un dispositiu DLNA.
+- Afegeixi les seves emissores, desades al dispositiu.
+- Emissores opcionals del directori Icecast.
+- Temes de color, clars i foscos.
+- Exporti i importi les dades de l'aplicació.
+
+L'historial, la gravació, les alarmes i l'emissió es poden desactivar. No cal cap compte.
+
+Android 10 o posterior. La interfície s'adapta a telèfons, tauletes i dispositius plegables. Programari lliure amb la MIT License.

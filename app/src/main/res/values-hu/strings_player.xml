@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Most szól</string>
+    <string name="player_close">Lejátszó bezárása</string>
+
+    <string name="player_nothing_playing">Semmi sem szól</string>
+    <string name="player_choose_station">A hallgatáshoz válasszon állomást.</string>
+
+    <string name="player_more_options">További lehetőségek: Most szól</string>
+    <string name="player_view_on_radio_browser">Megtekintés a Radio Browserben</string>
+    <string name="player_station_details">Állomás adatai</string>
+
+    <string name="player_chip_live">ÉLŐ</string>
+    <string name="player_chip_recording">FELV</string>
+    <string name="player_chip_live_description">Élő</string>
+    <string name="player_chip_recording_description">Felvétel</string>
+
+    <string name="player_show_songs_played">Itt játszott dalok megjelenítése: %1$s</string>
+    <string name="player_songs_played">Itt játszott dalok: %1$s</string>
+
+    <string name="player_connecting">Csatlakozás</string>
+    <string name="player_reconnecting">Újracsatlakozás</string>
+    <string name="player_waiting_for_network">Várakozás a hálózatra</string>
+    <string name="player_error">Nem sikerült lejátszani ezt az állomást</string>
+
+    <string name="player_sleep_timer">Elalvásidőzítő</string>
+    <string name="player_sleep_timer_left">Elalvásidőzítő: %1$s van hátra</string>
+    <string name="player_sleep_timer_after">Ennyi idő múlva</string>
+    <string name="player_sleep_timer_at_a_time">Adott időpontban</string>
+    <string name="player_sleep_timer_custom">Egyéni időtartam</string>
+    <string name="player_sleep_timer_custom_length">Egyéni: %1$s</string>
+    <string name="player_sleep_timer_stops">Leáll: %1$s, %2$s múlva</string>
+    <string name="player_sleep_timer_stops_at">Leáll: %1$s</string>
+    <string name="player_sleep_timer_held">Megállítva a szünet alatt</string>
+    <string name="player_sleep_timer_time_left">%1$s van hátra</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">%1$s perc hozzáadása</item>
+        <item quantity="other">%1$s perc hozzáadása</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Indítás</string>
+    <string name="player_sleep_timer_turn_off">Kikapcsolás</string>
+    <string name="player_sleep_timer_change">Módosítás</string>
+    <string name="player_sleep_timer_done">Kész</string>
+    <string name="player_sleep_timer_minutes">Perc</string>
+    <string name="player_sleep_timer_minutes_range">%1$s és %2$s perc között</string>
+    <string name="player_sleep_timer_set">Beállítás</string>
+
+    <string name="player_record">Felvétel</string>
+    <string name="player_start_recording_title">Elindítja a felvételt?</string>
+    <string name="player_start_recording_text">%1$s felvétele addig tart, amíg le nem állítja.</string>
+    <string name="player_start_recording_text_limit">%1$s felvétele addig tart, amíg le nem állítja, vagy amíg a hossza el nem éri a felvételi korlátot (%2$s).</string>
+    <string name="player_cannot_record">Ennek az állomásnak a formátuma nem vehető fel</string>
+    <string name="player_recording_time_size">Felvétel · %1$s · %2$s</string>
+
+    <string name="station_details_station">Állomás</string>
+    <string name="station_details_stream">Adatfolyam</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Név</string>
+    <string name="station_details_logo">Logó címe</string>
+    <string name="station_details_website">Webhely</string>
+    <string name="station_details_tags">Címkék</string>
+    <string name="station_details_country">Ország</string>
+    <string name="station_details_region">Régió</string>
+    <string name="station_details_languages">Nyelvek</string>
+    <string name="station_details_stream_address">Adatfolyam címe</string>
+    <string name="station_details_resolved_address">Feloldott cím</string>
+    <string name="station_details_format">Formátum</string>
+    <string name="station_details_bitrate">Bitsebesség</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">Állomásazonosító</string>
+    <string name="station_details_votes">Szavazatok</string>
+    <string name="station_details_clicks">Kattintások</string>
+    <string name="station_details_last_check">Utolsó ellenőrzés</string>
+    <string name="station_details_last_check_passed">Utolsó ellenőrzés sikeres</string>
+    <string name="station_details_last_passed_check">Utolsó sikeres ellenőrzés</string>
+    <string name="station_details_last_change">Utolsó módosítás</string>
+    <string name="station_details_latitude">Földrajzi szélesség</string>
+    <string name="station_details_longitude">Földrajzi hosszúság</string>
+    <string name="station_details_yes">Igen</string>
+    <string name="station_details_no">Nem</string>
+    <string name="station_details_edited">%1$s · Szerkesztve</string>
+    <string name="station_details_copy">%1$s másolása</string>
+</resources>

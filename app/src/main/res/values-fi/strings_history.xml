@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Kuuntelu</string>
+    <string name="history_tab_tracks">Kappaleet</string>
+    <string name="history_tab_recordings">Nauhoitteet</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s kappale</item>
+        <item quantity="other">%1$s kappaletta</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Toista %1$s</string>
+    <string name="history_copy_song">Kopioi %1$s</string>
+    <string name="history_show_songs">Näytä kappaleet</string>
+    <string name="history_listen">Kuuntele</string>
+
+    <string name="history_listening_empty">Ei vielä kuunteluhistoriaa</string>
+    <string name="history_listening_error">Kuunteluhistoriaasi ei voitu lukea</string>
+    <string name="history_tracks_empty">Ei vielä kuultuja kappaleita</string>
+    <string name="history_tracks_empty_station">Tältä asemalta ei ole vielä kuultu kappaleita</string>
+    <string name="history_tracks_error">Kuulemiasi kappaleita ei voitu lukea</string>
+    <string name="history_retry_beside">Yritä ladata luettelon vieressä olevat kappaleet uudelleen</string>
+    <string name="history_session_no_songs">Ei kappaleita</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Poistetaanko %1$s kohde kuunteluhistoriasta?</item>
+        <item quantity="other">Poistetaanko %1$s kohdetta kuunteluhistoriasta?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Poistetaanko %1$s kappale?</item>
+        <item quantity="other">Poistetaanko %1$s kappaletta?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">Se poistetaan tältä laitteelta. Tätä ei voi kumota.</item>
+        <item quantity="other">Ne poistetaan tältä laitteelta. Tätä ei voi kumota.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s kohde poistettu kuunteluhistoriasta</item>
+        <item quantity="other">%1$s kohdetta poistettu kuunteluhistoriasta</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s kappale poistettu</item>
+        <item quantity="other">%1$s kappaletta poistettu</item>
+    </plurals>
+</resources>

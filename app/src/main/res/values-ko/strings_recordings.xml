@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">\'파일\' 앱을 열고 %1$s 위치로 이동하세요</string>
+    <string name="recordings_empty">아직 녹음이 없습니다</string>
+    <string name="recordings_empty_detail">방송국을 녹음하려면 방송국을 재생하고 플레이어의 녹음 버튼을 누르세요.</string>
+    <string name="recordings_error">녹음을 읽을 수 없습니다</string>
+
+    <string name="recordings_saved">저장됨</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">SD 카드를 사용할 수 없음</string>
+    <string name="recordings_usb_drive_not_available">USB 드라이브를 사용할 수 없음</string>
+    <string name="recordings_storage_not_available">저장소를 사용할 수 없음</string>
+    <string name="recordings_insert_sd_card">이 녹음을 재생하려면 SD 카드를 삽입하세요.</string>
+    <string name="recordings_connect_usb_drive">이 녹음을 재생하려면 USB 드라이브를 연결하세요.</string>
+    <string name="recordings_connect_storage">이 녹음을 재생하려면 녹음이 있는 저장소를 연결하세요.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">플레이어 열기</string>
+    <string name="recordings_close_player">플레이어 닫기</string>
+    <string name="recordings_more_options">%2$s에 녹음한 %1$s 녹음의 옵션 더보기</string>
+    <string name="recordings_menu_share">공유</string>
+    <string name="recordings_open_with">다른 앱으로 열기</string>
+    <string name="recordings_details">세부정보</string>
+    <string name="recordings_delete">삭제</string>
+    <string name="recordings_delete_title">이 녹음을 삭제할까요?</string>
+    <string name="recordings_delete_text">%2$s에 녹음한 %1$s 녹음이 이 기기에서 삭제됩니다. 이 작업은 실행취소할 수 없습니다.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="other">녹음 %1$s개를 삭제할까요?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="other">이 기기에서 삭제됩니다. 이 작업은 실행취소할 수 없습니다.</item>
+    </plurals>
+    <string name="recordings_delete_message">녹음 삭제됨</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="other">녹음 %1$s개 삭제됨</item>
+    </plurals>
+
+    <string name="recording_details_title">녹음 세부정보</string>
+    <string name="recording_details_station">방송국</string>
+    <string name="recording_details_recorded">녹음 일시</string>
+    <string name="recording_details_length">길이</string>
+    <string name="recording_details_size">크기</string>
+    <string name="recording_details_status">상태</string>
+    <string name="recording_details_finished">완료됨</string>
+    <string name="recording_details_in_progress">진행 중</string>
+    <string name="recording_details_audio">오디오</string>
+    <string name="recording_details_format">형식</string>
+    <string name="recording_details_converted_from">%1$s에서 변환됨</string>
+    <string name="recording_details_converted_from_other">다른 형식에서 변환됨</string>
+    <string name="recording_details_bitrate">평균 비트 전송률</string>
+    <string name="recording_details_sample_rate">샘플링 레이트</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">채널</string>
+    <string name="recording_details_mono">모노</string>
+    <string name="recording_details_stereo">스테레오</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="other">%1$s채널</item>
+    </plurals>
+    <string name="recording_details_file">파일</string>
+    <string name="recording_details_file_name">파일 이름</string>
+    <string name="recording_details_place">저장 위치</string>
+    <string name="recording_details_chosen_folder">선택한 폴더</string>
+</resources>

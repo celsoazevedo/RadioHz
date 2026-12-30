@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Сега се изпълнява</string>
+    <string name="player_close">Затваряне на плейъра</string>
+
+    <string name="player_nothing_playing">Нищо не се изпълнява</string>
+    <string name="player_choose_station">Изберете станция, за да започнете да слушате.</string>
+
+    <string name="player_more_options">Още опции за \"Сега се изпълнява\"</string>
+    <string name="player_view_on_radio_browser">Преглед в Radio Browser</string>
+    <string name="player_station_details">Подробности за станцията</string>
+
+    <string name="player_chip_live">НА ЖИВО</string>
+    <string name="player_chip_recording">ЗАПИС</string>
+    <string name="player_chip_live_description">На живо</string>
+    <string name="player_chip_recording_description">Запис</string>
+
+    <string name="player_show_songs_played">Показване на песните, пуснати по %1$s</string>
+    <string name="player_songs_played">Песни, пуснати по %1$s</string>
+
+    <string name="player_connecting">Свързване</string>
+    <string name="player_reconnecting">Повторно свързване</string>
+    <string name="player_waiting_for_network">Изчаква се мрежа</string>
+    <string name="player_error">Тази станция не може да се възпроизведе</string>
+
+    <string name="player_sleep_timer">Таймер за заспиване</string>
+    <string name="player_sleep_timer_left">Таймер за заспиване: остават %1$s</string>
+    <string name="player_sleep_timer_after">След</string>
+    <string name="player_sleep_timer_at_a_time">В определен час</string>
+    <string name="player_sleep_timer_custom">Друга продължителност</string>
+    <string name="player_sleep_timer_custom_length">По избор: %1$s</string>
+    <string name="player_sleep_timer_stops">Ще спре в %1$s, след %2$s</string>
+    <string name="player_sleep_timer_stops_at">Ще спре в %1$s</string>
+    <string name="player_sleep_timer_held">Задържан по време на пауза</string>
+    <string name="player_sleep_timer_time_left">Остават %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">Добавяне на %1$s минута</item>
+        <item quantity="other">Добавяне на %1$s минути</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Стартиране</string>
+    <string name="player_sleep_timer_turn_off">Изключване</string>
+    <string name="player_sleep_timer_change">Промяна</string>
+    <string name="player_sleep_timer_done">Готово</string>
+    <string name="player_sleep_timer_minutes">Минути</string>
+    <string name="player_sleep_timer_minutes_range">От %1$s до %2$s минути</string>
+    <string name="player_sleep_timer_set">Задаване</string>
+
+    <string name="player_record">Записване</string>
+    <string name="player_start_recording_title">Да започне ли записването?</string>
+    <string name="player_start_recording_text">%1$s ще се записва, докато не спрете записа.</string>
+    <string name="player_start_recording_text_limit">%1$s ще се записва, докато не спрете записа или той не достигне ограничението ви за записване от %2$s.</string>
+    <string name="player_cannot_record">Форматът на тази станция не може да се записва</string>
+    <string name="player_recording_time_size">Записване · %1$s · %2$s</string>
+
+    <string name="station_details_station">Станция</string>
+    <string name="station_details_stream">Поток</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Име</string>
+    <string name="station_details_logo">Адрес на логото</string>
+    <string name="station_details_website">Уебсайт</string>
+    <string name="station_details_tags">Етикети</string>
+    <string name="station_details_country">Държава</string>
+    <string name="station_details_region">Регион</string>
+    <string name="station_details_languages">Езици</string>
+    <string name="station_details_stream_address">Адрес на потока</string>
+    <string name="station_details_resolved_address">Крайен адрес</string>
+    <string name="station_details_format">Формат</string>
+    <string name="station_details_bitrate">Битрейт</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">ID на станцията</string>
+    <string name="station_details_votes">Гласове</string>
+    <string name="station_details_clicks">Пускания</string>
+    <string name="station_details_last_check">Последна проверка</string>
+    <string name="station_details_last_check_passed">Последната проверка е успешна</string>
+    <string name="station_details_last_passed_check">Последна успешна проверка</string>
+    <string name="station_details_last_change">Последна промяна</string>
+    <string name="station_details_latitude">Географска ширина</string>
+    <string name="station_details_longitude">Географска дължина</string>
+    <string name="station_details_yes">Да</string>
+    <string name="station_details_no">Не</string>
+    <string name="station_details_edited">%1$s · Редактирано</string>
+    <string name="station_details_copy">Копиране на %1$s</string>
+</resources>

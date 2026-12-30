@@ -485,11 +485,12 @@ class TranslationRuleTest {
      * region falls back to its language's base, Latin American Spanish serves Mexico, Argentina and
      * the United States, Traditional Chinese serves Hong Kong and does not fall back to Simplified,
      * and Hebrew and Indonesian are served by the old codes Android looks them up by (ResourcesImpl
-     * gives AssetManager "iw" for "he" and "in" for "id"). With US English alone, English of the
-     * United Kingdom, Australia and Canada is served by it, not values/. One difference: the port's
-     * tables, like Android 10's, count Canadian English as International English, so values-en-rGB
-     * would serve it, while Android 16 counts it as near US English and serves it values-en-rUS,
-     * which is why Canada has a folder of its own ([UK_COPIES]).
+     * gives AssetManager "iw" for "he" and "in" for "id"). Serbian in Cyrillic does not serve
+     * Serbian in Latin letters, Montenegro's among it, nor Bokmål Nynorsk. With US English alone,
+     * English of the United Kingdom, Australia and Canada is served by it, not values/. One
+     * difference: the port's tables, like Android 10's, count Canadian English as International
+     * English, so values-en-rGB would serve it, while Android 16 counts it as near US English and
+     * serves it values-en-rUS, which is why Canada has a folder of its own ([UK_COPIES]).
      */
     @Test
     fun theFoldersServeThePhonesLanguages() {
@@ -507,6 +508,9 @@ class TranslationRuleTest {
                 "values-zh-rTW",
                 "values-iw",
                 "values-in",
+                "values-sr",
+                "values-nb",
+                "values-fil",
             )
         val usEnglishAlone =
             listOf("en-US", "en-GB", "en-AU", "en-CA").associateWith {
@@ -535,6 +539,12 @@ class TranslationRuleTest {
                 "zh-HK" to "values-zh-rTW",
                 "he-IL" to "values-iw",
                 "id-ID" to "values-in",
+                "sr-RS" to "values-sr",
+                "sr-Latn-RS" to "values",
+                "sr-ME" to "values",
+                "nb-NO" to "values-nb",
+                "nn-NO" to "values",
+                "fil-PH" to "values-fil",
             )
         usEnglishAlone.forEach { (phone, folder) ->
             assertEquals(phone, folder, servingFolder(phone, folders))

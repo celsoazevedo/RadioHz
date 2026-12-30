@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="recordings_open_files_app">Отворите апликацију Фајлови и идите на %1$s</string>
+    <string name="recordings_empty">Још нема снимака</string>
+    <string name="recordings_empty_detail">Да бисте снимили станицу, пустите је и притисните дугме за снимање у плејеру.</string>
+    <string name="recordings_error">Није могуће прочитати снимке</string>
+
+    <string name="recordings_saved">Сачувано</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">SD картица није доступна</string>
+    <string name="recordings_usb_drive_not_available">USB диск није доступан</string>
+    <string name="recordings_storage_not_available">Меморија није доступна</string>
+    <string name="recordings_insert_sd_card">Убаците SD картицу да бисте пустили овај снимак.</string>
+    <string name="recordings_connect_usb_drive">Повежите USB диск да бисте пустили овај снимак.</string>
+    <string name="recordings_connect_storage">Повежите меморију на којој је овај снимак да бисте га пустили.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Отвори плејер</string>
+    <string name="recordings_close_player">Затвори плејер</string>
+    <string name="recordings_more_options">Још опција за снимак станице %1$s од %2$s</string>
+    <string name="recordings_menu_share">Дели</string>
+    <string name="recordings_open_with">Отвори другом апликацијом</string>
+    <string name="recordings_details">Детаљи</string>
+    <string name="recordings_delete">Избриши</string>
+    <string name="recordings_delete_title">Избрисати овај снимак?</string>
+    <string name="recordings_delete_text">Снимак станице %1$s од %2$s биће избрисан са овог уређаја. Ово не може да се опозове.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Избрисати %1$s снимак?</item>
+        <item quantity="few">Избрисати %1$s снимка?</item>
+        <item quantity="other">Избрисати %1$s снимака?</item>
+    </plurals>
+    <!-- "one" also counts 21, 31 and so on, so it names what is selected, not one thing. -->
+    <plurals name="recordings_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Изабрано ће бити избрисано са овог уређаја. Ово не може да се опозове.</item>
+        <item quantity="few">Биће избрисани са овог уређаја. Ово не може да се опозове.</item>
+        <item quantity="other">Биће избрисани са овог уређаја. Ово не може да се опозове.</item>
+    </plurals>
+    <string name="recordings_delete_message">Снимак је избрисан</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s снимак је избрисан</item>
+        <item quantity="few">%1$s снимка су избрисана</item>
+        <item quantity="other">%1$s снимака је избрисано</item>
+    </plurals>
+
+    <string name="recording_details_title">Детаљи о снимку</string>
+    <string name="recording_details_station">Станица</string>
+    <string name="recording_details_recorded">Снимљено</string>
+    <string name="recording_details_length">Трајање</string>
+    <string name="recording_details_size">Величина</string>
+    <string name="recording_details_status">Статус</string>
+    <string name="recording_details_finished">Завршено</string>
+    <string name="recording_details_in_progress">У току</string>
+    <string name="recording_details_audio">Звук</string>
+    <string name="recording_details_format">Формат</string>
+    <string name="recording_details_converted_from">Конвертовано из формата %1$s</string>
+    <string name="recording_details_converted_from_other">Конвертовано из другог формата</string>
+    <string name="recording_details_bitrate">Просечна брзина протока</string>
+    <string name="recording_details_sample_rate">Фреквенција узорковања</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Канали</string>
+    <string name="recording_details_mono">Моно</string>
+    <string name="recording_details_stereo">Стерео</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s канал</item>
+        <item quantity="few">%1$s канала</item>
+        <item quantity="other">%1$s канала</item>
+    </plurals>
+    <string name="recording_details_file">Фајл</string>
+    <string name="recording_details_file_name">Назив фајла</string>
+    <string name="recording_details_place">Сачувано у</string>
+    <string name="recording_details_chosen_folder">Фолдер који сте изабрали</string>
+</resources>

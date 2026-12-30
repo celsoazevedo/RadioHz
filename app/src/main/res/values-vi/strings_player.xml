@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Đang phát</string>
+    <string name="player_close">Đóng trình phát</string>
+
+    <string name="player_nothing_playing">Chưa phát nội dung nào</string>
+    <string name="player_choose_station">Chọn một đài để bắt đầu nghe.</string>
+
+    <string name="player_more_options">Tùy chọn khác cho mục Đang phát</string>
+    <string name="player_view_on_radio_browser">Xem trên Radio Browser</string>
+    <string name="player_station_details">Thông tin chi tiết về đài</string>
+
+    <string name="player_chip_live">TRỰC TIẾP</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">Trực tiếp</string>
+    <string name="player_chip_recording_description">Bản ghi âm</string>
+
+    <string name="player_show_songs_played">Hiện các bài hát đã phát trên %1$s</string>
+    <string name="player_songs_played">Bài hát đã phát trên %1$s</string>
+
+    <string name="player_connecting">Đang kết nối</string>
+    <string name="player_reconnecting">Đang kết nối lại</string>
+    <string name="player_waiting_for_network">Đang chờ mạng</string>
+    <string name="player_error">Không thể phát đài này</string>
+
+    <string name="player_sleep_timer">Hẹn giờ ngủ</string>
+    <string name="player_sleep_timer_left">Hẹn giờ ngủ: còn %1$s</string>
+    <string name="player_sleep_timer_after">Sau</string>
+    <string name="player_sleep_timer_at_a_time">Vào lúc</string>
+    <string name="player_sleep_timer_custom">Thời lượng tùy chỉnh</string>
+    <string name="player_sleep_timer_custom_length">Tùy chỉnh: %1$s</string>
+    <string name="player_sleep_timer_stops">Dừng lúc %1$s, sau %2$s</string>
+    <string name="player_sleep_timer_stops_at">Dừng lúc %1$s</string>
+    <string name="player_sleep_timer_held">Tạm ngưng đếm khi đang tạm dừng</string>
+    <string name="player_sleep_timer_time_left">Còn %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="other">Thêm %1$s phút</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Bắt đầu</string>
+    <string name="player_sleep_timer_turn_off">Tắt</string>
+    <string name="player_sleep_timer_change">Thay đổi</string>
+    <string name="player_sleep_timer_done">Xong</string>
+    <string name="player_sleep_timer_minutes">Phút</string>
+    <string name="player_sleep_timer_minutes_range">Từ %1$s đến %2$s phút</string>
+    <string name="player_sleep_timer_set">Đặt</string>
+
+    <string name="player_record">Ghi âm</string>
+    <string name="player_start_recording_title">Bắt đầu ghi âm?</string>
+    <string name="player_start_recording_text">%1$s sẽ được ghi âm cho đến khi bạn dừng.</string>
+    <string name="player_start_recording_text_limit">%1$s sẽ được ghi âm cho đến khi bạn dừng hoặc đạt giới hạn ghi âm %2$s của bạn.</string>
+    <string name="player_cannot_record">Không thể ghi âm định dạng của đài này</string>
+    <string name="player_recording_time_size">Đang ghi âm · %1$s · %2$s</string>
+
+    <string name="station_details_station">Đài</string>
+    <string name="station_details_stream">Luồng</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Tên</string>
+    <string name="station_details_logo">Địa chỉ logo</string>
+    <string name="station_details_website">Trang web</string>
+    <string name="station_details_tags">Thẻ</string>
+    <string name="station_details_country">Quốc gia</string>
+    <string name="station_details_region">Khu vực</string>
+    <string name="station_details_languages">Ngôn ngữ</string>
+    <string name="station_details_stream_address">Địa chỉ luồng</string>
+    <string name="station_details_resolved_address">Địa chỉ đã phân giải</string>
+    <string name="station_details_format">Định dạng</string>
+    <string name="station_details_bitrate">Tốc độ bit</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">Mã đài</string>
+    <string name="station_details_votes">Lượt bình chọn</string>
+    <string name="station_details_clicks">Lượt nhấp</string>
+    <string name="station_details_last_check">Lần kiểm tra gần nhất</string>
+    <string name="station_details_last_check_passed">Đạt lần kiểm tra gần nhất</string>
+    <string name="station_details_last_passed_check">Lần kiểm tra đạt gần nhất</string>
+    <string name="station_details_last_change">Thay đổi lần cuối</string>
+    <string name="station_details_latitude">Vĩ độ</string>
+    <string name="station_details_longitude">Kinh độ</string>
+    <string name="station_details_yes">Có</string>
+    <string name="station_details_no">Không</string>
+    <string name="station_details_edited">%1$s · Đã chỉnh sửa</string>
+    <string name="station_details_copy">Sao chép %1$s</string>
+</resources>

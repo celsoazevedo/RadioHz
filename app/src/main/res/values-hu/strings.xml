@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Állomások</string>
+    <string name="tab_favourites">Kedvencek</string>
+    <string name="tab_history">Előzmények</string>
+    <string name="tab_recordings">Felvételek</string>
+
+    <string name="more_options">További lehetőségek</string>
+    <string name="menu_add_station">Állomás hozzáadása</string>
+    <string name="menu_settings">Beállítások</string>
+    <string name="menu_help">Súgó</string>
+    <string name="menu_about">Névjegy</string>
+    <string name="menu_exit">Kilépés</string>
+
+    <string name="end_recording_title">Leállítja a felvételt?</string>
+    <string name="end_recording_text">A folyamatban lévő felvétel leáll. A fájlja megmarad.</string>
+
+    <string name="back">Vissza</string>
+    <string name="cancel">Mégse</string>
+    <string name="play">Lejátszás</string>
+    <string name="pause">Szüneteltetés</string>
+    <string name="open_menu">Menü megnyitása</string>
+
+    <string name="add_to_favourites">Hozzáadás a kedvencekhez</string>
+    <string name="remove_from_favourites">Eltávolítás a kedvencek közül</string>
+    <string name="add_station_to_favourites">%1$s hozzáadása a kedvencekhez</string>
+    <string name="remove_station_from_favourites">%1$s eltávolítása a kedvencek közül</string>
+    <string name="favourite_added">%1$s hozzáadva a kedvencekhez</string>
+    <string name="favourite_removed">%1$s eltávolítva a kedvencek közül</string>
+    <string name="undo">Visszavonás</string>
+    <string name="edit_station">Állomás szerkesztése</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: nincs</string>
+    <string name="edited_icecast_value">Icecast-címtár: %1$s</string>
+    <string name="edited_icecast_none">Icecast-címtár: nincs</string>
+    <string name="remove_favourite_title">Eltávolítja a kedvencek közül?</string>
+    <string name="remove_favourite_text">%1$s kikerül a kedvencei közül.</string>
+    <string name="remove">Eltávolítás</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Eltávolít %1$s állomást a kedvencek közül?</item>
+        <item quantity="other">Eltávolít %1$s állomást a kedvencek közül?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s állomás kikerül a kedvencei közül.</item>
+        <item quantity="other">%1$s állomás kikerül a kedvencei közül.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s állomás eltávolítva a kedvencek közül</item>
+        <item quantity="other">%1$s állomás eltávolítva a kedvencek közül</item>
+    </plurals>
+
+    <string name="selection_close">Kijelölés bezárása</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s kijelölve</item>
+        <item quantity="other">%1$s kijelölve</item>
+    </plurals>
+    <string name="select_all">Összes kijelölése</string>
+    <string name="select">Kijelölés</string>
+    <string name="deselect">Kijelölés törlése</string>
+
+    <string name="delete_history">Előzmények törlése</string>
+    <string name="delete_history_listening">Hallgatási előzmények</string>
+    <string name="delete_history_tracks">Dalok</string>
+    <string name="delete_history_recordings">Felvételek</string>
+    <string name="delete">Törlés</string>
+    <string name="delete_history_confirm_title">Végleg törli?</string>
+    <string name="delete_history_confirm_all">A hallgatási előzményei, a dalok és a felvételek törlődnek erről az eszközről. Ez a művelet nem vonható vissza.</string>
+    <string name="delete_history_confirm_listening_tracks">A hallgatási előzményei és a dalok törlődnek erről az eszközről. Ez a művelet nem vonható vissza.</string>
+    <string name="delete_history_confirm_listening_recordings">A hallgatási előzményei és a felvételek törlődnek erről az eszközről. Ez a művelet nem vonható vissza.</string>
+    <string name="delete_history_confirm_tracks_recordings">A dalok és a felvételek törlődnek erről az eszközről. Ez a művelet nem vonható vissza.</string>
+    <string name="delete_history_confirm_listening">A hallgatási előzményei törlődnek erről az eszközről. Ez a művelet nem vonható vissza.</string>
+    <string name="delete_history_confirm_tracks">A dalok törlődnek erről az eszközről. Ez a művelet nem vonható vissza.</string>
+    <string name="delete_history_confirm_recordings">A felvételek törlődnek erről az eszközről. Ez a művelet nem vonható vissza.</string>
+    <string name="history_deleted">Előzmények törölve</string>
+
+    <string name="playing_now">Most szól</string>
+    <string name="station_source_own">Saját állomás</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Betöltés</string>
+    <string name="retry">Újra</string>
+    <string name="retry_named">Újra: %1$s</string>
+    <string name="could_not_update">Nem sikerült frissíteni</string>
+    <string name="could_not_load_more">Nem sikerült továbbiakat betölteni</string>
+
+    <string name="no_song_info">Nincs daladat</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Mentett felvétel · %1$s</string>
+    <string name="recording_could_not_play">Nem sikerült lejátszani a felvételt</string>
+    <string name="recording_position">Pozíció</string>
+    <string name="recording_position_of">%1$s / %2$s</string>
+    <string name="recording_back_10">Vissza 10 másodpercet</string>
+    <string name="recording_forward_10">Előre 10 másodpercet</string>
+    <string name="recording_time">Felvétel · %1$s</string>
+    <string name="stop_recording">Felvétel leállítása</string>
+    <string name="stop">Leállítás</string>
+
+    <string name="clear_filter">Szűrő törlése</string>
+
+    <string name="clear_search">Keresés törlése</string>
+
+    <string name="sort_by">Rendezés: %1$s</string>
+
+    <string name="show_all">Összes megjelenítése</string>
+
+    <string name="open_player">Lejátszó megnyitása</string>
+
+    <string name="no_browser">Ezen az eszközön nincs weboldalak megnyitására alkalmas alkalmazás</string>
+
+    <string name="change_failed">Nem sikerült végrehajtani a módosítást. Próbálja újra.</string>
+
+    <string name="copied">Másolva</string>
+
+    <string name="day_today">Ma</string>
+    <string name="day_yesterday">Tegnap</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - most</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s fájl</item>
+        <item quantity="other">%1$s fájl</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s szabad</string>
+    <string name="storage_not_available">Nem elérhető</string>
+    <string name="open_folder">Mappa megnyitása</string>
+
+    <string name="message_low_space">A felvétel leállt, mert az eszközön kevés a hely. A fájl megmaradt.</string>
+    <string name="message_recording_not_started">Nem sikerült elindítani a felvételt. Lehet, hogy az eszközön kevés a hely.</string>
+    <string name="message_recording_lost">Egy másik alkalmazás törölt egy felvételt, mielőtt elkészült volna.</string>
+    <string name="message_recording_interrupted">A felvétel leállt, mert az adatfolyam megváltozott, vagy nem sikerült időben menteni. A fájl megmaradt.</string>
+    <string name="message_stopped_after_6_hours">A felvétel 6 óra után leállt.</string>
+    <string name="message_stopped_after_12_hours">A felvétel 12 óra után leállt.</string>
+    <string name="message_stopped_after_24_hours">A felvétel 24 óra után leállt.</string>
+    <string name="message_stopped_after_48_hours">A felvétel 48 óra után leállt.</string>
+    <string name="message_sd_card_not_available">Az SD-kártya nem elérhető, ezért a felvétel az eszköz Music/RadioHz mappájába kerül.</string>
+    <string name="message_usb_drive_not_available">Az USB-meghajtó nem elérhető, ezért a felvétel az eszköz Music/RadioHz mappájába kerül.</string>
+    <string name="message_folder_not_available">A kiválasztott mappa nem elérhető, ezért a felvétel az eszköz Music/RadioHz mappájába kerül.</string>
+    <string name="message_format_changes_converted">Ez az állomás váltogatja a hangformátumát, ezért a felvételei konvertálással készülnek.</string>
+    <string name="message_converted_to_opus">Az állomás hangformátuma nem menthető változatlanul, ezért az alkalmazás Opus formátumba konvertálja a felvételeit.</string>
+    <string name="message_converted_to_aac">Az állomás hangformátuma nem menthető változatlanul, ezért az alkalmazás AAC formátumba konvertálja a felvételeit.</string>
+    <string name="message_converted_to_flac">Az állomás hangformátuma nem menthető változatlanul, ezért az alkalmazás FLAC formátumba konvertálja a felvételeit.</string>
+    <string name="message_data_lost_some_history">Az előzményei egy részét nem sikerült beolvasni, így elveszett. A kedvencei és az ébresztői megmaradtak.</string>
+    <string name="message_data_lost_history">Az előzményeit nem sikerült beolvasni, így elvesztek. A kedvencei és az ébresztői megmaradtak.</string>
+    <string name="message_data_lost_some_favourites">A kedvencei vagy ébresztői egy részét nem sikerült beolvasni, így elveszett. Az előzményei megmaradtak.</string>
+    <string name="message_data_lost_some_of_both">A kedvencei vagy ébresztői egy részét és az előzményei egy részét nem sikerült beolvasni, így ezek elvesztek. A többi megmaradt.</string>
+    <string name="message_data_lost_some_favourites_and_history">Az előzményeit, valamint a kedvencei vagy ébresztői egy részét nem sikerült beolvasni, így ezek elvesztek.</string>
+    <string name="message_data_lost_favourites">A kedvenceit és ébresztőit nem sikerült beolvasni, így elvesztek. Az előzményei megmaradtak.</string>
+    <string name="message_data_lost_favourites_and_some_history">A kedvenceit, az ébresztőit és az előzményei egy részét nem sikerült beolvasni, így ezek elvesztek.</string>
+    <string name="message_data_lost_all">A kedvenceit, ébresztőit és előzményeit nem sikerült beolvasni, így elvesztek.</string>
+    <string name="settings_unread">Nem sikerült beolvasni a beállításokat</string>
+    <string name="message_settings_reset">A beállításait nem sikerült beolvasni, ezért visszaálltak az alapértékekre.</string>
+</resources>

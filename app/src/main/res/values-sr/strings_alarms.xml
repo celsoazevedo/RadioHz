@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Аларми</string>
+    <string name="alarms_set">Подеси аларм</string>
+    <string name="alarms_add">Додај аларм</string>
+    <string name="alarms_edit">Измени аларм</string>
+    <string name="alarms_empty">Још нема аларма</string>
+    <string name="alarms_empty_detail">Будите се уз радио станицу.</string>
+    <string name="alarms_unread">Није могуће учитати аларме</string>
+    <string name="alarms_next_in">Следећи аларм за %1$s</string>
+    <string name="alarms_next_at">Следећи аларм: %1$s</string>
+    <string name="alarms_all_off">Сви аларми су искључени</string>
+    <string name="alarms_ringing">Сада звони</string>
+    <string name="alarms_snoozed">Одложено до %1$s</string>
+    <string name="alarms_switch">Аларм у %1$s</string>
+    <string name="alarms_row_edit">Измени</string>
+
+    <string name="alarms_weekdays">Радним данима</string>
+    <string name="alarms_weekends">Викендом</string>
+    <string name="alarms_every_day">Сваког дана</string>
+    <string name="alarms_once">Једном</string>
+    <string name="alarms_once_today">Данас</string>
+    <string name="alarms_once_tomorrow">Сутра</string>
+
+    <string name="alarms_alarm">Аларм</string>
+    <string name="alarms_station">Станица</string>
+    <string name="alarms_station_for">Станица за %1$s</string>
+    <string name="alarms_choose">Изабери</string>
+    <string name="alarms_snooze">Одложи</string>
+    <string name="alarms_snooze_limit">Ограничење одлагања</string>
+    <string name="alarms_snooze_once">Једном</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s пут</item>
+        <item quantity="few">%1$s пута</item>
+        <item quantity="other">%1$s пута</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Без ограничења</string>
+    <string name="alarms_rise">Појачавање звука током</string>
+    <string name="alarms_rise_off">Искључено</string>
+    <string name="alarms_play_for">Трајање пуштања</string>
+    <string name="alarms_play_until_stopped">До заустављања</string>
+    <string name="alarms_vibrate">Вибрација</string>
+    <string name="alarms_try">Испробај</string>
+    <string name="alarms_trying">Звони за 1 минут. Можете да искључите екран.</string>
+    <string name="alarms_rings_in">Звони за %1$s</string>
+    <string name="alarms_rings_at">Звони: %1$s</string>
+    <string name="alarms_save">Сачувај</string>
+    <string name="alarms_deleted">Аларм је избрисан</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s аларм је избрисан</item>
+        <item quantity="few">%1$s аларма су избрисана</item>
+        <item quantity="other">%1$s аларма је избрисано</item>
+    </plurals>
+    <string name="alarms_turn_on">Укључи</string>
+    <string name="alarms_turn_off">Искључи</string>
+    <string name="alarms_saved_in">Аларм звони за %1$s</string>
+    <string name="alarms_saved_at">Аларм је подешен за %1$s</string>
+    <string name="alarms_results">Резултати претраге</string>
+    <string name="alarms_search_hint">Потражите станицу.</string>
+
+    <string name="alarms_not_allowed">Аларми не могу да звоне док их не дозволите.</string>
+    <string name="alarms_allow">Дозволи</string>
+    <string name="alarms_do_not_disturb">Режим \"Не узнемиравај\" утишава аларме.</string>
+    <string name="alarms_low_volume">Јачина звука аларма је веома мала.</string>
+    <string name="alarms_change_volume">Промени јачину звука</string>
+    <string name="alarms_no_notifications">Обавештења су искључена, па аларми не могу да се прикажу на закључаном екрану.</string>
+    <string name="alarms_no_full_screen">Да би се аларми приказивали на закључаном екрану, дозволите обавештења преко целог екрана.</string>
+    <string name="alarms_open_settings">Отвори подешавања</string>
+    <string name="alarms_cannot_ring">Ваши аларми не могу да звоне</string>
+
+    <string name="alarms_allow_title">Дозволите аларме</string>
+    <string name="alarms_allow_text">Без овога аларми не могу да звоне.\n\nНа следећем екрану укључите \"Омогући подешавање аларма и подсетника\".</string>
+    <string name="alarms_notifications_title">Дозволите обавештења</string>
+    <string name="alarms_notifications_text">Обавештења Вам омогућавају да одложите или зауставите аларм.</string>
+    <string name="alarms_full_screen_title">Приказ аларма на закључаном екрану</string>
+    <string name="alarms_full_screen_text">Одложите или зауставите аларм без откључавања.\n\nНа следећем екрану укључите \"Дозволи обавештења преко целог екрана од ове апликације\".</string>
+    <string name="alarms_continue">Настави</string>
+
+    <string name="alarms_trial">Пробни аларм</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Превуците да зауставите</string>
+    <string name="alarms_let_go">Отпустите да зауставите</string>
+    <string name="alarms_tap_again">Додирните поново да зауставите</string>
+    <string name="alarms_keep_listening">Настави слушање</string>
+    <string name="alarms_could_not_play">Није могуће пустити станицу %1$s</string>
+    <string name="alarms_device_sound">Уместо тога свира звук аларма</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Биће избрисани и њени аларми: %1$s.</item>
+        <item quantity="few">Биће избрисани и њени аларми: %1$s.</item>
+        <item quantity="other">Биће избрисани и њени аларми: %1$s.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Аларми</string>
+    <string name="help_alarms">Будите се уз радио станицу. Да бисте додали аларм, изаберите \"Аларми\" у менију или \"Подеси аларм\" у менију станице.\n\nАларми користе јачину звука аларма и звоне и када је екран искључен. Они заустављају оно што се пушта. Снимање друге станице се завршава, а фајл се чува. Ако станица не може да се пусти, звони звук аларма овог уређаја.\n\nКористите \"Испробај\" да проверите аларм.</string>
+    <string name="help_alarms_missed_title">Ако аларм не звони</string>
+    <string name="help_alarms_missed">Аларми не могу да звоне док је уређај искључен, нити после опције \"Принудно заустави\" док поново не отворите RadioHz. После поновног покретања, аларми користе звук аларма овог уређаја док га не откључате.\n\nНеки уређаји заустављају апликације да би штедели енергију. Ако аларми касне или не звоне, пронађите RadioHz у подешавањима уређаја:\n\nSamsung: у одељку \"Батерија\" додајте га у \"Апликације које никада не спавају\".\n\nXiaomi: у одељку \"Апликације\" укључите \"Аутоматско покретање\" и подесите \"Уштеда батерије\" на \"Без ограничења\".\n\nHuawei: у одељку \"Батерија\", \"Покретање апликација\", управљајте ручно и укључите сва три прекидача.\n\nOnePlus и Oppo: у одељку \"Батерија\" дозволите аутоматско покретање и активност у позадини.</string>
+</resources>

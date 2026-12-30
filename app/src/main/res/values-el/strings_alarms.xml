@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Ξυπνητήρια</string>
+    <string name="alarms_set">Ορισμός ξυπνητηριού</string>
+    <string name="alarms_add">Προσθήκη ξυπνητηριού</string>
+    <string name="alarms_edit">Επεξεργασία ξυπνητηριού</string>
+    <string name="alarms_empty">Δεν υπάρχουν ακόμη ξυπνητήρια</string>
+    <string name="alarms_empty_detail">Ξυπνήστε με έναν ραδιοφωνικό σταθμό.</string>
+    <string name="alarms_unread">Δεν ήταν δυνατή η φόρτωση των ξυπνητηριών</string>
+    <string name="alarms_next_in">Επόμενο ξυπνητήρι σε %1$s</string>
+    <string name="alarms_next_at">Επόμενο ξυπνητήρι: %1$s</string>
+    <string name="alarms_all_off">Όλα τα ξυπνητήρια είναι απενεργοποιημένα</string>
+    <string name="alarms_ringing">Χτυπάει τώρα</string>
+    <string name="alarms_snoozed">Σε αναβολή έως τις %1$s</string>
+    <string name="alarms_switch">Ξυπνητήρι στις %1$s</string>
+    <string name="alarms_row_edit">Επεξεργασία</string>
+
+    <string name="alarms_weekdays">Καθημερινές</string>
+    <string name="alarms_weekends">Σαββατοκύριακα</string>
+    <string name="alarms_every_day">Κάθε μέρα</string>
+    <string name="alarms_once">Μία φορά</string>
+    <string name="alarms_once_today">Σήμερα</string>
+    <string name="alarms_once_tomorrow">Αύριο</string>
+
+    <string name="alarms_alarm">Ξυπνητήρι</string>
+    <string name="alarms_station">Σταθμός</string>
+    <string name="alarms_station_for">Σταθμός για τις %1$s</string>
+    <string name="alarms_choose">Επιλογή</string>
+    <string name="alarms_snooze">Αναβολή</string>
+    <string name="alarms_snooze_limit">Όριο αναβολών</string>
+    <string name="alarms_snooze_once">Μία φορά</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s φορά</item>
+        <item quantity="other">%1$s φορές</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Χωρίς όριο</string>
+    <string name="alarms_rise">Σταδιακή αύξηση έντασης</string>
+    <string name="alarms_rise_off">Ανενεργή</string>
+    <string name="alarms_play_for">Διάρκεια αναπαραγωγής</string>
+    <string name="alarms_play_until_stopped">Μέχρι τη διακοπή</string>
+    <string name="alarms_vibrate">Δόνηση</string>
+    <string name="alarms_try">Δοκιμή</string>
+    <string name="alarms_trying">Θα χτυπήσει σε 1 λεπτό. Μπορείτε να σβήσετε την οθόνη.</string>
+    <string name="alarms_rings_in">Θα χτυπήσει σε %1$s</string>
+    <string name="alarms_rings_at">Θα χτυπήσει: %1$s</string>
+    <string name="alarms_save">Αποθήκευση</string>
+    <string name="alarms_deleted">Το ξυπνητήρι διαγράφηκε</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s ξυπνητήρι διαγράφηκε</item>
+        <item quantity="other">%1$s ξυπνητήρια διαγράφηκαν</item>
+    </plurals>
+    <string name="alarms_turn_on">Ενεργοποίηση</string>
+    <string name="alarms_turn_off">Απενεργοποίηση</string>
+    <string name="alarms_saved_in">Το ξυπνητήρι θα χτυπήσει σε %1$s</string>
+    <string name="alarms_saved_at">Το ξυπνητήρι ορίστηκε: %1$s</string>
+    <string name="alarms_results">Αποτελέσματα αναζήτησης</string>
+    <string name="alarms_search_hint">Αναζητήστε έναν σταθμό.</string>
+
+    <string name="alarms_not_allowed">Τα ξυπνητήρια δεν μπορούν να χτυπήσουν αν δεν το επιτρέψετε.</string>
+    <string name="alarms_allow">Να επιτρέπεται</string>
+    <string name="alarms_do_not_disturb">Η λειτουργία \"Μην ενοχλείτε\" θέτει σε σίγαση τα ξυπνητήρια.</string>
+    <string name="alarms_low_volume">Η ένταση ήχου του ξυπνητηριού είναι πολύ χαμηλή.</string>
+    <string name="alarms_change_volume">Αλλαγή έντασης</string>
+    <string name="alarms_no_notifications">Οι ειδοποιήσεις είναι απενεργοποιημένες, επομένως τα ξυπνητήρια δεν μπορούν να εμφανιστούν στην οθόνη κλειδώματος.</string>
+    <string name="alarms_no_full_screen">Για να εμφανίζονται τα ξυπνητήρια στην οθόνη κλειδώματος, επιτρέψτε τις ειδοποιήσεις πλήρους οθόνης.</string>
+    <string name="alarms_open_settings">Άνοιγμα ρυθμίσεων</string>
+    <string name="alarms_cannot_ring">Τα ξυπνητήρια σας δεν μπορούν να χτυπήσουν</string>
+
+    <string name="alarms_allow_title">Να επιτρέπονται τα ξυπνητήρια</string>
+    <string name="alarms_allow_text">Χωρίς αυτό, τα ξυπνητήρια δεν μπορούν να χτυπήσουν.\n\nΣτην επόμενη οθόνη, ενεργοποιήστε την επιλογή \"Να επιτρέπεται ο ορισμός ξυπνητ. και υπενθυμίσεων\".</string>
+    <string name="alarms_notifications_title">Να επιτρέπονται οι ειδοποιήσεις</string>
+    <string name="alarms_notifications_text">Με τις ειδοποιήσεις μπορείτε να αναβάλετε ή να διακόψετε ένα ξυπνητήρι.</string>
+    <string name="alarms_full_screen_title">Εμφάνιση ξυπνητηριών στην οθόνη κλειδώματος</string>
+    <string name="alarms_full_screen_text">Αναβάλετε ή διακόψτε ένα ξυπνητήρι χωρίς ξεκλείδωμα.\n\nΣτην επόμενη οθόνη, ενεργοποιήστε την επιλογή \"Να επιτρέπονται οι ειδοποιήσεις σε πλήρη οθόνη από αυτή την εφαρμογή\".</string>
+    <string name="alarms_continue">Συνέχεια</string>
+
+    <string name="alarms_trial">Δοκιμαστικό ξυπνητήρι</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Σύρετε για διακοπή</string>
+    <string name="alarms_let_go">Αφήστε για διακοπή</string>
+    <string name="alarms_tap_again">Πατήστε ξανά για διακοπή</string>
+    <string name="alarms_keep_listening">Συνέχιση ακρόασης</string>
+    <string name="alarms_could_not_play">Δεν ήταν δυνατή η αναπαραγωγή του σταθμού %1$s</string>
+    <string name="alarms_device_sound">Αντί γι\' αυτό, παίζει ο ήχος ξυπνητηριού της συσκευής</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Θα διαγραφεί και το ξυπνητήρι του στις %1$s.</item>
+        <item quantity="other">Θα διαγραφούν και τα ξυπνητήρια του στις %1$s.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Ξυπνητήρια</string>
+    <string name="help_alarms">Ξυπνήστε με έναν ραδιοφωνικό σταθμό. Για να προσθέσετε ξυπνητήρι, επιλέξτε \"Ξυπνητήρια\" στο μενού ή \"Ορισμός ξυπνητηριού\" στο μενού ενός σταθμού.\n\nΤα ξυπνητήρια χρησιμοποιούν την ένταση ήχου του ξυπνητηριού και χτυπούν με σβηστή την οθόνη. Διακόπτουν ό,τι παίζει. Μια εγγραφή άλλου σταθμού τερματίζεται και το αρχείο της διατηρείται. Αν ο σταθμός δεν παίζει, χτυπάει ο ήχος ξυπνητηριού της συσκευής.\n\nΧρησιμοποιήστε τη \"Δοκιμή\" για να δοκιμάσετε ένα ξυπνητήρι.</string>
+    <string name="help_alarms_missed_title">Αν ένα ξυπνητήρι δεν χτυπάει</string>
+    <string name="help_alarms_missed">Τα ξυπνητήρια δεν μπορούν να χτυπήσουν όσο η συσκευή είναι απενεργοποιημένη ή μετά από \"Αναγκαστική διακοπή\" μέχρι να ανοίξετε ξανά το RadioHz. Μετά από επανεκκίνηση, τα ξυπνητήρια χρησιμοποιούν τον ήχο ξυπνητηριού της συσκευής μέχρι να την ξεκλειδώσετε.\n\nΟρισμένες συσκευές διακόπτουν εφαρμογές για εξοικονόμηση ενέργειας. Αν τα ξυπνητήρια καθυστερούν ή δεν χτυπούν, βρείτε το RadioHz στις ρυθμίσεις της συσκευής:\n\nSamsung: στην \"Μπαταρία\", προσθέστε το στις \"Εφαρμογές που δεν τίθενται ποτέ σε αναστολή\".\n\nXiaomi: στις \"Εφαρμογές\", ενεργοποιήστε την \"Αυτόματη εκκίνηση\" και ορίστε την \"Εξοικονόμηση μπαταρίας\" σε \"Χωρίς περιορισμούς\".\n\nHuawei: στην \"Μπαταρία\", \"Εκκίνηση εφαρμογών\", διαχειριστείτε το με μη αυτόματο τρόπο και ενεργοποιήστε και τους τρεις διακόπτες.\n\nOnePlus και Oppo: στην \"Μπαταρία\", επιτρέψτε την αυτόματη εκκίνηση και τη δραστηριότητα στο παρασκήνιο.</string>
+</resources>

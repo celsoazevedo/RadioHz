@@ -178,7 +178,9 @@ class HistoryTimesTest {
         val LANGUAGES =
             listOf("en-GB", "en-US", "ar", "ar-EG", "de", "es", "es-419", "fa", "fr", "hi", "id") +
                 listOf("it", "he", "ja", "nl", "pl", "pt-PT", "pt-BR", "ru", "tr", "uk", "zh-CN") +
-                listOf("zh-TW", "bn", "mr", "my", "ne", "ko", "el", "bg", "hu", "ta", "th", "am") +
+                listOf("zh-TW", "bg", "bn", "ca", "cs", "da", "el", "fi", "fil", "hr", "hu", "ko") +
+                listOf("nb", "ro", "sk", "sr", "sv", "th", "ur", "vi") +
+                listOf("am", "mr", "my", "ne", "ta") +
                 listOf("ar-XB", "en-XA")
     }
 }

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Αναζήτηση σταθμών</string>
+
+    <string name="stations_filters">Φίλτρα</string>
+    <string name="stations_close">Κλείσιμο</string>
+    <string name="stations_filter_country">Χώρα</string>
+    <string name="stations_filter_language">Γλώσσα</string>
+    <string name="stations_filter_genre">Είδος</string>
+    <string name="stations_filter_any">Χωρίς φίλτρο</string>
+    <string name="stations_filter_change">Αλλαγή</string>
+    <string name="stations_search_languages">Αναζήτηση γλωσσών</string>
+    <string name="stations_language_no_match">Καμία γλώσσα δεν έχει αυτό το όνομα</string>
+    <string name="stations_suggested">Προτεινόμενα</string>
+    <string name="stations_your_country">Η χώρα σας</string>
+    <string name="stations_your_language">Η γλώσσα σας</string>
+    <string name="stations_all_countries">Όλες οι χώρες</string>
+    <string name="stations_most_stations_first">Κατά αριθμό σταθμών</string>
+    <string name="stations_sort_popular">Δημοφιλείς</string>
+    <string name="stations_sort_name">Όνομα</string>
+
+    <string name="stations_popular_in">Δημοφιλείς: %1$s</string>
+    <string name="stations_popular_worldwide">Δημοφιλείς παγκοσμίως</string>
+    <string name="stations_popular_in_language">Δημοφιλείς: %1$s</string>
+    <string name="stations_most_voted">Με τις περισσότερες ψήφους</string>
+    <string name="stations_new">Νέοι σταθμοί</string>
+
+    <string name="stations_genres">Είδη</string>
+    <string name="stations_show_all_genres">Εμφάνιση όλων των ειδών</string>
+    <string name="stations_countries">Χώρες</string>
+    <string name="stations_show_all_countries">Εμφάνιση όλων των χωρών</string>
+    <string name="stations_countries_empty">Δεν βρέθηκαν χώρες</string>
+    <string name="stations_countries_error">Δεν ήταν δυνατή η φόρτωση των χωρών</string>
+
+    <string name="stations_empty">Δεν βρέθηκαν σταθμοί</string>
+    <string name="stations_search_add_hint">Δεν τον βρίσκετε; Προσθέστε τον από το μενού.</string>
+    <string name="stations_error">Δεν ήταν δυνατή η φόρτωση των σταθμών</string>
+    <string name="stations_languages_empty">Δεν βρέθηκαν γλώσσες</string>
+    <string name="stations_languages_error">Δεν ήταν δυνατή η φόρτωση των γλωσσών</string>
+
+    <string name="stations_genre_pop">Ποπ</string>
+    <string name="stations_genre_rock">Ροκ</string>
+    <string name="stations_genre_news">Ειδήσεις</string>
+    <string name="stations_genre_talk">Συζητήσεις</string>
+    <string name="stations_genre_dance">Χορευτική</string>
+    <string name="stations_genre_oldies">Παλιές επιτυχίες</string>
+    <string name="stations_genre_classical">Κλασική</string>
+    <string name="stations_genre_jazz">Τζαζ</string>
+    <string name="stations_genre_electronic">Ηλεκτρονική</string>
+    <string name="stations_genre_country">Κάντρι</string>
+</resources>

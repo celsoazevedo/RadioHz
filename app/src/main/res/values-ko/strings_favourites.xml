@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">내 순서</string>
+    <string name="favourites_sort_name">이름</string>
+    <string name="favourites_sort_recently_played">최근 재생순</string>
+    <string name="favourites_sort_recently_added">최근 추가순</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="other">방송국 %1$s개</item>
+    </plurals>
+
+    <string name="favourites_show_grid">그리드로 보기</string>
+    <string name="favourites_show_list">목록으로 보기</string>
+
+    <string name="favourites_empty">아직 즐겨찾기가 없습니다</string>
+    <string name="favourites_empty_detail">방송국의 하트를 탭하면 여기에 추가됩니다.</string>
+    <string name="favourites_find_stations">방송국 찾기</string>
+    <string name="favourites_error">즐겨찾기를 읽을 수 없습니다</string>
+
+    <string name="favourites_reorder">순서 변경</string>
+    <string name="favourites_done">완료</string>
+    <string name="favourites_move_up">위로 이동</string>
+    <string name="favourites_move_down">아래로 이동</string>
+    <plurals name="favourites_place">
+        <item quantity="other">%2$s개 중 %1$s번째</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="other">지금 재생 중, %2$s개 중 %1$s번째</item>
+    </plurals>
+</resources>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Παίζει τώρα</string>
+    <string name="player_close">Κλείσιμο οθόνης αναπαραγωγής</string>
+
+    <string name="player_nothing_playing">Δεν παίζει τίποτα</string>
+    <string name="player_choose_station">Επιλέξτε έναν σταθμό για να ξεκινήσετε την ακρόαση.</string>
+
+    <string name="player_more_options">Περισσότερες επιλογές για το \"Παίζει τώρα\"</string>
+    <string name="player_view_on_radio_browser">Προβολή στο Radio Browser</string>
+    <string name="player_station_details">Λεπτομέρειες σταθμού</string>
+
+    <string name="player_chip_live">LIVE</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">Ζωντανά</string>
+    <string name="player_chip_recording_description">Εγγραφή</string>
+
+    <string name="player_show_songs_played">Εμφάνιση των τραγουδιών που έπαιξαν στον σταθμό %1$s</string>
+    <string name="player_songs_played">Τραγούδια που έπαιξαν στον σταθμό %1$s</string>
+
+    <string name="player_connecting">Σύνδεση</string>
+    <string name="player_reconnecting">Επανασύνδεση</string>
+    <string name="player_waiting_for_network">Αναμονή για δίκτυο</string>
+    <string name="player_error">Δεν ήταν δυνατή η αναπαραγωγή αυτού του σταθμού</string>
+
+    <string name="player_sleep_timer">Χρονοδιακόπτης ύπνου</string>
+    <string name="player_sleep_timer_left">Χρονοδιακόπτης ύπνου: απομένουν %1$s</string>
+    <string name="player_sleep_timer_after">Μετά από</string>
+    <string name="player_sleep_timer_at_a_time">Σε συγκεκριμένη ώρα</string>
+    <string name="player_sleep_timer_custom">Προσαρμοσμένη διάρκεια</string>
+    <string name="player_sleep_timer_custom_length">Προσαρμοσμένη: %1$s</string>
+    <string name="player_sleep_timer_stops">Διακοπή στις %1$s, σε %2$s</string>
+    <string name="player_sleep_timer_stops_at">Διακοπή στις %1$s</string>
+    <string name="player_sleep_timer_held">Σε αναμονή όσο είναι σε παύση</string>
+    <string name="player_sleep_timer_time_left">Υπόλοιπος χρόνος: %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">Προσθήκη %1$s λεπτού</item>
+        <item quantity="other">Προσθήκη %1$s λεπτών</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Έναρξη</string>
+    <string name="player_sleep_timer_turn_off">Απενεργοποίηση</string>
+    <string name="player_sleep_timer_change">Αλλαγή</string>
+    <string name="player_sleep_timer_done">Τέλος</string>
+    <string name="player_sleep_timer_minutes">Λεπτά</string>
+    <string name="player_sleep_timer_minutes_range">Από %1$s έως %2$s λεπτά</string>
+    <string name="player_sleep_timer_set">Ορισμός</string>
+
+    <string name="player_record">Εγγραφή</string>
+    <string name="player_start_recording_title">Έναρξη εγγραφής;</string>
+    <string name="player_start_recording_text">Ο σταθμός %1$s θα εγγράφεται μέχρι να διακόψετε την εγγραφή.</string>
+    <string name="player_start_recording_text_limit">Ο σταθμός %1$s θα εγγράφεται μέχρι να διακόψετε την εγγραφή ή μέχρι αυτή να φτάσει στο όριο που ορίσατε (%2$s).</string>
+    <string name="player_cannot_record">Η μορφή αυτού του σταθμού δεν μπορεί να εγγραφεί</string>
+    <string name="player_recording_time_size">Εγγραφή · %1$s · %2$s</string>
+
+    <string name="station_details_station">Σταθμός</string>
+    <string name="station_details_stream">Ροή</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Όνομα</string>
+    <string name="station_details_logo">Διεύθυνση λογότυπου</string>
+    <string name="station_details_website">Ιστότοπος</string>
+    <string name="station_details_tags">Ετικέτες</string>
+    <string name="station_details_country">Χώρα</string>
+    <string name="station_details_region">Περιοχή</string>
+    <string name="station_details_languages">Γλώσσες</string>
+    <string name="station_details_stream_address">Διεύθυνση ροής</string>
+    <string name="station_details_resolved_address">Τελική διεύθυνση</string>
+    <string name="station_details_format">Μορφή</string>
+    <string name="station_details_bitrate">Ρυθμός bit</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">Αναγνωριστικό σταθμού</string>
+    <string name="station_details_votes">Ψήφοι</string>
+    <string name="station_details_clicks">Κλικ</string>
+    <string name="station_details_last_check">Τελευταίος έλεγχος</string>
+    <string name="station_details_last_check_passed">Επιτυχής τελευταίος έλεγχος</string>
+    <string name="station_details_last_passed_check">Τελευταίος επιτυχής έλεγχος</string>
+    <string name="station_details_last_change">Τελευταία αλλαγή</string>
+    <string name="station_details_latitude">Γεωγραφικό πλάτος</string>
+    <string name="station_details_longitude">Γεωγραφικό μήκος</string>
+    <string name="station_details_yes">Ναι</string>
+    <string name="station_details_no">Όχι</string>
+    <string name="station_details_edited">%1$s · Με αλλαγές</string>
+    <string name="station_details_copy">Αντιγραφή: %1$s</string>
+</resources>

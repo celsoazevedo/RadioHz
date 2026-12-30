@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Đài</string>
+    <string name="tab_favourites">Yêu thích</string>
+    <string name="tab_history">Lịch sử</string>
+    <string name="tab_recordings">Bản ghi âm</string>
+
+    <string name="more_options">Tùy chọn khác</string>
+    <string name="menu_add_station">Thêm đài</string>
+    <string name="menu_settings">Cài đặt</string>
+    <string name="menu_help">Trợ giúp</string>
+    <string name="menu_about">Giới thiệu</string>
+    <string name="menu_exit">Thoát</string>
+
+    <string name="end_recording_title">Dừng ghi âm?</string>
+    <string name="end_recording_text">Quá trình ghi âm đang diễn ra sẽ dừng lại. Tệp ghi âm sẽ được giữ lại.</string>
+
+    <string name="back">Quay lại</string>
+    <string name="cancel">Hủy</string>
+    <string name="play">Phát</string>
+    <string name="pause">Tạm dừng</string>
+    <string name="open_menu">Mở trình đơn</string>
+
+    <string name="add_to_favourites">Thêm vào mục yêu thích</string>
+    <string name="remove_from_favourites">Xóa khỏi mục yêu thích</string>
+    <string name="add_station_to_favourites">Thêm %1$s vào mục yêu thích</string>
+    <string name="remove_station_from_favourites">Xóa %1$s khỏi mục yêu thích</string>
+    <string name="favourite_added">Đã thêm %1$s vào mục yêu thích</string>
+    <string name="favourite_removed">Đã xóa %1$s khỏi mục yêu thích</string>
+    <string name="undo">Hoàn tác</string>
+    <string name="edit_station">Chỉnh sửa đài</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: không có</string>
+    <string name="edited_icecast_value">Danh mục Icecast: %1$s</string>
+    <string name="edited_icecast_none">Danh mục Icecast: không có</string>
+    <string name="remove_favourite_title">Xóa khỏi mục yêu thích?</string>
+    <string name="remove_favourite_text">%1$s sẽ bị xóa khỏi mục yêu thích của bạn.</string>
+    <string name="remove">Xóa</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="other">Xóa %1$s đài khỏi mục yêu thích?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="other">%1$s đài sẽ bị xóa khỏi mục yêu thích của bạn.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="other">Đã xóa %1$s đài khỏi mục yêu thích</item>
+    </plurals>
+
+    <string name="selection_close">Đóng chế độ chọn</string>
+    <plurals name="selection_count">
+        <item quantity="other">Đã chọn %1$s</item>
+    </plurals>
+    <string name="select_all">Chọn tất cả</string>
+    <string name="select">Chọn</string>
+    <string name="deselect">Bỏ chọn</string>
+
+    <string name="delete_history">Xóa lịch sử</string>
+    <string name="delete_history_listening">Lịch sử nghe</string>
+    <string name="delete_history_tracks">Bài hát</string>
+    <string name="delete_history_recordings">Bản ghi âm</string>
+    <string name="delete">Xóa</string>
+    <string name="delete_history_confirm_title">Xóa vĩnh viễn?</string>
+    <string name="delete_history_confirm_all">Lịch sử nghe, bài hát và bản ghi âm của bạn sẽ bị xóa khỏi thiết bị này. Bạn không thể hoàn tác thao tác này.</string>
+    <string name="delete_history_confirm_listening_tracks">Lịch sử nghe và bài hát của bạn sẽ bị xóa khỏi thiết bị này. Bạn không thể hoàn tác thao tác này.</string>
+    <string name="delete_history_confirm_listening_recordings">Lịch sử nghe và bản ghi âm của bạn sẽ bị xóa khỏi thiết bị này. Bạn không thể hoàn tác thao tác này.</string>
+    <string name="delete_history_confirm_tracks_recordings">Bài hát và bản ghi âm của bạn sẽ bị xóa khỏi thiết bị này. Bạn không thể hoàn tác thao tác này.</string>
+    <string name="delete_history_confirm_listening">Lịch sử nghe của bạn sẽ bị xóa khỏi thiết bị này. Bạn không thể hoàn tác thao tác này.</string>
+    <string name="delete_history_confirm_tracks">Bài hát của bạn sẽ bị xóa khỏi thiết bị này. Bạn không thể hoàn tác thao tác này.</string>
+    <string name="delete_history_confirm_recordings">Bản ghi âm của bạn sẽ bị xóa khỏi thiết bị này. Bạn không thể hoàn tác thao tác này.</string>
+    <string name="history_deleted">Đã xóa lịch sử</string>
+
+    <string name="playing_now">Đang phát</string>
+    <string name="station_source_own">Đài của bạn</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Đang tải</string>
+    <string name="retry">Thử lại</string>
+    <string name="retry_named">Thử lại %1$s</string>
+    <string name="could_not_update">Không thể cập nhật</string>
+    <string name="could_not_load_more">Không thể tải thêm</string>
+
+    <string name="no_song_info">Không có thông tin bài hát</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Bản ghi âm đã lưu · %1$s</string>
+    <string name="recording_could_not_play">Không thể phát bản ghi âm này</string>
+    <string name="recording_position">Vị trí</string>
+    <string name="recording_position_of">%1$s trên %2$s</string>
+    <string name="recording_back_10">Lùi 10 giây</string>
+    <string name="recording_forward_10">Tua tới 10 giây</string>
+    <string name="recording_time">Đang ghi âm · %1$s</string>
+    <string name="stop_recording">Dừng ghi âm</string>
+    <string name="stop">Dừng</string>
+
+    <string name="clear_filter">Xóa bộ lọc</string>
+
+    <string name="clear_search">Xóa nội dung tìm kiếm</string>
+
+    <string name="sort_by">Sắp xếp: %1$s</string>
+
+    <string name="show_all">Hiện tất cả</string>
+
+    <string name="open_player">Mở trình phát</string>
+
+    <string name="no_browser">Thiết bị này không có ứng dụng để mở trang web</string>
+
+    <string name="change_failed">Không thể thực hiện thay đổi. Vui lòng thử lại.</string>
+
+    <string name="copied">Đã sao chép</string>
+
+    <string name="day_today">Hôm nay</string>
+    <string name="day_yesterday">Hôm qua</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - hiện tại</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="other">%1$s tệp</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">Còn trống %1$s</string>
+    <string name="storage_not_available">Không có sẵn</string>
+    <string name="open_folder">Mở thư mục</string>
+
+    <string name="message_low_space">Đã dừng ghi âm vì thiết bị sắp hết dung lượng. Tệp đã được giữ lại.</string>
+    <string name="message_recording_not_started">Không thể bắt đầu ghi âm. Thiết bị có thể sắp hết dung lượng.</string>
+    <string name="message_recording_lost">Một bản ghi âm đã bị ứng dụng khác xóa trước khi ghi xong.</string>
+    <string name="message_recording_interrupted">Đã dừng ghi âm vì luồng đã thay đổi hoặc không thể lưu kịp thời. Tệp đã được giữ lại.</string>
+    <string name="message_stopped_after_6_hours">Đã dừng ghi âm sau 6 giờ.</string>
+    <string name="message_stopped_after_12_hours">Đã dừng ghi âm sau 12 giờ.</string>
+    <string name="message_stopped_after_24_hours">Đã dừng ghi âm sau 24 giờ.</string>
+    <string name="message_stopped_after_48_hours">Đã dừng ghi âm sau 48 giờ.</string>
+    <string name="message_sd_card_not_available">Thẻ SD không có sẵn, nên bản ghi âm này được lưu vào Music/RadioHz trên thiết bị này.</string>
+    <string name="message_usb_drive_not_available">Ổ USB không có sẵn, nên bản ghi âm này được lưu vào Music/RadioHz trên thiết bị này.</string>
+    <string name="message_folder_not_available">Thư mục đã chọn không có sẵn, nên bản ghi âm này được lưu vào Music/RadioHz trên thiết bị này.</string>
+    <string name="message_format_changes_converted">Đài này thay đổi định dạng âm thanh, nên các bản ghi âm của đài được chuyển đổi.</string>
+    <string name="message_converted_to_opus">Không thể lưu nguyên định dạng âm thanh của đài này, nên các bản ghi âm của đài được chuyển đổi sang Opus.</string>
+    <string name="message_converted_to_aac">Không thể lưu nguyên định dạng âm thanh của đài này, nên các bản ghi âm của đài được chuyển đổi sang AAC.</string>
+    <string name="message_converted_to_flac">Không thể lưu nguyên định dạng âm thanh của đài này, nên các bản ghi âm của đài được chuyển đổi sang FLAC.</string>
+    <string name="message_data_lost_some_history">Không đọc được một phần lịch sử của bạn và phần đó đã bị mất. Mục yêu thích và báo thức của bạn vẫn được giữ lại.</string>
+    <string name="message_data_lost_history">Không đọc được lịch sử của bạn và lịch sử đã bị mất. Mục yêu thích và báo thức của bạn vẫn được giữ lại.</string>
+    <string name="message_data_lost_some_favourites">Không đọc được một số mục yêu thích hoặc báo thức của bạn và chúng đã bị mất. Lịch sử của bạn vẫn được giữ lại.</string>
+    <string name="message_data_lost_some_of_both">Không đọc được một số mục yêu thích hoặc báo thức và một phần lịch sử của bạn, và chúng đã bị mất. Phần còn lại vẫn được giữ lại.</string>
+    <string name="message_data_lost_some_favourites_and_history">Không đọc được lịch sử và một số mục yêu thích hoặc báo thức của bạn, và chúng đã bị mất.</string>
+    <string name="message_data_lost_favourites">Không đọc được mục yêu thích và báo thức của bạn và chúng đã bị mất. Lịch sử của bạn vẫn được giữ lại.</string>
+    <string name="message_data_lost_favourites_and_some_history">Không đọc được mục yêu thích, báo thức và một phần lịch sử của bạn, và chúng đã bị mất.</string>
+    <string name="message_data_lost_all">Không đọc được mục yêu thích, báo thức và lịch sử của bạn, và chúng đã bị mất.</string>
+    <string name="settings_unread">Không thể đọc cài đặt của bạn</string>
+    <string name="message_settings_reset">Không đọc được cài đặt của bạn nên đã đặt lại cài đặt.</string>
+</resources>

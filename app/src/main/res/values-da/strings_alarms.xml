@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Alarmer</string>
+    <string name="alarms_set">Indstil alarm</string>
+    <string name="alarms_add">Tilføj alarm</string>
+    <string name="alarms_edit">Rediger alarm</string>
+    <string name="alarms_empty">Ingen alarmer endnu</string>
+    <string name="alarms_empty_detail">Vågn op til en radiostation.</string>
+    <string name="alarms_unread">Kunne ikke indlæse alarmer</string>
+    <string name="alarms_next_in">Næste alarm om %1$s</string>
+    <string name="alarms_next_at">Næste alarm: %1$s</string>
+    <string name="alarms_all_off">Alle alarmer er slået fra</string>
+    <string name="alarms_ringing">Ringer nu</string>
+    <string name="alarms_snoozed">Udsat til %1$s</string>
+    <string name="alarms_switch">Alarm kl. %1$s</string>
+    <string name="alarms_row_edit">Rediger</string>
+
+    <string name="alarms_weekdays">Hverdage</string>
+    <string name="alarms_weekends">Weekender</string>
+    <string name="alarms_every_day">Hver dag</string>
+    <string name="alarms_once">En gang</string>
+    <string name="alarms_once_today">I dag</string>
+    <string name="alarms_once_tomorrow">I morgen</string>
+
+    <string name="alarms_alarm">Alarm</string>
+    <string name="alarms_station">Station</string>
+    <string name="alarms_station_for">Station til %1$s</string>
+    <string name="alarms_choose">Vælg</string>
+    <string name="alarms_snooze">Udsæt</string>
+    <string name="alarms_snooze_limit">Grænse for udsættelse</string>
+    <string name="alarms_snooze_once">En gang</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s gang</item>
+        <item quantity="other">%1$s gange</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Ingen grænse</string>
+    <string name="alarms_rise">Lydstyrken stiger over</string>
+    <string name="alarms_rise_off">Fra</string>
+    <string name="alarms_play_for">Afspil i</string>
+    <string name="alarms_play_until_stopped">Indtil den stoppes</string>
+    <string name="alarms_vibrate">Vibrer</string>
+    <string name="alarms_try">Prøv den</string>
+    <string name="alarms_trying">Ringer om 1 minut. Du kan slukke skærmen.</string>
+    <string name="alarms_rings_in">Ringer om %1$s</string>
+    <string name="alarms_rings_at">Ringer %1$s</string>
+    <string name="alarms_save">Gem</string>
+    <string name="alarms_deleted">Alarmen er slettet</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s alarm er slettet</item>
+        <item quantity="other">%1$s alarmer er slettet</item>
+    </plurals>
+    <string name="alarms_turn_on">Slå til</string>
+    <string name="alarms_turn_off">Slå fra</string>
+    <string name="alarms_saved_in">Alarmen ringer om %1$s</string>
+    <string name="alarms_saved_at">Alarmen er indstillet til %1$s</string>
+    <string name="alarms_results">Søgeresultater</string>
+    <string name="alarms_search_hint">Søg efter en station.</string>
+
+    <string name="alarms_not_allowed">Alarmer kan ikke ringe, før du tillader det.</string>
+    <string name="alarms_allow">Tillad</string>
+    <string name="alarms_do_not_disturb">\"Forstyr ikke\" slår lyden fra for alarmer.</string>
+    <string name="alarms_low_volume">Alarmens lydstyrke er meget lav.</string>
+    <string name="alarms_change_volume">Juster lydstyrken</string>
+    <string name="alarms_no_notifications">Notifikationer er slået fra, så alarmer kan ikke vises på låseskærmen.</string>
+    <string name="alarms_no_full_screen">Tillad notifikationer i fuld skærm for at vise alarmer på låseskærmen.</string>
+    <string name="alarms_open_settings">Åbn indstillinger</string>
+    <string name="alarms_cannot_ring">Dine alarmer kan ikke ringe</string>
+
+    <string name="alarms_allow_title">Tillad alarmer</string>
+    <string name="alarms_allow_text">Uden dette kan alarmer ikke ringe.\n\nSlå \"Tillad indstilling af alarmer og påmindelser\" til på næste skærm.</string>
+    <string name="alarms_notifications_title">Tillad notifikationer</string>
+    <string name="alarms_notifications_text">Med notifikationer kan du udsætte eller stoppe en alarm.</string>
+    <string name="alarms_full_screen_title">Vis alarmer på låseskærmen</string>
+    <string name="alarms_full_screen_text">Udsæt eller stop en alarm uden at låse op.\n\nSlå \"Tillad notifikationer i fuld skærm fra denne app\" til på næste skærm.</string>
+    <string name="alarms_continue">Fortsæt</string>
+
+    <string name="alarms_trial">Prøvealarm</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Skub for at stoppe</string>
+    <string name="alarms_let_go">Slip for at stoppe</string>
+    <string name="alarms_tap_again">Tryk igen for at stoppe</string>
+    <string name="alarms_keep_listening">Lyt videre</string>
+    <string name="alarms_could_not_play">Kunne ikke afspille %1$s</string>
+    <string name="alarms_device_sound">Alarmlyden afspilles i stedet</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Dens alarm kl. %1$s slettes også.</item>
+        <item quantity="other">Dens alarmer kl. %1$s slettes også.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Alarmer</string>
+    <string name="help_alarms">Vågn op til en radiostation. Tilføj en alarm ved at vælge \"Alarmer\" i menuen eller \"Indstil alarm\" i en stations menu.\n\nAlarmer bruger alarmens lydstyrke og ringer, når skærmen er slukket. De stopper det, der afspilles. En optagelse af en anden station afsluttes, og filen bliver gemt. Hvis stationen ikke kan afspilles, ringer enhedens alarmlyd i stedet.\n\nBrug \"Prøv den\" til at teste en alarm.</string>
+    <string name="help_alarms_missed_title">Hvis en alarm ikke ringer</string>
+    <string name="help_alarms_missed">Alarmer kan ikke ringe, mens enheden er slukket, eller efter \"Tving til at standse\", før du åbner RadioHz igen. Efter en genstart bruger alarmer enhedens alarmlyd, indtil du låser den op.\n\nNogle enheder stopper apps for at spare strøm. Hvis alarmer er forsinkede eller ikke ringer, skal du finde RadioHz i enhedens indstillinger:\n\nSamsung: Føj den til \"Apps, der aldrig går i dvale\" under \"Batteri\".\n\nXiaomi: Slå \"Automatisk start\" til under \"Apps\", og indstil \"Batterisparer\" til \"Ingen begrænsninger\".\n\nHuawei: Administrer den manuelt under \"Batteri\", \"Appstart\", og slå alle tre kontakter til.\n\nOnePlus og Oppo: Tillad automatisk start og aktivitet i baggrunden under \"Batteri\".</string>
+</resources>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">Mở ứng dụng Files rồi chuyển đến %1$s</string>
+    <string name="recordings_empty">Chưa có bản ghi âm nào</string>
+    <string name="recordings_empty_detail">Để ghi âm một đài, hãy phát đài đó rồi nhấn nút ghi âm trong trình phát.</string>
+    <string name="recordings_error">Không thể đọc các bản ghi âm của bạn</string>
+
+    <string name="recordings_saved">Đã lưu</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">Thẻ SD không có sẵn</string>
+    <string name="recordings_usb_drive_not_available">Ổ USB không có sẵn</string>
+    <string name="recordings_storage_not_available">Bộ nhớ không có sẵn</string>
+    <string name="recordings_insert_sd_card">Lắp thẻ SD để phát bản ghi âm này.</string>
+    <string name="recordings_connect_usb_drive">Kết nối ổ USB để phát bản ghi âm này.</string>
+    <string name="recordings_connect_storage">Kết nối bộ nhớ chứa bản ghi âm này để phát.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Mở trình phát</string>
+    <string name="recordings_close_player">Đóng trình phát</string>
+    <string name="recordings_more_options">Tùy chọn khác cho bản ghi âm %1$s vào %2$s</string>
+    <string name="recordings_menu_share">Chia sẻ</string>
+    <string name="recordings_open_with">Mở bằng ứng dụng khác</string>
+    <string name="recordings_details">Chi tiết</string>
+    <string name="recordings_delete">Xóa</string>
+    <string name="recordings_delete_title">Xóa bản ghi âm này?</string>
+    <string name="recordings_delete_text">Bản ghi âm %1$s vào %2$s sẽ bị xóa khỏi thiết bị này. Bạn không thể hoàn tác thao tác này.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="other">Xóa %1$s bản ghi âm?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="other">Các bản ghi âm này sẽ bị xóa khỏi thiết bị này. Bạn không thể hoàn tác thao tác này.</item>
+    </plurals>
+    <string name="recordings_delete_message">Đã xóa bản ghi âm</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="other">Đã xóa %1$s bản ghi âm</item>
+    </plurals>
+
+    <string name="recording_details_title">Chi tiết bản ghi âm</string>
+    <string name="recording_details_station">Đài</string>
+    <string name="recording_details_recorded">Thời điểm ghi</string>
+    <string name="recording_details_length">Thời lượng</string>
+    <string name="recording_details_size">Kích thước</string>
+    <string name="recording_details_status">Trạng thái</string>
+    <string name="recording_details_finished">Đã hoàn tất</string>
+    <string name="recording_details_in_progress">Đang ghi</string>
+    <string name="recording_details_audio">Âm thanh</string>
+    <string name="recording_details_format">Định dạng</string>
+    <string name="recording_details_converted_from">Đã chuyển đổi từ %1$s</string>
+    <string name="recording_details_converted_from_other">Đã chuyển đổi từ một định dạng khác</string>
+    <string name="recording_details_bitrate">Tốc độ bit trung bình</string>
+    <string name="recording_details_sample_rate">Tốc độ lấy mẫu</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Kênh</string>
+    <string name="recording_details_mono">Đơn âm</string>
+    <string name="recording_details_stereo">Âm thanh nổi</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="other">%1$s kênh</item>
+    </plurals>
+    <string name="recording_details_file">Tệp</string>
+    <string name="recording_details_file_name">Tên tệp</string>
+    <string name="recording_details_place">Lưu trong</string>
+    <string name="recording_details_chosen_folder">Thư mục bạn đã chọn</string>
+</resources>

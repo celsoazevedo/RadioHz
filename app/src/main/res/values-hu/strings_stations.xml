@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Állomások keresése</string>
+
+    <string name="stations_filters">Szűrők</string>
+    <string name="stations_close">Bezárás</string>
+    <string name="stations_filter_country">Ország</string>
+    <string name="stations_filter_language">Nyelv</string>
+    <string name="stations_filter_genre">Műfaj</string>
+    <string name="stations_filter_any">Bármelyik</string>
+    <string name="stations_filter_change">Módosítás</string>
+    <string name="stations_search_languages">Nyelvek keresése</string>
+    <string name="stations_language_no_match">Nincs ilyen nevű nyelv</string>
+    <string name="stations_suggested">Javasolt</string>
+    <string name="stations_your_country">Az Ön országa</string>
+    <string name="stations_your_language">Az Ön nyelve</string>
+    <string name="stations_all_countries">Minden ország</string>
+    <string name="stations_most_stations_first">Legtöbb állomás elöl</string>
+    <string name="stations_sort_popular">Népszerű</string>
+    <string name="stations_sort_name">Név</string>
+
+    <string name="stations_popular_in">Népszerű itt: %1$s</string>
+    <string name="stations_popular_worldwide">Népszerű világszerte</string>
+    <string name="stations_popular_in_language">Népszerű %1$s nyelven</string>
+    <string name="stations_most_voted">Legtöbb szavazat</string>
+    <string name="stations_new">Új állomások</string>
+
+    <string name="stations_genres">Műfajok</string>
+    <string name="stations_show_all_genres">Minden műfaj megjelenítése</string>
+    <string name="stations_countries">Országok</string>
+    <string name="stations_show_all_countries">Minden ország megjelenítése</string>
+    <string name="stations_countries_empty">Nem található ország</string>
+    <string name="stations_countries_error">Nem sikerült betölteni az országokat</string>
+
+    <string name="stations_empty">Nem található állomás</string>
+    <string name="stations_search_add_hint">Nem találja? Adja hozzá a menüből.</string>
+    <string name="stations_error">Nem sikerült betölteni az állomásokat</string>
+    <string name="stations_languages_empty">Nem található nyelv</string>
+    <string name="stations_languages_error">Nem sikerült betölteni a nyelveket</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Hírek</string>
+    <string name="stations_genre_talk">Beszélgetős</string>
+    <string name="stations_genre_dance">Dance</string>
+    <string name="stations_genre_oldies">Retró</string>
+    <string name="stations_genre_classical">Komolyzene</string>
+    <string name="stations_genre_jazz">Dzsessz</string>
+    <string name="stations_genre_electronic">Elektronikus</string>
+    <string name="stations_genre_country">Country</string>
+</resources>

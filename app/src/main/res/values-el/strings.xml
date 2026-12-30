@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Σταθμοί</string>
+    <string name="tab_favourites">Αγαπημένα</string>
+    <string name="tab_history">Ιστορικό</string>
+    <string name="tab_recordings">Εγγραφές</string>
+
+    <string name="more_options">Περισσότερες επιλογές</string>
+    <string name="menu_add_station">Προσθήκη σταθμού</string>
+    <string name="menu_settings">Ρυθμίσεις</string>
+    <string name="menu_help">Βοήθεια</string>
+    <string name="menu_about">Πληροφορίες</string>
+    <string name="menu_exit">Έξοδος</string>
+
+    <string name="end_recording_title">Διακοπή της εγγραφής;</string>
+    <string name="end_recording_text">Η εγγραφή που βρίσκεται σε εξέλιξη θα διακοπεί. Το αρχείο της θα διατηρηθεί.</string>
+
+    <string name="back">Πίσω</string>
+    <string name="cancel">Ακύρωση</string>
+    <string name="play">Αναπαραγωγή</string>
+    <string name="pause">Παύση</string>
+    <string name="open_menu">Άνοιγμα μενού</string>
+
+    <string name="add_to_favourites">Προσθήκη στα αγαπημένα</string>
+    <string name="remove_from_favourites">Κατάργηση από τα αγαπημένα</string>
+    <string name="add_station_to_favourites">Προσθήκη του σταθμού %1$s στα αγαπημένα</string>
+    <string name="remove_station_from_favourites">Κατάργηση του σταθμού %1$s από τα αγαπημένα</string>
+    <string name="favourite_added">Ο σταθμός %1$s προστέθηκε στα αγαπημένα</string>
+    <string name="favourite_removed">Ο σταθμός %1$s καταργήθηκε από τα αγαπημένα</string>
+    <string name="undo">Αναίρεση</string>
+    <string name="edit_station">Επεξεργασία σταθμού</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: καμία τιμή</string>
+    <string name="edited_icecast_value">Κατάλογος Icecast: %1$s</string>
+    <string name="edited_icecast_none">Κατάλογος Icecast: καμία τιμή</string>
+    <string name="remove_favourite_title">Κατάργηση από τα αγαπημένα;</string>
+    <string name="remove_favourite_text">Ο σταθμός %1$s θα καταργηθεί από τα αγαπημένα σας.</string>
+    <string name="remove">Κατάργηση</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Κατάργηση %1$s σταθμού από τα αγαπημένα;</item>
+        <item quantity="other">Κατάργηση %1$s σταθμών από τα αγαπημένα;</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s σταθμός θα καταργηθεί από τα αγαπημένα σας.</item>
+        <item quantity="other">%1$s σταθμοί θα καταργηθούν από τα αγαπημένα σας.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s σταθμός καταργήθηκε από τα αγαπημένα</item>
+        <item quantity="other">%1$s σταθμοί καταργήθηκαν από τα αγαπημένα</item>
+    </plurals>
+
+    <string name="selection_close">Κλείσιμο επιλογής</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s επιλεγμένο</item>
+        <item quantity="other">%1$s επιλεγμένα</item>
+    </plurals>
+    <string name="select_all">Επιλογή όλων</string>
+    <string name="select">Επιλογή</string>
+    <string name="deselect">Αποεπιλογή</string>
+
+    <string name="delete_history">Διαγραφή ιστορικού</string>
+    <string name="delete_history_listening">Ιστορικό ακροάσεων</string>
+    <string name="delete_history_tracks">Κομμάτια</string>
+    <string name="delete_history_recordings">Εγγραφές</string>
+    <string name="delete">Διαγραφή</string>
+    <string name="delete_history_confirm_title">Οριστική διαγραφή;</string>
+    <string name="delete_history_confirm_all">Το ιστορικό ακροάσεων, τα κομμάτια και οι εγγραφές σας θα διαγραφούν από αυτήν τη συσκευή. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
+    <string name="delete_history_confirm_listening_tracks">Το ιστορικό ακροάσεων και τα κομμάτια σας θα διαγραφούν από αυτήν τη συσκευή. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
+    <string name="delete_history_confirm_listening_recordings">Το ιστορικό ακροάσεων και οι εγγραφές σας θα διαγραφούν από αυτήν τη συσκευή. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
+    <string name="delete_history_confirm_tracks_recordings">Τα κομμάτια και οι εγγραφές σας θα διαγραφούν από αυτήν τη συσκευή. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
+    <string name="delete_history_confirm_listening">Το ιστορικό ακροάσεών σας θα διαγραφεί από αυτήν τη συσκευή. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
+    <string name="delete_history_confirm_tracks">Τα κομμάτια σας θα διαγραφούν από αυτήν τη συσκευή. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
+    <string name="delete_history_confirm_recordings">Οι εγγραφές σας θα διαγραφούν από αυτήν τη συσκευή. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
+    <string name="history_deleted">Το ιστορικό διαγράφηκε</string>
+
+    <string name="playing_now">Παίζει τώρα</string>
+    <string name="station_source_own">Δικός σας σταθμός</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Φόρτωση</string>
+    <string name="retry">Επανάληψη</string>
+    <string name="retry_named">Επανάληψη: %1$s</string>
+    <string name="could_not_update">Δεν ήταν δυνατή η ενημέρωση</string>
+    <string name="could_not_load_more">Δεν ήταν δυνατή η φόρτωση περισσότερων</string>
+
+    <string name="no_song_info">Χωρίς πληροφορίες τραγουδιού</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Αποθηκευμένη εγγραφή · %1$s</string>
+    <string name="recording_could_not_play">Δεν ήταν δυνατή η αναπαραγωγή αυτής της εγγραφής</string>
+    <string name="recording_position">Θέση</string>
+    <string name="recording_position_of">%1$s από %2$s</string>
+    <string name="recording_back_10">Πίσω 10 δευτερόλεπτα</string>
+    <string name="recording_forward_10">Μπροστά 10 δευτερόλεπτα</string>
+    <string name="recording_time">Εγγραφή · %1$s</string>
+    <string name="stop_recording">Διακοπή εγγραφής</string>
+    <string name="stop">Διακοπή</string>
+
+    <string name="clear_filter">Διαγραφή φίλτρου</string>
+
+    <string name="clear_search">Διαγραφή αναζήτησης</string>
+
+    <string name="sort_by">Ταξινόμηση: %1$s</string>
+
+    <string name="show_all">Εμφάνιση όλων</string>
+
+    <string name="open_player">Άνοιγμα της οθόνης αναπαραγωγής</string>
+
+    <string name="no_browser">Αυτή η συσκευή δεν διαθέτει εφαρμογή για το άνοιγμα ιστοσελίδων</string>
+
+    <string name="change_failed">Δεν ήταν δυνατή η αλλαγή. Δοκιμάστε ξανά.</string>
+
+    <string name="copied">Αντιγράφηκε</string>
+
+    <string name="day_today">Σήμερα</string>
+    <string name="day_yesterday">Χθες</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - τώρα</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s αρχείο</item>
+        <item quantity="other">%1$s αρχεία</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s ελεύθερα</string>
+    <string name="storage_not_available">Μη διαθέσιμο</string>
+    <string name="open_folder">Άνοιγμα του φακέλου</string>
+
+    <string name="message_low_space">Η εγγραφή διακόπηκε επειδή ο χώρος στη συσκευή εξαντλείται. Το αρχείο διατηρήθηκε.</string>
+    <string name="message_recording_not_started">Δεν ήταν δυνατή η έναρξη της εγγραφής. Ο χώρος στη συσκευή μπορεί να εξαντλείται.</string>
+    <string name="message_recording_lost">Μια εγγραφή διαγράφηκε από άλλη εφαρμογή πριν ολοκληρωθεί.</string>
+    <string name="message_recording_interrupted">Η εγγραφή διακόπηκε επειδή η ροή άλλαξε ή δεν ήταν δυνατό να αποθηκευτεί εγκαίρως. Το αρχείο διατηρήθηκε.</string>
+    <string name="message_stopped_after_6_hours">Η εγγραφή διακόπηκε μετά από 6 ώρες.</string>
+    <string name="message_stopped_after_12_hours">Η εγγραφή διακόπηκε μετά από 12 ώρες.</string>
+    <string name="message_stopped_after_24_hours">Η εγγραφή διακόπηκε μετά από 24 ώρες.</string>
+    <string name="message_stopped_after_48_hours">Η εγγραφή διακόπηκε μετά από 48 ώρες.</string>
+    <string name="message_sd_card_not_available">Η κάρτα SD δεν είναι διαθέσιμη, επομένως αυτή η εγγραφή αποθηκεύεται στον φάκελο Music/RadioHz αυτής της συσκευής.</string>
+    <string name="message_usb_drive_not_available">Η μονάδα USB δεν είναι διαθέσιμη, επομένως αυτή η εγγραφή αποθηκεύεται στον φάκελο Music/RadioHz αυτής της συσκευής.</string>
+    <string name="message_folder_not_available">Ο φάκελος που επιλέξατε δεν είναι διαθέσιμος, επομένως αυτή η εγγραφή αποθηκεύεται στον φάκελο Music/RadioHz αυτής της συσκευής.</string>
+    <string name="message_format_changes_converted">Αυτός ο σταθμός αλλάζει μορφή ήχου, επομένως οι εγγραφές του μετατρέπονται.</string>
+    <string name="message_converted_to_opus">Η μορφή ήχου αυτού του σταθμού δεν μπορεί να αποθηκευτεί ως έχει, επομένως οι εγγραφές του μετατρέπονται σε Opus.</string>
+    <string name="message_converted_to_aac">Η μορφή ήχου αυτού του σταθμού δεν μπορεί να αποθηκευτεί ως έχει, επομένως οι εγγραφές του μετατρέπονται σε AAC.</string>
+    <string name="message_converted_to_flac">Η μορφή ήχου αυτού του σταθμού δεν μπορεί να αποθηκευτεί ως έχει, επομένως οι εγγραφές του μετατρέπονται σε FLAC.</string>
+    <string name="message_data_lost_some_history">Μέρος του ιστορικού σας δεν ήταν δυνατό να διαβαστεί και χάθηκε. Τα αγαπημένα και τα ξυπνητήρια σας διατηρήθηκαν.</string>
+    <string name="message_data_lost_history">Το ιστορικό σας δεν ήταν δυνατό να διαβαστεί και χάθηκε. Τα αγαπημένα και τα ξυπνητήρια σας διατηρήθηκαν.</string>
+    <string name="message_data_lost_some_favourites">Ορισμένα από τα αγαπημένα ή τα ξυπνητήρια σας δεν ήταν δυνατό να διαβαστούν και χάθηκαν. Το ιστορικό σας διατηρήθηκε.</string>
+    <string name="message_data_lost_some_of_both">Ορισμένα από τα αγαπημένα ή τα ξυπνητήρια σας και μέρος του ιστορικού σας δεν ήταν δυνατό να διαβαστούν και χάθηκαν. Τα υπόλοιπα διατηρήθηκαν.</string>
+    <string name="message_data_lost_some_favourites_and_history">Το ιστορικό σας και ορισμένα από τα αγαπημένα ή τα ξυπνητήρια σας δεν ήταν δυνατό να διαβαστούν και χάθηκαν.</string>
+    <string name="message_data_lost_favourites">Τα αγαπημένα και τα ξυπνητήρια σας δεν ήταν δυνατό να διαβαστούν και χάθηκαν. Το ιστορικό σας διατηρήθηκε.</string>
+    <string name="message_data_lost_favourites_and_some_history">Τα αγαπημένα σας, τα ξυπνητήρια σας και μέρος του ιστορικού σας δεν ήταν δυνατό να διαβαστούν και χάθηκαν.</string>
+    <string name="message_data_lost_all">Τα αγαπημένα, τα ξυπνητήρια και το ιστορικό σας δεν ήταν δυνατό να διαβαστούν και χάθηκαν.</string>
+    <string name="settings_unread">Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεών σας</string>
+    <string name="message_settings_reset">Οι ρυθμίσεις σας δεν ήταν δυνατό να διαβαστούν και επαναφέρθηκαν.</string>
+</resources>

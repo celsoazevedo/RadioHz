@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">এখন চলছে</string>
+    <string name="player_close">প্লেয়ার বন্ধ করুন</string>
+
+    <string name="player_nothing_playing">কিছু চলছে না</string>
+    <string name="player_choose_station">শোনা শুরু করতে একটি স্টেশন বেছে নিন।</string>
+
+    <string name="player_more_options">\'এখন চলছে\'-র আরও বিকল্প</string>
+    <string name="player_view_on_radio_browser">Radio Browser-এ দেখুন</string>
+    <string name="player_station_details">স্টেশনের বিবরণ</string>
+
+    <string name="player_chip_live">লাইভ</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">লাইভ</string>
+    <string name="player_chip_recording_description">রেকর্ডিং</string>
+
+    <string name="player_show_songs_played">%1$s স্টেশনে চলা গানগুলি দেখান</string>
+    <string name="player_songs_played">%1$s স্টেশনে চলা গান</string>
+
+    <string name="player_connecting">কানেক্ট করা হচ্ছে</string>
+    <string name="player_reconnecting">আবার কানেক্ট করা হচ্ছে</string>
+    <string name="player_waiting_for_network">নেটওয়ার্কের জন্য অপেক্ষা করা হচ্ছে</string>
+    <string name="player_error">এই স্টেশন চালানো যায়নি</string>
+
+    <string name="player_sleep_timer">স্লিপ টাইমার</string>
+    <string name="player_sleep_timer_left">স্লিপ টাইমার: %1$s বাকি</string>
+    <string name="player_sleep_timer_after">কতক্ষণ পরে</string>
+    <string name="player_sleep_timer_at_a_time">নির্দিষ্ট সময়ে</string>
+    <string name="player_sleep_timer_custom">কাস্টম সময়কাল</string>
+    <string name="player_sleep_timer_custom_length">কাস্টম: %1$s</string>
+    <string name="player_sleep_timer_stops">%1$s-এ বন্ধ হবে, %2$s পরে</string>
+    <string name="player_sleep_timer_stops_at">%1$s-এ বন্ধ হবে</string>
+    <string name="player_sleep_timer_held">পজ থাকাকালীন থেমে আছে</string>
+    <string name="player_sleep_timer_time_left">%1$s বাকি</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">%1$s মিনিট যোগ করুন</item>
+        <item quantity="other">%1$s মিনিট যোগ করুন</item>
+    </plurals>
+    <string name="player_sleep_timer_start">শুরু করুন</string>
+    <string name="player_sleep_timer_turn_off">বন্ধ করুন</string>
+    <string name="player_sleep_timer_change">বদলান</string>
+    <string name="player_sleep_timer_done">হয়ে গেছে</string>
+    <string name="player_sleep_timer_minutes">মিনিট</string>
+    <string name="player_sleep_timer_minutes_range">%1$s থেকে %2$s মিনিট</string>
+    <string name="player_sleep_timer_set">সেট করুন</string>
+
+    <string name="player_record">রেকর্ড করুন</string>
+    <string name="player_start_recording_title">রেকর্ডিং শুরু করবেন?</string>
+    <string name="player_start_recording_text">আপনি রেকর্ডিং বন্ধ না করা পর্যন্ত %1$s রেকর্ড করা হবে।</string>
+    <string name="player_start_recording_text_limit">আপনি রেকর্ডিং বন্ধ না করা পর্যন্ত বা আপনার রেকর্ডিং সীমা (%2$s) পূর্ণ না হওয়া পর্যন্ত %1$s রেকর্ড করা হবে।</string>
+    <string name="player_cannot_record">এই স্টেশনের ফর্ম্যাট রেকর্ড করা যায় না</string>
+    <string name="player_recording_time_size">রেকর্ডিং · %1$s · %2$s</string>
+
+    <string name="station_details_station">স্টেশন</string>
+    <string name="station_details_stream">স্ট্রিম</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">নাম</string>
+    <string name="station_details_logo">লোগোর ঠিকানা</string>
+    <string name="station_details_website">ওয়েবসাইট</string>
+    <string name="station_details_tags">ট্যাগ</string>
+    <string name="station_details_country">দেশ</string>
+    <string name="station_details_region">অঞ্চল</string>
+    <string name="station_details_languages">ভাষা</string>
+    <string name="station_details_stream_address">স্ট্রিমের ঠিকানা</string>
+    <string name="station_details_resolved_address">চূড়ান্ত ঠিকানা</string>
+    <string name="station_details_format">ফর্ম্যাট</string>
+    <string name="station_details_bitrate">বিটরেট</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">স্টেশন আইডি</string>
+    <string name="station_details_votes">ভোট</string>
+    <string name="station_details_clicks">ক্লিক</string>
+    <string name="station_details_last_check">সর্বশেষ পরীক্ষা</string>
+    <string name="station_details_last_check_passed">সর্বশেষ পরীক্ষায় সফল</string>
+    <string name="station_details_last_passed_check">সর্বশেষ সফল পরীক্ষা</string>
+    <string name="station_details_last_change">সর্বশেষ পরিবর্তন</string>
+    <string name="station_details_latitude">অক্ষাংশ</string>
+    <string name="station_details_longitude">দ্রাঘিমাংশ</string>
+    <string name="station_details_yes">হ্যাঁ</string>
+    <string name="station_details_no">না</string>
+    <string name="station_details_edited">%1$s · এডিট করা</string>
+    <string name="station_details_copy">%1$s কপি করুন</string>
+</resources>

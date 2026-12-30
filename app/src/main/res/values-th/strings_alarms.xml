@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">การปลุก</string>
+    <string name="alarms_set">ตั้งปลุก</string>
+    <string name="alarms_add">เพิ่มการปลุก</string>
+    <string name="alarms_edit">แก้ไขการปลุก</string>
+    <string name="alarms_empty">ยังไม่มีการปลุก</string>
+    <string name="alarms_empty_detail">ตื่นนอนพร้อมเสียงจากสถานีวิทยุ</string>
+    <string name="alarms_unread">โหลดการปลุกไม่ได้</string>
+    <string name="alarms_next_in">การปลุกครั้งถัดไปในอีก %1$s</string>
+    <string name="alarms_next_at">การปลุกครั้งถัดไป: %1$s</string>
+    <string name="alarms_all_off">ปิดการปลุกทั้งหมดอยู่</string>
+    <string name="alarms_ringing">กำลังปลุก</string>
+    <string name="alarms_snoozed">เลื่อนปลุกไปถึง %1$s</string>
+    <string name="alarms_switch">การปลุกเวลา %1$s</string>
+    <string name="alarms_row_edit">แก้ไข</string>
+
+    <string name="alarms_weekdays">วันธรรมดา</string>
+    <string name="alarms_weekends">วันหยุดสุดสัปดาห์</string>
+    <string name="alarms_every_day">ทุกวัน</string>
+    <string name="alarms_once">ครั้งเดียว</string>
+    <string name="alarms_once_today">วันนี้</string>
+    <string name="alarms_once_tomorrow">พรุ่งนี้</string>
+
+    <string name="alarms_alarm">การปลุก</string>
+    <string name="alarms_station">สถานี</string>
+    <string name="alarms_station_for">สถานีสำหรับ %1$s</string>
+    <string name="alarms_choose">เลือก</string>
+    <string name="alarms_snooze">เลื่อนปลุก</string>
+    <string name="alarms_snooze_limit">จำกัดการเลื่อนปลุก</string>
+    <string name="alarms_snooze_once">ครั้งเดียว</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="other">%1$s ครั้ง</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">ไม่จำกัด</string>
+    <string name="alarms_rise">เพิ่มระดับเสียงภายใน</string>
+    <string name="alarms_rise_off">ปิด</string>
+    <string name="alarms_play_for">เล่นเป็นเวลา</string>
+    <string name="alarms_play_until_stopped">จนกว่าจะหยุด</string>
+    <string name="alarms_vibrate">สั่น</string>
+    <string name="alarms_try">ทดลอง</string>
+    <string name="alarms_trying">จะปลุกในอีก 1 นาที คุณปิดหน้าจอได้</string>
+    <string name="alarms_rings_in">จะปลุกในอีก %1$s</string>
+    <string name="alarms_rings_at">จะปลุก %1$s</string>
+    <string name="alarms_save">บันทึก</string>
+    <string name="alarms_deleted">ลบการปลุกแล้ว</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="other">ลบการปลุก %1$s รายการแล้ว</item>
+    </plurals>
+    <string name="alarms_turn_on">เปิด</string>
+    <string name="alarms_turn_off">ปิด</string>
+    <string name="alarms_saved_in">การปลุกจะดังในอีก %1$s</string>
+    <string name="alarms_saved_at">ตั้งปลุกไว้ %1$s</string>
+    <string name="alarms_results">ผลการค้นหา</string>
+    <string name="alarms_search_hint">ค้นหาสถานี</string>
+
+    <string name="alarms_not_allowed">การปลุกจะไม่ดังจนกว่าคุณจะอนุญาต</string>
+    <string name="alarms_allow">อนุญาต</string>
+    <string name="alarms_do_not_disturb">\"ห้ามรบกวน\" กำลังปิดเสียงการปลุก</string>
+    <string name="alarms_low_volume">ระดับเสียงปลุกเบามาก</string>
+    <string name="alarms_change_volume">เปลี่ยนระดับเสียง</string>
+    <string name="alarms_no_notifications">การแจ้งเตือนปิดอยู่ การปลุกจึงแสดงบนหน้าจอล็อกไม่ได้</string>
+    <string name="alarms_no_full_screen">หากต้องการแสดงการปลุกบนหน้าจอล็อก ให้อนุญาตการแจ้งเตือนแบบเต็มหน้าจอ</string>
+    <string name="alarms_open_settings">เปิดการตั้งค่า</string>
+    <string name="alarms_cannot_ring">การปลุกของคุณดังไม่ได้</string>
+
+    <string name="alarms_allow_title">อนุญาตการปลุก</string>
+    <string name="alarms_allow_text">หากไม่อนุญาต การปลุกจะไม่ดัง\n\nในหน้าจอถัดไป ให้เปิด \"อนุญาตให้ตั้งปลุกและการช่วยเตือน\"</string>
+    <string name="alarms_notifications_title">อนุญาตการแจ้งเตือน</string>
+    <string name="alarms_notifications_text">การแจ้งเตือนช่วยให้คุณเลื่อนปลุกหรือหยุดการปลุกได้</string>
+    <string name="alarms_full_screen_title">แสดงการปลุกบนหน้าจอล็อก</string>
+    <string name="alarms_full_screen_text">เลื่อนปลุกหรือหยุดการปลุกได้โดยไม่ต้องปลดล็อก\n\nในหน้าจอถัดไป ให้เปิด \"อนุญาตให้แอปนี้แสดงการแจ้งเตือนแบบเต็มหน้าจอ\"</string>
+    <string name="alarms_continue">ต่อไป</string>
+
+    <string name="alarms_trial">ทดสอบการปลุก</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">เลื่อนเพื่อหยุด</string>
+    <string name="alarms_let_go">ปล่อยเพื่อหยุด</string>
+    <string name="alarms_tap_again">แตะอีกครั้งเพื่อหยุด</string>
+    <string name="alarms_keep_listening">ฟังต่อ</string>
+    <string name="alarms_could_not_play">เล่น %1$s ไม่ได้</string>
+    <string name="alarms_device_sound">กำลังเล่นเสียงปลุกแทน</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="other">ระบบจะลบการปลุกเวลา %1$s ของสถานีนี้ด้วย</item>
+    </plurals>
+
+    <string name="help_alarms_title">การปลุก</string>
+    <string name="help_alarms">ตื่นนอนพร้อมเสียงจากสถานีวิทยุ หากต้องการเพิ่มการปลุก ให้เลือก \"การปลุก\" ในเมนู หรือ \"ตั้งปลุก\" ในเมนูของสถานี\n\nการปลุกใช้ระดับเสียงปลุกและดังแม้ปิดหน้าจออยู่ โดยจะหยุดสิ่งที่กำลังเล่น การบันทึกเสียงของสถานีอื่นจะสิ้นสุดลง และระบบจะเก็บไฟล์ไว้ หากสถานีเล่นไม่ได้ เสียงปลุกของอุปกรณ์นี้จะดังแทน\n\nใช้ \"ทดลอง\" เพื่อทดสอบการปลุก</string>
+    <string name="help_alarms_missed_title">หากการปลุกไม่ดัง</string>
+    <string name="help_alarms_missed">การปลุกจะไม่ดังขณะที่อุปกรณ์ปิดอยู่ หรือหลังจากใช้ \"บังคับให้หยุด\" จนกว่าคุณจะเปิด RadioHz อีกครั้ง หลังรีสตาร์ท การปลุกจะใช้เสียงปลุกของอุปกรณ์นี้จนกว่าคุณจะปลดล็อก\n\nอุปกรณ์บางรุ่นหยุดแอปเพื่อประหยัดพลังงาน หากการปลุกช้าหรือไม่ดัง ให้หา RadioHz ในการตั้งค่าของอุปกรณ์\n\nSamsung: ใน \"แบตเตอรี่\" ให้เพิ่มแอปใน \"แอปที่ไม่เข้าสู่โหมดสลีป\"\n\nXiaomi: ใน \"แอป\" ให้เปิด \"เริ่มอัตโนมัติ\" และตั้ง \"ตัวประหยัดแบตเตอรี่\" เป็น \"ไม่จำกัด\"\n\nHuawei: ใน \"แบตเตอรี่\" > \"การเปิดแอป\" ให้จัดการด้วยตนเองและเปิดสวิตช์ทั้งสาม\n\nOnePlus และ Oppo: ใน \"แบตเตอรี่\" ให้อนุญาตการเปิดอัตโนมัติและการทำงานในพื้นหลัง</string>
+</resources>

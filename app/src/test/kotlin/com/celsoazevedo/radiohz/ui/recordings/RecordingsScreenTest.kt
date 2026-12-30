@@ -228,13 +228,13 @@ class RecordingsScreenTest {
 
     /**
      * In a right-to-left language every station's name in a label is set apart, an English one too.
-     * Urdu, which the app has no translation into, keeps the labels in English.
+     * Dhivehi, which the app has no translation into, keeps the labels in English.
      */
     @Test
-    @Config(qualifiers = "ur-rPK-w411dp-h891dp-xxhdpi")
-    fun inUrduAnEnglishStationsNameIsIsolatedInTheLabelsAndTheQuestion() {
+    @Config(qualifiers = "dv-rMV-w411dp-h891dp-xxhdpi")
+    fun inDhivehiAnEnglishStationsNameIsIsolatedInTheLabelsAndTheQuestion() {
         show()
-        val name = isolated(SampleData.longName.name, Locale.forLanguageTag("ur-PK"))
+        val name = isolated(SampleData.longName.name, Locale.forLanguageTag("dv-MV"))
         fun labelled(start: String) = compose.onNode(hasContentDescription(start, substring = true))
 
         labelled("More options for the recording of $name from ").performClick()

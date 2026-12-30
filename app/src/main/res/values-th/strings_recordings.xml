@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">เปิดแอป Files แล้วไปที่ %1$s</string>
+    <string name="recordings_empty">ยังไม่มีรายการบันทึกเสียง</string>
+    <string name="recordings_empty_detail">หากต้องการบันทึกเสียงจากสถานี ให้เล่นสถานีแล้วกดปุ่มบันทึกเสียงในเพลเยอร์</string>
+    <string name="recordings_error">อ่านรายการบันทึกเสียงของคุณไม่ได้</string>
+
+    <string name="recordings_saved">บันทึกไว้</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">การ์ด SD ไม่พร้อมใช้งาน</string>
+    <string name="recordings_usb_drive_not_available">ไดรฟ์ USB ไม่พร้อมใช้งาน</string>
+    <string name="recordings_storage_not_available">พื้นที่เก็บข้อมูลไม่พร้อมใช้งาน</string>
+    <string name="recordings_insert_sd_card">ใส่การ์ด SD เพื่อเล่นการบันทึกเสียงนี้</string>
+    <string name="recordings_connect_usb_drive">เชื่อมต่อไดรฟ์ USB เพื่อเล่นการบันทึกเสียงนี้</string>
+    <string name="recordings_connect_storage">เชื่อมต่อพื้นที่เก็บข้อมูลที่มีการบันทึกเสียงนี้เพื่อเล่น</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">เปิดเพลเยอร์</string>
+    <string name="recordings_close_player">ปิดเพลเยอร์</string>
+    <string name="recordings_more_options">ตัวเลือกเพิ่มเติมสำหรับการบันทึกเสียง %1$s เมื่อ %2$s</string>
+    <string name="recordings_menu_share">แชร์</string>
+    <string name="recordings_open_with">เปิดด้วยแอปอื่น</string>
+    <string name="recordings_details">รายละเอียด</string>
+    <string name="recordings_delete">ลบ</string>
+    <string name="recordings_delete_title">ลบการบันทึกเสียงนี้ไหม</string>
+    <string name="recordings_delete_text">ระบบจะลบการบันทึกเสียง %1$s เมื่อ %2$s ออกจากอุปกรณ์นี้ การดำเนินการนี้เลิกทำไม่ได้</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="other">ลบรายการบันทึกเสียง %1$s รายการไหม</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="other">ระบบจะลบออกจากอุปกรณ์นี้ การดำเนินการนี้เลิกทำไม่ได้</item>
+    </plurals>
+    <string name="recordings_delete_message">ลบการบันทึกเสียงแล้ว</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="other">ลบรายการบันทึกเสียง %1$s รายการแล้ว</item>
+    </plurals>
+
+    <string name="recording_details_title">รายละเอียดการบันทึกเสียง</string>
+    <string name="recording_details_station">สถานี</string>
+    <string name="recording_details_recorded">บันทึกเสียงเมื่อ</string>
+    <string name="recording_details_length">ความยาว</string>
+    <string name="recording_details_size">ขนาด</string>
+    <string name="recording_details_status">สถานะ</string>
+    <string name="recording_details_finished">เสร็จแล้ว</string>
+    <string name="recording_details_in_progress">กำลังดำเนินการ</string>
+    <string name="recording_details_audio">เสียง</string>
+    <string name="recording_details_format">รูปแบบ</string>
+    <string name="recording_details_converted_from">แปลงจาก %1$s</string>
+    <string name="recording_details_converted_from_other">แปลงจากรูปแบบอื่น</string>
+    <string name="recording_details_bitrate">บิตเรตเฉลี่ย</string>
+    <string name="recording_details_sample_rate">อัตราการสุ่มตัวอย่าง</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">ช่องสัญญาณ</string>
+    <string name="recording_details_mono">โมโน</string>
+    <string name="recording_details_stereo">สเตอริโอ</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="other">%1$s ช่องสัญญาณ</item>
+    </plurals>
+    <string name="recording_details_file">ไฟล์</string>
+    <string name="recording_details_file_name">ชื่อไฟล์</string>
+    <string name="recording_details_place">บันทึกไว้ใน</string>
+    <string name="recording_details_chosen_folder">โฟลเดอร์ที่คุณเลือก</string>
+</resources>

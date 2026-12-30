@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">În redare</string>
+    <string name="player_close">Închideți playerul</string>
+
+    <string name="player_nothing_playing">Nu se redă nimic</string>
+    <string name="player_choose_station">Alegeți un post pentru a începe să ascultați.</string>
+
+    <string name="player_more_options">Mai multe opțiuni pentru În redare</string>
+    <string name="player_view_on_radio_browser">Vedeți pe Radio Browser</string>
+    <string name="player_station_details">Detalii despre post</string>
+
+    <string name="player_chip_live">LIVE</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">În direct</string>
+    <string name="player_chip_recording_description">Înregistrare</string>
+
+    <string name="player_show_songs_played">Afișați melodiile redate la %1$s</string>
+    <string name="player_songs_played">Melodiile redate la %1$s</string>
+
+    <string name="player_connecting">Se conectează</string>
+    <string name="player_reconnecting">Se reconectează</string>
+    <string name="player_waiting_for_network">Se așteaptă rețeaua</string>
+    <string name="player_error">Nu s-a putut reda acest post</string>
+
+    <string name="player_sleep_timer">Temporizator de somn</string>
+    <string name="player_sleep_timer_left">Temporizator de somn: timp rămas %1$s</string>
+    <string name="player_sleep_timer_after">După</string>
+    <string name="player_sleep_timer_at_a_time">La o anumită oră</string>
+    <string name="player_sleep_timer_custom">Durată personalizată</string>
+    <string name="player_sleep_timer_custom_length">Personalizată: %1$s</string>
+    <string name="player_sleep_timer_stops">Se oprește la %1$s, peste %2$s</string>
+    <string name="player_sleep_timer_stops_at">Se oprește la %1$s</string>
+    <string name="player_sleep_timer_held">Suspendat în timpul pauzei</string>
+    <string name="player_sleep_timer_time_left">Timp rămas: %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">Adăugați %1$s minut</item>
+        <item quantity="few">Adăugați %1$s minute</item>
+        <item quantity="other">Adăugați %1$s de minute</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Porniți</string>
+    <string name="player_sleep_timer_turn_off">Dezactivați</string>
+    <string name="player_sleep_timer_change">Schimbați</string>
+    <string name="player_sleep_timer_done">Gata</string>
+    <string name="player_sleep_timer_minutes">Minute</string>
+    <string name="player_sleep_timer_minutes_range">De la %1$s la %2$s de minute</string>
+    <string name="player_sleep_timer_set">Setați</string>
+
+    <string name="player_record">Înregistrați</string>
+    <string name="player_start_recording_title">Începeți înregistrarea?</string>
+    <string name="player_start_recording_text">%1$s va fi înregistrat până când opriți înregistrarea.</string>
+    <string name="player_start_recording_text_limit">%1$s va fi înregistrat până când opriți înregistrarea sau până se atinge limita de înregistrare de %2$s.</string>
+    <string name="player_cannot_record">Formatul acestui post nu poate fi înregistrat</string>
+    <string name="player_recording_time_size">Înregistrare · %1$s · %2$s</string>
+
+    <string name="station_details_station">Post</string>
+    <string name="station_details_stream">Flux</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Nume</string>
+    <string name="station_details_logo">Adresa siglei</string>
+    <string name="station_details_website">Site web</string>
+    <string name="station_details_tags">Etichete</string>
+    <string name="station_details_country">Țară</string>
+    <string name="station_details_region">Regiune</string>
+    <string name="station_details_languages">Limbi</string>
+    <string name="station_details_stream_address">Adresa fluxului</string>
+    <string name="station_details_resolved_address">Adresa finală</string>
+    <string name="station_details_format">Format</string>
+    <string name="station_details_bitrate">Rată de biți</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">ID-ul postului</string>
+    <string name="station_details_votes">Voturi</string>
+    <string name="station_details_clicks">Clicuri</string>
+    <string name="station_details_last_check">Ultima verificare</string>
+    <string name="station_details_last_check_passed">Ultima verificare a reușit</string>
+    <string name="station_details_last_passed_check">Data ultimei verificări reușite</string>
+    <string name="station_details_last_change">Ultima modificare</string>
+    <string name="station_details_latitude">Latitudine</string>
+    <string name="station_details_longitude">Longitudine</string>
+    <string name="station_details_yes">Da</string>
+    <string name="station_details_no">Nu</string>
+    <string name="station_details_edited">%1$s · Editat</string>
+    <string name="station_details_copy">Copiați %1$s</string>
+</resources>

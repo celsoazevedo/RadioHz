@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Η σειρά σας</string>
+    <string name="favourites_sort_name">Όνομα</string>
+    <string name="favourites_sort_recently_played">Πρόσφατη αναπαραγωγή</string>
+    <string name="favourites_sort_recently_added">Πρόσφατη προσθήκη</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s σταθμός</item>
+        <item quantity="other">%1$s σταθμοί</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Προβολή ως πλέγμα</string>
+    <string name="favourites_show_list">Προβολή ως λίστα</string>
+
+    <string name="favourites_empty">Δεν υπάρχουν ακόμη αγαπημένα</string>
+    <string name="favourites_empty_detail">Πατήστε την καρδιά σε έναν σταθμό για να τον προσθέσετε εδώ.</string>
+    <string name="favourites_find_stations">Εύρεση σταθμών</string>
+    <string name="favourites_error">Δεν ήταν δυνατή η ανάγνωση των αγαπημένων σας</string>
+
+    <string name="favourites_reorder">Αναδιάταξη</string>
+    <string name="favourites_done">Τέλος</string>
+    <string name="favourites_move_up">Μετακίνηση επάνω</string>
+    <string name="favourites_move_down">Μετακίνηση κάτω</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Θέση %1$s από %2$s</item>
+        <item quantity="other">Θέση %1$s από %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Παίζει τώρα, θέση %1$s από %2$s</item>
+        <item quantity="other">Παίζει τώρα, θέση %1$s από %2$s</item>
+    </plurals>
+</resources>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="history_tab_listening">Slušanje</string>
+    <string name="history_tab_tracks">Pjesme</string>
+    <string name="history_tab_recordings">Snimke</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s pjesma</item>
+        <item quantity="few">%1$s pjesme</item>
+        <item quantity="other">%1$s pjesama</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Reproduciraj postaju %1$s</string>
+    <string name="history_copy_song">Kopiraj %1$s</string>
+    <string name="history_show_songs">Prikaži pjesme</string>
+    <string name="history_listen">Slušaj</string>
+
+    <string name="history_listening_empty">Još nema povijesti slušanja</string>
+    <string name="history_listening_error">Vašu povijest slušanja nije moguće pročitati</string>
+    <string name="history_tracks_empty">Još nema slušanih pjesama</string>
+    <string name="history_tracks_empty_station">Na ovoj postaji još nema slušanih pjesama</string>
+    <string name="history_tracks_error">Slušane pjesme nije moguće pročitati</string>
+    <string name="history_retry_beside">Ponovno učitaj pjesme pokraj popisa</string>
+    <string name="history_session_no_songs">Nema pjesama</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Izbrisati %1$s stavku iz povijesti slušanja?</item>
+        <item quantity="few">Izbrisati %1$s stavke iz povijesti slušanja?</item>
+        <item quantity="other">Izbrisati %1$s stavki iz povijesti slušanja?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Izbrisati %1$s pjesmu?</item>
+        <item quantity="few">Izbrisati %1$s pjesme?</item>
+        <item quantity="other">Izbrisati %1$s pjesama?</item>
+    </plurals>
+    <!-- "one" also counts 21, 31 and so on, which take the singular in Croatian too. -->
+    <plurals name="history_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Bit će izbrisana s ovog uređaja. Ovo se ne može poništiti.</item>
+        <item quantity="few">Bit će izbrisane s ovog uređaja. Ovo se ne može poništiti.</item>
+        <item quantity="other">Bit će izbrisane s ovog uređaja. Ovo se ne može poništiti.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s stavka izbrisana iz povijesti slušanja</item>
+        <item quantity="few">%1$s stavke izbrisane iz povijesti slušanja</item>
+        <item quantity="other">%1$s stavki izbrisano iz povijesti slušanja</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s pjesma izbrisana</item>
+        <item quantity="few">%1$s pjesme izbrisane</item>
+        <item quantity="other">%1$s pjesama izbrisano</item>
+    </plurals>
+</resources>

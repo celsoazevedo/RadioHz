@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Søk etter stasjoner</string>
+
+    <string name="stations_filters">Filtre</string>
+    <string name="stations_close">Lukk</string>
+    <string name="stations_filter_country">Land</string>
+    <string name="stations_filter_language">Språk</string>
+    <string name="stations_filter_genre">Sjanger</string>
+    <string name="stations_filter_any">Alle</string>
+    <string name="stations_filter_change">Endre</string>
+    <string name="stations_search_languages">Søk etter språk</string>
+    <string name="stations_language_no_match">Ingen språk har det navnet</string>
+    <string name="stations_suggested">Foreslått</string>
+    <string name="stations_your_country">Landet ditt</string>
+    <string name="stations_your_language">Språket ditt</string>
+    <string name="stations_all_countries">Alle land</string>
+    <string name="stations_most_stations_first">Flest stasjoner først</string>
+    <string name="stations_sort_popular">Populære</string>
+    <string name="stations_sort_name">Navn</string>
+
+    <string name="stations_popular_in">Populært i %1$s</string>
+    <string name="stations_popular_worldwide">Populært i hele verden</string>
+    <string name="stations_popular_in_language">Populært på %1$s</string>
+    <string name="stations_most_voted">Flest stemmer</string>
+    <string name="stations_new">Nye stasjoner</string>
+
+    <string name="stations_genres">Sjangre</string>
+    <string name="stations_show_all_genres">Vis alle sjangre</string>
+    <string name="stations_countries">Land</string>
+    <string name="stations_show_all_countries">Vis alle land</string>
+    <string name="stations_countries_empty">Fant ingen land</string>
+    <string name="stations_countries_error">Kunne ikke laste inn land</string>
+
+    <string name="stations_empty">Fant ingen stasjoner</string>
+    <string name="stations_search_add_hint">Finner du den ikke? Legg den til fra menyen.</string>
+    <string name="stations_error">Kunne ikke laste inn stasjoner</string>
+    <string name="stations_languages_empty">Fant ingen språk</string>
+    <string name="stations_languages_error">Kunne ikke laste inn språk</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Nyheter</string>
+    <string name="stations_genre_talk">Prateradio</string>
+    <string name="stations_genre_dance">Dansemusikk</string>
+    <string name="stations_genre_oldies">Gamle slagere</string>
+    <string name="stations_genre_classical">Klassisk</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Elektronisk</string>
+    <string name="stations_genre_country">Countrymusikk</string>
+</resources>

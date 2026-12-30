@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Redare</string>
+    <string name="playback_close">Închideți</string>
+    <string name="playback_saved_recording">Înregistrare salvată</string>
+    <string name="playback_live_radio">Radio în direct</string>
+    <string name="playback_alarm_channel">Alarme</string>
+    <string name="playback_alarm">Alarmă</string>
+    <string name="playback_alarm_at">Alarmă: %1$s</string>
+    <string name="playback_alarm_missed">Alarmă ratată: %1$s</string>
+</resources>

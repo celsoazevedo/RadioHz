@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Будилници</string>
+    <string name="alarms_set">Задаване на будилник</string>
+    <string name="alarms_add">Добавяне на будилник</string>
+    <string name="alarms_edit">Редактиране на будилника</string>
+    <string name="alarms_empty">Все още няма будилници</string>
+    <string name="alarms_empty_detail">Събуждайте се с радиостанция.</string>
+    <string name="alarms_unread">Будилниците не можаха да се заредят</string>
+    <string name="alarms_next_in">Следващият будилник е след %1$s</string>
+    <string name="alarms_next_at">Следващ будилник: %1$s</string>
+    <string name="alarms_all_off">Всички будилници са изключени</string>
+    <string name="alarms_ringing">Звъни в момента</string>
+    <string name="alarms_snoozed">Отложен до %1$s</string>
+    <string name="alarms_switch">Будилник в %1$s</string>
+    <string name="alarms_row_edit">Редактиране</string>
+
+    <string name="alarms_weekdays">Делнични дни</string>
+    <string name="alarms_weekends">Уикенди</string>
+    <string name="alarms_every_day">Всеки ден</string>
+    <string name="alarms_once">Еднократно</string>
+    <string name="alarms_once_today">Днес</string>
+    <string name="alarms_once_tomorrow">Утре</string>
+
+    <string name="alarms_alarm">Будилник</string>
+    <string name="alarms_station">Станция</string>
+    <string name="alarms_station_for">Станция за %1$s</string>
+    <string name="alarms_choose">Избиране</string>
+    <string name="alarms_snooze">Отлагане</string>
+    <string name="alarms_snooze_limit">Ограничение за отлагане</string>
+    <string name="alarms_snooze_once">Веднъж</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s път</item>
+        <item quantity="other">%1$s пъти</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Без ограничение</string>
+    <string name="alarms_rise">Постепенно усилване на звука</string>
+    <string name="alarms_rise_off">Изключено</string>
+    <string name="alarms_play_for">Възпроизвеждане</string>
+    <string name="alarms_play_until_stopped">До спиране</string>
+    <string name="alarms_vibrate">Вибриране</string>
+    <string name="alarms_try">Изпробване</string>
+    <string name="alarms_trying">Ще звънне след 1 минута. Можете да изключите екрана.</string>
+    <string name="alarms_rings_in">Ще звънне след %1$s</string>
+    <string name="alarms_rings_at">Ще звънне %1$s</string>
+    <string name="alarms_save">Запазване</string>
+    <string name="alarms_deleted">Будилникът е изтрит</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s будилник е изтрит</item>
+        <item quantity="other">%1$s будилника са изтрити</item>
+    </plurals>
+    <string name="alarms_turn_on">Включване</string>
+    <string name="alarms_turn_off">Изключване</string>
+    <string name="alarms_saved_in">Будилникът ще звънне след %1$s</string>
+    <string name="alarms_saved_at">Будилникът е зададен за %1$s</string>
+    <string name="alarms_results">Резултати от търсенето</string>
+    <string name="alarms_search_hint">Потърсете станция.</string>
+
+    <string name="alarms_not_allowed">Будилниците не могат да звънят, докато не им разрешите.</string>
+    <string name="alarms_allow">Разрешаване</string>
+    <string name="alarms_do_not_disturb">\"Не безпокойте\" заглушава будилниците.</string>
+    <string name="alarms_low_volume">Силата на звука на будилника е много ниска.</string>
+    <string name="alarms_change_volume">Промяна на силата на звука</string>
+    <string name="alarms_no_notifications">Известията са изключени, затова будилниците не могат да се показват на заключения екран.</string>
+    <string name="alarms_no_full_screen">За да се показват будилниците на заключения екран, разрешете известията на цял екран.</string>
+    <string name="alarms_open_settings">Отваряне на настройките</string>
+    <string name="alarms_cannot_ring">Будилниците ви не могат да звънят</string>
+
+    <string name="alarms_allow_title">Разрешаване на будилниците</string>
+    <string name="alarms_allow_text">Без това будилниците не могат да звънят.\n\nНа следващия екран включете \"Разреш. на задаването на будилници и напомняния\".</string>
+    <string name="alarms_notifications_title">Разрешаване на известията</string>
+    <string name="alarms_notifications_text">Известията ви позволяват да отложите или спрете будилник.</string>
+    <string name="alarms_full_screen_title">Показване на будилниците на заключения екран</string>
+    <string name="alarms_full_screen_text">Отлагайте или спирайте будилник, без да отключвате.\n\nНа следващия екран включете \"Разрешаване на известията на цял екран от това приложение\".</string>
+    <string name="alarms_continue">Напред</string>
+
+    <string name="alarms_trial">Пробен будилник</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Плъзнете за спиране</string>
+    <string name="alarms_let_go">Пуснете за спиране</string>
+    <string name="alarms_tap_again">Докоснете отново за спиране</string>
+    <string name="alarms_keep_listening">Продължаване на слушането</string>
+    <string name="alarms_could_not_play">%1$s не може да се възпроизведе</string>
+    <string name="alarms_device_sound">Вместо това се чува звукът за будилник</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Будилникът ѝ в %1$s също ще бъде изтрит.</item>
+        <item quantity="other">Будилниците ѝ в %1$s също ще бъдат изтрити.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Будилници</string>
+    <string name="help_alarms">Събуждайте се с радиостанция. За да добавите будилник, изберете \"Будилници\" в менюто или \"Задаване на будилник\" в менюто на станция.\n\nБудилниците използват силата на звука на будилника и звънят при изключен екран. Те спират това, което се възпроизвежда. Записването на друга станция приключва и файлът му се запазва. Ако станцията не тръгне, вместо нея се чува звукът за будилник на това устройство.\n\nИзползвайте \"Изпробване\", за да проверите будилник.</string>
+    <string name="help_alarms_missed_title">Ако будилник не звънне</string>
+    <string name="help_alarms_missed">Будилниците не могат да звънят, докато устройството е изключено, или след \"Принудително спиране\", докато не отворите отново RadioHz. След рестартиране будилниците използват звука за будилник на устройството, докато не го отключите.\n\nНякои устройства спират приложения, за да пестят енергия. Ако будилниците закъсняват или не звънят, намерете RadioHz в настройките на устройството:\n\nSamsung: в \"Батерия\" го добавете към \"Приложения, които никога не спят\".\n\nXiaomi: в \"Приложения\" включете \"Автоматично стартиране\" и задайте \"Пестене на батерия\" на \"Без ограничения\".\n\nHuawei: в \"Батерия\", \"Стартиране на приложения\" го управлявайте ръчно и включете и трите превключвателя.\n\nOnePlus и Oppo: в \"Батерия\" разрешете автоматичното стартиране и дейността на заден план.</string>
+</resources>

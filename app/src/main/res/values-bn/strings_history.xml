@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="history_tab_listening">শোনা</string>
+    <string name="history_tab_tracks">ট্র্যাক</string>
+    <string name="history_tab_recordings">রেকর্ডিং</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$sটি গান</item>
+        <item quantity="other">%1$sটি গান</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">%1$s চালান</string>
+    <string name="history_copy_song">%1$s কপি করুন</string>
+    <string name="history_show_songs">গানগুলি দেখান</string>
+    <string name="history_listen">শুনুন</string>
+
+    <string name="history_listening_empty">এখনও শোনার কোনও ইতিহাস নেই</string>
+    <string name="history_listening_error">আপনার শোনার ইতিহাস পড়া যায়নি</string>
+    <string name="history_tracks_empty">এখনও কোনও গান শোনা হয়নি</string>
+    <string name="history_tracks_empty_station">এই স্টেশনে এখনও কোনও গান শোনা হয়নি</string>
+    <string name="history_tracks_error">আপনার শোনা গানগুলি পড়া যায়নি</string>
+    <string name="history_retry_beside">তালিকার পাশের গানগুলি আবার লোড করার চেষ্টা করুন</string>
+    <string name="history_session_no_songs">কোনও গান নেই</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">শোনার ইতিহাস থেকে %1$sটি আইটেম মুছবেন?</item>
+        <item quantity="other">শোনার ইতিহাস থেকে %1$sটি আইটেম মুছবেন?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">%1$sটি গান মুছবেন?</item>
+        <item quantity="other">%1$sটি গান মুছবেন?</item>
+    </plurals>
+    <!-- A selection is never empty, so "one" is only ever 1 here. -->
+    <plurals name="history_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">এটি এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।</item>
+        <item quantity="other">সেগুলি এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">শোনার ইতিহাস থেকে %1$sটি আইটেম মোছা হয়েছে</item>
+        <item quantity="other">শোনার ইতিহাস থেকে %1$sটি আইটেম মোছা হয়েছে</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$sটি গান মোছা হয়েছে</item>
+        <item quantity="other">%1$sটি গান মোছা হয়েছে</item>
+    </plurals>
+</resources>

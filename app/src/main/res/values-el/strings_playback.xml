@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Αναπαραγωγή</string>
+    <string name="playback_close">Κλείσιμο</string>
+    <string name="playback_saved_recording">Αποθηκευμένη εγγραφή</string>
+    <string name="playback_live_radio">Ζωντανό ραδιόφωνο</string>
+    <string name="playback_alarm_channel">Ξυπνητήρια</string>
+    <string name="playback_alarm">Ξυπνητήρι</string>
+    <string name="playback_alarm_at">Ξυπνητήρι: %1$s</string>
+    <string name="playback_alarm_missed">Ξυπνητήρι που δεν χτύπησε: %1$s</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">ลำดับของคุณ</string>
+    <string name="favourites_sort_name">ชื่อ</string>
+    <string name="favourites_sort_recently_played">เล่นล่าสุด</string>
+    <string name="favourites_sort_recently_added">เพิ่มล่าสุด</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="other">%1$s สถานี</item>
+    </plurals>
+
+    <string name="favourites_show_grid">แสดงเป็นตาราง</string>
+    <string name="favourites_show_list">แสดงเป็นรายการ</string>
+
+    <string name="favourites_empty">ยังไม่มีรายการโปรด</string>
+    <string name="favourites_empty_detail">แตะรูปหัวใจที่สถานีเพื่อเพิ่มไว้ที่นี่</string>
+    <string name="favourites_find_stations">ค้นหาสถานี</string>
+    <string name="favourites_error">อ่านรายการโปรดของคุณไม่ได้</string>
+
+    <string name="favourites_reorder">จัดลำดับใหม่</string>
+    <string name="favourites_done">เสร็จ</string>
+    <string name="favourites_move_up">ย้ายขึ้น</string>
+    <string name="favourites_move_down">ย้ายลง</string>
+    <plurals name="favourites_place">
+        <item quantity="other">ลำดับที่ %1$s จาก %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="other">กำลังเล่น ลำดับที่ %1$s จาก %2$s</item>
+    </plurals>
+</resources>

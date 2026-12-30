@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Mga Istasyon</string>
+    <string name="tab_favourites">Mga Paborito</string>
+    <string name="tab_history">History</string>
+    <string name="tab_recordings">Mga Recording</string>
+
+    <string name="more_options">Higit pang opsyon</string>
+    <string name="menu_add_station">Magdagdag ng istasyon</string>
+    <string name="menu_settings">Mga Setting</string>
+    <string name="menu_help">Tulong</string>
+    <string name="menu_about">Tungkol dito</string>
+    <string name="menu_exit">Lumabas</string>
+
+    <string name="end_recording_title">Ihinto ang pag-record?</string>
+    <string name="end_recording_text">Hihinto ang kasalukuyang pag-record. Itatabi ang file nito.</string>
+
+    <string name="back">Bumalik</string>
+    <string name="cancel">Kanselahin</string>
+    <string name="play">I-play</string>
+    <string name="pause">I-pause</string>
+    <string name="open_menu">Buksan ang menu</string>
+
+    <string name="add_to_favourites">Idagdag sa mga paborito</string>
+    <string name="remove_from_favourites">Alisin sa mga paborito</string>
+    <string name="add_station_to_favourites">Idagdag ang %1$s sa mga paborito</string>
+    <string name="remove_station_from_favourites">Alisin ang %1$s sa mga paborito</string>
+    <string name="favourite_added">Naidagdag ang %1$s sa mga paborito</string>
+    <string name="favourite_removed">Inalis ang %1$s sa mga paborito</string>
+    <string name="undo">I-undo</string>
+    <string name="edit_station">I-edit ang istasyon</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: wala</string>
+    <string name="edited_icecast_value">Icecast directory: %1$s</string>
+    <string name="edited_icecast_none">Icecast directory: wala</string>
+    <string name="remove_favourite_title">Alisin sa mga paborito?</string>
+    <string name="remove_favourite_text">Aalisin ang %1$s sa iyong mga paborito.</string>
+    <string name="remove">Alisin</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Alisin ang %1$s istasyon sa mga paborito?</item>
+        <item quantity="other">Alisin ang %1$s na istasyon sa mga paborito?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">Aalisin ang %1$s istasyon sa iyong mga paborito.</item>
+        <item quantity="other">Aalisin ang %1$s na istasyon sa iyong mga paborito.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">Inalis ang %1$s istasyon sa mga paborito</item>
+        <item quantity="other">Inalis ang %1$s na istasyon sa mga paborito</item>
+    </plurals>
+
+    <string name="selection_close">Isara ang pagpili</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s ang napili</item>
+        <item quantity="other">%1$s ang napili</item>
+    </plurals>
+    <string name="select_all">Piliin lahat</string>
+    <string name="select">Piliin</string>
+    <string name="deselect">Alisin sa pagkakapili</string>
+
+    <string name="delete_history">I-delete ang history</string>
+    <string name="delete_history_listening">History ng pakikinig</string>
+    <string name="delete_history_tracks">Mga Track</string>
+    <string name="delete_history_recordings">Mga Recording</string>
+    <string name="delete">I-delete</string>
+    <string name="delete_history_confirm_title">I-delete nang tuluyan?</string>
+    <string name="delete_history_confirm_all">Made-delete sa device na ito ang iyong history ng pakikinig, mga track at mga recording. Hindi ito maa-undo.</string>
+    <string name="delete_history_confirm_listening_tracks">Made-delete sa device na ito ang iyong history ng pakikinig at mga track. Hindi ito maa-undo.</string>
+    <string name="delete_history_confirm_listening_recordings">Made-delete sa device na ito ang iyong history ng pakikinig at mga recording. Hindi ito maa-undo.</string>
+    <string name="delete_history_confirm_tracks_recordings">Made-delete sa device na ito ang iyong mga track at mga recording. Hindi ito maa-undo.</string>
+    <string name="delete_history_confirm_listening">Made-delete sa device na ito ang iyong history ng pakikinig. Hindi ito maa-undo.</string>
+    <string name="delete_history_confirm_tracks">Made-delete sa device na ito ang iyong mga track. Hindi ito maa-undo.</string>
+    <string name="delete_history_confirm_recordings">Made-delete sa device na ito ang iyong mga recording. Hindi ito maa-undo.</string>
+    <string name="history_deleted">Na-delete ang history</string>
+
+    <string name="playing_now">Nagpe-play ngayon</string>
+    <string name="station_source_own">Iyong istasyon</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Naglo-load</string>
+    <string name="retry">Subukang muli</string>
+    <string name="retry_named">Subukang muli ang %1$s</string>
+    <string name="could_not_update">Hindi ma-update</string>
+    <string name="could_not_load_more">Hindi makapag-load ng higit pa</string>
+
+    <string name="no_song_info">Walang info ng kanta</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Na-save na recording · %1$s</string>
+    <string name="recording_could_not_play">Hindi ma-play ang recording na ito</string>
+    <string name="recording_position">Posisyon</string>
+    <string name="recording_position_of">%1$s ng %2$s</string>
+    <string name="recording_back_10">Umatras nang 10 segundo</string>
+    <string name="recording_forward_10">Umabante nang 10 segundo</string>
+    <string name="recording_time">Nagre-record · %1$s</string>
+    <string name="stop_recording">Ihinto ang pag-record</string>
+    <string name="stop">Ihinto</string>
+
+    <string name="clear_filter">I-clear ang filter</string>
+
+    <string name="clear_search">I-clear ang paghahanap</string>
+
+    <string name="sort_by">Pagkakasunod-sunod: %1$s</string>
+
+    <string name="show_all">Ipakita lahat</string>
+
+    <string name="open_player">Buksan ang player</string>
+
+    <string name="no_browser">Walang app ang device na ito para sa pagbubukas ng mga web page</string>
+
+    <string name="change_failed">Hindi magawa ang pagbabago. Pakisubukang muli.</string>
+
+    <string name="copied">Nakopya</string>
+
+    <string name="day_today">Ngayong araw</string>
+    <string name="day_yesterday">Kahapon</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - ngayon</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s file</item>
+        <item quantity="other">%1$s na file</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s ang bakante</string>
+    <string name="storage_not_available">Hindi available</string>
+    <string name="open_folder">Buksan ang folder</string>
+
+    <string name="message_low_space">Huminto ang pag-record dahil paubos na ang space ng device. Itinabi ang file.</string>
+    <string name="message_recording_not_started">Hindi masimulan ang pag-record. Maaaring paubos na ang space ng device.</string>
+    <string name="message_recording_lost">Na-delete ng ibang app ang isang recording bago ito natapos.</string>
+    <string name="message_recording_interrupted">Huminto ang pag-record dahil nagbago ang stream o hindi ito na-save sa oras. Itinabi ang file.</string>
+    <string name="message_stopped_after_6_hours">Huminto ang pag-record pagkalipas ng 6 na oras.</string>
+    <string name="message_stopped_after_12_hours">Huminto ang pag-record pagkalipas ng 12 oras.</string>
+    <string name="message_stopped_after_24_hours">Huminto ang pag-record pagkalipas ng 24 na oras.</string>
+    <string name="message_stopped_after_48_hours">Huminto ang pag-record pagkalipas ng 48 oras.</string>
+    <string name="message_sd_card_not_available">Hindi available ang SD card, kaya sine-save ang recording na ito sa Music/RadioHz sa device na ito.</string>
+    <string name="message_usb_drive_not_available">Hindi available ang USB drive, kaya sine-save ang recording na ito sa Music/RadioHz sa device na ito.</string>
+    <string name="message_folder_not_available">Hindi available ang napiling folder, kaya sine-save ang recording na ito sa Music/RadioHz sa device na ito.</string>
+    <string name="message_format_changes_converted">Nagpapalit ng audio format ang istasyong ito, kaya kino-convert ang mga recording nito.</string>
+    <string name="message_converted_to_opus">Hindi direktang mase-save ang audio format ng istasyong ito, kaya kino-convert sa Opus ang mga recording nito.</string>
+    <string name="message_converted_to_aac">Hindi direktang mase-save ang audio format ng istasyong ito, kaya kino-convert sa AAC ang mga recording nito.</string>
+    <string name="message_converted_to_flac">Hindi direktang mase-save ang audio format ng istasyong ito, kaya kino-convert sa FLAC ang mga recording nito.</string>
+    <string name="message_data_lost_some_history">Hindi mabasa at nawala ang ilan sa iyong history. Napanatili ang iyong mga paborito at alarm.</string>
+    <string name="message_data_lost_history">Hindi mabasa at nawala ang iyong history. Napanatili ang iyong mga paborito at alarm.</string>
+    <string name="message_data_lost_some_favourites">Hindi mabasa at nawala ang ilan sa iyong mga paborito o alarm. Napanatili ang iyong history.</string>
+    <string name="message_data_lost_some_of_both">Hindi mabasa at nawala ang ilan sa iyong mga paborito o alarm at ilan sa iyong history. Napanatili ang iba pa.</string>
+    <string name="message_data_lost_some_favourites_and_history">Hindi mabasa at nawala ang iyong history at ilan sa iyong mga paborito o alarm.</string>
+    <string name="message_data_lost_favourites">Hindi mabasa at nawala ang iyong mga paborito at alarm. Napanatili ang iyong history.</string>
+    <string name="message_data_lost_favourites_and_some_history">Hindi mabasa at nawala ang iyong mga paborito, mga alarm at ilan sa iyong history.</string>
+    <string name="message_data_lost_all">Hindi mabasa at nawala ang iyong mga paborito, alarm at history.</string>
+    <string name="settings_unread">Hindi mabasa ang iyong mga setting</string>
+    <string name="message_settings_reset">Hindi mabasa ang iyong mga setting kaya na-reset ang mga ito.</string>
+</resources>

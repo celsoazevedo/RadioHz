@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Търсене на станции</string>
+
+    <string name="stations_filters">Филтри</string>
+    <string name="stations_close">Затваряне</string>
+    <string name="stations_filter_country">Държава</string>
+    <string name="stations_filter_language">Език</string>
+    <string name="stations_filter_genre">Жанр</string>
+    <string name="stations_filter_any">Всички</string>
+    <string name="stations_filter_change">Промяна</string>
+    <string name="stations_search_languages">Търсене на езици</string>
+    <string name="stations_language_no_match">Няма език с това име</string>
+    <string name="stations_suggested">Предложени</string>
+    <string name="stations_your_country">Вашата държава</string>
+    <string name="stations_your_language">Вашият език</string>
+    <string name="stations_all_countries">Всички държави</string>
+    <string name="stations_most_stations_first">Първо с най-много станции</string>
+    <string name="stations_sort_popular">Популярни</string>
+    <string name="stations_sort_name">Име</string>
+
+    <string name="stations_popular_in">Популярни в %1$s</string>
+    <string name="stations_popular_worldwide">Популярни по света</string>
+    <string name="stations_popular_in_language">Популярни на %1$s</string>
+    <string name="stations_most_voted">С най-много гласове</string>
+    <string name="stations_new">Нови станции</string>
+
+    <string name="stations_genres">Жанрове</string>
+    <string name="stations_show_all_genres">Показване на всички жанрове</string>
+    <string name="stations_countries">Държави</string>
+    <string name="stations_show_all_countries">Показване на всички държави</string>
+    <string name="stations_countries_empty">Няма намерени държави</string>
+    <string name="stations_countries_error">Държавите не можаха да се заредят</string>
+
+    <string name="stations_empty">Няма намерени станции</string>
+    <string name="stations_search_add_hint">Не я намирате? Добавете я от менюто.</string>
+    <string name="stations_error">Станциите не можаха да се заредят</string>
+    <string name="stations_languages_empty">Няма намерени езици</string>
+    <string name="stations_languages_error">Езиците не можаха да се заредят</string>
+
+    <string name="stations_genre_pop">Поп</string>
+    <string name="stations_genre_rock">Рок</string>
+    <string name="stations_genre_news">Новини</string>
+    <string name="stations_genre_talk">Разговорни</string>
+    <string name="stations_genre_dance">Денс</string>
+    <string name="stations_genre_oldies">Стари хитове</string>
+    <string name="stations_genre_classical">Класика</string>
+    <string name="stations_genre_jazz">Джаз</string>
+    <string name="stations_genre_electronic">Електронна</string>
+    <string name="stations_genre_country">Кънтри</string>
+</resources>

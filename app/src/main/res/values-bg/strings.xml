@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Станции</string>
+    <string name="tab_favourites">Любими</string>
+    <string name="tab_history">История</string>
+    <string name="tab_recordings">Записи</string>
+
+    <string name="more_options">Още опции</string>
+    <string name="menu_add_station">Добавяне на станция</string>
+    <string name="menu_settings">Настройки</string>
+    <string name="menu_help">Помощ</string>
+    <string name="menu_about">За приложението</string>
+    <string name="menu_exit">Изход</string>
+
+    <string name="end_recording_title">Да се спре ли записът?</string>
+    <string name="end_recording_text">Текущият запис ще спре. Файлът му ще бъде запазен.</string>
+
+    <string name="back">Назад</string>
+    <string name="cancel">Отказ</string>
+    <string name="play">Пускане</string>
+    <string name="pause">Пауза</string>
+    <string name="open_menu">Отваряне на менюто</string>
+
+    <string name="add_to_favourites">Добавяне към любимите</string>
+    <string name="remove_from_favourites">Премахване от любимите</string>
+    <string name="add_station_to_favourites">Добавяне на %1$s към любимите</string>
+    <string name="remove_station_from_favourites">Премахване на %1$s от любимите</string>
+    <string name="favourite_added">Добавихте %1$s към любимите</string>
+    <string name="favourite_removed">Премахнахте %1$s от любимите</string>
+    <string name="undo">Отмяна</string>
+    <string name="edit_station">Редактиране на станцията</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: няма</string>
+    <string name="edited_icecast_value">Директория Icecast: %1$s</string>
+    <string name="edited_icecast_none">Директория Icecast: няма</string>
+    <string name="remove_favourite_title">Да се премахне ли от любимите?</string>
+    <string name="remove_favourite_text">Ще премахнете %1$s от любимите си.</string>
+    <string name="remove">Премахване</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Да се премахне ли %1$s станция от любимите?</item>
+        <item quantity="other">Да се премахнат ли %1$s станции от любимите?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s станция ще бъде премахната от любимите ви.</item>
+        <item quantity="other">%1$s станции ще бъдат премахнати от любимите ви.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s станция е премахната от любимите</item>
+        <item quantity="other">%1$s станции са премахнати от любимите</item>
+    </plurals>
+
+    <string name="selection_close">Затваряне на избора</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s избран елемент</item>
+        <item quantity="other">%1$s избрани елемента</item>
+    </plurals>
+    <string name="select_all">Избиране на всички</string>
+    <string name="select">Избиране</string>
+    <string name="deselect">Премахване на избора</string>
+
+    <string name="delete_history">Изтриване на историята</string>
+    <string name="delete_history_listening">История на слушане</string>
+    <string name="delete_history_tracks">Песни</string>
+    <string name="delete_history_recordings">Записи</string>
+    <string name="delete">Изтриване</string>
+    <string name="delete_history_confirm_title">Да се изтрие ли завинаги?</string>
+    <string name="delete_history_confirm_all">Историята ви на слушане, песните и записите ще бъдат изтрити от това устройство. Това действие не може да бъде отменено.</string>
+    <string name="delete_history_confirm_listening_tracks">Историята ви на слушане и песните ще бъдат изтрити от това устройство. Това действие не може да бъде отменено.</string>
+    <string name="delete_history_confirm_listening_recordings">Историята ви на слушане и записите ще бъдат изтрити от това устройство. Това действие не може да бъде отменено.</string>
+    <string name="delete_history_confirm_tracks_recordings">Песните и записите ви ще бъдат изтрити от това устройство. Това действие не може да бъде отменено.</string>
+    <string name="delete_history_confirm_listening">Историята ви на слушане ще бъде изтрита от това устройство. Това действие не може да бъде отменено.</string>
+    <string name="delete_history_confirm_tracks">Песните ви ще бъдат изтрити от това устройство. Това действие не може да бъде отменено.</string>
+    <string name="delete_history_confirm_recordings">Записите ви ще бъдат изтрити от това устройство. Това действие не може да бъде отменено.</string>
+    <string name="history_deleted">Историята е изтрита</string>
+
+    <string name="playing_now">Изпълнява се сега</string>
+    <string name="station_source_own">Ваша станция</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Зарежда се</string>
+    <string name="retry">Повторен опит</string>
+    <string name="retry_named">Повторен опит: %1$s</string>
+    <string name="could_not_update">Не можа да се актуализира</string>
+    <string name="could_not_load_more">Не можаха да се заредят още</string>
+
+    <string name="no_song_info">Няма информация за песента</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Запазен запис · %1$s</string>
+    <string name="recording_could_not_play">Този запис не може да се възпроизведе</string>
+    <string name="recording_position">Позиция</string>
+    <string name="recording_position_of">%1$s от %2$s</string>
+    <string name="recording_back_10">Назад с 10 секунди</string>
+    <string name="recording_forward_10">Напред с 10 секунди</string>
+    <string name="recording_time">Записване · %1$s</string>
+    <string name="stop_recording">Спиране на записа</string>
+    <string name="stop">Спиране</string>
+
+    <string name="clear_filter">Изчистване на филтъра</string>
+
+    <string name="clear_search">Изчистване на търсенето</string>
+
+    <string name="sort_by">Сортиране: %1$s</string>
+
+    <string name="show_all">Показване на всички</string>
+
+    <string name="open_player">Отваряне на плейъра</string>
+
+    <string name="no_browser">На това устройство няма приложение за отваряне на уеб страници</string>
+
+    <string name="change_failed">Промяната не можа да се извърши. Моля, опитайте отново.</string>
+
+    <string name="copied">Копирано</string>
+
+    <string name="day_today">Днес</string>
+    <string name="day_yesterday">Вчера</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - сега</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s файл</item>
+        <item quantity="other">%1$s файла</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s свободно място</string>
+    <string name="storage_not_available">Не е налично</string>
+    <string name="open_folder">Отваряне на папката</string>
+
+    <string name="message_low_space">Записването спря, защото мястото на устройството не достига. Файлът е запазен.</string>
+    <string name="message_recording_not_started">Записването не можа да започне. Възможно е мястото на устройството да не достига.</string>
+    <string name="message_recording_lost">Един запис беше изтрит от друго приложение, преди да приключи.</string>
+    <string name="message_recording_interrupted">Записването спря, защото потокът се промени или не можа да бъде запазен навреме. Файлът е запазен.</string>
+    <string name="message_stopped_after_6_hours">Записването спря след 6 часа.</string>
+    <string name="message_stopped_after_12_hours">Записването спря след 12 часа.</string>
+    <string name="message_stopped_after_24_hours">Записването спря след 24 часа.</string>
+    <string name="message_stopped_after_48_hours">Записването спря след 48 часа.</string>
+    <string name="message_sd_card_not_available">SD картата не е налична, затова този запис се запазва в Music/RadioHz на това устройство.</string>
+    <string name="message_usb_drive_not_available">USB устройството не е налично, затова този запис се запазва в Music/RadioHz на това устройство.</string>
+    <string name="message_folder_not_available">Избраната папка не е налична, затова този запис се запазва в Music/RadioHz на това устройство.</string>
+    <string name="message_format_changes_converted">Тази станция променя аудиоформата си, затова записите от нея се преобразуват.</string>
+    <string name="message_converted_to_opus">Аудиоформатът на тази станция не може да се запази в този вид, затова записите от нея се преобразуват в Opus.</string>
+    <string name="message_converted_to_aac">Аудиоформатът на тази станция не може да се запази в този вид, затова записите от нея се преобразуват в AAC.</string>
+    <string name="message_converted_to_flac">Аудиоформатът на тази станция не може да се запази в този вид, затова записите от нея се преобразуват в FLAC.</string>
+    <string name="message_data_lost_some_history">Част от историята ви не можа да бъде прочетена и е изгубена. Любимите и будилниците ви са запазени.</string>
+    <string name="message_data_lost_history">Историята ви не можа да бъде прочетена и е изгубена. Любимите и будилниците ви са запазени.</string>
+    <string name="message_data_lost_some_favourites">Някои от любимите или будилниците ви не можаха да бъдат прочетени и са изгубени. Историята ви е запазена.</string>
+    <string name="message_data_lost_some_of_both">Някои от любимите или будилниците ви и част от историята ви не можаха да бъдат прочетени и са изгубени. Останалото е запазено.</string>
+    <string name="message_data_lost_some_favourites_and_history">Историята ви и някои от любимите или будилниците ви не можаха да бъдат прочетени и са изгубени.</string>
+    <string name="message_data_lost_favourites">Любимите и будилниците ви не можаха да бъдат прочетени и са изгубени. Историята ви е запазена.</string>
+    <string name="message_data_lost_favourites_and_some_history">Любимите, будилниците и част от историята ви не можаха да бъдат прочетени и са изгубени.</string>
+    <string name="message_data_lost_all">Любимите, будилниците и историята ви не можаха да бъдат прочетени и са изгубени.</string>
+    <string name="settings_unread">Настройките ви не можаха да бъдат прочетени</string>
+    <string name="message_settings_reset">Настройките ви не можаха да бъдат прочетени и са нулирани.</string>
+</resources>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">স্টেশন সার্চ করুন</string>
+
+    <string name="stations_filters">ফিল্টার</string>
+    <string name="stations_close">বন্ধ করুন</string>
+    <string name="stations_filter_country">দেশ</string>
+    <string name="stations_filter_language">ভাষা</string>
+    <string name="stations_filter_genre">ধরন</string>
+    <string name="stations_filter_any">যেকোনও</string>
+    <string name="stations_filter_change">বদলান</string>
+    <string name="stations_search_languages">ভাষা সার্চ করুন</string>
+    <string name="stations_language_no_match">এই নামের কোনও ভাষা নেই</string>
+    <string name="stations_suggested">প্রস্তাবিত</string>
+    <string name="stations_your_country">আপনার দেশ</string>
+    <string name="stations_your_language">আপনার ভাষা</string>
+    <string name="stations_all_countries">সব দেশ</string>
+    <string name="stations_most_stations_first">সবচেয়ে বেশি স্টেশন আগে</string>
+    <string name="stations_sort_popular">জনপ্রিয়</string>
+    <string name="stations_sort_name">নাম</string>
+
+    <string name="stations_popular_in">জনপ্রিয়: %1$s</string>
+    <string name="stations_popular_worldwide">বিশ্বজুড়ে জনপ্রিয়</string>
+    <string name="stations_popular_in_language">%1$s ভাষায় জনপ্রিয়</string>
+    <string name="stations_most_voted">সবচেয়ে বেশি ভোট পাওয়া</string>
+    <string name="stations_new">নতুন স্টেশন</string>
+
+    <string name="stations_genres">ধরন</string>
+    <string name="stations_show_all_genres">সব ধরন দেখান</string>
+    <string name="stations_countries">দেশ</string>
+    <string name="stations_show_all_countries">সব দেশ দেখান</string>
+    <string name="stations_countries_empty">কোনও দেশ পাওয়া যায়নি</string>
+    <string name="stations_countries_error">দেশের তালিকা লোড করা যায়নি</string>
+
+    <string name="stations_empty">কোনও স্টেশন পাওয়া যায়নি</string>
+    <string name="stations_search_add_hint">খুঁজে পাচ্ছেন না? মেনু থেকে যোগ করুন।</string>
+    <string name="stations_error">স্টেশন লোড করা যায়নি</string>
+    <string name="stations_languages_empty">কোনও ভাষা পাওয়া যায়নি</string>
+    <string name="stations_languages_error">ভাষার তালিকা লোড করা যায়নি</string>
+
+    <string name="stations_genre_pop">পপ</string>
+    <string name="stations_genre_rock">রক</string>
+    <string name="stations_genre_news">সংবাদ</string>
+    <string name="stations_genre_talk">টক শো</string>
+    <string name="stations_genre_dance">ডান্স</string>
+    <string name="stations_genre_oldies">পুরোনো গান</string>
+    <string name="stations_genre_classical">ক্লাসিক্যাল</string>
+    <string name="stations_genre_jazz">জ্যাজ</string>
+    <string name="stations_genre_electronic">ইলেকট্রনিক</string>
+    <string name="stations_genre_country">কান্ট্রি মিউজিক</string>
+</resources>

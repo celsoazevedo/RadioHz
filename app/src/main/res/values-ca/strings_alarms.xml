@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Alarmes</string>
+    <string name="alarms_set">Defineix una alarma</string>
+    <string name="alarms_add">Afegeix una alarma</string>
+    <string name="alarms_edit">Edita l\'alarma</string>
+    <string name="alarms_empty">Encara no hi ha cap alarma</string>
+    <string name="alarms_empty_detail">Desperti\'s amb una emissora de ràdio.</string>
+    <string name="alarms_unread">No s\'han pogut carregar les alarmes</string>
+    <string name="alarms_next_in">Propera alarma d\'aquí a %1$s</string>
+    <string name="alarms_next_at">Propera alarma: %1$s</string>
+    <string name="alarms_all_off">Totes les alarmes estan desactivades</string>
+    <string name="alarms_ringing">Està sonant</string>
+    <string name="alarms_snoozed">Posposada. Sonarà: %1$s</string>
+    <string name="alarms_switch">Alarma: %1$s</string>
+    <string name="alarms_row_edit">Edita</string>
+
+    <string name="alarms_weekdays">Dies feiners</string>
+    <string name="alarms_weekends">Caps de setmana</string>
+    <string name="alarms_every_day">Cada dia</string>
+    <string name="alarms_once">Una vegada</string>
+    <string name="alarms_once_today">Avui</string>
+    <string name="alarms_once_tomorrow">Demà</string>
+
+    <string name="alarms_alarm">Alarma</string>
+    <string name="alarms_station">Emissora</string>
+    <string name="alarms_station_for">Emissora per a l\'alarma: %1$s</string>
+    <string name="alarms_choose">Tria</string>
+    <string name="alarms_snooze">Posposa</string>
+    <string name="alarms_snooze_limit">Límit de posposicions</string>
+    <string name="alarms_snooze_once">Una vegada</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s vegada</item>
+        <item quantity="many">%1$s de vegades</item>
+        <item quantity="other">%1$s vegades</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Sense límit</string>
+    <string name="alarms_rise">El volum augmenta durant</string>
+    <string name="alarms_rise_off">Desactivat</string>
+    <string name="alarms_play_for">Reprodueix durant</string>
+    <string name="alarms_play_until_stopped">Fins que s\'aturi</string>
+    <string name="alarms_vibrate">Vibra</string>
+    <string name="alarms_try">Prova-la</string>
+    <string name="alarms_trying">Sonarà d\'aquí a 1 minut. Pot apagar la pantalla.</string>
+    <string name="alarms_rings_in">Sonarà d\'aquí a %1$s</string>
+    <string name="alarms_rings_at">Sonarà: %1$s</string>
+    <string name="alarms_save">Desa</string>
+    <string name="alarms_deleted">S\'ha suprimit l\'alarma</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">S\'ha suprimit %1$s alarma</item>
+        <item quantity="many">S\'han suprimit %1$s d\'alarmes</item>
+        <item quantity="other">S\'han suprimit %1$s alarmes</item>
+    </plurals>
+    <string name="alarms_turn_on">Activa</string>
+    <string name="alarms_turn_off">Desactiva</string>
+    <string name="alarms_saved_in">L\'alarma sonarà d\'aquí a %1$s</string>
+    <string name="alarms_saved_at">Alarma definida per a: %1$s</string>
+    <string name="alarms_results">Resultats de la cerca</string>
+    <string name="alarms_search_hint">Cerqui una emissora.</string>
+
+    <string name="alarms_not_allowed">Les alarmes no poden sonar fins que no les permeti.</string>
+    <string name="alarms_allow">Permet</string>
+    <string name="alarms_do_not_disturb">El mode \"No molestis\" està silenciant les alarmes.</string>
+    <string name="alarms_low_volume">El volum de l\'alarma és molt baix.</string>
+    <string name="alarms_change_volume">Canvia el volum</string>
+    <string name="alarms_no_notifications">Les notificacions estan desactivades; les alarmes no es poden mostrar a la pantalla de bloqueig.</string>
+    <string name="alarms_no_full_screen">Per mostrar les alarmes a la pantalla de bloqueig, permeti les notificacions en pantalla completa.</string>
+    <string name="alarms_open_settings">Obre la configuració</string>
+    <string name="alarms_cannot_ring">Les alarmes no poden sonar</string>
+
+    <string name="alarms_allow_title">Permet les alarmes</string>
+    <string name="alarms_allow_text">Sense aquest permís, les alarmes no poden sonar.\n\nA la pantalla següent, activi \"Permet la configuració d\'alarmes i recordatoris\".</string>
+    <string name="alarms_notifications_title">Permet les notificacions</string>
+    <string name="alarms_notifications_text">Les notificacions permeten posposar o aturar una alarma.</string>
+    <string name="alarms_full_screen_title">Mostra les alarmes a la pantalla de bloqueig</string>
+    <string name="alarms_full_screen_text">Posposi o aturi una alarma sense desbloquejar el dispositiu.\n\nA la pantalla següent, activi \"Permet les notificacions de pantalla completa d\'aquesta aplicació\".</string>
+    <string name="alarms_continue">Continua</string>
+
+    <string name="alarms_trial">Alarma de prova</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Faci lliscar per aturar</string>
+    <string name="alarms_let_go">Deixi anar per aturar</string>
+    <string name="alarms_tap_again">Torni a tocar per aturar</string>
+    <string name="alarms_keep_listening">Continua escoltant</string>
+    <string name="alarms_could_not_play">No s\'ha pogut reproduir %1$s</string>
+    <string name="alarms_device_sound">En lloc seu sona el so d\'alarma</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">També se suprimirà la seva alarma: %1$s.</item>
+        <item quantity="many">També se suprimiran les seves alarmes: %1$s.</item>
+        <item quantity="other">També se suprimiran les seves alarmes: %1$s.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Alarmes</string>
+    <string name="help_alarms">Desperti\'s amb una emissora de ràdio. Per afegir una alarma, triï \"Alarmes\" al menú, o \"Defineix una alarma\" al menú d\'una emissora.\n\nLes alarmes fan servir el volum de l\'alarma i sonen amb la pantalla apagada. Aturen el que s\'estigui reproduint. La gravació d\'una altra emissora s\'acaba i el seu fitxer es conserva. Si l\'emissora no es reprodueix, sona el so d\'alarma d\'aquest dispositiu.\n\nFaci servir \"Prova-la\" per provar una alarma.</string>
+    <string name="help_alarms_missed_title">Si una alarma no sona</string>
+    <string name="help_alarms_missed">Les alarmes no poden sonar mentre el dispositiu està apagat, ni després de \"Força l\'aturada\" fins que torni a obrir RadioHz. Després d\'un reinici, les alarmes fan servir el so d\'alarma del dispositiu fins que el desbloquegi.\n\nAlguns dispositius aturen aplicacions per estalviar energia. Si les alarmes arriben tard o no sonen, busqui RadioHz a la configuració del dispositiu:\n\nSamsung: a \"Bateria\", afegeixi-la a \"Aplicacions que mai no entren en suspensió\".\n\nXiaomi: a \"Aplicacions\", activi \"Inici automàtic\" i defineixi \"Estalvi de bateria\" com a \"Sense restriccions\".\n\nHuawei: a \"Bateria\", \"Inici d\'aplicacions\", gestioni-la manualment i activi els tres interruptors.\n\nOnePlus i Oppo: a \"Bateria\", permeti l\'inici automàtic i l\'activitat en segon pla.</string>
+</resources>

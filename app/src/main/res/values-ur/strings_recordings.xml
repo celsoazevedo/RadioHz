@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">فائلیں ایپ کھولیں اور %1$s پر جائیں</string>
+    <string name="recordings_empty">ابھی کوئی ریکارڈنگ نہیں ہے</string>
+    <string name="recordings_empty_detail">کسی اسٹیشن کو ریکارڈ کرنے کے لیے اسے چلائیں اور پلیئر میں ریکارڈ بٹن دبائیں۔</string>
+    <string name="recordings_error">آپ کی ریکارڈنگز پڑھی نہیں جا سکیں</string>
+
+    <string name="recordings_saved">محفوظ کردہ</string>
+    <string name="recordings_when_length">%1$s • %2$s</string>
+    <string name="recordings_when_length_size">%1$s • %2$s • %3$s</string>
+    <string name="recordings_sd_card_not_available">&#x2066;SD&#x2069; کارڈ دستیاب نہیں ہے</string>
+    <string name="recordings_usb_drive_not_available">&#x2066;USB&#x2069; ڈرائیو دستیاب نہیں ہے</string>
+    <string name="recordings_storage_not_available">اسٹوریج دستیاب نہیں ہے</string>
+    <string name="recordings_insert_sd_card">یہ ریکارڈنگ چلانے کے لیے SD کارڈ ڈالیں۔</string>
+    <string name="recordings_connect_usb_drive">یہ ریکارڈنگ چلانے کے لیے USB ڈرائیو منسلک کریں۔</string>
+    <string name="recordings_connect_storage">یہ ریکارڈنگ چلانے کے لیے وہ اسٹوریج منسلک کریں جس پر یہ موجود ہے۔</string>
+    <string name="recordings_place_folder">%1$s • %2$s</string>
+
+    <string name="recordings_open_player">پلیئر کھولیں</string>
+    <string name="recordings_close_player">پلیئر بند کریں</string>
+    <string name="recordings_more_options">%2$s کی %1$s کی ریکارڈنگ کے مزید اختیارات</string>
+    <string name="recordings_menu_share">اشتراک کریں</string>
+    <string name="recordings_open_with">دوسری ایپ سے کھولیں</string>
+    <string name="recordings_details">تفصیلات</string>
+    <string name="recordings_delete">حذف کریں</string>
+    <string name="recordings_delete_title">یہ ریکارڈنگ حذف کریں؟</string>
+    <string name="recordings_delete_text">%2$s کی %1$s کی ریکارڈنگ اس آلے سے حذف کر دی جائے گی۔ اسے کالعدم نہیں کیا جا سکتا۔</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">%1$s ریکارڈنگ حذف کریں؟</item>
+        <item quantity="other">%1$s ریکارڈنگز حذف کریں؟</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">اسے اس آلے سے حذف کر دیا جائے گا۔ اسے کالعدم نہیں کیا جا سکتا۔</item>
+        <item quantity="other">انہیں اس آلے سے حذف کر دیا جائے گا۔ اسے کالعدم نہیں کیا جا سکتا۔</item>
+    </plurals>
+    <string name="recordings_delete_message">ریکارڈنگ حذف کر دی گئی</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s ریکارڈنگ حذف کر دی گئی</item>
+        <item quantity="other">%1$s ریکارڈنگز حذف کر دی گئیں</item>
+    </plurals>
+
+    <string name="recording_details_title">ریکارڈنگ کی تفصیلات</string>
+    <string name="recording_details_station">اسٹیشن</string>
+    <string name="recording_details_recorded">ریکارڈ کرنے کا وقت</string>
+    <string name="recording_details_length">دورانیہ</string>
+    <string name="recording_details_size">سائز</string>
+    <string name="recording_details_status">صورتحال</string>
+    <string name="recording_details_finished">مکمل</string>
+    <string name="recording_details_in_progress">جاری ہے</string>
+    <string name="recording_details_audio">آڈیو</string>
+    <string name="recording_details_format">فارمیٹ</string>
+    <string name="recording_details_converted_from">%1$s سے تبدیل کردہ</string>
+    <string name="recording_details_converted_from_other">دوسرے فارمیٹ سے تبدیل کردہ</string>
+    <string name="recording_details_bitrate">اوسط بٹ ریٹ</string>
+    <string name="recording_details_sample_rate">سیمپل ریٹ</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">چینلز</string>
+    <string name="recording_details_mono">مونو</string>
+    <string name="recording_details_stereo">اسٹیریو</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s چینل</item>
+        <item quantity="other">%1$s چینلز</item>
+    </plurals>
+    <string name="recording_details_file">فائل</string>
+    <string name="recording_details_file_name">فائل کا نام</string>
+    <string name="recording_details_place">محفوظ کرنے کی جگہ</string>
+    <string name="recording_details_chosen_folder">آپ کا منتخب کردہ فولڈر</string>
+</resources>

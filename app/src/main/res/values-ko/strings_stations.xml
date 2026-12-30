@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">방송국 검색</string>
+
+    <string name="stations_filters">필터</string>
+    <string name="stations_close">닫기</string>
+    <string name="stations_filter_country">국가</string>
+    <string name="stations_filter_language">언어</string>
+    <string name="stations_filter_genre">장르</string>
+    <string name="stations_filter_any">전체</string>
+    <string name="stations_filter_change">변경</string>
+    <string name="stations_search_languages">언어 검색</string>
+    <string name="stations_language_no_match">해당 이름의 언어가 없습니다</string>
+    <string name="stations_suggested">추천</string>
+    <string name="stations_your_country">내 국가</string>
+    <string name="stations_your_language">내 언어</string>
+    <string name="stations_all_countries">모든 국가</string>
+    <string name="stations_most_stations_first">방송국 많은 순</string>
+    <string name="stations_sort_popular">인기순</string>
+    <string name="stations_sort_name">이름</string>
+
+    <string name="stations_popular_in">%1$s 인기 방송국</string>
+    <string name="stations_popular_worldwide">전 세계 인기 방송국</string>
+    <string name="stations_popular_in_language">%1$s 인기 방송국</string>
+    <string name="stations_most_voted">최다 투표</string>
+    <string name="stations_new">새 방송국</string>
+
+    <string name="stations_genres">장르</string>
+    <string name="stations_show_all_genres">모든 장르 보기</string>
+    <string name="stations_countries">국가</string>
+    <string name="stations_show_all_countries">모든 국가 보기</string>
+    <string name="stations_countries_empty">국가를 찾을 수 없음</string>
+    <string name="stations_countries_error">국가를 불러올 수 없습니다</string>
+
+    <string name="stations_empty">방송국을 찾을 수 없음</string>
+    <string name="stations_search_add_hint">찾을 수 없나요? 메뉴에서 추가하세요.</string>
+    <string name="stations_error">방송국을 불러올 수 없습니다</string>
+    <string name="stations_languages_empty">언어를 찾을 수 없음</string>
+    <string name="stations_languages_error">언어를 불러올 수 없습니다</string>
+
+    <string name="stations_genre_pop">팝</string>
+    <string name="stations_genre_rock">록</string>
+    <string name="stations_genre_news">뉴스</string>
+    <string name="stations_genre_talk">토크</string>
+    <string name="stations_genre_dance">댄스</string>
+    <string name="stations_genre_oldies">올디스</string>
+    <string name="stations_genre_classical">클래식</string>
+    <string name="stations_genre_jazz">재즈</string>
+    <string name="stations_genre_electronic">일렉트로닉</string>
+    <string name="stations_genre_country">컨트리 음악</string>
+</resources>

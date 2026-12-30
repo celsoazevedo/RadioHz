@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Hledat stanice</string>
+
+    <string name="stations_filters">Filtry</string>
+    <string name="stations_close">Zavřít</string>
+    <string name="stations_filter_country">Země</string>
+    <string name="stations_filter_language">Jazyk</string>
+    <string name="stations_filter_genre">Žánr</string>
+    <string name="stations_filter_any">Vše</string>
+    <string name="stations_filter_change">Změnit</string>
+    <string name="stations_search_languages">Hledat jazyky</string>
+    <string name="stations_language_no_match">Žádný jazyk tento název nemá</string>
+    <string name="stations_suggested">Navrhované</string>
+    <string name="stations_your_country">Vaše země</string>
+    <string name="stations_your_language">Váš jazyk</string>
+    <string name="stations_all_countries">Všechny země</string>
+    <string name="stations_most_stations_first">Nejprve s nejvíce stanicemi</string>
+    <string name="stations_sort_popular">Populární</string>
+    <string name="stations_sort_name">Název</string>
+
+    <string name="stations_popular_in">Populární: %1$s</string>
+    <string name="stations_popular_worldwide">Populární ve světě</string>
+    <string name="stations_popular_in_language">Populární: %1$s</string>
+    <string name="stations_most_voted">Nejvíce hlasů</string>
+    <string name="stations_new">Nové stanice</string>
+
+    <string name="stations_genres">Žánry</string>
+    <string name="stations_show_all_genres">Zobrazit všechny žánry</string>
+    <string name="stations_countries">Země</string>
+    <string name="stations_show_all_countries">Zobrazit všechny země</string>
+    <string name="stations_countries_empty">Žádné země nenalezeny</string>
+    <string name="stations_countries_error">Země se nepodařilo načíst</string>
+
+    <string name="stations_empty">Žádné stanice nenalezeny</string>
+    <string name="stations_search_add_hint">Nemůžete ji najít? Přidejte ji z nabídky.</string>
+    <string name="stations_error">Stanice se nepodařilo načíst</string>
+    <string name="stations_languages_empty">Žádné jazyky nenalezeny</string>
+    <string name="stations_languages_error">Jazyky se nepodařilo načíst</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Zprávy</string>
+    <string name="stations_genre_talk">Mluvené slovo</string>
+    <string name="stations_genre_dance">Taneční</string>
+    <string name="stations_genre_oldies">Oldies</string>
+    <string name="stations_genre_classical">Klasická hudba</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Elektronická hudba</string>
+    <string name="stations_genre_country">Country</string>
+</resources>

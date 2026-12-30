@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">আপনার ক্রম</string>
+    <string name="favourites_sort_name">নাম</string>
+    <string name="favourites_sort_recently_played">সম্প্রতি চালানো</string>
+    <string name="favourites_sort_recently_added">সম্প্রতি যোগ করা</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$sটি স্টেশন</item>
+        <item quantity="other">%1$sটি স্টেশন</item>
+    </plurals>
+
+    <string name="favourites_show_grid">গ্রিড হিসেবে দেখান</string>
+    <string name="favourites_show_list">তালিকা হিসেবে দেখান</string>
+
+    <string name="favourites_empty">এখনও কোনও পছন্দসই নেই</string>
+    <string name="favourites_empty_detail">কোনও স্টেশন এখানে যোগ করতে তার হার্ট আইকনে ট্যাপ করুন।</string>
+    <string name="favourites_find_stations">স্টেশন খুঁজুন</string>
+    <string name="favourites_error">আপনার পছন্দসই পড়া যায়নি</string>
+
+    <string name="favourites_reorder">ক্রম বদলান</string>
+    <string name="favourites_done">হয়ে গেছে</string>
+    <string name="favourites_move_up">উপরে সরান</string>
+    <string name="favourites_move_down">নিচে সরান</string>
+    <plurals name="favourites_place">
+        <item quantity="one">%2$sটির মধ্যে %1$s নম্বর অবস্থান</item>
+        <item quantity="other">%2$sটির মধ্যে %1$s নম্বর অবস্থান</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">এখন চলছে, %2$sটির মধ্যে %1$s নম্বর অবস্থান</item>
+        <item quantity="other">এখন চলছে, %2$sটির মধ্যে %1$s নম্বর অবস্থান</item>
+    </plurals>
+</resources>

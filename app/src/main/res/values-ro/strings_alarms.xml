@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Alarme</string>
+    <string name="alarms_set">Setați alarma</string>
+    <string name="alarms_add">Adăugați o alarmă</string>
+    <string name="alarms_edit">Editați alarma</string>
+    <string name="alarms_empty">Nicio alarmă încă</string>
+    <string name="alarms_empty_detail">Treziți-vă cu un post de radio.</string>
+    <string name="alarms_unread">Alarmele nu au putut fi încărcate</string>
+    <string name="alarms_next_in">Următoarea alarmă peste %1$s</string>
+    <string name="alarms_next_at">Următoarea alarmă: %1$s</string>
+    <string name="alarms_all_off">Toate alarmele sunt dezactivate</string>
+    <string name="alarms_ringing">Sună acum</string>
+    <string name="alarms_snoozed">Amânată până la %1$s</string>
+    <string name="alarms_switch">Alarmă la %1$s</string>
+    <string name="alarms_row_edit">Editați</string>
+
+    <string name="alarms_weekdays">În zilele lucrătoare</string>
+    <string name="alarms_weekends">În weekend</string>
+    <string name="alarms_every_day">În fiecare zi</string>
+    <string name="alarms_once">O singură dată</string>
+    <string name="alarms_once_today">Astăzi</string>
+    <string name="alarms_once_tomorrow">Mâine</string>
+
+    <string name="alarms_alarm">Alarmă</string>
+    <string name="alarms_station">Post</string>
+    <string name="alarms_station_for">Post pentru %1$s</string>
+    <string name="alarms_choose">Alegeți</string>
+    <string name="alarms_snooze">Amânare</string>
+    <string name="alarms_snooze_limit">Limită de amânare</string>
+    <string name="alarms_snooze_once">O dată</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s dată</item>
+        <item quantity="few">%1$s ori</item>
+        <item quantity="other">%1$s de ori</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Fără limită</string>
+    <string name="alarms_rise">Volumul crește în</string>
+    <string name="alarms_rise_off">Dezactivat</string>
+    <string name="alarms_play_for">Redare timp de</string>
+    <string name="alarms_play_until_stopped">Până la oprire</string>
+    <string name="alarms_vibrate">Vibrare</string>
+    <string name="alarms_try">Încercați</string>
+    <string name="alarms_trying">Sună peste 1 minut. Puteți opri ecranul.</string>
+    <string name="alarms_rings_in">Sună peste %1$s</string>
+    <string name="alarms_rings_at">Sună %1$s</string>
+    <string name="alarms_save">Salvați</string>
+    <string name="alarms_deleted">Alarmă ștearsă</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s alarmă ștearsă</item>
+        <item quantity="few">%1$s alarme șterse</item>
+        <item quantity="other">%1$s de alarme șterse</item>
+    </plurals>
+    <string name="alarms_turn_on">Activați</string>
+    <string name="alarms_turn_off">Dezactivați</string>
+    <string name="alarms_saved_in">Alarma sună peste %1$s</string>
+    <string name="alarms_saved_at">Alarmă setată pentru %1$s</string>
+    <string name="alarms_results">Rezultatele căutării</string>
+    <string name="alarms_search_hint">Căutați un post.</string>
+
+    <string name="alarms_not_allowed">Alarmele nu pot suna până când nu le permiteți.</string>
+    <string name="alarms_allow">Permiteți</string>
+    <string name="alarms_do_not_disturb">Modul \"Nu deranja\" oprește sunetul alarmelor.</string>
+    <string name="alarms_low_volume">Volumul alarmei este foarte mic.</string>
+    <string name="alarms_change_volume">Schimbați volumul</string>
+    <string name="alarms_no_notifications">Notificările sunt dezactivate, deci alarmele nu pot apărea pe ecranul de blocare.</string>
+    <string name="alarms_no_full_screen">Pentru ca alarmele să apară pe ecranul de blocare, permiteți notificările pe ecran complet.</string>
+    <string name="alarms_open_settings">Deschideți setările</string>
+    <string name="alarms_cannot_ring">Alarmele nu pot suna</string>
+
+    <string name="alarms_allow_title">Permiteți alarmele</string>
+    <string name="alarms_allow_text">Fără această permisiune, alarmele nu pot suna.\n\nPe ecranul următor, activați \"Permite setarea de alarme și mementouri\".</string>
+    <string name="alarms_notifications_title">Permiteți notificările</string>
+    <string name="alarms_notifications_text">Notificările vă permit să amânați sau să opriți o alarmă.</string>
+    <string name="alarms_full_screen_title">Afișarea alarmelor pe ecranul de blocare</string>
+    <string name="alarms_full_screen_text">Amânați sau opriți o alarmă fără să deblocați dispozitivul.\n\nPe ecranul următor, activați \"Permite notificările pe ecran complet de la această aplicație\".</string>
+    <string name="alarms_continue">Continuați</string>
+
+    <string name="alarms_trial">Alarmă de test</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Glisați pentru a opri</string>
+    <string name="alarms_let_go">Eliberați pentru a opri</string>
+    <string name="alarms_tap_again">Atingeți din nou pentru a opri</string>
+    <string name="alarms_keep_listening">Ascultați în continuare</string>
+    <string name="alarms_could_not_play">Nu s-a putut reda %1$s</string>
+    <string name="alarms_device_sound">În schimb, se redă sunetul de alarmă</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Se va șterge și alarma de la %1$s.</item>
+        <item quantity="few">Se vor șterge și alarmele de la %1$s.</item>
+        <item quantity="other">Se vor șterge și alarmele de la %1$s.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Alarme</string>
+    <string name="help_alarms">Treziți-vă cu un post de radio. Pentru a adăuga o alarmă, alegeți \"Alarme\" din meniu sau \"Setați alarma\" din meniul unui post.\n\nAlarmele folosesc volumul de alarmă și sună și cu ecranul oprit. Ele opresc ce se redă. O înregistrare a altui post se încheie, iar fișierul ei este păstrat. Dacă postul nu poate fi redat, sună în schimb sunetul de alarmă al acestui dispozitiv.\n\nFolosiți \"Încercați\" pentru a testa o alarmă.</string>
+    <string name="help_alarms_missed_title">Dacă o alarmă nu sună</string>
+    <string name="help_alarms_missed">Alarmele nu pot suna cât timp dispozitivul este oprit sau după \"Oprește forțat\", până când deschideți din nou RadioHz. După o repornire, alarmele folosesc sunetul de alarmă al acestui dispozitiv până când îl deblocați.\n\nUnele dispozitive opresc aplicațiile pentru a economisi energie. Dacă alarmele întârzie sau nu sună, găsiți RadioHz în setările dispozitivului:\n\nSamsung: în \"Baterie\", adăugați aplicația la \"Aplicații care nu intră niciodată în repaus\".\n\nXiaomi: în \"Aplicații\", activați \"Pornire automată\" și setați \"Economisire baterie\" la \"Fără restricții\".\n\nHuawei: în \"Baterie\", \"Lansare aplicații\", gestionați aplicația manual și activați toate cele trei comutatoare.\n\nOnePlus și Oppo: în \"Baterie\", permiteți lansarea automată și activitatea în fundal.</string>
+</resources>

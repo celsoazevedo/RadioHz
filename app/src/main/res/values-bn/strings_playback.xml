@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">প্লেব্যাক</string>
+    <string name="playback_close">বন্ধ করুন</string>
+    <string name="playback_saved_recording">সেভ করা রেকর্ডিং</string>
+    <string name="playback_live_radio">লাইভ রেডিও</string>
+    <string name="playback_alarm_channel">অ্যালার্ম</string>
+    <string name="playback_alarm">অ্যালার্ম</string>
+    <string name="playback_alarm_at">অ্যালার্ম: %1$s</string>
+    <string name="playback_alarm_missed">মিস হওয়া অ্যালার্ম: %1$s</string>
+</resources>

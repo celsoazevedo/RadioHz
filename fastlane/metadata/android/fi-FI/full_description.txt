@@ -1,0 +1,17 @@
+RadioHz toistaa nettiradioasemia palvelusta radio-browser.info, joka on maksuton hakemisto asemista ympäri maailmaa.
+
+- Suositut asemat maassasi ja maailmalla, genret ja haku.
+- Suosikit luettelona tai logoruudukkona.
+- Historia kuuntelemistasi asemista ja kuulemistasi kappaleista.
+- Nauhoitus aseman omassa muodossa tai toiseen muotoon muunnettuna.
+- Ajastin.
+- Herätykset, jotka herättävät sinut radioaseman tahtiin.
+- Striimaus Chromecast- tai DLNA-laitteeseen.
+- Lisää omia asemia, jotka säilytetään laitteella.
+- Valinnaiset asemat Icecast-hakemistosta.
+- Väriteemat, vaalea ja tumma.
+- Sovelluksen tietojen vienti ja tuonti.
+
+Historian, nauhoituksen, herätykset ja striimauksen voi poistaa käytöstä. Tiliä ei tarvita.
+
+Android 10 tai uudempi. Käyttöliittymä mukautuu puhelimiin, tabletteihin ja taitettaviin laitteisiin. Vapaa ohjelmisto MIT License -lisenssillä.

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">Nyissa meg a Fájlok alkalmazást, és lépjen ide: %1$s</string>
+    <string name="recordings_empty">Még nincs felvétel</string>
+    <string name="recordings_empty_detail">Állomás felvételéhez játssza le, majd nyomja meg a felvétel gombot a lejátszóban.</string>
+    <string name="recordings_error">Nem sikerült beolvasni a felvételeket</string>
+
+    <string name="recordings_saved">Mentett</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">Az SD-kártya nem elérhető</string>
+    <string name="recordings_usb_drive_not_available">Az USB-meghajtó nem elérhető</string>
+    <string name="recordings_storage_not_available">A tárhely nem elérhető</string>
+    <string name="recordings_insert_sd_card">A felvétel lejátszásához helyezze be az SD-kártyát.</string>
+    <string name="recordings_connect_usb_drive">A felvétel lejátszásához csatlakoztassa az USB-meghajtót.</string>
+    <string name="recordings_connect_storage">A lejátszáshoz csatlakoztassa azt a tárhelyet, amelyen a felvétel található.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Lejátszó megnyitása</string>
+    <string name="recordings_close_player">Lejátszó bezárása</string>
+    <string name="recordings_more_options">További lehetőségek ehhez a felvételhez: %1$s, %2$s</string>
+    <string name="recordings_menu_share">Megosztás</string>
+    <string name="recordings_open_with">Megnyitás másik alkalmazással</string>
+    <string name="recordings_details">Részletek</string>
+    <string name="recordings_delete">Törlés</string>
+    <string name="recordings_delete_title">Törli ezt a felvételt?</string>
+    <string name="recordings_delete_text">Ez a felvétel törlődik erről az eszközről: %1$s, %2$s. Ez a művelet nem vonható vissza.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Töröl %1$s felvételt?</item>
+        <item quantity="other">Töröl %1$s felvételt?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">Törlődik erről az eszközről. Ez a művelet nem vonható vissza.</item>
+        <item quantity="other">Törlődnek erről az eszközről. Ez a művelet nem vonható vissza.</item>
+    </plurals>
+    <string name="recordings_delete_message">Felvétel törölve</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s felvétel törölve</item>
+        <item quantity="other">%1$s felvétel törölve</item>
+    </plurals>
+
+    <string name="recording_details_title">Felvétel adatai</string>
+    <string name="recording_details_station">Állomás</string>
+    <string name="recording_details_recorded">Felvéve</string>
+    <string name="recording_details_length">Hossz</string>
+    <string name="recording_details_size">Méret</string>
+    <string name="recording_details_status">Állapot</string>
+    <string name="recording_details_finished">Kész</string>
+    <string name="recording_details_in_progress">Folyamatban</string>
+    <string name="recording_details_audio">Hang</string>
+    <string name="recording_details_format">Formátum</string>
+    <string name="recording_details_converted_from">Konvertálva ebből: %1$s</string>
+    <string name="recording_details_converted_from_other">Más formátumból konvertálva</string>
+    <string name="recording_details_bitrate">Átlagos bitsebesség</string>
+    <string name="recording_details_sample_rate">Mintavételi frekvencia</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Csatornák</string>
+    <string name="recording_details_mono">Monó</string>
+    <string name="recording_details_stereo">Sztereó</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s csatorna</item>
+        <item quantity="other">%1$s csatorna</item>
+    </plurals>
+    <string name="recording_details_file">Fájl</string>
+    <string name="recording_details_file_name">Fájlnév</string>
+    <string name="recording_details_place">Mentés helye</string>
+    <string name="recording_details_chosen_folder">Ön által választott mappa</string>
+</resources>

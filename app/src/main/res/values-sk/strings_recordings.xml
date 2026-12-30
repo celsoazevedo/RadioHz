@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">Otvorte aplikáciu Súbory a prejdite do priečinka %1$s</string>
+    <string name="recordings_empty">Zatiaľ žiadne nahrávky</string>
+    <string name="recordings_empty_detail">Ak chcete nahrať stanicu, spustite ju a stlačte tlačidlo nahrávania v prehrávači.</string>
+    <string name="recordings_error">Nahrávky sa nepodarilo prečítať</string>
+
+    <string name="recordings_saved">Uložené</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">SD karta nie je dostupná</string>
+    <string name="recordings_usb_drive_not_available">Jednotka USB nie je dostupná</string>
+    <string name="recordings_storage_not_available">Úložisko nie je dostupné</string>
+    <string name="recordings_insert_sd_card">Ak chcete prehrať túto nahrávku, vložte SD kartu.</string>
+    <string name="recordings_connect_usb_drive">Ak chcete prehrať túto nahrávku, pripojte jednotku USB.</string>
+    <string name="recordings_connect_storage">Ak chcete prehrať túto nahrávku, pripojte úložisko, na ktorom sa nachádza.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Otvoriť prehrávač</string>
+    <string name="recordings_close_player">Zavrieť prehrávač</string>
+    <string name="recordings_more_options">Ďalšie možnosti pre nahrávku: %1$s, %2$s</string>
+    <string name="recordings_menu_share">Zdieľať</string>
+    <string name="recordings_open_with">Otvoriť v inej aplikácii</string>
+    <string name="recordings_details">Podrobnosti</string>
+    <string name="recordings_delete">Odstrániť</string>
+    <string name="recordings_delete_title">Odstrániť túto nahrávku?</string>
+    <string name="recordings_delete_text">Nahrávka stanice %1$s (%2$s) bude odstránená z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Odstrániť %1$s nahrávku?</item>
+        <item quantity="few">Odstrániť %1$s nahrávky?</item>
+        <item quantity="many">Odstrániť %1$s nahrávky?</item>
+        <item quantity="other">Odstrániť %1$s nahrávok?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">Bude odstránená z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</item>
+        <item quantity="few">Budú odstránené z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</item>
+        <item quantity="many">Budú odstránené z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</item>
+        <item quantity="other">Budú odstránené z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</item>
+    </plurals>
+    <string name="recordings_delete_message">Nahrávka bola odstránená</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s nahrávka bola odstránená</item>
+        <item quantity="few">%1$s nahrávky boli odstránené</item>
+        <item quantity="many">%1$s nahrávky bolo odstránené</item>
+        <item quantity="other">%1$s nahrávok bolo odstránených</item>
+    </plurals>
+
+    <string name="recording_details_title">Podrobnosti o nahrávke</string>
+    <string name="recording_details_station">Stanica</string>
+    <string name="recording_details_recorded">Nahraté</string>
+    <string name="recording_details_length">Dĺžka</string>
+    <string name="recording_details_size">Veľkosť</string>
+    <string name="recording_details_status">Stav</string>
+    <string name="recording_details_finished">Dokončené</string>
+    <string name="recording_details_in_progress">Prebieha</string>
+    <string name="recording_details_audio">Zvuk</string>
+    <string name="recording_details_format">Formát</string>
+    <string name="recording_details_converted_from">Konvertované z formátu %1$s</string>
+    <string name="recording_details_converted_from_other">Konvertované z iného formátu</string>
+    <string name="recording_details_bitrate">Priemerný dátový tok</string>
+    <string name="recording_details_sample_rate">Vzorkovacia frekvencia</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Kanály</string>
+    <string name="recording_details_mono">Mono</string>
+    <string name="recording_details_stereo">Stereo</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s kanál</item>
+        <item quantity="few">%1$s kanály</item>
+        <item quantity="many">%1$s kanála</item>
+        <item quantity="other">%1$s kanálov</item>
+    </plurals>
+    <string name="recording_details_file">Súbor</string>
+    <string name="recording_details_file_name">Názov súboru</string>
+    <string name="recording_details_place">Uložené v</string>
+    <string name="recording_details_chosen_folder">Vami vybraný priečinok</string>
+</resources>

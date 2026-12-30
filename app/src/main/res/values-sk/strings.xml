@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Stanice</string>
+    <string name="tab_favourites">Obľúbené</string>
+    <string name="tab_history">História</string>
+    <string name="tab_recordings">Nahrávky</string>
+
+    <string name="more_options">Ďalšie možnosti</string>
+    <string name="menu_add_station">Pridať stanicu</string>
+    <string name="menu_settings">Nastavenia</string>
+    <string name="menu_help">Pomocník</string>
+    <string name="menu_about">Informácie</string>
+    <string name="menu_exit">Ukončiť</string>
+
+    <string name="end_recording_title">Zastaviť nahrávanie?</string>
+    <string name="end_recording_text">Prebiehajúce nahrávanie sa zastaví. Súbor zostane uložený.</string>
+
+    <string name="back">Späť</string>
+    <string name="cancel">Zrušiť</string>
+    <string name="play">Prehrať</string>
+    <string name="pause">Pozastaviť</string>
+    <string name="open_menu">Otvoriť ponuku</string>
+
+    <string name="add_to_favourites">Pridať do obľúbených</string>
+    <string name="remove_from_favourites">Odstrániť z obľúbených</string>
+    <string name="add_station_to_favourites">Pridať stanicu %1$s do obľúbených</string>
+    <string name="remove_station_from_favourites">Odstrániť stanicu %1$s z obľúbených</string>
+    <string name="favourite_added">Stanica %1$s bola pridaná do obľúbených</string>
+    <string name="favourite_removed">Stanica %1$s bola odstránená z obľúbených</string>
+    <string name="undo">Vrátiť späť</string>
+    <string name="edit_station">Upraviť stanicu</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: neuvedené</string>
+    <string name="edited_icecast_value">Adresár Icecast: %1$s</string>
+    <string name="edited_icecast_none">Adresár Icecast: neuvedené</string>
+    <string name="remove_favourite_title">Odstrániť z obľúbených?</string>
+    <string name="remove_favourite_text">Stanica %1$s bude odstránená z obľúbených.</string>
+    <string name="remove">Odstrániť</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Odstrániť %1$s stanicu z obľúbených?</item>
+        <item quantity="few">Odstrániť %1$s stanice z obľúbených?</item>
+        <item quantity="many">Odstrániť %1$s stanice z obľúbených?</item>
+        <item quantity="other">Odstrániť %1$s staníc z obľúbených?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s stanica bude odstránená z obľúbených.</item>
+        <item quantity="few">%1$s stanice budú odstránené z obľúbených.</item>
+        <item quantity="many">%1$s stanice bude odstránené z obľúbených.</item>
+        <item quantity="other">%1$s staníc bude odstránených z obľúbených.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s stanica bola odstránená z obľúbených</item>
+        <item quantity="few">%1$s stanice boli odstránené z obľúbených</item>
+        <item quantity="many">%1$s stanice bolo odstránené z obľúbených</item>
+        <item quantity="other">%1$s staníc bolo odstránených z obľúbených</item>
+    </plurals>
+
+    <string name="selection_close">Zavrieť výber</string>
+    <plurals name="selection_count">
+        <item quantity="one">Vybrané: %1$s</item>
+        <item quantity="few">Vybrané: %1$s</item>
+        <item quantity="many">Vybrané: %1$s</item>
+        <item quantity="other">Vybrané: %1$s</item>
+    </plurals>
+    <string name="select_all">Vybrať všetko</string>
+    <string name="select">Vybrať</string>
+    <string name="deselect">Zrušiť výber</string>
+
+    <string name="delete_history">Odstrániť históriu</string>
+    <string name="delete_history_listening">História počúvania</string>
+    <string name="delete_history_tracks">Skladby</string>
+    <string name="delete_history_recordings">Nahrávky</string>
+    <string name="delete">Odstrániť</string>
+    <string name="delete_history_confirm_title">Odstrániť natrvalo?</string>
+    <string name="delete_history_confirm_all">Vaša história počúvania, skladby a nahrávky budú odstránené z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</string>
+    <string name="delete_history_confirm_listening_tracks">Vaša história počúvania a skladby budú odstránené z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</string>
+    <string name="delete_history_confirm_listening_recordings">Vaša história počúvania a nahrávky budú odstránené z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</string>
+    <string name="delete_history_confirm_tracks_recordings">Vaše skladby a nahrávky budú odstránené z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</string>
+    <string name="delete_history_confirm_listening">Vaša história počúvania bude odstránená z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</string>
+    <string name="delete_history_confirm_tracks">Vaše skladby budú odstránené z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</string>
+    <string name="delete_history_confirm_recordings">Vaše nahrávky budú odstránené z tohto zariadenia. Táto akcia sa nedá vrátiť späť.</string>
+    <string name="history_deleted">História bola odstránená</string>
+
+    <string name="playing_now">Práve sa prehráva</string>
+    <string name="station_source_own">Vaša stanica</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Načítava sa</string>
+    <string name="retry">Skúsiť znova</string>
+    <string name="retry_named">Skúsiť znova: %1$s</string>
+    <string name="could_not_update">Nepodarilo sa aktualizovať</string>
+    <string name="could_not_load_more">Nepodarilo sa načítať ďalšie</string>
+
+    <string name="no_song_info">Bez informácií o skladbe</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Uložená nahrávka · %1$s</string>
+    <string name="recording_could_not_play">Túto nahrávku sa nepodarilo prehrať</string>
+    <string name="recording_position">Pozícia</string>
+    <string name="recording_position_of">%1$s z %2$s</string>
+    <string name="recording_back_10">Späť o 10 sekúnd</string>
+    <string name="recording_forward_10">Dopredu o 10 sekúnd</string>
+    <string name="recording_time">Nahráva sa · %1$s</string>
+    <string name="stop_recording">Zastaviť nahrávanie</string>
+    <string name="stop">Zastaviť</string>
+
+    <string name="clear_filter">Vymazať filter</string>
+
+    <string name="clear_search">Vymazať vyhľadávanie</string>
+
+    <string name="sort_by">Zoradenie: %1$s</string>
+
+    <string name="show_all">Zobraziť všetko</string>
+
+    <string name="open_player">Otvoriť prehrávač</string>
+
+    <string name="no_browser">Toto zariadenie nemá aplikáciu na otváranie webových stránok</string>
+
+    <string name="change_failed">Zmenu sa nepodarilo vykonať. Skúste to znova.</string>
+
+    <string name="copied">Skopírované</string>
+
+    <string name="day_today">Dnes</string>
+    <string name="day_yesterday">Včera</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - teraz</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s súbor</item>
+        <item quantity="few">%1$s súbory</item>
+        <item quantity="many">%1$s súboru</item>
+        <item quantity="other">%1$s súborov</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">Voľné: %1$s</string>
+    <string name="storage_not_available">Nedostupné</string>
+    <string name="open_folder">Otvoriť priečinok</string>
+
+    <string name="message_low_space">Nahrávanie sa zastavilo, pretože v zariadení je málo miesta. Súbor zostal uložený.</string>
+    <string name="message_recording_not_started">Nahrávanie sa nepodarilo spustiť. V zariadení môže byť málo miesta.</string>
+    <string name="message_recording_lost">Nahrávku odstránila iná aplikácia ešte pred jej dokončením.</string>
+    <string name="message_recording_interrupted">Nahrávanie sa zastavilo, pretože sa stream zmenil alebo ho nebolo možné včas uložiť. Súbor zostal uložený.</string>
+    <string name="message_stopped_after_6_hours">Nahrávanie sa zastavilo po 6 hodinách.</string>
+    <string name="message_stopped_after_12_hours">Nahrávanie sa zastavilo po 12 hodinách.</string>
+    <string name="message_stopped_after_24_hours">Nahrávanie sa zastavilo po 24 hodinách.</string>
+    <string name="message_stopped_after_48_hours">Nahrávanie sa zastavilo po 48 hodinách.</string>
+    <string name="message_sd_card_not_available">SD karta nie je dostupná, preto sa táto nahrávka ukladá do priečinka Music/RadioHz v tomto zariadení.</string>
+    <string name="message_usb_drive_not_available">Jednotka USB nie je dostupná, preto sa táto nahrávka ukladá do priečinka Music/RadioHz v tomto zariadení.</string>
+    <string name="message_folder_not_available">Vybraný priečinok nie je dostupný, preto sa táto nahrávka ukladá do priečinka Music/RadioHz v tomto zariadení.</string>
+    <string name="message_format_changes_converted">Táto stanica mení formát zvuku, preto sa jej nahrávky konvertujú.</string>
+    <string name="message_converted_to_opus">Formát zvuku tejto stanice sa nedá uložiť bez zmeny, preto sa jej nahrávky konvertujú do formátu Opus.</string>
+    <string name="message_converted_to_aac">Formát zvuku tejto stanice sa nedá uložiť bez zmeny, preto sa jej nahrávky konvertujú do formátu AAC.</string>
+    <string name="message_converted_to_flac">Formát zvuku tejto stanice sa nedá uložiť bez zmeny, preto sa jej nahrávky konvertujú do formátu FLAC.</string>
+    <string name="message_data_lost_some_history">Časť histórie sa nepodarilo prečítať a stratila sa. Obľúbené stanice a budíky zostali zachované.</string>
+    <string name="message_data_lost_history">Históriu sa nepodarilo prečítať a stratila sa. Obľúbené stanice a budíky zostali zachované.</string>
+    <string name="message_data_lost_some_favourites">Niektoré obľúbené stanice alebo budíky sa nepodarilo prečítať a stratili sa. História zostala zachovaná.</string>
+    <string name="message_data_lost_some_of_both">Niektoré obľúbené stanice alebo budíky a časť histórie sa nepodarilo prečítať a stratili sa. Zvyšok zostal zachovaný.</string>
+    <string name="message_data_lost_some_favourites_and_history">Históriu a niektoré obľúbené stanice alebo budíky sa nepodarilo prečítať a stratili sa.</string>
+    <string name="message_data_lost_favourites">Obľúbené stanice a budíky sa nepodarilo prečítať a stratili sa. História zostala zachovaná.</string>
+    <string name="message_data_lost_favourites_and_some_history">Obľúbené stanice, budíky a časť histórie sa nepodarilo prečítať a stratili sa.</string>
+    <string name="message_data_lost_all">Obľúbené stanice, budíky a históriu sa nepodarilo prečítať a stratili sa.</string>
+    <string name="settings_unread">Nepodarilo sa prečítať nastavenia</string>
+    <string name="message_settings_reset">Nastavenia sa nepodarilo prečítať a boli obnovené na predvolené.</string>
+</resources>

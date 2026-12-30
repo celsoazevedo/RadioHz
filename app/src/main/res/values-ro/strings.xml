@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Posturi</string>
+    <string name="tab_favourites">Favorite</string>
+    <string name="tab_history">Istoric</string>
+    <string name="tab_recordings">Înregistrări</string>
+
+    <string name="more_options">Mai multe opțiuni</string>
+    <string name="menu_add_station">Adăugați un post</string>
+    <string name="menu_settings">Setări</string>
+    <string name="menu_help">Ajutor</string>
+    <string name="menu_about">Despre</string>
+    <string name="menu_exit">Ieșiți</string>
+
+    <string name="end_recording_title">Opriți înregistrarea?</string>
+    <string name="end_recording_text">Înregistrarea în curs se va opri. Fișierul său va fi păstrat.</string>
+
+    <string name="back">Înapoi</string>
+    <string name="cancel">Anulați</string>
+    <string name="play">Redați</string>
+    <string name="pause">Întrerupeți</string>
+    <string name="open_menu">Deschideți meniul</string>
+
+    <string name="add_to_favourites">Adăugați la favorite</string>
+    <string name="remove_from_favourites">Eliminați din favorite</string>
+    <string name="add_station_to_favourites">Adăugați %1$s la favorite</string>
+    <string name="remove_station_from_favourites">Eliminați %1$s din favorite</string>
+    <string name="favourite_added">%1$s a fost adăugat la favorite</string>
+    <string name="favourite_removed">%1$s a fost eliminat din favorite</string>
+    <string name="undo">Anulați</string>
+    <string name="edit_station">Editați postul</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: nicio valoare</string>
+    <string name="edited_icecast_value">Directorul Icecast: %1$s</string>
+    <string name="edited_icecast_none">Directorul Icecast: nicio valoare</string>
+    <string name="remove_favourite_title">Eliminați din favorite?</string>
+    <string name="remove_favourite_text">%1$s va fi eliminat din favorite.</string>
+    <string name="remove">Eliminați</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Eliminați %1$s post din favorite?</item>
+        <item quantity="few">Eliminați %1$s posturi din favorite?</item>
+        <item quantity="other">Eliminați %1$s de posturi din favorite?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s post va fi eliminat din favorite.</item>
+        <item quantity="few">%1$s posturi vor fi eliminate din favorite.</item>
+        <item quantity="other">%1$s de posturi vor fi eliminate din favorite.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s post eliminat din favorite</item>
+        <item quantity="few">%1$s posturi eliminate din favorite</item>
+        <item quantity="other">%1$s de posturi eliminate din favorite</item>
+    </plurals>
+
+    <string name="selection_close">Închideți selecția</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s selectat</item>
+        <item quantity="few">%1$s selectate</item>
+        <item quantity="other">%1$s selectate</item>
+    </plurals>
+    <string name="select_all">Selectați tot</string>
+    <string name="select">Selectați</string>
+    <string name="deselect">Deselectați</string>
+
+    <string name="delete_history">Ștergeți istoricul</string>
+    <string name="delete_history_listening">Istoric de ascultare</string>
+    <string name="delete_history_tracks">Piese</string>
+    <string name="delete_history_recordings">Înregistrări</string>
+    <string name="delete">Ștergeți</string>
+    <string name="delete_history_confirm_title">Ștergeți definitiv?</string>
+    <string name="delete_history_confirm_all">Istoricul de ascultare, piesele și înregistrările vor fi șterse de pe acest dispozitiv. Această acțiune nu poate fi anulată.</string>
+    <string name="delete_history_confirm_listening_tracks">Istoricul de ascultare și piesele vor fi șterse de pe acest dispozitiv. Această acțiune nu poate fi anulată.</string>
+    <string name="delete_history_confirm_listening_recordings">Istoricul de ascultare și înregistrările vor fi șterse de pe acest dispozitiv. Această acțiune nu poate fi anulată.</string>
+    <string name="delete_history_confirm_tracks_recordings">Piesele și înregistrările vor fi șterse de pe acest dispozitiv. Această acțiune nu poate fi anulată.</string>
+    <string name="delete_history_confirm_listening">Istoricul de ascultare va fi șters de pe acest dispozitiv. Această acțiune nu poate fi anulată.</string>
+    <string name="delete_history_confirm_tracks">Piesele vor fi șterse de pe acest dispozitiv. Această acțiune nu poate fi anulată.</string>
+    <string name="delete_history_confirm_recordings">Înregistrările vor fi șterse de pe acest dispozitiv. Această acțiune nu poate fi anulată.</string>
+    <string name="history_deleted">Istoric șters</string>
+
+    <string name="playing_now">Se redă acum</string>
+    <string name="station_source_own">Postul dvs.</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Se încarcă</string>
+    <string name="retry">Reîncercați</string>
+    <string name="retry_named">Reîncercați %1$s</string>
+    <string name="could_not_update">Nu s-a putut actualiza</string>
+    <string name="could_not_load_more">Nu s-au putut încărca mai multe</string>
+
+    <string name="no_song_info">Fără informații despre melodie</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Înregistrare salvată · %1$s</string>
+    <string name="recording_could_not_play">Nu s-a putut reda această înregistrare</string>
+    <string name="recording_position">Poziție</string>
+    <string name="recording_position_of">%1$s din %2$s</string>
+    <string name="recording_back_10">Înapoi cu 10 secunde</string>
+    <string name="recording_forward_10">Înainte cu 10 secunde</string>
+    <string name="recording_time">Înregistrare · %1$s</string>
+    <string name="stop_recording">Opriți înregistrarea</string>
+    <string name="stop">Opriți</string>
+
+    <string name="clear_filter">Ștergeți filtrul</string>
+
+    <string name="clear_search">Ștergeți căutarea</string>
+
+    <string name="sort_by">Sortare: %1$s</string>
+
+    <string name="show_all">Afișați tot</string>
+
+    <string name="open_player">Deschideți playerul</string>
+
+    <string name="no_browser">Acest dispozitiv nu are nicio aplicație pentru deschiderea paginilor web</string>
+
+    <string name="change_failed">Modificarea nu s-a putut face. Încercați din nou.</string>
+
+    <string name="copied">S-a copiat</string>
+
+    <string name="day_today">Astăzi</string>
+    <string name="day_yesterday">Ieri</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - acum</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s fișier</item>
+        <item quantity="few">%1$s fișiere</item>
+        <item quantity="other">%1$s de fișiere</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">Spațiu liber: %1$s</string>
+    <string name="storage_not_available">Indisponibil</string>
+    <string name="open_folder">Deschideți dosarul</string>
+
+    <string name="message_low_space">Înregistrarea s-a oprit deoarece spațiul de pe dispozitiv este redus. Fișierul a fost păstrat.</string>
+    <string name="message_recording_not_started">Înregistrarea nu a putut începe. Este posibil ca spațiul de pe dispozitiv să fie redus.</string>
+    <string name="message_recording_lost">O înregistrare a fost ștearsă de altă aplicație înainte de a se termina.</string>
+    <string name="message_recording_interrupted">Înregistrarea s-a oprit deoarece fluxul s-a schimbat sau nu a putut fi salvat la timp. Fișierul a fost păstrat.</string>
+    <string name="message_stopped_after_6_hours">Înregistrarea s-a oprit după 6 ore.</string>
+    <string name="message_stopped_after_12_hours">Înregistrarea s-a oprit după 12 ore.</string>
+    <string name="message_stopped_after_24_hours">Înregistrarea s-a oprit după 24 de ore.</string>
+    <string name="message_stopped_after_48_hours">Înregistrarea s-a oprit după 48 de ore.</string>
+    <string name="message_sd_card_not_available">Cardul SD nu este disponibil, așa că această înregistrare se salvează în Music/RadioHz pe acest dispozitiv.</string>
+    <string name="message_usb_drive_not_available">Unitatea USB nu este disponibilă, așa că această înregistrare se salvează în Music/RadioHz pe acest dispozitiv.</string>
+    <string name="message_folder_not_available">Dosarul ales nu este disponibil, așa că această înregistrare se salvează în Music/RadioHz pe acest dispozitiv.</string>
+    <string name="message_format_changes_converted">Acest post își schimbă formatul audio, așa că înregistrările sale sunt convertite.</string>
+    <string name="message_converted_to_opus">Formatul audio al acestui post nu poate fi salvat ca atare, așa că înregistrările sale sunt convertite în Opus.</string>
+    <string name="message_converted_to_aac">Formatul audio al acestui post nu poate fi salvat ca atare, așa că înregistrările sale sunt convertite în AAC.</string>
+    <string name="message_converted_to_flac">Formatul audio al acestui post nu poate fi salvat ca atare, așa că înregistrările sale sunt convertite în FLAC.</string>
+    <string name="message_data_lost_some_history">O parte din istoric nu a putut fi citită și s-a pierdut. Favoritele și alarmele au fost păstrate.</string>
+    <string name="message_data_lost_history">Istoricul nu a putut fi citit și s-a pierdut. Favoritele și alarmele au fost păstrate.</string>
+    <string name="message_data_lost_some_favourites">Unele favorite sau alarme nu au putut fi citite și s-au pierdut. Istoricul a fost păstrat.</string>
+    <string name="message_data_lost_some_of_both">Unele favorite sau alarme și o parte din istoric nu au putut fi citite și s-au pierdut. Restul a fost păstrat.</string>
+    <string name="message_data_lost_some_favourites_and_history">Istoricul și unele favorite sau alarme nu au putut fi citite și s-au pierdut.</string>
+    <string name="message_data_lost_favourites">Favoritele și alarmele nu au putut fi citite și s-au pierdut. Istoricul a fost păstrat.</string>
+    <string name="message_data_lost_favourites_and_some_history">Favoritele, alarmele și o parte din istoric nu au putut fi citite și s-au pierdut.</string>
+    <string name="message_data_lost_all">Favoritele, alarmele și istoricul nu au putut fi citite și s-au pierdut.</string>
+    <string name="settings_unread">Setările nu au putut fi citite</string>
+    <string name="message_settings_reset">Setările nu au putut fi citite și au fost resetate.</string>
+</resources>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Maghanap ng mga istasyon</string>
+
+    <string name="stations_filters">Mga filter</string>
+    <string name="stations_close">Isara</string>
+    <string name="stations_filter_country">Bansa</string>
+    <string name="stations_filter_language">Wika</string>
+    <string name="stations_filter_genre">Genre</string>
+    <string name="stations_filter_any">Kahit alin</string>
+    <string name="stations_filter_change">Baguhin</string>
+    <string name="stations_search_languages">Maghanap ng mga wika</string>
+    <string name="stations_language_no_match">Walang wikang may ganyang pangalan</string>
+    <string name="stations_suggested">Iminumungkahi</string>
+    <string name="stations_your_country">Iyong bansa</string>
+    <string name="stations_your_language">Iyong wika</string>
+    <string name="stations_all_countries">Lahat ng bansa</string>
+    <string name="stations_most_stations_first">Pinakamaraming istasyon muna</string>
+    <string name="stations_sort_popular">Sikat</string>
+    <string name="stations_sort_name">Pangalan</string>
+
+    <string name="stations_popular_in">Sikat sa %1$s</string>
+    <string name="stations_popular_worldwide">Sikat sa buong mundo</string>
+    <string name="stations_popular_in_language">Sikat sa wikang %1$s</string>
+    <string name="stations_most_voted">Pinakamaraming boto</string>
+    <string name="stations_new">Mga bagong istasyon</string>
+
+    <string name="stations_genres">Mga genre</string>
+    <string name="stations_show_all_genres">Ipakita ang lahat ng genre</string>
+    <string name="stations_countries">Mga bansa</string>
+    <string name="stations_show_all_countries">Ipakita ang lahat ng bansa</string>
+    <string name="stations_countries_empty">Walang nakitang bansa</string>
+    <string name="stations_countries_error">Hindi ma-load ang mga bansa</string>
+
+    <string name="stations_empty">Walang nakitang istasyon</string>
+    <string name="stations_search_add_hint">Hindi makita? Idagdag ito mula sa menu.</string>
+    <string name="stations_error">Hindi ma-load ang mga istasyon</string>
+    <string name="stations_languages_empty">Walang nakitang wika</string>
+    <string name="stations_languages_error">Hindi ma-load ang mga wika</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Balita</string>
+    <string name="stations_genre_talk">Talk</string>
+    <string name="stations_genre_dance">Dance</string>
+    <string name="stations_genre_oldies">Oldies</string>
+    <string name="stations_genre_classical">Klasikal</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Electronic</string>
+    <string name="stations_genre_country">Country music</string>
+</resources>

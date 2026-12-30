@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Căutați posturi</string>
+
+    <string name="stations_filters">Filtre</string>
+    <string name="stations_close">Închideți</string>
+    <string name="stations_filter_country">Țară</string>
+    <string name="stations_filter_language">Limbă</string>
+    <string name="stations_filter_genre">Gen</string>
+    <string name="stations_filter_any">Oricare</string>
+    <string name="stations_filter_change">Schimbați</string>
+    <string name="stations_search_languages">Căutați limbi</string>
+    <string name="stations_language_no_match">Nicio limbă cu acest nume</string>
+    <string name="stations_suggested">Sugestii</string>
+    <string name="stations_your_country">Țara dvs.</string>
+    <string name="stations_your_language">Limba dvs.</string>
+    <string name="stations_all_countries">Toate țările</string>
+    <string name="stations_most_stations_first">După numărul de posturi</string>
+    <string name="stations_sort_popular">Populare</string>
+    <string name="stations_sort_name">Nume</string>
+
+    <string name="stations_popular_in">Populare în %1$s</string>
+    <string name="stations_popular_worldwide">Populare în toată lumea</string>
+    <string name="stations_popular_in_language">Populare în limba %1$s</string>
+    <string name="stations_most_voted">Cele mai votate</string>
+    <string name="stations_new">Posturi noi</string>
+
+    <string name="stations_genres">Genuri</string>
+    <string name="stations_show_all_genres">Afișați toate genurile</string>
+    <string name="stations_countries">Țări</string>
+    <string name="stations_show_all_countries">Afișați toate țările</string>
+    <string name="stations_countries_empty">Nu s-au găsit țări</string>
+    <string name="stations_countries_error">Țările nu au putut fi încărcate</string>
+
+    <string name="stations_empty">Nu s-au găsit posturi</string>
+    <string name="stations_search_add_hint">Nu îl găsiți? Adăugați-l din meniu.</string>
+    <string name="stations_error">Posturile nu au putut fi încărcate</string>
+    <string name="stations_languages_empty">Nu s-au găsit limbi</string>
+    <string name="stations_languages_error">Limbile nu au putut fi încărcate</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Știri</string>
+    <string name="stations_genre_talk">Talk-show</string>
+    <string name="stations_genre_dance">Dance</string>
+    <string name="stations_genre_oldies">Oldies</string>
+    <string name="stations_genre_classical">Muzică clasică</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Electronică</string>
+    <string name="stations_genre_country">Muzică country</string>
+</resources>

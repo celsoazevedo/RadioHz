@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">سماعت</string>
+    <string name="history_tab_tracks">ٹریکس</string>
+    <string name="history_tab_recordings">ریکارڈنگز</string>
+
+    <string name="history_span_and_songs">%1$s • %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s گانا</item>
+        <item quantity="other">%1$s گانے</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s • %2$s</string>
+
+    <string name="history_play_station">%1$s چلائیں</string>
+    <string name="history_copy_song">%1$s کاپی کریں</string>
+    <string name="history_show_songs">گانے دکھائیں</string>
+    <string name="history_listen">سنیں</string>
+
+    <string name="history_listening_empty">ابھی سننے کی کوئی سرگزشت نہیں ہے</string>
+    <string name="history_listening_error">آپ کی سننے کی سرگزشت پڑھی نہیں جا سکی</string>
+    <string name="history_tracks_empty">ابھی کوئی گانا نہیں سنا گیا</string>
+    <string name="history_tracks_empty_station">ابھی اس اسٹیشن پر کوئی گانا نہیں سنا گیا</string>
+    <string name="history_tracks_error">آپ کے سنے ہوئے گانے پڑھے نہیں جا سکے</string>
+    <string name="history_retry_beside">فہرست کے ساتھ والے گانوں کے لیے دوبارہ کوشش کریں</string>
+    <string name="history_session_no_songs">کوئی گانا نہیں</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">سننے کی سرگزشت سے %1$s آئٹم حذف کریں؟</item>
+        <item quantity="other">سننے کی سرگزشت سے %1$s آئٹمز حذف کریں؟</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">%1$s گانا حذف کریں؟</item>
+        <item quantity="other">%1$s گانے حذف کریں؟</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">اسے اس آلے سے حذف کر دیا جائے گا۔ اسے کالعدم نہیں کیا جا سکتا۔</item>
+        <item quantity="other">انہیں اس آلے سے حذف کر دیا جائے گا۔ اسے کالعدم نہیں کیا جا سکتا۔</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">سننے کی سرگزشت سے %1$s آئٹم حذف کر دیا گیا</item>
+        <item quantity="other">سننے کی سرگزشت سے %1$s آئٹمز حذف کر دیے گئے</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s گانا حذف کر دیا گیا</item>
+        <item quantity="other">%1$s گانے حذف کر دیے گئے</item>
+    </plurals>
+</resources>

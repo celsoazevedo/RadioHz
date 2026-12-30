@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">الارمز</string>
+    <string name="alarms_set">الارم لگائیں</string>
+    <string name="alarms_add">الارم شامل کریں</string>
+    <string name="alarms_edit">الارم میں ترمیم کریں</string>
+    <string name="alarms_empty">ابھی کوئی الارم نہیں ہے</string>
+    <string name="alarms_empty_detail">ریڈیو اسٹیشن کی آواز سے جاگیں۔</string>
+    <string name="alarms_unread">الارمز لوڈ نہیں ہو سکے</string>
+    <string name="alarms_next_in">اگلا الارم %1$s میں</string>
+    <string name="alarms_next_at">اگلا الارم: %1$s</string>
+    <string name="alarms_all_off">سبھی الارمز بند ہیں</string>
+    <string name="alarms_ringing">ابھی بج رہا ہے</string>
+    <string name="alarms_snoozed">%1$s تک اسنوز کیا گیا</string>
+    <string name="alarms_switch">%1$s کا الارم</string>
+    <string name="alarms_row_edit">ترمیم کریں</string>
+
+    <string name="alarms_weekdays">کام کے دن</string>
+    <string name="alarms_weekends">ہفتے کا اختتام</string>
+    <string name="alarms_every_day">ہر روز</string>
+    <string name="alarms_once">ایک بار</string>
+    <string name="alarms_once_today">آج</string>
+    <string name="alarms_once_tomorrow">آئندہ کل</string>
+
+    <string name="alarms_alarm">الارم</string>
+    <string name="alarms_station">اسٹیشن</string>
+    <string name="alarms_station_for">%1$s کے لیے اسٹیشن</string>
+    <string name="alarms_choose">منتخب کریں</string>
+    <string name="alarms_snooze">اسنوز کریں</string>
+    <string name="alarms_snooze_limit">اسنوز کی حد</string>
+    <string name="alarms_snooze_once">ایک بار</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s بار</item>
+        <item quantity="other">%1$s بار</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">کوئی حد نہیں</string>
+    <string name="alarms_rise">آواز بتدریج بڑھنے کا وقت</string>
+    <string name="alarms_rise_off">آف</string>
+    <string name="alarms_play_for">چلنے کا دورانیہ</string>
+    <string name="alarms_play_until_stopped">روکنے تک</string>
+    <string name="alarms_vibrate">وائبریٹ</string>
+    <string name="alarms_try">آزما کر دیکھیں</string>
+    <string name="alarms_trying">1 منٹ میں بجے گا۔ آپ اسکرین بند کر سکتے ہیں۔</string>
+    <string name="alarms_rings_in">%1$s میں بجے گا</string>
+    <string name="alarms_rings_at">%1$s کو بجے گا</string>
+    <string name="alarms_save">محفوظ کریں</string>
+    <string name="alarms_deleted">الارم حذف کر دیا گیا</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s الارم حذف کر دیا گیا</item>
+        <item quantity="other">%1$s الارمز حذف کر دیے گئے</item>
+    </plurals>
+    <string name="alarms_turn_on">آن کریں</string>
+    <string name="alarms_turn_off">آف کریں</string>
+    <string name="alarms_saved_in">الارم %1$s میں بجے گا</string>
+    <string name="alarms_saved_at">الارم %1$s کے لیے لگ گیا</string>
+    <string name="alarms_results">تلاش کے نتائج</string>
+    <string name="alarms_search_hint">کوئی اسٹیشن تلاش کریں۔</string>
+
+    <string name="alarms_not_allowed">آپ کی اجازت کے بغیر الارمز نہیں بج سکتے۔</string>
+    <string name="alarms_allow">اجازت دیں</string>
+    <string name="alarms_do_not_disturb">\"ڈسٹرب نہ کریں\" الارمز کو خاموش کر رہا ہے۔</string>
+    <string name="alarms_low_volume">الارم کی آواز بہت کم ہے۔</string>
+    <string name="alarms_change_volume">آواز تبدیل کریں</string>
+    <string name="alarms_no_notifications">اطلاعات آف ہیں، اس لیے الارمز لاک اسکرین پر نہیں دکھ سکتے۔</string>
+    <string name="alarms_no_full_screen">لاک اسکرین پر الارمز دکھانے کے لیے فل اسکرین اطلاعات کی اجازت دیں۔</string>
+    <string name="alarms_open_settings">ترتیبات کھولیں</string>
+    <string name="alarms_cannot_ring">آپ کے الارمز نہیں بج سکتے</string>
+
+    <string name="alarms_allow_title">الارمز کی اجازت دیں</string>
+    <string name="alarms_allow_text">اس کے بغیر الارمز نہیں بج سکتے۔\n\nاگلی اسکرین پر \"الارمز اور یاد دہانیاں سیٹ کرنے کی اجازت دیں\" کو آن کریں۔</string>
+    <string name="alarms_notifications_title">اطلاعات کی اجازت دیں</string>
+    <string name="alarms_notifications_text">اطلاعات کے ذریعے آپ الارم کو اسنوز کر سکتے ہیں یا روک سکتے ہیں۔</string>
+    <string name="alarms_full_screen_title">لاک اسکرین پر الارمز دکھائیں</string>
+    <string name="alarms_full_screen_text">آلہ ان لاک کیے بغیر الارم کو اسنوز کریں یا روکیں۔\n\nاگلی اسکرین پر \"اس ایپ سے پوری اسکرین کی اطلاعات کی اجازت دیں\" کو آن کریں۔</string>
+    <string name="alarms_continue">جاری رکھیں</string>
+
+    <string name="alarms_trial">آزمائشی الارم</string>
+    <string name="alarms_ringing_day">%1$s • %2$s</string>
+    <string name="alarms_slide">روکنے کے لیے سلائیڈ کریں</string>
+    <string name="alarms_let_go">روکنے کے لیے چھوڑ دیں</string>
+    <string name="alarms_tap_again">روکنے کے لیے دوبارہ تھپتھپائیں</string>
+    <string name="alarms_keep_listening">سنتے رہیں</string>
+    <string name="alarms_could_not_play">%1$s نہیں چل سکا</string>
+    <string name="alarms_device_sound">اس کی جگہ الارم کی آواز چل رہی ہے</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">اس کا %1$s والا الارم بھی حذف ہو جائے گا۔</item>
+        <item quantity="other">اس کے %1$s والے الارمز بھی حذف ہو جائیں گے۔</item>
+    </plurals>
+
+    <string name="help_alarms_title">الارمز</string>
+    <string name="help_alarms">ریڈیو اسٹیشن کی آواز سے جاگیں۔ الارم شامل کرنے کے لیے مینو میں \"الارمز\" منتخب کریں، یا اسٹیشن کے مینو میں \"الارم لگائیں\"۔\n\nالارمز الارم والیوم استعمال کرتے ہیں اور اسکرین بند ہونے پر بھی بجتے ہیں۔ یہ چلتی ہوئی آواز کو روک دیتے ہیں۔ کسی دوسرے اسٹیشن کی ریکارڈنگ ختم ہو جاتی ہے اور اس کی فائل محفوظ رہتی ہے۔ اگر اسٹیشن نہ چلے تو اس کی جگہ اس آلے کی الارم آواز بجتی ہے۔\n\nالارم آزمانے کے لیے \"آزما کر دیکھیں\" استعمال کریں۔</string>
+    <string name="help_alarms_missed_title">اگر الارم نہ بجے</string>
+    <string name="help_alarms_missed">جب آلہ بند ہو، یا \"زبردستی روکیں\" کے بعد آپ کے RadioHz دوبارہ کھولنے تک، الارمز نہیں بج سکتے۔ ری اسٹارٹ کے بعد آلہ ان لاک کرنے تک الارمز اس آلے کی الارم آواز استعمال کرتے ہیں۔\n\nکچھ آلات بیٹری بچانے کے لیے ایپس کو روک دیتے ہیں۔ اگر الارمز دیر سے بجیں یا نہ بجیں تو آلے کی ترتیبات میں RadioHz تلاش کریں:\n\n&#x2066;Samsung&#x2069;: \"بیٹری\" میں اسے \"کبھی سلیپ نہ ہونے والی ایپس\" میں شامل کریں۔\n\n&#x2066;Xiaomi&#x2069;: \"ایپس\" میں \"خودکار آغاز\" آن کریں، اور \"بیٹری سیور\" کو \"کوئی پابندی نہیں\" پر سیٹ کریں۔\n\n&#x2066;Huawei&#x2069;: \"بیٹری\"، \"ایپ لانچ\" میں اسے دستی طور پر منظم کریں اور تینوں سوئچ آن کریں۔\n\n&#x2066;OnePlus&#x2069; اور Oppo: \"بیٹری\" میں خودکار لانچ اور پس منظر کی سرگرمی کی اجازت دیں۔</string>
+</resources>

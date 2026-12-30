@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">Obri l\'aplicació Fitxers i vagi a %1$s</string>
+    <string name="recordings_empty">Encara no hi ha cap gravació</string>
+    <string name="recordings_empty_detail">Per gravar una emissora, reprodueixi-la i premi el botó de gravació del reproductor.</string>
+    <string name="recordings_error">No s\'han pogut llegir les gravacions</string>
+
+    <string name="recordings_saved">Desades</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">Targeta SD no disponible</string>
+    <string name="recordings_usb_drive_not_available">Unitat USB no disponible</string>
+    <string name="recordings_storage_not_available">Emmagatzematge no disponible</string>
+    <string name="recordings_insert_sd_card">Insereixi la targeta SD per reproduir aquesta gravació.</string>
+    <string name="recordings_connect_usb_drive">Connecti la unitat USB per reproduir aquesta gravació.</string>
+    <string name="recordings_connect_storage">Connecti l\'emmagatzematge on és aquesta gravació per reproduir-la.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Obre el reproductor</string>
+    <string name="recordings_close_player">Tanca el reproductor</string>
+    <string name="recordings_more_options">Més opcions de la gravació de %1$s (%2$s)</string>
+    <string name="recordings_menu_share">Comparteix</string>
+    <string name="recordings_open_with">Obre amb una altra aplicació</string>
+    <string name="recordings_details">Detalls</string>
+    <string name="recordings_delete">Suprimeix</string>
+    <string name="recordings_delete_title">Vol suprimir aquesta gravació?</string>
+    <string name="recordings_delete_text">La gravació de %1$s (%2$s) se suprimirà d\'aquest dispositiu. Aquesta acció no es pot desfer.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Vol suprimir %1$s gravació?</item>
+        <item quantity="many">Vol suprimir %1$s de gravacions?</item>
+        <item quantity="other">Vol suprimir %1$s gravacions?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">Se suprimirà d\'aquest dispositiu. Aquesta acció no es pot desfer.</item>
+        <item quantity="many">Se suprimiran d\'aquest dispositiu. Aquesta acció no es pot desfer.</item>
+        <item quantity="other">Se suprimiran d\'aquest dispositiu. Aquesta acció no es pot desfer.</item>
+    </plurals>
+    <string name="recordings_delete_message">S\'ha suprimit la gravació</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">S\'ha suprimit %1$s gravació</item>
+        <item quantity="many">S\'han suprimit %1$s de gravacions</item>
+        <item quantity="other">S\'han suprimit %1$s gravacions</item>
+    </plurals>
+
+    <string name="recording_details_title">Detalls de la gravació</string>
+    <string name="recording_details_station">Emissora</string>
+    <string name="recording_details_recorded">Gravada</string>
+    <string name="recording_details_length">Durada</string>
+    <string name="recording_details_size">Mida</string>
+    <string name="recording_details_status">Estat</string>
+    <string name="recording_details_finished">Acabada</string>
+    <string name="recording_details_in_progress">En curs</string>
+    <string name="recording_details_audio">Àudio</string>
+    <string name="recording_details_format">Format</string>
+    <string name="recording_details_converted_from">Convertit des de %1$s</string>
+    <string name="recording_details_converted_from_other">Convertit des d\'un altre format</string>
+    <string name="recording_details_bitrate">Taxa de bits mitjana</string>
+    <string name="recording_details_sample_rate">Freqüència de mostreig</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Canals</string>
+    <string name="recording_details_mono">Mono</string>
+    <string name="recording_details_stereo">Estèreo</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s canal</item>
+        <item quantity="many">%1$s de canals</item>
+        <item quantity="other">%1$s canals</item>
+    </plurals>
+    <string name="recording_details_file">Fitxer</string>
+    <string name="recording_details_file_name">Nom del fitxer</string>
+    <string name="recording_details_place">Desada a</string>
+    <string name="recording_details_chosen_folder">Una carpeta que ha triat</string>
+</resources>

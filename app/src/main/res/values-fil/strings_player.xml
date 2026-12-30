@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Nagpe-play ngayon</string>
+    <string name="player_close">Isara ang player</string>
+
+    <string name="player_nothing_playing">Walang nagpe-play</string>
+    <string name="player_choose_station">Pumili ng istasyon para magsimulang makinig.</string>
+
+    <string name="player_more_options">Higit pang opsyon para sa Nagpe-play ngayon</string>
+    <string name="player_view_on_radio_browser">Tingnan sa Radio Browser</string>
+    <string name="player_station_details">Mga detalye ng istasyon</string>
+
+    <string name="player_chip_live">LIVE</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">Live</string>
+    <string name="player_chip_recording_description">Recording</string>
+
+    <string name="player_show_songs_played">Ipakita ang mga kantang na-play sa %1$s</string>
+    <string name="player_songs_played">Mga kantang na-play sa %1$s</string>
+
+    <string name="player_connecting">Kumokonekta</string>
+    <string name="player_reconnecting">Muling kumokonekta</string>
+    <string name="player_waiting_for_network">Naghihintay ng network</string>
+    <string name="player_error">Hindi ma-play ang istasyong ito</string>
+
+    <string name="player_sleep_timer">Sleep timer</string>
+    <string name="player_sleep_timer_left">Sleep timer: %1$s na lang</string>
+    <string name="player_sleep_timer_after">Pagkalipas ng</string>
+    <string name="player_sleep_timer_at_a_time">Sa takdang oras</string>
+    <string name="player_sleep_timer_custom">Custom na tagal</string>
+    <string name="player_sleep_timer_custom_length">Custom: %1$s</string>
+    <string name="player_sleep_timer_stops">Hihinto sa %1$s, sa loob ng %2$s</string>
+    <string name="player_sleep_timer_stops_at">Hihinto sa %1$s</string>
+    <string name="player_sleep_timer_held">Nakahinto habang naka-pause</string>
+    <string name="player_sleep_timer_time_left">%1$s na lang</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">Magdagdag ng %1$s minuto</item>
+        <item quantity="other">Magdagdag ng %1$s na minuto</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Simulan</string>
+    <string name="player_sleep_timer_turn_off">I-off</string>
+    <string name="player_sleep_timer_change">Baguhin</string>
+    <string name="player_sleep_timer_done">Tapos na</string>
+    <string name="player_sleep_timer_minutes">Mga minuto</string>
+    <string name="player_sleep_timer_minutes_range">Mula %1$s hanggang %2$s minuto</string>
+    <string name="player_sleep_timer_set">Itakda</string>
+
+    <string name="player_record">I-record</string>
+    <string name="player_start_recording_title">Simulan ang pag-record?</string>
+    <string name="player_start_recording_text">Ire-record ang %1$s hanggang ihinto mo ang pag-record.</string>
+    <string name="player_start_recording_text_limit">Ire-record ang %1$s hanggang ihinto mo ang pag-record o umabot ito sa limitasyon mo sa pag-record na %2$s.</string>
+    <string name="player_cannot_record">Hindi mare-record ang format ng istasyong ito</string>
+    <string name="player_recording_time_size">Nagre-record · %1$s · %2$s</string>
+
+    <string name="station_details_station">Istasyon</string>
+    <string name="station_details_stream">Stream</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Pangalan</string>
+    <string name="station_details_logo">Address ng logo</string>
+    <string name="station_details_website">Website</string>
+    <string name="station_details_tags">Mga tag</string>
+    <string name="station_details_country">Bansa</string>
+    <string name="station_details_region">Rehiyon</string>
+    <string name="station_details_languages">Mga wika</string>
+    <string name="station_details_stream_address">Address ng stream</string>
+    <string name="station_details_resolved_address">Na-resolve na address</string>
+    <string name="station_details_format">Format</string>
+    <string name="station_details_bitrate">Bitrate</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">ID ng istasyon</string>
+    <string name="station_details_votes">Mga boto</string>
+    <string name="station_details_clicks">Mga click</string>
+    <string name="station_details_last_check">Huling pagsusuri</string>
+    <string name="station_details_last_check_passed">Pumasa sa huling pagsusuri</string>
+    <string name="station_details_last_passed_check">Huling pumasang pagsusuri</string>
+    <string name="station_details_last_change">Huling binago</string>
+    <string name="station_details_latitude">Latitude</string>
+    <string name="station_details_longitude">Longitude</string>
+    <string name="station_details_yes">Oo</string>
+    <string name="station_details_no">Hindi</string>
+    <string name="station_details_edited">%1$s · Na-edit</string>
+    <string name="station_details_copy">Kopyahin ang %1$s</string>
+</resources>

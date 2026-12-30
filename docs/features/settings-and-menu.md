@@ -200,7 +200,7 @@ Shown while the app has more than one language ([settings.md](../settings.md#lan
 2. Automatic, with "The device's language, or English if the app does not have it" under it, in a group of its own.
 3. Each language the app has, in one group: the one that serves the device's language first, then the others sorted by name in the language the app is shown in.
 
-Each is a radio button; the choice in use is selected, and highlighted in its group. The list has no search bar, unlike Country's: it holds about 25 languages, each named in itself, so a search typed in the app's script would not find most of them, and the list is short enough to scroll.
+Each is a radio button; the choice in use is selected, and highlighted in its group. The list has no search bar, unlike Country's: it holds over 40 languages, each named in itself, so a search typed in the app's script would not find most of them, and the device's own language comes first.
 
 Each language is named in itself, with a capital first letter by its own rules ("Français", "Deutsch", "日本語"), and with its region only where the app has the language in more than one ("English (United Kingdom)", "Português (Brasil)"). The names are Android's, except where the language's speakers call it otherwise ([text.md](../text.md#translation)). Each name is marked as text in its language, so that TalkBack reads it in that language's voice, "日本語" in Japanese on a page in English, and the phone draws it in that language's letters.
 

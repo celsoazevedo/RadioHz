@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Toisto</string>
+    <string name="playback_close">Sulje</string>
+    <string name="playback_saved_recording">Tallennettu nauhoite</string>
+    <string name="playback_live_radio">Suora radiolähetys</string>
+    <string name="playback_alarm_channel">Herätykset</string>
+    <string name="playback_alarm">Herätys</string>
+    <string name="playback_alarm_at">Herätys: %1$s</string>
+    <string name="playback_alarm_missed">Väliin jäänyt herätys: %1$s</string>
+</resources>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">ابھی چل رہا ہے</string>
+    <string name="player_close">پلیئر بند کریں</string>
+
+    <string name="player_nothing_playing">کچھ نہیں چل رہا</string>
+    <string name="player_choose_station">سننا شروع کرنے کے لیے کوئی اسٹیشن منتخب کریں۔</string>
+
+    <string name="player_more_options">\"ابھی چل رہا ہے\" کے مزید اختیارات</string>
+    <string name="player_view_on_radio_browser">&#x2066;Radio Browser&#x2069; پر دیکھیں</string>
+    <string name="player_station_details">اسٹیشن کی تفصیلات</string>
+
+    <string name="player_chip_live">لائیو</string>
+    <string name="player_chip_recording">ریکارڈ</string>
+    <string name="player_chip_live_description">لائیو</string>
+    <string name="player_chip_recording_description">ریکارڈنگ</string>
+
+    <string name="player_show_songs_played">%1$s پر چلائے گئے گانے دکھائیں</string>
+    <string name="player_songs_played">%1$s پر چلائے گئے گانے</string>
+
+    <string name="player_connecting">منسلک ہو رہا ہے</string>
+    <string name="player_reconnecting">دوبارہ منسلک ہو رہا ہے</string>
+    <string name="player_waiting_for_network">نیٹ ورک کا انتظار ہے</string>
+    <string name="player_error">یہ اسٹیشن نہیں چل سکا</string>
+
+    <string name="player_sleep_timer">سلیپ ٹائمر</string>
+    <string name="player_sleep_timer_left">سلیپ ٹائمر: %1$s باقی</string>
+    <string name="player_sleep_timer_after">اتنی دیر بعد</string>
+    <string name="player_sleep_timer_at_a_time">مقررہ وقت پر</string>
+    <string name="player_sleep_timer_custom">حسب ضرورت دورانیہ</string>
+    <string name="player_sleep_timer_custom_length">حسب ضرورت: %1$s</string>
+    <string name="player_sleep_timer_stops">%1$s پر رکے گا، %2$s بعد</string>
+    <string name="player_sleep_timer_stops_at">%1$s پر رکے گا</string>
+    <string name="player_sleep_timer_held">موقوف ہونے کے دوران رکا ہوا</string>
+    <string name="player_sleep_timer_time_left">%1$s باقی</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">%1$s منٹ شامل کریں</item>
+        <item quantity="other">%1$s منٹ شامل کریں</item>
+    </plurals>
+    <string name="player_sleep_timer_start">شروع کریں</string>
+    <string name="player_sleep_timer_turn_off">آف کریں</string>
+    <string name="player_sleep_timer_change">تبدیل کریں</string>
+    <string name="player_sleep_timer_done">ہو گیا</string>
+    <string name="player_sleep_timer_minutes">منٹ</string>
+    <string name="player_sleep_timer_minutes_range">%1$s سے %2$s منٹ تک</string>
+    <string name="player_sleep_timer_set">سیٹ کریں</string>
+
+    <string name="player_record">ریکارڈ کریں</string>
+    <string name="player_start_recording_title">ریکارڈنگ شروع کریں؟</string>
+    <string name="player_start_recording_text">%1$s اس وقت تک ریکارڈ ہوتا رہے گا جب تک آپ ریکارڈنگ نہ روکیں۔</string>
+    <string name="player_start_recording_text_limit">%1$s اس وقت تک ریکارڈ ہوتا رہے گا جب تک آپ ریکارڈنگ نہ روکیں یا یہ آپ کی %2$s کی ریکارڈنگ کی حد تک نہ پہنچ جائے۔</string>
+    <string name="player_cannot_record">اس اسٹیشن کا فارمیٹ ریکارڈ نہیں کیا جا سکتا</string>
+    <string name="player_recording_time_size">ریکارڈنگ • %1$s • %2$s</string>
+
+    <string name="station_details_station">اسٹیشن</string>
+    <string name="station_details_stream">اسٹریم</string>
+    <string name="station_details_radio_browser">&#x2066;Radio Browser&#x2069;</string>
+    <string name="station_details_name">نام</string>
+    <string name="station_details_logo">لوگو کا پتہ</string>
+    <string name="station_details_website">ویب سائٹ</string>
+    <string name="station_details_tags">ٹیگز</string>
+    <string name="station_details_country">ملک</string>
+    <string name="station_details_region">علاقہ</string>
+    <string name="station_details_languages">زبانیں</string>
+    <string name="station_details_stream_address">اسٹریم کا پتہ</string>
+    <string name="station_details_resolved_address">حتمی پتہ</string>
+    <string name="station_details_format">فارمیٹ</string>
+    <string name="station_details_bitrate">بٹ ریٹ</string>
+    <string name="station_details_hls">&#x2066;HLS&#x2069;</string>
+    <string name="station_details_id">اسٹیشن ID</string>
+    <string name="station_details_votes">ووٹ</string>
+    <string name="station_details_clicks">کلکس</string>
+    <string name="station_details_last_check">آخری جانچ</string>
+    <string name="station_details_last_check_passed">آخری جانچ کامیاب رہی</string>
+    <string name="station_details_last_passed_check">آخری کامیاب جانچ</string>
+    <string name="station_details_last_change">آخری تبدیلی</string>
+    <string name="station_details_latitude">عرض البلد</string>
+    <string name="station_details_longitude">طول البلد</string>
+    <string name="station_details_yes">ہاں</string>
+    <string name="station_details_no">نہیں</string>
+    <string name="station_details_edited">%1$s • ترمیم شدہ</string>
+    <string name="station_details_copy">%1$s کاپی کریں</string>
+</resources>

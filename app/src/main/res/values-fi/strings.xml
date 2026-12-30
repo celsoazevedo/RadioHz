@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Asemat</string>
+    <string name="tab_favourites">Suosikit</string>
+    <string name="tab_history">Historia</string>
+    <string name="tab_recordings">Nauhoitteet</string>
+
+    <string name="more_options">Lisää vaihtoehtoja</string>
+    <string name="menu_add_station">Lisää asema</string>
+    <string name="menu_settings">Asetukset</string>
+    <string name="menu_help">Ohje</string>
+    <string name="menu_about">Tietoja</string>
+    <string name="menu_exit">Poistu</string>
+
+    <string name="end_recording_title">Lopetetaanko nauhoitus?</string>
+    <string name="end_recording_text">Käynnissä oleva nauhoitus lopetetaan. Sen tiedosto säilytetään.</string>
+
+    <string name="back">Takaisin</string>
+    <string name="cancel">Peruuta</string>
+    <string name="play">Toista</string>
+    <string name="pause">Keskeytä</string>
+    <string name="open_menu">Avaa valikko</string>
+
+    <string name="add_to_favourites">Lisää suosikkeihin</string>
+    <string name="remove_from_favourites">Poista suosikeista</string>
+    <string name="add_station_to_favourites">Lisää suosikkeihin: %1$s</string>
+    <string name="remove_station_from_favourites">Poista suosikeista: %1$s</string>
+    <string name="favourite_added">%1$s lisättiin suosikkeihin</string>
+    <string name="favourite_removed">%1$s poistettiin suosikeista</string>
+    <string name="undo">Kumoa</string>
+    <string name="edit_station">Muokkaa asemaa</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: ei mitään</string>
+    <string name="edited_icecast_value">Icecast-hakemisto: %1$s</string>
+    <string name="edited_icecast_none">Icecast-hakemisto: ei mitään</string>
+    <string name="remove_favourite_title">Poistetaanko suosikeista?</string>
+    <string name="remove_favourite_text">%1$s poistetaan suosikeistasi.</string>
+    <string name="remove">Poista</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Poistetaanko %1$s asema suosikeista?</item>
+        <item quantity="other">Poistetaanko %1$s asemaa suosikeista?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s asema poistetaan suosikeistasi.</item>
+        <item quantity="other">%1$s asemaa poistetaan suosikeistasi.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s asema poistettiin suosikeista</item>
+        <item quantity="other">%1$s asemaa poistettiin suosikeista</item>
+    </plurals>
+
+    <string name="selection_close">Lopeta valinta</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$s valittu</item>
+        <item quantity="other">%1$s valittu</item>
+    </plurals>
+    <string name="select_all">Valitse kaikki</string>
+    <string name="select">Valitse</string>
+    <string name="deselect">Poista valinta</string>
+
+    <string name="delete_history">Poista historia</string>
+    <string name="delete_history_listening">Kuunteluhistoria</string>
+    <string name="delete_history_tracks">Kappaleet</string>
+    <string name="delete_history_recordings">Nauhoitteet</string>
+    <string name="delete">Poista</string>
+    <string name="delete_history_confirm_title">Poistetaanko pysyvästi?</string>
+    <string name="delete_history_confirm_all">Kuunteluhistoriasi, kappaleesi ja nauhoitteesi poistetaan tältä laitteelta. Tätä ei voi kumota.</string>
+    <string name="delete_history_confirm_listening_tracks">Kuunteluhistoriasi ja kappaleesi poistetaan tältä laitteelta. Tätä ei voi kumota.</string>
+    <string name="delete_history_confirm_listening_recordings">Kuunteluhistoriasi ja nauhoitteesi poistetaan tältä laitteelta. Tätä ei voi kumota.</string>
+    <string name="delete_history_confirm_tracks_recordings">Kappaleesi ja nauhoitteesi poistetaan tältä laitteelta. Tätä ei voi kumota.</string>
+    <string name="delete_history_confirm_listening">Kuunteluhistoriasi poistetaan tältä laitteelta. Tätä ei voi kumota.</string>
+    <string name="delete_history_confirm_tracks">Kappaleesi poistetaan tältä laitteelta. Tätä ei voi kumota.</string>
+    <string name="delete_history_confirm_recordings">Nauhoitteesi poistetaan tältä laitteelta. Tätä ei voi kumota.</string>
+    <string name="history_deleted">Historia poistettu</string>
+
+    <string name="playing_now">Toistetaan nyt</string>
+    <string name="station_source_own">Oma asemasi</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Ladataan</string>
+    <string name="retry">Yritä uudelleen</string>
+    <string name="retry_named">Yritä uudelleen: %1$s</string>
+    <string name="could_not_update">Päivitys epäonnistui</string>
+    <string name="could_not_load_more">Lisää ei voitu ladata</string>
+
+    <string name="no_song_info">Ei kappaletietoja</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Tallennettu nauhoite · %1$s</string>
+    <string name="recording_could_not_play">Tätä nauhoitetta ei voitu toistaa</string>
+    <string name="recording_position">Toistokohta</string>
+    <string name="recording_position_of">%1$s / %2$s</string>
+    <string name="recording_back_10">10 sekuntia taaksepäin</string>
+    <string name="recording_forward_10">10 sekuntia eteenpäin</string>
+    <string name="recording_time">Nauhoitus · %1$s</string>
+    <string name="stop_recording">Lopeta nauhoitus</string>
+    <string name="stop">Lopeta</string>
+
+    <string name="clear_filter">Poista suodatin</string>
+
+    <string name="clear_search">Tyhjennä haku</string>
+
+    <string name="sort_by">Järjestys: %1$s</string>
+
+    <string name="show_all">Näytä kaikki</string>
+
+    <string name="open_player">Avaa soitin</string>
+
+    <string name="no_browser">Tällä laitteella ei ole sovellusta verkkosivujen avaamiseen</string>
+
+    <string name="change_failed">Muutosta ei voitu tehdä. Yritä uudelleen.</string>
+
+    <string name="copied">Kopioitu</string>
+
+    <string name="day_today">Tänään</string>
+    <string name="day_yesterday">Eilen</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - nyt</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s tiedosto</item>
+        <item quantity="other">%1$s tiedostoa</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s vapaana</string>
+    <string name="storage_not_available">Ei käytettävissä</string>
+    <string name="open_folder">Avaa kansio</string>
+
+    <string name="message_low_space">Nauhoitus lopetettiin, koska laitteen tila on vähissä. Tiedosto säilytettiin.</string>
+    <string name="message_recording_not_started">Nauhoitusta ei voitu aloittaa. Laitteen tila voi olla vähissä.</string>
+    <string name="message_recording_lost">Toinen sovellus poisti nauhoitteen ennen sen valmistumista.</string>
+    <string name="message_recording_interrupted">Nauhoitus lopetettiin, koska suoratoisto muuttui tai sitä ei voitu tallentaa ajoissa. Tiedosto säilytettiin.</string>
+    <string name="message_stopped_after_6_hours">Nauhoitus lopetettiin 6 tunnin jälkeen.</string>
+    <string name="message_stopped_after_12_hours">Nauhoitus lopetettiin 12 tunnin jälkeen.</string>
+    <string name="message_stopped_after_24_hours">Nauhoitus lopetettiin 24 tunnin jälkeen.</string>
+    <string name="message_stopped_after_48_hours">Nauhoitus lopetettiin 48 tunnin jälkeen.</string>
+    <string name="message_sd_card_not_available">SD-kortti ei ole käytettävissä, joten nauhoite tallennetaan tämän laitteen kansioon Music/RadioHz.</string>
+    <string name="message_usb_drive_not_available">USB-asema ei ole käytettävissä, joten nauhoite tallennetaan tämän laitteen kansioon Music/RadioHz.</string>
+    <string name="message_folder_not_available">Valittu kansio ei ole käytettävissä, joten nauhoite tallennetaan tämän laitteen kansioon Music/RadioHz.</string>
+    <string name="message_format_changes_converted">Tämän aseman äänimuoto vaihtuu, joten sen nauhoitteet muunnetaan.</string>
+    <string name="message_converted_to_opus">Tämän aseman äänimuotoa ei voi tallentaa sellaisenaan, joten sen nauhoitteet muunnetaan Opus-muotoon.</string>
+    <string name="message_converted_to_aac">Tämän aseman äänimuotoa ei voi tallentaa sellaisenaan, joten sen nauhoitteet muunnetaan AAC-muotoon.</string>
+    <string name="message_converted_to_flac">Tämän aseman äänimuotoa ei voi tallentaa sellaisenaan, joten sen nauhoitteet muunnetaan FLAC-muotoon.</string>
+    <string name="message_data_lost_some_history">Osaa historiastasi ei voitu lukea, ja se menetettiin. Suosikkisi ja herätyksesi säilyivät.</string>
+    <string name="message_data_lost_history">Historiaasi ei voitu lukea, ja se menetettiin. Suosikkisi ja herätyksesi säilyivät.</string>
+    <string name="message_data_lost_some_favourites">Osaa suosikeistasi tai herätyksistäsi ei voitu lukea, ja ne menetettiin. Historiasi säilyi.</string>
+    <string name="message_data_lost_some_of_both">Osaa suosikeistasi tai herätyksistäsi ja osaa historiastasi ei voitu lukea, ja ne menetettiin. Muut tiedot säilyivät.</string>
+    <string name="message_data_lost_some_favourites_and_history">Historiaasi ja osaa suosikeistasi tai herätyksistäsi ei voitu lukea, ja ne menetettiin.</string>
+    <string name="message_data_lost_favourites">Suosikkejasi ja herätyksiäsi ei voitu lukea, ja ne menetettiin. Historiasi säilyi.</string>
+    <string name="message_data_lost_favourites_and_some_history">Suosikkejasi, herätyksiäsi ja osaa historiastasi ei voitu lukea, ja ne menetettiin.</string>
+    <string name="message_data_lost_all">Suosikkejasi, herätyksiäsi ja historiaasi ei voitu lukea, ja ne menetettiin.</string>
+    <string name="settings_unread">Asetuksiasi ei voitu lukea</string>
+    <string name="message_settings_reset">Asetuksiasi ei voitu lukea, ja ne palautettiin oletuksiin.</string>
+</resources>

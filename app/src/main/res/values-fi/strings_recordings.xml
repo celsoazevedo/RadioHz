@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">Avaa Tiedostot-sovellus ja siirry kohteeseen %1$s</string>
+    <string name="recordings_empty">Ei vielä nauhoitteita</string>
+    <string name="recordings_empty_detail">Nauhoita asema toistamalla sitä ja painamalla soittimen nauhoituspainiketta.</string>
+    <string name="recordings_error">Nauhoitteitasi ei voitu lukea</string>
+
+    <string name="recordings_saved">Tallennetut</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">SD-kortti ei ole käytettävissä</string>
+    <string name="recordings_usb_drive_not_available">USB-asema ei ole käytettävissä</string>
+    <string name="recordings_storage_not_available">Tallennustila ei ole käytettävissä</string>
+    <string name="recordings_insert_sd_card">Aseta SD-kortti laitteeseen, niin voit toistaa tämän nauhoitteen.</string>
+    <string name="recordings_connect_usb_drive">Liitä USB-asema, niin voit toistaa tämän nauhoitteen.</string>
+    <string name="recordings_connect_storage">Liitä tallennustila, jossa nauhoite on, niin voit toistaa sen.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Avaa soitin</string>
+    <string name="recordings_close_player">Sulje soitin</string>
+    <string name="recordings_more_options">Lisää vaihtoehtoja: nauhoite, %1$s, %2$s</string>
+    <string name="recordings_menu_share">Jaa</string>
+    <string name="recordings_open_with">Avaa toisella sovelluksella</string>
+    <string name="recordings_details">Tiedot</string>
+    <string name="recordings_delete">Poista</string>
+    <string name="recordings_delete_title">Poistetaanko tämä nauhoite?</string>
+    <string name="recordings_delete_text">Nauhoite (%1$s, %2$s) poistetaan tältä laitteelta. Tätä ei voi kumota.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Poistetaanko %1$s nauhoite?</item>
+        <item quantity="other">Poistetaanko %1$s nauhoitetta?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">Se poistetaan tältä laitteelta. Tätä ei voi kumota.</item>
+        <item quantity="other">Ne poistetaan tältä laitteelta. Tätä ei voi kumota.</item>
+    </plurals>
+    <string name="recordings_delete_message">Nauhoite poistettu</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s nauhoite poistettu</item>
+        <item quantity="other">%1$s nauhoitetta poistettu</item>
+    </plurals>
+
+    <string name="recording_details_title">Nauhoitteen tiedot</string>
+    <string name="recording_details_station">Asema</string>
+    <string name="recording_details_recorded">Nauhoitettu</string>
+    <string name="recording_details_length">Kesto</string>
+    <string name="recording_details_size">Koko</string>
+    <string name="recording_details_status">Tila</string>
+    <string name="recording_details_finished">Valmis</string>
+    <string name="recording_details_in_progress">Kesken</string>
+    <string name="recording_details_audio">Ääni</string>
+    <string name="recording_details_format">Muoto</string>
+    <string name="recording_details_converted_from">Muunnettu muodosta %1$s</string>
+    <string name="recording_details_converted_from_other">Muunnettu toisesta muodosta</string>
+    <string name="recording_details_bitrate">Keskimääräinen bittinopeus</string>
+    <string name="recording_details_sample_rate">Näytteenottotaajuus</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Kanavat</string>
+    <string name="recording_details_mono">Mono</string>
+    <string name="recording_details_stereo">Stereo</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s kanava</item>
+        <item quantity="other">%1$s kanavaa</item>
+    </plurals>
+    <string name="recording_details_file">Tiedosto</string>
+    <string name="recording_details_file_name">Tiedostonimi</string>
+    <string name="recording_details_place">Tallennuspaikka</string>
+    <string name="recording_details_chosen_folder">Valitsemasi kansio</string>
+</resources>

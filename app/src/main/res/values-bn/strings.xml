@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">স্টেশন</string>
+    <string name="tab_favourites">পছন্দসই</string>
+    <string name="tab_history">ইতিহাস</string>
+    <string name="tab_recordings">রেকর্ডিং</string>
+
+    <string name="more_options">আরও বিকল্প</string>
+    <string name="menu_add_station">স্টেশন যোগ করুন</string>
+    <string name="menu_settings">সেটিংস</string>
+    <string name="menu_help">সহায়তা</string>
+    <string name="menu_about">অ্যাপ সম্পর্কে</string>
+    <string name="menu_exit">বেরিয়ে যান</string>
+
+    <string name="end_recording_title">রেকর্ডিং বন্ধ করবেন?</string>
+    <string name="end_recording_text">চলতি রেকর্ডিং বন্ধ হয়ে যাবে। এর ফাইল রেখে দেওয়া হবে।</string>
+
+    <string name="back">ফিরে যান</string>
+    <string name="cancel">বাতিল করুন</string>
+    <string name="play">চালান</string>
+    <string name="pause">পজ করুন</string>
+    <string name="open_menu">মেনু খুলুন</string>
+
+    <string name="add_to_favourites">পছন্দসইতে যোগ করুন</string>
+    <string name="remove_from_favourites">পছন্দসই থেকে সরান</string>
+    <string name="add_station_to_favourites">%1$s পছন্দসইতে যোগ করুন</string>
+    <string name="remove_station_from_favourites">%1$s পছন্দসই থেকে সরান</string>
+    <string name="favourite_added">%1$s পছন্দসইতে যোগ করা হয়েছে</string>
+    <string name="favourite_removed">%1$s পছন্দসই থেকে সরানো হয়েছে</string>
+    <string name="undo">আগের অবস্থায় ফেরান</string>
+    <string name="edit_station">স্টেশন এডিট করুন</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: কিছু নেই</string>
+    <string name="edited_icecast_value">Icecast ডিরেক্টরি: %1$s</string>
+    <string name="edited_icecast_none">Icecast ডিরেক্টরি: কিছু নেই</string>
+    <string name="remove_favourite_title">পছন্দসই থেকে সরাবেন?</string>
+    <string name="remove_favourite_text">%1$s আপনার পছন্দসই থেকে সরিয়ে দেওয়া হবে।</string>
+    <string name="remove">সরান</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">পছন্দসই থেকে %1$sটি স্টেশন সরাবেন?</item>
+        <item quantity="other">পছন্দসই থেকে %1$sটি স্টেশন সরাবেন?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">আপনার পছন্দসই থেকে %1$sটি স্টেশন সরিয়ে দেওয়া হবে।</item>
+        <item quantity="other">আপনার পছন্দসই থেকে %1$sটি স্টেশন সরিয়ে দেওয়া হবে।</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">পছন্দসই থেকে %1$sটি স্টেশন সরানো হয়েছে</item>
+        <item quantity="other">পছন্দসই থেকে %1$sটি স্টেশন সরানো হয়েছে</item>
+    </plurals>
+
+    <string name="selection_close">বাছাই বন্ধ করুন</string>
+    <plurals name="selection_count">
+        <item quantity="one">%1$sটি বাছা হয়েছে</item>
+        <item quantity="other">%1$sটি বাছা হয়েছে</item>
+    </plurals>
+    <string name="select_all">সব বেছে নিন</string>
+    <string name="select">বেছে নিন</string>
+    <string name="deselect">বাছাই বাতিল করুন</string>
+
+    <string name="delete_history">ইতিহাস মুছুন</string>
+    <string name="delete_history_listening">শোনার ইতিহাস</string>
+    <string name="delete_history_tracks">ট্র্যাক</string>
+    <string name="delete_history_recordings">রেকর্ডিং</string>
+    <string name="delete">মুছুন</string>
+    <string name="delete_history_confirm_title">চিরতরে মুছবেন?</string>
+    <string name="delete_history_confirm_all">আপনার শোনার ইতিহাস, ট্র্যাক ও রেকর্ডিং এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।</string>
+    <string name="delete_history_confirm_listening_tracks">আপনার শোনার ইতিহাস ও ট্র্যাক এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।</string>
+    <string name="delete_history_confirm_listening_recordings">আপনার শোনার ইতিহাস ও রেকর্ডিং এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।</string>
+    <string name="delete_history_confirm_tracks_recordings">আপনার ট্র্যাক ও রেকর্ডিং এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।</string>
+    <string name="delete_history_confirm_listening">আপনার শোনার ইতিহাস এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।</string>
+    <string name="delete_history_confirm_tracks">আপনার ট্র্যাক এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।</string>
+    <string name="delete_history_confirm_recordings">আপনার রেকর্ডিং এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।</string>
+    <string name="history_deleted">ইতিহাস মুছে ফেলা হয়েছে</string>
+
+    <string name="playing_now">এখন চলছে</string>
+    <string name="station_source_own">আপনার স্টেশন</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">লোড হচ্ছে</string>
+    <string name="retry">আবার চেষ্টা করুন</string>
+    <string name="retry_named">%1$s আবার চেষ্টা করুন</string>
+    <string name="could_not_update">আপডেট করা যায়নি</string>
+    <string name="could_not_load_more">আরও লোড করা যায়নি</string>
+
+    <string name="no_song_info">গানের কোনও তথ্য নেই</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">সেভ করা রেকর্ডিং · %1$s</string>
+    <string name="recording_could_not_play">এই রেকর্ডিং চালানো যায়নি</string>
+    <string name="recording_position">অবস্থান</string>
+    <string name="recording_position_of">%2$s-এর মধ্যে %1$s</string>
+    <string name="recording_back_10">১০ সেকেন্ড পিছনে যান</string>
+    <string name="recording_forward_10">১০ সেকেন্ড এগিয়ে যান</string>
+    <string name="recording_time">রেকর্ডিং · %1$s</string>
+    <string name="stop_recording">রেকর্ডিং বন্ধ করুন</string>
+    <string name="stop">বন্ধ করুন</string>
+
+    <string name="clear_filter">ফিল্টার সরান</string>
+
+    <string name="clear_search">সার্চ মুছুন</string>
+
+    <string name="sort_by">সাজানোর ক্রম: %1$s</string>
+
+    <string name="show_all">সব দেখুন</string>
+
+    <string name="open_player">প্লেয়ার খুলুন</string>
+
+    <string name="no_browser">এই ডিভাইসে ওয়েব পেজ খোলার কোনও অ্যাপ নেই</string>
+
+    <string name="change_failed">পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।</string>
+
+    <string name="copied">কপি করা হয়েছে</string>
+
+    <string name="day_today">আজ</string>
+    <string name="day_yesterday">গতকাল</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - এখন</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$sটি ফাইল</item>
+        <item quantity="other">%1$sটি ফাইল</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">%1$s খালি</string>
+    <string name="storage_not_available">উপলভ্য নেই</string>
+    <string name="open_folder">ফোল্ডার খুলুন</string>
+
+    <string name="message_low_space">ডিভাইসে জায়গা কম থাকায় রেকর্ডিং বন্ধ হয়েছে। ফাইলটি রেখে দেওয়া হয়েছে।</string>
+    <string name="message_recording_not_started">রেকর্ডিং শুরু করা যায়নি। ডিভাইসে হয়তো জায়গা কম আছে।</string>
+    <string name="message_recording_lost">একটি রেকর্ডিং শেষ হওয়ার আগেই অন্য কোনও অ্যাপ সেটি মুছে ফেলেছে।</string>
+    <string name="message_recording_interrupted">স্ট্রিম বদলে যাওয়ায় বা সময়মতো সেভ করতে না পারায় রেকর্ডিং বন্ধ হয়েছে। ফাইলটি রেখে দেওয়া হয়েছে।</string>
+    <string name="message_stopped_after_6_hours">৬ ঘণ্টা পরে রেকর্ডিং বন্ধ হয়েছে।</string>
+    <string name="message_stopped_after_12_hours">১২ ঘণ্টা পরে রেকর্ডিং বন্ধ হয়েছে।</string>
+    <string name="message_stopped_after_24_hours">২৪ ঘণ্টা পরে রেকর্ডিং বন্ধ হয়েছে।</string>
+    <string name="message_stopped_after_48_hours">৪৮ ঘণ্টা পরে রেকর্ডিং বন্ধ হয়েছে।</string>
+    <string name="message_sd_card_not_available">SD কার্ড উপলভ্য নেই, তাই এই রেকর্ডিং এই ডিভাইসের Music/RadioHz-এ সেভ করা হচ্ছে।</string>
+    <string name="message_usb_drive_not_available">USB ড্রাইভ উপলভ্য নেই, তাই এই রেকর্ডিং এই ডিভাইসের Music/RadioHz-এ সেভ করা হচ্ছে।</string>
+    <string name="message_folder_not_available">বেছে নেওয়া ফোল্ডারটি উপলভ্য নেই, তাই এই রেকর্ডিং এই ডিভাইসের Music/RadioHz-এ সেভ করা হচ্ছে।</string>
+    <string name="message_format_changes_converted">এই স্টেশন তার অডিও ফর্ম্যাট বদলায়, তাই এর রেকর্ডিং কনভার্ট করা হয়।</string>
+    <string name="message_converted_to_opus">এই স্টেশনের অডিও ফর্ম্যাট যেমন আছে তেমন সেভ করা যায় না, তাই এর রেকর্ডিং Opus-এ কনভার্ট করা হয়।</string>
+    <string name="message_converted_to_aac">এই স্টেশনের অডিও ফর্ম্যাট যেমন আছে তেমন সেভ করা যায় না, তাই এর রেকর্ডিং AAC-তে কনভার্ট করা হয়।</string>
+    <string name="message_converted_to_flac">এই স্টেশনের অডিও ফর্ম্যাট যেমন আছে তেমন সেভ করা যায় না, তাই এর রেকর্ডিং FLAC-এ কনভার্ট করা হয়।</string>
+    <string name="message_data_lost_some_history">আপনার ইতিহাসের কিছু অংশ পড়া যায়নি এবং হারিয়ে গেছে। আপনার পছন্দসই ও অ্যালার্ম রয়ে গেছে।</string>
+    <string name="message_data_lost_history">আপনার ইতিহাস পড়া যায়নি এবং হারিয়ে গেছে। আপনার পছন্দসই ও অ্যালার্ম রয়ে গেছে।</string>
+    <string name="message_data_lost_some_favourites">আপনার কিছু পছন্দসই বা অ্যালার্ম পড়া যায়নি এবং হারিয়ে গেছে। আপনার ইতিহাস রয়ে গেছে।</string>
+    <string name="message_data_lost_some_of_both">আপনার কিছু পছন্দসই বা অ্যালার্ম এবং ইতিহাসের কিছু অংশ পড়া যায়নি এবং হারিয়ে গেছে। বাকি সব রয়ে গেছে।</string>
+    <string name="message_data_lost_some_favourites_and_history">আপনার ইতিহাস এবং কিছু পছন্দসই বা অ্যালার্ম পড়া যায়নি এবং হারিয়ে গেছে।</string>
+    <string name="message_data_lost_favourites">আপনার পছন্দসই ও অ্যালার্ম পড়া যায়নি এবং হারিয়ে গেছে। আপনার ইতিহাস রয়ে গেছে।</string>
+    <string name="message_data_lost_favourites_and_some_history">আপনার পছন্দসই, অ্যালার্ম এবং ইতিহাসের কিছু অংশ পড়া যায়নি এবং হারিয়ে গেছে।</string>
+    <string name="message_data_lost_all">আপনার পছন্দসই, অ্যালার্ম ও ইতিহাস পড়া যায়নি এবং হারিয়ে গেছে।</string>
+    <string name="settings_unread">আপনার সেটিংস পড়া যায়নি</string>
+    <string name="message_settings_reset">আপনার সেটিংস পড়া যায়নি, তাই রিসেট করা হয়েছে।</string>
+</resources>

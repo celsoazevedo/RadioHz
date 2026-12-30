@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Sök stationer</string>
+
+    <string name="stations_filters">Filter</string>
+    <string name="stations_close">Stäng</string>
+    <string name="stations_filter_country">Land</string>
+    <string name="stations_filter_language">Språk</string>
+    <string name="stations_filter_genre">Genre</string>
+    <string name="stations_filter_any">Alla</string>
+    <string name="stations_filter_change">Ändra</string>
+    <string name="stations_search_languages">Sök språk</string>
+    <string name="stations_language_no_match">Inget språk har det namnet</string>
+    <string name="stations_suggested">Förslag</string>
+    <string name="stations_your_country">Ditt land</string>
+    <string name="stations_your_language">Ditt språk</string>
+    <string name="stations_all_countries">Alla länder</string>
+    <string name="stations_most_stations_first">Flest stationer först</string>
+    <string name="stations_sort_popular">Populära</string>
+    <string name="stations_sort_name">Namn</string>
+
+    <string name="stations_popular_in">Populära i %1$s</string>
+    <string name="stations_popular_worldwide">Populära i hela världen</string>
+    <string name="stations_popular_in_language">Populära på %1$s</string>
+    <string name="stations_most_voted">Flest röster</string>
+    <string name="stations_new">Nya stationer</string>
+
+    <string name="stations_genres">Genrer</string>
+    <string name="stations_show_all_genres">Visa alla genrer</string>
+    <string name="stations_countries">Länder</string>
+    <string name="stations_show_all_countries">Visa alla länder</string>
+    <string name="stations_countries_empty">Inga länder hittades</string>
+    <string name="stations_countries_error">Kunde inte läsa in länder</string>
+
+    <string name="stations_empty">Inga stationer hittades</string>
+    <string name="stations_search_add_hint">Hittar du den inte? Lägg till den från menyn.</string>
+    <string name="stations_error">Kunde inte läsa in stationer</string>
+    <string name="stations_languages_empty">Inga språk hittades</string>
+    <string name="stations_languages_error">Kunde inte läsa in språk</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Nyheter</string>
+    <string name="stations_genre_talk">Prat</string>
+    <string name="stations_genre_dance">Dansmusik</string>
+    <string name="stations_genre_oldies">Oldies</string>
+    <string name="stations_genre_classical">Klassiskt</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Elektroniskt</string>
+    <string name="stations_genre_country">Country</string>
+</resources>

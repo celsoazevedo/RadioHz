@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Cerca emissores</string>
+
+    <string name="stations_filters">Filtres</string>
+    <string name="stations_close">Tanca</string>
+    <string name="stations_filter_country">País</string>
+    <string name="stations_filter_language">Idioma</string>
+    <string name="stations_filter_genre">Gènere</string>
+    <string name="stations_filter_any">Qualsevol</string>
+    <string name="stations_filter_change">Canvia</string>
+    <string name="stations_search_languages">Cerca idiomes</string>
+    <string name="stations_language_no_match">Cap idioma té aquest nom</string>
+    <string name="stations_suggested">Suggerit</string>
+    <string name="stations_your_country">El seu país</string>
+    <string name="stations_your_language">El seu idioma</string>
+    <string name="stations_all_countries">Tots els països</string>
+    <string name="stations_most_stations_first">Primer els que tenen més emissores</string>
+    <string name="stations_sort_popular">Populars</string>
+    <string name="stations_sort_name">Nom</string>
+
+    <string name="stations_popular_in">Populars: %1$s</string>
+    <string name="stations_popular_worldwide">Populars a tot el món</string>
+    <string name="stations_popular_in_language">Populars en %1$s</string>
+    <string name="stations_most_voted">Més votades</string>
+    <string name="stations_new">Emissores noves</string>
+
+    <string name="stations_genres">Gèneres</string>
+    <string name="stations_show_all_genres">Mostra tots els gèneres</string>
+    <string name="stations_countries">Països</string>
+    <string name="stations_show_all_countries">Mostra tots els països</string>
+    <string name="stations_countries_empty">No s\'ha trobat cap país</string>
+    <string name="stations_countries_error">No s\'han pogut carregar els països</string>
+
+    <string name="stations_empty">No s\'ha trobat cap emissora</string>
+    <string name="stations_search_add_hint">No la troba? Afegeixi-la des del menú.</string>
+    <string name="stations_error">No s\'han pogut carregar les emissores</string>
+    <string name="stations_languages_empty">No s\'ha trobat cap idioma</string>
+    <string name="stations_languages_error">No s\'han pogut carregar els idiomes</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Notícies</string>
+    <string name="stations_genre_talk">Tertúlia</string>
+    <string name="stations_genre_dance">Dance</string>
+    <string name="stations_genre_oldies">Èxits del passat</string>
+    <string name="stations_genre_classical">Clàssica</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Electrònica</string>
+    <string name="stations_genre_country">Música country</string>
+</resources>

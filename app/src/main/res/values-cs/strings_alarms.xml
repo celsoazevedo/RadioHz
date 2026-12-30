@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Budíky</string>
+    <string name="alarms_set">Nastavit budík</string>
+    <string name="alarms_add">Přidat budík</string>
+    <string name="alarms_edit">Upravit budík</string>
+    <string name="alarms_empty">Zatím žádné budíky</string>
+    <string name="alarms_empty_detail">Probouzejte se s rozhlasovou stanicí.</string>
+    <string name="alarms_unread">Budíky se nepodařilo načíst</string>
+    <string name="alarms_next_in">Další budík za %1$s</string>
+    <string name="alarms_next_at">Další budík: %1$s</string>
+    <string name="alarms_all_off">Všechny budíky jsou vypnuté</string>
+    <string name="alarms_ringing">Právě zvoní</string>
+    <string name="alarms_snoozed">Odloženo do %1$s</string>
+    <string name="alarms_switch">Budík v %1$s</string>
+    <string name="alarms_row_edit">Upravit</string>
+
+    <string name="alarms_weekdays">Pracovní dny</string>
+    <string name="alarms_weekends">Víkendy</string>
+    <string name="alarms_every_day">Každý den</string>
+    <string name="alarms_once">Jednou</string>
+    <string name="alarms_once_today">Dnes</string>
+    <string name="alarms_once_tomorrow">Zítra</string>
+
+    <string name="alarms_alarm">Budík</string>
+    <string name="alarms_station">Stanice</string>
+    <string name="alarms_station_for">Stanice pro %1$s</string>
+    <string name="alarms_choose">Vybrat</string>
+    <string name="alarms_snooze">Odložit</string>
+    <string name="alarms_snooze_limit">Limit odložení</string>
+    <string name="alarms_snooze_once">Jednou</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$skrát</item>
+        <item quantity="few">%1$skrát</item>
+        <item quantity="many">%1$skrát</item>
+        <item quantity="other">%1$skrát</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Bez omezení</string>
+    <string name="alarms_rise">Postupné zesilování</string>
+    <string name="alarms_rise_off">Vypnuto</string>
+    <string name="alarms_play_for">Doba přehrávání</string>
+    <string name="alarms_play_until_stopped">Do zastavení</string>
+    <string name="alarms_vibrate">Vibrace</string>
+    <string name="alarms_try">Vyzkoušet</string>
+    <string name="alarms_trying">Zazvoní za 1 minutu. Obrazovku můžete vypnout.</string>
+    <string name="alarms_rings_in">Zazvoní za %1$s</string>
+    <string name="alarms_rings_at">Zazvoní %1$s</string>
+    <string name="alarms_save">Uložit</string>
+    <string name="alarms_deleted">Budík smazán</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s budík smazán</item>
+        <item quantity="few">%1$s budíky smazány</item>
+        <item quantity="many">%1$s budíku smazáno</item>
+        <item quantity="other">%1$s budíků smazáno</item>
+    </plurals>
+    <string name="alarms_turn_on">Zapnout</string>
+    <string name="alarms_turn_off">Vypnout</string>
+    <string name="alarms_saved_in">Budík zazvoní za %1$s</string>
+    <string name="alarms_saved_at">Budík nastaven na %1$s</string>
+    <string name="alarms_results">Výsledky hledání</string>
+    <string name="alarms_search_hint">Vyhledejte stanici.</string>
+
+    <string name="alarms_not_allowed">Dokud budíky nepovolíte, nemohou zvonit.</string>
+    <string name="alarms_allow">Povolit</string>
+    <string name="alarms_do_not_disturb">Režim \"Nerušit\" ztlumuje budíky.</string>
+    <string name="alarms_low_volume">Hlasitost budíku je velmi nízká.</string>
+    <string name="alarms_change_volume">Změnit hlasitost</string>
+    <string name="alarms_no_notifications">Oznámení jsou vypnutá, proto se budíky nemohou zobrazit na obrazovce uzamčení.</string>
+    <string name="alarms_no_full_screen">Chcete-li zobrazovat budíky na obrazovce uzamčení, povolte oznámení na celou obrazovku.</string>
+    <string name="alarms_open_settings">Otevřít nastavení</string>
+    <string name="alarms_cannot_ring">Vaše budíky nemohou zvonit</string>
+
+    <string name="alarms_allow_title">Povolte budíky</string>
+    <string name="alarms_allow_text">Bez tohoto povolení nemohou budíky zvonit.\n\nNa další obrazovce zapněte možnost \"Povolit nastavování budíků a připomenutí\".</string>
+    <string name="alarms_notifications_title">Povolte oznámení</string>
+    <string name="alarms_notifications_text">Díky oznámením můžete budík odložit nebo zastavit.</string>
+    <string name="alarms_full_screen_title">Zobrazování budíků na obrazovce uzamčení</string>
+    <string name="alarms_full_screen_text">Budík můžete odložit nebo zastavit bez odemykání.\n\nNa další obrazovce zapněte možnost \"Povolit oznámení z této aplikace na celou obrazovku\".</string>
+    <string name="alarms_continue">Pokračovat</string>
+
+    <string name="alarms_trial">Zkušební budík</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Posunutím zastavíte</string>
+    <string name="alarms_let_go">Uvolněním zastavíte</string>
+    <string name="alarms_tap_again">Zastavíte dalším klepnutím</string>
+    <string name="alarms_keep_listening">Poslouchat dál</string>
+    <string name="alarms_could_not_play">Stanici %1$s se nepodařilo přehrát</string>
+    <string name="alarms_device_sound">Místo toho hraje zvuk budíku</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Budík v %1$s bude také smazán.</item>
+        <item quantity="few">Budíky v %1$s budou také smazány.</item>
+        <item quantity="many">Budíky v %1$s budou také smazány.</item>
+        <item quantity="other">Budíky v %1$s budou také smazány.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Budíky</string>
+    <string name="help_alarms">Probouzejte se s rozhlasovou stanicí. Chcete-li přidat budík, vyberte v nabídce možnost \"Budíky\" nebo v nabídce stanice možnost \"Nastavit budík\".\n\nBudíky používají hlasitost budíku a zvoní i při vypnuté obrazovce. Zastaví to, co právě hraje. Nahrávání jiné stanice skončí a soubor zůstane zachován. Pokud se stanice nepřehraje, místo ní zazní zvuk budíku tohoto zařízení.\n\nBudík otestujete pomocí \"Vyzkoušet\".</string>
+    <string name="help_alarms_missed_title">Když budík nezazvoní</string>
+    <string name="help_alarms_missed">Budíky nemohou zvonit, když je zařízení vypnuté, ani po použití \"Vynutit ukončení\", dokud RadioHz znovu neotevřete. Po restartu používají budíky zvuk budíku tohoto zařízení, dokud zařízení neodemknete.\n\nNěkterá zařízení zastavují aplikace kvůli úspoře energie. Pokud budíky zvoní pozdě nebo nezvoní, najděte v nastavení zařízení aplikaci RadioHz:\n\nSamsung: v sekci \"Baterie\" ji přidejte mezi \"Aplikace, které nikdy nespí\".\n\nXiaomi: v sekci \"Aplikace\" zapněte \"Automatické spouštění\" a \"Spořič baterie\" nastavte na \"Bez omezení\".\n\nHuawei: v sekci \"Baterie\", \"Spouštění aplikací\" ji spravujte ručně a zapněte všechny tři přepínače.\n\nOnePlus a Oppo: v sekci \"Baterie\" povolte automatické spouštění a aktivitu na pozadí.</string>
+</resources>

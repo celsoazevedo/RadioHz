@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Thứ tự của bạn</string>
+    <string name="favourites_sort_name">Tên</string>
+    <string name="favourites_sort_recently_played">Phát gần đây</string>
+    <string name="favourites_sort_recently_added">Thêm gần đây</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="other">%1$s đài</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Hiển thị dạng lưới</string>
+    <string name="favourites_show_list">Hiển thị dạng danh sách</string>
+
+    <string name="favourites_empty">Chưa có mục yêu thích nào</string>
+    <string name="favourites_empty_detail">Nhấn vào biểu tượng trái tim trên một đài để thêm đài vào đây.</string>
+    <string name="favourites_find_stations">Tìm đài</string>
+    <string name="favourites_error">Không thể đọc mục yêu thích của bạn</string>
+
+    <string name="favourites_reorder">Sắp xếp lại</string>
+    <string name="favourites_done">Xong</string>
+    <string name="favourites_move_up">Di chuyển lên</string>
+    <string name="favourites_move_down">Di chuyển xuống</string>
+    <plurals name="favourites_place">
+        <item quantity="other">Vị trí %1$s trên %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="other">Đang phát, vị trí %1$s trên %2$s</item>
+    </plurals>
+</resources>

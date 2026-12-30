@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">지금 재생 중</string>
+    <string name="player_close">플레이어 닫기</string>
+
+    <string name="player_nothing_playing">재생 중인 항목 없음</string>
+    <string name="player_choose_station">들을 방송국을 선택하세요.</string>
+
+    <string name="player_more_options">지금 재생 중 옵션 더보기</string>
+    <string name="player_view_on_radio_browser">Radio Browser에서 보기</string>
+    <string name="player_station_details">방송국 정보</string>
+
+    <string name="player_chip_live">LIVE</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">라이브</string>
+    <string name="player_chip_recording_description">녹음</string>
+
+    <string name="player_show_songs_played">%1$s에서 재생된 곡 보기</string>
+    <string name="player_songs_played">%1$s에서 재생된 곡</string>
+
+    <string name="player_connecting">연결 중</string>
+    <string name="player_reconnecting">다시 연결 중</string>
+    <string name="player_waiting_for_network">네트워크 대기 중</string>
+    <string name="player_error">이 방송국을 재생할 수 없습니다</string>
+
+    <string name="player_sleep_timer">취침 타이머</string>
+    <string name="player_sleep_timer_left">취침 타이머: %1$s 남음</string>
+    <string name="player_sleep_timer_after">일정 시간 후</string>
+    <string name="player_sleep_timer_at_a_time">지정 시각</string>
+    <string name="player_sleep_timer_custom">직접 설정</string>
+    <string name="player_sleep_timer_custom_length">직접 설정: %1$s</string>
+    <string name="player_sleep_timer_stops">%2$s 후인 %1$s에 중지</string>
+    <string name="player_sleep_timer_stops_at">%1$s에 중지</string>
+    <string name="player_sleep_timer_held">일시중지 중에는 멈춤</string>
+    <string name="player_sleep_timer_time_left">%1$s 남음</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="other">%1$s분 추가</item>
+    </plurals>
+    <string name="player_sleep_timer_start">시작</string>
+    <string name="player_sleep_timer_turn_off">끄기</string>
+    <string name="player_sleep_timer_change">변경</string>
+    <string name="player_sleep_timer_done">완료</string>
+    <string name="player_sleep_timer_minutes">분</string>
+    <string name="player_sleep_timer_minutes_range">%1$s~%2$s분</string>
+    <string name="player_sleep_timer_set">설정</string>
+
+    <string name="player_record">녹음</string>
+    <string name="player_start_recording_title">녹음을 시작할까요?</string>
+    <string name="player_start_recording_text">녹음을 중지할 때까지 %1$s 방송국이 녹음됩니다.</string>
+    <string name="player_start_recording_text_limit">녹음을 중지하거나 녹음 제한 %2$s에 도달할 때까지 %1$s 방송국이 녹음됩니다.</string>
+    <string name="player_cannot_record">이 방송국의 형식은 녹음할 수 없습니다</string>
+    <string name="player_recording_time_size">녹음 중 · %1$s · %2$s</string>
+
+    <string name="station_details_station">방송국</string>
+    <string name="station_details_stream">스트림</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">이름</string>
+    <string name="station_details_logo">로고 주소</string>
+    <string name="station_details_website">웹사이트</string>
+    <string name="station_details_tags">태그</string>
+    <string name="station_details_country">국가</string>
+    <string name="station_details_region">지역</string>
+    <string name="station_details_languages">언어</string>
+    <string name="station_details_stream_address">스트림 주소</string>
+    <string name="station_details_resolved_address">최종 주소</string>
+    <string name="station_details_format">형식</string>
+    <string name="station_details_bitrate">비트 전송률</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">방송국 ID</string>
+    <string name="station_details_votes">투표수</string>
+    <string name="station_details_clicks">클릭수</string>
+    <string name="station_details_last_check">마지막 확인</string>
+    <string name="station_details_last_check_passed">마지막 확인 통과</string>
+    <string name="station_details_last_passed_check">마지막으로 통과한 확인</string>
+    <string name="station_details_last_change">마지막 변경</string>
+    <string name="station_details_latitude">위도</string>
+    <string name="station_details_longitude">경도</string>
+    <string name="station_details_yes">예</string>
+    <string name="station_details_no">아니요</string>
+    <string name="station_details_edited">%1$s · 수정됨</string>
+    <string name="station_details_copy">%1$s 복사</string>
+</resources>

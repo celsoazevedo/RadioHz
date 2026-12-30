@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Afspilning</string>
+    <string name="playback_close">Luk</string>
+    <string name="playback_saved_recording">Gemt optagelse</string>
+    <string name="playback_live_radio">Liveradio</string>
+    <string name="playback_alarm_channel">Alarmer</string>
+    <string name="playback_alarm">Alarm</string>
+    <string name="playback_alarm_at">Alarm: %1$s</string>
+    <string name="playback_alarm_missed">Alarm, der ikke ringede: %1$s</string>
+</resources>

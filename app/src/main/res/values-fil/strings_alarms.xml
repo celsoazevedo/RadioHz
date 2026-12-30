@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Mga Alarm</string>
+    <string name="alarms_set">Magtakda ng alarm</string>
+    <string name="alarms_add">Magdagdag ng alarm</string>
+    <string name="alarms_edit">I-edit ang alarm</string>
+    <string name="alarms_empty">Wala pang alarm</string>
+    <string name="alarms_empty_detail">Gumising sa tunog ng isang istasyon ng radyo.</string>
+    <string name="alarms_unread">Hindi ma-load ang mga alarm</string>
+    <string name="alarms_next_in">Susunod na alarm sa loob ng %1$s</string>
+    <string name="alarms_next_at">Susunod na alarm: %1$s</string>
+    <string name="alarms_all_off">Naka-off ang lahat ng alarm</string>
+    <string name="alarms_ringing">Tumutunog ngayon</string>
+    <string name="alarms_snoozed">Naka-snooze hanggang %1$s</string>
+    <string name="alarms_switch">Alarm sa %1$s</string>
+    <string name="alarms_row_edit">I-edit</string>
+
+    <string name="alarms_weekdays">Lunes-Biyernes</string>
+    <string name="alarms_weekends">Sabado at Linggo</string>
+    <string name="alarms_every_day">Araw-araw</string>
+    <string name="alarms_once">Isang beses</string>
+    <string name="alarms_once_today">Ngayong araw</string>
+    <string name="alarms_once_tomorrow">Bukas</string>
+
+    <string name="alarms_alarm">Alarm</string>
+    <string name="alarms_station">Istasyon</string>
+    <string name="alarms_station_for">Istasyon para sa %1$s</string>
+    <string name="alarms_choose">Pumili</string>
+    <string name="alarms_snooze">I-snooze</string>
+    <string name="alarms_snooze_limit">Limitasyon ng snooze</string>
+    <string name="alarms_snooze_once">Isang beses</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s beses</item>
+        <item quantity="other">%1$s na beses</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Walang limitasyon</string>
+    <string name="alarms_rise">Paglakas ng volume sa loob ng</string>
+    <string name="alarms_rise_off">Naka-off</string>
+    <string name="alarms_play_for">Mag-play nang</string>
+    <string name="alarms_play_until_stopped">Hanggang ihinto</string>
+    <string name="alarms_vibrate">Mag-vibrate</string>
+    <string name="alarms_try">Subukan</string>
+    <string name="alarms_trying">Tutunog sa loob ng 1 minuto. Puwede mong i-off ang screen.</string>
+    <string name="alarms_rings_in">Tutunog sa loob ng %1$s</string>
+    <string name="alarms_rings_at">Tutunog sa %1$s</string>
+    <string name="alarms_save">I-save</string>
+    <string name="alarms_deleted">Na-delete ang alarm</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s alarm ang na-delete</item>
+        <item quantity="other">%1$s na alarm ang na-delete</item>
+    </plurals>
+    <string name="alarms_turn_on">I-on</string>
+    <string name="alarms_turn_off">I-off</string>
+    <string name="alarms_saved_in">Tutunog ang alarm sa loob ng %1$s</string>
+    <string name="alarms_saved_at">Nakatakda ang alarm sa %1$s</string>
+    <string name="alarms_results">Mga resulta ng paghahanap</string>
+    <string name="alarms_search_hint">Maghanap ng istasyon.</string>
+
+    <string name="alarms_not_allowed">Hindi makakatunog ang mga alarm hangga\'t hindi mo pinapayagan.</string>
+    <string name="alarms_allow">Payagan</string>
+    <string name="alarms_do_not_disturb">Pinapatahimik ng \"Huwag Istorbohin\" ang mga alarm.</string>
+    <string name="alarms_low_volume">Napakahina ng volume ng alarm.</string>
+    <string name="alarms_change_volume">Baguhin ang volume</string>
+    <string name="alarms_no_notifications">Naka-off ang mga notification, kaya hindi lalabas ang mga alarm sa lock screen.</string>
+    <string name="alarms_no_full_screen">Para lumabas ang mga alarm sa lock screen, payagan ang mga full-screen na notification.</string>
+    <string name="alarms_open_settings">Buksan ang mga setting</string>
+    <string name="alarms_cannot_ring">Hindi makakatunog ang iyong mga alarm</string>
+
+    <string name="alarms_allow_title">Payagan ang mga alarm</string>
+    <string name="alarms_allow_text">Kung wala ito, hindi makakatunog ang mga alarm.\n\nSa susunod na screen, i-on ang \"Payagan ang pagtakda ng mga alarm at paalala\".</string>
+    <string name="alarms_notifications_title">Payagan ang mga notification</string>
+    <string name="alarms_notifications_text">Sa mga notification, puwede mong i-snooze o ihinto ang alarm.</string>
+    <string name="alarms_full_screen_title">Ipakita ang mga alarm sa lock screen</string>
+    <string name="alarms_full_screen_text">I-snooze o ihinto ang alarm nang hindi ina-unlock.\n\nSa susunod na screen, i-on ang \"Payagan ang mga full-screen na notification mula sa app na ito\".</string>
+    <string name="alarms_continue">Magpatuloy</string>
+
+    <string name="alarms_trial">Pansubok na alarm</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">I-slide para ihinto</string>
+    <string name="alarms_let_go">Bitawan para ihinto</string>
+    <string name="alarms_tap_again">I-tap ulit para ihinto</string>
+    <string name="alarms_keep_listening">Ituloy ang pakikinig</string>
+    <string name="alarms_could_not_play">Hindi ma-play ang %1$s</string>
+    <string name="alarms_device_sound">Tunog ng alarm ang pine-play bilang kapalit</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Made-delete rin ang alarm nito sa %1$s.</item>
+        <item quantity="other">Made-delete rin ang alarm nito sa %1$s.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Mga Alarm</string>
+    <string name="help_alarms">Gumising sa tunog ng isang istasyon ng radyo. Para magdagdag ng alarm, piliin ang \"Mga Alarm\" sa menu, o ang \"Magtakda ng alarm\" sa menu ng istasyon.\n\nGinagamit ng mga alarm ang volume ng alarm at tumutunog ang mga ito kahit naka-off ang screen. Inihihinto nila ang pine-play. Natatapos ang pag-record ng ibang istasyon, at itinatabi ang file nito. Kung hindi mag-play ang istasyon, ang tunog ng alarm ng device na ito ang tutunog.\n\nGamitin ang \"Subukan\" para masubukan ang alarm.</string>
+    <string name="help_alarms_missed_title">Kung hindi tumunog ang alarm</string>
+    <string name="help_alarms_missed">Hindi makakatunog ang mga alarm habang naka-off ang device, o pagkatapos ng \"Sapilitang itigil\" hanggang buksan mo ulit ang RadioHz. Pagkatapos mag-restart, tunog ng alarm ng device na ito ang gagamitin ng mga alarm hanggang i-unlock mo ito.\n\nPinahihinto ng ilang device ang mga app para makatipid sa baterya. Kung nahuhuli o hindi tumutunog ang mga alarm, hanapin ang RadioHz sa mga setting ng device:\n\nSamsung: sa \"Battery\", idagdag ito sa \"Never sleeping apps\".\n\nXiaomi: sa \"Apps\", i-on ang \"Autostart\", at itakda ang \"Battery saver\" sa \"No restrictions\".\n\nHuawei: sa \"Battery\", \"App launch\", pamahalaan ito nang mano-mano at i-on ang tatlong switch.\n\nOnePlus at Oppo: sa \"Battery\", payagan ang auto launch at aktibidad sa background.</string>
+</resources>

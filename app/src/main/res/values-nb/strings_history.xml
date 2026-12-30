@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Lytting</string>
+    <string name="history_tab_tracks">Låter</string>
+    <string name="history_tab_recordings">Opptak</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s låt</item>
+        <item quantity="other">%1$s låter</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Spill av %1$s</string>
+    <string name="history_copy_song">Kopier %1$s</string>
+    <string name="history_show_songs">Vis låtene</string>
+    <string name="history_listen">Lytt</string>
+
+    <string name="history_listening_empty">Ingen lyttelogg ennå</string>
+    <string name="history_listening_error">Kunne ikke lese lytteloggen din</string>
+    <string name="history_tracks_empty">Ingen låter hørt ennå</string>
+    <string name="history_tracks_empty_station">Ingen låter hørt på denne stasjonen ennå</string>
+    <string name="history_tracks_error">Kunne ikke lese låtene du har hørt</string>
+    <string name="history_retry_beside">Prøv på nytt for låtene ved siden av listen</string>
+    <string name="history_session_no_songs">Ingen låter</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Vil du slette %1$s element fra lytteloggen?</item>
+        <item quantity="other">Vil du slette %1$s elementer fra lytteloggen?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Vil du slette %1$s låt?</item>
+        <item quantity="other">Vil du slette %1$s låter?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="one">Den slettes fra denne enheten. Dette kan ikke angres.</item>
+        <item quantity="other">De slettes fra denne enheten. Dette kan ikke angres.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s element slettet fra lytteloggen</item>
+        <item quantity="other">%1$s elementer slettet fra lytteloggen</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s låt slettet</item>
+        <item quantity="other">%1$s låter slettet</item>
+    </plurals>
+</resources>

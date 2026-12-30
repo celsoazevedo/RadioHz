@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Tìm đài</string>
+
+    <string name="stations_filters">Bộ lọc</string>
+    <string name="stations_close">Đóng</string>
+    <string name="stations_filter_country">Quốc gia</string>
+    <string name="stations_filter_language">Ngôn ngữ</string>
+    <string name="stations_filter_genre">Thể loại</string>
+    <string name="stations_filter_any">Bất kỳ</string>
+    <string name="stations_filter_change">Thay đổi</string>
+    <string name="stations_search_languages">Tìm ngôn ngữ</string>
+    <string name="stations_language_no_match">Không có ngôn ngữ nào có tên đó</string>
+    <string name="stations_suggested">Đề xuất</string>
+    <string name="stations_your_country">Quốc gia của bạn</string>
+    <string name="stations_your_language">Ngôn ngữ của bạn</string>
+    <string name="stations_all_countries">Tất cả quốc gia</string>
+    <string name="stations_most_stations_first">Nhiều đài nhất xếp trước</string>
+    <string name="stations_sort_popular">Phổ biến</string>
+    <string name="stations_sort_name">Tên</string>
+
+    <string name="stations_popular_in">Phổ biến tại %1$s</string>
+    <string name="stations_popular_worldwide">Phổ biến trên thế giới</string>
+    <string name="stations_popular_in_language">Phổ biến bằng %1$s</string>
+    <string name="stations_most_voted">Bình chọn nhiều nhất</string>
+    <string name="stations_new">Đài mới</string>
+
+    <string name="stations_genres">Thể loại</string>
+    <string name="stations_show_all_genres">Hiện tất cả thể loại</string>
+    <string name="stations_countries">Quốc gia</string>
+    <string name="stations_show_all_countries">Hiện tất cả quốc gia</string>
+    <string name="stations_countries_empty">Không tìm thấy quốc gia nào</string>
+    <string name="stations_countries_error">Không thể tải danh sách quốc gia</string>
+
+    <string name="stations_empty">Không tìm thấy đài nào</string>
+    <string name="stations_search_add_hint">Không tìm thấy? Hãy thêm đài từ trình đơn.</string>
+    <string name="stations_error">Không thể tải các đài</string>
+    <string name="stations_languages_empty">Không tìm thấy ngôn ngữ nào</string>
+    <string name="stations_languages_error">Không thể tải danh sách ngôn ngữ</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rock</string>
+    <string name="stations_genre_news">Tin tức</string>
+    <string name="stations_genre_talk">Trò chuyện</string>
+    <string name="stations_genre_dance">Dance</string>
+    <string name="stations_genre_oldies">Nhạc xưa</string>
+    <string name="stations_genre_classical">Cổ điển</string>
+    <string name="stations_genre_jazz">Jazz</string>
+    <string name="stations_genre_electronic">Điện tử</string>
+    <string name="stations_genre_country">Nhạc đồng quê</string>
+</resources>

@@ -58,11 +58,10 @@ class LayoutDirectionTest {
         assertShownIn(LTR, english = true)
     }
 
-    /** Urdu, which the app has no translation for, though AndroidX has text in it. */
     @Test
     @Config(qualifiers = "ur-rPK")
-    fun urduWithoutATranslationIsEnglishLeftToRight() {
-        assertShownIn(LTR, english = true)
+    fun urduIsRightToLeft() {
+        assertShownIn(RTL, english = false)
     }
 
     /** Dhivehi, which nothing in the app has text in. */
@@ -87,12 +86,13 @@ class LayoutDirectionTest {
     /**
      * With a list of languages, the phone's or the per-app setting's, Android shows the app's text
      * in the first of them its resources serve, the libraries' included, and puts that one first.
-     * Nothing serves Central Kurdish, AndroidX serves Urdu, and the app has its text in neither, so
-     * it shows English, left to right.
+     * Nothing serves Central Kurdish, AndroidX serves Afrikaans, and the app has its text in
+     * neither, so it shows English, left to right. AndroidX serves no right-to-left language that
+     * the app has no translation into.
      */
     @Test
     fun aListWhoseLanguageServedIsALibrarysIsEnglishLeftToRight() {
-        languages("ckb-IQ", "ur-PK")
+        languages("ckb-IQ", "af-ZA")
         assertShownIn(LTR, english = true)
     }
 
@@ -103,25 +103,25 @@ class LayoutDirectionTest {
     @Test
     @Config(sdk = [29])
     fun aListWhoseLanguageServedIsALibrarysIsEnglishLeftToRightOnAndroid10() {
-        languages("ckb-IQ", "ur-PK")
+        languages("ckb-IQ", "af-ZA")
         assertShownIn(LTR, english = true)
     }
 
-    /** The same with Dhivehi, which nothing serves, then Urdu, which AndroidX serves. */
+    /** Dhivehi, then Central Kurdish: nothing serves either, so Android leaves Dhivehi first. */
     @Test
     fun aListOfRightToLeftLanguagesNoneOfThemTheAppsIsEnglishLeftToRight() {
-        languages("dv-MV", "ur-PK")
+        languages("dv-MV", "ckb-IQ")
         assertShownIn(LTR, english = true)
     }
 
     /** A translation further down the list is the one shown, and lays the app out its way. */
     @Test
     fun aRightToLeftTranslationFurtherDownTheListIsRightToLeft() {
-        languages("ckb-IQ", "ar-XB")
+        languages("ckb-IQ", "ur-PK")
         assertShownIn(RTL, english = false)
     }
 
-    /** English before a language a library serves is the language shown. */
+    /** English before a right-to-left translation is the language shown. */
     @Test
     fun englishFurtherDownTheListIsLeftToRight() {
         languages("ckb-IQ", "en-GB", "ur-PK")
@@ -142,9 +142,9 @@ class LayoutDirectionTest {
             scenario.recreate()
             assertDirection(scenario, RTL, "ar-XB")
 
-            RuntimeEnvironment.setQualifiers("ur-rPK")
+            RuntimeEnvironment.setQualifiers("dv-rMV")
             scenario.recreate()
-            assertDirection(scenario, LTR, "ur-PK")
+            assertDirection(scenario, LTR, "dv-MV")
         }
     }
 
@@ -184,8 +184,9 @@ class LayoutDirectionTest {
      * language finds the translation Android shows: Hebrew and Indonesian under the old codes,
      * which Android's Locale gives the phone's language too, Chinese by script, a region by its own
      * folder where the app has one, Latin American Spanish for the countries whose Spanish it is,
-     * and otherwise the language's folder with no region. Hebrew, Arabic and Persian lay the app
-     * out right to left.
+     * and otherwise the language's folder with no region. Hebrew, Arabic, Persian and Urdu lay the
+     * app out right to left. Serbian is there in Cyrillic, so in Latin letters, as Montenegro
+     * writes it, it finds none.
      */
     @Test
     fun eachPhoneLanguageFindsItsTranslation() {
@@ -217,6 +218,10 @@ class LayoutDirectionTest {
                 "in",
                 "ar",
                 "fa",
+                "ur",
+                "sr",
+                "nb",
+                "fil",
             )
         // The translation Android shows the app's text from for the phone's language.
         val shown =
@@ -241,8 +246,13 @@ class LayoutDirectionTest {
                 "id-ID" to "in",
                 "ar-EG" to "ar",
                 "fa-IR" to "fa",
+                "ur-PK" to "ur",
+                "ur-IN" to "ur",
+                "sr-RS" to "sr",
+                "nb-NO" to "nb",
+                "fil-PH" to "fil",
             )
-        val rightToLeft = locales("iw", "ar", "fa")
+        val rightToLeft = locales("iw", "ar", "fa", "ur")
         shown.forEach { (phone, translation) ->
             assertEquals(phone, locale(translation), shownLanguage(locale(phone), translations))
             assertEquals(
@@ -250,6 +260,9 @@ class LayoutDirectionTest {
                 if (locale(translation) in rightToLeft) RTL else LTR,
                 TextUtils.getLayoutDirectionFromLocale(locale(translation)),
             )
+        }
+        listOf("sr-Latn-RS", "sr-ME").forEach { phone ->
+            assertEquals(phone, Locale.UK, shownLanguage(locale(phone), translations))
         }
     }
 

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Spilles nå</string>
+    <string name="player_close">Lukk spilleren</string>
+
+    <string name="player_nothing_playing">Ingenting spilles</string>
+    <string name="player_choose_station">Velg en stasjon for å begynne å lytte.</string>
+
+    <string name="player_more_options">Flere alternativer for Spilles nå</string>
+    <string name="player_view_on_radio_browser">Vis på Radio Browser</string>
+    <string name="player_station_details">Stasjonsdetaljer</string>
+
+    <string name="player_chip_live">DIREKTE</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">Direkte</string>
+    <string name="player_chip_recording_description">Opptak</string>
+
+    <string name="player_show_songs_played">Vis låter spilt på %1$s</string>
+    <string name="player_songs_played">Låter spilt på %1$s</string>
+
+    <string name="player_connecting">Kobler til</string>
+    <string name="player_reconnecting">Kobler til på nytt</string>
+    <string name="player_waiting_for_network">Venter på nettverk</string>
+    <string name="player_error">Kunne ikke spille av denne stasjonen</string>
+
+    <string name="player_sleep_timer">Innsovningstimer</string>
+    <string name="player_sleep_timer_left">Innsovningstimer: %1$s igjen</string>
+    <string name="player_sleep_timer_after">Etter</string>
+    <string name="player_sleep_timer_at_a_time">Klokkeslett</string>
+    <string name="player_sleep_timer_custom">Egendefinert lengde</string>
+    <string name="player_sleep_timer_custom_length">Egendefinert: %1$s</string>
+    <string name="player_sleep_timer_stops">Stopper kl. %1$s, om %2$s</string>
+    <string name="player_sleep_timer_stops_at">Stopper kl. %1$s</string>
+    <string name="player_sleep_timer_held">Venter under pausen</string>
+    <string name="player_sleep_timer_time_left">%1$s igjen</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">Legg til %1$s minutt</item>
+        <item quantity="other">Legg til %1$s minutter</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Start</string>
+    <string name="player_sleep_timer_turn_off">Slå av</string>
+    <string name="player_sleep_timer_change">Endre</string>
+    <string name="player_sleep_timer_done">Ferdig</string>
+    <string name="player_sleep_timer_minutes">Minutter</string>
+    <string name="player_sleep_timer_minutes_range">Fra %1$s til %2$s minutter</string>
+    <string name="player_sleep_timer_set">Angi</string>
+
+    <string name="player_record">Ta opp</string>
+    <string name="player_start_recording_title">Vil du starte opptak?</string>
+    <string name="player_start_recording_text">%1$s tas opp til du stopper opptaket.</string>
+    <string name="player_start_recording_text_limit">%1$s tas opp til du stopper opptaket eller det når opptaksgrensen din på %2$s.</string>
+    <string name="player_cannot_record">Formatet til denne stasjonen kan ikke tas opp</string>
+    <string name="player_recording_time_size">Opptak · %1$s · %2$s</string>
+
+    <string name="station_details_station">Stasjon</string>
+    <string name="station_details_stream">Lydstrøm</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Navn</string>
+    <string name="station_details_logo">Logoadresse</string>
+    <string name="station_details_website">Nettsted</string>
+    <string name="station_details_tags">Etiketter</string>
+    <string name="station_details_country">Land</string>
+    <string name="station_details_region">Region</string>
+    <string name="station_details_languages">Språk</string>
+    <string name="station_details_stream_address">Strømadresse</string>
+    <string name="station_details_resolved_address">Endelig adresse</string>
+    <string name="station_details_format">Format</string>
+    <string name="station_details_bitrate">Bithastighet</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">Stasjons-ID</string>
+    <string name="station_details_votes">Stemmer</string>
+    <string name="station_details_clicks">Klikk</string>
+    <string name="station_details_last_check">Siste kontroll</string>
+    <string name="station_details_last_check_passed">Besto siste kontroll</string>
+    <string name="station_details_last_passed_check">Siste beståtte kontroll</string>
+    <string name="station_details_last_change">Sist endret</string>
+    <string name="station_details_latitude">Breddegrad</string>
+    <string name="station_details_longitude">Lengdegrad</string>
+    <string name="station_details_yes">Ja</string>
+    <string name="station_details_no">Nei</string>
+    <string name="station_details_edited">%1$s · Redigert</string>
+    <string name="station_details_copy">Kopier %1$s</string>
+</resources>

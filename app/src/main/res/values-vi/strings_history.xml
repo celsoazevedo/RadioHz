@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_tab_listening">Đã nghe</string>
+    <string name="history_tab_tracks">Bài hát</string>
+    <string name="history_tab_recordings">Bản ghi âm</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="other">%1$s bài hát</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Phát %1$s</string>
+    <string name="history_copy_song">Sao chép %1$s</string>
+    <string name="history_show_songs">Hiện bài hát</string>
+    <string name="history_listen">Nghe</string>
+
+    <string name="history_listening_empty">Chưa có lịch sử nghe</string>
+    <string name="history_listening_error">Không thể đọc lịch sử nghe của bạn</string>
+    <string name="history_tracks_empty">Chưa nghe bài hát nào</string>
+    <string name="history_tracks_empty_station">Chưa nghe bài hát nào trên đài này</string>
+    <string name="history_tracks_error">Không thể đọc các bài hát bạn đã nghe</string>
+    <string name="history_retry_beside">Thử lại phần bài hát bên cạnh danh sách</string>
+    <string name="history_session_no_songs">Không có bài hát</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="other">Xóa %1$s mục khỏi lịch sử nghe?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="other">Xóa %1$s bài hát?</item>
+    </plurals>
+    <plurals name="history_delete_selected_text">
+        <item quantity="other">Các mục này sẽ bị xóa khỏi thiết bị này. Bạn không thể hoàn tác thao tác này.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="other">Đã xóa %1$s mục khỏi lịch sử nghe</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="other">Đã xóa %1$s bài hát</item>
+    </plurals>
+</resources>

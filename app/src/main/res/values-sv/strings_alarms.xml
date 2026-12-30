@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Alarm</string>
+    <string name="alarms_set">Ställ in alarm</string>
+    <string name="alarms_add">Lägg till alarm</string>
+    <string name="alarms_edit">Redigera alarm</string>
+    <string name="alarms_empty">Inga alarm ännu</string>
+    <string name="alarms_empty_detail">Vakna till en radiostation.</string>
+    <string name="alarms_unread">Kunde inte läsa in alarm</string>
+    <string name="alarms_next_in">Nästa alarm om %1$s</string>
+    <string name="alarms_next_at">Nästa alarm: %1$s</string>
+    <string name="alarms_all_off">Alla alarm är av</string>
+    <string name="alarms_ringing">Ringer nu</string>
+    <string name="alarms_snoozed">Snoozat till %1$s</string>
+    <string name="alarms_switch">Alarm kl. %1$s</string>
+    <string name="alarms_row_edit">Redigera</string>
+
+    <string name="alarms_weekdays">Vardagar</string>
+    <string name="alarms_weekends">Helger</string>
+    <string name="alarms_every_day">Varje dag</string>
+    <string name="alarms_once">En gång</string>
+    <string name="alarms_once_today">I dag</string>
+    <string name="alarms_once_tomorrow">I morgon</string>
+
+    <string name="alarms_alarm">Alarm</string>
+    <string name="alarms_station">Station</string>
+    <string name="alarms_station_for">Station för %1$s</string>
+    <string name="alarms_choose">Välj</string>
+    <string name="alarms_snooze">Snooza</string>
+    <string name="alarms_snooze_limit">Snoozegräns</string>
+    <string name="alarms_snooze_once">En gång</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%1$s gång</item>
+        <item quantity="other">%1$s gånger</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Ingen gräns</string>
+    <string name="alarms_rise">Volymen höjs under</string>
+    <string name="alarms_rise_off">Av</string>
+    <string name="alarms_play_for">Spela upp i</string>
+    <string name="alarms_play_until_stopped">Tills det stoppas</string>
+    <string name="alarms_vibrate">Vibration</string>
+    <string name="alarms_try">Testa</string>
+    <string name="alarms_trying">Ringer om 1 minut. Du kan stänga av skärmen.</string>
+    <string name="alarms_rings_in">Ringer om %1$s</string>
+    <string name="alarms_rings_at">Ringer %1$s</string>
+    <string name="alarms_save">Spara</string>
+    <string name="alarms_deleted">Alarmet har raderats</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="one">%1$s alarm har raderats</item>
+        <item quantity="other">%1$s alarm har raderats</item>
+    </plurals>
+    <string name="alarms_turn_on">Slå på</string>
+    <string name="alarms_turn_off">Stäng av</string>
+    <string name="alarms_saved_in">Alarmet ringer om %1$s</string>
+    <string name="alarms_saved_at">Alarmet ringer %1$s</string>
+    <string name="alarms_results">Sökresultat</string>
+    <string name="alarms_search_hint">Sök efter en station.</string>
+
+    <string name="alarms_not_allowed">Alarm kan inte ringa förrän du tillåter dem.</string>
+    <string name="alarms_allow">Tillåt</string>
+    <string name="alarms_do_not_disturb">\"Stör ej\" tystar alarm.</string>
+    <string name="alarms_low_volume">Alarmvolymen är mycket låg.</string>
+    <string name="alarms_change_volume">Ändra volymen</string>
+    <string name="alarms_no_notifications">Aviseringar är avstängda, så alarm kan inte visas på låsskärmen.</string>
+    <string name="alarms_no_full_screen">Tillåt helskärmsaviseringar för att visa alarm på låsskärmen.</string>
+    <string name="alarms_open_settings">Öppna inställningarna</string>
+    <string name="alarms_cannot_ring">Dina alarm kan inte ringa</string>
+
+    <string name="alarms_allow_title">Tillåt alarm</string>
+    <string name="alarms_allow_text">Utan detta kan alarm inte ringa.\n\nAktivera \"Tillåt att alarm och påminnelser ställs in\" på nästa skärm.</string>
+    <string name="alarms_notifications_title">Tillåt aviseringar</string>
+    <string name="alarms_notifications_text">Med aviseringar kan du snooza eller stoppa ett alarm.</string>
+    <string name="alarms_full_screen_title">Visa alarm på låsskärmen</string>
+    <string name="alarms_full_screen_text">Snooza eller stoppa ett alarm utan att låsa upp.\n\nAktivera \"Tillåt aviseringar i helskärm från den här appen\" på nästa skärm.</string>
+    <string name="alarms_continue">Fortsätt</string>
+
+    <string name="alarms_trial">Testalarm</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Dra för att stoppa</string>
+    <string name="alarms_let_go">Släpp för att stoppa</string>
+    <string name="alarms_tap_again">Tryck igen för att stoppa</string>
+    <string name="alarms_keep_listening">Fortsätt lyssna</string>
+    <string name="alarms_could_not_play">Kunde inte spela upp %1$s</string>
+    <string name="alarms_device_sound">Alarmljudet spelas upp i stället</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="one">Stationens alarm kl. %1$s raderas också.</item>
+        <item quantity="other">Stationens alarm kl. %1$s raderas också.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Alarm</string>
+    <string name="help_alarms">Vakna till en radiostation. Lägg till ett alarm genom att välja \"Alarm\" i menyn eller \"Ställ in alarm\" i en stations meny.\n\nAlarm använder alarmvolymen och ringer även när skärmen är av. De stoppar det som spelas upp. En inspelning av en annan station avslutas och filen sparas. Om stationen inte kan spelas upp ringer enhetens alarmljud i stället.\n\nAnvänd \"Testa\" för att prova ett alarm.</string>
+    <string name="help_alarms_missed_title">Om ett alarm inte ringer</string>
+    <string name="help_alarms_missed">Alarm kan inte ringa när enheten är avstängd, eller efter \"Tvinga att avsluta\" förrän du öppnar RadioHz igen. Efter en omstart använder alarmen enhetens alarmljud tills du låser upp den.\n\nVissa enheter stoppar appar för att spara ström. Om alarm ringer för sent eller inte alls, leta upp RadioHz i enhetens inställningar:\n\nSamsung: under \"Batteri\", lägg till appen i \"Appar som aldrig försätts i viloläge\".\n\nXiaomi: under \"Appar\", aktivera \"Autostart\" och ställ in \"Batterisparläge\" på \"Inga begränsningar\".\n\nHuawei: under \"Batteri\", \"Appstart\", hantera appen manuellt och aktivera alla tre reglagen.\n\nOnePlus och Oppo: under \"Batteri\", tillåt automatisk start och aktivitet i bakgrunden.</string>
+</resources>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">اسٹیشنز تلاش کریں</string>
+
+    <string name="stations_filters">فلٹرز</string>
+    <string name="stations_close">بند کریں</string>
+    <string name="stations_filter_country">ملک</string>
+    <string name="stations_filter_language">زبان</string>
+    <string name="stations_filter_genre">صنف</string>
+    <string name="stations_filter_any">کوئی بھی</string>
+    <string name="stations_filter_change">تبدیل کریں</string>
+    <string name="stations_search_languages">زبانیں تلاش کریں</string>
+    <string name="stations_language_no_match">اس نام کی کوئی زبان نہیں ہے</string>
+    <string name="stations_suggested">تجویز کردہ</string>
+    <string name="stations_your_country">آپ کا ملک</string>
+    <string name="stations_your_language">آپ کی زبان</string>
+    <string name="stations_all_countries">سبھی ممالک</string>
+    <string name="stations_most_stations_first">زیادہ اسٹیشنز والی پہلے</string>
+    <string name="stations_sort_popular">مقبول</string>
+    <string name="stations_sort_name">نام</string>
+
+    <string name="stations_popular_in">%1$s میں مقبول</string>
+    <string name="stations_popular_worldwide">دنیا بھر میں مقبول</string>
+    <string name="stations_popular_in_language">%1$s میں مقبول</string>
+    <string name="stations_most_voted">سب سے زیادہ ووٹ والے</string>
+    <string name="stations_new">نئے اسٹیشنز</string>
+
+    <string name="stations_genres">اصناف</string>
+    <string name="stations_show_all_genres">سبھی اصناف دکھائیں</string>
+    <string name="stations_countries">ممالک</string>
+    <string name="stations_show_all_countries">سبھی ممالک دکھائیں</string>
+    <string name="stations_countries_empty">کوئی ملک نہیں ملا</string>
+    <string name="stations_countries_error">ممالک لوڈ نہیں ہو سکے</string>
+
+    <string name="stations_empty">کوئی اسٹیشن نہیں ملا</string>
+    <string name="stations_search_add_hint">نہیں مل رہا؟ اسے مینو سے شامل کریں۔</string>
+    <string name="stations_error">اسٹیشنز لوڈ نہیں ہو سکے</string>
+    <string name="stations_languages_empty">کوئی زبان نہیں ملی</string>
+    <string name="stations_languages_error">زبانیں لوڈ نہیں ہو سکیں</string>
+
+    <string name="stations_genre_pop">پاپ</string>
+    <string name="stations_genre_rock">راک</string>
+    <string name="stations_genre_news">خبریں</string>
+    <string name="stations_genre_talk">گفتگو</string>
+    <string name="stations_genre_dance">ڈانس</string>
+    <string name="stations_genre_oldies">پرانے گانے</string>
+    <string name="stations_genre_classical">کلاسیکی</string>
+    <string name="stations_genre_jazz">جاز</string>
+    <string name="stations_genre_electronic">الیکٹرانک</string>
+    <string name="stations_genre_country">کنٹری موسیقی</string>
+</resources>

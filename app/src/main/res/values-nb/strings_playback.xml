@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Avspilling</string>
+    <string name="playback_close">Lukk</string>
+    <string name="playback_saved_recording">Lagret opptak</string>
+    <string name="playback_live_radio">Direkteradio</string>
+    <string name="playback_alarm_channel">Alarmer</string>
+    <string name="playback_alarm">Alarm</string>
+    <string name="playback_alarm_at">Alarm: %1$s</string>
+    <string name="playback_alarm_missed">Tapt alarm: %1$s</string>
+</resources>

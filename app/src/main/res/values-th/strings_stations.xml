@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">ค้นหาสถานี</string>
+
+    <string name="stations_filters">ตัวกรอง</string>
+    <string name="stations_close">ปิด</string>
+    <string name="stations_filter_country">ประเทศ</string>
+    <string name="stations_filter_language">ภาษา</string>
+    <string name="stations_filter_genre">แนวเพลง</string>
+    <string name="stations_filter_any">ทั้งหมด</string>
+    <string name="stations_filter_change">เปลี่ยน</string>
+    <string name="stations_search_languages">ค้นหาภาษา</string>
+    <string name="stations_language_no_match">ไม่มีภาษาชื่อนี้</string>
+    <string name="stations_suggested">แนะนำ</string>
+    <string name="stations_your_country">ประเทศของคุณ</string>
+    <string name="stations_your_language">ภาษาของคุณ</string>
+    <string name="stations_all_countries">ทุกประเทศ</string>
+    <string name="stations_most_stations_first">เรียงตามจำนวนสถานีจากมากไปน้อย</string>
+    <string name="stations_sort_popular">ยอดนิยม</string>
+    <string name="stations_sort_name">ชื่อ</string>
+
+    <string name="stations_popular_in">ยอดนิยมใน%1$s</string>
+    <string name="stations_popular_worldwide">ยอดนิยมทั่วโลก</string>
+    <string name="stations_popular_in_language">ยอดนิยมในภาษา%1$s</string>
+    <string name="stations_most_voted">โหวตมากที่สุด</string>
+    <string name="stations_new">สถานีใหม่</string>
+
+    <string name="stations_genres">แนวเพลง</string>
+    <string name="stations_show_all_genres">แสดงแนวเพลงทั้งหมด</string>
+    <string name="stations_countries">ประเทศ</string>
+    <string name="stations_show_all_countries">แสดงประเทศทั้งหมด</string>
+    <string name="stations_countries_empty">ไม่พบประเทศ</string>
+    <string name="stations_countries_error">โหลดรายการประเทศไม่ได้</string>
+
+    <string name="stations_empty">ไม่พบสถานี</string>
+    <string name="stations_search_add_hint">หาไม่พบใช่ไหม เพิ่มได้จากเมนู</string>
+    <string name="stations_error">โหลดสถานีไม่ได้</string>
+    <string name="stations_languages_empty">ไม่พบภาษา</string>
+    <string name="stations_languages_error">โหลดภาษาไม่ได้</string>
+
+    <string name="stations_genre_pop">ป๊อป</string>
+    <string name="stations_genre_rock">ร็อก</string>
+    <string name="stations_genre_news">ข่าว</string>
+    <string name="stations_genre_talk">รายการพูดคุย</string>
+    <string name="stations_genre_dance">แดนซ์</string>
+    <string name="stations_genre_oldies">เพลงเก่า</string>
+    <string name="stations_genre_classical">คลาสสิก</string>
+    <string name="stations_genre_jazz">แจ๊ส</string>
+    <string name="stations_genre_electronic">อิเล็กทรอนิกส์</string>
+    <string name="stations_genre_country">คันทรี</string>
+</resources>

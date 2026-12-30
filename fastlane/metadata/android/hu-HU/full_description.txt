@@ -1,0 +1,17 @@
+A RadioHz internetes rádióállomásokat játszik le a radio-browser.info webhelyről, amely a világ rádióállomásainak ingyenes címtára.
+
+- Népszerű állomások az országában és világszerte, műfajok és keresés.
+- Kedvencek listában vagy logórácsban.
+- A meghallgatott adások és a hallott dalok előzményei.
+- Felvétel az állomás saját formátumában vagy más formátumba konvertálva.
+- Időzítő.
+- Ébresztők, amelyek rádióállomással ébresztik.
+- Átküldés Chromecast- vagy DLNA-eszközre.
+- Saját állomások hozzáadása, amelyek az eszközön tárolódnak.
+- Választható állomások az Icecast-címtárból.
+- Színtémák, világos és sötét.
+- Az alkalmazásadatok exportálása és importálása.
+
+Az előzmények, a felvétel, az ébresztők és az átküldés kikapcsolható. Nincs szükség fiókra.
+
+Android 10 vagy újabb. A felület alkalmazkodik a telefonokhoz, táblagépekhez és összehajtható eszközökhöz. Szabad szoftver az MIT License feltételei szerint.

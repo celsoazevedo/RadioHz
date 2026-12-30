@@ -42,7 +42,7 @@ import org.robolectric.annotation.Config
  * edge.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(qualifiers = "en-rGB-w411dp-h2400dp-xhdpi")
+@Config(qualifiers = "en-rGB-w411dp-h4000dp-xhdpi")
 class LanguageScreenTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 

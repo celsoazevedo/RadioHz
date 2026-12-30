@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarms_title">Báo thức</string>
+    <string name="alarms_set">Đặt báo thức</string>
+    <string name="alarms_add">Thêm báo thức</string>
+    <string name="alarms_edit">Chỉnh sửa báo thức</string>
+    <string name="alarms_empty">Chưa có báo thức nào</string>
+    <string name="alarms_empty_detail">Thức dậy cùng một đài phát thanh.</string>
+    <string name="alarms_unread">Không thể tải báo thức</string>
+    <string name="alarms_next_in">Báo thức tiếp theo sau %1$s</string>
+    <string name="alarms_next_at">Báo thức tiếp theo: %1$s</string>
+    <string name="alarms_all_off">Tất cả báo thức đang tắt</string>
+    <string name="alarms_ringing">Đang đổ chuông</string>
+    <string name="alarms_snoozed">Báo lại lúc %1$s</string>
+    <string name="alarms_switch">Báo thức lúc %1$s</string>
+    <string name="alarms_row_edit">Chỉnh sửa</string>
+
+    <string name="alarms_weekdays">Ngày trong tuần</string>
+    <string name="alarms_weekends">Cuối tuần</string>
+    <string name="alarms_every_day">Hằng ngày</string>
+    <string name="alarms_once">Một lần</string>
+    <string name="alarms_once_today">Hôm nay</string>
+    <string name="alarms_once_tomorrow">Ngày mai</string>
+
+    <string name="alarms_alarm">Báo thức</string>
+    <string name="alarms_station">Đài</string>
+    <string name="alarms_station_for">Đài cho %1$s</string>
+    <string name="alarms_choose">Chọn</string>
+    <string name="alarms_snooze">Báo lại</string>
+    <string name="alarms_snooze_limit">Giới hạn báo lại</string>
+    <string name="alarms_snooze_once">Một lần</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="other">%1$s lần</item>
+    </plurals>
+    <string name="alarms_snooze_no_limit">Không giới hạn</string>
+    <string name="alarms_rise">Âm lượng tăng dần trong</string>
+    <string name="alarms_rise_off">Tắt</string>
+    <string name="alarms_play_for">Phát trong</string>
+    <string name="alarms_play_until_stopped">Đến khi bạn dừng</string>
+    <string name="alarms_vibrate">Rung</string>
+    <string name="alarms_try">Thử ngay</string>
+    <string name="alarms_trying">Đổ chuông sau 1 phút. Bạn có thể tắt màn hình.</string>
+    <string name="alarms_rings_in">Đổ chuông sau %1$s</string>
+    <string name="alarms_rings_at">Đổ chuông %1$s</string>
+    <string name="alarms_save">Lưu</string>
+    <string name="alarms_deleted">Đã xóa báo thức</string>
+    <plurals name="alarms_deleted_selected">
+        <item quantity="other">Đã xóa %1$s báo thức</item>
+    </plurals>
+    <string name="alarms_turn_on">Bật</string>
+    <string name="alarms_turn_off">Tắt</string>
+    <string name="alarms_saved_in">Báo thức đổ chuông sau %1$s</string>
+    <string name="alarms_saved_at">Đã đặt báo thức vào %1$s</string>
+    <string name="alarms_results">Kết quả tìm kiếm</string>
+    <string name="alarms_search_hint">Tìm một đài.</string>
+
+    <string name="alarms_not_allowed">Báo thức không thể đổ chuông cho đến khi bạn cho phép.</string>
+    <string name="alarms_allow">Cho phép</string>
+    <string name="alarms_do_not_disturb">Chế độ \"Không làm phiền\" đang tắt tiếng báo thức.</string>
+    <string name="alarms_low_volume">Âm lượng báo thức rất nhỏ.</string>
+    <string name="alarms_change_volume">Thay đổi âm lượng</string>
+    <string name="alarms_no_notifications">Thông báo đang tắt, nên báo thức không thể hiển thị trên màn hình khóa.</string>
+    <string name="alarms_no_full_screen">Để hiển thị báo thức trên màn hình khóa, hãy cho phép thông báo toàn màn hình.</string>
+    <string name="alarms_open_settings">Mở cài đặt</string>
+    <string name="alarms_cannot_ring">Báo thức của bạn không thể đổ chuông</string>
+
+    <string name="alarms_allow_title">Cho phép báo thức</string>
+    <string name="alarms_allow_text">Nếu không cho phép, báo thức không thể đổ chuông.\n\nTrên màn hình tiếp theo, hãy bật \"Cho phép đặt chuông báo và lời nhắc\".</string>
+    <string name="alarms_notifications_title">Cho phép thông báo</string>
+    <string name="alarms_notifications_text">Thông báo giúp bạn báo lại hoặc dừng báo thức.</string>
+    <string name="alarms_full_screen_title">Hiển thị báo thức trên màn hình khóa</string>
+    <string name="alarms_full_screen_text">Báo lại hoặc dừng báo thức mà không cần mở khóa.\n\nTrên màn hình tiếp theo, hãy bật \"Cho phép ứng dụng này hiện thông báo toàn màn hình\".</string>
+    <string name="alarms_continue">Tiếp tục</string>
+
+    <string name="alarms_trial">Báo thức thử</string>
+    <string name="alarms_ringing_day">%1$s · %2$s</string>
+    <string name="alarms_slide">Trượt để dừng</string>
+    <string name="alarms_let_go">Thả ra để dừng</string>
+    <string name="alarms_tap_again">Nhấn lại để dừng</string>
+    <string name="alarms_keep_listening">Tiếp tục nghe</string>
+    <string name="alarms_could_not_play">Không thể phát %1$s</string>
+    <string name="alarms_device_sound">Đang phát âm báo thức thay thế</string>
+
+    <plurals name="alarms_deleted_with_station">
+        <item quantity="other">Báo thức lúc %1$s của đài này cũng sẽ bị xóa.</item>
+    </plurals>
+
+    <string name="help_alarms_title">Báo thức</string>
+    <string name="help_alarms">Thức dậy cùng một đài phát thanh. Để thêm báo thức, hãy chọn \"Báo thức\" trong trình đơn hoặc \"Đặt báo thức\" trong trình đơn của một đài.\n\nBáo thức dùng âm lượng báo thức và đổ chuông cả khi màn hình tắt. Báo thức sẽ dừng nội dung đang phát. Nếu đang ghi âm một đài khác, quá trình ghi âm sẽ kết thúc và tệp được giữ lại. Nếu đài không phát được, âm báo thức của thiết bị này sẽ đổ chuông thay thế.\n\nDùng \"Thử ngay\" để kiểm tra báo thức.</string>
+    <string name="help_alarms_missed_title">Nếu báo thức không đổ chuông</string>
+    <string name="help_alarms_missed">Báo thức không thể đổ chuông khi thiết bị đang tắt, hoặc sau khi \"Buộc dừng\" cho đến khi bạn mở lại RadioHz. Sau khi khởi động lại, báo thức dùng âm báo thức của thiết bị này cho đến khi bạn mở khóa.\n\nMột số thiết bị dừng ứng dụng để tiết kiệm pin. Nếu báo thức đổ chuông muộn hoặc không đổ chuông, hãy tìm RadioHz trong phần cài đặt của thiết bị:\n\nSamsung: trong \"Pin\", thêm ứng dụng vào \"Ứng dụng không bao giờ ngủ\".\n\nXiaomi: trong \"Ứng dụng\", bật \"Tự khởi động\" và đặt \"Trình tiết kiệm pin\" thành \"Không hạn chế\".\n\nHuawei: trong \"Pin\", \"Khởi chạy ứng dụng\", chọn quản lý thủ công và bật cả ba công tắc.\n\nOnePlus và Oppo: trong \"Pin\", cho phép tự khởi chạy và hoạt động trong nền.</string>
+</resources>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Právě hraje</string>
+    <string name="player_close">Zavřít přehrávač</string>
+
+    <string name="player_nothing_playing">Nic nehraje</string>
+    <string name="player_choose_station">Vyberte stanici a začněte poslouchat.</string>
+
+    <string name="player_more_options">Další možnosti pro Právě hraje</string>
+    <string name="player_view_on_radio_browser">Zobrazit na Radio Browser</string>
+    <string name="player_station_details">Podrobnosti o stanici</string>
+
+    <string name="player_chip_live">ŽIVĚ</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">Živě</string>
+    <string name="player_chip_recording_description">Nahrávka</string>
+
+    <string name="player_show_songs_played">Zobrazit skladby přehrané na stanici %1$s</string>
+    <string name="player_songs_played">Skladby přehrané na stanici %1$s</string>
+
+    <string name="player_connecting">Připojování</string>
+    <string name="player_reconnecting">Opětovné připojování</string>
+    <string name="player_waiting_for_network">Čekání na síť</string>
+    <string name="player_error">Tuto stanici nelze přehrát</string>
+
+    <string name="player_sleep_timer">Časovač vypnutí</string>
+    <string name="player_sleep_timer_left">Časovač vypnutí: zbývá %1$s</string>
+    <string name="player_sleep_timer_after">Za</string>
+    <string name="player_sleep_timer_at_a_time">V určitý čas</string>
+    <string name="player_sleep_timer_custom">Vlastní délka</string>
+    <string name="player_sleep_timer_custom_length">Vlastní: %1$s</string>
+    <string name="player_sleep_timer_stops">Zastaví se v %1$s, za %2$s</string>
+    <string name="player_sleep_timer_stops_at">Zastaví se v %1$s</string>
+    <string name="player_sleep_timer_held">Při pozastavení se neodpočítává</string>
+    <string name="player_sleep_timer_time_left">Zbývá %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">Přidat %1$s minutu</item>
+        <item quantity="few">Přidat %1$s minuty</item>
+        <item quantity="many">Přidat %1$s minuty</item>
+        <item quantity="other">Přidat %1$s minut</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Spustit</string>
+    <string name="player_sleep_timer_turn_off">Vypnout</string>
+    <string name="player_sleep_timer_change">Změnit</string>
+    <string name="player_sleep_timer_done">Hotovo</string>
+    <string name="player_sleep_timer_minutes">Minuty</string>
+    <string name="player_sleep_timer_minutes_range">Od %1$s do %2$s minut</string>
+    <string name="player_sleep_timer_set">Nastavit</string>
+
+    <string name="player_record">Nahrát</string>
+    <string name="player_start_recording_title">Spustit nahrávání?</string>
+    <string name="player_start_recording_text">Stanice %1$s se bude nahrávat, dokud nahrávání nezastavíte.</string>
+    <string name="player_start_recording_text_limit">Stanice %1$s se bude nahrávat, dokud nahrávání nezastavíte nebo dokud nedosáhne vašeho limitu nahrávání %2$s.</string>
+    <string name="player_cannot_record">Formát této stanice nelze nahrávat</string>
+    <string name="player_recording_time_size">Nahrávání · %1$s · %2$s</string>
+
+    <string name="station_details_station">Stanice</string>
+    <string name="station_details_stream">Stream</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Název</string>
+    <string name="station_details_logo">Adresa loga</string>
+    <string name="station_details_website">Web</string>
+    <string name="station_details_tags">Štítky</string>
+    <string name="station_details_country">Země</string>
+    <string name="station_details_region">Oblast</string>
+    <string name="station_details_languages">Jazyky</string>
+    <string name="station_details_stream_address">Adresa streamu</string>
+    <string name="station_details_resolved_address">Výsledná adresa</string>
+    <string name="station_details_format">Formát</string>
+    <string name="station_details_bitrate">Datový tok</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">ID stanice</string>
+    <string name="station_details_votes">Hlasy</string>
+    <string name="station_details_clicks">Počet přehrání</string>
+    <string name="station_details_last_check">Poslední kontrola</string>
+    <string name="station_details_last_check_passed">Poslední kontrola úspěšná</string>
+    <string name="station_details_last_passed_check">Poslední úspěšná kontrola</string>
+    <string name="station_details_last_change">Poslední změna</string>
+    <string name="station_details_latitude">Zeměpisná šířka</string>
+    <string name="station_details_longitude">Zeměpisná délka</string>
+    <string name="station_details_yes">Ano</string>
+    <string name="station_details_no">Ne</string>
+    <string name="station_details_edited">%1$s · Upraveno</string>
+    <string name="station_details_copy">Kopírovat: %1$s</string>
+</resources>

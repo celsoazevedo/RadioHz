@@ -1,0 +1,17 @@
+RadioHz afspiller internetradiostationer fra radio-browser.info, et gratis katalog over stationer fra hele verden.
+
+- Populære stationer i dit land og i hele verden, genrer og søgning.
+- Favoritter som liste eller gitter af logoer.
+- Historik over, hvad du har lyttet til, og de sange, du har hørt.
+- Optagelse i stationens eget format eller konverteret til et andet format.
+- Sleeptimer.
+- Alarmer, der vækker dig med en station.
+- Cast til en Chromecast eller en DLNA-enhed.
+- Tilføj dine egne stationer, som gemmes på enheden.
+- Valgfrie stationer fra Icecast-kataloget.
+- Farvetemaer, lyse og mørke.
+- Eksport og import af appdata.
+
+Historik, optagelse, alarmer og casting kan slås fra. Der kræves ingen konto.
+
+Android 10 eller nyere. Brugerfladen tilpasser sig telefoner, tablets og foldbare enheder. Fri software under MIT License.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">پلے بیک</string>
+    <string name="playback_close">بند کریں</string>
+    <string name="playback_saved_recording">محفوظ کردہ ریکارڈنگ</string>
+    <string name="playback_live_radio">لائیو ریڈیو</string>
+    <string name="playback_alarm_channel">الارمز</string>
+    <string name="playback_alarm">الارم</string>
+    <string name="playback_alarm_at">الارم: %1$s</string>
+    <string name="playback_alarm_missed">چھوٹا ہوا الارم: %1$s</string>
+</resources>

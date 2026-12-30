@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="recordings_open_files_app">Files অ্যাপ খুলে %1$s-এ যান</string>
+    <string name="recordings_empty">এখনও কোনও রেকর্ডিং নেই</string>
+    <string name="recordings_empty_detail">কোনও স্টেশন রেকর্ড করতে সেটি চালান এবং প্লেয়ারে রেকর্ড বোতাম টিপুন।</string>
+    <string name="recordings_error">আপনার রেকর্ডিং পড়া যায়নি</string>
+
+    <string name="recordings_saved">সেভ করা</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">SD কার্ড উপলভ্য নেই</string>
+    <string name="recordings_usb_drive_not_available">USB ড্রাইভ উপলভ্য নেই</string>
+    <string name="recordings_storage_not_available">স্টোরেজ উপলভ্য নেই</string>
+    <string name="recordings_insert_sd_card">এই রেকর্ডিং চালাতে SD কার্ড ঢোকান।</string>
+    <string name="recordings_connect_usb_drive">এই রেকর্ডিং চালাতে USB ড্রাইভ কানেক্ট করুন।</string>
+    <string name="recordings_connect_storage">এই রেকর্ডিং যে স্টোরেজে আছে, চালাতে সেটি কানেক্ট করুন।</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">প্লেয়ার খুলুন</string>
+    <string name="recordings_close_player">প্লেয়ার বন্ধ করুন</string>
+    <string name="recordings_more_options">%2$s-এ করা %1$s-এর রেকর্ডিংয়ের আরও বিকল্প</string>
+    <string name="recordings_menu_share">শেয়ার করুন</string>
+    <string name="recordings_open_with">অন্য অ্যাপ দিয়ে খুলুন</string>
+    <string name="recordings_details">বিবরণ</string>
+    <string name="recordings_delete">মুছুন</string>
+    <string name="recordings_delete_title">এই রেকর্ডিং মুছবেন?</string>
+    <string name="recordings_delete_text">%2$s-এ করা %1$s-এর রেকর্ডিং এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">%1$sটি রেকর্ডিং মুছবেন?</item>
+        <item quantity="other">%1$sটি রেকর্ডিং মুছবেন?</item>
+    </plurals>
+    <!-- A selection is never empty, so "one" is only ever 1 here. -->
+    <plurals name="recordings_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">এটি এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।</item>
+        <item quantity="other">সেগুলি এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।</item>
+    </plurals>
+    <string name="recordings_delete_message">রেকর্ডিং মোছা হয়েছে</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$sটি রেকর্ডিং মোছা হয়েছে</item>
+        <item quantity="other">%1$sটি রেকর্ডিং মোছা হয়েছে</item>
+    </plurals>
+
+    <string name="recording_details_title">রেকর্ডিংয়ের বিবরণ</string>
+    <string name="recording_details_station">স্টেশন</string>
+    <string name="recording_details_recorded">রেকর্ড করা হয়েছে</string>
+    <string name="recording_details_length">দৈর্ঘ্য</string>
+    <string name="recording_details_size">আকার</string>
+    <string name="recording_details_status">অবস্থা</string>
+    <string name="recording_details_finished">সম্পূর্ণ</string>
+    <string name="recording_details_in_progress">চলছে</string>
+    <string name="recording_details_audio">অডিও</string>
+    <string name="recording_details_format">ফর্ম্যাট</string>
+    <string name="recording_details_converted_from">%1$s থেকে কনভার্ট করা</string>
+    <string name="recording_details_converted_from_other">অন্য ফর্ম্যাট থেকে কনভার্ট করা</string>
+    <string name="recording_details_bitrate">গড় বিটরেট</string>
+    <string name="recording_details_sample_rate">স্যাম্পল রেট</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">চ্যানেল</string>
+    <string name="recording_details_mono">মোনো</string>
+    <string name="recording_details_stereo">স্টিরিও</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$sটি চ্যানেল</item>
+        <item quantity="other">%1$sটি চ্যানেল</item>
+    </plurals>
+    <string name="recording_details_file">ফাইল</string>
+    <string name="recording_details_file_name">ফাইলের নাম</string>
+    <string name="recording_details_place">সেভ করা আছে</string>
+    <string name="recording_details_chosen_folder">আপনার বেছে নেওয়া ফোল্ডার</string>
+</resources>

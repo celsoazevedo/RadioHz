@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recordings_open_files_app">Отворете приложението \"Файлове\" и отидете в %1$s</string>
+    <string name="recordings_empty">Все още няма записи</string>
+    <string name="recordings_empty_detail">За да запишете станция, пуснете я и натиснете бутона \"Записване\" в плейъра.</string>
+    <string name="recordings_error">Записите ви не можаха да бъдат прочетени</string>
+
+    <string name="recordings_saved">Запазени</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">SD картата не е налична</string>
+    <string name="recordings_usb_drive_not_available">USB устройството не е налично</string>
+    <string name="recordings_storage_not_available">Хранилището не е налично</string>
+    <string name="recordings_insert_sd_card">Поставете SD картата, за да възпроизведете този запис.</string>
+    <string name="recordings_connect_usb_drive">Свържете USB устройството, за да възпроизведете този запис.</string>
+    <string name="recordings_connect_storage">Свържете хранилището, на което е този запис, за да го възпроизведете.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Отваряне на плейъра</string>
+    <string name="recordings_close_player">Затваряне на плейъра</string>
+    <string name="recordings_more_options">Още опции за записа на %1$s от %2$s</string>
+    <string name="recordings_menu_share">Споделяне</string>
+    <string name="recordings_open_with">Отваряне с друго приложение</string>
+    <string name="recordings_details">Подробности</string>
+    <string name="recordings_delete">Изтриване</string>
+    <string name="recordings_delete_title">Да се изтрие ли този запис?</string>
+    <string name="recordings_delete_text">Записът на %1$s от %2$s ще бъде изтрит от това устройство. Това действие не може да бъде отменено.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Да се изтрие ли %1$s запис?</item>
+        <item quantity="other">Да се изтрият ли %1$s записа?</item>
+    </plurals>
+    <plurals name="recordings_delete_selected_text">
+        <item quantity="one">Той ще бъде изтрит от това устройство. Това действие не може да бъде отменено.</item>
+        <item quantity="other">Те ще бъдат изтрити от това устройство. Това действие не може да бъде отменено.</item>
+    </plurals>
+    <string name="recordings_delete_message">Записът е изтрит</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s запис е изтрит</item>
+        <item quantity="other">%1$s записа са изтрити</item>
+    </plurals>
+
+    <string name="recording_details_title">Подробности за записа</string>
+    <string name="recording_details_station">Станция</string>
+    <string name="recording_details_recorded">Записан</string>
+    <string name="recording_details_length">Продължителност</string>
+    <string name="recording_details_size">Размер</string>
+    <string name="recording_details_status">Състояние</string>
+    <string name="recording_details_finished">Завършен</string>
+    <string name="recording_details_in_progress">В ход</string>
+    <string name="recording_details_audio">Аудио</string>
+    <string name="recording_details_format">Формат</string>
+    <string name="recording_details_converted_from">Преобразуван от %1$s</string>
+    <string name="recording_details_converted_from_other">Преобразуван от друг формат</string>
+    <string name="recording_details_bitrate">Среден битрейт</string>
+    <string name="recording_details_sample_rate">Честота на дискретизация</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Канали</string>
+    <string name="recording_details_mono">Моно</string>
+    <string name="recording_details_stereo">Стерео</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s канал</item>
+        <item quantity="other">%1$s канала</item>
+    </plurals>
+    <string name="recording_details_file">Файл</string>
+    <string name="recording_details_file_name">Име на файла</string>
+    <string name="recording_details_place">Запазен в</string>
+    <string name="recording_details_chosen_folder">Избрана от вас папка</string>
+</resources>

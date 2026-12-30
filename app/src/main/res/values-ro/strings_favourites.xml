@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Ordinea dvs.</string>
+    <string name="favourites_sort_name">Nume</string>
+    <string name="favourites_sort_recently_played">Redate recent</string>
+    <string name="favourites_sort_recently_added">Adăugate recent</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s post</item>
+        <item quantity="few">%1$s posturi</item>
+        <item quantity="other">%1$s de posturi</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Afișați ca grilă</string>
+    <string name="favourites_show_list">Afișați ca listă</string>
+
+    <string name="favourites_empty">Niciun post favorit încă</string>
+    <string name="favourites_empty_detail">Atingeți inima de la un post pentru a-l adăuga aici.</string>
+    <string name="favourites_find_stations">Găsiți posturi</string>
+    <string name="favourites_error">Favoritele nu au putut fi citite</string>
+
+    <string name="favourites_reorder">Reordonați</string>
+    <string name="favourites_done">Gata</string>
+    <string name="favourites_move_up">Mutați în sus</string>
+    <string name="favourites_move_down">Mutați în jos</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Locul %1$s din %2$s</item>
+        <item quantity="few">Locul %1$s din %2$s</item>
+        <item quantity="other">Locul %1$s din %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Se redă acum, locul %1$s din %2$s</item>
+        <item quantity="few">Se redă acum, locul %1$s din %2$s</item>
+        <item quantity="other">Se redă acum, locul %1$s din %2$s</item>
+    </plurals>
+</resources>

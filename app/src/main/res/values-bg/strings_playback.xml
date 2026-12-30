@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playback_notification_channel">Възпроизвеждане</string>
+    <string name="playback_close">Затваряне</string>
+    <string name="playback_saved_recording">Запазен запис</string>
+    <string name="playback_live_radio">Радио на живо</string>
+    <string name="playback_alarm_channel">Будилници</string>
+    <string name="playback_alarm">Будилник</string>
+    <string name="playback_alarm_at">Будилник: %1$s</string>
+    <string name="playback_alarm_missed">Пропуснат будилник: %1$s</string>
+</resources>

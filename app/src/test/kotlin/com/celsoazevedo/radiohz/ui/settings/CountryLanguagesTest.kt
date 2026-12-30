@@ -71,8 +71,8 @@ class CountryLanguagesTest {
     fun inGreekTheCountriesAreGreekAndSearchedInGreek() {
         show()
 
-        // The app has no Greek strings yet; the country Automatic gives is named in Greek.
-        choice("Automatic").assert(hasText("Ηνωμένο Βασίλειο"))
+        // The country Automatic gives is named in Greek.
+        choice(string(R.string.country_automatic)).assert(hasText("Ηνωμένο Βασίλειο"))
         // Without the accent, and in capitals.
         searchFinds("ελλαδα", "Ελλάδα")
         searchFinds("ΚΎΠΡΟΣ", "Κύπρος")

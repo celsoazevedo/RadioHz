@@ -1,0 +1,17 @@
+Pine-play ng RadioHz ang mga istasyon ng internet radio mula sa radio-browser.info, isang libreng directory ng mga istasyon mula sa buong mundo.
+
+- Mga sikat na istasyon sa iyong bansa at sa buong mundo, mga genre, at paghahanap.
+- Mga Paborito bilang listahan o grid ng mga logo.
+- History ng mga pinakinggan mo at ng mga kantang narinig.
+- Pag-record, sa sariling format ng istasyon o naka-convert sa ibang format.
+- Timer.
+- Mga alarm na gumigising sa iyo gamit ang istasyon.
+- Mag-cast sa Chromecast o sa DLNA device.
+- Magdagdag ng sarili mong mga istasyon, na itinatabi sa device.
+- Mga opsyonal na istasyon mula sa Icecast directory.
+- Mga tema ng kulay, maliwanag at madilim.
+- I-export at i-import ang data ng app.
+
+Puwedeng i-off ang history, pag-record, mga alarm at pag-cast. Hindi kailangan ng account.
+
+Android 10 o mas bago. Umaangkop ang UI sa mga telepono, tablet at foldable. Libreng software sa ilalim ng MIT License.

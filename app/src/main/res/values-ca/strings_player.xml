@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_now_playing">Ara sona</string>
+    <string name="player_close">Tanca el reproductor</string>
+
+    <string name="player_nothing_playing">No s\'està reproduint res</string>
+    <string name="player_choose_station">Triï una emissora per començar a escoltar.</string>
+
+    <string name="player_more_options">Més opcions d\'Ara sona</string>
+    <string name="player_view_on_radio_browser">Mostra a Radio Browser</string>
+    <string name="player_station_details">Detalls de l\'emissora</string>
+
+    <string name="player_chip_live">DIRECTE</string>
+    <string name="player_chip_recording">REC</string>
+    <string name="player_chip_live_description">En directe</string>
+    <string name="player_chip_recording_description">Gravació</string>
+
+    <string name="player_show_songs_played">Mostra les cançons reproduïdes a %1$s</string>
+    <string name="player_songs_played">Cançons reproduïdes a %1$s</string>
+
+    <string name="player_connecting">S\'està connectant</string>
+    <string name="player_reconnecting">S\'està tornant a connectar</string>
+    <string name="player_waiting_for_network">S\'està esperant la xarxa</string>
+    <string name="player_error">No s\'ha pogut reproduir aquesta emissora</string>
+
+    <string name="player_sleep_timer">Temporitzador d\'apagada</string>
+    <string name="player_sleep_timer_left">Temporitzador d\'apagada, temps restant: %1$s</string>
+    <string name="player_sleep_timer_after">Després de</string>
+    <string name="player_sleep_timer_at_a_time">A una hora</string>
+    <string name="player_sleep_timer_custom">Durada personalitzada</string>
+    <string name="player_sleep_timer_custom_length">Personalitzada: %1$s</string>
+    <string name="player_sleep_timer_stops">Hora d\'aturada: %1$s, d\'aquí a %2$s</string>
+    <string name="player_sleep_timer_stops_at">Hora d\'aturada: %1$s</string>
+    <string name="player_sleep_timer_held">Aturat mentre està en pausa</string>
+    <string name="player_sleep_timer_time_left">Temps restant: %1$s</string>
+    <string name="player_sleep_timer_add">+%1$s</string>
+    <plurals name="player_sleep_timer_add_minutes">
+        <item quantity="one">Afegeix %1$s minut</item>
+        <item quantity="many">Afegeix %1$s de minuts</item>
+        <item quantity="other">Afegeix %1$s minuts</item>
+    </plurals>
+    <string name="player_sleep_timer_start">Inicia</string>
+    <string name="player_sleep_timer_turn_off">Desactiva</string>
+    <string name="player_sleep_timer_change">Canvia</string>
+    <string name="player_sleep_timer_done">Fet</string>
+    <string name="player_sleep_timer_minutes">Minuts</string>
+    <string name="player_sleep_timer_minutes_range">De %1$s a %2$s minuts</string>
+    <string name="player_sleep_timer_set">Defineix</string>
+
+    <string name="player_record">Grava</string>
+    <string name="player_start_recording_title">Vol començar a gravar?</string>
+    <string name="player_start_recording_text">%1$s es gravarà fins que aturi la gravació.</string>
+    <string name="player_start_recording_text_limit">%1$s es gravarà fins que aturi la gravació o s\'assoleixi el límit de gravació de %2$s.</string>
+    <string name="player_cannot_record">El format d\'aquesta emissora no es pot gravar</string>
+    <string name="player_recording_time_size">S\'està gravant · %1$s · %2$s</string>
+
+    <string name="station_details_station">Emissora</string>
+    <string name="station_details_stream">Transmissió</string>
+    <string name="station_details_radio_browser">Radio Browser</string>
+    <string name="station_details_name">Nom</string>
+    <string name="station_details_logo">Adreça del logotip</string>
+    <string name="station_details_website">Lloc web</string>
+    <string name="station_details_tags">Etiquetes</string>
+    <string name="station_details_country">País</string>
+    <string name="station_details_region">Regió</string>
+    <string name="station_details_languages">Idiomes</string>
+    <string name="station_details_stream_address">Adreça de la transmissió</string>
+    <string name="station_details_resolved_address">Adreça resolta</string>
+    <string name="station_details_format">Format</string>
+    <string name="station_details_bitrate">Taxa de bits</string>
+    <string name="station_details_hls">HLS</string>
+    <string name="station_details_id">ID de l\'emissora</string>
+    <string name="station_details_votes">Vots</string>
+    <string name="station_details_clicks">Clics</string>
+    <string name="station_details_last_check">Última comprovació</string>
+    <string name="station_details_last_check_passed">Última comprovació superada</string>
+    <string name="station_details_last_passed_check">Última comprovació correcta</string>
+    <string name="station_details_last_change">Últim canvi</string>
+    <string name="station_details_latitude">Latitud</string>
+    <string name="station_details_longitude">Longitud</string>
+    <string name="station_details_yes">Sí</string>
+    <string name="station_details_no">No</string>
+    <string name="station_details_edited">%1$s · Editat</string>
+    <string name="station_details_copy">Copia %1$s</string>
+</resources>
