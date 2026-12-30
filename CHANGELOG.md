@@ -2,54 +2,35 @@
 
 The changes in each version of RadioHz, newest first. Each version has a heading with its version name, its version code and its release date, which reads "Unreleased" until the version is published. Under it, the changes are grouped as Added, Changed, Fixed and Removed, leaving out a group with nothing in it.
 
-## 0.6.0 (version code 8) - Unreleased
+## 0.6.0 (version code 8) - 2026-12-30
 
 ### Added
 
-- "Song artwork" in "Settings › Playback": some stations send artwork for the song that is playing. When you switch this on, "Now playing", the player at the bottom and the notification show it in place of the station's logo. It uses a little more data. The pictures come from the station's server or one it names, and are not stored. It is off by default. "Only on Wi-Fi", under it, is on by default: on mobile data, the station's logo shows.
+- "Song artwork" in "Settings › Playback": the player shows the artwork some stations send for the song that is playing, in place of the station's logo. It is off by default.
 - "Send play reports" in "Settings › Sources": switch it off, and Radio Browser is never told which stations you listen to.
-- On a keyboard, a clear ring shows what is selected, on every page and in every theme.
-- When the device you cast to cannot play a station, or loads it for 30 seconds without playing, the station goes through this device by itself. A message says so, and whether it may use mobile data.
-- "Retry" then has the device you cast to try the station by itself again.
-- "About" says which version of the app it is: "foss", with only free software in it, or "play", with Google's Cast library.
+- When the device you cast to cannot play a station, the station goes through this device by itself.
+- "About" says which version of the app it is, "foss" or "play".
+- On a keyboard, a clear ring shows what is selected.
 
 ### Changed
 
-- While casting goes through this device, the Cast icon has a small phone at its corner, on "Now playing", in the mini player and in the "Cast" sheet. "Play through this device" in "Cast options" has the same icon.
-- Radio Browser is no longer told of each station as you play it. The stations you listened to for at least 30 seconds are sent together, at most once a day and at least a day later, without the times.
-- A recording goes on when the station changes its audio format, whatever the format, and also after a reconnect: the first file is saved, and the recording goes on, converted, in a second one. Before, only AAC stations did so, and other recordings stopped.
-- A station that changes its audio format has its recordings converted from the start for 90 days after the last change. Then the app tries a copy again. Before, they were converted for ever.
-- "Delete history" also deletes what the app remembers of stations that change their audio format, when "Listening history" or "Recordings" is ticked.
-- Recordings, backups and the debug log are named alike, with the time to the second, such as "20261206-211405_KEXP_90.3_FM.aac", "RadioHz_Backup_20261206-211405.json" and "RadioHz_Log_20261206-211405.txt". Recordings made before keep their names.
-- On tablets, open foldables and phones held sideways, the navigation rail, the pages and the player line up, with the same space between them, and lists run on to the bottom edge of the screen.
-- "Genres" and "Countries" are in two columns on tablets, open foldables and phones held sideways.
-- On a small tablet held upright, stations are in one column, so that their names have room.
-- The player on tablets shows a larger station logo.
-- A session's songs in "History" are shown as cards, as in "Tracks".
-- On a foldable half open on a table, the card of a ringing alarm stays above the fold.
-- Logos are kept at up to 1,280 pixels a side, up from 1,024, so they look sharper on large screens. A logo already stored stays as it is until it is downloaded again.
-- The debug log's lines about what a Chromecast plays give how far into the stream it is.
+- Radio Browser is no longer told of each station as you play it. The stations you listened to are sent together, at most once a day.
+- A recording goes on when the station changes its audio format, whatever the format. Before, only AAC stations did so.
+- Recordings, backups and the debug log are named alike, with the time to the second.
+- On tablets, open foldables and phones held sideways, the pages and the player line up, "Genres" and "Countries" are in two columns, and the player shows a larger logo.
+- While casting goes through this device, the Cast icon has a small phone at its corner.
+- Logos are kept larger, so they look sharper on large screens.
 
 ### Fixed
 
-- The song shows, and is saved in "Tracks", as the artist and the title on many stations whose streams send it in a form of their own. Before, iHeart's stations showed only the artist, or a line of codes; Bauer Media's, such as Planet Rock and KISS, showed the two the wrong way round; Virgin Radio Italy, R101, Radio Monte Carlo and RDS showed codes around the song; and RTL 102.5 showed "No song info".
-- Advert markers, codes and placeholders sent in the song's place, such as "AD 5", "-" or "Unknown", no longer show as the song and are not saved in "Tracks".
-- A song's title is no longer lost when the station's web address follows it, and codes for characters, a file's ending or "Now playing:" no longer show in it.
-- A station whose MP3, Ogg Vorbis or Ogg FLAC stream changes its audio format goes on playing correctly. Before, the sound after the change could be wrong, or missing from a recording.
-- Recordings converted from 24-bit FLAC stations work on newer Android versions. Before, the recording stopped at once with nothing saved. Casting these stations with conversion works too.
-- On Android 10, a station that sends Ogg FLAC songs one after another goes on playing, and its converted recordings are whole. Before, the sound could stop after the first song.
-- On a device held sideways, choosing a session with no songs in "History", or deleting its songs while they show, no longer closes the app.
+- The song shows as the artist and the title on many more stations, iHeart's and Bauer Media's among them. Advert markers and codes no longer show in its place.
+- A station that changes its audio format goes on playing correctly.
+- Recordings converted from 24-bit FLAC stations work on newer Android versions, and so does casting them with conversion.
+- On Android 10, a station that sends Ogg FLAC songs one after another goes on playing.
+- On a device held sideways, choosing a session with no songs in "History" no longer closes the app.
 - Playing a station from a search closes the keyboard, which covered the mini player.
-- Text that comes very fast, as from a keyboard that enters whole words, no longer comes out scrambled when adding or editing a station.
-- On Android 12 and later, the app no longer opens with a light flash when it is set to "Dark" on a device in light mode, or a dark one the other way round.
-- On Android 10 and 11, the icons of the status and navigation bars stay readable when the device's dark theme changes while the app is open.
-- The page of a ringing alarm no longer flashes white as it wakes the screen in light mode.
-- At night, the stars behind a ringing alarm keep clear of its title and day.
-- On an open foldable held sideways, a sliver of sun no longer shows behind the card of a ringing alarm.
-- With a keyboard, the selected row is no longer hidden behind the navigation bar on tablets, and "Help" scrolls.
-- The titles of songs in "History › Tracks", and in a listening session, line up whatever the width of their times.
-- The titles of rows with a switch or a checkbox, and of the choices of an alarm, have the same size and weight as those of other rows.
-- The privacy policy says that history and recordings are deleted by age whether "History" and "Recording" are on or off.
+- The app no longer opens with a light flash when it is set to "Dark", or a dark one when set to "Light".
+- Smaller fixes to the page of a ringing alarm, to keyboard use on tablets and to how rows line up.
 
 ## 0.5.1 (version code 7) - 2026-12-29
 
