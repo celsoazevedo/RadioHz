@@ -87,6 +87,13 @@ internal const val LONGEST_WAIT_MS = 30_000L
  */
 internal const val GIVE_UP_AFTER_MS = 120_000L
 
+/**
+ * How long a station given up waits for its data from radio-browser before the error. The request
+ * may take over a minute, with its place among the others and a second server name to try
+ * (docs/data.md, servers); one that comes later still updates the station for the next Play.
+ */
+internal const val FRESH_DATA_WITHIN_MS = 10_000L
+
 /** The least time between two new connections for a change of the default network. */
 internal const val NETWORK_SWITCH_EVERY_MS = 3_000L
 
@@ -207,7 +214,8 @@ internal fun StreamFormat.withMeasuredBitrate(listed: Int, measured: Int): Strea
  * ([network]). When a connection fails or ends otherwise, the player waits for the network if there
  * is none, and otherwise tries again after waits that double from 1 second to 30 seconds, moving
  * between the station's addresses until one gives sound. After Keep trying for without sound
- * ([keepTrying]) it stops with an error and refreshes the station's data once.
+ * ([keepTrying]) it asks radio-browser for the station's data, tries once more if that gives it
+ * something new to try, and otherwise stops with an error.
  *
  * @param stationEdits reads the station to play as its source has it, with the user's edit: the
  *   station shows as edited, while its song information is read with its source's name and website,
@@ -293,6 +301,12 @@ internal class ExoRadioPlayer(
 
         /** Waiting for the phone to have a network. */
         Offline,
+
+        /**
+         * Gave up, and waiting for the station's fresh data, which may give it something new to try
+         * ([fail]): it shows as connecting or reconnecting still.
+         */
+        Refreshing,
 
         /** Gave up after Keep trying for without sound: the error state. */
         Failed,
@@ -468,8 +482,8 @@ internal class ExoRadioPlayer(
     private var song: SongState = SongState.NotKnownYet
 
     /**
-     * How many stops of a connection Media3 has not yet done: until then, metadata that comes is
-     * the stopped connection's ([stopConnection]).
+     * How many stops of a connection Media3 has not yet done: until then, metadata and failures
+     * that come are the stopped connection's ([stopConnection]).
      */
     private var stopsUnderWay = 0
 
@@ -503,6 +517,19 @@ internal class ExoRadioPlayer(
 
     /** Trying again after a connection failed or ended, since the last sound. */
     private var retrying = false
+
+    /**
+     * Whether the station was tried again with fresh data since the user started it or it last
+     * sounded: it is tried so once, even where radio-browser's servers answer differently. With
+     * Until you stop it, whether the data was asked for: the tries go on, so it would be again.
+     */
+    private var triedFresh = false
+
+    /**
+     * Until when the phone is kept awake for fresh data asked for, on [clock]'s elapsed real time;
+     * null once it has come.
+     */
+    private var refreshUntilMs: Long? = null
 
     /** When the trying without sound began, on [clock]'s elapsed real time, while it counts. */
     private var tryingSinceMs: Long? = null
@@ -545,6 +572,7 @@ internal class ExoRadioPlayer(
 
     private val retry = Timer(::connect)
     private val giveUp = Timer(::triedTooLong)
+    private val refreshLate = Timer(::showError)
     private val networkSwitch = Timer(::followNetwork)
     private val relayRetry = Timer(::startRelay)
     private val relayRefused = Timer(::relayNotPlayed)
@@ -567,8 +595,9 @@ internal class ExoRadioPlayer(
                 val ended =
                     events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED) &&
                         player.playbackState == Player.STATE_ENDED
-                // A live stream that ends has dropped.
-                if (loaded is Live && (failed || ended)) {
+                // A live stream that ends has dropped. The failure of a connection already stopped
+                // can come after the stop, when the next try may have begun, and is not the next's.
+                if (loaded is Live && stopsUnderWay == 0 && (failed || ended)) {
                     val error = player.playerError
                     DebugLog.add(
                         if (error == null) "player: the stream ended"
@@ -714,7 +743,8 @@ internal class ExoRadioPlayer(
      * processor sleeps. It is set from the first failed connection, or with a Cast device from the
      * start, until sound, the error, a pause, the loss of the network or the end of what is loaded,
      * and is never later than the moment Keep trying for runs out, or with Until you stop it,
-     * [GIVE_UP_AFTER_MS] after the trying began. The playback graph holds a wake lock by it.
+     * [GIVE_UP_AFTER_MS] after the trying began, or while fresh data is on its way,
+     * [FRESH_DATA_WITHIN_MS] after it was asked for. The playback graph holds a wake lock by it.
      */
     val awakeUntilMs: StateFlow<Long?> = mutableAwakeUntil.asStateFlow()
 
@@ -808,6 +838,17 @@ internal class ExoRadioPlayer(
 
     /** Whether the live station plays or tries to. */
     private fun active() = phase != Phase.Stopped && phase != Phase.Failed
+
+    /**
+     * Whether the player gave the live station up. What then changes where it can play, as a device
+     * chosen, starts it again at once.
+     */
+    private fun gaveUp() = phase == Phase.Refreshing || phase == Phase.Failed
+
+    /** Starts the station given up again, unless another choice is being read, which then plays. */
+    private fun playGivenUp() {
+        if (reading()) play() else (loaded as? Live)?.let { startStation(it.station.id) }
+    }
 
     /** Whether the saved recording loaded plays, or is held to: not paused, nor at its end. */
     private fun savedPlays() =
@@ -943,6 +984,8 @@ internal class ExoRadioPlayer(
         exo.setHandleAudioBecomingNoisy(!ringing)
         this.ringing = ringing
         if (ringing) leaveDevice(playOn = true)
+        // An alarm waits for no fresh data: the station was given up before it, and is asked anew.
+        if (ringing && phase == Phase.Refreshing) showError()
         exo.volume = 1f
     }
 
@@ -1039,21 +1082,30 @@ internal class ExoRadioPlayer(
             // Play reads the station loaded again: its recording goes on.
             if ((loaded as? Live)?.station?.id == stationId) loaded = Live(station)
             else replaceWith(Live(station))
-            addresses = streamCandidates(station.original)
-            address = 0
-            waitMs = FIRST_WAIT_MS
             startedByUser = true
             hadSound = false
-            if (!playWhenRead) return@read publish()
-            if (phase == Phase.Failed && deviceCouldNot) {
-                // The device tries it itself again: it may reach the station by now, and the phone
-                // is no way out where the device cannot reach that.
-                deviceCouldNot = false
-                applyOutput()
-            }
-            startService()
-            if (addresses.isEmpty()) fail() else connect()
+            triedFresh = false
+            if (playWhenRead) startService()
+            begin(station, play = playWhenRead)
         }
+    }
+
+    /**
+     * Has the live station loaded start from its first address, as [station], its row just read,
+     * has them, unless it is not to [play].
+     */
+    private fun begin(station: EditedStation, play: Boolean = true) {
+        addresses = streamCandidates(station.original)
+        address = 0
+        waitMs = FIRST_WAIT_MS
+        if (!play) return publish()
+        if (gaveUp() && deviceCouldNot) {
+            // The device tries it itself again: it may reach the station by now, and the phone is
+            // no way out where the device cannot reach that.
+            deviceCouldNot = false
+            applyOutput()
+        }
+        connect()
     }
 
     /**
@@ -1133,10 +1185,7 @@ internal class ExoRadioPlayer(
             recorder.newStream()
             noSongInfo.cancel()
             // The time without sound is the item's own: the next one starts it afresh.
-            giveUp.cancel()
-            tryingSinceMs = null
-            triedLong = false
-            connections.underneath = true
+            endTrying()
             loaded = next
             applyOutput()
             phase = Phase.Stopped
@@ -1150,6 +1199,8 @@ internal class ExoRadioPlayer(
     /** One try at playing the live station loaded, at its current address. */
     private fun connect() {
         val live = loaded as? Live ?: return
+        cancelTries()
+        if (addresses.isEmpty()) return fail()
         if (!online.value) {
             waitForNetwork()
             return publish()
@@ -1169,7 +1220,6 @@ internal class ExoRadioPlayer(
         }
         publish()
         val url = addresses[address]
-        connectJob?.cancel()
         connectJob = scope.launch {
             val stream =
                 try {
@@ -1242,7 +1292,9 @@ internal class ExoRadioPlayer(
      * Keep trying for has run out without sound: the error. With Until you stop it, the player
      * keeps trying, but no longer keeps the phone awake for it: Media3 stops, a connection that
      * drops no longer opens again underneath, and the tries come on the player's own timers, with
-     * waits that double up to 30 seconds, and at once when the network changes.
+     * waits that double up to 30 seconds, and at once when the network changes. Meanwhile
+     * radio-browser is asked for the station's data, as for one given up, and the tries move to
+     * what is new in it ([playFreshData]).
      */
     private fun triedTooLong() {
         if (keepTryingMs != null) return fail()
@@ -1254,6 +1306,13 @@ internal class ExoRadioPlayer(
             retrying = true
             retry.start(waitMs)
             waitMs = waitAfterMs(waitMs)
+        }
+        askForFreshData()?.let { asked ->
+            triedFresh = true
+            scope.launch {
+                asked.join()
+                if (!playFreshData()) publish()
+            }
         }
         publish()
     }
@@ -1327,27 +1386,86 @@ internal class ExoRadioPlayer(
         }
     }
 
-    /** Keep trying for without sound: stops with an error and refreshes the station's data once. */
+    /**
+     * Gives the station up, after Keep trying for without sound or with nothing to try: everything
+     * stops, and radio-browser is asked for the station's data. The error waits for that, for
+     * [FRESH_DATA_WITHIN_MS] at most, as it may give the player something new to try
+     * ([playFreshData]). It comes at once where nothing can come of it, offline or for a station
+     * that is not radio-browser's; where that was tried already; and while an alarm rings, whose
+     * phone sound goes by the error, and which plays the station again itself.
+     */
     private fun fail() {
-        val live = loaded as? Live ?: return
-        stopConnection()
+        if (loaded !is Live) return
+        phase = Phase.Refreshing
+        if (output == Output.Phone) stopConnection() else takeBack()
+        val asked = askForFreshData()
+        if (asked == null || ringing) return showError()
+        recorder.stop()
+        refreshLate.start(FRESH_DATA_WITHIN_MS)
+        connectJob = scope.launch {
+            asked.join()
+            if (!playFreshData()) showError()
+        }
+        publish()
+    }
+
+    /**
+     * Asks radio-browser for the live station's data, which updates its row, whatever becomes of
+     * the player meanwhile. Null where nothing can come of it: offline, for a station that is not
+     * radio-browser's, and where fresh data was tried already.
+     */
+    private fun askForFreshData(): Job? {
+        val station = (loaded as? Live)?.edited?.original ?: return null
+        refreshUntilMs = null
+        if (triedFresh || !online.value || station.source != StationSource.RadioBrowser) return null
+        refreshUntilMs = clock.elapsedRealtime() + FRESH_DATA_WITHIN_MS
+        return scope.launch {
+            try {
+                stations.refreshStation(station.id)
+            } catch (_: IOException) {
+                // The station stays as stored.
+            }
+        }
+    }
+
+    /**
+     * Starts the station once more, as Play does after the error, if its row, just refreshed, holds
+     * an address not tried or says anew whether it is HLS; otherwise gives false. It is no start by
+     * the user: it goes on as a reconnect does, with the phone kept awake. Nor does it start one
+     * that sounds, waits for the network or was paused since the data was asked for.
+     */
+    private suspend fun playFreshData(): Boolean {
+        refreshUntilMs = null
+        val id = (loaded as? Live)?.station?.id ?: return false
+        val fresh =
+            try {
+                stationEdits.station(id).first()
+            } catch (e: SQLException) {
+                if (!isStorageFailure(e)) throw e
+                null
+            }
+        val live = loaded as? Live
+        if (fresh == null || live?.station?.id != id) return false
+        if (phase != Phase.Refreshing && !triedLong) return false
+        val sameKind = fresh.original.hls == live.edited.original.hls
+        if (streamCandidates(fresh.original).all { it in addresses && sameKind }) return false
+        DebugLog.add("player: trying again with the station's fresh data")
+        if (phase == Phase.Connecting) stopConnection()
+        endTrying()
+        triedFresh = true
+        retrying = true
+        loaded = Live(fresh)
+        begin(fresh)
+        return true
+    }
+
+    /** The error, the station given up having nothing left to try. */
+    private fun showError() {
+        cancelTries()
         phase = Phase.Failed
         // The last tries brought no metadata: the song is not known any more, and its picture goes.
         if (artworkFromBefore) artworkAddress = null
-        if (output != Output.Phone) {
-            stopRelay()
-            onCastSound()
-            cast.stopMedia()
-            given = false
-        }
         recorder.stop()
-        scope.launch {
-            try {
-                stations.refreshStation(live.station.id)
-            } catch (_: IOException) {
-                // The refresh only helps the next try; the error shows either way.
-            }
-        }
         publish()
     }
 
@@ -1370,8 +1488,8 @@ internal class ExoRadioPlayer(
             longNetworkWait.cancel()
             waitMs = FIRST_WAIT_MS
             connect()
-        } else if (!isOnline && phase == Phase.Waiting) {
-            retry.cancel()
+        } else if (!isOnline && (phase == Phase.Waiting || phase == Phase.Refreshing)) {
+            cancelTries()
             waitForNetwork()
             publish()
         } else if (!isOnline) {
@@ -1420,10 +1538,16 @@ internal class ExoRadioPlayer(
         exo.prepare()
     }
 
-    /** Stops loading and any try in progress. */
-    private fun stopConnection() {
+    /** Ends finding the address, a wait between tries and the wait for fresh data. */
+    private fun cancelTries() {
         connectJob?.cancel()
         retry.cancel()
+        refreshLate.cancel()
+    }
+
+    /** Stops loading and any try in progress. */
+    private fun stopConnection() {
+        cancelTries()
         longNetworkWait.cancel()
         retrying = false
         held = false
@@ -1512,7 +1636,7 @@ internal class ExoRadioPlayer(
                     applyOutput()
                     sendSavedFrom(exo.currentPosition)
                 }
-            live && phase == Phase.Failed -> play()
+            live && gaveUp() -> playGivenUp()
             output == Output.Relay ->
                 // The station goes on underneath, and the device joins it.
                 if (active()) {
@@ -1564,7 +1688,7 @@ internal class ExoRadioPlayer(
         if (!on && recorder.state.value == RecordingState.InProgress) forRecording = true
         if (output != before) castAnotherWay()
         // It ended in the error the same way: the user asks for it again.
-        else if (couldNot && phase == Phase.Failed) play()
+        else if (couldNot && gaveUp()) playGivenUp()
     }
 
     /**
@@ -1573,11 +1697,11 @@ internal class ExoRadioPlayer(
      */
     private fun castAnotherWay() {
         val wasActive = active()
-        val failed = phase == Phase.Failed
+        val gaveUp = gaveUp()
         phase = Phase.Stopped
         takeBack()
         applyOutput()
-        if (wasActive) castAgain() else if (failed) play()
+        if (gaveUp) play() else if (wasActive) castAgain()
         publish()
     }
 
@@ -1632,7 +1756,7 @@ internal class ExoRadioPlayer(
         relaySound = sound
         refusedBy.clear()
         doubted = emptySet()
-        if (output != Output.Relay || !active() && !savedPlays()) return
+        if (output != Output.Relay || gaveUp() || !active() && !savedPlays()) return
         sendAnew()
         onCastSound()
         publish()
@@ -2047,6 +2171,7 @@ internal class ExoRadioPlayer(
         val live = loaded as? Live
         if (isPlaying && live != null) {
             hadSound = true
+            triedFresh = false
             soundOnThisConnection = true
             waitMs = FIRST_WAIT_MS
             listening.soundStarted(live.station.id, startedByUser)
@@ -2191,7 +2316,11 @@ internal class ExoRadioPlayer(
                 is Live -> liveStatus()
                 is Saved -> savedStatus()
             }
-        val trying = status == PlayerStatus.Connecting || status == PlayerStatus.Reconnecting
+        // The wait for fresh data has a time of its own, and Keep trying for starts again after it.
+        val refreshing = phase == Phase.Refreshing
+        val trying =
+            !refreshing &&
+                (status == PlayerStatus.Connecting || status == PlayerStatus.Reconnecting)
         if (item is Live && trying) {
             if (!giveUp.pending && !triedLong) {
                 val nowMs = clock.elapsedRealtime()
@@ -2201,17 +2330,16 @@ internal class ExoRadioPlayer(
                 giveUp.start((giveUpAtMs - nowMs).coerceAtLeast(0))
             }
         } else {
-            giveUp.cancel()
-            tryingSinceMs = null
-            retrying = false
-            if (triedLong) {
-                triedLong = false
-                connections.underneath = true
-            }
+            endTrying()
         }
         // On the phone, Media3 keeps it awake for the first try.
         val keepAwake = retrying || item is Live && trying && output != Output.Phone
-        mutableAwakeUntil.value = if (keepAwake && !triedLong) giveUpAtMs else null
+        mutableAwakeUntil.value =
+            when {
+                refreshing || triedLong -> refreshUntilMs
+                keepAwake -> giveUpAtMs
+                else -> null
+            }
         countSleep(
             item != null &&
                 (sleepThroughPauses ||
@@ -2251,6 +2379,15 @@ internal class ExoRadioPlayer(
         showProgress()
     }
 
+    /** The trying without sound is over, and the next has all of Keep trying for again. */
+    private fun endTrying() {
+        giveUp.cancel()
+        tryingSinceMs = null
+        retrying = false
+        triedLong = false
+        connections.underneath = true
+    }
+
     /**
      * Updates [progress], and runs its ticks while something collects it: the position four times a
      * second while a saved recording plays, and the sleep timer's time left once a second while it
@@ -2275,7 +2412,8 @@ internal class ExoRadioPlayer(
             Phase.Stopped -> PlayerStatus.Paused
             Phase.Failed -> PlayerStatus.Error
             Phase.Offline -> PlayerStatus.WaitingForNetwork
-            Phase.Waiting -> trying()
+            Phase.Waiting,
+            Phase.Refreshing -> trying()
             Phase.Connecting ->
                 when {
                     output != Output.Phone -> if (soundReported) PlayerStatus.Playing else trying()

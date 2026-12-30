@@ -1201,6 +1201,47 @@ class AlarmsTest(post: Boolean) {
         assertEquals(true, alarms.ringing.value!!.phoneSound)
     }
 
+    /** The error waits for no fresh data while an alarm rings; what comes is used all the same. */
+    @Test
+    fun anAlarmNeverWaitsForTheStationsFreshData() {
+        rig.stations.put(station.copy(urlResolved = "", url = ""))
+        rig.holdTheAnswer()
+        save(alarm().copy(playMinutes = null))
+        ringAtSeven()
+
+        rig.passTime(0)
+
+        assertEquals(PlayerStatus.Error, rig.player.state.value.status)
+        assertEquals(true, alarms.ringing.value!!.phoneSound)
+
+        rig.stations.fresh[station.id] = soundingStation()
+        rig.stations.put(station.copy(urlResolved = "", url = ""))
+        rig.answer()
+        ringsFor(FIRST_RETRY_MS)
+        rig.runUntil { alarms.ringing.value!!.phoneSound == false }
+    }
+
+    /** One that begins as the player waits for fresh data asks for the station anew, at once. */
+    @Test
+    fun anAlarmEndsTheWaitForTheStationsFreshData() {
+        rig.stations.put(station.copy(urlResolved = "", url = ""))
+        rig.holdTheAnswer()
+        rig.player.playStation(station.id)
+        rig.runUntil { rig.stations.refreshedStations.isNotEmpty() }
+        rig.passTime(0)
+        assertEquals(PlayerStatus.Connecting, rig.player.state.value.status)
+        val before = asked()
+        save(alarm().copy(playMinutes = null))
+
+        ringAtSeven()
+        rig.passTime(0)
+
+        assertEquals(before + 1, asked())
+        assertEquals(PlayerStatus.Error, rig.player.state.value.status)
+        ringsFor(NO_SOUND_FALLBACK_MS)
+        assertEquals(true, alarms.ringing.value!!.phoneSound)
+    }
+
     /** The player's read of the row fails, though the alarm's did not. */
     @Test
     fun aStationWhoseRowThePlayerCannotReadHasThePhonesSoundAtOnce() {

@@ -288,7 +288,7 @@ Screens, view models and the player are tested against shared fakes, never again
 
 | Fake | Stands in for | A test can |
 |---|---|---|
-| `data.FakeStationRepository` | `StationRepository` | `put` stations; `setList` any list key to any `ListState` (a list never set is Loading); give one of radio-browser's stations its record in `details`, held back or failed by `detailsArrive`; read `opened`, `retried`, `reportedPlays`, `refreshedStations`, `askedDetails` |
+| `data.FakeStationRepository` | `StationRepository` | `put` stations; `setList` any list key to any `ListState` (a list never set is Loading); give one of radio-browser's stations its record in `details`, held back or failed by `detailsArrive`, and what a refresh of it brings in `fresh`, held back by `freshArrives`; read `opened`, `retried`, `reportedPlays`, `refreshedStations`, `askedDetails` |
 | `data.FakeReferenceRepository` | `ReferenceRepository` | set `languages` to any `ListState`; count `retries` |
 | `data.FakeFavouriteRepository` | `FavouriteRepository` | `put` favourites; set `now` for `add` |
 | `data.FakeHistoryRepository` | `HistoryRepository` | `put` sessions with their songs, or drive the player's writes with chosen times |

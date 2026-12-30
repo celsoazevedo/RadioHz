@@ -85,6 +85,15 @@ class FakeStationRepository : StationRepository {
      */
     var detailsArrive: CompletableDeferred<Unit> = CompletableDeferred(Unit)
 
+    /**
+     * What radio-browser has now for each station's ID, which [refreshStation] stores while the
+     * station is stored as radio-browser's: nothing new unless set.
+     */
+    val fresh: MutableMap<String, Station> = ConcurrentHashMap()
+
+    /** Until it completes, [refreshStation] waits, as [detailsArrive] has the details wait. */
+    var freshArrives: CompletableDeferred<Unit> = CompletableDeferred(Unit)
+
     /** Stores [stations], as a list or a refresh would; a stored station is replaced. */
     fun put(vararg stations: Station) {
         rows.update { stored -> stored + stations.associateBy { it.id } }
@@ -168,6 +177,10 @@ class FakeStationRepository : StationRepository {
 
     override suspend fun refreshStation(stationId: String) {
         refreshes += stationId
+        freshArrives.await()
+        // As the real one, nothing for a station not stored as radio-browser's.
+        if (rows.value[stationId]?.source != StationSource.RadioBrowser) return
+        fresh[stationId]?.let { put(it) }
     }
 
     override suspend fun radioBrowserDetails(stationId: String): RadioBrowserDetails? {

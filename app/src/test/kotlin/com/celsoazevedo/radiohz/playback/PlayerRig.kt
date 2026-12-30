@@ -358,6 +358,21 @@ internal class PlayerRig<R : Recorder>(
             .copy(id = id, name = name, urlResolved = server.url(path), url = "", hls = hls)
             .also { stations.put(it) }
 
+    /** Has radio-browser hold [path] on the [server] as [station]'s address by now. */
+    fun move(station: Station, path: String): Station =
+        station.copy(urlResolved = server.url(path)).also { stations.fresh[it.id] = it }
+
+    /** Has radio-browser's answer to each refresh of a station wait for [answer]. */
+    fun holdTheAnswer() {
+        stations.freshArrives = CompletableDeferred()
+    }
+
+    /** Gives the answers held. */
+    fun answer() {
+        stations.freshArrives.complete(Unit)
+        passTime(0)
+    }
+
     /** The time on [timers]. */
     fun now(): Instant = Instant.ofEpochMilli(timers.currentTimeMillis())
 

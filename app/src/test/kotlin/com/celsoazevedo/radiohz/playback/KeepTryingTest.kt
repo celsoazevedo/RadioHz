@@ -107,7 +107,7 @@ class KeepTryingTest {
         }
 
         assertEquals(PlayerStatus.Reconnecting, player.state.value.status)
-        assertEquals(emptyList<String>(), rig.stations.refreshedStations)
+        assertEquals("Asked once", listOf(station.id), rig.stations.refreshedStations)
 
         back = true
         rig.passTime(LONGEST_WAIT_MS)

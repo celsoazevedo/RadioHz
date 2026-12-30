@@ -131,7 +131,7 @@ New stations are the station search ordered by `changetimestamp`, the time radio
 | Languages | GET `/json/languages?hidebroken=true&order=stationcount&reverse=true&limit=1000` |
 | Countries with stations | GET `/json/countries?hidebroken=true&order=stationcount&reverse=true&limit=1000`: each country's ISO 3166-1 code (`iso_3166_1`), name and station count, most stations first; 234 countries and 13,796 bytes on 11 December 2026 |
 | Favourites re-check | POST `/json/stations/byuuid`, form-encoded, body `uuids=<id>,<id>,...`, at most 100 IDs |
-| One station | GET `/json/stations/byuuid?uuids=<id>`: after a failed play, and as a station's details page opens |
+| One station | GET `/json/stations/byuuid?uuids=<id>`: after a failed play, whether the station is a favourite or not, and as a station's details page opens |
 | Play report | GET `/json/url/<stationuuid>` |
 
 - `byuuid` returns stations sorted by ID, not in the order asked, and leaves out IDs it does not know. Results are matched by `stationuuid`, and stations not asked for are ignored. It ignores `hidebroken`.
@@ -179,7 +179,7 @@ New stations are the station search ordered by `changetimestamp`, the time radio
 
 - At most once in 7 days, when the app's screen is first opened in a process, in batches of 100. Only favourites that are radio-browser's stations are asked for; a saved station's ID is never sent ([Sources](#sources)). Never merely because the process started. With no favourites nothing is requested. When a batch fails, the rest wait until the app's screen is next opened in a new process, and the check is not counted as made.
 - Each station in the reply is written in place. The user's edit of it is kept apart, and stays ([Station edits](#station-edits)).
-- A favourite that fails to play is re-checked on its own.
+- Any of radio-browser's stations, a favourite or not, that the player gives up, or with Until you stop it has tried for 2 minutes, is asked for on its own, and its row updated in place ([playback.md](playback.md#fresh-data)).
 - A favourite missing from the reply has left the directory. It is kept, and still plays from its stored address.
 
 ### Play reports

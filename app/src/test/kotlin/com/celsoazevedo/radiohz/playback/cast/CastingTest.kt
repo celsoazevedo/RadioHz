@@ -5,6 +5,8 @@ import androidx.media3.common.Player
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.KeepTrying
+import com.celsoazevedo.radiohz.data.model.Station
+import com.celsoazevedo.radiohz.playback.FRESH_DATA_WITHIN_MS
 import com.celsoazevedo.radiohz.playback.GIVE_UP_AFTER_MS
 import com.celsoazevedo.radiohz.playback.LONGEST_WAIT_MS
 import com.celsoazevedo.radiohz.playback.PlayerMessage
@@ -224,6 +226,97 @@ class CastingTest {
         rig.runUntil { cast.media != null }
         cast.playback(CastPlayback.Playing)
         rig.runUntilStatus(PlayerStatus.Playing)
+    }
+
+    /** The station given up here, with radio-browser asked for its data and not answering yet. */
+    private fun giveUpAndAsk(station: Station) {
+        rig.holdTheAnswer()
+        rig.server.answer("/live") { MockResponse.Builder().code(404).build() }
+        player.playStation(station.id)
+        if (station.urlResolved.isNotEmpty()) {
+            rig.runUntil { rig.server.requests.isNotEmpty() }
+            rig.passTime(GIVE_UP_AFTER_MS)
+        }
+        rig.runUntil { rig.stations.refreshedStations.isNotEmpty() }
+        assertEquals(PlayerStatus.Connecting, status())
+    }
+
+    /** Radio-browser answers, and the time the player would have waited for it passes. */
+    private fun answer() {
+        rig.answer()
+        rig.passTime(FRESH_DATA_WITHIN_MS)
+    }
+
+    /** Until you stop it: the device is given the station at its new address, by itself. */
+    @Test
+    fun untilYouStopItTheDeviceIsGivenTheFreshAddress() {
+        rig.settings.settings.update { it.copy(keepTrying = KeepTrying.UntilStopped) }
+        cast.choose(FakeCastOutput.TELEVISION)
+        val station = rig.station("/list.m3u")
+        val moved = rig.move(station, "/new")
+        rig.server.answer("/list.m3u") { MockResponse.Builder().code(404).build() }
+        player.playStation(station.id)
+        rig.runUntilStatus(PlayerStatus.Connecting)
+
+        rig.passTime(GIVE_UP_AFTER_MS)
+        rig.runUntil { cast.media?.url == moved.urlResolved }
+        cast.playback(CastPlayback.Playing)
+
+        rig.runUntilStatus(PlayerStatus.Playing)
+        assertFalse("The device is not stopped for it", "stop" in cast.calls)
+    }
+
+    /** As one that failed, it is tried on the device at once, which the answer leaves alone. */
+    @Test
+    fun aStationGivenUpAndAskedForIsTriedOnTheDeviceChosen() {
+        val station = rig.station("/live")
+        rig.move(station, "/new")
+        giveUpAndAsk(station)
+
+        cast.choose(FakeCastOutput.TELEVISION)
+        rig.runUntil { cast.media != null }
+        cast.playback(CastPlayback.Playing)
+        rig.runUntilStatus(PlayerStatus.Playing)
+        answer()
+
+        assertEquals(PlayerStatus.Playing, status())
+        assertEquals(1, cast.calls.count { it.startsWith("load") })
+        assertEquals(station.urlResolved, cast.media?.url)
+    }
+
+    /** One with no address has nothing to give the device: it is asked for again. */
+    @Test
+    fun aDeviceChosenForAStationWithNoAddressPlaysItOnceItHasOne() {
+        val station = rig.station("/live").copy(urlResolved = "")
+        rig.stations.put(station)
+        rig.move(station, "/new")
+        giveUpAndAsk(station)
+
+        cast.choose(FakeCastOutput.TELEVISION)
+        rig.passTime(0)
+        assertEquals(null, cast.media)
+        answer()
+
+        rig.runUntil { cast.media?.url == rig.server.url("/new") }
+    }
+
+    @Test
+    fun castingThatEndsWhileAskingLeavesTheStationPaused() {
+        cast.choose(FakeCastOutput.TELEVISION)
+        val station = rig.station("/list.m3u")
+        rig.holdTheAnswer()
+        rig.server.answer("/list.m3u") { MockResponse.Builder().code(404).build() }
+        player.playStation(station.id)
+        rig.runUntilStatus(PlayerStatus.Connecting)
+        rig.passTime(GIVE_UP_AFTER_MS)
+        rig.runUntil { rig.stations.refreshedStations.isNotEmpty() }
+        assertEquals(PlayerStatus.Connecting, status())
+
+        cast.fail(CastFailure.ConnectionLost)
+        rig.runUntilStatus(PlayerStatus.Paused)
+        answer()
+
+        assertEquals(PlayerStatus.Paused, status())
     }
 
     /** Media3, which keeps the phone awake for the first try here, does nothing for a device's. */

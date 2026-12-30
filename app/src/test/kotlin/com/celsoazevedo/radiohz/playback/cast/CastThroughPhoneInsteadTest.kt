@@ -1,11 +1,15 @@
 package com.celsoazevedo.radiohz.playback.cast
 
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.KeepTrying
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.playback.CastSent
 import com.celsoazevedo.radiohz.playback.DEVICE_PLAYS_WITHIN_MS
+import com.celsoazevedo.radiohz.playback.FIRST_WAIT_MS
+import com.celsoazevedo.radiohz.playback.FRESH_DATA_WITHIN_MS
 import com.celsoazevedo.radiohz.playback.GIVE_UP_AFTER_MS
 import com.celsoazevedo.radiohz.playback.HEARD_EVERY_MS
 import com.celsoazevedo.radiohz.playback.PlayerMessage
@@ -399,6 +403,29 @@ class CastThroughPhoneInsteadTest {
         assertEquals(listOf(MESSAGE, MESSAGE), sent())
     }
 
+    /**
+     * Media3 tells of a failed connection a moment after it, and by then the player may have
+     * stopped that connection and begun the next one: the failure is not the next one's.
+     */
+    @Test
+    fun aFailureOfTheConnectionStoppedIsNotTheNextOnes() {
+        rig.server.answer("/live") { MockResponse.Builder().code(404).build() }
+        rig.exo.addListener(
+            object : Player.Listener {
+                // Before the player hears of it, which is with the last of the same events.
+                override fun onPlayerError(error: PlaybackException) =
+                    cast.choose(FakeCastOutput.TELEVISION)
+            },
+        )
+        player.playStation(station.id)
+        assertTrue("Given with no wait", rig.holdsSoon { cast.media != null })
+        rig.runUntilMedia3HasHandledItsCommands()
+        plays()
+        rig.passTime(FIRST_WAIT_MS)
+        assertEquals("Not tried again", PlayerStatus.Playing, status())
+        assertEquals(1, loads())
+    }
+
     /** With the player's work posted, as in the app, the change is one trying all the same. */
     @Test
     fun asInTheAppTheTryingGoesOnThroughTheChange() {
@@ -467,6 +494,107 @@ class CastThroughPhoneInsteadTest {
         assertLeftToTheDevice()
         rig.passTime(1)
         rig.runUntil { throughPhone() }
+    }
+
+    /** Has radio-browser hold /new as the station's address by now, its answer on its way. */
+    private fun move(): String {
+        rig.holdTheAnswer()
+        return rig.move(station, "/new").urlResolved
+    }
+
+    /** With an address not tried yet, the device tries that itself, as Retry has it do. */
+    @Test
+    fun theStationsFreshAddressIsTriedOnTheDeviceItself() {
+        val moved = move()
+        relay.asksAtOnce = false
+        failAndGoThroughPhone()
+        rig.passTime(RELAY_REFUSED_AFTER_MS)
+        assertEquals("No error while asking", PlayerStatus.Connecting, status())
+        assertFalse(relay.running)
+        assertEquals(CastPlayback.Idle, cast.state.value.playback)
+        assertEquals(
+            rig.timers.elapsedRealtime() + FRESH_DATA_WITHIN_MS,
+            player.awakeUntilMs.value,
+        )
+
+        rig.answer()
+        rig.runUntil { loads() == 3 }
+
+        assertEquals(moved, cast.media?.url)
+        assertFalse(rig.exo.playWhenReady)
+        plays()
+        assertEquals("Once, for the first change", listOf(MESSAGE), sent())
+    }
+
+    /** The try with fresh data fails as any does, and then the error comes. */
+    @Test
+    fun aFreshAddressThatFailsTooOnTheDeviceIsTheError() {
+        move()
+        rig.server.answer("/new", audio(repeated(fixture("lc.aac"), 20)))
+        relay.asksAtOnce = false
+        failAndGoThroughPhone()
+        rig.passTime(RELAY_REFUSED_AFTER_MS)
+        rig.answer()
+        rig.runUntil { loads() == 3 }
+
+        cast.playback(CastPlayback.Failed)
+        rig.runUntil { throughPhone() }
+        rig.passTime(RELAY_REFUSED_AFTER_MS)
+
+        assertEquals(PlayerStatus.Error, status())
+        assertEquals(listOf(station.id), rig.stations.refreshedStations)
+    }
+
+    /** Until you stop it: the station goes on through the phone, at its new address. */
+    @Test
+    fun untilYouStopItTheFreshAddressGoesOnThroughThePhone() {
+        rig.settings.settings.update { it.copy(keepTrying = KeepTrying.UntilStopped) }
+        rig.move(station, "/new")
+        rig.server.answer("/new", audio(repeated(fixture("lc.aac"), 20)))
+        rig.server.answer("/live") { MockResponse.Builder().code(404).build() }
+        give()
+        cast.playback(CastPlayback.Failed)
+        rig.runUntil { rig.server.requestsTo("/live") == 1 }
+        rig.passTime(GIVE_UP_AFTER_MS)
+
+        rig.runUntil { rig.server.requestsTo("/new") == 1 && throughPhone() }
+        plays()
+
+        assertEquals("One relay throughout", 1, relay.starts)
+        assertEquals(listOf(MESSAGE), sent())
+    }
+
+    /** What is sent changed meanwhile: nothing is sent until the station is tried again. */
+    @Test
+    fun anotherFormatChosenWhileAskingStartsNoRelay() {
+        move()
+        failAndGoThroughPhone()
+        rig.passTime(GIVE_UP_AFTER_MS)
+        assertEquals(PlayerStatus.Connecting, status())
+        assertFalse(relay.running)
+
+        rig.settings.settings.update { it.copy(castAacBitrate = 128) }
+        rig.passTime(0)
+
+        assertFalse(relay.running)
+    }
+
+    /** Play through this device switched on meanwhile starts the station again that way. */
+    @Test
+    fun playThroughThisDeviceSwitchedOnWhileAskingStartsItAgain() {
+        move()
+        failAndGoThroughPhone()
+        rig.passTime(GIVE_UP_AFTER_MS)
+        val loads = loads()
+
+        rig.settings.settings.update { it.copy(castThroughPhone = true) }
+        rig.runUntil { loads() == loads + 1 }
+
+        assertTrue(throughPhone())
+        plays()
+        rig.answer()
+        rig.passTime(FRESH_DATA_WITHIN_MS)
+        assertEquals(PlayerStatus.Playing, status())
     }
 
     private companion object {
