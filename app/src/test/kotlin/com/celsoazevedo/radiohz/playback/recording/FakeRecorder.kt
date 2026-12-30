@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * with Robolectric's codecs and an audio sink that plays nothing, on the player's [clock]. It
  * records what the player asks in [calls]; [start] and [stop] move [state] as the recorder would,
  * [newStream] drops [measuredBitrate], and the test sets [state], [progress] and [measuredBitrate]
- * to anything else. [delete] and [removeMissing] remove rows from [index].
+ * to anything else. [delete], [removeMissing] and [forgetConversions] remove rows from [index].
  */
 @OptIn(UnstableApi::class)
 internal class FakeRecorder(
@@ -97,6 +97,8 @@ internal class FakeRecorder(
     override suspend fun removeMissing() {
         missing.forEach { index.remove(it) }
     }
+
+    override suspend fun forgetConversions() = index.clearConversions()
 
     override suspend fun storage(): RecordingStorage = RecordingStorage(freeBytes = freeSpace)
 

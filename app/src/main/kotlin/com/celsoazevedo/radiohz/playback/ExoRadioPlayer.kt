@@ -937,6 +937,8 @@ internal class ExoRadioPlayer(
 
     override suspend fun removeMissingRecordings() = recorder.removeMissing()
 
+    override suspend fun forgetStationConversions() = recorder.forgetConversions()
+
     override suspend fun recordingStorage(): RecordingStorage = recorder.storage()
 
     override suspend fun chooseRecordingFolder(tree: String): Boolean = recorder.chooseFolder(tree)

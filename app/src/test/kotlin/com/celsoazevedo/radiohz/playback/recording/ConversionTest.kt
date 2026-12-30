@@ -192,7 +192,7 @@ class ConversionTest {
 
         assertEquals(RecordingFormat.Opus, recording.format)
         assertEquals("audio/ogg", checkNotNull(real).files.mimeType(recording.uri))
-        assertEquals("20261206-1830_Harbour_Jazz.opus", rig.recordings.fileName(recording.id))
+        assertEquals("20261206-183000_Harbour_Jazz.opus", rig.recordings.fileName(recording.id))
         rig.runUntilMessage(PlayerMessage.RecordingInterrupted)
         assertEquals(RecordingState.Available, rig.player.state.value.recording)
     }

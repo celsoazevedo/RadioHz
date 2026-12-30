@@ -719,7 +719,7 @@ class SettingsFlowTest {
         const val HEADER = "[{\"type\":\"radiohz_backup\",\"version\":1}"
 
         /** The suggested name of a backup (data.md, export). */
-        val BACKUP_NAME = Regex("RadioHz_Backup_\\d{8}-\\d{4}\\.json")
+        val BACKUP_NAME = Regex("RadioHz_Backup_\\d{8}-\\d{6}\\.json")
 
         /** How long Material shows a long snackbar (`SnackbarDuration.Long`, Material3 1.5). */
         const val LONG_MESSAGE_MILLIS = 10_000L

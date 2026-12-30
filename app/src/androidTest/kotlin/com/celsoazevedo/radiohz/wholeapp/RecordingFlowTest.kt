@@ -683,9 +683,9 @@ class RecordingFlowTest {
     private fun clock(duration: Duration) =
         formatClock(duration, app.application.resources.configuration.locales[0])
 
-    /** The start of a file name: the local time a recording started, `YYYYMMDD-HHMM`. */
+    /** The start of a file name: the local time a recording started, `YYYYMMDD-HHMMSS`. */
     private fun fileTime(startedAt: Instant): String =
-        DateTimeFormatter.ofPattern("yyyyMMdd-HHmm")
+        DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
             .format(LocalDateTime.ofInstant(startedAt, ZoneId.systemDefault()))
 
     /** A node in the Recordings list, not in the mini player or the pane, which have Play too. */

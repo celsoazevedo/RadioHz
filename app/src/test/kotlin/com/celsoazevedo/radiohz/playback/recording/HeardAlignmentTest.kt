@@ -360,11 +360,11 @@ class HeardAlignmentTest {
      * Pause, reconnects and format changes: a load again from the start is not within one
      * connection. A station's AAC changes from 44.1 kHz stereo to 48 kHz mono, and the recording
      * goes on in its next file; then the output fails, and the stream, loaded again from the start,
-     * brings 44.1 kHz stereo again: the recording stops with a message as it is heard, and the file
-     * keeps only the mono frames.
+     * brings 44.1 kHz stereo again: as it is heard, the file of the mono frames ends with them, and
+     * the recording goes on in another.
      */
     @Test
-    fun anotherFormatAfterALoadAgainFromTheStartStopsTheRecording() {
+    fun anotherFormatAfterALoadAgainFromTheStartGoesOnInANewFile() {
         val changeUs = (aac.size * AAC_US).toLong()
         rig.server.answer(AAC_PATH) {
             // As in the test above: the end reaches Media3 as the end of what it loads.
@@ -387,13 +387,13 @@ class HeardAlignmentTest {
         rig.runUntilStatus(PlayerStatus.Playing)
         rig.runUntil { output.writtenUntilUs(AAC_US) >= frameUs(AAC_US, 30) }
         hear(frameUs(AAC_US, 10))
-        rig.runUntilMessage(PlayerMessage.RecordingInterrupted)
+        rig.runUntil { rig.recordings.current.size == 3 }
 
-        val frames = adtsFrames(real.files.bytes(checkNotNull(rig.finished(next.id)).uri))
-        assertTrue(frames.isNotEmpty())
-        assertEquals(setOf(3 to 1), frames.map { it.samplingIndex to it.channelConfig }.toSet())
-        assertEquals(RecordingState.Available, rig.recorder.state.value)
-        assertEquals(setOf(PlayerMessage.RecordingInterrupted), rig.player.messages.value)
+        assertEquals(RecordingState.InProgress, rig.recorder.state.value)
+        val last = rig.recordings.current.single { it.inProgress }
+        assertEquals(setOf(3 to 1), formatsIn(checkNotNull(rig.finished(next.id))))
+        assertEquals(setOf(4 to 2), formatsIn(checkNotNull(rig.stopRecording(last.id))))
+        assertEquals(emptySet<PlayerMessage>(), rig.player.messages.value)
     }
 
     /**
@@ -436,6 +436,14 @@ class HeardAlignmentTest {
         assertTrue("Starts with the new format", nextFile.isNotEmpty())
         assertArrayEquals(heard.copyOf(nextFile.size), nextFile)
     }
+
+    /**
+     * The sampling frequencies, as ADTS numbers them, and channels of the frames of [recording].
+     */
+    private fun formatsIn(recording: Recording): Set<Pair<Int, Int>> =
+        adtsFrames(real.files.bytes(recording.uri))
+            .map { it.samplingIndex to it.channelConfig }
+            .toSet()
 
     /**
      * Serves [segments] of ADTS frames as HLS packed audio, each after a discontinuity, its time

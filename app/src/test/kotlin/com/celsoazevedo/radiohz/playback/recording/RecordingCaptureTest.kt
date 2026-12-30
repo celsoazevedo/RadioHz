@@ -132,7 +132,7 @@ class RecordingCaptureTest {
         )
         assertEquals(file.size.toLong(), recording.sizeBytes)
         assertEquals("audio/mpeg", real.files.mimeType(recording.uri))
-        assertEquals("20261206-1830_Harbour_Jazz.mp3", rig.recordings.fileName(recording.id))
+        assertEquals("20261206-183000_Harbour_Jazz.mp3", rig.recordings.fileName(recording.id))
     }
 
     private fun assertAdts(
@@ -165,7 +165,7 @@ class RecordingCaptureTest {
         )
         assertEquals(file.size.toLong(), recording.sizeBytes)
         assertEquals("audio/aac", real.files.mimeType(recording.uri))
-        assertEquals("20261206-1830_Harbour_Jazz.aac", rig.recordings.fileName(recording.id))
+        assertEquals("20261206-183000_Harbour_Jazz.aac", rig.recordings.fileName(recording.id))
     }
 
     private fun assertOgg(
@@ -202,7 +202,10 @@ class RecordingCaptureTest {
         assertEquals(file.size.toLong(), recording.sizeBytes)
         assertEquals("audio/ogg", real.files.mimeType(recording.uri))
         val extension = if (format == RecordingFormat.Opus) "opus" else "ogg"
-        assertEquals("20261206-1830_Harbour_Jazz.$extension", rig.recordings.fileName(recording.id))
+        assertEquals(
+            "20261206-183000_Harbour_Jazz.$extension",
+            rig.recordings.fileName(recording.id),
+        )
     }
 
     private fun assertFlac(path: String, hls: Boolean = false) {
@@ -232,7 +235,7 @@ class RecordingCaptureTest {
         assertEquals(RecordingFormat.Flac, recording.format)
         assertEquals(file.size.toLong(), recording.sizeBytes)
         assertEquals("audio/flac", real.files.mimeType(recording.uri))
-        assertEquals("20261206-1830_Harbour_Jazz.flac", rig.recordings.fileName(recording.id))
+        assertEquals("20261206-183000_Harbour_Jazz.flac", rig.recordings.fileName(recording.id))
     }
 
     /**

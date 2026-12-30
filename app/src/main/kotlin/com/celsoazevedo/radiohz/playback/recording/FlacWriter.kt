@@ -36,12 +36,8 @@ internal class FlacWriter private constructor(streamInfo: ByteArray) : FrameWrit
     private val fileHeader =
         STREAM_MARKER +
             byteArrayOf(LAST_BLOCK, 0, 0, STREAM_INFO_SIZE.toByte()) +
-            streamInfo.copyOf().also {
-                // No frame sizes, no total samples and no MD5 signature: none is known yet.
-                it.fill(0, 4, 10)
-                it[13] = (it[13].toInt() and 0xF0).toByte()
-                it.fill(0, 14, STREAM_INFO_SIZE)
-            }
+            // None is known yet.
+            streamInfo.copyOf().also { clearSongFields(it, at = 0) }
 
     override val headerBytes
         get() = if (frameCount > 0) fileHeader.size else 0
@@ -107,6 +103,13 @@ internal class FlacWriter private constructor(streamInfo: ByteArray) : FrameWrit
                     FlacWriter(it.copyOfRange(STREAM_INFO_AT, STREAM_INFO_AT + STREAM_INFO_SIZE))
                 }
     }
+}
+
+/** Sets the frame sizes, total samples and MD5 signature of the STREAMINFO [at] in [bytes] to 0. */
+internal fun clearSongFields(bytes: ByteArray, at: Int) {
+    bytes.fill(0, at + 4, at + 10)
+    bytes[at + 13] = (bytes[at + 13].toInt() and 0xF0).toByte()
+    bytes.fill(0, at + 14, at + STREAM_INFO_SIZE)
 }
 
 /**
@@ -387,7 +390,7 @@ private const val VARIABLE_BLOCKS = 0xF9.toByte()
 private const val STREAM_INFO_SIZE = 34
 
 /** Where STREAMINFO starts: after the stream marker and its block header. */
-private const val STREAM_INFO_AT = 8
+internal const val STREAM_INFO_AT = 8
 
 /** The byte where STREAMINFO's total samples start, in its low 4 bits. */
 private const val TOTAL_SAMPLES_AT = STREAM_INFO_AT + 13

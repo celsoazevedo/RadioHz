@@ -88,16 +88,16 @@ class RecorderTest {
 
         assertEquals(RecordingFormat.Opus, recording.format)
         assertEquals("audio/ogg", real.files.mimeType(recording.uri))
-        assertEquals("20261206-1830_Harbour_Jazz.opus", rig.recordings.fileName(recording.id))
+        assertEquals("20261206-183000_Harbour_Jazz.opus", rig.recordings.fileName(recording.id))
     }
 
     /**
      * Formats, and format changes: a chained Ogg Opus stream's headers are not audio, and are left
-     * out of the file; the recording goes on across a stream whose identification header is the
-     * recording's, and stops, with a message, at one unlike it: a mono stream.
+     * out of the file; the file goes on across a stream whose identification header is the
+     * recording's, and ends at one unlike it, a mono stream, which goes on in the next.
      */
     @Test
-    fun aChainedOggOpusStreamGoesOnWhileItsHeaderIsTheSame() {
+    fun aChainedOggOpusStreamGoesOnInTheFileWhileItsHeaderIsTheSame() {
         val chained = fixture("opus-chained.ogg")
         val pages = oggPages(chained)
         val links = pages.map { it.serial }.distinct()
@@ -109,7 +109,7 @@ class RecorderTest {
         rig.play(rig.station("/live.ogg"))
         val row = rig.startRecording()
 
-        rig.runUntilMessage(PlayerMessage.RecordingInterrupted)
+        rig.runUntil { rig.recordings.current.size == 2 }
         val saved = checkNotNull(rig.finished(row.id))
 
         val packets = oggPackets(oggPages(real.files.bytes(saved.uri))).map { it.bytes }.drop(2)
@@ -149,8 +149,8 @@ class RecorderTest {
         assertEquals(SampleData.NOW, row.startedAt)
         assertEquals(RecordingFormat.Aac, row.format)
         assertEquals(real.files.created.single(), row.uri)
-        assertEquals("20261206-1830_KEXP_90.3_FM.aac", rig.recordings.fileName(row.id))
-        assertEquals("20261206-1830_KEXP_90.3_FM.aac", real.files.name(row.uri))
+        assertEquals("20261206-183000_KEXP_90.3_FM.aac", rig.recordings.fileName(row.id))
+        assertEquals("20261206-183000_KEXP_90.3_FM.aac", real.files.name(row.uri))
         assertEquals("audio/aac", real.files.mimeType(row.uri))
         assertTrue(real.files.isPending(row.uri))
     }
@@ -158,7 +158,7 @@ class RecorderTest {
     /** File name: Android settles a clash when it publishes, so the name is read back after. */
     @Test
     fun theNameAndroidGivesIsReadBackAfterPublishing() {
-        val taken = real.files.putPending("20261206-1830_Harbour_Jazz.aac", lc, "audio/aac")
+        val taken = real.files.putPending("20261206-183000_Harbour_Jazz.aac", lc, "audio/aac")
         real.files.publish(taken)
         rig.server.answer("/live.aac", audio(live))
         rig.play(rig.station("/live.aac"))
@@ -167,7 +167,7 @@ class RecorderTest {
 
         rig.stopRecording(row.id)
 
-        assertEquals("20261206-1830_Harbour_Jazz (1).aac", rig.recordings.fileName(row.id))
+        assertEquals("20261206-183000_Harbour_Jazz (1).aac", rig.recordings.fileName(row.id))
     }
 
     /**
@@ -349,33 +349,11 @@ class RecorderTest {
     }
 
     /**
-     * Ending a recording, the format changes after a reconnect: the recording stops and keeps the
-     * file, with a message; not a frame of the new format reaches it.
-     */
-    @Test
-    fun anotherFormatAfterAReconnectStopsTheRecording() {
-        val he = fixture("he.aac")
-        rig.server.answer("/live.aac") { n -> audio(if (n == 1) lc else he) }
-        rig.play(rig.station("/live.aac"))
-        val row = rig.startRecording()
-        rig.runUntilStopped("/live.aac", requests = 1)
-
-        rig.passTime(FIRST_WAIT_MS)
-
-        rig.runUntilMessage(PlayerMessage.RecordingInterrupted)
-        val saved = checkNotNull(rig.finished(row.id))
-        val file = real.files.bytes(saved.uri)
-        assertArrayEquals(lc.copyOfRange(lc.size - file.size, lc.size), file)
-        assertFalse(real.files.isPending(saved.uri))
-        rig.runUntilRecording(RecordingState.Available)
-    }
-
-    /**
      * Pause, reconnects and format changes: MP3 comes back at another sample rate, all else the
-     * same, and the recording stops.
+     * same, and the recording goes on in a new file.
      */
     @Test
-    fun anotherSampleRateAfterAReconnectStopsTheRecording() {
+    fun anotherSampleRateAfterAReconnectGoesOnInANewFile() {
         val first = fixture("mp3-44k.mp3")
         val next = withChannelMode(fixture("mp3-22k.mp3"), JOINT_STEREO)
 
@@ -383,31 +361,32 @@ class RecorderTest {
 
         assertEquals(mp3, reconnect.before.stream())
         assertEquals(mp3.copy(sampleRate = 22_050), reconnect.after.stream())
-        assertTheRecordingStopped(reconnect, first)
+        assertArrayEquals(next, assertTheRecordingGoesOn(reconnect, first))
     }
 
     /**
      * Pause, reconnects and format changes: MP3 comes back in mono, all else the same, and the
-     * recording stops. AAC cannot show this alone: its codec configuration holds the channels.
+     * recording goes on in a new file. AAC cannot show this alone: its codec configuration holds
+     * the channels.
      */
     @Test
-    fun otherChannelsAfterAReconnectStopTheRecording() {
+    fun otherChannelsAfterAReconnectGoOnInANewFile() {
         val first = fixture("mp3-44k.mp3")
         val next = withChannelMode(first, MONO)
 
         val reconnect = recordAcrossAReconnect(audio(first, MP3), audio(next, MP3))
 
         assertEquals(mp3.copy(channels = 1), reconnect.after.stream())
-        assertTheRecordingStopped(reconnect, first)
+        assertArrayEquals(next, assertTheRecordingGoesOn(reconnect, first))
     }
 
     /**
      * Pause, reconnects and format changes: AAC-LC comes back as HE-AAC with explicit SBR in MP4,
      * at the same output rate and channels: only the codec configuration bytes differ, and the
-     * recording stops.
+     * recording goes on in a new file.
      */
     @Test
-    fun anotherCodecConfigurationAfterAReconnectStopsTheRecording() {
+    fun anotherCodecConfigurationAfterAReconnectGoesOnInANewFile() {
         val he = "hls-he-fmp4/he"
         val next =
             fixture("$he/init.mp4") +
@@ -419,15 +398,17 @@ class RecorderTest {
 
         assertEquals(aacLc, reconnect.before.stream())
         assertEquals(aacLc.copy(config = listOf("2b920800")), reconnect.after.stream())
-        assertTheRecordingStopped(reconnect, lc)
+        val frames = adtsFrames(assertTheRecordingGoesOn(reconnect, lc))
+        assertEquals("44.1 kHz stereo at the core's 22.05 kHz", setOf(7), frames.rates())
     }
 
     /**
      * Pause, reconnects and format changes: MPEG Layer II comes in place of MP3, with the same rate
-     * and channels and no codec configuration, and the recording stops.
+     * and channels and no codec configuration; no file can hold it and this phone cannot decode it,
+     * so the recording stops.
      */
     @Test
-    fun anotherCodecAfterAReconnectStopsTheRecording() {
+    fun aCodecThatCannotBeRecordedAfterAReconnectStopsTheRecording() {
         val first = fixture("mp3-44k.mp3")
 
         val reconnect =
@@ -663,6 +644,25 @@ class RecorderTest {
         assertArrayEquals(first.copyOfRange(first.size - file.size, first.size), file)
         assertFalse(real.files.isPending(saved.uri))
     }
+
+    /**
+     * The file kept a run of whole frames from the end of [first], and the recording went on, still
+     * the one in progress, in a new file, with the new stream as it is copied: that file's bytes.
+     */
+    private fun assertTheRecordingGoesOn(reconnect: Reconnect, first: ByteArray): ByteArray {
+        rig.runUntil { rig.recordings.current.size == 2 }
+        val file = real.files.bytes(checkNotNull(rig.finished(reconnect.row.id)).uri)
+        assertTrue("The first connection recorded", file.isNotEmpty())
+        assertArrayEquals(first.copyOfRange(first.size - file.size, first.size), file)
+        rig.runUntilStopped("/live", requests = 2)
+        assertEquals(RecordingState.InProgress, rig.recorder.state.value)
+        val next = rig.recordings.current.single { it.id != reconnect.row.id }
+        val saved = checkNotNull(rig.stopRecording(next.id))
+        assertTrue(player.messages.value.isEmpty())
+        return real.files.bytes(saved.uri)
+    }
+
+    private fun List<AdtsFrame>.rates() = map { it.samplingIndex }.toSet()
 
     /** What the recorder compares in two formats, the codec configuration in hexadecimal. */
     private data class Stream(

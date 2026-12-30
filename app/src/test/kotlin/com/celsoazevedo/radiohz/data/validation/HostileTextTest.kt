@@ -55,19 +55,54 @@ class HostileTextTest {
      */
     @Test
     fun aRecordingsFileNameIsReadBack() {
-        val start = LocalDateTime.of(2026, 12, 6, 21, 14)
+        val start = LocalDateTime.of(2026, 12, 6, 21, 14, 5)
         val name = recordingFileName(start, "KEXP 90.3 (FM)", "aac")
 
         val expected = RecordingFileName(start, "aac", name)
         assertEquals(expected, recordingFileNameOrNull(name))
         assertEquals(expected, recordingFileNameOrNull(name.replace(".aac", " (2).aac")))
+        assertTrue(expected.isOf("KEXP 90.3 (FM)"))
+        assertFalse(expected.isOf("KEXP"))
         assertEquals(
-            RecordingFileName(start, "mp3", "20261206-2114.mp3"),
-            recordingFileNameOrNull("20261206-2114.mp3"),
+            RecordingFileName(start, "mp3", "20261206-211405.mp3"),
+            recordingFileNameOrNull("20261206-211405.mp3"),
         )
-        for (other in listOf("Song.mp3", "20261306-2114_A.mp3", "20261206-2114_A", ".hidden")) {
+        val others =
+            listOf(
+                "Song.mp3",
+                "20261306-211405_A.mp3",
+                "20261206-211405_A",
+                "20261206-211465_A.mp3",
+                "20261206-21140_A.mp3",
+                "20261206-2114055_A.mp3",
+                ".hidden",
+            )
+        for (other in others) {
             assertEquals(other, null, recordingFileNameOrNull(other))
         }
+    }
+
+    /**
+     * A recording made by a version up to 0.5.1 has its time to the minute: its name is still a
+     * recording's, and its station is still found by it.
+     */
+    @Test
+    fun aRecordingNamedToTheMinuteIsReadBack() {
+        val minute = LocalDateTime.of(2026, 12, 6, 21, 14)
+        val name = "20261206-2114_KEXP_90.3_(FM).aac"
+
+        val expected = RecordingFileName(minute, "aac", name)
+        assertEquals(expected, recordingFileNameOrNull(name))
+        assertEquals(expected, recordingFileNameOrNull(name.replace(".aac", " (1).aac")))
+        assertTrue(expected.isOf("KEXP 90.3 (FM)"))
+        assertFalse(expected.isOf("KEXP"))
+        assertEquals(
+            RecordingFileName(minute, "mp3", "20261206-2114.mp3"),
+            recordingFileNameOrNull("20261206-2114.mp3"),
+        )
+        // The longest name of that form, two bytes longer than one to the second, is found too.
+        val long = "20261206-2114_" + "a".repeat(217) + ".aac"
+        assertTrue(recordingFileNameOrNull(long)!!.isOf("a".repeat(300)))
     }
 
     @Test
@@ -85,7 +120,7 @@ class HostileTextTest {
                     assertSafe(name.replace('_', ' '), context)
                     assertTrue(context, Normalizer.isNormalized(name, Normalizer.Form.NFC))
                     assertTrue(context, utf8Bytes(name) <= MAX_FILE_NAME_BYTES)
-                    assertTrue(context, name.startsWith("20261206-2114"))
+                    assertTrue(context, name.startsWith("20261206-211400"))
                     assertTrue(context, name.endsWith(".$extension"))
                     assertFalse(context, name.endsWith("_.$extension") || "__" in name)
                     assertTrue(context, name.none { it in "\"*/:<>?\\| " })
@@ -116,7 +151,7 @@ class HostileTextTest {
         val spaces = (0..0xFFFF).filter { Character.isWhitespace(it) || Character.isSpaceChar(it) }
         assertEquals("", cleanText(String(spaces.toIntArray(), 0, spaces.size), TextCap.Song))
         val name = recordingFileName(LocalDateTime.of(2026, 12, 6, 21, 14), "\u2003\u3000", "aac")
-        assertEquals("20261206-2114.aac", name)
+        assertEquals("20261206-211400.aac", name)
     }
 
     /** One letter carrying 10,000 accents keeps 8 of them. */
@@ -127,7 +162,7 @@ class HostileTextTest {
         assertEquals(eight, cleanText(flood, TextCap.StationName))
         assertEquals("Radio $eight", cleanText("Radio $flood", TextCap.StationName))
         assertEquals(
-            "20261206-2114_Radio_$eight.aac",
+            "20261206-211400_Radio_$eight.aac",
             recordingFileName(LocalDateTime.of(2026, 12, 6, 21, 14), "Radio $flood", "aac"),
         )
     }

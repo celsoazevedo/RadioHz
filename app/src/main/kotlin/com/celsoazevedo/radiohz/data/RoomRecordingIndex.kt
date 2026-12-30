@@ -11,7 +11,7 @@ import com.celsoazevedo.radiohz.data.model.RecordingPlace
 import com.celsoazevedo.radiohz.data.model.SourceFormat
 import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.data.validation.RecordingFileName
-import com.celsoazevedo.radiohz.data.validation.recordingFileName
+import com.celsoazevedo.radiohz.data.validation.isOf
 import java.io.File
 import java.time.Instant
 import kotlin.time.Duration
@@ -87,13 +87,13 @@ internal class RoomRecordingIndex(
     }
 
     override suspend fun stationOf(file: RecordingFileName): String? =
-        dao.stationNames()
-            .firstOrNull { recordingFileName(file.startedAt, it.name, file.extension) == file.name }
-            ?.id
+        dao.stationNames().firstOrNull { file.isOf(it.name) }?.id
 
     override suspend fun conversions(): List<StationConversion> =
         dao.conversions().map(StationConversionEntity::toModel)
 
     override suspend fun saveConversion(conversion: StationConversion) =
         dao.upsertConversion(conversion.toEntity())
+
+    override suspend fun clearConversions() = dao.clearConversions()
 }

@@ -16,9 +16,9 @@ import com.celsoazevedo.radiohz.data.image.MAX_OWN_LOGO_BYTES
 import com.celsoazevedo.radiohz.data.image.OwnLogos
 import com.celsoazevedo.radiohz.data.image.isOwnLogo
 import com.celsoazevedo.radiohz.data.image.ownLogoFromBackup
-import com.celsoazevedo.radiohz.data.validation.FILE_NAME_TIME
 import com.celsoazevedo.radiohz.data.validation.TooLargeException
 import com.celsoazevedo.radiohz.data.validation.isOwnStationId
+import com.celsoazevedo.radiohz.data.validation.savedFileName
 import com.celsoazevedo.radiohz.data.validation.webAddress
 import java.io.File
 import java.io.IOException
@@ -98,10 +98,10 @@ private val STORED_TYPES =
     )
 
 /**
- * The suggested name of a backup made at [at], local time: `RadioHz_Backup_YYYYMMDD-HHMM.json`
+ * The suggested name of a backup made at [at], local time: `RadioHz_Backup_YYYYMMDD-HHMMSS.json`
  * (docs/data.md, export). The Export backup page gives it to the system file picker.
  */
-fun backupFileName(at: LocalDateTime): String = "RadioHz_Backup_${FILE_NAME_TIME.format(at)}.json"
+fun backupFileName(at: LocalDateTime): String = savedFileName("Backup", at, "json")
 
 /**
  * Begins the name of every temporary file an export or import of this process makes, so that

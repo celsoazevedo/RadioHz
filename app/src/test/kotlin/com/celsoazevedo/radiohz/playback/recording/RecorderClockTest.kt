@@ -61,7 +61,7 @@ class RecorderClockTest {
 
     /** The name the rule gives a recording of Tone FM that started at [startedAt] in [zone]. */
     private fun fileName(startedAt: Instant, zone: ZoneId) =
-        DateTimeFormatter.ofPattern("yyyyMMdd-HHmm")
+        DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
             .format(LocalDateTime.ofInstant(startedAt, zone)) + "_Tone_FM.aac"
 
     private companion object {

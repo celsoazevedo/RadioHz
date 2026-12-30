@@ -172,9 +172,9 @@ enum class PlayerMessage {
     RecordingLost,
 
     /**
-     * Recording stopped and the file was kept because the stream's format changed after a
-     * reconnect, or because the file could not be written, or not fast enough, as when its storage
-     * was taken out.
+     * Recording stopped and the file was kept because the stream's format changed to one that can
+     * be neither converted nor copied, or because the file could not be written, or not fast
+     * enough, as when its storage was taken out.
      */
     RecordingInterrupted,
 
@@ -202,9 +202,9 @@ enum class PlayerMessage {
     FolderNotAvailable,
 
     /**
-     * The station changed its audio format within one connection, so its recordings are converted,
-     * this one from the change and every later one from the start; told twice at most for each
-     * station (docs/playback.md, pause, reconnects and format changes).
+     * The station changed its audio format, so its recordings are converted: this one from the
+     * change and, where that came within one connection, those of the next 90 days from the start;
+     * told twice at most for each station (docs/playback.md, pause, reconnects and format changes).
      */
     FormatChangesConverted,
 

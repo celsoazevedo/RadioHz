@@ -7,17 +7,41 @@ import org.junit.Test
 
 /** Recording file names (docs/playback.md, file name). */
 class FileNamesTest {
-    private val start = LocalDateTime.of(2026, 12, 6, 21, 14)
+    private val start = LocalDateTime.of(2026, 12, 6, 21, 14, 5)
 
     @Test
     fun followsTheDocumentedForm() {
         assertEquals(
-            "20261206-2114_KEXP_90.3_FM.aac",
+            "20261206-211405_KEXP_90.3_FM.aac",
             recordingFileName(start, "KEXP 90.3 FM", "aac"),
         )
         assertEquals(
-            "20260105-0907_Antena_1.mp3",
+            "20260105-090700_Antena_1.mp3",
             recordingFileName(LocalDateTime.of(2026, 1, 5, 9, 7), "  Antena   1 ", "mp3"),
+        )
+    }
+
+    /** The seconds tell apart two recordings of one station started in the same minute. */
+    @Test
+    fun twoRecordingsInOneMinuteHaveNamesOfTheirOwn() {
+        assertEquals("20261206-211405_KEXP.aac", recordingFileName(start, "KEXP", "aac"))
+        assertEquals(
+            "20261206-211406_KEXP.aac",
+            recordingFileName(start.plusSeconds(1), "KEXP", "aac"),
+        )
+    }
+
+    /**
+     * docs/data.md, names of saved files: a backup and a debug log are named alike, with the time
+     * to the second, so that two saved one after the other do not share a name.
+     */
+    @Test
+    fun theAppsOwnFilesAreNamedAlike() {
+        assertEquals("RadioHz_Backup_20261206-211405.json", savedFileName("Backup", start, "json"))
+        assertEquals("RadioHz_Log_20261206-211405.txt", savedFileName("Log", start, "txt"))
+        assertEquals(
+            "RadioHz_Log_20261206-211406.txt",
+            savedFileName("Log", start.plusSeconds(1), "txt"),
         )
     }
 
@@ -26,12 +50,12 @@ class FileNamesTest {
         val cases =
             mapOf(
                 // A right-to-left override would show "..._Radiogpj.exe.aac" as ending in ".exe".
-                "Radio\u202Egpj.exe" to "20261206-2114_Radiogpj.exe.aac",
-                "AC/DC: <Best> \"Hits\" | 100% *?\\" to "20261206-2114_ACDC_Best_Hits_100%.aac",
-                "../../etc/passwd" to "20261206-2114_....etcpasswd.aac",
-                "Rock\u0000\u0007\tFM\n" to "20261206-2114_Rock_FM.aac",
-                "\u2066Jazz\u2069\u200F" to "20261206-2114_Jazz.aac",
-                "Rádio Comercial 🎵" to "20261206-2114_Rádio_Comercial_🎵.aac",
+                "Radio\u202Egpj.exe" to "20261206-211405_Radiogpj.exe.aac",
+                "AC/DC: <Best> \"Hits\" | 100% *?\\" to "20261206-211405_ACDC_Best_Hits_100%.aac",
+                "../../etc/passwd" to "20261206-211405_....etcpasswd.aac",
+                "Rock\u0000\u0007\tFM\n" to "20261206-211405_Rock_FM.aac",
+                "\u2066Jazz\u2069\u200F" to "20261206-211405_Jazz.aac",
+                "Rádio Comercial 🎵" to "20261206-211405_Rádio_Comercial_🎵.aac",
             )
         for ((name, expected) in cases) {
             assertEquals(name, expected, recordingFileName(start, name, "aac"))
@@ -46,14 +70,14 @@ class FileNamesTest {
     fun theTimeAndTheExtensionFrameEveryName() {
         val cases =
             mapOf(
-                "." to "20261206-2114_..aac",
-                ".." to "20261206-2114_...aac",
-                ".hidden" to "20261206-2114_.hidden.aac",
-                "CON" to "20261206-2114_CON.aac",
-                "NUL.txt" to "20261206-2114_NUL.txt.aac",
-                "com1" to "20261206-2114_com1.aac",
-                "Radio. . " to "20261206-2114_Radio._..aac",
-                "a\\..\\b" to "20261206-2114_a..b.aac",
+                "." to "20261206-211405_..aac",
+                ".." to "20261206-211405_...aac",
+                ".hidden" to "20261206-211405_.hidden.aac",
+                "CON" to "20261206-211405_CON.aac",
+                "NUL.txt" to "20261206-211405_NUL.txt.aac",
+                "com1" to "20261206-211405_com1.aac",
+                "Radio. . " to "20261206-211405_Radio._..aac",
+                "a\\..\\b" to "20261206-211405_a..b.aac",
             )
         for ((name, expected) in cases) {
             assertEquals(name, expected, recordingFileName(start, name, "aac"))
@@ -69,9 +93,9 @@ class FileNamesTest {
         val mark = "\u0301"
         val cases =
             mapOf(
-                "Radio\u200B\uFEFF\u2060\uDB40\uDC41 FM\u200B" to "20261206-2114_Radio_FM.aac",
+                "Radio\u200B\uFEFF\u2060\uDB40\uDC41 FM\u200B" to "20261206-211405_Radio_FM.aac",
                 "x" + mark.repeat(10) + "/" + mark.repeat(10) to
-                    "20261206-2114_x" + mark.repeat(8) + ".aac",
+                    "20261206-211405_x" + mark.repeat(8) + ".aac",
             )
         for ((name, expected) in cases) {
             assertEquals(name, expected, recordingFileName(start, name, "aac"))
@@ -83,9 +107,9 @@ class FileNamesTest {
     fun theNameIsInComposedForm() {
         val cases =
             mapOf(
-                "Ra\u0301dio" to "20261206-2114_R\u00E1dio.aac",
-                "Cafe\u200B\u0301" to "20261206-2114_Caf\u00E9.aac",
-                "Cafe/\u0301" to "20261206-2114_Caf\u00E9.aac",
+                "Ra\u0301dio" to "20261206-211405_R\u00E1dio.aac",
+                "Cafe\u200B\u0301" to "20261206-211405_Caf\u00E9.aac",
+                "Cafe/\u0301" to "20261206-211405_Caf\u00E9.aac",
             )
         for ((name, expected) in cases) {
             assertEquals(name, expected, recordingFileName(start, name, "aac"))
@@ -95,14 +119,14 @@ class FileNamesTest {
     @Test
     fun aNameThatShowsNothingLeavesTheTimeAlone() {
         for (name in listOf("\u200B\u3164", "\u0301\u0302 \u200D", "\uDB40\uDC41")) {
-            assertEquals("20261206-2114.mp3", recordingFileName(start, name, "mp3"))
+            assertEquals("20261206-211405.mp3", recordingFileName(start, name, "mp3"))
         }
     }
 
     @Test
     fun aNameWithNothingUsableLeavesTheTimeAlone() {
         for (name in listOf("", "   ", "\u202E/:*?", "\u0000")) {
-            assertEquals("20261206-2114.mp3", recordingFileName(start, name, "mp3"))
+            assertEquals("20261206-211405.mp3", recordingFileName(start, name, "mp3"))
         }
     }
 
@@ -135,10 +159,10 @@ class FileNamesTest {
 
     @Test
     fun aCombiningAccentAtTheLimitIsDroppedWithItsLetter() {
-        // 235 bytes less "20261206-2114_" (14) and ".aac" (4) leaves 217 for the name.
-        val name = "a".repeat(216) + "e\u0301"
+        // 235 bytes less "20261206-211405_" (16) and ".aac" (4) leaves 215 for the name.
+        val name = "a".repeat(214) + "e\u0301"
         assertEquals(
-            "20261206-2114_" + "a".repeat(216) + ".aac",
+            "20261206-211405_" + "a".repeat(214) + ".aac",
             recordingFileName(start, name, "aac"),
         )
     }

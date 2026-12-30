@@ -9,7 +9,7 @@ import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
 import androidx.media3.test.utils.CapturingAudioSink
 import androidx.media3.test.utils.robolectric.IdlingMediaCodecAdapterFactory
-import com.celsoazevedo.radiohz.data.FakeRecordingIndex
+import com.celsoazevedo.radiohz.data.RecordingIndex
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.data.model.RecordingLimit
 import com.celsoazevedo.radiohz.data.model.Settings
@@ -82,7 +82,7 @@ internal class RealRecorder(
     fun make(
         context: Context,
         clock: Clock,
-        index: FakeRecordingIndex,
+        index: RecordingIndex,
         send: (PlayerMessage) -> Unit,
         scope: CoroutineScope,
     ) =

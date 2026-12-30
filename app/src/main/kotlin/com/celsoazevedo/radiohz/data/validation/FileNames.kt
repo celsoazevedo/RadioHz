@@ -13,17 +13,32 @@ import java.util.Locale
 const val MAX_FILE_NAME_BYTES = 235
 
 /**
- * The file name of a recording (docs/playback.md, file name): `YYYYMMDD-HHMM_StationName.ext`, from
- * the local time the recording started. The station name is put in Unicode's composed form (NFC),
- * white space becomes underscores, and file-system-unsafe characters and what any text loses
+ * The name suggested for a file of the app's own that the user saves with the system file picker, a
+ * backup or a debug log (docs/data.md, names of saved files): `RadioHz_Kind_YYYYMMDD-HHMMSS.ext`,
+ * from the local time [at] it is saved. The seconds keep two files saved one after the other from
+ * sharing a name, to which the picker would add a number.
+ *
+ * @param kind What the file is, in one word with a capital, for example `Backup`.
+ * @param extension The extension without its dot, for example `json`.
+ */
+fun savedFileName(kind: String, at: LocalDateTime, extension: String): String =
+    "RadioHz_${kind}_${FILE_NAME_TIME.format(at)}.$extension"
+
+/**
+ * The file name of a recording (docs/playback.md, file name): `YYYYMMDD-HHMMSS_StationName.ext`,
+ * from the local time the recording started. The station name is put in Unicode's composed form
+ * (NFC), white space becomes underscores, and file-system-unsafe characters and what any text loses
  * ([stripUnsafe]) are removed. The name is cut, at a character boundary, so that the whole stays
  * within [MAX_FILE_NAME_BYTES]. A station name with nothing usable left, or nothing that shows,
- * gives `YYYYMMDD-HHMM.ext`.
+ * gives `YYYYMMDD-HHMMSS.ext`.
  *
  * @param extension The extension without its dot, for example `aac`.
  */
-fun recordingFileName(startedAt: LocalDateTime, stationName: String, extension: String): String {
-    val time = FILE_NAME_TIME.format(startedAt)
+fun recordingFileName(startedAt: LocalDateTime, stationName: String, extension: String): String =
+    recordingFileName(FILE_NAME_TIME.format(startedAt), stationName, extension)
+
+/** The recording file name that starts with [time], as its file has it. */
+private fun recordingFileName(time: String, stationName: String, extension: String): String {
     val suffix = ".$extension"
     val budget = MAX_FILE_NAME_BYTES - utf8Length(time) - "_".length - utf8Length(suffix)
     val name = fileNamePart(stationName, budget)
@@ -38,23 +53,37 @@ fun recordingFileName(startedAt: LocalDateTime, stationName: String, extension: 
 data class RecordingFileName(val startedAt: LocalDateTime, val extension: String, val name: String)
 
 /**
+ * Whether a station called [stationName] gives this file its name. The name is made again with the
+ * time as the file has it, so that a recording named to the minute, as versions up to 0.5.1 named
+ * them, is found too.
+ */
+fun RecordingFileName.isOf(stationName: String): Boolean =
+    recordingFileName(name.takeWhile { it.isDigit() || it == '-' }, stationName, extension) == name
+
+/**
  * The parts of [fileName], a name [recordingFileName] made, perhaps with the number Android adds to
- * a name that clashes ("20261206-2114_KEXP (1).mp3"), or null when it is not such a name.
+ * a name that clashes ("20261206-211405_KEXP (1).mp3"), or null when it is not such a name. A name
+ * whose time stops at the minute ("20261206-2114_KEXP.mp3"), as versions up to 0.5.1 made, is one
+ * too.
  */
 fun recordingFileNameOrNull(fileName: String): RecordingFileName? {
     val match = RECORDING_NAME.matchEntire(fileName) ?: return null
     val (time, station, extension) = match.destructured
+    val form = if (time.length == MINUTE_TIME_LENGTH) FILE_NAME_MINUTE else FILE_NAME_TIME
     val startedAt =
         try {
-            LocalDateTime.parse(time, FILE_NAME_TIME)
+            LocalDateTime.parse(time, form)
         } catch (_: DateTimeParseException) {
             return null
         }
     return RecordingFileName(startedAt, extension, "$time$station.$extension")
 }
 
-/** A recording's name: its time, its station's name after an underscore, a number, its type. */
-private val RECORDING_NAME = Regex("""(\d{8}-\d{4})(_.*?)?(?: \(\d+\))?\.([a-z0-9]+)""")
+/**
+ * A recording's name: its time, to the second or to the minute, its station's name after an
+ * underscore, a number, its type.
+ */
+private val RECORDING_NAME = Regex("""(\d{8}-\d{4}(?:\d{2})?)(_.*?)?(?: \(\d+\))?\.([a-z0-9]+)""")
 
 /**
  * [text] made safe for a file name and cut to at most [maxBytes] UTF-8 bytes. It is composed before
@@ -71,9 +100,16 @@ internal fun fileNamePart(text: String, maxBytes: Int): String {
 /** Characters that FAT, exFAT or Windows refuse in a file name. */
 private const val FILE_UNSAFE = "\"*/:<>?\\|"
 
-/** The time at the start of the names of recordings and backups: YYYYMMDD-HHMM. */
-internal val FILE_NAME_TIME: DateTimeFormatter =
+/** The time in the name of every file the user sees, to the second: YYYYMMDD-HHMMSS. */
+private val FILE_NAME_TIME: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("uuuuMMdd-HHmmss", Locale.ROOT)
+
+/** The time in the names of recordings made by versions up to 0.5.1, to the minute. */
+private val FILE_NAME_MINUTE: DateTimeFormatter =
     DateTimeFormatter.ofPattern("uuuuMMdd-HHmm", Locale.ROOT)
+
+/** The length of a time to the minute, "20261206-2114". */
+private const val MINUTE_TIME_LENGTH = 13
 
 /** The length, in chars, of the longest run of whole code points from the start that fits. */
 private fun utf8Prefix(text: String, maxBytes: Int): Int {

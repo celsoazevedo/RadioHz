@@ -29,9 +29,9 @@ import java.time.LocalDateTime
  * Settings › Export backup (docs/features/settings-and-menu.md, export backup): under "What to back
  * up", each type a backup can hold as a checkbox row with its icon and its count, all ticked at
  * first; then Export backup, which opens the system file picker to save the backup, suggesting
- * `RadioHz_Backup_YYYYMMDD-HHMM.json`, and is unavailable while nothing is ticked. While a transfer
- * runs, what it does and how far it has gone take the button's place, and the rows cannot be
- * changed.
+ * `RadioHz_Backup_YYYYMMDD-HHMMSS.json`, and is unavailable while nothing is ticked. While a
+ * transfer runs, what it does and how far it has gone take the button's place, and the rows cannot
+ * be changed.
  */
 @Composable
 fun ExportBackupScreen(model: ExportBackupViewModel, navigator: Navigator) {

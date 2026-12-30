@@ -6,7 +6,7 @@ import com.celsoazevedo.radiohz.data.model.RecordingPlace
 import com.celsoazevedo.radiohz.data.model.SourceFormat
 import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.data.validation.RecordingFileName
-import com.celsoazevedo.radiohz.data.validation.recordingFileName
+import com.celsoazevedo.radiohz.data.validation.isOf
 import com.celsoazevedo.radiohz.testing.Reads
 import com.celsoazevedo.radiohz.testing.gate
 import java.time.Instant
@@ -122,10 +122,7 @@ class FakeRecordingIndex(private val stations: FakeStationRepository = FakeStati
     }
 
     override suspend fun stationOf(file: RecordingFileName): String? =
-        stations.stored
-            .first()
-            .firstOrNull { recordingFileName(file.startedAt, it.name, file.extension) == file.name }
-            ?.id
+        stations.stored.first().firstOrNull { file.isOf(it.name) }?.id
 
     /** What the recorder has learned of each station's recordings, by station ID. */
     val stationConversions = MutableStateFlow<Map<String, StationConversion>>(emptyMap())
@@ -135,6 +132,10 @@ class FakeRecordingIndex(private val stations: FakeStationRepository = FakeStati
 
     override suspend fun saveConversion(conversion: StationConversion) = stationConversions.update {
         it + (conversion.stationId to conversion)
+    }
+
+    override suspend fun clearConversions() {
+        stationConversions.value = emptyMap()
     }
 
     private fun List<Recording>.newestFirst() =

@@ -74,4 +74,7 @@ interface RecordingIndex : RecordingRepository {
 
     /** Keeps [conversion] for its station, in place of what was kept for it. */
     suspend fun saveConversion(conversion: StationConversion)
+
+    /** Forgets what the recorder has learned of every station's recordings. */
+    suspend fun clearConversions()
 }

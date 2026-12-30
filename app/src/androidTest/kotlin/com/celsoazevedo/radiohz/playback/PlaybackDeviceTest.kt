@@ -26,6 +26,7 @@ import com.celsoazevedo.radiohz.playback.cast.PhoneCastRelay
 import com.celsoazevedo.radiohz.playback.recording.FixtureServer
 import com.celsoazevedo.radiohz.playback.recording.MediaStoreRecorder
 import com.celsoazevedo.radiohz.playback.recording.PhoneRecordingPlaces
+import com.celsoazevedo.radiohz.playback.recording.asset
 import com.celsoazevedo.radiohz.playback.recording.recorderScope
 import com.celsoazevedo.radiohz.playback.recording.stopAndJoin
 import com.celsoazevedo.radiohz.ui.MainActivity
@@ -106,52 +107,75 @@ class PlaybackDeviceTest {
      */
     @Test
     fun aChainedOggOpusStreamPlaysPastEachJoin() {
-        val decoders = CopyOnWriteArrayList<String>()
-        val errors = CopyOnWriteArrayList<Exception>()
-        FixtureServer().use { fixtures ->
-            build()
-            onMain {
-                exo.addAnalyticsListener(
-                    object : AnalyticsListener {
-                        override fun onAudioDecoderInitialized(
-                            eventTime: AnalyticsListener.EventTime,
-                            decoderName: String,
-                            initializedTimestampMs: Long,
-                            initializationDurationMs: Long,
-                        ) {
-                            decoders += decoderName
-                        }
+        val decoders = FixtureServer().use { playToTheEnd(it.url("/opus-chained.ogg")) }
 
-                        override fun onAudioSinkError(
-                            eventTime: AnalyticsListener.EventTime,
-                            audioSinkError: Exception,
-                        ) {
-                            errors += audioSinkError
-                        }
-
-                        override fun onAudioCodecError(
-                            eventTime: AnalyticsListener.EventTime,
-                            audioCodecError: Exception,
-                        ) {
-                            errors += audioCodecError
-                        }
-                    },
-                )
-                val address = fixtures.url("/opus-chained.ogg").toHttpUrl()
-                exo.setMediaItem(StreamAddress(address, hls = false).mediaItem())
-                exo.prepare()
-                exo.play()
-            }
-
-            waitFor("playing past the second join") { exo.isPlaying && exo.currentPosition > 2_100 }
-            waitFor("the end of the stream") { exo.playbackState == Player.STATE_ENDED }
-        }
-
-        assertNull(onMain { exo.playerError })
-        assertEquals("Errors of the decoder or the output", listOf<Exception>(), errors.toList())
         assertEquals("Decoders set up: $decoders", 2, decoders.size)
         val position = onMain { exo.currentPosition }
         assertTrue("Position at the end: $position ms", position in 2_900..3_300)
+    }
+
+    /**
+     * Formats: an Ogg Opus stream cut in the middle of a page and then sent from its start, here
+     * where the rest of the page cut short hides the new stream's OpusHead, plays to its end
+     * through the decoder it began with, which never gets the headers.
+     */
+    @Test
+    fun anOggOpusStreamPlaysPastACutPage() {
+        val opus = asset("opus.ogg")
+        val made = mapOf("cut.ogg" to opus.copyOf(OPUS_CUT) + opus)
+        val decoders = FixtureServer(made = made).use { playToTheEnd(it.url("/cut.ogg")) }
+
+        assertEquals("Decoders set up: $decoders", 1, decoders.size)
+        val position = onMain { exo.currentPosition }
+        assertTrue("Position at the end: $position ms", position in 2_900..3_300)
+    }
+
+    /**
+     * Plays the stream at [address] to its end, with no error of the player, the decoder or the
+     * output, and returns the decoders set up for it.
+     */
+    private fun playToTheEnd(address: String): List<String> {
+        val decoders = CopyOnWriteArrayList<String>()
+        val errors = CopyOnWriteArrayList<Exception>()
+        build()
+        onMain {
+            exo.addAnalyticsListener(
+                object : AnalyticsListener {
+                    override fun onAudioDecoderInitialized(
+                        eventTime: AnalyticsListener.EventTime,
+                        decoderName: String,
+                        initializedTimestampMs: Long,
+                        initializationDurationMs: Long,
+                    ) {
+                        decoders += decoderName
+                    }
+
+                    override fun onAudioSinkError(
+                        eventTime: AnalyticsListener.EventTime,
+                        audioSinkError: Exception,
+                    ) {
+                        errors += audioSinkError
+                    }
+
+                    override fun onAudioCodecError(
+                        eventTime: AnalyticsListener.EventTime,
+                        audioCodecError: Exception,
+                    ) {
+                        errors += audioCodecError
+                    }
+                },
+            )
+            exo.setMediaItem(StreamAddress(address.toHttpUrl(), hls = false).mediaItem())
+            exo.prepare()
+            exo.play()
+        }
+
+        waitFor("the end of the stream") {
+            exo.playbackState == Player.STATE_ENDED || exo.playerError != null
+        }
+        assertNull(onMain { exo.playerError })
+        assertEquals("Errors of the decoder or the output", listOf<Exception>(), errors.toList())
+        return decoders
     }
 
     /**
@@ -392,6 +416,9 @@ class PlaybackDeviceTest {
     private fun repeated(bytes: ByteArray, times: Int): ByteArray =
         ByteArray(bytes.size * times) { bytes[it % bytes.size] }
 }
+
+/** Where the tone's first page of audio lacks its last 46 bytes, one less than OpusHead's page. */
+private const val OPUS_CUT = 9_920
 
 /** How many times the sound changes stream, there and back in turn. */
 private const val MOVES = 40

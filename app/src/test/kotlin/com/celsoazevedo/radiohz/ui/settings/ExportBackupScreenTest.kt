@@ -167,7 +167,7 @@ class ExportBackupScreenTest {
         assertEquals("application/json", picker.intent.type)
         // The test clock is at SampleData.NOW, 18:30 on 6 December 2026, in UTC.
         assertEquals(
-            "RadioHz_Backup_20261206-1830.json",
+            "RadioHz_Backup_20261206-183000.json",
             picker.intent.getStringExtra(Intent.EXTRA_TITLE),
         )
         answer(BACKUP)

@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.celsoazevedo.radiohz.data.PhoneClock
 import com.celsoazevedo.radiohz.data.StorageFailures
 import com.celsoazevedo.radiohz.data.image.LogoDao
 import com.celsoazevedo.radiohz.data.image.LogoEntity
@@ -20,7 +21,7 @@ import kotlinx.coroutines.Dispatchers
  * ([KeepingOpenHelperFactory]).
  */
 @Database(
-    version = 3,
+    version = 4,
     entities =
         [
             StationEntity::class,
@@ -71,7 +72,8 @@ abstract class RadioHzDatabase : RoomDatabase() {
          * One migration for each step from a version to the next, each keeping every row, each with
          * its test in MigrationTest (docs/architecture.md, schema changes).
          */
-        internal val MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2, MIGRATION_2_3)
+        internal val MIGRATIONS: List<Migration> =
+            listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 
         /**
          * Builds the database in the file [name] as the app opens it: kept aside when SQLite finds
@@ -144,5 +146,33 @@ internal val MIGRATION_2_3 =
                 "CREATE INDEX IF NOT EXISTS `index_alarms_station_id` " +
                     "ON `alarms` (`station_id`)",
             )
+        }
+    }
+
+/**
+ * Version 4 keeps when a station was last heard to change its format, `changed_at`, in place of
+ * whether it was, `changes_format` (docs/data.md, schema): a station remembered in version 3 takes
+ * the time of the migration, so that the time it is remembered for starts there, and one that was
+ * not takes none. Its counts of messages, and every other table, stay as they were. The table is
+ * made again, as the SQLite of older Android versions cannot drop a column. The statement that
+ * creates it is Room's own, from the exported schema 4.json.
+ */
+internal val MIGRATION_3_4 =
+    object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `station_conversions` RENAME TO `station_conversions_3`")
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `station_conversions` (`station_id` TEXT NOT NULL, " +
+                    "`changed_at` INTEGER, `change_messages` INTEGER NOT NULL, " +
+                    "`conversion_messages` INTEGER NOT NULL, PRIMARY KEY(`station_id`))",
+            )
+            db.execSQL(
+                "INSERT INTO `station_conversions` " +
+                    "(`station_id`, `changed_at`, `change_messages`, `conversion_messages`) " +
+                    "SELECT `station_id`, " +
+                    "CASE `changes_format` WHEN 1 THEN ${PhoneClock.millis()} END, " +
+                    "`change_messages`, `conversion_messages` FROM `station_conversions_3`",
+            )
+            db.execSQL("DROP TABLE `station_conversions_3`")
         }
     }

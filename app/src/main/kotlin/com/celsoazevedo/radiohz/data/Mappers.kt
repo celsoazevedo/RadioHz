@@ -86,10 +86,10 @@ internal fun RecordingRow.toModel() =
     )
 
 internal fun StationConversionEntity.toModel() =
-    StationConversion(stationId, changesFormat, changeMessages, conversionMessages)
+    StationConversion(stationId, changedAt, changeMessages, conversionMessages)
 
 internal fun StationConversion.toEntity() =
-    StationConversionEntity(stationId, changesFormat, changeMessages, conversionMessages)
+    StationConversionEntity(stationId, changedAt, changeMessages, conversionMessages)
 
 internal fun AlarmRow.toModel() = StationAlarm(alarm.toModel(), station.toModel())
 

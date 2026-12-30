@@ -125,9 +125,9 @@ class AboutDebugLogTest {
         val picker = shadowOf(compose.activity).peekNextStartedActivityForResult()
         assertEquals(Intent.ACTION_CREATE_DOCUMENT, picker.intent.action)
         assertEquals("text/plain", picker.intent.type)
-        // The test clock is at SampleData.NOW, 6 December 2026.
+        // The test clock is at SampleData.NOW, 18:30 on 6 December 2026, in UTC.
         assertEquals(
-            "RadioHz-log-2026-12-06.txt",
+            "RadioHz_Log_20261206-183000.txt",
             picker.intent.getStringExtra(Intent.EXTRA_TITLE),
         )
         answer(LOG)
@@ -180,6 +180,6 @@ class AboutDebugLogTest {
     }
 
     private companion object {
-        const val LOG = "content://documents/RadioHz-log-2026-12-06.txt"
+        const val LOG = "content://documents/RadioHz_Log_20261206-183000.txt"
     }
 }

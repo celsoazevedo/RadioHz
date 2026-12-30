@@ -19,9 +19,10 @@ import com.celsoazevedo.radiohz.data.HttpClientFactory
 import com.celsoazevedo.radiohz.data.RoomRecordingIndex
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
 import com.celsoazevedo.radiohz.data.model.Recording
+import com.celsoazevedo.radiohz.data.model.RecordingConversion
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
-import com.celsoazevedo.radiohz.data.model.SourceFormat
+import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.Station
 import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.data.toEntity
@@ -38,6 +39,8 @@ import java.io.FileOutputStream
 import java.net.InetAddress
 import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.time.Duration
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.Dns
@@ -45,6 +48,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,8 +72,16 @@ class RecorderDeviceTest {
     private val server = FixtureServer(times = 3)
     private val station = deviceStation()
     private val scope = recorderScope()
+    private val settings = MutableStateFlow(Settings())
     private val recorder =
-        MediaStoreRecorder(context, PhoneRecordingPlaces(context), index, { messages += it }, scope)
+        MediaStoreRecorder(
+            context,
+            PhoneRecordingPlaces(context),
+            index,
+            { messages += it },
+            scope,
+            settings = settings,
+        )
     private lateinit var exo: ExoPlayer
 
     init {
@@ -145,18 +157,151 @@ class RecorderDeviceTest {
     fun hlsHeAacV2WithExplicitPs() =
         recordAndDecode("/hls-hev2-fmp4/master.m3u8", RecordingFormat.Aac, hls = true)
 
+    // Pause, reconnects and format changes: a stream whose format changes within one connection,
+    // and
+    // back, three times over in one answer, recorded as a copy, then converted; and converted from
+    // the start.
+
+    @Test fun mp3ThatChangesGoesOnConverted() = assertGoesOnConverted(MP3_CHANGE, samples = 1152)
+
+    @Test fun aacThatChangesGoesOnConverted() = assertGoesOnConverted(AAC_CHANGE, samples = 1024)
+
+    @Test fun opusThatChangesGoesOnConverted() = assertGoesOnConverted(OPUS_CHANGE)
+
+    @Test fun vorbisThatChangesGoesOnConverted() = assertGoesOnConverted(VORBIS_CHANGE)
+
+    @Test fun flacInOggThatChangesGoesOnConverted() = assertGoesOnConverted(FLAC_CHANGE)
+
+    @Test fun mp3ThatChangesIsConvertedInOneFile() = assertConvertedInOneFile(MP3_CHANGE)
+
+    @Test fun aacThatChangesIsConvertedInOneFile() = assertConvertedInOneFile(AAC_CHANGE)
+
+    @Test fun opusThatChangesIsConvertedInOneFile() = assertConvertedInOneFile(OPUS_CHANGE)
+
+    @Test fun vorbisThatChangesIsConvertedInOneFile() = assertConvertedInOneFile(VORBIS_CHANGE)
+
+    @Test fun flacInOggThatChangesIsConvertedInOneFile() = assertConvertedInOneFile(FLAC_CHANGE)
+
     /**
-     * Pause, reconnects and format changes: AAC whose rate and channels change within one
-     * connection, 44.1 kHz stereo to 48 kHz mono and back, three times over in one answer. The
-     * player's decoder is set up again for each format, and the sound goes out at each one's rate
-     * and channels. The copy ends at the first change, and the recording goes on converted to Opus,
-     * the default, in one file through every later change, with a message; the station is
-     * remembered. Android's decoder plays each file at its own format, the copy to its stored
-     * duration, the conversion, which follows its first frame's mono, to about its own.
+     * Songs in Ogg FLAC one after the other, each of the same setup and naming its own length, 2
+     * seconds: all of them play and are converted, though Android 10's decoder gives nothing after
+     * the length it is told.
+     */
+    @Test
+    fun flacSongsThatNameTheirLengthAreConvertedWhole() {
+        settings.value = Settings(recordingConversion = RecordingConversion.AlwaysConvert)
+        val change = Change("/flac.oga", RecordingFormat.Flac, 44_100 to 2, 44_100 to 2)
+        val streamMs = recordToTheEnd(change)
+
+        assertTrue("$streamMs ms", streamMs in 5_900..6_300)
+        assertConverted(rows().single(), change, channels = 2)
+        assertHoldsTheStream(rows().single().duration, streamMs)
+        assertEquals(emptyList<PlayerMessage>(), messages.toList())
+    }
+
+    /**
+     * MP3 that turns from stereo to mono and back within one connection is no change: a conversion
+     * goes on through it, each second of it in the file, and so does a copy, all of which Android's
+     * decoder plays.
+     */
+    @Test
+    fun mp3InMonoAndStereoIsOneFile() {
+        val path = "/mp3-44k.mp3+mp3-mono.mp3"
+        for (conversion in
+            listOf(RecordingConversion.Automatic, RecordingConversion.AlwaysConvert)) {
+            settings.value = Settings(recordingConversion = conversion)
+            val before = rows().size
+            val change = Change(path, RecordingFormat.Mp3, 44_100 to 2, 44_100 to 1)
+            val streamMs = recordToTheEnd(change)
+
+            assertEquals(before + 1, rows().size)
+            val recording = rows().maxBy { it.id }
+            assertHoldsTheStream(recording.duration, streamMs)
+            if (conversion == RecordingConversion.AlwaysConvert) {
+                assertConverted(recording, change, channels = 2)
+            } else {
+                // Its bytes, 16-bit, as Android 10's decoder may name a change of channels some
+                // frames early or late, and so give its sound another duration. The decoder leaves
+                // out its delay, 529 samples, at the start, in stereo, and adds it at the end, in
+                // mono.
+                val samples =
+                    mp3Frames(bytesOf(recording)).sumOf { frame ->
+                        1152 * if (frame[3].toInt() and 0xC0 == 0xC0) 1 else 2
+                    }
+                val decoded = decode(context, recording.uri.toUri())
+                assertEquals((samples - 529) * 2L, decoded.bytes)
+            }
+        }
+        assertEquals(emptyList<PlayerMessage>(), messages.toList())
+        assertEquals(emptyList<StationConversion>(), runBlocking { index.conversions() })
+    }
+
+    /**
+     * A stream that changes its format, at [path]: it is recorded as [format], and gives the sound
+     * [first], as its sample rate and channels, then [second].
+     */
+    private class Change(
+        val path: String,
+        val format: RecordingFormat,
+        val first: Pair<Int, Int>,
+        val second: Pair<Int, Int>,
+    )
+
+    private companion object {
+        val MP3_CHANGE =
+            Change("/mp3-44k.mp3+mp3-22k.mp3", RecordingFormat.Mp3, 44_100 to 2, 22_050 to 1)
+        val AAC_CHANGE = Change("/aac-change.aac", RecordingFormat.Aac, 44_100 to 2, 48_000 to 1)
+        val OPUS_CHANGE =
+            Change("/opus-chained.ogg", RecordingFormat.Opus, 48_000 to 2, 48_000 to 1)
+        val VORBIS_CHANGE =
+            Change("/vorbis-chained.ogg", RecordingFormat.Vorbis, 44_100 to 2, 48_000 to 2)
+        val FLAC_CHANGE =
+            Change("/flac-chained.oga", RecordingFormat.Flac, 44_100 to 2, 48_000 to 1)
+    }
+
+    /**
+     * The copy ends at the first change, and the recording goes on converted to Opus, the default,
+     * in one file through every later change, with a message; the station is remembered. Android's
+     * decoder plays each file at its own format, the copy to its stored duration.
+     */
+    private fun assertGoesOnConverted(change: Change, samples: Int? = null) {
+        val streamMs = recordToTheEnd(change)
+        waitFor { rows().size == 2 }
+
+        assertEquals(listOf(PlayerMessage.FormatChangesConverted), messages.toList())
+        val learned = runBlocking { index.conversions() }.single()
+        assertNotNull(learned.changedAt)
+        assertEquals(
+            StationConversion(station.id, learned.changedAt, changeMessages = 1),
+            learned,
+        )
+        val (copied, converted) = rows().sortedBy { it.id }
+        assertEquals(change.format to null, copied.format to copied.convertedFrom)
+        val copy = decode(context, copied.uri.toUri())
+        assertEquals(change.first, copy.sampleRate to copy.channels)
+        assertDecodesToTheStoredDuration(copied, samples)
+        assertConverted(converted, change, channels = change.second.second)
+        assertHoldsTheStream(copied.duration + converted.duration, streamMs)
+    }
+
+    /** With Always convert, one file holds the whole stream through every change. */
+    private fun assertConvertedInOneFile(change: Change) {
+        settings.value = Settings(recordingConversion = RecordingConversion.AlwaysConvert)
+        val streamMs = recordToTheEnd(change)
+
+        assertEquals(emptyList<PlayerMessage>(), messages.toList())
+        val converted = rows().single()
+        assertConverted(converted, change, channels = change.first.second)
+        assertHoldsTheStream(converted.duration, streamMs)
+    }
+
+    /**
+     * Plays [change] to its end, recorded from its start, and returns how long it played, in
+     * milliseconds. The player's decoder is set up again for each format, so the sound goes out at
+     * the rate and channels of each.
      */
     @OptIn(UnstableApi::class)
-    @Test
-    fun anAacFormatChangeWithinAConnectionGoesOnConverted() {
+    private fun recordToTheEnd(change: Change): Long {
         val outputs = CopyOnWriteArrayList<Pair<Int, Int>>()
         onMain {
             exo.addAnalyticsListener(
@@ -170,38 +315,40 @@ class RecorderDeviceTest {
                 },
             )
         }
-        startRecording("/aac-change.aac", hls = false)
+        runBlocking { recorder.convertedFormats() }
+        startRecording(change.path, hls = false)
         waitFor(timeoutMs = 60_000) { onMain { exo.playbackState } == Player.STATE_ENDED }
-        Log.i(TAG, "Audio outputs: $outputs")
+        val streamMs = onMain { exo.currentPosition }
         onMain { recorder.stop() }
-        waitFor { rows().size == 2 && rows().none { it.inProgress } }
+        waitFor { rows().none { it.inProgress } }
+        Log.i(TAG, "${change.path}: $streamMs ms, outputs $outputs, ${rows().map { it.duration }}")
+        assertEquals(setOf(change.first, change.second), outputs.toSet())
+        return streamMs
+    }
 
-        assertEquals(setOf(44_100 to 2, 48_000 to 1), outputs.toSet())
-        assertEquals(listOf(PlayerMessage.FormatChangesConverted), messages.toList())
-        assertEquals(
-            listOf(StationConversion(station.id, changesFormat = true, changeMessages = 1)),
-            runBlocking { index.conversions() },
-        )
-        val (copied, converted) = rows().sortedBy { it.id }
-        Log.i(TAG, "Files: ${fileName(copied.id)}, ${fileName(converted.id)}")
-        assertEquals(RecordingFormat.Aac to null, copied.format to copied.convertedFrom)
-        assertEquals(
-            RecordingFormat.Opus to SourceFormat.Aac,
-            converted.format to converted.convertedFrom,
-        )
-        val copy = decode(context, copied.uri.toUri())
-        assertEquals(44_100 to 2, copy.sampleRate to copy.channels)
-        assertDecodesToTheStoredDuration(copied, samples = 1024)
-        val conversion = decode(context, converted.uri.toUri())
-        Log.i(TAG, "Converted: stored ${converted.duration}, decoded ${conversion.durationUs} us")
-        assertEquals(48_000 to 1, conversion.sampleRate to conversion.channels)
-        // Opus takes its pre-skip off; its last packet is padded.
-        val storedUs = converted.duration.inWholeMicroseconds
+    /**
+     * [recording] was converted to Opus from [change], with the [channels] of its first frame, and
+     * Android's decoder plays it to about its stored duration: it takes the pre-skip off, and the
+     * last packet is padded.
+     */
+    private fun assertConverted(recording: Recording, change: Change, channels: Int) {
+        assertEquals(RecordingFormat.Opus, recording.format)
+        assertEquals(change.format.name, recording.convertedFrom?.name)
+        val decoded = decode(context, recording.uri.toUri())
+        assertEquals(48_000 to channels, decoded.sampleRate to decoded.channels)
+        val storedUs = recording.duration.inWholeMicroseconds
         assertTrue(
-            "Decoded ${conversion.durationUs} us, stored $storedUs us",
-            conversion.durationUs in storedUs - 20_000..storedUs + 4 * 20_000,
+            "Decoded ${decoded.durationUs} us, stored $storedUs us",
+            decoded.durationUs in storedUs - 20_000..storedUs + 4 * 20_000,
         )
-        assertTrue("Over a second: $storedUs us", storedUs > 1_000_000)
+    }
+
+    /** The files hold, in all, [recorded] of the [streamMs] that played: all but its first part. */
+    private fun assertHoldsTheStream(recorded: Duration, streamMs: Long) {
+        assertTrue(
+            "$recorded of $streamMs ms",
+            recorded.inWholeMilliseconds in streamMs - 1_500..streamMs + 100,
+        )
     }
 
     /**
@@ -228,10 +375,7 @@ class RecorderDeviceTest {
 
         val source = asset("mp3-44k.mp3")
         val frames = mp3Frames(ByteArray(source.size * 3) { source[it % source.size] })
-        val file =
-            checkNotNull(context.contentResolver.openInputStream(rows().single().uri.toUri())).use {
-                it.readBytes()
-            }
+        val file = bytesOf(rows().single())
         fun frameAt(positionUs: Long) = (positionUs * 44_100 / 1_000_000 / 1152).toInt()
         val count = mp3Frames(file).size
         val first =
@@ -388,7 +532,7 @@ class RecorderDeviceTest {
         waitFor { recorder.state.value == RecordingState.Available }
         onMain { recorder.start(station) }
         waitFor { rows().any { it.inProgress } }
-        return rows().single()
+        return rows().single { it.inProgress }
     }
 
     /**
@@ -396,11 +540,7 @@ class RecorderDeviceTest {
      * duration, which the frame count gave: frames times [samples] over the core rate.
      */
     private fun assertDecodesToTheStoredDuration(recording: Recording, samples: Int?) {
-        val bytes =
-            checkNotNull(context.contentResolver.openInputStream(recording.uri.toUri())).use {
-                it.readBytes()
-            }
-        assertEquals(bytes.size.toLong(), recording.sizeBytes)
+        assertEquals(bytesOf(recording).size.toLong(), recording.sizeBytes)
         val decoded = decode(context, recording.uri.toUri())
         assertTrue(decoded.frames > 0)
         assertEquals(
@@ -415,6 +555,11 @@ class RecorderDeviceTest {
             recording.duration.inWholeMilliseconds,
         )
     }
+
+    private fun bytesOf(recording: Recording): ByteArray =
+        checkNotNull(context.contentResolver.openInputStream(recording.uri.toUri())).use {
+            it.readBytes()
+        }
 
     private fun rows(): List<Recording> = runBlocking { index.recordings.first() }
 

@@ -143,7 +143,7 @@ class RoomRecordingIndexTest {
     @Test
     fun aConversionIsKeptWithoutItsStationsRow() = runTest {
         database.stationDao().upsert(listOf(stationRow(1)))
-        val swept = StationConversion(testStationId(1), changesFormat = true, changeMessages = 2)
+        val swept = StationConversion(testStationId(1), changedAt = start, changeMessages = 2)
         val never = StationConversion(testStationId(2), conversionMessages = 1)
         index.saveConversion(swept)
         index.saveConversion(never)
@@ -164,7 +164,7 @@ class RoomRecordingIndexTest {
         var inUse: String? = null
         val index = RoomRecordingIndex(database, stationInUse = { inUse })
         database.stationDao().upsert((1..3).map { stationRow(it) })
-        val learned = StationConversion(testStationId(1), changesFormat = true)
+        val learned = StationConversion(testStationId(1), changedAt = start)
         index.saveConversion(learned)
         val ids = listOf(1, 2, 2, 3).map { index.add(testStationId(it)) }
         inUse = testStationId(3)

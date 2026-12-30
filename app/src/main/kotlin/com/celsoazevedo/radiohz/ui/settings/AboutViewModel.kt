@@ -11,9 +11,9 @@ import com.celsoazevedo.radiohz.data.DEBUG_LOG_TIME
 import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.data.SettingsRepository
 import com.celsoazevedo.radiohz.data.appVersionName
+import com.celsoazevedo.radiohz.data.validation.savedFileName
 import com.celsoazevedo.radiohz.ui.components.launchWrite
 import com.celsoazevedo.radiohz.ui.components.stateForPage
-import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -91,8 +91,11 @@ class AboutViewModel(
     }
 }
 
-/** The name Export debug log suggests for its file on [date]: `RadioHz-log-2026-12-27.txt`. */
-internal fun debugLogFileName(date: LocalDate) = "RadioHz-log-$date.txt"
+/**
+ * The name Export debug log suggests for a file saved at [at], local time:
+ * `RadioHz_Log_YYYYMMDD-HHMMSS.txt` (docs/data.md, names of saved files).
+ */
+internal fun debugLogFileName(at: LocalDateTime) = savedFileName("Log", at, "txt")
 
 /** The type of the debug log's file, plain text. */
 internal const val DEBUG_LOG_TYPE = "text/plain"

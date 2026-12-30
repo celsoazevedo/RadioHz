@@ -139,7 +139,7 @@ class FormatChangeWithinAConnectionTest {
         assertEquals(RecordingState.InProgress, rig.recorder.state.value)
         assertEquals(setOf(PlayerMessage.FormatChangesConverted), rig.player.messages.value)
         assertEquals(
-            StationConversion(station.id, changesFormat = true, changeMessages = 1),
+            StationConversion(station.id, changedAt = SampleData.NOW, changeMessages = 1),
             rig.recordings.stationConversions.value[station.id],
         )
         rig.stopRecording(converted.id)
@@ -175,7 +175,7 @@ class FormatChangeWithinAConnectionTest {
         rig.stopRecording(third.id)
         assertEquals(emptySet<PlayerMessage>(), rig.player.messages.value)
         assertEquals(
-            StationConversion(station.id, changesFormat = true, changeMessages = 2),
+            StationConversion(station.id, changedAt = SampleData.NOW, changeMessages = 2),
             rig.recordings.stationConversions.value[station.id],
         )
     }
@@ -187,7 +187,8 @@ class FormatChangeWithinAConnectionTest {
         val rig =
             rig(
                 codecs = phone,
-                learned = listOf(StationConversion(id, changesFormat = true, changeMessages = 1)),
+                learned =
+                    listOf(StationConversion(id, changedAt = SampleData.NOW, changeMessages = 1)),
             )
         runBlocking { rig.recorder.convertedFormats() }
         rig.server.answer(PATH, audio(stereo))
@@ -199,7 +200,7 @@ class FormatChangeWithinAConnectionTest {
         rig.runUntilMessage(PlayerMessage.FormatChangesConverted)
         rig.stopRecording(recording.id)
         assertEquals(
-            StationConversion(id, changesFormat = true, changeMessages = 2),
+            StationConversion(id, changedAt = SampleData.NOW, changeMessages = 2),
             rig.recordings.stationConversions.value[id],
         )
     }
@@ -211,7 +212,8 @@ class FormatChangeWithinAConnectionTest {
         val rig =
             rig(
                 codecs = phone,
-                learned = listOf(StationConversion(id, changesFormat = true, changeMessages = 2)),
+                learned =
+                    listOf(StationConversion(id, changedAt = SampleData.NOW, changeMessages = 2)),
             )
         runBlocking { rig.recorder.convertedFormats() }
         rig.server.answer(PATH, audio(stereo))
@@ -246,7 +248,7 @@ class FormatChangeWithinAConnectionTest {
         assertEquals(listOf(row.id), rig.recordings.current.map { it.id })
         assertEquals(SourceFormat.Aac, row.convertedFrom)
         assertEquals(
-            StationConversion(station.id, changesFormat = true),
+            StationConversion(station.id, changedAt = SampleData.NOW),
             rig.recordings.stationConversions.value[station.id],
         )
         rig.stopRecording(row.id)

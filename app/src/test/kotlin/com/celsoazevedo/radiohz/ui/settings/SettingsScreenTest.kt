@@ -36,6 +36,7 @@ import com.celsoazevedo.radiohz.data.model.RecordingConversion
 import com.celsoazevedo.radiohz.data.model.RecordingPlace
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.data.model.Theme
+import com.celsoazevedo.radiohz.playback.FakeRadioPlayer.Command
 import com.celsoazevedo.radiohz.playback.RecordingStorage
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
@@ -491,7 +492,7 @@ class SettingsScreenTest {
 
     /**
      * Delete history of listening history and tracks, and Clear cache, while a station plays: the
-     * page says each is done and sends the player nothing.
+     * page says each is done, and of the player asks only that it forget the stations recorded.
      */
     @Test
     fun deletingHistoryAndClearingTheCacheWhilePlaying() {
@@ -515,7 +516,7 @@ class SettingsScreenTest {
         compose.waitForIdle()
         compose.onNodeWithText("1.2MB used").assertIsDisplayed()
         assertEquals(1, graph.cache.clears)
-        assertEquals(emptyList<Any>(), graph.player.commands)
+        assertEquals(listOf(Command.ForgetStationConversions), graph.player.commands)
     }
 
     private fun sessions() = runBlocking { graph.history.sessions().asSnapshot().size }

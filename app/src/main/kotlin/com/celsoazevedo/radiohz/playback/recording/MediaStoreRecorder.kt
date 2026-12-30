@@ -6,7 +6,6 @@ import android.os.ParcelFileDescriptor
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Format
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.audio.AudioRendererEventListener
@@ -33,6 +32,7 @@ import com.celsoazevedo.radiohz.data.readAgainAfterStorageFailures
 import com.celsoazevedo.radiohz.data.storedFormat
 import com.celsoazevedo.radiohz.data.validation.recordingFileName
 import com.celsoazevedo.radiohz.data.validation.recordingFileNameOrNull
+import com.celsoazevedo.radiohz.data.within
 import com.celsoazevedo.radiohz.playback.PlayerMessage
 import com.celsoazevedo.radiohz.playback.RecordingState
 import com.celsoazevedo.radiohz.playback.RecordingStorage
@@ -43,6 +43,7 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.time.Clock
+import java.time.Duration as JavaDuration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.util.concurrent.atomic.AtomicInteger
@@ -88,6 +89,15 @@ internal const val MIN_FREE_BYTES = 100L * 1024 * 1024
  * recording whose writer falls this far behind stops rather than hold up playback.
  */
 internal const val QUEUE_BYTES = 4L * 1024 * 1024
+
+/**
+ * How long after the last change of format heard in a station's recordings they are converted from
+ * the start: then a copy is tried again, in case the station has stopped.
+ */
+private val CHANGE_REMEMBERED: JavaDuration = JavaDuration.ofDays(90)
+
+/** A change of format heard this soon after the last one kept is not written: one a day will do. */
+private val CHANGE_RESOLUTION: JavaDuration = JavaDuration.ofDays(1)
 
 /**
  * The recorder (docs/playback.md, recording): sees the frames of the station playing as the player
@@ -140,9 +150,8 @@ internal class MediaStoreRecorder(
     private val limitLength: (RecordingLimit) -> Duration? = RecordingLimit::length,
 ) : Recorder {
     /**
-     * A recording in progress, from Record until it stops, or one of its files: an AAC stream whose
-     * format changes within one connection goes on in a new file, from a new session that follows
-     * this one ([previous]).
+     * A recording in progress, from Record until it stops, or one of its files: a stream whose
+     * format changes goes on in a new file, from a new session that follows this one ([previous]).
      */
     private class Session(
         val station: Station,
@@ -241,7 +250,11 @@ internal class MediaStoreRecorder(
      */
     private var learned: MutableMap<String, StationConversion>? = null
 
-    /** Writes what is learned one station's record at a time, the newest last. */
+    /**
+     * Held for the read of what was learned, for each write of one station's record, the newest
+     * last, and for forgetting it all ([forgetConversions]), so that none brings back what another
+     * removed.
+     */
     private val learning = Mutex()
 
     /** The bitrate of the frames read, for a stream that declares none. */
@@ -368,19 +381,21 @@ internal class MediaStoreRecorder(
     init {
         scope.launch { settings.readAgainAfterStorageFailures().collect { choice = it } }
         scope.launch(Dispatchers.IO) {
-            val read =
-                try {
-                    index.conversions()
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // Learned again, as each station changes its format.
-                    if (!isStorageFailure(e)) throw e
-                    emptyList()
+            learning.withLock {
+                val read =
+                    try {
+                        index.conversions()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // Learned again, as each station changes its format.
+                        if (!isStorageFailure(e)) throw e
+                        emptyList()
+                    }
+                synchronized(lock) {
+                    learned = read.associateByTo(HashMap()) { it.stationId }
+                    showState()
                 }
-            synchronized(lock) {
-                learned = read.associateByTo(HashMap()) { it.stationId }
-                showState()
             }
         }
     }
@@ -435,7 +450,7 @@ internal class MediaStoreRecorder(
                 if (positionUs != C.TIME_UNSET) ring.heardUntil(positionUs, heard)
                 val known = ring.oldestFormat ?: format ?: return
                 val writer =
-                    recordingWriter(known, choice, codecsIfRead(), learnt.changesFormat) ?: return
+                    recordingWriter(known, choice, codecsIfRead(), changedLately(learnt)) ?: return
                 message = toldAtStart(learnt, known, writer, choice)
                 Session(station, known, writer, clock.instant(), choice, connection).also {
                     session = it
@@ -484,14 +499,14 @@ internal class MediaStoreRecorder(
 
     /**
      * Keeps [learnt] for its station, here at once and in the index in the background, in the order
-     * learned. Under the lock.
+     * learned; one forgotten before it is written is not. Under the lock.
      */
     private fun learn(learnt: StationConversion) {
         learned?.set(learnt.stationId, learnt)
         scope.launch(Dispatchers.IO) {
             learning.withLock {
-                val newest = synchronized(lock) { learned?.get(learnt.stationId) } ?: learnt
-                index.saveConversion(newest)
+                synchronized(lock) { learned?.get(learnt.stationId) }
+                    ?.let { index.saveConversion(it) }
             }
         }
     }
@@ -570,6 +585,11 @@ internal class MediaStoreRecorder(
             }
         }
 
+    override suspend fun forgetConversions() = learning.withLock {
+        synchronized(lock) { learned?.clear() }
+        index.clearConversions()
+    }
+
     override suspend fun storage(): RecordingStorage =
         withContext(Dispatchers.IO) { places.storage(settings.firstOrNull() ?: choice) }
 
@@ -632,43 +652,51 @@ internal class MediaStoreRecorder(
     }
 
     /**
-     * A frame of [frameFormat] heard while recording, queued for the writer. A recording goes on in
-     * its file only while the stream is the same in every way that matters to the file
-     * (docs/playback.md, pause, reconnects and format changes). As the first frame of another
-     * format is heard, before that frame reaches the file: where AAC changes within one connection,
-     * the station is remembered as one that changes its format, a conversion goes on, and a copy
-     * goes on converted in a new file; otherwise the recording stops. If the writer has fallen too
-     * far behind, it stops too.
+     * A frame of [frameFormat] heard while recording, queued for the writer. A file goes on only
+     * while the stream is the same in every way that matters to it (docs/playback.md, pause,
+     * reconnects and format changes). As the first frame of another format is heard, before that
+     * frame reaches the file, a conversion that can decode it goes on, and any other recording goes
+     * on in a new file; where the change comes within one connection, the station is remembered as
+     * one that changes its format. If the writer has fallen too far behind, the recording stops.
      */
     private fun queue(recording: Session, frame: ByteArray, frameFormat: Format) {
         val sameConnection = recording.connection == connection
         recording.connection = connection
-        when {
-            sameStream(recording.format, frameFormat) -> enqueue(recording, frame, frameFormat)
-            !sameConnection ||
-                recording.format.sampleMimeType != MimeTypes.AUDIO_AAC ||
-                frameFormat.sampleMimeType != MimeTypes.AUDIO_AAC ->
-                end(recording, PlayerMessage.RecordingInterrupted)
-            recording.writer is ConvertingWriter -> {
-                changesFormat(recording.station)
-                recording.format = frameFormat
-                enqueue(recording, frame, frameFormat)
+        if (!sameStream(recording.format, frameFormat)) {
+            if (sameConnection) changesFormat(recording.station)
+            if (
+                recording.writer !is ConvertingWriter ||
+                    codecsIfRead()?.canConvert(frameFormat) != true
+            ) {
+                return nextFile(recording, frame, frameFormat)
             }
-            else -> {
-                changesFormat(recording.station)
-                nextFile(recording, frame, frameFormat)
-            }
+            recording.format = frameFormat
         }
+        enqueue(recording, frame, frameFormat)
     }
 
     /** What was learned of [station]'s recordings, or nothing yet. Under the lock. */
     private fun learntOf(station: Station) =
         learned?.get(station.id) ?: StationConversion(station.id)
 
-    /** Remembers [station] as one that changes its format, if it is not yet. Under the lock. */
+    /**
+     * Whether the station [learnt] is of was last heard to change its format less than [length]
+     * ago: for [CHANGE_REMEMBERED] after it, its recordings are converted from the start. Never
+     * where that is ahead of the clock, as after it was set back.
+     */
+    private fun changedLately(
+        learnt: StationConversion,
+        length: JavaDuration = CHANGE_REMEMBERED,
+    ): Boolean = learnt.changedAt?.let { within(it, clock.instant(), length) } == true
+
+    /**
+     * Remembers that [station] changes its format, as heard now, unless that was kept less than
+     * [CHANGE_RESOLUTION] ago. Under the lock.
+     */
     private fun changesFormat(station: Station) {
         val learnt = learntOf(station)
-        if (!learnt.changesFormat) learn(learnt.copy(changesFormat = true))
+        if (changedLately(learnt, CHANGE_RESOLUTION)) return
+        learn(learnt.copy(changedAt = clock.instant()))
     }
 
     private fun enqueue(recording: Session, frame: ByteArray, frameFormat: Format) {
@@ -680,11 +708,12 @@ internal class MediaStoreRecorder(
     }
 
     /**
-     * Finishes the copy of [recording], as at any end, and goes on with [frame], of [frameFormat],
+     * Finishes the file of [recording], as at any end, and goes on with [frame], of [frameFormat],
      * in a new file, made where that one was once it is finished: converted, as the settings at
      * Record choose, where the phone can decode it, otherwise copied; still one recording in
      * progress, whose time, size and limit count both, so the screens never show it stopped in
-     * between. The user is told of the conversion, twice at most for the station. Under the lock.
+     * between. The user is told of the conversion, twice at most for the station. A format that can
+     * be neither ends the recording. Under the lock.
      */
     private fun nextFile(recording: Session, frame: ByteArray, frameFormat: Format) {
         val writer = recordingWriter(frameFormat, recording.settings, codecsIfRead(), true)

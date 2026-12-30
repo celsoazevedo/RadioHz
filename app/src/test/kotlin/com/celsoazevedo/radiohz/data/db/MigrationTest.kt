@@ -37,6 +37,9 @@ class MigrationTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val told = mutableListOf<Rescued>()
 
+    /** When the test started, in milliseconds since the epoch. */
+    private val started = System.currentTimeMillis()
+
     /** The database's version, as Room creates it. */
     private val version =
         Room.inMemoryDatabaseBuilder(context, RadioHzDatabase::class.java).build().run {
@@ -137,7 +140,7 @@ class MigrationTest {
             stationDao().upsertEdit(StationEditEntity(STATION, "Mine", null, ""))
             assertEquals(StationEditEntity(STATION, "Mine", null, ""), stationDao().edit(STATION))
             assertEquals(emptyList<List<String?>>(), db.rows("station_conversions"))
-            val conversion = StationConversionEntity(STATION, true, 1, 0)
+            val conversion = StationConversionEntity(STATION, Instant.EPOCH, 1, 0)
             recordingDao().upsertConversion(conversion)
             assertEquals(listOf(conversion), recordingDao().conversions())
             close()
@@ -149,7 +152,8 @@ class MigrationTest {
 
     /**
      * Version 3 adds the user's alarms: a database of version 2 with rows in every table keeps each
-     * of them, and the new table is there, empty, and takes an alarm.
+     * of them, and the new table is there, empty, and takes an alarm. What the recorder learned is
+     * kept as from version 3 ([fromThreeToFourEveryRowIsKept]).
      */
     @Test
     fun fromTwoToThreeEveryRowIsKept() = runTest {
@@ -170,7 +174,14 @@ class MigrationTest {
         RadioHzDatabase.build(context, { told += it }, FILE_NAME).run {
             val db = openHelper.writableDatabase
             assertEquals(version, db.version)
-            for (table in tables) assertEquals(table, before[table], db.rows(table))
+            for (table in tables - "station_conversions") {
+                assertEquals(table, before[table], db.rows(table))
+            }
+            assertRemembered(db, listOf(STATION))
+            assertEquals(
+                listOf(listOf(STATION, "2", "0")),
+                db.rows("station_conversions", CONVERSION_COUNTS),
+            )
             db.query(
                     "SELECT rowid FROM icecast_search WHERE icecast_search MATCH '\"night*\"'",
                 )
@@ -202,11 +213,81 @@ class MigrationTest {
         assertFalse(File(context.noBackupFilesDir, "$FILE_NAME.corrupt").exists())
     }
 
+    /**
+     * Version 4 keeps when a station was last heard to change its format, in place of whether it
+     * was: a station remembered in version 3 was heard at the time of the migration, one not
+     * remembered never, both with the counts of messages they had, also where the station's row has
+     * gone. Every row of every other table stays as it was, and the table takes a row.
+     */
+    @Test
+    fun fromThreeToFourEveryRowIsKept() = runTest {
+        createVersion(3)
+        val tables = VERSION_1_TABLES + listOf("station_edits", "alarms")
+        val before =
+            SQLiteDatabase.openDatabase(
+                    context.getDatabasePath(FILE_NAME).path,
+                    null,
+                    SQLiteDatabase.OPEN_READWRITE,
+                )
+                .use { db ->
+                    VERSION_3_ROWS.forEach(db::execSQL)
+                    tables.associateWith { db.rows(it) }
+                }
+        assertTrue(before.values.all { it.isNotEmpty() })
+
+        RadioHzDatabase.build(context, { told += it }, FILE_NAME).run {
+            val db = openHelper.writableDatabase
+            assertEquals(version, db.version)
+            for (table in tables) assertEquals(table, before[table], db.rows(table))
+            assertEquals(
+                listOf(
+                    listOf(STATION, "2", "0"),
+                    listOf(ICECAST, "0", "1"),
+                    listOf(GONE, "1", "1"),
+                ),
+                db.rows("station_conversions", CONVERSION_COUNTS),
+            )
+            assertRemembered(db, listOf(STATION, GONE))
+            assertEquals(
+                "Nothing is left of the table it replaces",
+                emptyList<List<String?>>(),
+                db.rows("sqlite_master", "name", "name LIKE 'station_conversions_%'"),
+            )
+            val conversion = StationConversionEntity(ICECAST, Instant.EPOCH, 1, 1)
+            recordingDao().upsertConversion(conversion)
+            assertEquals(
+                conversion,
+                recordingDao().conversions().single { it.stationId == ICECAST },
+            )
+            close()
+        }
+
+        assertEquals(emptyList<Rescued>(), told)
+        assertFalse(File(context.noBackupFilesDir, "$FILE_NAME.corrupt").exists())
+    }
+
+    /**
+     * The stations heard to change their format are [stations], each at the time of the migration;
+     * the others have no time.
+     */
+    private fun assertRemembered(db: SupportSQLiteDatabase, stations: List<String>) {
+        val heard = db.rows("station_conversions", "station_id, changed_at", "changed_at NOT NULL")
+        assertEquals(stations, heard.map { it.first() })
+        for ((station, at) in heard) {
+            assertTrue(
+                "$station: $at",
+                checkNotNull(at).toLong() in started..System.currentTimeMillis(),
+            )
+        }
+    }
+
     /** Every row of [table], each value as text, in the order of the rows. */
     private fun SupportSQLiteDatabase.rows(
         table: String,
         columns: String = "*",
-    ): List<List<String?>> = query("SELECT $columns FROM $table ORDER BY rowid").use { it.rows() }
+        where: String = "1",
+    ): List<List<String?>> =
+        query("SELECT $columns FROM $table WHERE $where ORDER BY rowid").use { it.rows() }
 
     private fun SQLiteDatabase.rows(table: String): List<List<String?>> =
         rawQuery("SELECT * FROM $table ORDER BY rowid", null).use { it.rows() }
@@ -248,6 +329,12 @@ class MigrationTest {
         const val STATION = "00000000-0000-4000-8000-000000000001"
         const val ICECAST = "00000000-0000-3000-8000-000000000002"
         const val OWN = "00000000-0000-4000-8000-000000000003"
+
+        /** A station whose row has gone. */
+        const val GONE = "00000000-0000-4000-8000-000000000004"
+
+        /** The columns of `station_conversions` that version 4 leaves as they are. */
+        const val CONVERSION_COUNTS = "station_id, change_messages, conversion_messages"
 
         /**
          * The tables of version 1 that hold rows of their own; the text index reads its table's.
@@ -312,6 +399,20 @@ class MigrationTest {
                 listOf(
                     "INSERT INTO station_edits VALUES ('$ICECAST', 'Owl', NULL, '')",
                     "INSERT INTO station_conversions VALUES ('$STATION', 1, 2, 0)",
+                )
+
+        /**
+         * The rows of version 2, as version 3 holds them, a row in the table it added, and what the
+         * recorder learned of a station that did not change its format and of one whose row has
+         * gone.
+         */
+        val VERSION_3_ROWS =
+            VERSION_2_ROWS +
+                listOf(
+                    "INSERT INTO station_conversions VALUES ('$ICECAST', 0, 0, 1)",
+                    "INSERT INTO station_conversions VALUES ('$GONE', 1, 1, 1)",
+                    "INSERT INTO alarms VALUES (1, '$STATION', 7, 30, 0, 1, 60, 10, NULL, 30, 0, " +
+                        "NULL, 0, 13000)",
                 )
 
         val SCHEMAS = File(SourceTree.root, "app/schemas/${RadioHzDatabase::class.java.name}")

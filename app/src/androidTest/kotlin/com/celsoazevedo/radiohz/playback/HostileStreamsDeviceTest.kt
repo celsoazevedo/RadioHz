@@ -170,7 +170,7 @@ class HostileStreamsDeviceTest {
 
     /**
      * Records each broken case for 5 seconds of audio with [conversion], then stops; the recording
-     * ends with Stop or with `RecordingInterrupted`, and its file, if kept, plays in the app. AAC
+     * ends with Stop or with `RecordingInterrupted`, and its file, if kept, plays in the app. One
      * that changes its format goes on converted under Automatic, and says so (docs/playback.md,
      * messages). What Android's own decoder makes of it is logged under `HOSTILE`.
      */
@@ -180,6 +180,13 @@ class HostileStreamsDeviceTest {
             listOf(
                 Broken("MP3 then noise", mp3 + noise(16 * 1024), "audio/mpeg", 32_000),
                 Broken("MP3 frames cut short", cutShort(repeated(mp3, 2)), "audio/mpeg", 32_000),
+                Broken(
+                    "MP3 at two rates",
+                    mp3 + fixture("mp3-22k.mp3"),
+                    "audio/mpeg",
+                    32_000,
+                    changesFormat = true,
+                ),
                 Broken("damaged ADTS headers", damagedAdts(repeated(aac, 2)), "audio/aac", 24_000),
                 Broken(
                     "AAC of two kinds",
@@ -189,7 +196,13 @@ class HostileStreamsDeviceTest {
                     changesFormat = true,
                 ),
                 Broken("Ogg with bad CRCs", badOggCrcs(fixture("opus.ogg")), "audio/ogg", 16_000),
-                Broken("Ogg of mixed codecs", mixedOgg(), "audio/ogg", 24_000),
+                Broken(
+                    "Ogg of mixed codecs",
+                    mixedOgg(),
+                    "audio/ogg",
+                    24_000,
+                    changesFormat = true,
+                ),
                 Broken("damaged FLAC", damagedFlac(fixture("flac.flac")), "audio/flac", 40_000),
             )
         app.openApp()

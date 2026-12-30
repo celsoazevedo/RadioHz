@@ -139,16 +139,17 @@ data class RecordingEntity(
 
 /**
  * What the recorder has learned of the station [stationId]'s recordings (docs/data.md, schema):
- * whether it [changesFormat] within one connection, so that its recordings are converted from the
- * start, and how many times the user was told so ([changeMessages]) and told that a copy cannot
- * hold its format ([conversionMessages]). Keyed by the station's ID alone, with no foreign key: it
- * is kept forever, also once the station's row has gone, and refreshes, the sweep of unused
- * stations and Clear cache never touch it.
+ * when it was last heard to change its format within one connection ([changedAt]), null for never,
+ * so that its recordings are converted from the start for a time after it, and how many times the
+ * user was told so ([changeMessages]) and told that a copy cannot hold its format
+ * ([conversionMessages]). Keyed by the station's ID alone, with no foreign key: it is kept also
+ * once the station's row has gone, and refreshes, the sweep of unused stations and Clear cache
+ * never touch it.
  */
 @Entity(tableName = "station_conversions")
 data class StationConversionEntity(
     @PrimaryKey @ColumnInfo(name = "station_id") val stationId: String,
-    @ColumnInfo(name = "changes_format") val changesFormat: Boolean,
+    @ColumnInfo(name = "changed_at") val changedAt: Instant?,
     @ColumnInfo(name = "change_messages") val changeMessages: Int,
     @ColumnInfo(name = "conversion_messages") val conversionMessages: Int,
 )

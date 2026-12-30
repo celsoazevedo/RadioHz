@@ -1,7 +1,7 @@
 package com.celsoazevedo.radiohz.playback
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.celsoazevedo.radiohz.data.RecordingRepository
+import com.celsoazevedo.radiohz.data.RecordingIndex
 import com.celsoazevedo.radiohz.data.model.Recording
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,7 +27,7 @@ class ExoRadioPlayerContractTest : RadioPlayerContract() {
 
     override val player: RadioPlayer = rig.player
 
-    override val recordings: RecordingRepository = rig.recordings
+    override val recordings: RecordingIndex = rig.recordings
 
     override suspend fun givenMessage(message: PlayerMessage) = rig.messages.send(message)
 

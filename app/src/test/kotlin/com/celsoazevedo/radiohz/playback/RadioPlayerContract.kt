@@ -1,7 +1,8 @@
 package com.celsoazevedo.radiohz.playback
 
-import com.celsoazevedo.radiohz.data.RecordingRepository
+import com.celsoazevedo.radiohz.data.RecordingIndex
 import com.celsoazevedo.radiohz.data.model.Recording
+import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.testing.SampleData
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -20,7 +21,7 @@ abstract class RadioPlayerContract {
     protected abstract val player: RadioPlayer
 
     /** The recordings index of the same data, to see what the player's commands remove. */
-    protected abstract val recordings: RecordingRepository
+    protected abstract val recordings: RecordingIndex
 
     /** Makes [message] arrive, as the event behind it would. */
     protected abstract suspend fun givenMessage(message: PlayerMessage)
@@ -70,6 +71,19 @@ abstract class RadioPlayerContract {
         player.removeMissingRecordings()
 
         assertEquals(listOf(saved.id), recordings.recordings.first { it.size == 1 }.map { it.id })
+    }
+
+    /** Every station's record goes, the counts of messages with it, and no recording does. */
+    @Test
+    fun forgettingStationConversionsRemovesThemAllAndNothingElse() = runTest {
+        givenSavedRecording(saved)
+        recordings.saveConversion(StationConversion(saved.station.id, changedAt = SampleData.NOW))
+        recordings.saveConversion(StationConversion(other.station.id, conversionMessages = 1))
+
+        player.forgetStationConversions()
+
+        assertEquals(emptyList<StationConversion>(), recordings.conversions())
+        assertEquals(listOf(saved.id), recordings.recordings.first().map { it.id })
     }
 
     @Test

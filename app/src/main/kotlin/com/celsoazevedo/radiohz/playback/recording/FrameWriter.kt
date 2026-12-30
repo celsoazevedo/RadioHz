@@ -164,7 +164,7 @@ internal class Mp3Writer : FrameWriter() {
     override fun writeFrame(frame: ByteArray, output: OutputStream): Int {
         require(frame.size >= MP3_HEADER_SIZE) { "An MPEG audio frame has a 4-byte header" }
         require(header.setForHeaderData(mp3HeaderData(frame))) { "Not an MPEG audio frame header" }
-        // Media3's extractors keep one sample rate per stream; a change arrives as a new format.
+        // A stream that changes its sample rate gives a new format there (ChangingMp3Extractor).
         require(sampleRate == 0 || sampleRate == header.sampleRate) { "Sample rate changed" }
         sampleRate = header.sampleRate
         samples += header.samplesPerFrame
@@ -296,13 +296,13 @@ internal fun durationUs(samples: Long, sampleRate: Int): Long =
     if (sampleRate == 0) 0 else samples * 1_000_000 / sampleRate
 
 /** The first four bytes of [frame] as one big-endian number, as MpegAudioUtil reads a header. */
-private fun mp3HeaderData(frame: ByteArray): Int =
+internal fun mp3HeaderData(frame: ByteArray): Int =
     (frame[0].toInt() and 0xFF shl 24) or
         (frame[1].toInt() and 0xFF shl 16) or
         (frame[2].toInt() and 0xFF shl 8) or
         (frame[3].toInt() and 0xFF)
 
-private const val MP3_HEADER_SIZE = 4
+internal const val MP3_HEADER_SIZE = 4
 
 /** The ADTS frame length field has 13 bits. */
 private const val MAX_ADTS_FRAME_LENGTH = (1 shl 13) - 1

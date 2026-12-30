@@ -5,6 +5,7 @@ import androidx.paging.testing.asSnapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.HistoryRepository
+import com.celsoazevedo.radiohz.data.model.StationConversion
 import com.celsoazevedo.radiohz.playback.FakeRadioPlayer.Command
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
@@ -119,7 +120,8 @@ class DeleteHistoryViewModelTest {
         )
         assertEquals(emptyList<Any>(), graph.history.tracks(null).asSnapshot())
         assertEquals(
-            savedRecordings.map { Command.DeleteRecording(it.id) },
+            savedRecordings.map { Command.DeleteRecording(it.id) } +
+                Command.ForgetStationConversions,
             graph.player.commands,
         )
         assertEquals(listOf(SampleData.recordingInProgress), graph.recordingIndex.current)
@@ -138,7 +140,42 @@ class DeleteHistoryViewModelTest {
 
         assertEquals(1, graph.history.sessions().asSnapshot().size)
         assertEquals(5, graph.history.tracks(null).asSnapshot().size)
-        assertEquals(emptyList<Command>(), graph.player.commands)
+        assertEquals(
+            listOf<Command>(Command.ForgetStationConversions),
+            graph.player.commands,
+        )
+    }
+
+    /**
+     * What the recorder learned of stations says which were recorded: it goes, the counts of
+     * messages with it, with listening history or recordings ticked, and stays with tracks alone.
+     */
+    @Test
+    fun whatTheRecorderLearnedGoesWithListeningHistoryOrRecordings() = runTest {
+        val learned =
+            listOf(
+                StationConversion(SampleData.harbourJazz.id, changedAt = SampleData.NOW),
+                StationConversion(SampleData.meadowTalk.id, conversionMessages = 1),
+            )
+        val model = model()
+        val eitherWay = listOf(true, false)
+        for (listening in eitherWay) for (tracks in eitherWay) for (recordings in eitherWay) {
+            val parts = HistoryParts(listening, tracks, recordings)
+            if (!parts.any) continue
+            learned.forEach { graph.recordingIndex.saveConversion(it) }
+            model.open()
+            model.choose(parts)
+            model.next()
+
+            model.confirm()
+            runCurrent()
+
+            assertEquals(
+                "$parts",
+                if (listening || recordings) emptyList() else learned,
+                graph.recordingIndex.conversions(),
+            )
+        }
     }
 
     @Test

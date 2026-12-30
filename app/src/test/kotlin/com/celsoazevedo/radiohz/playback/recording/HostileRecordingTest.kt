@@ -35,11 +35,11 @@ import org.junit.runner.RunWith
  * docs/playback.md, recording and ending a recording, with broken audio from a station's server:
  * each case is recorded across a reconnect, copied as Automatic copies it, and converted, and
  * neither fails the app. A copy holds only whole frames, as Media3's readers found them, so that it
- * plays, and ends with Stop; the only messages a broken stream may bring are
- * `RecordingInterrupted`, and `FormatChangesConverted` where AAC changes its format within a
- * connection. A conversion here has Robolectric's codecs, which give nothing, so it leaves no file
- * and no row, as a recording that stops before any audio reaches it. What the phone's own codecs
- * make of broken audio is for the emulator (`HostileStreamsDeviceTest`).
+ * plays, and ends with Stop, or where the stream changes its format: then the recording goes on
+ * converted in one more file, and the user is told; a broken stream brings no other message. A
+ * conversion here has Robolectric's codecs, which give nothing, so it leaves no file and no row, as
+ * a recording that stops before any audio reaches it. What the phone's own codecs make of broken
+ * audio is for the emulator (`HostileStreamsDeviceTest`).
  */
 @RunWith(AndroidJUnit4::class)
 class HostileRecordingTest {
@@ -82,7 +82,9 @@ class HostileRecordingTest {
     fun truncatedMp3FramesConverted() =
         assertConverted(truncatedMp3Frames(repeated(mp3, 2), every = 10), "audio/mpeg")
 
-    @Test fun mp3SampleRateChanges() = assertRecorded(sampleRateChanging(), "audio/mpeg")
+    @Test
+    fun mp3SampleRateChanges() =
+        assertRecorded(sampleRateChanging(), "audio/mpeg", changesFormat = true)
 
     @Test fun mp3SampleRateChangesConverted() = assertConverted(sampleRateChanging(), "audio/mpeg")
 
@@ -94,7 +96,8 @@ class HostileRecordingTest {
 
     @Test fun damagedAdtsHeadersConverted() = assertConverted(damagedAdts(), "audio/aac")
 
-    @Test fun aacRateAndChannelsChange() = assertRecorded(aacChange(), "audio/aac")
+    @Test
+    fun aacRateAndChannelsChange() = assertRecorded(aacChange(), "audio/aac", changesFormat = true)
 
     @Test fun aacRateAndChannelsChangeConverted() = assertConverted(aacChange(), "audio/aac")
 
@@ -111,7 +114,8 @@ class HostileRecordingTest {
     fun opusHeadersRepeatedConverted() =
         assertConverted(withHeadersRepeated(fixture("opus.ogg")), "audio/ogg")
 
-    @Test fun chainedOggOfMixedCodecs() = assertRecorded(mixedOgg(), "audio/ogg")
+    @Test
+    fun chainedOggOfMixedCodecs() = assertRecorded(mixedOgg(), "audio/ogg", changesFormat = true)
 
     @Test fun chainedOggOfMixedCodecsConverted() = assertConverted(mixedOgg(), "audio/ogg")
 
@@ -137,10 +141,15 @@ class HostileRecordingTest {
 
     /**
      * Records [stream], served as [type], as Automatic copies it, across a reconnect: the file
-     * holds only whole frames, all its bytes, and its duration is theirs.
+     * holds only whole frames, all its bytes, and its duration is theirs. Where the stream
+     * [changesFormat], that file ends there, and one more is in progress until Stop, converted.
      */
-    private fun assertRecorded(stream: ByteArray, type: String) {
-        val recording = record(stream, type) ?: return
+    private fun assertRecorded(
+        stream: ByteArray,
+        type: String,
+        changesFormat: Boolean = false,
+    ) {
+        val recording = checkNotNull(record(stream, type, files = if (changesFormat) 2 else 1))
         val bytes = real.files.bytes(recording.uri)
         val whole = wholeFrames(bytes.inputStream(), recording.format)
 
@@ -159,38 +168,34 @@ class HostileRecordingTest {
         // that the recording converts.
         runBlocking { rig.recorder.convertedFormats() }
 
-        assertEquals(null, record(stream, type))
+        assertEquals(null, record(stream, type, files = 1))
     }
 
     /**
      * Plays [stream] as [type] until it can be recorded, records it through the end of its first
-     * connection and of the second, then stops, and returns the finished recording's row, if any.
-     * The only messages a broken stream may bring are `RecordingInterrupted`, where its format
-     * changed, and `FormatChangesConverted`, where AAC changed its format within the connection and
-     * the recording went on converted.
+     * connection and of the second, in [files] files, then stops, and returns the first file's row,
+     * if any. The user is told only where the recording went on converted, in a second file.
      */
-    private fun record(stream: ByteArray, type: String): Recording? {
+    private fun record(stream: ByteArray, type: String, files: Int): Recording? {
         rig.server.answer(PATH, audio(stream, type))
         rig.play(rig.station(PATH))
         val inProgress = rig.startRecording()
         rig.runUntilStopped(PATH, requests = 1)
         rig.passTime(FIRST_WAIT_MS)
         rig.runUntilStopped(PATH, requests = 2)
-        val recording = rig.stopRecording(inProgress.id)
+        rig.runUntil { rig.recordings.current.size == files }
+        assertEquals(RecordingState.InProgress, rig.player.state.value.recording)
+        rig.player.stopRecording()
+        rig.runUntil { rig.recordings.current.none { it.inProgress } }
 
         assertEquals(RecordingState.Available, rig.player.state.value.recording)
-        assertTrue(
-            "${rig.player.messages.value}",
-            rig.player.messages.value.all {
-                it == PlayerMessage.RecordingInterrupted ||
-                    it == PlayerMessage.FormatChangesConverted
-            },
-        )
-        if (recording == null) {
-            assertEquals(emptyList<Any>(), rig.recordings.current)
-            assertTrue("The file is gone", !real.files.exists(inProgress.uri))
+        val told = setOf(PlayerMessage.FormatChangesConverted).takeIf { files > 1 }.orEmpty()
+        assertEquals(told, rig.player.messages.value)
+        // What was converted has gone, with its row.
+        assertTrue(rig.recordings.current.all { it.id == inProgress.id })
+        return rig.recordings.current.singleOrNull().also {
+            if (it == null) assertTrue("The file is gone", !real.files.exists(inProgress.uri))
         }
-        return recording
     }
 
     private companion object {

@@ -42,7 +42,7 @@ import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
-import java.time.LocalDate
+import java.time.LocalDateTime
 
 /**
  * About (docs/features/settings-and-menu.md, about): the app's icon, name and version at the top,
@@ -134,7 +134,7 @@ fun AboutScreen(model: AboutViewModel, navigator: Navigator) {
                         leading = { TonalIcon(R.drawable.ic_file_export) },
                         onClick = {
                             openPicker(model::noFilePicker) {
-                                picker.launch(debugLogFileName(LocalDate.now(clock)))
+                                picker.launch(debugLogFileName(LocalDateTime.now(clock)))
                             }
                         },
                         onClickLabel = stringResource(R.string.about_save_action),

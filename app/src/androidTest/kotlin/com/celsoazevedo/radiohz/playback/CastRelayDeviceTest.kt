@@ -193,7 +193,10 @@ class CastRelayDeviceTest {
                 refused = noAac,
                 pcm = PcmForm.L16,
                 // 16-bit stereo at 44.1 kHz, as its content type says.
-                decoded = { Decoded(0, 44_100, it.length() / 4 * 1_000_000 / 44_100, 44_100, 2) },
+                decoded = {
+                    val bytes = it.length()
+                    Decoded(0, 44_100, bytes / 4 * 1_000_000 / 44_100, 44_100, 2, bytes)
+                },
             )
         assertStereo(l16, 44_100)
     }

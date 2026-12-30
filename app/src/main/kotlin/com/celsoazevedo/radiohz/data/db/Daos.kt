@@ -806,6 +806,9 @@ interface RecordingDao {
     @Query("DELETE FROM station_conversions WHERE station_id = :stationId")
     suspend fun deleteConversion(stationId: String)
 
+    /** Deletes what the recorder has learned of every station's recordings. */
+    @Query("DELETE FROM station_conversions") suspend fun clearConversions()
+
     companion object {
         /** The recordings, newest first, with their stations as shown. */
         const val RECORDINGS =

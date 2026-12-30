@@ -249,6 +249,28 @@ class RecoveryTest {
     }
 
     /**
+     * After the index was replaced: a recording whose name has its time to the minute, as versions
+     * up to 0.5.1 named them, is found again as any other is.
+     */
+    @Test
+    fun afterTheIndexWasReplacedARecordingNamedToTheMinuteIsFoundAgain() {
+        val saved = real.files.putPending("20261206-2114_Harbour_Jazz.aac", lc, "audio/aac")
+        real.files.publish(saved)
+        rig.recordings.replaced = true
+
+        recover()
+
+        val found = rig.recordings.current.single()
+        assertEquals(saved, found.uri)
+        assertEquals(
+            LocalDateTime.of(2026, 12, 6, 21, 14).toInstant(ZoneOffset.UTC),
+            found.startedAt,
+        )
+        assertEquals(station, found.station)
+        assertFalse(found.inProgress)
+    }
+
+    /**
      * After the index was replaced: a file still in progress whose station is not stored and which
      * holds no whole frame is deleted, as recovery deletes such a file it lists, in the media store
      * and in a chosen folder alike.

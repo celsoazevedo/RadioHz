@@ -14,6 +14,7 @@ app/src/test/resources/recording/
   mp3-44k.mp3        MPEG-1 Layer III, 44.1 kHz stereo, 128 kbit/s CBR, 2 s; no ID3 tag, no Xing
                      frame, so the file is nothing but audio frames
   mp3-22k.mp3        MPEG-2 Layer III, 22.05 kHz mono, 32 kbit/s, 2 s (576 samples per frame)
+  mp3-mono.mp3       MPEG-1 Layer III, 44.1 kHz mono, 64 kbit/s, 1 s
   lc.aac             AAC-LC in ADTS, 44.1 kHz stereo, 96 kbit/s, 3 s
   lc64.aac           AAC-LC in ADTS, 44.1 kHz stereo, 64 kbit/s, 3 s (second HLS variant)
   aac-change.aac     lc.aac, then AAC-LC in ADTS at 48 kHz mono, 64 kbit/s, 1 s, joined: a stream
@@ -27,8 +28,12 @@ app/src/test/resources/recording/
   opus-chained.ogg   three Ogg Opus streams one after the other (chained Ogg), each 1 s with its own
                      serial number: two stereo with the same identification header, then one mono
   vorbis.ogg         Vorbis in Ogg, 44.1 kHz stereo, 2 s (FFmpeg's own encoder)
+  vorbis-chained.ogg three Ogg Vorbis streams one after the other, each 1 s with its own serial
+                     number: two at 44.1 kHz with the same headers, then one at 48 kHz
   flac.flac          native FLAC, 44.1 kHz stereo, 16-bit, 2 s, fixed blocks of 1,024 samples
   flac.oga           the same FLAC frames in Ogg
+  flac-chained.oga   three Ogg FLAC streams one after the other, each 0.5 s with its own serial
+                     number: two at 44.1 kHz stereo with the same headers, then one at 48 kHz mono
   pcm.wav            16-bit PCM in WAV, 32 kHz stereo, 2 s: a format no writer holds, which every
                      phone can decode, so it is recorded by conversion
   pcm-51.wav         16-bit PCM in WAV, 16 kHz, six channels (5.1), 2 s: converted, mixed down
@@ -69,10 +74,26 @@ def path(*parts):
     return os.path.join(OUT, *parts)
 
 
+def chained(name, seconds, codec, streams):
+    """Chained Ogg: one stream for each (rate, channels), one after the other, each with the serial
+    number of its own that a chain needs."""
+    links = []
+    for n, (rate, channels) in enumerate(streams):
+        link = path(f"link{n}.ogg")
+        run(tone(seconds, rate) + ["-ac", str(channels)] + codec +
+            ["-serial_offset", str(n), "-fflags", "+bitexact", "-f", "ogg", link])
+        with open(link, "rb") as f:
+            links.append(f.read())
+        os.remove(link)
+    with open(path(name), "wb") as f:
+        f.write(b"".join(links))
+
+
 def encode():
     mp3 = ["-c:a", "libmp3lame", "-write_xing", "0", "-id3v2_version", "0", "-f", "mp3"]
     run(tone(2, 44100) + ["-ac", "2", "-b:a", "128k"] + mp3 + [path("mp3-44k.mp3")])
     run(tone(2, 22050) + ["-ac", "1", "-b:a", "32k"] + mp3 + [path("mp3-22k.mp3")])
+    run(tone(1, 44100) + ["-ac", "1", "-b:a", "64k"] + mp3 + [path("mp3-mono.mp3")])
     adts = ["-f", "adts"]
     run(tone(3, 44100) + ["-ac", "2", "-c:a", "aac", "-b:a", "96k"] + adts + [path("lc.aac")])
     run(tone(3, 44100) + ["-ac", "2", "-c:a", "aac", "-b:a", "64k"] + adts + [path("lc64.aac")])
@@ -93,22 +114,17 @@ def encode():
     ogg = ["-fflags", "+bitexact", "-f", "ogg"]
     opus = ["-c:a", "libopus", "-b:a", "64k"]
     run(tone(2, 48000) + ["-ac", "2"] + opus + ogg + [path("opus.ogg")])
-    # Chained Ogg: each stream needs its own serial number.
-    links = []
-    for n, channels in enumerate([2, 2, 1]):
-        link = path(f"link{n}.ogg")
-        run(tone(1, 48000) + ["-ac", str(channels)] + opus + ["-serial_offset", str(n)] + ogg +
-            [link])
-        with open(link, "rb") as f:
-            links.append(f.read())
-        os.remove(link)
-    with open(path("opus-chained.ogg"), "wb") as f:
-        f.write(b"".join(links))
+    chained("opus-chained.ogg", 1, opus, [(48000, 2), (48000, 2), (48000, 1)])
     run(tone(2, 44100) + ["-ac", "2", "-c:a", "vorbis", "-strict", "experimental"] + ogg +
         [path("vorbis.ogg")])
+    # FFmpeg's own Vorbis encoder makes stereo only.
+    chained("vorbis-chained.ogg", 1, ["-c:a", "vorbis", "-strict", "experimental"],
+            [(44100, 2), (44100, 2), (48000, 2)])
     run(tone(2, 44100) + ["-ac", "2", "-c:a", "flac", "-sample_fmt", "s16", "-f", "flac",
                           path("flac.flac")])
     run(["-i", path("flac.flac"), "-c", "copy"] + ogg + [path("flac.oga")])
+    chained("flac-chained.oga", 0.5, ["-c:a", "flac", "-sample_fmt", "s16"],
+            [(44100, 2), (44100, 2), (48000, 1)])
     wav = ["-c:a", "pcm_s16le", "-f", "wav"]
     run(tone(2, 32000) + ["-ac", "2"] + wav + [path("pcm.wav")])
     run(tone(2, 16000) + ["-af", "pan=5.1|c0=c0|c1=c0|c2=c0|c3=c0|c4=c0|c5=c0"] + wav +

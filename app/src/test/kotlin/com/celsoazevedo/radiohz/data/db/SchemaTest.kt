@@ -347,7 +347,7 @@ class SchemaTest {
         /**
          * The version and its hash change only with the owner's approval; see schemaHasNotChanged.
          */
-        const val VERSION = 3
+        const val VERSION = 4
 
         /** Each version's schema hash: a version is never given another. */
         val HASHES =
@@ -355,6 +355,7 @@ class SchemaTest {
                 1 to "5a43c3feeb2307a9b0406b59a4fb59d0",
                 2 to "ee930dd2e72282d46af66444b43d6468",
                 3 to "4acf033238bf38f3367839fd4716e8b6",
+                4 to "01a6bcd6ef8c77e8c75ec2c3d19ef745",
             )
 
         const val PAGE = "LIMIT 50 OFFSET 0"

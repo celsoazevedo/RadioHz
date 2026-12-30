@@ -45,7 +45,7 @@ The app asks for no location, storage, microphone or contacts permission.
 
 ## What is stored on the device
 
-In the app's private storage: your settings, favourites, the stations you added and their logos, the names, logos and websites you gave stations, your alarms, listening history and the songs heard (unless "History" is switched off), saved station lists and logos, the Icecast directory's list while it is switched on, the list of recordings, and, if the database is ever damaged, one copy of it, kept aside only until the app has read your data back from it.
+In the app's private storage: your settings, favourites, the stations you added and their logos, the names, logos and websites you gave stations, your alarms, listening history and the songs heard (unless "History" is switched off), saved station lists and logos, the Icecast directory's list while it is switched on, the list of recordings, which of the stations you recorded change their audio format or need converting, and, if the database is ever damaged, one copy of it, kept aside only until the app has read your data back from it.
 
 If you switch on "Debug log" in "About", the app also keeps a record of what it does, such as the stations it plays, its alarms, and the names and models of the devices it finds and casts to. It stays on the device unless you save it with "Export debug log" and send it to someone, and switching it off deletes it.
 
@@ -61,6 +61,7 @@ Android's cloud backup is off. Moving to a new device with Android's device-to-d
 - Favourites, the stations you added, the names, logos and websites you gave stations, alarms, and settings: until you remove or change them.
 - Saved station lists: deleted when not opened for 30 days; "Settings › Clear cache" deletes them at once, with the logos other than those of your favourites and of the stations you added.
 - Recordings: until you delete them, or, while "Recording" is on, until they are older than the period you choose with "Keep recordings". Backups: until you delete them.
+- Which of the stations you recorded change their audio format or need converting: until you use "Delete history" with "Listening history" or "Recordings" ticked.
 - Uninstalling the app or clearing its data deletes everything in its private storage. Recordings and backups stay.
 
 The developer keeps nothing, since nothing reaches the developer. Radio Browser, the Icecast directory, and the stations and logo hosts may keep what they receive, such as in their logs, under their own rules.

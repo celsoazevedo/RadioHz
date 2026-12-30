@@ -291,10 +291,10 @@ private const val MEDIA_STORE_AUTHORITY = "media"
  * from a recording's address ([isRecordingAddress]), with constant-bitrate seeking so that seeking
  * works in MP3 and ADTS files, wrapped by [relay] alone, which sends it to a Cast device; anything
  * else is a station, read only through OkHttp, as HLS when its MIME type says so, otherwise with
- * chained Ogg Opus played through ([StationExtractors]) and opened again underneath when it drops
- * ([ReconnectingDataSource], steered by [connections]), and wrapped by [recorder] and [relay] so
- * that they see the station's frames. A progressive load fails at the first error ([FailAtOnce]);
- * HLS loads each playlist and segment again a few times ([RetryHls]).
+ * its changes of format played through ([StationExtractors]) and opened again underneath when it
+ * drops ([ReconnectingDataSource], steered by [connections]), and wrapped by [recorder] and [relay]
+ * so that they see the station's frames. A progressive load fails at the first error
+ * ([FailAtOnce]); HLS loads each playlist and segment again a few times ([RetryHls]).
  */
 @OptIn(UnstableApi::class)
 private class StreamSources(

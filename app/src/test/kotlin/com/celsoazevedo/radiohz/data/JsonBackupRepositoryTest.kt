@@ -112,9 +112,9 @@ class JsonBackupRepositoryTest {
     }
 
     @Test
-    fun theSuggestedNameIsTheLocalTimeToTheMinute() {
+    fun theSuggestedNameIsTheLocalTimeToTheSecond() {
         assertEquals(
-            "RadioHz_Backup_20261206-2114.json",
+            "RadioHz_Backup_20261206-211459.json",
             backupFileName(LocalDateTime.of(2026, 12, 6, 21, 14, 59)),
         )
     }

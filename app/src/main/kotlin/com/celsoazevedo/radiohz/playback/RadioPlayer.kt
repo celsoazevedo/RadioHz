@@ -112,6 +112,14 @@ interface RadioPlayer {
      */
     suspend fun removeMissingRecordings()
 
+    /**
+     * Forgets which stations change their format, so that their recordings are converted from the
+     * start, and how often the user was told of a station's conversion (docs/playback.md,
+     * conversion): for Delete history, since that says which stations were recorded. A recording in
+     * progress goes on as it is.
+     */
+    suspend fun forgetStationConversions()
+
     /** Where recordings are saved now, its free space, and which storage can be reached. */
     suspend fun recordingStorage(): RecordingStorage
 

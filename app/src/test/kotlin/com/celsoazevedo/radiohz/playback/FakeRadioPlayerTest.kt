@@ -1,7 +1,7 @@
 package com.celsoazevedo.radiohz.playback
 
 import com.celsoazevedo.radiohz.data.FakeRecordingIndex
-import com.celsoazevedo.radiohz.data.RecordingRepository
+import com.celsoazevedo.radiohz.data.RecordingIndex
 import com.celsoazevedo.radiohz.data.model.Recording
 import com.celsoazevedo.radiohz.testing.SampleData
 import kotlin.time.Duration.Companion.minutes
@@ -32,7 +32,7 @@ class FakeRadioPlayerTest : RadioPlayerContract() {
 
     override val player: RadioPlayer = fake
 
-    override val recordings: RecordingRepository = index
+    override val recordings: RecordingIndex = index
 
     override suspend fun givenMessage(message: PlayerMessage) = fake.send(message)
 

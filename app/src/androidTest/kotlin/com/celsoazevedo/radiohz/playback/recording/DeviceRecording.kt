@@ -32,9 +32,14 @@ internal fun asset(name: String): ByteArray =
 /**
  * A local server for the emulator tests: every tone fixture by its path, served [times] times over
  * in one response for a single MP3 or AAC file and for Ogg Opus, Ogg Vorbis and Ogg FLAC, which one
- * after another make a chained stream, and as it is for HLS and native FLAC.
+ * after another make a chained stream, and as it is for HLS and native FLAC. Fixtures named with a
+ * `+` between them are served as one stream, one after the other. A stream that a test has [made]
+ * itself is served as it is, by its path.
  */
-internal class FixtureServer(private val times: Int = 1) : AutoCloseable {
+internal class FixtureServer(
+    private val times: Int = 1,
+    private val made: Map<String, ByteArray> = emptyMap(),
+) : AutoCloseable {
     private val server = MockWebServer()
 
     init {
@@ -44,13 +49,14 @@ internal class FixtureServer(private val times: Int = 1) : AutoCloseable {
                     val path = request.url.encodedPath.removePrefix("/")
                     val bytes =
                         try {
-                            asset(path)
+                            made[path] ?: path.split('+').map(::asset).reduce(ByteArray::plus)
                         } catch (_: IOException) {
                             return MockResponse.Builder().code(404).build()
                         }
                     val single =
-                        '/' !in path &&
-                            (path.endsWith(".mp3") || path.endsWith(".aac") || path in CHAINED)
+                        path !in made &&
+                            '/' !in path &&
+                            (path.endsWith(".mp3") || path.endsWith(".aac") || isOgg(path))
                     val body =
                         if (single) ByteArray(bytes.size * times) { bytes[it % bytes.size] }
                         else bytes
@@ -81,7 +87,7 @@ internal class FixtureServer(private val times: Int = 1) : AutoCloseable {
         }
 }
 
-private val CHAINED = setOf("opus.ogg", "vorbis.ogg", "flac.oga")
+private fun isOgg(path: String) = path.endsWith(".ogg") || path.endsWith(".oga")
 
 /** The format a recording of the tone fixture at [path] is saved in. */
 internal fun formatOf(path: String): RecordingFormat =
@@ -105,7 +111,7 @@ internal fun extensionOf(format: RecordingFormat): String =
 
 /**
  * What Android's own decoder made of a file: the frames read and the sample rate the extractor gave
- * them, and the duration, sample rate and channels of the sound that came out.
+ * them, and the duration, sample rate, channels and bytes of the sound that came out.
  */
 internal class Decoded(
     val frames: Int,
@@ -113,6 +119,7 @@ internal class Decoded(
     val durationUs: Long,
     val sampleRate: Int,
     val channels: Int,
+    val bytes: Long,
 )
 
 /**
@@ -133,6 +140,7 @@ internal fun decode(context: Context, uri: Uri): Decoded {
     var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
     var frames = 0
     var pcmFrames = 0L
+    var bytes = 0L
     var inputDone = false
     val info = MediaCodec.BufferInfo()
     try {
@@ -159,6 +167,7 @@ internal fun decode(context: Context, uri: Uri): Decoded {
             } else if (index >= 0) {
                 // 16-bit PCM, Android's default output.
                 pcmFrames += info.size / (2 * channels)
+                bytes += info.size
                 codec.releaseOutputBuffer(index, false)
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
             }
@@ -167,7 +176,8 @@ internal fun decode(context: Context, uri: Uri): Decoded {
         codec.release()
         extractor.release()
     }
-    return Decoded(frames, frameRate, pcmFrames * 1_000_000 / sampleRate, sampleRate, channels)
+    val durationUs = pcmFrames * 1_000_000 / sampleRate
+    return Decoded(frames, frameRate, durationUs, sampleRate, channels, bytes)
 }
 
 /** Reads [column] of the media store entry at [uri], pending or not; null if there is none. */

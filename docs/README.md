@@ -18,7 +18,7 @@ These documents are the specification of RadioHz: they describe how it works, an
 | Document | Holds |
 |---|---|
 | [architecture.md](architecture.md) | Stack, libraries and licences, permissions, packages and the import rule, layers, data flow, start-up work, contracts, where code goes |
-| [data.md](data.md) | radio-browser use, caching rules and numbers, what is stored, logos, history, backup, clear cache |
+| [data.md](data.md) | radio-browser use, caching rules and numbers, what is stored, logos, history, backup, names of saved files, clear cache |
 | [playback.md](playback.md) | The player and its service, streams, song information, the notification, recording |
 | [design-system.md](design-system.md) | Themes, type, icons, shared components, adaptive layouts |
 | [settings.md](settings.md) | Every setting, its default and its effect |

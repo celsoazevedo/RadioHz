@@ -111,7 +111,7 @@ class RoomFavouriteRepositoryTest {
             .historyDao()
             .insertSession(SessionEntity(0, testStationId(3), time.now, time.now, time.now, false))
         inUse = testStationId(4)
-        val learned = StationConversionEntity(testStationId(1), true, 1, 0)
+        val learned = StationConversionEntity(testStationId(1), time.now, 1, 0)
         database.recordingDao().upsertConversion(learned)
         val row = stations.stationEntity(testStationId(1))
 

@@ -99,6 +99,12 @@ internal interface Recorder {
      */
     suspend fun removeMissing()
 
+    /**
+     * Forgets what it has learned of every station's recordings, here and in the index
+     * (docs/playback.md, conversion). A recording in progress goes on as it is.
+     */
+    suspend fun forgetConversions()
+
     /** Where the settings save recordings, and what of it can be reached (docs/playback.md). */
     suspend fun storage(): RecordingStorage
 

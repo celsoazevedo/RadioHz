@@ -54,16 +54,17 @@ enum class SourceFormat {
 }
 
 /**
- * What the recorder has learned of the station [stationId]'s recordings, kept forever, by its ID
- * alone, also once the station's row has gone (docs/data.md, schema).
+ * What the recorder has learned of the station [stationId]'s recordings, kept by its ID alone, also
+ * once the station's row has gone (docs/data.md, schema).
  */
 data class StationConversion(
     val stationId: String,
     /**
-     * The station changed its audio format within one connection: its recordings are converted from
-     * the start.
+     * When the station was last heard, while it was recorded, to change its audio format within one
+     * connection, to within a day, or null for never: for 90 days after it, its recordings are
+     * converted from the start (docs/playback.md, conversion).
      */
-    val changesFormat: Boolean = false,
+    val changedAt: Instant? = null,
     /**
      * How many times the user was told that its recordings are converted because it changes its
      * format: twice at most.

@@ -44,7 +44,9 @@ class DatabaseVersionTest {
      */
     @Test
     fun aDatabaseOfANewerVersionIsKeptAsideAndReadBack() = runTest {
+        val version: Int
         RadioHzDatabase.build(context, {}, FILE_NAME).run {
+            version = openHelper.writableDatabase.version
             stationDao().upsert(listOf(station()))
             favouriteDao().insert(FavouriteEntity(STATION, 0, Instant.EPOCH, null))
             backupDao().insertSessions(listOf(SessionEntity(1, STATION, AT, AT, AT, false)))
@@ -61,12 +63,12 @@ class DatabaseVersionTest {
                 it.execSQL("ALTER TABLE favourites ADD COLUMN note TEXT")
                 it.execSQL("CREATE TABLE playlists (id INTEGER PRIMARY KEY, name TEXT)")
                 it.execSQL("UPDATE room_master_table SET identity_hash = 'a newer schema'")
-                it.version = NEWER
+                it.version = version + 1
             }
 
         RadioHzDatabase.build(context, { told += it }, FILE_NAME).run {
             assertEquals(listOf(STATION), favouriteDao().idsInYourOrder())
-            assertEquals(3, openHelper.writableDatabase.version)
+            assertEquals(version, openHelper.writableDatabase.version)
             openHelper.writableDatabase.query("SELECT COUNT(*) FROM sessions").use {
                 it.moveToFirst()
                 assertEquals(1, it.getInt(0))
@@ -152,7 +154,6 @@ class DatabaseVersionTest {
     private companion object {
         const val FILE_NAME = "database-version-test.db"
         const val STATION = "00000000-0000-4000-8000-000000000001"
-        const val NEWER = 3
         val AT: Instant = Instant.parse("2026-01-01T10:00:00Z")
     }
 }

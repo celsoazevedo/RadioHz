@@ -17,7 +17,8 @@ import kotlinx.coroutines.launch
  * messages with [send]. The commands that change other data do so as the real player does:
  * [messageShown] removes the message on a later dispatch of the main dispatcher, as the real player
  * removes it once its store has, so the caller still sees it in [messages] when the call returns;
- * [deleteRecording] and [removeMissingRecordings] remove rows from [recordings].
+ * [deleteRecording], [removeMissingRecordings] and [forgetStationConversions] remove rows from
+ * [recordings].
  */
 class FakeRadioPlayer(private val recordings: FakeRecordingIndex = FakeRecordingIndex()) :
     RadioPlayer {
@@ -117,6 +118,11 @@ class FakeRadioPlayer(private val recordings: FakeRecordingIndex = FakeRecording
         missingRecordings.forEach { recordings.remove(it) }
     }
 
+    override suspend fun forgetStationConversions() {
+        received += Command.ForgetStationConversions
+        recordings.clearConversions()
+    }
+
     override suspend fun recordingStorage(): RecordingStorage = storage
 
     override suspend fun chooseRecordingFolder(tree: String): Boolean {
@@ -154,6 +160,8 @@ class FakeRadioPlayer(private val recordings: FakeRecordingIndex = FakeRecording
         data class DeleteRecording(val recordingId: Long) : Command
 
         data object RemoveMissingRecordings : Command
+
+        data object ForgetStationConversions : Command
 
         data class ChooseRecordingFolder(val tree: String) : Command
     }

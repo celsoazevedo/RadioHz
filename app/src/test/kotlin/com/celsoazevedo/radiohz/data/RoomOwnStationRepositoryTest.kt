@@ -170,8 +170,8 @@ class RoomOwnStationRepositoryTest {
         database.stationDao().upsert(listOf(stationRow(1)))
         val id = repository.add("Own", "https://a.example/live", "", "")
         val recordings = database.recordingDao()
-        recordings.upsertConversion(StationConversionEntity(id, true, 1, 0))
-        recordings.upsertConversion(StationConversionEntity(testStationId(1), true, 2, 0))
+        recordings.upsertConversion(StationConversionEntity(id, Instant.EPOCH, 1, 0))
+        recordings.upsertConversion(StationConversionEntity(testStationId(1), Instant.EPOCH, 2, 0))
 
         assertTrue(repository.delete(id))
 

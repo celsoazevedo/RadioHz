@@ -145,18 +145,28 @@ abstract class RecordingIndexContract {
     /** One record per station, each save in place of the last, every station's read at once. */
     @Test
     fun aConversionIsKeptPerStationInPlaceOfTheLast() = runTest {
-        val first = StationConversion(station.id, changesFormat = true, changeMessages = 1)
+        val first = StationConversion(station.id, changedAt = earlier, changeMessages = 1)
         val other = StationConversion(SampleData.meadowTalk.id, conversionMessages = 1)
         index.saveConversion(first)
         index.saveConversion(other)
 
-        index.saveConversion(first.copy(changeMessages = 2))
+        index.saveConversion(first.copy(changedAt = later, changeMessages = 2))
 
         assertEquals(
-            setOf(first.copy(changeMessages = 2), other),
+            setOf(first.copy(changedAt = later, changeMessages = 2), other),
             index.conversions().toSet(),
         )
         assertEquals(2, index.conversions().size)
+    }
+
+    @Test
+    fun clearingTheConversionsForgetsEveryStations() = runTest {
+        index.saveConversion(StationConversion(station.id, changedAt = earlier, changeMessages = 1))
+        index.saveConversion(StationConversion(SampleData.meadowTalk.id, conversionMessages = 1))
+
+        index.clearConversions()
+
+        assertEquals(emptyList<StationConversion>(), index.conversions())
     }
 
     /** Adds a recording of [station] in progress on the phone, started [at]. */
