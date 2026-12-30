@@ -547,7 +547,7 @@ private fun Running(page: SleepTimerPage.Running, actions: RunningActions?) {
                 FlowRow(
                     horizontalArrangement =
                         Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    modifier = Modifier.fillMaxWidth().padding(Dimens.groupMargin),
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
                 ) {
                     SLEEP_TIMER_ADDS.forEach { minutes ->
                         val label =

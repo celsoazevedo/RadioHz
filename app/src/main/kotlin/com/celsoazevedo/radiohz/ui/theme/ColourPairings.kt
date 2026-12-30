@@ -180,6 +180,13 @@ internal val ColourPairings: List<ColourPairing> =
             // An alarm's open card and a window are a step above a group's item.
             listOf({ it.surfaceContainer }, { it.surfaceContainerHigh }),
         ),
+        ColourPairing(
+            // On a coloured fill the ring's inner line, onSecondary, is the one that stands out.
+            "the outer line of the keyboard's focus ring (shape)",
+            SHAPE_CONTRAST,
+            { it.secondary },
+            surfaces + containers,
+        ),
     )
 
 /** Whether every pairing the screens use meets its contrast in this scheme. */

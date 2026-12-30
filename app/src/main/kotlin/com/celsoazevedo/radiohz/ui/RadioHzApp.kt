@@ -68,7 +68,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -158,6 +160,7 @@ import com.celsoazevedo.radiohz.ui.settings.appearance
 import com.celsoazevedo.radiohz.ui.settings.rememberAddStationFrame
 import com.celsoazevedo.radiohz.ui.settings.settingsEntries
 import com.celsoazevedo.radiohz.ui.stations.stationsEntries
+import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.Motion
 import com.celsoazevedo.radiohz.ui.theme.RadioHzTheme
 import com.celsoazevedo.radiohz.ui.theme.rememberLastNonNull
@@ -641,20 +644,17 @@ private fun Frame(
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 shape = MaterialTheme.shapes.extraLarge,
                                 modifier =
-                                    Modifier.testTag(FrameTags.PANE)
-                                        .fillMaxHeight()
+                                    // From the status bar to the navigation bar; the page beside it
+                                    // keeps the gap at its start.
+                                    Modifier.fillMaxHeight()
                                         .windowInsetsPadding(
                                             WindowInsets.safeDrawing.only(
                                                 WindowInsetsSides.Vertical + WindowInsetsSides.End,
                                             ),
                                         )
-                                        .padding(
-                                            start = 8.dp,
-                                            top = 4.dp,
-                                            end = 16.dp,
-                                            bottom = 24.dp,
-                                        )
-                                        .width(PaneWidth),
+                                        .padding(end = Dimens.pageMargin)
+                                        .width(PaneWidth)
+                                        .testTag(FrameTags.PANE),
                             ) {
                                 NowPlayingPane(graph, navigator)
                             }
@@ -896,10 +896,10 @@ private fun BottomBar(features: Features, selected: Tab, onSelect: (Tab) -> Unit
  */
 @Composable
 private fun Rail(features: Features, selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier) {
+    val top = Dimens.headerHeight / 2 - railIconMiddle(stringResource(features.label(Tab.Stations)))
     WideNavigationRail(modifier = modifier, contentPadding = PaddingValues()) {
         Column(
-            // The space over the items puts them below the page title, as in the design.
-            Modifier.verticalScroll(rememberScrollState()).padding(top = RailTopSpace),
+            Modifier.verticalScroll(rememberScrollState()).padding(top = top),
             verticalArrangement = Arrangement.spacedBy(RailItemSpace),
         ) {
             key(MaterialTheme.colorScheme) {
@@ -919,16 +919,22 @@ private fun Rail(features: Features, selected: Tab, onSelect: (Tab) -> Unit, mod
 }
 
 /**
- * The space over the rail's first item. The item centres its content in Material's least height, so
- * at the default text size its indicator is 36 dp below the status bar.
- */
-private val RailTopSpace = 30.dp
-
-/**
  * The least height of the rail's items, and the space between them, as Material's rail has them.
  */
 private val RailItemHeight = 64.dp
 private val RailItemSpace = 4.dp
+
+/**
+ * How far down its item the middle of an icon of the rail is: Material's item centres the icon's
+ * indicator, 32 dp tall, and the item's [label] 4 dp under it in its least height, and grows where
+ * they need more. The label is as tall as the user's text size and its script make it.
+ */
+@Composable
+private fun railIconMiddle(label: String): Dp {
+    val text = rememberTextMeasurer().measure(label, MaterialTheme.typography.labelMedium)
+    val height = with(LocalDensity.current) { text.size.height.toDp() }
+    return ((RailItemHeight - 32.dp - 4.dp - height) / 2).coerceAtLeast(0.dp) + 16.dp
+}
 
 /**
  * A tab's label, on one line, as the bar's and the rail's items have room for: a label too long for

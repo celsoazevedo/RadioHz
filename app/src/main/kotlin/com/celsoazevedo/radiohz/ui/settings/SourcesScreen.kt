@@ -55,6 +55,7 @@ import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.components.SwitchRow
 import com.celsoazevedo.radiohz.ui.components.TonalIcon
 import com.celsoazevedo.radiohz.ui.components.rememberWebPageOpener
+import com.celsoazevedo.radiohz.ui.components.withoutBottom
 import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
 import com.celsoazevedo.radiohz.ui.navigation.Destination
@@ -95,8 +96,9 @@ fun SourcesScreen(model: SourcesViewModel, navigator: Navigator) {
         val icecast = state.icecast ?: return@SubPage
         val stations = (state.stations as? ListState.Showing)?.items.orEmpty()
         LazyColumn(
-            Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(bottom = Dimens.groupsEnd),
+            Modifier.fillMaxSize().padding(padding.withoutBottom()),
+            contentPadding =
+                PaddingValues(bottom = padding.calculateBottomPadding() + Dimens.groupsEnd),
         ) {
             item(key = RADIO_BROWSER_KEY) {
                 Group {

@@ -462,6 +462,16 @@ class NowPlayingScreenshotTest {
         )
 
     @Test
+    @Config(qualifiers = "w400dp-h800dp", fontScale = 2f)
+    fun expandedPaneLargeText() =
+        capture(
+            "recording_expanded_200",
+            SampleData.recording,
+            SampleData.recordingProgress,
+            pane = true,
+        )
+
+    @Test
     @Config(qualifiers = "w640dp-h340dp")
     fun short() =
         capture(

@@ -40,6 +40,7 @@ import com.celsoazevedo.radiohz.playback.PlayerState
 import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.ui.format.formatClock
 import com.celsoazevedo.radiohz.ui.theme.DISABLED_ALPHA
+import com.celsoazevedo.radiohz.ui.theme.focusFromKeyboard
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -147,6 +148,7 @@ fun RecordingPosition(
                 enabled = position != null,
                 modifier =
                     Modifier.fillMaxWidth()
+                        .focusFromKeyboard()
                         // Disabled, the slider takes no drag of its own; this still holds a drag
                         // along it, so that a drag meant for the slider does not change a pager's
                         // page, as History's tab.

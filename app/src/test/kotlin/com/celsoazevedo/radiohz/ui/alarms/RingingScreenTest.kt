@@ -2,6 +2,9 @@ package com.celsoazevedo.radiohz.ui.alarms
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -11,29 +14,43 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Song
+import com.celsoazevedo.radiohz.data.model.Theme
 import com.celsoazevedo.radiohz.playback.RingingAlarm
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.assertNoTextCutOff
+import com.celsoazevedo.radiohz.testing.useKeyboard
+import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
+import com.celsoazevedo.radiohz.ui.components.WidthClass
+import com.celsoazevedo.radiohz.ui.components.WindowLayout
 import com.celsoazevedo.radiohz.ui.components.showComponents
 import com.celsoazevedo.radiohz.ui.format.LocalClock
+import com.celsoazevedo.radiohz.ui.theme.ContrastLevel
 import com.celsoazevedo.radiohz.ui.theme.SchemeStyle
+import com.celsoazevedo.radiohz.ui.theme.themeColorScheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneOffset
 import kotlin.math.abs
+import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -71,6 +88,108 @@ class RingingScreenTest {
     @Test
     @Config(qualifiers = "en-rGB-w360dp-h640dp-mdpi")
     fun smallPhone() = looks("ringing_small", "06:30")
+
+    /** A foldable half open on a table: the fold is in the gap between the card and the buttons. */
+    @Test
+    @Config(qualifiers = "en-rGB-w673dp-h841dp-mdpi")
+    fun halfOpenOnATable() {
+        show("09:00", layout = WindowLayout(WidthClass.Medium, tabletop = true))
+        capture("ringing_tabletop")
+    }
+
+    /**
+     * A foldable open, held sideways, 673 dp tall with its bars: no room for the sun over the card,
+     * so none shows.
+     */
+    @Test
+    @Config(qualifiers = "en-rGB-w841dp-h625dp-mdpi")
+    fun foldableSideways() {
+        show("09:00", layout = WindowLayout(WidthClass.Expanded))
+        capture("ringing_foldable")
+        assertFalse(sunShows())
+    }
+
+    /**
+     * Whatever the page shows, the card ends over the fold, and the buttons are where they are on
+     * the same window flat.
+     */
+    @Test
+    @Config(qualifiers = "en-rGB-w673dp-h841dp-mdpi")
+    fun onATableOnlyTheCardMoves() {
+        var shown by mutableStateOf(ringing)
+        val open = WindowLayout(WidthClass.Medium)
+        var layout by mutableStateOf(open)
+        show("09:00", { shown }, { layout })
+        val fold = 841.dp / 2
+        val once = ringing.copy(alarm = alarm.copy(snoozeLimit = 1, snoozes = 1))
+        listOf(ringing, once, ringing.copy(phoneSound = true)).forEach {
+            shown = it
+            layout = open
+            val flat = buttons()
+            layout = open.copy(tabletop = true)
+            assertEquals(flat, buttons())
+            assertTrue("The buttons are over the fold", flat.first().top > fold)
+            assertEquals((fold - 16.dp).value, cardFoot().value, 1f)
+            assertTrue("No sun", sunShows())
+        }
+    }
+
+    /**
+     * A flip phone half open on a table has little room over the card, whose place the fold gives:
+     * no sliver of the sun shows there, unlike on a phone, where whatever fits of it does.
+     */
+    @Test
+    @Config(qualifiers = "en-rGB-w411dp-h730dp-mdpi")
+    fun aFlipPhoneOnATableShowsNoSliverOfTheSun() {
+        var layout by mutableStateOf(WindowLayout())
+        show("09:00", { ringing }, { layout })
+        assertTrue("No sun on a phone", sunShows())
+
+        layout = WindowLayout(tabletop = true)
+        compose.waitForIdle()
+        assertFalse(sunShows())
+    }
+
+    /** At 200% text the card reaches the fold, and Keep listening is still over it. */
+    @Test
+    @Config(qualifiers = "en-rGB-w673dp-h841dp-mdpi", fontScale = 2f)
+    fun onATableWithLargeText() {
+        show("09:00", layout = WindowLayout(WidthClass.Medium, tabletop = true))
+        compose.assertNoTextCutOff()
+        val keep = compose.onNodeWithText("Keep listening").getUnclippedBoundsInRoot()
+        assertTrue("Keep listening ends at ${keep.bottom}", keep.bottom <= 841.dp / 2 + 4.dp)
+    }
+
+    /** Snooze, when it shows, and Stop, where they are. */
+    private fun buttons(): List<DpRect> {
+        compose.waitForIdle()
+        return listOf("Snooze", "Stop")
+            .filter { compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+            .map { compose.onNodeWithText(it).getUnclippedBoundsInRoot() }
+    }
+
+    /** The lowest of the station's card, down the page's middle. */
+    private fun cardFoot(): Dp {
+        val page = compose.onRoot().captureToImage().toPixelMap()
+        val card = Sky.Morning.card
+        return (0 until page.height).last { near(page[page.width / 2, it], card) }.dp
+    }
+
+    /** Whether any of the morning's sun is on the page. */
+    private fun sunShows(): Boolean {
+        val page = compose.onRoot().captureToImage().toPixelMap()
+        val sun = Sky.Morning.light.colour
+        return (0 until page.height).any { y ->
+            (0 until page.width).any { x -> near(page[x, y], sun) }
+        }
+    }
+
+    private fun near(one: Color, other: Color) =
+        maxOf(
+            abs(one.red - other.red),
+            abs(one.green - other.green),
+            abs(one.blue - other.blue),
+        ) < 0.01f
 
     // At a text size at which a star would fall among the words, as at those after it.
     @Test @Config(fontScale = 1.15f) fun noStarIsAmongTheText() = assertNoStarAmongTheText()
@@ -251,6 +370,43 @@ class RingingScreenTest {
         }
     }
 
+    /** The ring of Stop is round, as Stop is. */
+    @Test
+    fun stopShowsARoundRing() {
+        show("09:00")
+        val stop = compose.onNodeWithText("Stop")
+        compose.useKeyboard()
+        stop.performSemanticsAction(SemanticsActions.RequestFocus)
+        compose.waitForIdle()
+
+        val page = compose.onRoot().captureToImage().toPixelMap()
+        val ring = themeColorScheme(Theme.Blue, ContrastLevel.Standard, SchemeStyle.Dark).secondary
+        val bounds = stop.fetchSemanticsNode().boundsInRoot
+        // On the middle of its line, 1 from the edge, half way round the end.
+        val radius = bounds.height / 2
+        val along = radius - (radius - 1) / sqrt(2f)
+        assertTrue(near(page[(bounds.left + along).toInt(), (bounds.top + along).toInt()], ring))
+    }
+
+    /**
+     * WCAG 2.2 AA: 3:1 for the outer line of the keyboard's focus ring, on what the page's buttons
+     * are and stand on. The page is in dark mode or pure black, whose accents are the same.
+     */
+    @Test
+    fun theFocusRingStandsOutOnEverySky() {
+        Theme.entries.forEach { theme ->
+            ContrastLevel.entries.forEach { level ->
+                val ring = themeColorScheme(theme, level, SchemeStyle.Dark).secondary
+                Sky.entries.forEach { sky ->
+                    val on = "$theme $level, $sky"
+                    assertContrast("$on, the buttons", 3f, ring, sky.button)
+                    assertContrast("$on, the card", 3f, ring, sky.card)
+                    assertContrast("$on, the near hill", 3f, ring, sky.nearHill)
+                }
+            }
+        }
+    }
+
     private fun Sky.colourAt(part: Float): Color {
         val (above, below) = colours.zipWithNext().first { (_, below) -> part <= below.first }
         return lerp(
@@ -316,12 +472,21 @@ class RingingScreenTest {
         time: String,
         ringing: RingingAlarm = this.ringing,
         letters: Boolean = true,
+        layout: WindowLayout = WindowLayout(),
+    ) = show(time, { ringing }, { layout }, letters)
+
+    private fun show(
+        time: String,
+        ringing: () -> RingingAlarm,
+        layout: () -> WindowLayout,
+        letters: Boolean = true,
     ) =
         compose.showComponents(SchemeStyle.Dark) {
             val type = MaterialTheme.typography
             val colour = if (letters) Color.Unspecified else Color.Transparent
             CompositionLocalProvider(
                 LocalClock provides Clock.fixed(at(time), ZoneOffset.UTC),
+                LocalWindowLayout provides layout(),
             ) {
                 MaterialTheme(
                     typography =
@@ -331,7 +496,7 @@ class RingingScreenTest {
                         ),
                 ) {
                     RingingScreen(
-                        ringing,
+                        ringing(),
                         Song("Chet Baker - Almost Blue", "Chet Baker", "Almost Blue"),
                         onSnooze = { snoozed++ },
                         onStop = { stopped++ },

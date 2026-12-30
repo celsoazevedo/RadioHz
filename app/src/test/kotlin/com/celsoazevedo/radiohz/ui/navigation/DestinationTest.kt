@@ -94,8 +94,11 @@ class DestinationTest {
         assertTrue("Restored a search destination", failure is IllegalArgumentException)
     }
 
-    private companion object {
-        /** One of each destination, with every argument set where it has one. */
+    companion object {
+        /**
+         * One of each destination, with every argument set where it has one: for tests of every
+         * page ([com.celsoazevedo.radiohz.ui.SharedLinesTest]) too.
+         */
         val SAMPLES: List<Destination> =
             listOf(
                 Destination.Stations,

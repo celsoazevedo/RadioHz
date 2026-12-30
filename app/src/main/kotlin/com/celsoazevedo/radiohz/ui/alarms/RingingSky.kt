@@ -245,11 +245,11 @@ private const val HILLS = 0.565f
  * Draws what stands over the station's card in the room between it and the time, which this
  * modifies: the sun or the moon, as high as [risen] says, from 0 to 1, and the clouds. They come up
  * from behind the card, whose rounded corners they show behind, and never reach the time: with less
- * room they stay lower. Each frame of the rise draws this alone, in a layer of its own, at 30 a
- * second.
+ * room they stay lower, and the sun or the moon is left out with less than [leastRoom]. Each frame
+ * of the rise draws this alone, in a layer of its own, at 30 a second.
  */
 @Composable
-internal fun Modifier.overTheCard(sky: Sky, risen: () -> Float): Modifier {
+internal fun Modifier.overTheCard(sky: Sky, leastRoom: Dp, risen: () -> Float): Modifier {
     val sun = remember { sun() }
     val moon = remember { moon() }
     val cloud = remember { cloud() }
@@ -260,7 +260,7 @@ internal fun Modifier.overTheCard(sky: Sky, risen: () -> Float): Modifier {
         clipRect(bottom = room + CardCorner.toPx()) {
             val light = sky.light
             val stands = lerp(light.from.toPx(), light.to.toPx(), risen()).coerceAtMost(room)
-            if (stands > 0) {
+            if (stands > 0 && room >= leastRoom.toPx()) {
                 val side = light.size.toPx()
                 translate(size.width * light.across - side / 2, room - stands) {
                     scale(side, pivot = Offset.Zero) { drawPath(shape, light.colour) }

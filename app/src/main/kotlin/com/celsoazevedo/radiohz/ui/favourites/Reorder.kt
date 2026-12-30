@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toOffset
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.ui.theme.Motion
+import com.celsoazevedo.radiohz.ui.theme.RingShape
+import com.celsoazevedo.radiohz.ui.theme.focusFromKeyboard
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -280,6 +282,9 @@ internal fun DragHandle(
 ) {
     val interactions = remember { MutableInteractionSource() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // The focus ring is along the inside of the handle's own circle, since the logo round that may
+    // be of any colour; without one, as large as an icon button's.
+    val ringMargin = if (onBackground) 8.dp else 4.dp
     Box(
         contentAlignment = Alignment.Center,
         modifier =
@@ -300,9 +305,18 @@ internal fun DragHandle(
                     onStep(step)
                     true
                 }
+                .focusFromKeyboard()
                 .focusable(interactionSource = interactions)
                 .hoverable(interactions)
-                .indication(interactions, ripple(bounded = false, radius = 20.dp)),
+                .indication(
+                    interactions,
+                    ripple(
+                        bounded = false,
+                        radius = 20.dp,
+                        focusRingShape =
+                            RingShape(CircleShape, sides = ringMargin, ends = ringMargin),
+                    ),
+                ),
     ) {
         val background =
             if (onBackground) {

@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.ui.components
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -30,19 +32,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.Motion
+import com.celsoazevedo.radiohz.ui.theme.rememberRingShape
 
 /**
  * Where an item stands in its group, which gives its corners (docs/design-system.md, the grouped
  * list): the first item's top corners and the last item's bottom corners are large, the others
- * small, and an item alone has all four large.
+ * small, and an item alone has all four large. And the [column] its group is, of the page's
+ * [columns], each as wide as the others, which gives its margins ([GroupItem]).
  */
-enum class GroupPlace(val first: Boolean, val last: Boolean) {
-    Alone(first = true, last = true),
-    First(first = true, last = false),
-    Middle(first = false, last = false),
-    Last(first = false, last = true);
-
+data class GroupPlace(
+    val first: Boolean,
+    val last: Boolean,
+    val column: Int = 0,
+    val columns: Int = 1,
+) {
     companion object {
+        val Alone = GroupPlace(first = true, last = true)
+        val First = GroupPlace(first = true, last = false)
+        val Middle = GroupPlace(first = false, last = false)
+        val Last = GroupPlace(first = false, last = true)
+
         /** The place of an item that is [first] and [last] in its group, or either, or neither. */
         fun of(first: Boolean, last: Boolean): GroupPlace =
             when {
@@ -64,7 +73,7 @@ enum class GroupPlace(val first: Boolean, val last: Boolean) {
          * the first row and last when no item is under it.
          */
         fun inColumns(index: Int, count: Int, columns: Int): GroupPlace =
-            of(index < columns, index + columns >= count)
+            GroupPlace(index < columns, index + columns >= count, index % columns, columns)
     }
 }
 
@@ -89,15 +98,19 @@ internal val LocalGroupItemShape = compositionLocalOf<Shape> { RectangleShape }
  * knows whether a row ends its group only once the row after has loaded, and a lazy list gives an
  * item drawn for one place to another as it scrolls; either changes only its corners, and moves
  * nothing. When its place changes, as an item before or after it comes or goes, its corners change
- * steadily (docs/design-system.md, motion). Rows in it fill it with their highlight. [margin] is
- * its inset from the sides: none inside a window, whose own padding insets it. [colour] is the
- * item's own, for a group on a card of the group's colour.
+ * steadily (docs/design-system.md, motion). Rows in it fill it with their highlight, and the ring
+ * of the keyboard's focus on one is in its shape, at the edge that cuts what it holds. [margin] is
+ * its inset from the page's sides, and in columns the gap between them too: each column's items
+ * share it, so that every column is as wide as the others and the page's sides stay in line; none
+ * inside a window, whose own padding insets it. An item that goes to another column takes that
+ * column's margins on its way there. [colour] is the item's own, for a group on a card of the
+ * group's colour.
  */
 @Composable
 fun GroupItem(
     place: GroupPlace,
     modifier: Modifier = Modifier,
-    margin: Dp = Dimens.groupMargin,
+    margin: Dp = LocalWindowLayout.current.groupMargin,
     colour: Color = MaterialTheme.colorScheme.surfaceContainer,
     content: @Composable () -> Unit,
 ) {
@@ -105,6 +118,9 @@ fun GroupItem(
     // rounds off to its end within its usual time, not chasing a hundredth of a dp.
     val top by animateFloatAsState(if (place.first) 1f else 0f, Motion.spatial())
     val bottom by animateFloatAsState(if (place.last) 1f else 0f, Motion.spatial())
+    // The share of the margin before the item; the rest of its column's margins is after it.
+    val columns = place.columns.toFloat()
+    val before by animateFloatAsState((columns - place.column) / columns, Motion.spatial())
     val shape =
         RoundedCornerShape(
             lerp(InnerCorner, OuterCorner, top),
@@ -114,14 +130,18 @@ fun GroupItem(
         )
     Box(
         modifier
-            .padding(horizontal = margin)
-            .padding(bottom = ListItemDefaults.SegmentedGap)
+            .padding(
+                start = margin * before,
+                end = margin * (1 + 1 / columns - before),
+                bottom = ListItemDefaults.SegmentedGap,
+            )
             .clip(shape)
             .background(colour),
     ) {
         CompositionLocalProvider(
             LocalInGroup provides true,
             LocalGroupItemShape provides shape,
+            LocalIndication provides ripple(focusRingShape = rememberRingShape(shape)),
             content = content,
         )
     }
@@ -161,7 +181,7 @@ internal class GroupEntry(val visible: Boolean?, val content: @Composable () -> 
 fun Group(
     modifier: Modifier = Modifier,
     heading: String? = null,
-    margin: Dp = Dimens.groupMargin,
+    margin: Dp = LocalWindowLayout.current.groupMargin,
     colour: Color = MaterialTheme.colorScheme.surfaceContainer,
     content: GroupScope.() -> Unit,
 ) {

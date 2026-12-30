@@ -33,6 +33,7 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollToIndex
@@ -41,6 +42,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import androidx.lifecycle.SavedStateHandle
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -238,7 +240,10 @@ abstract class StationsWalks {
                     }
             }
         showStations(settings)
-        compose.onNode(hasContentDescription("Loading")).assertExists()
+        val indicator = compose.onNode(hasContentDescription("Loading")).getBoundsInRoot()
+        val page = compose.onRoot().getBoundsInRoot()
+        val middle = (indicator.left + indicator.right) / 2
+        assertEquals("In the middle", (page.width / 2).value, middle.value, 1f)
 
         walk("The home page read", fadeThrough()) { read.value = true }
     }

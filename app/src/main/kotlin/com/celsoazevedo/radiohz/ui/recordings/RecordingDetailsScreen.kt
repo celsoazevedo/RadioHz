@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +41,7 @@ import com.celsoazevedo.radiohz.ui.components.PageButton
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.StationLogo
 import com.celsoazevedo.radiohz.ui.components.SubPage
+import com.celsoazevedo.radiohz.ui.components.scrollingPage
 import com.celsoazevedo.radiohz.ui.format.TimeFormats
 import com.celsoazevedo.radiohz.ui.format.bitrateLabel
 import com.celsoazevedo.radiohz.ui.format.formatClock
@@ -88,7 +87,7 @@ internal fun RecordingDetailsScreen(
                     onRetry = model::retry,
                     Modifier.fillMaxSize().padding(padding),
                 )
-            shown != null -> Details(shown, formats, model::delete, Modifier.padding(padding))
+            shown != null -> Details(shown, formats, model::delete, Modifier.scrollingPage(padding))
         }
     }
 }
@@ -178,12 +177,7 @@ private fun Details(
     val lastChannels = rememberLastNonNull(channels).orEmpty()
     val lastMissing = rememberLastNonNull(missing).orEmpty()
     var asking by rememberSaveable { mutableStateOf(false) }
-    Column(
-        modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = Dimens.groupsEnd),
-    ) {
+    Column(modifier) {
         Group {
             value(
                 R.string.recording_details_station,

@@ -7,22 +7,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -51,6 +49,7 @@ import com.celsoazevedo.radiohz.ui.components.Group
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.components.SwitchRow
+import com.celsoazevedo.radiohz.ui.components.scrollingPage
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.ContrastLevel
@@ -77,10 +76,7 @@ fun AppearanceScreen(model: AppearanceViewModel, navigator: Navigator) {
     ) { padding ->
         val appearance = state.appearance ?: return@SubPage
         Column(
-            Modifier.fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = Dimens.groupsEnd),
+            Modifier.scrollingPage(padding),
         ) {
             Group(heading = stringResource(R.string.appearance_mode)) {
                 item {
@@ -193,6 +189,9 @@ private fun Swatch(
                 .clip(MaterialTheme.shapes.medium)
                 .selectable(
                     selected = selected,
+                    interactionSource = null,
+                    // The focus ring in its own shape, not in that of the group's item it is in.
+                    indication = ripple(focusRingShape = MaterialTheme.shapes.medium),
                     enabled = enabled,
                     role = Role.RadioButton,
                     onClick = onClick,

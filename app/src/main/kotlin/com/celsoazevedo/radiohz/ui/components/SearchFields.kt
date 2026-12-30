@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui.components
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -50,6 +51,7 @@ import com.celsoazevedo.radiohz.ui.format.namesHolding
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
+import com.celsoazevedo.radiohz.ui.theme.fieldFocusRing
 
 /**
  * The search bar, the one of every search in the app (Stations, its filters' Country and Language,
@@ -70,8 +72,10 @@ fun SearchBar(
     trailing: @Composable (() -> Unit)? = null,
 ) {
     val colours = MaterialTheme.colorScheme
+    val interactions = remember { MutableInteractionSource() }
     TextField(
         state = state,
+        interactionSource = interactions,
         // One line, as the text is. The field's label, below, gives screen readers the words once.
         placeholder = {
             Text(
@@ -106,6 +110,7 @@ fun SearchBar(
             modifier
                 .fillMaxWidth()
                 .padding(start = Dimens.pageMargin, end = Dimens.pageMargin, bottom = 8.dp)
+                .fieldFocusRing(interactions, CircleShape)
                 .semantics { contentDescription = placeholder },
     )
 }

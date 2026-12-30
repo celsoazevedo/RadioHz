@@ -75,6 +75,7 @@ import com.celsoazevedo.radiohz.ui.components.GroupItem
 import com.celsoazevedo.radiohz.ui.components.GroupPlace
 import com.celsoazevedo.radiohz.ui.components.ListRow
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
+import com.celsoazevedo.radiohz.ui.components.LocalPageEnd
 import com.celsoazevedo.radiohz.ui.components.LocalPlayerActions
 import com.celsoazevedo.radiohz.ui.components.LocalSnackbarHostState
 import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
@@ -251,7 +252,7 @@ private fun Recordings(
     LazyColumn(
         Modifier.fillMaxSize(),
         state = list,
-        contentPadding = PaddingValues(bottom = Dimens.groupsEnd),
+        contentPadding = PaddingValues(bottom = LocalPageEnd.current + Dimens.groupsEnd),
     ) {
         item(key = "total", contentType = "total") {
             Total(recordings, model.recorded, movesInTheList())
@@ -395,7 +396,9 @@ private fun Total(
             }
         },
         modifier =
-            modifier.padding(horizontal = Dimens.groupMargin).padding(top = Dimens.groupMargin),
+            modifier
+                .padding(horizontal = LocalWindowLayout.current.groupMargin)
+                .padding(top = 12.dp),
     )
 }
 
@@ -422,7 +425,7 @@ private fun InProgress(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = Dimens.groupMargin)
+                .padding(horizontal = LocalWindowLayout.current.groupMargin)
                 .padding(top = 10.dp, bottom = 4.dp),
     ) {
         // Stop moves under the text when the text would otherwise have to break inside a word, as

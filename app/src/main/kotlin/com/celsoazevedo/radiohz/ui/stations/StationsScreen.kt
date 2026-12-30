@@ -72,9 +72,11 @@ import com.celsoazevedo.radiohz.ui.components.Shortcut
 import com.celsoazevedo.radiohz.ui.components.ShortcutRow
 import com.celsoazevedo.radiohz.ui.components.SortLine
 import com.celsoazevedo.radiohz.ui.components.StationRowPlaceholder
+import com.celsoazevedo.radiohz.ui.components.WithPageEnd
 import com.celsoazevedo.radiohz.ui.components.collectAsLazyPagingItemsWhileStarted
 import com.celsoazevedo.radiohz.ui.components.rememberKeyboardUp
 import com.celsoazevedo.radiohz.ui.components.retryNamed
+import com.celsoazevedo.radiohz.ui.components.withoutBottom
 import com.celsoazevedo.radiohz.ui.format.countryName
 import com.celsoazevedo.radiohz.ui.format.flag
 import com.celsoazevedo.radiohz.ui.format.languageName
@@ -207,23 +209,27 @@ fun StationsScreen(model: StationsViewModel, navigator: Navigator, modifier: Mod
         // one in the same way.
         FadeThroughContent(
             state to cleared,
-            Modifier.padding(contentPadding).onFocusChanged { contentFocused = it.hasFocus },
+            Modifier.padding(contentPadding.withoutBottom()).onFocusChanged {
+                contentFocused = it.hasFocus
+            },
             contentKey = { (state, cleared) -> contentKey(state.content, cleared) },
             goesAtOnce = { (state, _) -> state.content != Content.Home },
         ) { (shown, _) ->
-            when (shown.content) {
-                Content.Loading -> LoadingState()
-                Content.Home ->
-                    HomePage(
-                        checkNotNull(shown.home),
-                        shown,
-                        model,
-                        open,
-                        navigator::navigate,
-                        edit,
-                        setAlarm,
-                    )
-                Content.Results -> SearchResults(shown, model, edit, setAlarm)
+            WithPageEnd(contentPadding) {
+                when (shown.content) {
+                    Content.Loading -> LoadingState(Modifier.fillMaxSize())
+                    Content.Home ->
+                        HomePage(
+                            checkNotNull(shown.home),
+                            shown,
+                            model,
+                            open,
+                            navigator::navigate,
+                            edit,
+                            setAlarm,
+                        )
+                    Content.Results -> SearchResults(shown, model, edit, setAlarm)
+                }
             }
         }
     }
@@ -302,9 +308,8 @@ private fun HomePage(
     onEdit: (Station) -> Unit,
     onSetAlarm: (Station) -> Unit,
 ) {
-    // Inside the Scaffold's padding, not given it as content padding: the list is clipped at its
-    // own bounds, so its rows never show under the header, the status bar or what is below the
-    // page.
+    // Inside the Scaffold's padding, but for its bottom: the list is clipped at its own bounds, so
+    // its rows never show under the header or the status bar.
     val grid = rememberLazyGridState()
     TabReselectHandler(Tab.Stations) { Motion.scrollToTop(grid) }
     // The station of each item of the grid below, in its order: the genres, the countries, then

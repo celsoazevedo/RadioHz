@@ -12,6 +12,7 @@ import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
 import com.celsoazevedo.radiohz.ui.components.PrefetchLogos
 import com.celsoazevedo.radiohz.ui.components.SubPage
+import com.celsoazevedo.radiohz.ui.components.withoutBottom
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.navigation.editStationPage
@@ -34,7 +35,7 @@ fun YourStationsScreen(model: YourStationsViewModel, navigator: Navigator) {
             emptyText = stringResource(R.string.stations_empty),
             errorText = stringResource(R.string.sources_error),
             onRetry = model::retry,
-            modifier = Modifier.padding(contentPadding).fillMaxSize(),
+            modifier = Modifier.padding(contentPadding.withoutBottom()).fillMaxSize(),
         ) { stations ->
             PrefetchLogos(grid, Dimens.stationRowLogo, stations::getOrNull)
             StationGrid(Modifier.fillMaxSize(), grid) {

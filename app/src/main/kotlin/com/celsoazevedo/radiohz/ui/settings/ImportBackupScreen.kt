@@ -4,10 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,9 +24,9 @@ import com.celsoazevedo.radiohz.ui.components.Group
 import com.celsoazevedo.radiohz.ui.components.PageButton
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.SubPage
+import com.celsoazevedo.radiohz.ui.components.scrollingPage
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
-import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.Motion
 import com.celsoazevedo.radiohz.ui.theme.rememberLastNonNull
 
@@ -63,10 +60,7 @@ fun ImportBackupScreen(model: ImportBackupViewModel, navigator: Navigator) {
         // What was chosen stays while its room closes.
         val shown = rememberLastNonNull(state.chosen)
         Column(
-            Modifier.fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = Dimens.groupsEnd),
+            Modifier.scrollingPage(padding),
         ) {
             GroupNote(AnnotatedString(stringResource(R.string.backup_import_intro)))
             // Choose a file, under the page's first line, tonal, with the folder icon, as the

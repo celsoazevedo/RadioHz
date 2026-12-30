@@ -1,25 +1,36 @@
 package com.celsoazevedo.radiohz.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.Favourite
 import com.celsoazevedo.radiohz.data.model.FavouritesView
@@ -40,11 +51,13 @@ import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.UiDispatcherReset
 import com.celsoazevedo.radiohz.testing.assertScrollsClear
 import com.celsoazevedo.radiohz.testing.setContentUnder
+import com.celsoazevedo.radiohz.testing.useKeyboard
 import com.celsoazevedo.radiohz.ui.history.hasVerticalList
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import java.time.Duration
 import java.util.Locale
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -57,7 +70,8 @@ import org.robolectric.annotation.Config
  * playing so that the mini player shows. Each page has enough rows to scroll, and is scrolled down
  * and to its end ([assertScrollsClear]). On a small phone, 360 by 640 dp, every page in turn, and
  * About at 200% text too; on the wider windows, where the layout differs, the Stations home page
- * and History's Listening; and Genres at 200% text on a phone held sideways.
+ * and History's Listening, and in two columns Countries too; and Genres at 200% text on a phone
+ * held sideways.
  */
 @RunWith(AndroidJUnit4::class)
 class PagesScrollClearTest {
@@ -174,8 +188,10 @@ class PagesScrollClearTest {
     /** Medium: the rail, with the mini player along the bottom of the content. */
     @Test @Config(qualifiers = "en-rGB-w700dp-h900dp") fun withTheRail() = stationsAndHistory()
 
-    /** Expanded: two columns, and History's list beside a session's songs. */
-    @Test @Config(qualifiers = "en-rGB-w840dp-h610dp") fun inTwoColumns() = stationsAndHistory()
+    /** Expanded: two columns, Countries' too, and History's list beside a session's songs. */
+    @Test
+    @Config(qualifiers = "en-rGB-w840dp-h610dp")
+    fun inTwoColumns() = stationsAndHistory(countries = true)
 
     /** Large: the Now playing pane, with nothing below the pages but the navigation bar. */
     @Test @Config(qualifiers = "en-rGB-w1200dp-h800dp") fun besideThePane() = stationsAndHistory()
@@ -186,17 +202,99 @@ class PagesScrollClearTest {
      */
     @Test @Config(qualifiers = "en-rGB-w891dp-h411dp") fun onAPhoneSideways() = stationsAndHistory()
 
-    private fun stationsAndHistory() {
+    /**
+     * The row the keyboard's focus is on is clear of the navigation bar, not hidden behind it, as
+     * Down goes on past the last row on screen, on each kind of page beside a rail with nothing
+     * else under it.
+     */
+    @Test
+    @Config(qualifiers = "en-rGB-w1200dp-h800dp")
+    fun theKeyboardsFocusIsClearOfTheNavigationBar() {
+        (1..STATIONS).forEach {
+            runBlocking {
+                graph.alarms.save(
+                    Alarm(stationId = station(it, "").id, hour = it % 24, minute = it),
+                )
+            }
+        }
+        show()
+        focusGoesDown("the Stations home page", hasText("Station 1"))
+        section("Countries")
+        focusGoesDown("Countries", hasText("Afghanistan"))
+        tab("Favourites")
+        focusGoesDown("Favourites", hasText("Favourite 1"))
+        graph.settings.settings.value = Settings(favouritesView = FavouritesView.Grid)
+        compose.waitForIdle()
+        // Back to the top. A tile's ring is outside it.
+        tab("Favourites")
+        focusGoesDown("Favourites' grid", hasContentDescription("Favourite 1"), ring = 4.dp)
+        tab("History")
+        focusGoesDown("History", hasText("Session 1"))
+        tab("Alarms")
+        focusGoesDown("Alarms", hasText("Station 1"))
+        report()
+    }
+
+    /** Focuses the page's [first] row and presses Down until the focus has been past the fold. */
+    private fun focusGoesDown(page: String, first: SemanticsMatcher, ring: Dp = 0.dp) {
+        compose.waitUntilAtLeastOneExists(first and hasClickAction(), WAIT)
+        compose.useKeyboard()
+        compose
+            .onAllNodes(first and hasClickAction())
+            .onFirst()
+            .performSemanticsAction(SemanticsActions.RequestFocus)
+        val bar = with(compose.density) { (800.dp - PHONE_SYSTEM_BARS.navigationBar - ring).toPx() }
+        var lowest = 0f
+        repeat(STATIONS / 2) {
+            compose.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+            compose.waitForIdle()
+            val focused = compose.onNode(isFocused()).fetchSemanticsNode()
+            // Where it is, whatever cuts it.
+            val end = focused.positionInRoot.y + focused.size.height
+            lowest = maxOf(lowest, end)
+        }
+        if (lowest > bar + 1) problems += "On $page the focus went to $lowest, under $bar"
+        if (lowest < bar / 2) problems += "On $page the focus only went to $lowest"
+    }
+
+    private fun stationsAndHistory(countries: Boolean = false) {
         show()
         check("the Stations home page", onPage(Destination.Stations))
+        if (countries) {
+            section("Countries")
+            check("Countries", onPage(Destination.Countries))
+            back()
+        }
         tab("History")
         compose.waitUntilAtLeastOneExists(hasText("Session 1"), WAIT)
         check("History, Listening", onPage(Destination.History()))
+        compose.onNode(hasClickAction() and hasText("Recordings")).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Recording 1", substring = true), WAIT)
+        check("History, Recordings", onPage(Destination.History()))
+        report()
+    }
+
+    /**
+     * A session with no songs, at 200% text in a window 280 dp tall with nothing loaded: what says
+     * so scrolls with the station over it, with only the navigation bar under them.
+     */
+    @Test
+    @Config(qualifiers = "en-rGB-w640dp-h280dp", fontScale = 2f)
+    fun aSessionWithNoSongsSidewaysWithLargeText() {
+        show(playing = false)
+        tab("History")
+        compose.waitUntil(WAIT) {
+            compose.onAllNodes(hasVerticalList()).fetchSemanticsNodes().size == 1
+        }
+        compose.onNode(hasVerticalList()).performScrollToNode(hasText("Session 2"))
+        compose.onNode(hasClickAction() and hasText("Session 2")).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("No songs"), WAIT)
+        check("a session with no songs", onPage(Destination.Session(2)))
         report()
     }
 
     /** Fills the graph with enough of everything to scroll, plays a station, and shows the app. */
-    private fun show() {
+    private fun show(playing: Boolean = true) {
         val stations = (1..STATIONS).map { station(it, "Station $it") }
         graph.stations.put(*stations.toTypedArray())
         listOf(
@@ -263,7 +361,7 @@ class PagesScrollClearTest {
                 }
                 .toTypedArray(),
         )
-        graph.player.state.value = SampleData.playing
+        if (playing) graph.player.state.value = SampleData.playing
 
         graph.references.countriesByStations.value =
             ListState.Showing(SampleData.countriesByStations)

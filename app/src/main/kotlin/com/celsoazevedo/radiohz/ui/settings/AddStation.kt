@@ -1,10 +1,7 @@
 package com.celsoazevedo.radiohz.ui.settings
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -35,10 +32,10 @@ import com.celsoazevedo.radiohz.ui.components.LocalAppMenuActions
 import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.components.TonalIcon
 import com.celsoazevedo.radiohz.ui.components.rememberWebPageOpener
+import com.celsoazevedo.radiohz.ui.components.scrollingPage
 import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
-import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
  * The frame's part of adding a station (docs/features/settings-and-menu.md, add a station): the
@@ -125,10 +122,7 @@ fun AddStationScreen(navigator: Navigator) {
         navigator::back,
     ) { padding ->
         Column(
-            Modifier.fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = Dimens.groupsEnd),
+            Modifier.scrollingPage(padding),
         ) {
             Group {
                 item {
@@ -159,14 +153,14 @@ fun AddStationScreen(navigator: Navigator) {
  * The note under Add a station's choices, a [GroupNote]: "Stations you add are saved only on this
  * device. To help others find them, add them to Radio Browser." Its last words are a link, in the
  * accent colour and underlined, that opens Radio Browser's page for adding a station through
- * [rememberWebPageOpener]; focused or hovered, it takes the highlight's colours, since a link draws
- * no indication of its own. The link's words go into the sentence through its placeholder, so that
- * a translation puts them where its grammar needs. Accessibility services get the link as a
- * clickable span of the note's text, as Compose gives every link in a text, and TalkBack offers it
- * from the note; it takes the keyboard's focus. A touch reaches it within 48 dp around its line:
- * Compose keeps a link's minimum touch target (TextLinkScope, Compose Foundation 1.13, unless
- * `isLinkMinimumTouchTargetSizeZeroEnabled`, off by default), and nothing else that can be tapped
- * is near.
+ * [rememberWebPageOpener]; hovered, it takes the highlight's colours, and with the keyboard's focus
+ * the colours of the focus ring, as a fill, since a link draws no indication of its own. The link's
+ * words go into the sentence through its placeholder, so that a translation puts them where its
+ * grammar needs. Accessibility services get the link as a clickable span of the note's text, as
+ * Compose gives every link in a text, and TalkBack offers it from the note; it takes the keyboard's
+ * focus. A touch reaches it within 48 dp around its line: Compose keeps a link's minimum touch
+ * target (TextLinkScope, Compose Foundation 1.13, unless `isLinkMinimumTouchTargetSizeZeroEnabled`,
+ * off by default), and nothing else that can be tapped is near.
  */
 @Composable
 private fun SuggestionNote() {
@@ -174,8 +168,9 @@ private fun SuggestionNote() {
     val link = stringResource(R.string.add_station_suggestion_link)
     val sentence = stringResource(R.string.add_station_suggestion, link)
     val colours = MaterialTheme.colorScheme
-    val highlight =
+    val hovered =
         SpanStyle(color = colours.onSecondaryContainer, background = colours.secondaryContainer)
+    val focused = SpanStyle(color = colours.onSecondary, background = colours.secondary)
     val text =
         remember(sentence, link, colours, openWebPage) {
             buildAnnotatedString {
@@ -192,8 +187,8 @@ private fun SuggestionNote() {
                                             color = colours.primary,
                                             textDecoration = TextDecoration.Underline,
                                         ),
-                                    focusedStyle = highlight,
-                                    hoveredStyle = highlight,
+                                    focusedStyle = focused,
+                                    hoveredStyle = hovered,
                                 ),
                         ) {
                             openWebPage(RADIO_BROWSER_ADD_ADDRESS)

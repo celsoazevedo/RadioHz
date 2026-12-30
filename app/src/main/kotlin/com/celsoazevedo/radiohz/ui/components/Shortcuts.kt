@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
  * A row of [Shortcut]s, the [content], that scrolls sideways: Stations' genres and countries. It
@@ -43,6 +42,7 @@ fun ShortcutRow(
     state: ScrollState = rememberScrollState(),
     content: @Composable () -> Unit,
 ) {
+    val margin = LocalWindowLayout.current.groupMargin
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val viewport = constraints.maxWidth
         Layout(
@@ -50,7 +50,7 @@ fun ShortcutRow(
             modifier =
                 Modifier.semantics { isTraversalGroup = true }.focusGroup().horizontalScroll(state),
         ) { measurables, constraints ->
-            val start = Dimens.groupMargin.roundToPx()
+            val start = margin.roundToPx()
             val gap = ShortcutGap.roundToPx()
             val natural = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
             val extra =

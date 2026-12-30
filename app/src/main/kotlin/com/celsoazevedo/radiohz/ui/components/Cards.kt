@@ -51,6 +51,8 @@ import com.celsoazevedo.radiohz.ui.format.formatCount
 import com.celsoazevedo.radiohz.ui.format.formatDuration
 import com.celsoazevedo.radiohz.ui.format.formatSize
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
+import com.celsoazevedo.radiohz.ui.theme.Dimens
+import com.celsoazevedo.radiohz.ui.theme.RingShape
 import kotlin.time.Duration
 
 /**
@@ -90,6 +92,9 @@ fun StationTile(
                             onClickLabel = onClickLabel ?: stringResource(R.string.play),
                             onLongClick = onLongClick,
                             onLongClickLabel = onLongClickLabel,
+                            // Round the logo, not over it.
+                            ringShape =
+                                RingShape(corner = 16.dp, sides = -RingRoom, ends = -RingRoom),
                         )
                     },
                 )
@@ -158,6 +163,9 @@ private fun TileTick(ticked: Boolean) {
     )
 }
 
+/** How far outside a tile its focus ring is drawn: the ring's width, within the grid's gap. */
+internal val RingRoom = 4.dp
+
 /** The corners of a tile's logo, which is larger than a row's, so a smaller share of its size. */
 private val TileShape = RoundedCornerShape(percent = 23)
 
@@ -188,15 +196,17 @@ fun TotalCard(
             FolderCard(folder, freeBytes, notAvailable, onOpenFolder, cardModifier)
         }
     }
+    // Beside a rail, the one gap between columns (docs/design-system.md, the shared lines).
+    val beside = if (LocalWindowLayout.current.rail) Dimens.pageMargin else StorageCardGap
     SideBySideOrElse(
         count = 2,
         item = { card(it, Modifier) },
-        gap = StorageCardGap,
+        gap = beside,
         modifier = modifier,
         sideBySide = {
             // As tall as each other, the taller's height.
             Row(
-                horizontalArrangement = Arrangement.spacedBy(StorageCardGap),
+                horizontalArrangement = Arrangement.spacedBy(beside),
                 modifier = Modifier.height(IntrinsicSize.Min),
             ) {
                 card(0, Modifier.weight(1f).fillMaxHeight())
@@ -262,6 +272,7 @@ private fun FolderCard(
             Modifier.itemClickable(
                     onClick = onOpen,
                     onClickLabel = stringResource(R.string.open_folder),
+                    ringShape = MaterialTheme.shapes.largeIncreased,
                 )
                 .semantics { role = Role.Button }
                 .padding(StorageCardPadding),

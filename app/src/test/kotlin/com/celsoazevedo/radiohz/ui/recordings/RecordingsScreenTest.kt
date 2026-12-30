@@ -954,6 +954,7 @@ class RecordingsScreenTest {
     fun theArrowKeysMoveTheSliderByAHundredthOfTheLength() {
         // 32:10 is 1,930 seconds: a hundredth is 19.3 seconds, on from 16:42 (1,002 seconds).
         val position = seekAfter {
+            compose.useKeyboard()
             slider().requestFocus().performKeyInput { pressKey(Key.DirectionRight) }
         }
 
@@ -1012,6 +1013,7 @@ class RecordingsScreenTest {
             val forward = label("Forward 10 seconds").fetchSemanticsNode().boundsInRoot
             assertTrue("$back, $play, $forward", back.right <= play.left)
             assertTrue("$back, $play, $forward", play.right <= forward.left)
+            compose.useKeyboard()
             slider().requestFocus().performKeyInput { pressKey(Key.DirectionRight) }
         }
 

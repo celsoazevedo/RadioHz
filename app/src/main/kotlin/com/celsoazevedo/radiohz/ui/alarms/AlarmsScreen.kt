@@ -46,12 +46,14 @@ import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.StationAlarm
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
+import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
 import com.celsoazevedo.radiohz.ui.components.MenuEntry
 import com.celsoazevedo.radiohz.ui.components.PageHeader
 import com.celsoazevedo.radiohz.ui.components.Selection
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.components.TimeDialog
+import com.celsoazevedo.radiohz.ui.components.WithPageEnd
 import com.celsoazevedo.radiohz.ui.components.rememberNow
 import com.celsoazevedo.radiohz.ui.components.withoutBottom
 import com.celsoazevedo.radiohz.ui.format.LocalClock
@@ -235,8 +237,9 @@ private fun AlarmsPage(
             modifier = Modifier.testTag(destination.toString()),
             containerColor = Color.Transparent,
             topBar = { PageHeader(title, selection = selection, actions = add) },
-            content = content,
-        )
+        ) { padding ->
+            WithPageEnd(padding) { content(padding) }
+        }
     } else {
         SubPage(
             destination,
@@ -403,6 +406,9 @@ private fun NextAlarm(
         },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = Dimens.pageMargin + Dimens.groupMargin),
+        modifier =
+            Modifier.padding(
+                horizontal = Dimens.pageMargin + LocalWindowLayout.current.groupMargin,
+            ),
     )
 }

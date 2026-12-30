@@ -124,11 +124,11 @@ Every change on the page moves as [the design system's motion rules](../design-s
 | Window | List | Grid |
 |---|---|---|
 | Compact | One column | 3 across |
-| Medium | Two columns | 4 across |
+| Medium | Two columns, or one (below) | 4 across |
 | Expanded | Two columns | 5 across |
 | Large | Two columns, with the Now playing pane beside them | 5 across, with the Now playing pane beside it |
 
-The list's two columns become one where two would be too narrow for the rows at the user's text size, as station lists do everywhere: at 200%, on windows under about 730 dp wide ([design-system.md](../design-system.md#adaptive-layout)).
+The list's two columns become one where two would be too narrow for the rows at the user's text size, as station lists do everywhere: on windows under 648 dp wide, and at 200% under 840 dp ([design-system.md](../design-system.md#adaptive-layout)).
 
 The grid's number across is the most the window's width class allows, as above, changed by the text size and the grid's height. One rule gives it, and reorder mode's rows and places follow the number shown:
 

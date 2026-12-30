@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.ui.stations
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -45,6 +46,7 @@ import com.celsoazevedo.radiohz.ui.components.GroupPlace
 import com.celsoazevedo.radiohz.ui.components.ItemMenu
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
 import com.celsoazevedo.radiohz.ui.components.LocalFavouriteActions
+import com.celsoazevedo.radiohz.ui.components.LocalPageEnd
 import com.celsoazevedo.radiohz.ui.components.LocalPlayerActions
 import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
 import com.celsoazevedo.radiohz.ui.components.MenuEntry
@@ -174,12 +176,14 @@ private fun StationsPageRow(
 }
 
 /**
- * The grid every list of station rows on the Stations page is: as many columns as the window has
- * for station rows, filled row by row, so TalkBack and Tab go across, then down. Each station is an
- * item of its own, so scrolling composes one line at a time, and the place [state] keeps is a
- * station's, whatever the number of columns when the page comes back. Each column is a group of its
- * own, whose margins keep the columns apart ([stationPlace]), and the two rows of a line are as
- * tall as each other ([stationBeside]), so that neither column has a gap under a shorter row.
+ * The grid every list of station rows on the Stations page is, and the rows of the Genres and
+ * Countries pages: as many columns as the window has for station rows, filled row by row, so
+ * TalkBack and Tab go across, then down. Each station is an item of its own, so scrolling composes
+ * one line at a time, and the place [state] keeps is a station's, whatever the number of columns
+ * when the page comes back. Each column is a group of its own, whose margins keep the columns apart
+ * ([stationPlace]), and the two rows of a line are as tall as each other ([stationBeside]), so that
+ * neither column has a gap under a shorter row. It ends clear of what is under the page
+ * ([LocalPageEnd]).
  */
 @Composable
 fun StationGrid(
@@ -190,6 +194,7 @@ fun StationGrid(
     LazyVerticalGrid(
         columns = GridCells.Fixed(LocalWindowLayout.current.stationColumns),
         state = state,
+        contentPadding = PaddingValues(bottom = LocalPageEnd.current),
         modifier = modifier,
         content = content,
     )
@@ -199,20 +204,20 @@ fun StationGrid(
 val fullWidth: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
 
 /**
- * The place in its group of the station at [index] of a list of [count] in a [StationGrid]: each
- * column a group, from the two numbers and the window's columns alone, so that a paged list reads
- * no other row for it.
+ * The place in its group of the row at [index] of a list of [count] in a [StationGrid]: each column
+ * a group, from the two numbers and the window's columns alone, so that a paged list reads no other
+ * row for it.
  */
 @Composable
-private fun stationPlace(index: Int, count: Int): GroupPlace =
+internal fun stationPlace(index: Int, count: Int): GroupPlace =
     GroupPlace.inColumns(index, count, LocalWindowLayout.current.stationColumns)
 
 /**
- * The index of the station beside the one at [index] of a list of [count] in a [StationGrid], whose
- * row's room it keeps, or null in one column ([besideIndex]).
+ * The index of the row beside the one at [index] of a list of [count] in a [StationGrid], whose
+ * room it keeps, or null in one column ([besideIndex]).
  */
 @Composable
-private fun stationBeside(index: Int, count: Int): Int? =
+internal fun stationBeside(index: Int, count: Int): Int? =
     besideIndex(index, count, LocalWindowLayout.current.stationColumns)
 
 /**

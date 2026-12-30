@@ -52,6 +52,7 @@ import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.answerRemoveQuestion
+import com.celsoazevedo.radiohz.testing.useKeyboard
 import com.celsoazevedo.radiohz.ui.components.showComponents
 import com.celsoazevedo.radiohz.ui.theme.SchemeStyle
 import java.time.Duration
@@ -173,6 +174,7 @@ class FavouritesScaleTest {
 
     private fun pressOnHandle(station: Station, key: Key) {
         val handle = compose.onNodeWithTag(dragHandleTag(station.id))
+        compose.useKeyboard()
         handle.requestFocus()
         compose.waitForIdle()
         handle.performKeyInput { pressKey(key) }

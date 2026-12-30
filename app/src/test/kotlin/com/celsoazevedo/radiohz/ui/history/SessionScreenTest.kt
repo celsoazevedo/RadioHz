@@ -1,16 +1,21 @@
 package com.celsoazevedo.radiohz.ui.history
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.playback.FakeRadioPlayer
 import com.celsoazevedo.radiohz.testing.Reads
@@ -23,6 +28,7 @@ import com.celsoazevedo.radiohz.ui.components.WidthClass
 import com.celsoazevedo.radiohz.ui.navigation.HistoryTab
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -58,6 +64,32 @@ class SessionScreenTest {
             .onNode(hasText("18:35") and hasText("Sunrise") and hasText("Lina Saleh"))
             .assertIsDisplayed()
         compose.assertAccessible()
+    }
+
+    /**
+     * The songs are one group, as a day's in Tracks: each on the group's colour, the first with the
+     * large corners at its top and the last at its bottom, where the page shows.
+     */
+    @Test
+    fun theSongsAreOneGroup() {
+        compose.showSession(graph, SampleData.sessionWithSongs.id)
+
+        val page = compose.onRoot().captureToImage().toPixelMap()
+        val songs =
+            compose
+                .onAllNodes(hasText("18:", substring = true) or hasText("19:", substring = true))
+                .fetchSemanticsNodes()
+                .filterNot { SemanticsProperties.Heading in it.config }
+                .map { it.boundsInRoot }
+        assertEquals(3, songs.size)
+        // Inside a small corner, and outside a large one.
+        val inset = with(compose.density) { 2.dp.roundToPx() }
+        val surface = page[0, songs[0].center.y.toInt()]
+        val group = page[songs[0].left.toInt() + inset, songs[0].center.y.toInt()]
+        assertNotEquals(surface, group)
+        fun corners(y: (Rect) -> Int) = songs.map { page[it.left.toInt() + inset, y(it)] }
+        assertEquals(listOf(surface, group, group), corners { it.top.toInt() + inset })
+        assertEquals(listOf(group, group, surface), corners { it.bottom.toInt() - inset })
     }
 
     @Test
@@ -132,6 +164,19 @@ class SessionScreenTest {
         compose.showSession(graph, SampleData.sessionTracksCleared.id)
 
         compose.onNodeWithText("No songs").assertIsDisplayed()
+    }
+
+    /** On a phone held sideways, where the page scrolls whole: the songs go as they fade out. */
+    @Test
+    fun songsClearedWhileTheyShowSidewaysGiveWayToNoSongs() {
+        compose.showSession(graph, SampleData.sessionWithSongs.id, short = true)
+        compose.onNodeWithText("Listen").assertIsDisplayed()
+
+        runBlocking { graph.history.clearTracks() }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("No songs").assertIsDisplayed()
+        compose.onNodeWithText("Listen").assertIsDisplayed()
     }
 
     @Test

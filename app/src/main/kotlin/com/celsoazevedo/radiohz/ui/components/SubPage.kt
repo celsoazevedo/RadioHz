@@ -30,15 +30,15 @@ import androidx.compose.ui.unit.dp
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.LocalPagePlace
-import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
  * A page opened from another, such as one the app menu opens, one of Settings' pages, a full list
  * or a session's songs: the back button, [title] and the page's [actions] over the [content], which
- * gets the padding that keeps it clear of the header and the system bars. Tagged with its
- * [destination], as every page is, for the frame's tests. A page still takes taps as it leaves, so
- * the back button acts only while the page is the one the user is on: a second tap would leave the
- * page under it too. While [selection] is given, its bar stands in the header's place.
+ * gets the padding that keeps it clear of the header and the system bars, its lower part given to
+ * what scrolls in it too ([WithPageEnd]). Tagged with its [destination], as every page is, for the
+ * frame's tests. A page still takes taps as it leaves, so the back button acts only while the page
+ * is the one the user is on: a second tap would leave the page under it too. While [selection] is
+ * given, its bar stands in the header's place.
  */
 @Composable
 fun SubPage(
@@ -62,8 +62,9 @@ fun SubPage(
                 actions = actions,
             )
         },
-        content = content,
-    )
+    ) { padding ->
+        WithPageEnd(padding) { content(padding) }
+    }
 }
 
 /**
@@ -104,7 +105,7 @@ fun PageButton(
         contentAlignment = Alignment.Center,
         modifier =
             Modifier.fillMaxWidth()
-                .padding(horizontal = Dimens.groupMargin)
+                .padding(horizontal = LocalWindowLayout.current.groupMargin)
                 .padding(top = top)
                 .heightIn(min = LocalMinimumInteractiveComponentSize.current),
     ) {

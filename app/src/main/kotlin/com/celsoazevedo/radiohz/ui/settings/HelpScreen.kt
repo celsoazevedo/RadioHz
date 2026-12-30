@@ -2,11 +2,8 @@ package com.celsoazevedo.radiohz.ui.settings
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,9 +15,11 @@ import androidx.compose.ui.unit.dp
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.ui.components.Group
 import com.celsoazevedo.radiohz.ui.components.SubPage
+import com.celsoazevedo.radiohz.ui.components.scrollingPage
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
+import com.celsoazevedo.radiohz.ui.theme.readingStop
 
 /**
  * Help (docs/features/settings-and-menu.md, help): a short built-in help page, in topics. It shows
@@ -30,10 +29,7 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
 fun HelpScreen(navigator: Navigator) {
     SubPage(Destination.Help, stringResource(R.string.menu_help), navigator::back) { padding ->
         Column(
-            Modifier.fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = Dimens.groupsEnd),
+            Modifier.scrollingPage(padding),
         ) {
             // Each topic in a card of its own.
             HELP_TOPICS.forEach { (title, text) -> Group { item { HelpTopic(title, text) } } }
@@ -60,11 +56,15 @@ private val HELP_TOPICS: List<Pair<Int, Int>> =
         R.string.help_exit_title to R.string.help_exit,
     )
 
-/** One help topic: its [title], in bold and marked as a heading, and its [text]. */
+/**
+ * One help topic: its [title], in bold and marked as a heading, and its [text]. The keyboard's
+ * focus stops at each, as nothing else on the page would scroll it by key.
+ */
 @Composable
 private fun HelpTopic(@StringRes title: Int, @StringRes text: Int) {
     Column(
         Modifier.fillMaxWidth()
+            .readingStop()
             .padding(
                 start = Dimens.pageMargin,
                 end = Dimens.pageMargin,

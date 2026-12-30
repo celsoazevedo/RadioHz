@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
-import com.celsoazevedo.radiohz.ui.theme.Dimens
+import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
 
 /** What a card says of an obstacle, and the label of its button. */
 private val AlarmObstacle.text: Int
@@ -57,7 +57,9 @@ internal fun ObstacleCard(obstacle: AlarmObstacle, onFix: (AlarmObstacle) -> Uni
         contentColor = if (stops) colours.onErrorContainer else colours.onSecondaryContainer,
         shape = MaterialTheme.shapes.large,
         modifier =
-            Modifier.fillMaxWidth().padding(horizontal = Dimens.groupMargin).padding(top = 8.dp),
+            Modifier.fillMaxWidth()
+                .padding(horizontal = LocalWindowLayout.current.groupMargin)
+                .padding(top = 8.dp),
     ) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
             Text(

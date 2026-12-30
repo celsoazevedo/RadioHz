@@ -3,10 +3,7 @@ package com.celsoazevedo.radiohz.ui.player
 import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -34,6 +31,7 @@ import com.celsoazevedo.radiohz.ui.components.OpensInBrowser
 import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.components.TonalIcon
 import com.celsoazevedo.radiohz.ui.components.rememberWebPageOpener
+import com.celsoazevedo.radiohz.ui.components.scrollingPage
 import com.celsoazevedo.radiohz.ui.format.TimeFormats
 import com.celsoazevedo.radiohz.ui.format.bitrateLabel
 import com.celsoazevedo.radiohz.ui.format.countryName
@@ -43,7 +41,6 @@ import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.navigation.editStationPage
 import com.celsoazevedo.radiohz.ui.settings.radioBrowserStationAddress
-import com.celsoazevedo.radiohz.ui.theme.Dimens
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -77,10 +74,7 @@ fun StationDetailsScreen(
             },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = Dimens.groupsEnd),
+            Modifier.scrollingPage(padding),
         ) {
             if (edited != null) Fields(edited, state.details)
         }

@@ -229,13 +229,21 @@ class StationsScreenshotTest {
         compose.onRoot().captureRoboImage("stations/your_stations.png")
     }
 
-    private fun pages(state: String, style: SchemeStyle = SchemeStyle.Light) {
-        compose.showGenres(style = style)
+    private fun pages(
+        state: String,
+        style: SchemeStyle = SchemeStyle.Light,
+        width: WidthClass = WidthClass.Compact,
+    ) {
+        compose.showGenres(style = style, layout = WindowLayout(width))
         compose.onRoot().captureRoboImage("stations/genres_$state.png")
     }
 
-    private fun countries(state: String, style: SchemeStyle = SchemeStyle.Light) {
-        compose.showCountries(graph, style = style)
+    private fun countries(
+        state: String,
+        style: SchemeStyle = SchemeStyle.Light,
+        width: WidthClass = WidthClass.Compact,
+    ) {
+        compose.showCountries(graph, style = style, layout = WindowLayout(width))
         compose.onRoot().captureRoboImage("stations/countries_$state.png")
     }
 
@@ -249,9 +257,13 @@ class StationsScreenshotTest {
 
     @Test @Config(qualifiers = "+ldrtl") fun genresRightToLeft() = pages("rtl")
 
-    @Test @Config(qualifiers = "w620dp-h1000dp") fun genresMedium() = pages("medium")
+    @Test
+    @Config(qualifiers = "w620dp-h1000dp")
+    fun genresMedium() = pages("medium", width = WidthClass.Medium)
 
-    @Test @Config(qualifiers = "w800dp-h800dp") fun genresExpanded() = pages("expanded")
+    @Test
+    @Config(qualifiers = "w800dp-h800dp")
+    fun genresExpanded() = pages("expanded", width = WidthClass.Expanded)
 
     @Test fun countries() = countries("light")
 
@@ -263,9 +275,13 @@ class StationsScreenshotTest {
 
     @Test @Config(qualifiers = "+ldrtl") fun countriesRightToLeft() = countries("rtl")
 
-    @Test @Config(qualifiers = "w620dp-h1000dp") fun countriesMedium() = countries("medium")
+    @Test
+    @Config(qualifiers = "w620dp-h1000dp")
+    fun countriesMedium() = countries("medium", width = WidthClass.Medium)
 
-    @Test @Config(qualifiers = "w800dp-h800dp") fun countriesExpanded() = countries("expanded")
+    @Test
+    @Config(qualifiers = "w800dp-h800dp")
+    fun countriesExpanded() = countries("expanded", width = WidthClass.Expanded)
 
     /** A search on the Countries page, its countries narrowed to those whose names hold it. */
     @Test

@@ -109,21 +109,31 @@ fun ComposeContentTestRule.showYourStations(
     }
 }
 
-/** Shows Stations › Genres as the frame would, in [style]. */
+/** Shows Stations › Genres as the frame would, in [layout] and [style]. */
 fun ComposeContentTestRule.showGenres(
     navigator: Navigator = RecordingNavigator(),
     style: SchemeStyle = SchemeStyle.Light,
+    layout: WindowLayout = WindowLayout(),
 ) {
-    showComponents(style = style) { GenresScreen(navigator) }
+    showComponents(style = style) {
+        CompositionLocalProvider(LocalWindowLayout provides layout) { GenresScreen(navigator) }
+    }
 }
 
-/** Shows Stations › Countries as the frame would, with [graph]'s countries, in [style]. */
+/**
+ * Shows Stations › Countries as the frame would, with [graph]'s countries, in [layout] and [style].
+ */
 fun ComposeContentTestRule.showCountries(
     graph: TestAppGraph,
     navigator: Navigator = RecordingNavigator(),
     style: SchemeStyle = SchemeStyle.Light,
+    layout: WindowLayout = WindowLayout(),
 ) {
-    showComponents(style = style) { CountriesScreen(graph.references.countries(), navigator) }
+    showComponents(style = style) {
+        CompositionLocalProvider(LocalWindowLayout provides layout) {
+            CountriesScreen(graph.references.countries(), navigator)
+        }
+    }
 }
 
 /**

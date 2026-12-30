@@ -47,6 +47,7 @@ import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.assertAccessible
 import com.celsoazevedo.radiohz.testing.assertNoTextCutOff
+import com.celsoazevedo.radiohz.testing.useKeyboard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -220,6 +221,7 @@ class SelectionAndMenuPlaceTest {
         row.performTouchInput { longClick() }
         row.performMouseInput { rightClick() }
         row.performSemanticsAction(SemanticsActions.OnLongClick)
+        compose.useKeyboard()
         row.performSemanticsAction(SemanticsActions.RequestFocus)
         row.performKeyInput { pressKey(Key.Menu) }
 

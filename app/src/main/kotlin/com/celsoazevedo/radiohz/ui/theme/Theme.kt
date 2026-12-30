@@ -90,8 +90,9 @@ fun RadioHzTheme(
         colorScheme = colorScheme,
         motionScheme = Motion.scheme,
         typography = RadioHzTypography,
-        content = content,
-    )
+    ) {
+        FocusRings(content)
+    }
 }
 
 /**

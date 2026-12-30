@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -159,7 +160,13 @@ internal fun StopSlider(onStop: () -> Unit, hintColour: Color, modifier: Modifie
                                 true
                             }
                         }
-                        .clickable(role = Role.Button) { if (tapped) onStop() else tapped = true }
+                        .clickable(
+                            interactionSource = null,
+                            indication = ripple(focusRingShape = CircleShape),
+                            role = Role.Button,
+                        ) {
+                            if (tapped) onStop() else tapped = true
+                        }
                         .padding(horizontal = 24.dp),
             ) {
                 Text(

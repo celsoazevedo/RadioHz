@@ -50,6 +50,7 @@ import com.celsoazevedo.radiohz.testing.assertInstant
 import com.celsoazevedo.radiohz.testing.assertMotion
 import com.celsoazevedo.radiohz.testing.assertScrollsToTheTop
 import com.celsoazevedo.radiohz.testing.isScrolledToTheTop
+import com.celsoazevedo.radiohz.testing.useKeyboard
 import com.celsoazevedo.radiohz.ui.components.PLAYING_ICON_TAG
 import com.celsoazevedo.radiohz.ui.components.WidthClass
 import com.celsoazevedo.radiohz.ui.components.WindowLayout
@@ -403,6 +404,7 @@ abstract class FavouritesWalks {
         show(FavouritesView.Grid)
         startReordering(harbour)
         val handle = compose.onNodeWithTag(dragHandleTag(harbour.id))
+        compose.useKeyboard()
         handle.requestFocus()
 
         // A key moves its favourite as it goes down; pressing it whole would run the clock on.

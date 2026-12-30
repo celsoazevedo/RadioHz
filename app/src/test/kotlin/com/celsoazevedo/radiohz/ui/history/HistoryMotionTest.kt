@@ -164,8 +164,8 @@ abstract class HistoryWalks {
     private val inPlace = MotionRule(IN_PLACE_MILLIS)
 
     /**
-     * Rows written at the top of a list that shows its top: they open their room, and the rows
-     * under them move down steadily with its edge; what is above them stays.
+     * What opens its room over the rows of a list: the rows under it move down steadily with its
+     * edge; what is above it stays.
      */
     private val opens = MotionRule(EXPAND_MILLIS, mayMove = hasVerticalList())
 
@@ -316,7 +316,7 @@ abstract class HistoryWalks {
         compose.showHistory(graph, width = WidthClass.Expanded)
         compose.onNodeWithText("Today, 17:50 - now").fetchSemanticsNode()
 
-        check("A song heard", opens) { heard() }
+        check("A song heard", written) { heard() }
     }
 
     // The History tab tapped while the page shows.
@@ -547,7 +547,7 @@ abstract class HistoryWalks {
         compose.showSession(graph, SampleData.sessionInProgress.id)
         compose.onNodeWithText("Low Tide").fetchSemanticsNode()
 
-        check("A song heard", opens) { heard() }
+        check("A song heard", written) { heard() }
     }
 
     /** The header, in the list on a short window, stays as the song opens its room under it. */
@@ -557,7 +557,7 @@ abstract class HistoryWalks {
         compose.showSession(graph, SampleData.sessionInProgress.id, short = true)
         compose.onNodeWithText("Low Tide").fetchSemanticsNode()
 
-        check("A song heard", opens) { heard() }
+        check("A song heard", written) { heard() }
     }
 
     /** Writes a song heard now on the session in progress. */
@@ -616,7 +616,7 @@ abstract class HistoryWalks {
 
         /**
          * A row written at the top opening its room, and the row it comes before taking the corners
-         * of its new place in its day's group, both at the default spatial spring.
+         * of its new place in its group, both at the default spatial spring.
          */
         const val WRITTEN_MILLIS = 250L
 

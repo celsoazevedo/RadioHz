@@ -109,6 +109,7 @@ import com.celsoazevedo.radiohz.ui.navigation.editStationPage
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
 import com.celsoazevedo.radiohz.ui.theme.Motion
+import com.celsoazevedo.radiohz.ui.theme.RingShape
 import kotlin.time.Duration
 import kotlinx.coroutines.flow.Flow
 
@@ -276,9 +277,18 @@ internal fun StationAndSong(parts: PlayerParts) {
             Box(
                 Modifier.testTag(PLAYER_SONG_TAG)
                     .fillMaxWidth()
+                    // The change of size cuts what is drawn to its edges, and the song's focus ring
+                    // is drawn round its text.
+                    .layout { box, constraints ->
+                        val more = SongRingRoom.roundToPx()
+                        val wider = constraints.maxWidth + more * 2
+                        val placed = box.measure(constraints.copy(wider, wider))
+                        layout(constraints.maxWidth, placed.height) { placed.place(-more, 0) }
+                    }
                     .animateContentSize(Motion.spatial())
                     .keepHeightWhile(song == SongState.NotKnownYet, held, none = !songComes)
-                    .then(announce),
+                    .then(announce)
+                    .padding(horizontal = SongRingRoom),
             ) {
                 FadeThroughContent(
                     song,
@@ -307,6 +317,9 @@ private fun songComes(parts: PlayerParts): Boolean {
     val throughPhone by parts.model.castThroughPhone.on.collectAsStateWithLifecycle()
     return casting.device == null || throughPhone == true
 }
+
+/** How far outside the song's text its focus ring is drawn at each side. */
+private val SongRingRoom = 8.dp
 
 /** A song of one line of title and one of artist, laid out for the song's room. */
 private val OneLineSong = Song(text = " ", artist = " ", title = " ")
@@ -451,6 +464,8 @@ private fun Song(song: SongState, stationName: String, onOpenTracks: (() -> Unit
                                             R.string.player_show_songs_played,
                                             isolated(stationName),
                                         ),
+                                    // The text is at the edges of what is tapped.
+                                    ringShape = RingShape(corner = 12.dp, sides = -SongRingRoom),
                                 )
                             } else {
                                 Modifier

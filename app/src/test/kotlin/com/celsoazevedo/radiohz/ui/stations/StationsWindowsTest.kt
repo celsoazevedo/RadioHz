@@ -303,8 +303,9 @@ class StationsWindowsTest {
     }
 
     /**
-     * The home page and a full list: nothing cut off, no word broken, the labels whole, and each
-     * list scrolls clear of the header and of what is below the page.
+     * The home page, a full list, and the Genres and Countries pages: nothing cut off, no word
+     * broken, the labels whole, and each list of stations scrolls clear of the header and of what
+     * is below the page.
      */
     private fun checkPages(bars: SystemBars = PHONE_SYSTEM_BARS) {
         showFrame(bars)
@@ -322,6 +323,15 @@ class StationsWindowsTest {
         println("A full list's row: ${compose.onNode(row).getBoundsInRoot()}")
         checkTexts("a full list")
         checkScrolls("a full list", list, bars)
+
+        listOf(R.string.stations_countries, R.string.stations_genres).forEach { page ->
+            click(hasContentDescription(s(R.string.back)))
+            compose
+                .onNode(hasScrollToIndexAction() and hasAnyAncestor(onPage(Destination.Stations)))
+                .performScrollToNode(isHeading() and hasText(s(page)))
+            click(isHeading() and hasText(s(page)))
+            checkTexts("the page ${s(page)}")
+        }
         report()
     }
 
@@ -1085,7 +1095,7 @@ class StationsWindowsTest {
         // Section headers: the title at the start, on the right, in line with the rows' text.
         val header = compose.onNode(isHeading() and hasText(country)).getBoundsInRoot()
         val title = compose.onNode(hasText(country) and !hasClickAction(), useUnmergedTree = true)
-        val inset = Dimens.pageMargin + Dimens.groupMargin
+        val inset = Dimens.pageMargin + WindowLayout().groupMargin
         assertTrue(title.getBoundsInRoot().right >= header.right - inset - 4.dp)
     }
 

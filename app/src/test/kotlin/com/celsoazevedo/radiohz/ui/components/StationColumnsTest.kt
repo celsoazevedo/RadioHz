@@ -148,12 +148,23 @@ class StationColumnsTest {
         assertRowsWhole()
     }
 
-    // At the default text size the narrowest medium page, 600 dp less the 96 dp rail, keeps two.
+    // Two columns of 252 dp would break most names of two words, as "Riverside Classical".
     @Test
     @Config(qualifiers = "en-rGB-w600dp-h2000dp")
-    fun twoColumnsFromMediumWidthAtTheDefaultTextSize() {
-        assertEquals("columns", 2, showPage(504.dp))
+    fun oneColumnOnTheNarrowestMediumPage() {
+        assertEquals("columns", 1, showPage(504.dp))
         assertRowsWhole()
+    }
+
+    /** A foldable open, 673 dp wide, at the default text size. */
+    @Test
+    @Config(qualifiers = "en-rGB-w600dp-h2000dp")
+    fun twoColumnsOnAnOpenFoldable() {
+        assertEquals("columns", 2, showPage(577.dp))
+        assertRowsWhole()
+        compose
+            .onNode(hasText("Riverside Classical"), useUnmergedTree = true)
+            .assert(isWholeOnOneLine())
     }
 
     @Test
@@ -163,17 +174,16 @@ class StationColumnsTest {
         // Not known outside the frame: the width class alone.
         assertEquals(listOf(1, 2, 2), WidthClass.entries.map { columns(it) })
         // The default text size (13 dp) at 600, 840 and 1,200 dp, beside the rail and the pane.
-        assertEquals(2, columns(WidthClass.Medium, 504.dp, 13.dp))
+        assertEquals(1, columns(WidthClass.Medium, 504.dp, 13.dp))
         assertEquals(2, columns(WidthClass.Expanded, 744.dp, 13.dp))
         assertEquals(2, columns(WidthClass.Expanded, 696.dp, 13.dp))
-        // 200% (25 dp): 600 dp keeps one, 840 dp and 1,200 dp beside the pane two.
-        assertEquals(1, columns(WidthClass.Medium, 504.dp, 25.dp))
+        // Two columns of 276 dp on a page of 552 dp, a window of 648 dp beside the rail.
+        assertEquals(1, columns(WidthClass.Medium, 551.dp, 13.dp))
+        assertEquals(2, columns(WidthClass.Medium, 552.dp, 13.dp))
+        // 200% (25 dp): two columns of 372 dp on a page of 744 dp, a window of 840 dp.
+        assertEquals(1, columns(WidthClass.Medium, 743.dp, 25.dp))
         assertEquals(2, columns(WidthClass.Expanded, 744.dp, 25.dp))
-        assertEquals(2, columns(WidthClass.Expanded, 696.dp, 25.dp))
-        // At 200% two columns of 317 dp return on a page of 634 dp, a window of 730 dp beside
-        // the rail.
-        assertEquals(1, columns(WidthClass.Medium, 633.dp, 25.dp))
-        assertEquals(2, columns(WidthClass.Medium, 634.dp, 25.dp))
+        assertEquals(1, columns(WidthClass.Expanded, 696.dp, 25.dp))
         // Never more than one on a compact window, however much room.
         assertEquals(1, columns(WidthClass.Compact, 599.dp, 13.dp))
     }

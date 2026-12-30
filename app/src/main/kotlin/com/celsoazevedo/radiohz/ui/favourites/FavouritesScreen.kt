@@ -78,11 +78,13 @@ import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
 import com.celsoazevedo.radiohz.ui.components.MenuEntry
 import com.celsoazevedo.radiohz.ui.components.PageHeader
 import com.celsoazevedo.radiohz.ui.components.PrefetchLogos
+import com.celsoazevedo.radiohz.ui.components.RingRoom
 import com.celsoazevedo.radiohz.ui.components.Selection
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.SortLine
 import com.celsoazevedo.radiohz.ui.components.StationRow
 import com.celsoazevedo.radiohz.ui.components.StationTile
+import com.celsoazevedo.radiohz.ui.components.WithPageEnd
 import com.celsoazevedo.radiohz.ui.components.menuPlace
 import com.celsoazevedo.radiohz.ui.components.rememberMenuPlace
 import com.celsoazevedo.radiohz.ui.components.withoutBottom
@@ -236,16 +238,21 @@ fun FavouritesScreen(model: FavouritesViewModel, navigator: Navigator) {
                                     Dimens.stationRowLogo
                                 }
                             PrefetchLogos(grid, logo) { favourites.getOrNull(it)?.station }
-                            Favourites(
-                                favourites,
-                                view,
-                                state,
-                                grid,
-                                columns,
-                                bottom,
-                                model,
-                                navigator,
-                            )
+                            WithPageEnd(
+                                padding,
+                                if (view == FavouritesView.Grid) RingRoom else 0.dp,
+                            ) {
+                                Favourites(
+                                    favourites,
+                                    view,
+                                    state,
+                                    grid,
+                                    columns,
+                                    bottom,
+                                    model,
+                                    navigator,
+                                )
+                            }
                         }
                     }
                 }

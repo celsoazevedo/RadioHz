@@ -1,5 +1,7 @@
 package com.celsoazevedo.radiohz.ui.components
 
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
@@ -17,23 +20,29 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -45,12 +54,14 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.ui.format.formatCount
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
+import com.celsoazevedo.radiohz.ui.theme.RingShape
 import com.celsoazevedo.radiohz.ui.theme.rememberLastNonNull
 
 /** The top inset and the side insets, which a page's header keeps clear of, as a top bar does. */
@@ -119,7 +130,7 @@ private fun TitleRow(title: String, actions: @Composable () -> Unit) {
         modifier =
             Modifier.fillMaxWidth()
                 .windowInsetsPadding(HeaderInsets)
-                .heightIn(min = 56.dp)
+                .heightIn(min = Dimens.headerHeight)
                 .padding(start = Dimens.pageMargin, end = Dimens.iconButtonEnd),
     ) {
         Text(
@@ -165,7 +176,7 @@ fun SelectionBar(selection: Selection, modifier: Modifier = Modifier) {
             modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(HeaderInsets)
-                .heightIn(min = 56.dp)
+                .heightIn(min = Dimens.headerHeight)
                 .padding(start = Dimens.iconButtonEnd, end = Dimens.iconButtonEnd),
     ) {
         IconButton(onClick = selection.onClose, shapes = IconButtonDefaults.shapes()) {
@@ -266,7 +277,7 @@ private fun BackRow(title: String, onBack: () -> Unit, actions: (@Composable () 
         modifier =
             Modifier.fillMaxWidth()
                 .windowInsetsPadding(HeaderInsets)
-                .heightIn(min = 56.dp)
+                .heightIn(min = Dimens.headerHeight)
                 // An icon button at the end keeps its icon where the page's margin ends, as the
                 // back button does at the start.
                 .padding(
@@ -306,6 +317,64 @@ fun PaddingValues.withoutBottom(): PaddingValues {
 }
 
 /**
+ * The height at the foot of a page's list that what is under the page takes, as the navigation bar
+ * beside a rail: the list runs on behind it, to the window's edge, and keeps its last item that far
+ * clear of it, as its end padding. A page gives it to the lists in it that are not drawn by the
+ * page itself, as Stations' grids and History's tabs; one that draws its own list takes it from the
+ * Scaffold's padding.
+ */
+val LocalPageEnd = compositionLocalOf { 0.dp }
+
+/**
+ * A page's [content] in the Scaffold's [padding], which gives what scrolls in it the foot of the
+ * page: the height its lists keep clear at their end ([LocalPageEnd]), and how far up a row is
+ * scrolled as the keyboard's focus reaches it, over what is under the page and not behind it, and
+ * [ringRoom] clear of the list's edges, for items whose focus ring is outside them.
+ */
+@Composable
+fun WithPageEnd(
+    padding: PaddingValues,
+    ringRoom: Dp = 0.dp,
+    content: @Composable () -> Unit,
+) {
+    val end = padding.calculateBottomPadding()
+    val usual = LocalBringIntoViewSpec.current
+    val (hidden, ring) = with(LocalDensity.current) { end.toPx() to ringRoom.toPx() }
+    val aboveTheEnd =
+        remember(usual, hidden, ring) {
+            object : BringIntoViewSpec {
+                override fun calculateScrollDistance(
+                    offset: Float,
+                    size: Float,
+                    containerSize: Float,
+                ) =
+                    usual.calculateScrollDistance(
+                        offset - ring,
+                        size + 2 * ring,
+                        containerSize - hidden,
+                    )
+            }
+        }
+    CompositionLocalProvider(
+        LocalPageEnd provides end,
+        LocalBringIntoViewSpec provides aboveTheEnd,
+        content = content,
+    )
+}
+
+/**
+ * A page that scrolls as one column, in the Scaffold's [padding]: it is clipped at the header's
+ * lower edge, runs on behind the navigation bar, to the window's edge, and ends clear of the bar,
+ * with [Dimens.groupsEnd] under its last group.
+ */
+@Composable
+fun Modifier.scrollingPage(padding: PaddingValues): Modifier =
+    fillMaxSize()
+        .padding(padding.withoutBottom())
+        .verticalScroll(rememberScrollState())
+        .padding(bottom = padding.calculateBottomPadding() + Dimens.groupsEnd)
+
+/**
  * The header of a section that opens a full list: its title, marked as a heading, and an arrow;
  * tapping the header calls [onClick], which TalkBack says shows all, or does what [actionLabel]
  * says ("Show all genres"). Stations uses it for its home sections, its genres and its countries.
@@ -324,10 +393,22 @@ fun SectionHeader(
         modifier =
             modifier
                 .fillMaxWidth()
-                .itemClickable(onClick = onClick, onClickLabel = actionLabel)
+                .itemClickable(
+                    onClick = onClick,
+                    onClickLabel = actionLabel,
+                    // As wide as the group under it.
+                    ringShape =
+                        RingShape(
+                            corner = 16.dp,
+                            sides = LocalWindowLayout.current.groupMargin,
+                        ),
+                )
                 .semantics(mergeDescendants = true) { heading() }
                 .heightIn(min = 48.dp)
-                .padding(horizontal = Dimens.pageMargin + Dimens.groupMargin, vertical = 8.dp),
+                .padding(
+                    horizontal = Dimens.pageMargin + LocalWindowLayout.current.groupMargin,
+                    vertical = 8.dp,
+                ),
     ) {
         Text(
             text = title,
@@ -349,7 +430,9 @@ fun SectionHeader(
  */
 @Composable
 fun GroupHeader(text: String, modifier: Modifier = Modifier, overGroup: Boolean = false) {
-    val inset = if (overGroup) Dimens.pageMargin + Dimens.groupMargin else Dimens.pageMargin
+    val inset =
+        if (overGroup) Dimens.pageMargin + LocalWindowLayout.current.groupMargin
+        else Dimens.pageMargin
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,

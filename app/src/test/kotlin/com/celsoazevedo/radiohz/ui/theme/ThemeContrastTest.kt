@@ -144,6 +144,33 @@ class ThemeContrastTest {
     }
 
     /**
+     * The two lines of the keyboard's focus ring, `secondary` and inside it `onSecondary`, stand
+     * out from each other, and one of them from every fill the ring is drawn on; its outer line on
+     * the page and the cards is a pairing (docs/design-system.md, the keyboard's focus).
+     */
+    @Test
+    fun aLineOfTheFocusRingStandsOutFromWhateverItIsOn() {
+        val fills =
+            mapOf<String, (ColorScheme) -> Color>(
+                "primary" to { it.primary },
+                "onPrimary" to { it.onPrimary },
+                "primaryContainer" to { it.primaryContainer },
+                "secondary" to { it.secondary },
+                "secondaryContainer" to { it.secondaryContainer },
+                "error" to { it.error },
+                "errorContainer" to { it.errorContainer },
+            )
+        val faint = schemes.flatMap { (name, scheme) ->
+            val lines = listOf(scheme.secondary, scheme.onSecondary)
+            listOfNotNull("$name: the lines".takeIf { contrast(lines[0], lines[1]) < 3 }) +
+                fills
+                    .filter { (_, fill) -> lines.maxOf { contrast(it, fill(scheme)) } < 3 }
+                    .map { (fill, _) -> "$name: on $fill" }
+        }
+        assertEquals(emptyList<String>(), faint)
+    }
+
+    /**
      * The figures behind the menus' look, for information, as no rule asks for them. The fill's
      * tonal step from the page and the grouped cards: 1.11:1 at least (Blue's standard light, on
      * the cards). The edge, `outline` at 30% over the fill ([menuEdgeColour]), a decorative line,

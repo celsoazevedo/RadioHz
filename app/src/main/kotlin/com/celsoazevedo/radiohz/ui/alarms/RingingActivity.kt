@@ -11,6 +11,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -26,7 +27,9 @@ import com.celsoazevedo.radiohz.playback.SongState
 import com.celsoazevedo.radiohz.playback.showIntent
 import com.celsoazevedo.radiohz.ui.components.LocalLogoClears
 import com.celsoazevedo.radiohz.ui.components.LocalLogoLoader
+import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
 import com.celsoazevedo.radiohz.ui.components.ProvideFailedLogos
+import com.celsoazevedo.radiohz.ui.components.WindowLayout
 import com.celsoazevedo.radiohz.ui.settings.Appearance
 import com.celsoazevedo.radiohz.ui.settings.appearance
 import com.celsoazevedo.radiohz.ui.shownConfiguration
@@ -123,6 +126,7 @@ private fun Ringing(graph: AppGraph, onKeepListening: () -> Unit) {
         CompositionLocalProvider(
             LocalLogoLoader provides graph.logos.imageLoader,
             LocalLogoClears provides graph.logos.clears.collectAsStateWithLifecycle().value,
+            LocalWindowLayout provides WindowLayout.of(currentWindowAdaptiveInfoV2()),
         ) {
             ProvideFailedLogos {
                 RingingScreen(

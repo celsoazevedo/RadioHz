@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.ui.history
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
@@ -21,6 +22,7 @@ import com.celsoazevedo.radiohz.ui.components.GroupHeader
 import com.celsoazevedo.radiohz.ui.components.GroupItem
 import com.celsoazevedo.radiohz.ui.components.GroupPlace
 import com.celsoazevedo.radiohz.ui.components.ListStateContent
+import com.celsoazevedo.radiohz.ui.components.LocalPageEnd
 import com.celsoazevedo.radiohz.ui.components.couldNotLoadMore
 import com.celsoazevedo.radiohz.ui.components.loaded
 import com.celsoazevedo.radiohz.ui.theme.Motion
@@ -29,10 +31,11 @@ import com.celsoazevedo.radiohz.ui.theme.Motion
  * A list: [header], when given, then [items], loaded a page at a time, each drawn by [row] under
  * its [heading], if it has one, or held by a placeholder while its page loads, and at its end
  * [CouldNotLoadMore] while the next page cannot be read, its Retry the paged items' own, labelled
- * by [retryLabel] where the page shows another Retry ([ListStateContent]). Nothing the user sees
- * moves that did not change ([keepingRowsInPlace]): rows written at the top while the list shows
- * its top open their room ([OpeningRoom]), each with its heading, except the heading at the top,
- * which stays where it is over the rows written there when the row it was over loses it.
+ * by [retryLabel] where the page shows another Retry ([ListStateContent]). It ends clear of what is
+ * under the page ([LocalPageEnd]). Nothing the user sees moves that did not change
+ * ([keepingRowsInPlace]): rows written at the top while the list shows its top open their room
+ * ([OpeningRoom]), each with its heading, except the heading at the top, which stays where it is
+ * over the rows written there when the row it was over loses it.
  *
  * With [groupPlace], each heading's rows are a group, each row an item at the place it gives for
  * its index, the heading over the group in line with its text; a row not loaded yet holds its place
@@ -62,6 +65,7 @@ internal fun <T : Any> PagedRows(
     LazyColumn(
         modifier.keepingRowsInPlace(place, items, listState, key, before),
         state = listState,
+        contentPadding = PaddingValues(bottom = LocalPageEnd.current),
     ) {
         if (header != null) item(key = HEADER, contentType = HEADER) { header() }
         items(

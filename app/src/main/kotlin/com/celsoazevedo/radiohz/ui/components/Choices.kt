@@ -82,6 +82,8 @@ import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.KeptRoom
 import com.celsoazevedo.radiohz.ui.theme.Motion
+import com.celsoazevedo.radiohz.ui.theme.RingShape
+import com.celsoazevedo.radiohz.ui.theme.WithFocusRing
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -191,18 +193,23 @@ fun PageTabs(
     key(titles.size) {
         val tab =
             @Composable { index: Int ->
-                Tab(
-                    selected = index == selected,
-                    onClick = { onSelect(index) },
-                    selectedContentColor = MaterialTheme.colorScheme.primary,
-                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ) {
-                    Text(
-                        text = titles[index],
-                        style = MaterialTheme.typography.labelLarge,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 14.dp),
-                    )
+                // Clear of the underline and of the line under the tabs, drawn over them.
+                WithFocusRing(RingShape(corner = 12.dp, sides = 4.dp, ends = 4.dp)) { interactions
+                    ->
+                    Tab(
+                        selected = index == selected,
+                        onClick = { onSelect(index) },
+                        selectedContentColor = MaterialTheme.colorScheme.primary,
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        interactionSource = interactions,
+                    ) {
+                        Text(
+                            text = titles[index],
+                            style = MaterialTheme.typography.labelLarge,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 14.dp),
+                        )
+                    }
                 }
             }
         val tabs = @Composable { titles.indices.forEach { tab(it) } }

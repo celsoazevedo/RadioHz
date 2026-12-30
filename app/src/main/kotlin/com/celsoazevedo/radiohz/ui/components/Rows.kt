@@ -67,7 +67,9 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
 import com.celsoazevedo.radiohz.ui.theme.KeptRoom
 import com.celsoazevedo.radiohz.ui.theme.Motion
+import com.celsoazevedo.radiohz.ui.theme.RingShape
 import com.celsoazevedo.radiohz.ui.theme.rememberLastNonNull
+import com.celsoazevedo.radiohz.ui.theme.rememberRingShape
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -101,6 +103,11 @@ import kotlinx.coroutines.launch
  * grouped list). With [headlineLocale] the first line is marked as text in that language, for its
  * letters and for screen readers, which read it in that language's voice: a language named in
  * itself.
+ *
+ * [beside] is the first line of the row beside this one in a list of two columns ([besideIndex]) of
+ * rows of one line each, as Stations' Genres and Countries: the row keeps the room of that line
+ * too, its own centred in it, so that the two rows of a line are as tall as each other
+ * (docs/design-system.md, the grouped list).
  */
 @Composable
 fun ListRow(
@@ -122,6 +129,7 @@ fun ListRow(
     ticked: Boolean? = null,
     supportingKey: Any? = supporting,
     below: (@Composable () -> Unit)? = null,
+    beside: String? = null,
 ) {
     val highlighted = if (ticked != null) ticked else selected
     val playingHighlight = accent && !highlighted && LocalInGroup.current
@@ -131,12 +139,13 @@ fun ListRow(
             playingHighlight -> MaterialTheme.colorScheme.onPrimaryContainer
             else -> Color.Unspecified
         }
+    val outline = outlined && selected && ticked == null
     RowFrame(
         modifier =
             modifier
                 .then(selectedRow(highlighted, ticked))
                 .then(playingRow(playingHighlight))
-                .then(outlinedRow(outlined && selected && ticked == null)),
+                .then(outlinedRow(outline)),
         minHeight = 56.dp,
         onClick = onClick,
         onClickLabel = onClickLabel,
@@ -147,9 +156,19 @@ fun ListRow(
             if (trailing == null && ticked == null) null
             else ({ TrailingOrTick(ticked, trailing) }),
         steadyLines = supportingChanges,
+        ringShape = if (outlined) ringWithin(outline) else null,
     ) {
         val lines = if (summary) ROW_LINES else Int.MAX_VALUE
-        Headline(headline, colour = textColour, maxLines = lines, locale = headlineLocale)
+        val first: @Composable () -> Unit = {
+            Headline(headline, colour = textColour, maxLines = lines, locale = headlineLocale)
+        }
+        if (beside == null) first()
+        else
+            KeptRoom(
+                { Headline(beside, maxLines = lines) },
+                alignment = Alignment.CenterStart,
+                content = first,
+            )
         if (supportingChanges) {
             // The line opens its room as it comes and closes it as it goes, showing the last
             // value it had, and keeping to the headline above it as the lines move to their
@@ -243,6 +262,16 @@ private fun outlinedRow(outlined: Boolean): Modifier =
     }
 
 /**
+ * The shape of the focus ring of a row that may be [outlined]: the row's own, and while it is, a
+ * little inside the outline, which would cover it.
+ */
+@Composable
+private fun ringWithin(outlined: Boolean): Shape {
+    val row = if (LocalInGroup.current) LocalGroupItemShape.current else LoneRowRing
+    return rememberRingShape(if (outlined) RingShape(row, sides = 3.dp, ends = 3.dp) else row)
+}
+
+/**
  * A row's [trailing] control, or, while [ticked] is not null, a [SelectionTick] in its place, each
  * cross-fading into the other. The tick takes an icon button's 48 dp, as the controls at a row's
  * end do, so that the row keeps its width and its lines their lines.
@@ -298,6 +327,9 @@ private val SelectedShape =
             )
         }
     }
+
+/** The focus ring of a row in no group: the shape of its highlight ([SelectedShape]). */
+private val LoneRowRing = RingShape(corner = 16.dp, sides = 8.dp)
 
 /**
  * A station in a list (docs/features/stations.md, station row): its logo, its name, the place and
@@ -607,12 +639,13 @@ private val LabelsGap = 2.dp
  * The least width of a station row whose second line is [textSize], as the user's text size makes
  * it: wide enough for its name's words, its labels and "Playing now" to stay whole, of which
  * "Playing now", on one line, needs the most (StationColumnsTest checks every row at this width).
- * It is the width of a column of station rows, each in its group's item: the group's margins, the
- * row's own, the logo and its gap, the playing icon and its gap (18 and 4 dp), and the heart (48
- * dp) do not grow with the text; the text needs [LEAST_TEXT_WIDTH] times its size.
+ * It is the width of one of two columns of station rows, each in its group's item: half the margins
+ * at the page's sides and between the columns, the row's own, the logo and its gap, the playing
+ * icon and its gap (18 and 4 dp), and the heart (48 dp) do not grow with the text; the text needs
+ * [LEAST_TEXT_WIDTH] times its size.
  */
 internal fun stationRowLeastWidth(textSize: Dp): Dp =
-    Dimens.groupMargin * 2 +
+    Dimens.pageMargin * 3 / 2 +
         Dimens.pageMargin +
         Dimens.stationRowLogo +
         Dimens.rowGap +
@@ -623,10 +656,11 @@ internal fun stationRowLeastWidth(textSize: Dp): Dp =
         textSize * LEAST_TEXT_WIDTH
 
 /**
- * The width "Playing now" takes in English, in the size of its text: 5.4 to 5.6 times at the text
- * sizes Android offers, with a little to spare.
+ * The least width of a row's text, in the size of its second line: room for "Riverside Classical"
+ * and most names of two words on one line. "Playing now", the longest text that must stay on one
+ * line, takes 5.4 to 5.6 in English at the text sizes Android offers.
  */
-private const val LEAST_TEXT_WIDTH = 5.8f
+private const val LEAST_TEXT_WIDTH = 8f
 
 /**
  * The layout every row shares: [leading], the text [content], then [trailing], each centred in the
@@ -634,7 +668,9 @@ private const val LEAST_TEXT_WIDTH = 5.8f
  * text, whose height changes while it shows (a setting's value coming or going), and what is beside
  * it, as a setting's icon, move to their new centre steadily, at the default spatial spring, rather
  * than follow the row's height: centred in a least height, it would stop moving all at once where
- * the text outgrows it, after a jump at the room's quick start (docs/design-system.md, motion).
+ * the text outgrows it, after a jump at the room's quick start (docs/design-system.md, motion). The
+ * keyboard's focus shows as a ring in [ringShape], or else in the shape of the row's highlight, its
+ * item's in a group.
  */
 @Composable
 private fun RowFrame(
@@ -647,6 +683,7 @@ private fun RowFrame(
     leading: (@Composable () -> Unit)?,
     trailing: (@Composable () -> Unit)?,
     steadyLines: Boolean = false,
+    ringShape: Shape? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val clickable =
@@ -657,6 +694,7 @@ private fun RowFrame(
                     onClickLabel = onClickLabel,
                     onLongClick = onLongClick,
                     onLongClickLabel = onLongClickLabel,
+                    ringShape = ringShape ?: LoneRowRing.takeUnless { LocalInGroup.current },
                 )
             onLongClick != null -> Modifier.itemLongClickable(onLongClick, onLongClickLabel)
             else -> Modifier.semantics(mergeDescendants = true) {}

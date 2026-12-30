@@ -167,8 +167,8 @@ fun NowPlayingPaneContent(model: NowPlayingViewModel, navigator: Navigator) {
             verticalAlignment = Alignment.CenterVertically,
             modifier =
                 Modifier.fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .padding(start = 24.dp, end = Dimens.iconButtonEnd),
+                    .heightIn(min = Dimens.headerHeight)
+                    .padding(start = Dimens.pageMargin, end = Dimens.iconButtonEnd),
         ) {
             Text(
                 text = stringResource(R.string.player_now_playing),
@@ -198,12 +198,13 @@ fun NowPlayingPaneContent(model: NowPlayingViewModel, navigator: Navigator) {
                         openTracks(navigator, item)
                     }
                 PlayerArrangement(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                    Modifier.fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = Dimens.pageMargin),
                     artwork = { Artwork(parts, Modifier) },
+                    place = ArtworkPlace.UnderTheHeader,
                 ) {
-                    Column(
-                        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
-                    ) {
+                    Column(Modifier.fillMaxWidth().padding(bottom = Dimens.pageMargin)) {
                         Details(parts, ControlSize.Regular, Alignment.CenterHorizontally)
                     }
                 }
@@ -287,7 +288,7 @@ private fun TopBar(
     menuOpen: MutableState<Boolean>,
     navigator: Navigator,
     castSheet: CastSheetState,
-    height: Dp = 56.dp,
+    height: Dp = Dimens.headerHeight,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -341,7 +342,7 @@ private fun ColumnPlayer(parts: PlayerParts, navigator: Navigator, wide: Boolean
             }
         },
         artwork = { Artwork(parts, Modifier) },
-        centred = wide,
+        place = if (wide) ArtworkPlace.WithTheRest else ArtworkPlace.InTheSpace,
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -390,21 +391,40 @@ private val ArtworkGap = 4.dp
 /** The smallest the artwork gets before the player scrolls: still large enough to read. */
 private val SmallestArtwork = 96.dp
 
-/** The largest the artwork gets, and never more than two thirds of the player's width. */
+/**
+ * The largest the artwork gets on the page, and never more than two thirds of the player's width.
+ */
 private val LargestArtwork = 320.dp
+
+/** Where [PlayerArrangement] puts the artwork, and how large it gets. */
+private enum class ArtworkPlace {
+    /**
+     * Centred in the space between the top and the bottom, up to [LargestArtwork] and two thirds of
+     * the width.
+     */
+    InTheSpace,
+
+    /** As large, but standing right above the bottom, the two centred together in the height. */
+    WithTheRest,
+
+    /**
+     * Right under the header, in line with the first of the page beside it, and as wide as the text
+     * below it (docs/design-system.md, the shared lines).
+     */
+    UnderTheHeader,
+}
 
 /**
  * How Now playing is arranged in one column, on the page, in its centred column, in the pane and
  * beside the artwork on short windows (docs/features/player.md): [top] at the top; [bottom], the
  * station, the song and the controls, at the bottom, growing upwards as its text takes more lines,
- * so the controls keep their place; and [artwork] in the space left between, centred, as large as
- * fits up to [LargestArtwork] and two thirds of the width. With [centred], the room the artwork
- * leaves once it is at its largest is split above it and below [bottom], so that the two stand
- * together in the middle of the space under [top] rather than apart. They are centred for the
- * height [bottom] first has at the size given, and keep the room below it as its text takes more
- * lines or fewer, so that the controls keep their place and the artwork moves, as it does
- * elsewhere. [backdrop] fills the space behind [top] and the artwork, down to [bottom]. Each slot
- * is a single layout, or none.
+ * so the controls keep their place; and [artwork] in the space left between, at its [place], as
+ * large as fits up to that place's largest. [ArtworkPlace.WithTheRest] splits the room the artwork
+ * leaves once it is at its largest above it and below [bottom], so that the two stand together in
+ * the middle of the space under [top] rather than apart. They are centred for the height [bottom]
+ * first has at the size given, and keep the room below it as its text takes more lines or fewer, so
+ * that the controls keep their place and the artwork moves, as it does elsewhere. [backdrop] fills
+ * the space behind [top] and the artwork, down to [bottom]. Each slot is a single layout, or none.
  *
  * It fills the height its scrolling parent gives as a minimum. When that is too short for the
  * artwork at [SmallestArtwork] and the rest, it takes the height it needs, and its parent scrolls;
@@ -416,7 +436,7 @@ private fun PlayerArrangement(
     backdrop: @Composable () -> Unit = {},
     top: @Composable () -> Unit = {},
     artwork: @Composable () -> Unit = {},
-    centred: Boolean = false,
+    place: ArtworkPlace = ArtworkPlace.InTheSpace,
     bottom: @Composable () -> Unit,
 ) {
     val centredFor = remember { CentredFor() }
@@ -428,21 +448,31 @@ private fun PlayerArrangement(
         val bottomPlaceables = bottoms.map { it.measure(loose) }
         val topHeight = topPlaceables.maxOfOrNull { it.height } ?: 0
         val bottomHeight = bottomPlaceables.maxOfOrNull { it.height } ?: 0
-        val gap = if (artworks.isEmpty()) 0 else ArtworkGap.roundToPx()
-        val largest = minOf(LargestArtwork.roundToPx(), width * 2 / 3)
-        val side =
-            if (artworks.isEmpty()) 0
-            else
-                (constraints.minHeight - topHeight - bottomHeight - 2 * gap).coerceIn(
-                    minOf(SmallestArtwork.roundToPx(), largest),
-                    largest,
-                )
+        val underTheHeader = place == ArtworkPlace.UnderTheHeader
+        // Under the header it starts right there, and the chip and the name have room between them.
+        val gap = if (artworks.isEmpty() || underTheHeader) 0 else ArtworkGap.roundToPx()
+        val room =
+            (constraints.minHeight - topHeight - bottomHeight - 2 * gap).coerceAtLeast(
+                minOf(SmallestArtwork.roundToPx(), width * 2 / 3),
+            )
+        // As wide as the page allows, so that a chip wider than the logo, as with large text on a
+        // small phone, keeps its label on one line. Under the header the logo itself is as wide as
+        // the room, so its height is its own: the chip reaches below it.
+        val artworkPlaceables = artworks.map {
+            if (underTheHeader) {
+                it.measure(Constraints(maxWidth = width, maxHeight = room))
+            } else {
+                val side = minOf(room, LargestArtwork.roundToPx(), width * 2 / 3)
+                it.measure(Constraints(maxWidth = width, minHeight = side, maxHeight = side))
+            }
+        }
+        val side = artworkPlaceables.maxOfOrNull { it.height } ?: 0
         val height = maxOf(constraints.minHeight, topHeight + side + 2 * gap + bottomHeight)
         val space = height - topHeight - bottomHeight
-        // Centred, the room the artwork leaves goes half above it and half below the bottom, the
-        // artwork keeping its gap above the bottom; otherwise the artwork is centred in the space.
+        // With the rest, the room the artwork leaves goes half above it and half below the bottom,
+        // the artwork keeping its gap above the bottom.
         val below =
-            if (centred) {
+            if (place == ArtworkPlace.WithTheRest) {
                 val free = space - side - 2 * gap
                 ((free + bottomHeight - centredFor.bottom(constraints, bottomHeight)) / 2).coerceIn(
                     0,
@@ -452,12 +482,12 @@ private fun PlayerArrangement(
                 0
             }
         val bottomTop = height - below - bottomHeight
-        val artworkTop = if (centred) bottomTop - gap - side else topHeight + (space - side) / 2
-        // As tall as the side, and as wide as the page allows, so that a chip wider than the
-        // logo, as with large text on a small phone, keeps its label on one line.
-        val artworkPlaceables = artworks.map {
-            it.measure(Constraints(maxWidth = width, minHeight = side, maxHeight = side))
-        }
+        val artworkTop =
+            when (place) {
+                ArtworkPlace.InTheSpace -> topHeight + (space - side) / 2
+                ArtworkPlace.WithTheRest -> bottomTop - gap - side
+                ArtworkPlace.UnderTheHeader -> topHeight
+            }
         val backdropPlaceables = backdrops.map { it.measure(Constraints.fixed(width, bottomTop)) }
         layout(width, height) {
             backdropPlaceables.forEach { it.placeRelative(0, 0) }

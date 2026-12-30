@@ -21,6 +21,19 @@ fun ComposeTestRule.useKeyboard(window: SemanticsNodeInteraction = onRoot()) {
     waitForIdle()
 }
 
+/** Puts the [window] back in touch mode, as a touch anywhere on it does. */
+fun ComposeTestRule.useTouch(window: SemanticsNodeInteraction = onRoot()) {
+    val view = (window.fetchSemanticsNode().root as ViewRootForTest).view
+    runOnUiThread {
+        ReflectionHelpers.callInstanceMethod<Boolean>(
+            view.rootView.parent,
+            "ensureTouchModeLocally",
+            ReflectionHelpers.ClassParameter.from(Boolean::class.javaPrimitiveType, true),
+        )
+    }
+    waitForIdle()
+}
+
 /** What the element that has the focus reads, its text and content description; "" when none. */
 fun ComposeTestRule.focusedLabel(): String =
     onAllNodes(isFocused()).fetchSemanticsNodes().joinToString { node ->

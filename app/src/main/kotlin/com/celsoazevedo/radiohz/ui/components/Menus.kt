@@ -70,7 +70,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.ui.navigation.LocalFeatures
+import com.celsoazevedo.radiohz.ui.theme.RingShape
 import com.celsoazevedo.radiohz.ui.theme.TEXT_CONTRAST
+import com.celsoazevedo.radiohz.ui.theme.WithFocusRing
 import com.celsoazevedo.radiohz.ui.theme.contrast
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -303,12 +305,16 @@ private fun MenuEntryItem(entry: MenuEntry, shape: Shape) {
     val scheme = MaterialTheme.colorScheme
     val colour = menuItemColour(entry, scheme)
     if (selected == null) {
-        DropdownMenuItem(
-            text = { Text(entry.text) },
-            onClick = entry.onClick,
-            leadingIcon = icon,
-            colors = MenuDefaults.itemColors(textColor = colour, leadingIconColor = colour),
-        )
+        // Clear of the group's rounded corners, which would cut it, as a selectable item is.
+        WithFocusRing(RingShape(corner = 12.dp, sides = 4.dp)) { interactions ->
+            DropdownMenuItem(
+                text = { Text(entry.text) },
+                onClick = entry.onClick,
+                leadingIcon = icon,
+                colors = MenuDefaults.itemColors(textColor = colour, leadingIconColor = colour),
+                interactionSource = interactions,
+            )
+        }
     } else {
         SelectableDropdownMenuItem(
             selected = selected,

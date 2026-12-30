@@ -55,9 +55,11 @@ import com.celsoazevedo.radiohz.ui.components.Selection
 import com.celsoazevedo.radiohz.ui.components.SelectionHost
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.WidthClass
+import com.celsoazevedo.radiohz.ui.components.WithPageEnd
 import com.celsoazevedo.radiohz.ui.components.collectAsLazyPagingItemsWhileStarted
 import com.celsoazevedo.radiohz.ui.components.listState
 import com.celsoazevedo.radiohz.ui.components.retryNamed
+import com.celsoazevedo.radiohz.ui.components.withoutBottom
 import com.celsoazevedo.radiohz.ui.format.formatCount
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.HistoryTab
@@ -215,7 +217,9 @@ fun HistoryScreen(
             }
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+        Column(
+            Modifier.fillMaxSize().padding(padding.withoutBottom()).consumeWindowInsets(padding),
+        ) {
             if (tabs.size > 1) {
                 PageTabs(
                     titles,
@@ -225,6 +229,11 @@ fun HistoryScreen(
                         if (it != pager.currentPage) selection?.onClose?.invoke()
                         scope.launch { pager.animateScrollToPage(it) }
                     },
+                    // Beside a rail as wide as the cards under them; on a phone, edge to edge.
+                    modifier =
+                        if (LocalWindowLayout.current.rail)
+                            Modifier.padding(horizontal = Dimens.pageMargin)
+                        else Modifier,
                     position = { pager.currentPage + pager.currentPageOffsetFraction },
                 )
             }
@@ -248,14 +257,17 @@ fun HistoryScreen(
                     }
                 if (shown) {
                     CompositionLocalProvider(LocalSelectionHost provides selectionHost) {
-                        // Saved by tab, not by page, as the pages follow the switches.
-                        val pageTab = pagerTabs.value[page]
-                        tabStates.SaveableStateProvider(pageTab.name) {
-                            when (pageTab) {
-                                HistoryTab.Listening ->
-                                    ListeningTab(model, state, navigator, listening)
-                                HistoryTab.Tracks -> TracksTab(model, state, tracks, stationTracks)
-                                HistoryTab.Recordings -> recordings()
+                        WithPageEnd(padding) {
+                            // Saved by tab, not by page, as the pages follow the switches.
+                            val pageTab = pagerTabs.value[page]
+                            tabStates.SaveableStateProvider(pageTab.name) {
+                                when (pageTab) {
+                                    HistoryTab.Listening ->
+                                        ListeningTab(model, state, navigator, listening)
+                                    HistoryTab.Tracks ->
+                                        TracksTab(model, state, tracks, stationTracks)
+                                    HistoryTab.Recordings -> recordings()
+                                }
                             }
                         }
                     }

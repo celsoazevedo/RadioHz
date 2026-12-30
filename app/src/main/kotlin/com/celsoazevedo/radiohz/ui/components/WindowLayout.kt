@@ -9,8 +9,10 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isUnspecified
 import androidx.window.core.layout.WindowSizeClass
+import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /** The width classes the layout follows (docs/design-system.md, adaptive layout). */
 enum class WidthClass {
@@ -44,7 +46,7 @@ data class WindowLayout(
 ) {
     /**
      * Station rows in two columns from medium width, but in one where each of two would be narrower
-     * than a station row's least width at the user's text size, as at 600 dp and 200%, so that
+     * than a station row's least width at the user's text size, as in a window 600 dp wide, so that
      * names keep their words whole and "Playing now" its one line. Where the pages' width is not
      * known, two from medium width.
      */
@@ -80,6 +82,15 @@ data class WindowLayout(
      */
     val pane: Boolean
         get() = large && !short
+
+    /**
+     * The margin at the start and end of a group of items, a card or a row of shortcuts, inside the
+     * page's sides: beside a rail the page's own, so that they start and end in line with the title
+     * and the search bar (docs/design-system.md, the shared lines); under a bottom bar less, which
+     * leaves a phone's rows more room.
+     */
+    val groupMargin: Dp
+        get() = if (rail) Dimens.pageMargin else 12.dp
 
     companion object {
         /**

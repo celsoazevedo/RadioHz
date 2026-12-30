@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui.settings
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -22,6 +22,7 @@ import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
+import com.celsoazevedo.radiohz.ui.theme.focusFromKeyboard
 
 /**
  * About › A licence's text (docs/features/settings-and-menu.md, about): the full text the app
@@ -61,8 +62,9 @@ private fun Paragraph(text: String) {
         style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
         modifier =
             Modifier.fillMaxWidth()
+                .focusFromKeyboard()
                 .focusable(interactionSource = interactions)
-                .indication(interactions, ripple())
+                .indication(interactions, LocalIndication.current)
                 .padding(horizontal = Dimens.pageMargin, vertical = 6.dp),
     )
 }

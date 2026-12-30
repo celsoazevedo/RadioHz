@@ -65,6 +65,7 @@ import com.celsoazevedo.radiohz.testing.assertRemoveQuestion
 import com.celsoazevedo.radiohz.testing.isScrolledToTheTop
 import com.celsoazevedo.radiohz.testing.string
 import com.celsoazevedo.radiohz.testing.textLayouts
+import com.celsoazevedo.radiohz.testing.useKeyboard
 import com.celsoazevedo.radiohz.ui.components.RecordedMenuActions
 import com.celsoazevedo.radiohz.ui.components.WidthClass
 import com.celsoazevedo.radiohz.ui.components.WindowLayout
@@ -784,6 +785,7 @@ class FavouritesScreenTest {
         startReordering(harbour)
         val handle = compose.onNodeWithTag(dragHandleTag(harbour.id))
 
+        compose.useKeyboard()
         handle.requestFocus()
         handle.performKeyInput { pressKey(Key.DirectionDown) }
         compose.waitForIdle()
@@ -805,6 +807,7 @@ class FavouritesScreenTest {
         startReordering(harbour)
         val handle = compose.onNodeWithTag(dragHandleTag(harbour.id))
 
+        compose.useKeyboard()
         handle.requestFocus()
         handle.performKeyInput { pressKey(Key.DirectionDown) }
         compose.waitForIdle()
@@ -822,6 +825,7 @@ class FavouritesScreenTest {
         startReordering(harbour)
         val handle = compose.onNodeWithTag(dragHandleTag(harbour.id))
 
+        compose.useKeyboard()
         handle.requestFocus()
         handle.performKeyInput { pressKey(Key.DirectionDown) }
         compose.waitForIdle()
@@ -849,6 +853,7 @@ class FavouritesScreenTest {
         startReordering(harbour)
         val handle = compose.onNodeWithTag(dragHandleTag(harbour.id))
 
+        compose.useKeyboard()
         handle.requestFocus()
         handle.performKeyInput { pressKey(Key.DirectionLeft) }
         compose.waitForIdle()

@@ -86,8 +86,8 @@ fun RadioPlayer.playOrPause() {
  * device's name, [castingTo], with the icon of casting. Tapping it calls [onClick], which opens Now
  * playing; it reads as one item, and its button is labelled with the action it performs. It is
  * attached to what lies below it, the bottom bar or the window's edge, so only its top corners are
- * rounded; its colour reaches under [windowInsets], which its content keeps clear of, and a tap
- * there does not open the player.
+ * rounded; beside a rail its logo starts in line with the page's cards over it; its colour reaches
+ * under [windowInsets], which its content keeps clear of, and a tap there does not open the player.
  */
 @Composable
 fun MiniPlayer(
@@ -137,9 +137,15 @@ fun MiniPlayer(
                     .itemClickable(
                         onClick = onClick,
                         onClickLabel = stringResource(R.string.open_player),
+                        ringShape = MaterialTheme.shapes.large,
                     )
                     .heightIn(min = 56.dp)
-                    .padding(start = 8.dp, end = Dimens.iconButtonEnd, top = 8.dp, bottom = 8.dp),
+                    .padding(
+                        start = if (LocalWindowLayout.current.rail) Dimens.pageMargin else 8.dp,
+                        end = Dimens.iconButtonEnd,
+                        top = 8.dp,
+                        bottom = 8.dp,
+                    ),
         ) {
             // What is loaded fades through as a whole when another station or recording is, so
             // that one station's name never shows with another's song; what leaves is drawn from

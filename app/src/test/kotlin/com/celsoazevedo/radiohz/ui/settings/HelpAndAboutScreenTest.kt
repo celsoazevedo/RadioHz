@@ -3,12 +3,14 @@ package com.celsoazevedo.radiohz.ui.settings
 import android.content.Context
 import android.content.Intent
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -19,8 +21,12 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.core.app.ApplicationProvider
@@ -33,6 +39,7 @@ import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.assertAccessible
 import com.celsoazevedo.radiohz.testing.screenReaderStops
 import com.celsoazevedo.radiohz.testing.serviceInfo
+import com.celsoazevedo.radiohz.testing.useKeyboard
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import java.io.File
 import java.io.FileNotFoundException
@@ -179,6 +186,24 @@ class HelpAndAboutScreenTest {
             .performScrollTo()
             .assertIsDisplayed()
         compose.onAllNodesWithText("small player", substring = true).assertCountEquals(0)
+    }
+
+    /** Tab goes from topic to topic, so that Help is read to its end without a touch. */
+    @Test
+    fun helpScrollsToItsLastTopicByKeyboard() {
+        compose.showSettingsPage(graph, Destination.Help, navigator)
+        compose.useKeyboard()
+        compose.onNodeWithContentDescription("Back").requestFocus()
+        compose.onNodeWithText("Exit").assertIsNotDisplayed()
+
+        val topics = 14
+        repeat(topics) {
+            compose.onRoot().performKeyInput { pressKey(Key.Tab) }
+            compose.waitForIdle()
+        }
+
+        compose.onNodeWithText("Exit").assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.help_exit)).assertIsDisplayed()
     }
 
     /**

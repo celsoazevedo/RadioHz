@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.ui.player
 
 import android.app.Application
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.LiveRegionMode.Companion.Polite
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -691,6 +692,14 @@ class NowPlayingScreenTest {
         )
     }
 
+    /** The bounds of the node tagged [tag], in dp. */
+    private fun dpBounds(tag: String): Rect {
+        val node = compose.onNode(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNode()
+        val density = node.layoutInfo.density.density
+        val px = node.boundsInRoot
+        return Rect(px.topLeft / density, px.size / density)
+    }
+
     /**
      * On a page of medium width taller than the artwork at its largest needs, as a tablet held
      * upright, the artwork, the station and the controls stand together in the middle of the room
@@ -746,8 +755,38 @@ class NowPlayingScreenTest {
         val (_, _, below) =
             gaps(WindowLayout(width = WidthClass.Expanded, large = true), pane = true)
 
-        // The pane's padding under its column is 8 dp more than the page's.
-        assertEquals(BELOW_THE_CONTROLS + 8f, below, 2f)
+        assertEquals(BELOW_THE_CONTROLS, below, 2f)
+    }
+
+    /**
+     * In the pane the artwork starts where the header ends and is as wide as the text under it: the
+     * pane's 384 dp less its margins.
+     */
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-xhdpi")
+    fun thePanesArtworkIsAsWideAsItsText() {
+        show(pane = true)
+
+        val artwork = dpBounds(ARTWORK_TAG)
+        assertEquals(8f + 56f, artwork.top, 1f)
+        assertEquals(8f + 16f, artwork.left, 1f)
+        assertEquals(352f, artwork.width, 1f)
+        assertEquals(artwork.left, dpBounds(PLAYER_DETAILS_TAG).left, 1f)
+    }
+
+    /** At large text the artwork gives way, still under the header and centred, not the text. */
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-xhdpi", fontScale = 2f)
+    fun atLargeTextThePanesArtworkGivesWay() {
+        show(SampleData.recording, SampleData.recordingProgress, pane = true)
+
+        val artwork = dpBounds(ARTWORK_TAG)
+        assertTrue("$artwork", artwork.width in 96f..300f)
+        assertEquals(200f, artwork.center.x, 1f)
+        text("Harbour Jazz").assertIsDisplayed()
+        label("Stop recording").assertIsDisplayed()
+        compose.assertNoTextCutOff()
+        compose.assertAccessible()
     }
 
     @Test

@@ -78,6 +78,7 @@ import com.celsoazevedo.radiohz.ui.components.CastThroughPhoneMessage
 import com.celsoazevedo.radiohz.ui.components.Group
 import com.celsoazevedo.radiohz.ui.components.ListRow
 import com.celsoazevedo.radiohz.ui.components.LoadingRing
+import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
 import com.celsoazevedo.radiohz.ui.components.PageButton
 import com.celsoazevedo.radiohz.ui.components.Sheet
 import com.celsoazevedo.radiohz.ui.components.SideBySideOrElse
@@ -93,6 +94,7 @@ import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
 import com.celsoazevedo.radiohz.ui.theme.Motion
+import com.celsoazevedo.radiohz.ui.theme.focusFromKeyboard
 import com.celsoazevedo.radiohz.ui.theme.rememberLastNonNull
 import java.text.Collator
 import java.util.Locale
@@ -311,7 +313,8 @@ private fun StationCard(
         color = colours.primaryContainer,
         contentColor = colours.onPrimaryContainer,
         shape = MaterialTheme.shapes.largeIncreased,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.groupMargin),
+        modifier =
+            Modifier.fillMaxWidth().padding(horizontal = LocalWindowLayout.current.groupMargin),
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -557,7 +560,7 @@ private fun Problem(problem: CastProblem?, playThroughPhone: () -> Unit) {
                 shape = MaterialTheme.shapes.largeIncreased,
                 modifier =
                     Modifier.fillMaxWidth()
-                        .padding(horizontal = Dimens.groupMargin)
+                        .padding(horizontal = LocalWindowLayout.current.groupMargin)
                         .padding(top = 8.dp),
             ) {
                 Column(Modifier.padding(16.dp)) {
@@ -667,7 +670,7 @@ private fun StillLooking() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
-            Modifier.padding(horizontal = Dimens.pageMargin + Dimens.groupMargin)
+            Modifier.padding(horizontal = Dimens.pageMargin + LocalWindowLayout.current.groupMargin)
                 .padding(top = 8.dp, bottom = 4.dp),
     ) {
         LoadingRing(MaterialTheme.colorScheme.primary, Modifier.size(16.dp))
@@ -776,7 +779,7 @@ private fun Volume(volume: Float, onSet: (Float) -> Unit) {
                     activeTrackColor = onCard,
                     inactiveTrackColor = onCard.copy(alpha = 0.24f),
                 ),
-            modifier = Modifier.semantics { contentDescription = label },
+            modifier = Modifier.focusFromKeyboard().semantics { contentDescription = label },
         )
     }
 }
@@ -789,7 +792,7 @@ private fun Note(@StringRes text: Int) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier =
-            Modifier.padding(horizontal = Dimens.pageMargin + Dimens.groupMargin)
+            Modifier.padding(horizontal = Dimens.pageMargin + LocalWindowLayout.current.groupMargin)
                 .padding(top = 8.dp),
     )
 }

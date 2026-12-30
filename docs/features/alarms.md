@@ -191,7 +191,7 @@ Behind them is a sky for the time of day, the same in light and dark mode and in
 | Evening | 17:00 | A large sun, going down |
 | Night | 21:00 | The moon, coming up, under stars |
 
-The hours are fixed, since the app does not know where the user is. The sun and the moon move evenly from behind the card as the alarm's volume rises, and are in their place at once when it does not rise, or with Android's animations off. They never reach the time: with less room they stay lower. No star is among the letters of the day or the time, at any size. Until the page is drawn the window is black, in light mode too, since the room may be dark. Stop alone takes the theme's colours, `primary` on `primaryContainer`; Snooze and Keep listening take a tone of the sky, so that Stop comes first.
+The hours are fixed, since the app does not know where the user is. The sun and the moon move evenly from behind the card as the alarm's volume rises, and are in their place at once when it does not rise, or with Android's animations off. They never reach the time: with less room they stay lower, and on a foldable or a tablet with less than 24 dp, as on a foldable open and held sideways, the sun or the moon is left out, since only a sliver of it would show. No star is among the letters of the day or the time, at any size. Until the page is drawn the window is black, in light mode too, since the room may be dark. Stop alone takes the theme's colours, `primary` on `primaryContainer`; Snooze and Keep listening take a tone of the sky, so that Stop comes first.
 
 Leaving the page, by Back or Home, leaves the alarm ringing: only the three choices end it, and the notification opens the page again. The volume keys change the alarm volume. The page closes by itself once nothing rings, whatever ended it. It never brings the rest of the app over the lock screen: Keep listening opens Now playing under it. It is not among the recent apps.
 
@@ -205,6 +205,7 @@ While the device is in use Android shows the alarm's notification at the top of 
 |---|---|
 | All | Alarms are one column across the page, as Settings' pages are. The sheet of stations is at most 640 dp wide, as every sheet. The day buttons are no further apart than on a phone |
 | Under 600 dp tall, for the time window; with 12-hour times, also under 360 dp wide or with text over 130% | The time is typed; there is no clock |
+| Half open on a table (tabletop), for the ringing page | The station's card moves up, to end 16 dp over the fold, which runs across the middle of the window, in the gap between the card and the buttons. Snooze and Stop stay where they are, and the sun, the moon and the clouds keep the room left under the time. Text too large for the half above the fold takes the card down over it |
 | Short, for the ringing page (under 480 dp tall and wider than tall) | Snooze and Stop beside the time and the station's card, each side scrolling when it does not fit, with the sky and no sun, moon or cloud |
 
 ## Accessibility

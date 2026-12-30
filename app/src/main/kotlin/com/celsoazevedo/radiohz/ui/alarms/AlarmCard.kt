@@ -85,6 +85,7 @@ import com.celsoazevedo.radiohz.ui.components.Group
 import com.celsoazevedo.radiohz.ui.components.Headline
 import com.celsoazevedo.radiohz.ui.components.ItemMenu
 import com.celsoazevedo.radiohz.ui.components.ListRow
+import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
 import com.celsoazevedo.radiohz.ui.components.MenuEntry
 import com.celsoazevedo.radiohz.ui.components.SelectionTick
 import com.celsoazevedo.radiohz.ui.components.SideBySideOrElse
@@ -97,6 +98,8 @@ import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.DISABLED_ALPHA
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.Motion
+import com.celsoazevedo.radiohz.ui.theme.RingShape
+import com.celsoazevedo.radiohz.ui.theme.WithFocusRing
 import java.time.DayOfWeek
 import java.time.ZonedDateTime
 import java.time.format.TextStyle
@@ -178,7 +181,7 @@ internal fun AlarmCard(
     Box(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.groupMargin)
+            .padding(horizontal = LocalWindowLayout.current.groupMargin)
             .padding(top = 8.dp)
             .menuPlace(menuPlace, onOpen = { if (ticked == null) menuOpen = true }),
     ) {
@@ -200,6 +203,7 @@ internal fun AlarmCard(
                                 onClickLabel = tapLabel,
                                 onLongClick = if (ticked != null) actions.onTick else openMenu,
                                 onLongClickLabel = holdLabel,
+                                ringShape = MaterialTheme.shapes.largeIncreased,
                             )
                             .semantics {
                                 if (ticked != null) selected = ticked
@@ -362,6 +366,7 @@ private fun CardTop(
                                 onClick = onClose,
                                 onLongClick = onHold,
                                 onLongClickLabel = menu,
+                                ringShape = MaterialTheme.shapes.largeIncreased,
                             )
                             .semantics {
                                 contentDescription = name
@@ -381,24 +386,30 @@ private fun CardTop(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(
-                        time,
-                        style = MaterialTheme.typography.displaySmall,
-                        color = text,
-                        modifier =
-                            Modifier.weight(1f, fill = false)
-                                .clip(MaterialTheme.shapes.small)
-                                .then(
-                                    if (open)
-                                        Modifier.itemClickable(
-                                            onClick = actions.onTime,
-                                            onClickLabel = edit,
-                                            onLongClick = onHold,
-                                            onLongClickLabel = menu,
-                                        )
-                                    else Modifier,
-                                ),
-                    )
+                    // A little wider than the time, whose figures are at its edges.
+                    WithFocusRing(
+                        RingShape(corner = 12.dp, sides = (-8).dp),
+                        Modifier.weight(1f, fill = false),
+                    ) { interactions ->
+                        Text(
+                            time,
+                            style = MaterialTheme.typography.displaySmall,
+                            color = text,
+                            modifier =
+                                Modifier.clip(MaterialTheme.shapes.small)
+                                    .then(
+                                        if (open)
+                                            Modifier.itemClickable(
+                                                onClick = actions.onTime,
+                                                onClickLabel = edit,
+                                                onLongClick = onHold,
+                                                onLongClickLabel = menu,
+                                                interactionSource = interactions,
+                                            )
+                                        else Modifier,
+                                    ),
+                        )
+                    }
                     // Its room is kept, so that the time keeps its lines.
                     CrossfadeContent(ticked == null, room = { Arrow(open) }) {
                         if (it) Arrow(open)

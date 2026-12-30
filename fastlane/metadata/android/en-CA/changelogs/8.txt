@@ -1,0 +1,6 @@
+- Radio Browser is told of the stations you listened to at most once a day, or never: "Send play reports" in "Settings".
+- Recordings go on when a station changes its audio format.
+- Files are named with the time to the second.
+- Tablets and foldables: pages line up, and "Genres" and "Countries" have two columns.
+- With a keyboard, a ring shows what is selected.
+- Fixes for playback, alarms, search and the dark theme.

@@ -17,6 +17,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.getBoundsInRoot
@@ -65,6 +67,8 @@ import com.celsoazevedo.radiohz.testing.assertNoWordBroken
 import com.celsoazevedo.radiohz.testing.recreate
 import com.celsoazevedo.radiohz.testing.screenReaderOn
 import com.celsoazevedo.radiohz.testing.screenReaderStops
+import com.celsoazevedo.radiohz.testing.useKeyboard
+import com.celsoazevedo.radiohz.testing.useTouch
 import com.celsoazevedo.radiohz.ui.FrameTags
 import com.celsoazevedo.radiohz.ui.RadioHzApp
 import com.celsoazevedo.radiohz.ui.components.showComponents
@@ -590,6 +594,19 @@ class CastSheetTest {
         }
 
         assertEquals(0.75f, cast.state.value.volume)
+    }
+
+    /** The slider would keep the keyboard's focus, and its ring, once the user goes on by touch. */
+    @Test
+    fun theVolumeTakesTheFocusFromTheKeyboardOnly() {
+        openCasting()
+        val volume = inSheet(hasContentDescription("Volume"))
+        compose.useKeyboard(volume)
+        volume.performSemanticsAction(SemanticsActions.RequestFocus)
+        volume.assertIsFocused()
+
+        compose.useTouch(volume)
+        volume.assertIsNotFocused()
     }
 
     @Test

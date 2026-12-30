@@ -591,19 +591,20 @@ class FavouritesWindowsTest(private val shown: Shown) {
                     Shown("320 dp", 320, 640, across = 3, tile = 88f),
                     Shown("360 dp", 360, 640, across = 3, tile = 101.3f),
                     Shown("411 dp", 411, 891, across = 3, tile = 118.3f),
-                    Shown("600 dp", 600, 900, across = 4, tile = 109f),
+                    // Beside the rail the page is 504 dp: two columns would be narrower than the
+                    // 276 dp
+                    // a station row needs, so the list shows one.
+                    Shown("600 dp", 600, 900, across = 4, tile = 109f, listColumns = 1),
                     Shown("700 dp", 700, 900, across = 4, tile = 134f),
                     Shown("840 dp", 840, 610, across = 5, tile = 133f),
-                    Shown("1,200 dp", 1200, 800, across = 5, tile = 123.5f),
-                    Shown("1,280 dp", 1280, 800, across = 5, tile = 139.5f),
+                    Shown("1,200 dp", 1200, 800, across = 5, tile = 124.75f),
+                    Shown("1,280 dp", 1280, 800, across = 5, tile = 140.75f),
                     // Without the system bars, as here, the grid has room for a row of five and
                     // the start of the next; under them, six across (FavouritesGridTest).
                     Shown("sideways", 891, 411, across = 5, tile = 143f),
                     Shown("320 dp at 200%", 320, 640, across = 2, tile = 138f, fontScale = 2f),
                     Shown("360 dp at 200%", 360, 640, across = 2, tile = 158f, fontScale = 2f),
                     Shown("411 dp at 200%", 411, 891, across = 3, tile = 118.3f, fontScale = 2f),
-                    // Beside the rail the page is 504 dp: two columns would be narrower than a
-                    // station row needs at 200%, so the list shows one.
                     Shown(
                         "600 dp at 200%",
                         600,
@@ -614,8 +615,8 @@ class FavouritesWindowsTest(private val shown: Shown) {
                         listColumns = 1,
                     ),
                     // Beside the rail the page is 604 dp: two columns, each of 302 dp with its
-                    // group's margins, would be narrower than the 317 dp a station row needs at
-                    // 200%, so the list shows one. Two return from 730 dp, as at 1,280 dp.
+                    // group's margins, would be narrower than the 372 dp a station row needs at
+                    // 200%, so the list shows one. Two return from 840 dp, as at 1,280 dp.
                     Shown(
                         "700 dp at 200%",
                         700,
@@ -625,13 +626,20 @@ class FavouritesWindowsTest(private val shown: Shown) {
                         fontScale = 2f,
                         listColumns = 1,
                     ),
-                    Shown("1,280 dp at 200%", 1280, 800, across = 5, tile = 139.5f, fontScale = 2f),
+                    Shown(
+                        "1,280 dp at 200%",
+                        1280,
+                        800,
+                        across = 5,
+                        tile = 140.75f,
+                        fontScale = 2f,
+                    ),
                     Shown("320 dp, en-XA", 320, 640, 3, 88f, language = "en-rXA"),
                     Shown("320 dp, en-XA at 200%", 320, 640, 2, 138f, 2f, "en-rXA"),
                     Shown("320 dp, ar-XB", 320, 640, 3, 88f, language = "ar-rXB-ldrtl"),
                     Shown("320 dp, ar-XB at 200%", 320, 640, 2, 138f, 2f, "ar-rXB-ldrtl"),
-                    Shown("1,280 dp, en-XA", 1280, 800, 5, 139.5f, language = "en-rXA"),
-                    Shown("1,280 dp, ar-XB", 1280, 800, 5, 139.5f, language = "ar-rXB-ldrtl"),
+                    Shown("1,280 dp, en-XA", 1280, 800, 5, 140.75f, language = "en-rXA"),
+                    Shown("1,280 dp, ar-XB", 1280, 800, 5, 140.75f, language = "ar-rXB-ldrtl"),
                 )
                 .map { arrayOf(it) }
     }

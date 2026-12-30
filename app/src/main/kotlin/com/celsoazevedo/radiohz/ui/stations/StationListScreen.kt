@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.components.collectAsLazyPagingItemsWhileStarted
+import com.celsoazevedo.radiohz.ui.components.withoutBottom
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.navigation.editStationPage
@@ -32,7 +33,7 @@ fun StationListScreen(
             // A full list holds no entry of the Icecast directory, to copy first.
             onEdit = { navigator.navigate(editStationPage(it)) },
             onSetAlarm = { navigator.navigate(Destination.SetAlarm(it.id)) },
-            modifier = Modifier.padding(contentPadding),
+            modifier = Modifier.padding(contentPadding.withoutBottom()),
         )
     }
 }

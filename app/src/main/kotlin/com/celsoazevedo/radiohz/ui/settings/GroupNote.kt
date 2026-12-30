@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
@@ -23,8 +24,8 @@ internal fun GroupNote(text: AnnotatedString) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier =
             Modifier.padding(
-                start = Dimens.pageMargin + Dimens.groupMargin,
-                end = Dimens.pageMargin + Dimens.groupMargin,
+                start = Dimens.pageMargin + LocalWindowLayout.current.groupMargin,
+                end = Dimens.pageMargin + LocalWindowLayout.current.groupMargin,
                 top = 12.dp,
             ),
     )

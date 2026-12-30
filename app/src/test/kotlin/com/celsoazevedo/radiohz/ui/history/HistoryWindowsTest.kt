@@ -1,7 +1,11 @@
 package com.celsoazevedo.radiohz.ui.history
 
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
@@ -75,6 +79,22 @@ class HistoryWindowsTest {
             compose.onAllNodes(hasText("Listen")).fetchSemanticsNodes().isNotEmpty()
         }
         assertLaysOut()
+    }
+
+    /** A large phone held sideways: a session with no songs takes the place of one with songs. */
+    @Test
+    @Config(qualifiers = "en-rGB-w891dp-h411dp-xhdpi")
+    fun aSessionWithNoSongsChosenAfterOneWithSongs() {
+        compose.showHistory(graph, width = WidthClass.Expanded, short = true)
+        compose.waitUntil(WAIT) {
+            compose.onAllNodes(hasText("Low Tide")).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        compose.onNode(hasClickAction() and hasText("Quiet Hours Ambient")).performClick()
+        compose.waitForIdle()
+
+        // On its row, and beside it.
+        compose.onAllNodesWithText("No song info", substring = true).assertCountEquals(2)
     }
 
     /** The chosen row's highlight and the accent line of the session in progress, in the dark. */

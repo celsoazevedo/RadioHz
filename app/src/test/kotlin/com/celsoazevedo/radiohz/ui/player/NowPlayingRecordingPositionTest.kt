@@ -244,6 +244,7 @@ class NowPlayingRecordingPositionTest {
     fun theArrowKeysMoveTheSliderByAHundredthOfTheLength() {
         show()
 
+        compose.useKeyboard()
         slider().requestFocus().performKeyInput { pressKey(Key.DirectionRight) }
         compose.waitForIdle()
 
@@ -373,6 +374,7 @@ class NowPlayingRecordingPositionTest {
         assertTrue("$back, $play, $forward", back.right <= play.left && play.right <= forward.left)
         // The page itself mirrors: the close button is on the right.
         assertTrue(bounds("Close player").left > bounds("More options for Now playing").right)
+        compose.useKeyboard()
         slider().requestFocus().performKeyInput { pressKey(Key.DirectionRight) }
         compose.waitForIdle()
 

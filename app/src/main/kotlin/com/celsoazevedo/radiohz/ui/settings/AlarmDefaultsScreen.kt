@@ -1,10 +1,7 @@
 package com.celsoazevedo.radiohz.ui.settings
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,9 +19,9 @@ import com.celsoazevedo.radiohz.ui.components.OptionRow
 import com.celsoazevedo.radiohz.ui.components.SnackbarMessage
 import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.components.SwitchRow
+import com.celsoazevedo.radiohz.ui.components.scrollingPage
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
-import com.celsoazevedo.radiohz.ui.theme.Dimens
 
 /**
  * Settings › Alarm defaults (docs/features/settings-and-menu.md, alarm defaults): how a new alarm
@@ -47,10 +44,7 @@ fun AlarmDefaultsScreen(model: AlarmDefaultsViewModel, navigator: Navigator) {
         // Nothing shows before the settings are read, so that no row moves as they arrive.
         val chosen = state.choices ?: return@SubPage
         Column(
-            Modifier.fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = Dimens.groupsEnd),
+            Modifier.scrollingPage(padding),
         ) {
             Group {
                 AlarmChoice.entries.forEach { choice ->

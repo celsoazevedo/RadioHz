@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -55,13 +56,16 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.playback.RingingAlarm
+import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
 import com.celsoazevedo.radiohz.ui.components.StationLogo
+import com.celsoazevedo.radiohz.ui.components.WidthClass
 import com.celsoazevedo.radiohz.ui.components.rememberNow
 import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
@@ -76,8 +80,9 @@ import java.time.Instant
  * The page of the alarm that rings (docs/features/alarms.md), over a sky for the time of day: the
  * day, the time, large; the station's card, with its logo, its name, its [song] and Keep listening,
  * or that the device's own alarm sound plays in its place; then Snooze over Stop, which slides. The
- * sun comes up over the card as the volume rises. On a window too short for them all the buttons
- * are beside the rest, without the sun, and what still does not fit scrolls.
+ * sun comes up over the card as the volume rises. Half open on a table, a foldable has its fold in
+ * the gap between the card and the buttons. On a window too short for them all the buttons are
+ * beside the rest, without the sun, and what still does not fit scrolls.
  */
 @Composable
 internal fun RingingScreen(
@@ -116,16 +121,34 @@ internal fun RingingScreen(
                     Part(Modifier.weight(1f).verticalScroll(rememberScrollState())) { buttons() }
                 }
             } else {
+                val layout = LocalWindowLayout.current
+                val fold = foldAt(maxHeight)
+                // On a phone, but for one half open on a table, whatever fits of the sun shows.
+                val leastRoom =
+                    if (layout.width == WidthClass.Compact && !layout.tabletop) 0.dp else SunRoom
+                val aboveTheButtons: @Composable ColumnScope.() -> Unit = {
+                    clockText()
+                    Spacer(Modifier.fillMaxWidth().weight(1f).overTheCard(sky, leastRoom, risen))
+                    card()
+                }
                 Part(
                     Modifier.align(Alignment.TopCenter)
                         .verticalScroll(rememberScrollState())
                         .heightIn(min = maxHeight)
-                        .padding(vertical = 24.dp),
+                        .padding(vertical = PageEnds),
                 ) {
-                    clockText()
-                    // The room left over is shared, so that the card is half way to the buttons.
-                    Spacer(Modifier.fillMaxWidth().weight(1f).overTheCard(sky, risen))
-                    card()
+                    if (layout.tabletop) {
+                        // The card ends just over the fold; the buttons stay where they are.
+                        Column(
+                            Modifier.heightIn(min = fold - PageEnds - OverTheFold),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            content = aboveTheButtons,
+                        )
+                    } else {
+                        // The room left over is shared, so that the card is half way to the
+                        // buttons.
+                        aboveTheButtons()
+                    }
                     Spacer(Modifier.weight(1f))
                     Spacer(Modifier.height(16.dp))
                     buttons()
@@ -137,6 +160,28 @@ internal fun RingingScreen(
 
 /** Below this height the buttons go beside the rest, as on a phone held sideways. */
 private val ShortHeight = 480.dp
+
+/** The room over the page's first text and under its last. */
+private val PageEnds = 24.dp
+
+/**
+ * The least room over the station's card for the sun or the moon on a foldable or a tablet: in
+ * less, as on a foldable open and held sideways, only a sliver of it would show.
+ */
+private val SunRoom = 24.dp
+
+/** The room between the station's card and the fold of a foldable half open on a table. */
+private val OverTheFold = 16.dp
+
+/**
+ * How far down the page, [height] tall between the system bars, the fold is, half open on a table:
+ * it runs across the middle of the window.
+ */
+@Composable
+private fun foldAt(height: Dp): Dp {
+    val bars = WindowInsets.safeDrawing.asPaddingValues()
+    return (height + bars.calculateBottomPadding() - bars.calculateTopPadding()) / 2
+}
 
 /** The page, or one half of it: centred, no wider than reads well. */
 @Composable
