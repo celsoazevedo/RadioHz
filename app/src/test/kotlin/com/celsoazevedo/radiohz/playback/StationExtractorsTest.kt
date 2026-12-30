@@ -22,6 +22,7 @@ import com.celsoazevedo.radiohz.playback.recording.flacFrameHeader
 import com.celsoazevedo.radiohz.playback.recording.mp3Frames
 import com.celsoazevedo.radiohz.playback.recording.oggPackets
 import com.celsoazevedo.radiohz.playback.recording.oggPages
+import java.nio.ByteBuffer
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -314,6 +315,41 @@ class StationExtractorsTest {
         assertEquals(oggPackets(oggPages(first + second)).size - 4, read.samples.size)
     }
 
+    /**
+     * 24-bit FLAC in blocks of 16,384 samples: the format names a largest frame that every frame
+     * fits in, whatever the song's header says of its own, as Android's decoder is otherwise given
+     * buffers of 32,768 bytes, which these do not fit in.
+     */
+    @Test
+    fun theLargestFlacFrameIsNamedFromTheSetup() {
+        val read = read(StationExtractors(), fixture("flac-big.oga"), "audio/ogg")
+
+        // A header and footer of 18 bytes; for each channel, a byte and 16,384 samples of 25 bits.
+        assertEquals(18 + 2 * (1 + 51_200), read.formats.single().maxInputSize)
+        val largest = read.samples.maxOf { it.bytes.size }
+        assertTrue("$largest", largest in 32_769..read.formats.single().maxInputSize)
+    }
+
+    /**
+     * A FLAC stream whose first packet, 51 bytes, is cut short, once Media3 knows it as one: what
+     * Media3 makes of it, the configuration it leaves as it is.
+     */
+    @Test
+    fun aShortFlacHeaderIsAsMedia3GivesIt() {
+        val pages = oggPages(fixture("flac.oga")).map { it.bytes }
+        val rest = pages.drop(1).reduce(ByteArray::plus)
+        for (size in 28..50) {
+            // A page's header, 27 bytes, and the one lacing value, the packet's size.
+            val first = pages[0].copyOf(28 + size).also { it[27] = size.toByte() }
+            val outcomes =
+                listOf(DefaultExtractorsFactory(), StationExtractors()).map { factory ->
+                    runCatching { read(factory, first + rest, "audio/ogg") }
+                        .fold({ it.formats to it.samples }, { it.javaClass })
+                }
+            assertEquals("$size bytes", outcomes[0], outcomes[1])
+        }
+    }
+
     /** A page that says it begins a stream and starts with no header Media3 knows begins none. */
     @Test
     fun aPageOfAudioMarkedAsAFirstPageIsRead() {
@@ -508,7 +544,7 @@ class StationExtractorsTest {
 
 /**
  * Media3's [format], but where it is FLAC with 0 in its STREAMINFO's frame sizes, length and MD5
- * signature, and no largest frame, which are one song's alone.
+ * signature, which are one song's alone, and the largest frame its setup, 16-bit, allows.
  */
 @OptIn(UnstableApi::class)
 private fun withoutSongFields(format: Format): Format {
@@ -518,10 +554,11 @@ private fun withoutSongFields(format: Format): Format {
     config.fill(0, 12, 18)
     config[21] = (config[21].toInt() and 0xF0).toByte()
     config.fill(0, 22, 42)
+    val blockSize = ByteBuffer.wrap(config).getShort(10).toInt()
     return format
         .buildUpon()
         .setInitializationData(listOf(config))
-        .setMaxInputSize(Format.NO_VALUE)
+        .setMaxInputSize(18 + format.channelCount * (1 + (blockSize * 17 + 7) / 8))
         .build()
 }
 

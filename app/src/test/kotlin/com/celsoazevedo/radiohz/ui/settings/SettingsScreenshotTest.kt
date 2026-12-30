@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.BuildConfig
 import com.celsoazevedo.radiohz.data.BackupType
 import com.celsoazevedo.radiohz.data.TransferOutcome
 import com.celsoazevedo.radiohz.data.export
@@ -46,6 +47,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -610,21 +612,21 @@ class SettingsScreenshotTest {
     @Test
     fun about() {
         show(Destination.About)
-        capture("about")
+        captureAbout("about")
     }
 
     @Test
     fun aboutDark() {
         graph.settings.settings.value = Settings(mode = Mode.Dark)
         show(Destination.About, SchemeStyle.Dark)
-        capture("about_dark")
+        captureAbout("about_dark")
     }
 
     @Test
     @Config(fontScale = 2f)
     fun aboutLargeText() {
         show(Destination.About)
-        capture("about_200")
+        captureAbout("about_200")
     }
 
     @Test
@@ -632,7 +634,7 @@ class SettingsScreenshotTest {
     fun aboutRightToLeft() {
         graph.settings.debugLog.value = true
         show(Destination.About)
-        capture("about_rtl")
+        captureAbout("about_rtl")
     }
 
     /**
@@ -645,7 +647,17 @@ class SettingsScreenshotTest {
     fun aboutLargeTextOnASmallPhone() {
         graph.settings.debugLog.value = true
         show(Destination.About)
-        capture("about_small_200")
+        captureAbout("about_small_200")
+    }
+
+    /**
+     * Compares About with its baseline on the FOSS version, whose name its header shows. The Google
+     * Play version, which shows its own, only draws the page: `HelpAndAboutScreenTest` reads its
+     * header.
+     */
+    private fun captureAbout(name: String) {
+        assumeTrue(BuildConfig.FLAVOR == "foss")
+        capture(name)
     }
 
     @Test

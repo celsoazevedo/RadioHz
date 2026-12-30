@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.celsoazevedo.radiohz.BuildConfig
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.appVersionName
 import com.celsoazevedo.radiohz.ui.components.Group
@@ -37,6 +38,7 @@ import com.celsoazevedo.radiohz.ui.components.TonalIcon
 import com.celsoazevedo.radiohz.ui.components.rememberWebPageOpener
 import com.celsoazevedo.radiohz.ui.components.scrollingPage
 import com.celsoazevedo.radiohz.ui.format.LocalClock
+import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
@@ -71,7 +73,7 @@ fun AboutScreen(model: AboutViewModel, navigator: Navigator) {
         Column(
             Modifier.scrollingPage(padding),
         ) {
-            AboutHeader(version)
+            AboutHeader("$version (${BuildConfig.FLAVOR})")
             Group {
                 item {
                     ListRow(
@@ -197,7 +199,7 @@ private fun AboutHeader(version: String) {
             modifier = Modifier.padding(top = 12.dp),
         )
         Text(
-            stringResource(R.string.about_version, version),
+            stringResource(R.string.about_version, isolated(version)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

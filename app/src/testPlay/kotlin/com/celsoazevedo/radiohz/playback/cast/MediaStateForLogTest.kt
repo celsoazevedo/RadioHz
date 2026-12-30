@@ -11,13 +11,17 @@ class MediaStateForLogTest {
     @Test
     fun aStateIsNamedAndOneUnknownIsItsNumber() {
         assertEquals(
-            "media state PLAYING, idle reason NONE",
-            mediaStateForLog(MediaStatus.PLAYER_STATE_PLAYING, MediaStatus.IDLE_REASON_NONE),
+            "media state PLAYING, idle reason NONE, position 12 s",
+            mediaStateForLog(
+                MediaStatus.PLAYER_STATE_PLAYING,
+                MediaStatus.IDLE_REASON_NONE,
+                12_900,
+            ),
         )
         assertEquals(
-            "media state IDLE, idle reason ERROR",
-            mediaStateForLog(MediaStatus.PLAYER_STATE_IDLE, MediaStatus.IDLE_REASON_ERROR),
+            "media state IDLE, idle reason ERROR, position 0 s",
+            mediaStateForLog(MediaStatus.PLAYER_STATE_IDLE, MediaStatus.IDLE_REASON_ERROR, 0),
         )
-        assertEquals("media state 9, idle reason 8", mediaStateForLog(9, 8))
+        assertEquals("media state 9, idle reason 8, position 0 s", mediaStateForLog(9, 8, 0))
     }
 }

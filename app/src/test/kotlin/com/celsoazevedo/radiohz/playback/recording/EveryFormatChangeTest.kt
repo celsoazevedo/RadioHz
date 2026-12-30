@@ -19,6 +19,7 @@ import com.celsoazevedo.radiohz.playback.fixture
 import com.celsoazevedo.radiohz.playback.mp3InChannelMode
 import com.celsoazevedo.radiohz.playback.repeated
 import com.celsoazevedo.radiohz.playback.streamsOf
+import java.nio.ByteBuffer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -132,6 +133,39 @@ class EveryFormatChangeTest {
     fun nativeFlacGoesOnAfterAReconnect() {
         val (first, _, third) = streamsOf(FLAC).map(::nativeFlac)
         assertGoesOnAfterAReconnect(first + third, third, "audio/flac")
+    }
+
+    /**
+     * Native FLAC whose next connection brings another song, with a length, frame sizes and MD5
+     * signature of its own in STREAMINFO: the same stream, whose recording goes on in its file.
+     */
+    @Test
+    fun anotherFlacSongAfterAReconnectIsTheSameStream() {
+        val (song, next) = streamsOf(FLAC).map(::nativeFlac)
+        // In STREAMINFO, from 8: the smallest and largest frames, the length and the MD5 signature.
+        val named =
+            next.copyOf().also {
+                it[14] = 100
+                it[16] = 8
+                ByteBuffer.wrap(it).putInt(22, 22_050)
+                it.fill(1, 26, 42)
+            }
+        val rig = rig(canDecode = true)
+        rig.server.answer(PATH) { n -> audio(if (n == 1) song else named, "audio/flac") }
+        rig.play(rig.station(PATH))
+        val row = rig.startRecording()
+        rig.runUntilStopped(PATH, requests = 1)
+        rig.passTime(FIRST_WAIT_MS)
+        rig.runUntil { rig.server.requestsTo(PATH) == 2 }
+        rig.runUntil { rig.exo.playbackState == Player.STATE_READY }
+        rig.runUntilStopped(PATH, requests = 2)
+        assertEquals(listOf(row.id), rig.recordings.current.map { it.id })
+
+        val saved = checkNotNull(rig.stopRecording(row.id))
+
+        assertEquals(framesOf(song) + framesOf(named), framesOf(saved))
+        assertWhole(saved)
+        assertEquals(emptySet<PlayerMessage>(), rig.player.messages.value)
     }
 
     /** So does a stream that changes from MP3 to AAC, for which Media3's reader finds no frame. */

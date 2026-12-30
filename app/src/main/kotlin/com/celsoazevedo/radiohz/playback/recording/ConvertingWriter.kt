@@ -1,15 +1,17 @@
 package com.celsoazevedo.radiohz.playback.recording
 
-import android.media.AudioFormat
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaFormat
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.audio.ChannelMixingMatrix
 import androidx.media3.common.util.MediaFormatUtil
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.audio.PcmAudioUtil
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import java.io.IOException
@@ -338,6 +340,12 @@ internal class Converter(private var source: Format, private val conversion: Con
         // and AAC); more are mixed here.
         mediaFormat.setInteger(KEY_MAX_OUTPUT_CHANNEL_COUNT, 2)
         mediaFormat.setInteger(KEY_AAC_MAX_OUTPUT_CHANNEL_COUNT, 2)
+        // Media3 names the stream's own encoding, and newer versions' FLAC decoder gives 24-bit
+        // samples for it. A decoder may ignore this, so what it gives is read by the encoding it
+        // names ([pcmFloats]). For PCM the encoding is that of what the decoder is given.
+        if (source.sampleMimeType != MimeTypes.AUDIO_RAW) {
+            mediaFormat.setInteger(MediaFormat.KEY_PCM_ENCODING, C.ENCODING_PCM_16BIT)
+        }
         val name =
             MediaCodecList(MediaCodecList.REGULAR_CODECS).findDecoderForFormat(mediaFormat)
                 ?: throw IOException("No decoder for ${source.sampleMimeType}")
@@ -369,7 +377,8 @@ internal class Converter(private var source: Format, private val conversion: Con
                         val format = decodedFormat ?: decoder.outputFormat
                         decodedFormat = format
                         written += follow(format, output)
-                        val pcm = floatsOf(buffer, info.offset, size, format)
+                        buffer.position(info.offset).limit(info.offset + size)
+                        val pcm = pcmFloats(buffer, encodingOf(format))
                         decoder.releaseOutputBuffer(index, false)
                         written += encode(mixed(pcm), output)
                     } else {
@@ -417,34 +426,6 @@ internal class Converter(private var source: Format, private val conversion: Con
                 else -> ChannelMixingMatrix.createForConstantPower(count, channels)
             }
         return written
-    }
-
-    /** The decoded samples in [buffer], as floats from -1 to 1, interleaved. */
-    private fun floatsOf(
-        buffer: ByteBuffer,
-        offset: Int,
-        size: Int,
-        format: MediaFormat,
-    ): FloatArray {
-        buffer.position(offset).limit(offset + size)
-        val ordered = buffer.order(ByteOrder.nativeOrder())
-        val encoding =
-            if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
-                format.getInteger(MediaFormat.KEY_PCM_ENCODING)
-            } else {
-                AudioFormat.ENCODING_PCM_16BIT
-            }
-        return when (encoding) {
-            AudioFormat.ENCODING_PCM_16BIT -> {
-                val shorts = ordered.asShortBuffer()
-                FloatArray(shorts.remaining()) { shorts.get(it) / PCM_16_SCALE }
-            }
-            AudioFormat.ENCODING_PCM_FLOAT -> {
-                val floats = ordered.asFloatBuffer()
-                FloatArray(floats.remaining()).also { floats.get(it) }
-            }
-            else -> throw IOException("Decoded PCM encoding $encoding")
-        }
     }
 
     /**
@@ -670,6 +651,38 @@ internal fun opusHeadOf(config: ByteArray): ByteArray? {
     return null
 }
 
+/** How the samples a decoder gives in [format] are encoded: 16-bit where it does not say. */
+private fun encodingOf(format: MediaFormat): Int =
+    if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+        format.getInteger(MediaFormat.KEY_PCM_ENCODING)
+    } else {
+        C.ENCODING_PCM_16BIT
+    }
+
+/** The decoded samples in [buffer], in [encoding], as floats from -1 to 1, interleaved. */
+@OptIn(UnstableApi::class)
+internal fun pcmFloats(buffer: ByteBuffer, encoding: Int): FloatArray {
+    val ordered = buffer.order(ByteOrder.nativeOrder())
+    return when (encoding) {
+        C.ENCODING_PCM_16BIT -> {
+            val shorts = ordered.asShortBuffer()
+            FloatArray(shorts.remaining()) { shorts.get(it) / PCM_16_SCALE }
+        }
+        C.ENCODING_PCM_FLOAT -> {
+            val floats = ordered.asFloatBuffer()
+            FloatArray(floats.remaining()).also { floats.get(it) }
+        }
+        C.ENCODING_PCM_24BIT,
+        C.ENCODING_PCM_32BIT -> {
+            val count = ordered.remaining() / if (encoding == C.ENCODING_PCM_24BIT) 3 else 4
+            FloatArray(count) {
+                PcmAudioUtil.readAs32BitIntPcm(ordered, encoding) / PCM_32_SCALE
+            }
+        }
+        else -> throw IOException("Decoded PCM encoding $encoding")
+    }
+}
+
 /** A sample from -1 to 1 as a 16-bit one, rounded, and clipped where it is beyond. */
 private fun pcm16(value: Float): Short =
     (value * PCM_16_SCALE)
@@ -732,6 +745,7 @@ private const val STALLED_AFTER_NS = 5_000_000_000L
 
 private const val OPUS_RATE = 48_000
 private const val PCM_16_SCALE = 32_768f
+private const val PCM_32_SCALE = 2_147_483_648f
 private const val MAX_MIXED_CHANNELS = 6
 private const val CSD_0 = "csd-0"
 

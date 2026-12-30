@@ -31,6 +31,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.BuildConfig
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.Settings
 import com.celsoazevedo.radiohz.rules.SourceTree
@@ -261,7 +262,7 @@ class HelpAndAboutScreenTest {
     /** About's rows as they read, with the [debugLog] on or off. */
     private fun aboutsRows(debugLog: Boolean) =
         listOfNotNull(
-            "RadioHz, Version ${builtVersionName()}",
+            "RadioHz, Version ${builtVersionName()} (${BuildConfig.FLAVOR})",
             "Source code, github.com/celsoazevedo/RadioHz, Opens in browser {click: Open}",
             "Report a problem, Via GitHub issues, Opens in browser {click: Open}",
             "Privacy policy, What leaves the device and what is stored on it, " +
@@ -429,7 +430,10 @@ class HelpAndAboutScreenTest {
 
         compose.onNodeWithText("About").assert(isHeading())
         compose
-            .onNode(hasText("RadioHz") and hasText("Version ${builtVersionName()}"))
+            .onNode(
+                hasText("RadioHz") and
+                    hasText("Version ${builtVersionName()} (${BuildConfig.FLAVOR})"),
+            )
             .assertIsDisplayed()
         compose.onNodeWithText("MIT").assertIsDisplayed()
         compose.onNodeWithText("github.com/celsoazevedo/RadioHz").assertIsDisplayed()

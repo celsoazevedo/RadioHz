@@ -43,7 +43,7 @@ class CastV2ClientLogTest {
         device.say(
             NS_MEDIA,
             """{"type":"MEDIA_STATUS","status":[{"mediaSessionId":7,"playerState":"$SECRET",
-                "idleReason":"$SECRET","media":{"contentId":"$SECRET",
+                "idleReason":"$SECRET","currentTime":12.9,"media":{"contentId":"$SECRET",
                 "metadata":{"title":"$SECRET"}}}]}""",
         )
         device.say(NS_MEDIA, """{"type":"$SECRET"}""")
@@ -55,7 +55,7 @@ class CastV2ClientLogTest {
             listOf(
                 "cast: received MEDIA_STATUS to request 3, stream 1 PLAYING",
                 "cast: received RECEIVER_STATUS, volume 0.25, our player, another app",
-                "cast: received MEDIA_STATUS, stream 7 something else something else",
+                "cast: received MEDIA_STATUS, stream 7 something else something else at 12 s",
                 "cast: received something else",
             ),
             log.lines("cast: received ").takeLast(4),

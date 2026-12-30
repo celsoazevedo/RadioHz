@@ -1,8 +1,11 @@
 package com.celsoazevedo.radiohz.playback.recording
 
 import androidx.annotation.OptIn
+import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
+import androidx.media3.extractor.FlacStreamMetadata
 import com.celsoazevedo.radiohz.data.model.RecordingFormat
 import java.io.BufferedInputStream
 import java.io.DataInputStream
@@ -93,12 +96,7 @@ internal class FlacWriter private constructor(streamInfo: ByteArray) : FrameWrit
          */
         fun forConfig(config: ByteArray?): FlacWriter? =
             config
-                ?.takeIf {
-                    it.size >= STREAM_INFO_AT + STREAM_INFO_SIZE &&
-                        it.copyOf(4).contentEquals(STREAM_MARKER) &&
-                        it[4].toInt() and 0x7F == 0 &&
-                        streamInfoRate(it, STREAM_INFO_AT) > 0
-                }
+                ?.takeIf { holdsStreamInfo(it) && streamInfoRate(it, STREAM_INFO_AT) > 0 }
                 ?.let {
                     FlacWriter(it.copyOfRange(STREAM_INFO_AT, STREAM_INFO_AT + STREAM_INFO_SIZE))
                 }
@@ -106,11 +104,48 @@ internal class FlacWriter private constructor(streamInfo: ByteArray) : FrameWrit
 }
 
 /** Sets the frame sizes, total samples and MD5 signature of the STREAMINFO [at] in [bytes] to 0. */
-internal fun clearSongFields(bytes: ByteArray, at: Int) {
+private fun clearSongFields(bytes: ByteArray, at: Int) {
     bytes.fill(0, at + 4, at + 10)
     bytes[at + 13] = (bytes[at + 13].toInt() and 0xF0).toByte()
     bytes.fill(0, at + 14, at + STREAM_INFO_SIZE)
 }
+
+/**
+ * [format] without what STREAMINFO says of one song alone, where it is FLAC: its frame sizes,
+ * length and MD5 signature. Songs that differ in those alone are one stream to a decoder, and
+ * Android 10's gives nothing after the length it is told. The largest frame named is the largest
+ * the setup allows, since Android's decoder gives a buffer of 32,768 bytes where none is, and a
+ * frame that does not fit is lost. Another codec's format, and a configuration too short to hold
+ * STREAMINFO, are left as they are.
+ */
+@OptIn(UnstableApi::class)
+internal fun withoutSongFields(format: Format): Format {
+    if (format.sampleMimeType != MimeTypes.AUDIO_FLAC) return format
+    val config =
+        format.initializationData.singleOrNull()?.takeIf(::holdsStreamInfo)?.copyOf()
+            ?: return format
+    clearSongFields(config, STREAM_INFO_AT)
+    return format
+        .buildUpon()
+        .setInitializationData(listOf(config))
+        .setMaxInputSize(largestFrame(FlacStreamMetadata(config, STREAM_INFO_AT)))
+        .build()
+}
+
+/**
+ * The most bytes a frame of the stream [info] describes takes (RFC 9639, section 9): a header of at
+ * most 16 and a footer of 2, then for each channel a header of 1 and its samples as they are, each
+ * with the one bit more that the side channel of a stereo pair has.
+ */
+@OptIn(UnstableApi::class)
+private fun largestFrame(info: FlacStreamMetadata): Int =
+    18 + info.channels * (1 + (info.maxBlockSizeSamples * (info.bitsPerSample + 1) + 7) / 8)
+
+/** Whether [config] starts with FLAC's stream marker and a whole STREAMINFO. */
+private fun holdsStreamInfo(config: ByteArray): Boolean =
+    config.size >= STREAM_INFO_AT + STREAM_INFO_SIZE &&
+        config.copyOf(4).contentEquals(STREAM_MARKER) &&
+        config[4].toInt() and 0x7F == 0
 
 /**
  * Reads the frames of a file that [FlacWriter] wrote, up to the first that is cut short or damaged.
@@ -390,7 +425,7 @@ private const val VARIABLE_BLOCKS = 0xF9.toByte()
 private const val STREAM_INFO_SIZE = 34
 
 /** Where STREAMINFO starts: after the stream marker and its block header. */
-internal const val STREAM_INFO_AT = 8
+private const val STREAM_INFO_AT = 8
 
 /** The byte where STREAMINFO's total samples start, in its low 4 bits. */
 private const val TOTAL_SAMPLES_AT = STREAM_INFO_AT + 13

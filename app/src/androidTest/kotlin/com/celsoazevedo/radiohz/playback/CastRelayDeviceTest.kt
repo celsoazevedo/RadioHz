@@ -109,6 +109,11 @@ class CastRelayDeviceTest {
     fun heAacArrivesAtItsFullRate() =
         assertStereo(relayed(server.url("/he.aac"), 6_548_000), 44_100)
 
+    /** 24-bit FLAC, which Android's decoder gives as 24-bit samples on newer versions. */
+    @Test
+    fun flacOf24BitsArrivesWhole() =
+        assertStereo(relayed(server.url("/flac-big.oga"), 6_000_000), 48_000)
+
     /** Mono at a low rate, for which the relay's bitrate is more than AAC allows. */
     @Test
     fun aLowRateInMonoIsConvertedToo() {

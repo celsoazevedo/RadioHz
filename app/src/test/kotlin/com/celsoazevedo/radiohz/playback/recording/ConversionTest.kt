@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.playback.recording
 
+import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
@@ -245,6 +246,31 @@ class ConversionTest {
         val damaged = audio.copyOf().also { it[it.size / 2] = (it[it.size / 2] + 1).toByte() }
         assertThrows { flacFrames(damaged) }
         assertThrows { flacFrames(audio.copyOf(audio.size - 1)) }
+    }
+
+    @Test
+    fun everyEncodingOfADecodersSamplesIsRead() {
+        val samples = listOf(-1f, -0.5f, 0f, 0.25f, 0.5f)
+        val encodings =
+            mapOf(
+                C.ENCODING_PCM_16BIT to 2,
+                C.ENCODING_PCM_24BIT to 3,
+                C.ENCODING_PCM_32BIT to 4,
+                C.ENCODING_PCM_FLOAT to 4,
+            )
+        for ((encoding, size) in encodings) {
+            val buffer =
+                ByteBuffer.allocate(samples.size * size).order(ByteOrder.LITTLE_ENDIAN).also {
+                    for (sample in samples) {
+                        // Little-endian: a sample's highest bytes are its last.
+                        val whole = (sample * 2_147_483_648f).toInt()
+                        if (encoding == C.ENCODING_PCM_FLOAT) it.putFloat(sample)
+                        else for (i in 4 - size until 4) it.put((whole shr (8 * i)).toByte())
+                    }
+                    it.flip()
+                }
+            assertEquals("Encoding $encoding", samples, pcmFloats(buffer, encoding).toList())
+        }
     }
 
     /**

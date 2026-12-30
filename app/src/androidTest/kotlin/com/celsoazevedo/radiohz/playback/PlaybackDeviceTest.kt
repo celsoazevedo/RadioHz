@@ -131,6 +131,21 @@ class PlaybackDeviceTest {
     }
 
     /**
+     * Formats: 24-bit FLAC in blocks of 16,384 samples, whose frames are larger than the buffers
+     * Android's decoder has unless told of them, plays whole: Media3 reports each frame that does
+     * not fit as an error of the decoder, and goes on in silence.
+     */
+    @Test
+    fun largeFlacFramesArePlayed() {
+        val decoders = FixtureServer().use { playToTheEnd(it.url("/flac-big.oga")) }
+
+        assertEquals("Decoders set up: $decoders", 1, decoders.size)
+        // 2 seconds at 48 kHz, in blocks of 16,384.
+        val queued = onMain { checkNotNull(exo.audioDecoderCounters).queuedInputBufferCount }
+        assertTrue("Frames given to the decoder: $queued", queued >= 6)
+    }
+
+    /**
      * Plays the stream at [address] to its end, with no error of the player, the decoder or the
      * output, and returns the decoders set up for it.
      */

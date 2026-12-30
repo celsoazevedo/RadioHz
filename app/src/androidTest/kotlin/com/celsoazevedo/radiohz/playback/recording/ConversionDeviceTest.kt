@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.playback.recording
 
 import android.content.Context
 import android.media.MediaCodecList
+import android.os.Build
 import android.util.Log
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
@@ -10,6 +11,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
 import com.celsoazevedo.radiohz.data.HttpClientFactory
 import com.celsoazevedo.radiohz.data.RoomRecordingIndex
 import com.celsoazevedo.radiohz.data.db.RadioHzDatabase
@@ -29,6 +31,8 @@ import com.celsoazevedo.radiohz.playback.cast.PhoneCastRelay
 import com.celsoazevedo.radiohz.playback.mediaItem
 import java.io.File
 import java.net.InetAddress
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -57,7 +61,8 @@ class ConversionDeviceTest {
     private val index = RoomRecordingIndex(database)
     private val files = MediaStoreFiles(context)
     private val messages = CopyOnWriteArrayList<PlayerMessage>()
-    private val server = FixtureServer(times = 3)
+    private val server =
+        FixtureServer(times = 3, made = mapOf(PCM_24_BIT to pcmOf24Bits(asset("pcm.wav"))))
     private val station = deviceStation()
     private val scope = recorderScope()
     private val settings = MutableStateFlow(Settings())
@@ -149,6 +154,16 @@ class ConversionDeviceTest {
         convert("/aac-change.aac", ConvertedFormat.Aac, 44_100, 2)
 
     /**
+     * 24-bit FLAC, which Android's decoder gives as 24-bit samples on newer versions, in frames
+     * larger than the buffers it has unless told of them.
+     */
+    @Test fun flacOf24BitsToOpus() = convert(FLAC_24_BIT, ConvertedFormat.Opus, 48_000, 2)
+
+    @Test fun flacOf24BitsToAac() = convert(FLAC_24_BIT, ConvertedFormat.Aac, 48_000, 2)
+
+    @Test fun flacOf24BitsToFlac() = convert(FLAC_24_BIT, ConvertedFormat.Flac, 48_000, 2)
+
+    /**
      * Automatic: PCM, which no writer holds, is converted, here to the default, Opus, and the user
      * is told so as the station's first recording starts (docs/playback.md, messages).
      */
@@ -162,6 +177,17 @@ class ConversionDeviceTest {
             always = false,
             told = PlayerMessage.ConvertedToOpus,
         )
+
+    /**
+     * 24-bit PCM, whose samples the decoder is to take as the 24-bit ones they are, 2 seconds.
+     * Android has a name for that encoding from version 12.
+     */
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S)
+    fun pcmOf24BitsKeepsItsLength() {
+        convert("/$PCM_24_BIT", ConvertedFormat.Opus, 48_000, 2)
+        assertEquals(2_000L, rows().single().duration.inWholeMilliseconds)
+    }
 
     /**
      * Six channels are mixed down to stereo; AAC keeps the 16 kHz rate. Automatic, so the user is
@@ -300,7 +326,40 @@ class ConversionDeviceTest {
         }
 }
 
+/** [wav], 16-bit PCM as the fixtures' script makes it, as 24-bit PCM. */
+private fun pcmOf24Bits(wav: ByteArray): ByteArray {
+    val header = ByteBuffer.wrap(wav).order(ByteOrder.LITTLE_ENDIAN)
+    // The format chunk, from 12, is 24 bytes with its header, and the data chunk ends the file.
+    val dataAt = (36 until wav.size).first { header.getInt(it) == DATA_CHUNK } + 8
+    val count = (wav.size - dataAt) / 2
+    val channels = header.getShort(22)
+    val rate = header.getInt(24)
+    return ByteBuffer.allocate(44 + count * 3)
+        .order(ByteOrder.LITTLE_ENDIAN)
+        .put(wav, 0, 4)
+        .putInt(36 + count * 3)
+        .put(wav, 8, 14)
+        .putShort(channels)
+        .putInt(rate)
+        .putInt(rate * channels * 3)
+        .putShort((channels * 3).toShort())
+        .putShort(24)
+        .putInt(DATA_CHUNK)
+        .putInt(count * 3)
+        .also { all ->
+            repeat(count) { all.put(0).put(wav, dataAt + it * 2, 2) }
+        }
+        .array()
+}
+
+/** `data`, little-endian. */
+private const val DATA_CHUNK = 0x61746164
+
+private const val PCM_24_BIT = "pcm-24.wav"
+
 /** Frames of the encoder's delay and padding a decoder may play beyond the stored duration. */
 private const val SLACK_FRAMES = 4
+
+private const val FLAC_24_BIT = "/flac-big.oga"
 
 private const val TAG = "ConversionDeviceTest"

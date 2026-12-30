@@ -29,6 +29,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
@@ -600,9 +601,12 @@ internal class CastV2Client(
                     "MEDIA_STATUS" ->
                         (status as? JsonArray).orEmpty().filterIsInstance<JsonObject>().map {
                             val idle = it.text("idleReason")?.let { why -> " ${word(why)}" }
+                            // How far into the stream: one that moves on has played.
+                            val at = it.seconds("currentTime")?.let { time -> " at $time s" }
                             "stream ${it.number("mediaSessionId") ?: "not known"} " +
                                 word(it.text("playerState")) +
-                                idle.orEmpty()
+                                idle.orEmpty() +
+                                at.orEmpty()
                         }
                     else -> emptyList()
                 }
@@ -966,6 +970,10 @@ internal fun playbackOf(status: JsonObject): CastPlayback? =
 private fun JsonObject.text(name: String): String? = (this[name] as? JsonPrimitive)?.contentOrNull
 
 private fun JsonObject.number(name: String): Int? = (this[name] as? JsonPrimitive)?.intOrNull
+
+/** A time in seconds, whole, where [name] is a number. */
+private fun JsonObject.seconds(name: String): Long? =
+    (this[name] as? JsonPrimitive)?.doubleOrNull?.toLong()
 
 private fun closeQuietly(socket: Socket) {
     try {

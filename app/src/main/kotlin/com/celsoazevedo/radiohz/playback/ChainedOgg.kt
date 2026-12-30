@@ -21,10 +21,9 @@ import androidx.media3.extractor.ogg.OggExtractor
 import com.celsoazevedo.radiohz.playback.recording.OPUS_HEAD
 import com.celsoazevedo.radiohz.playback.recording.OPUS_HEAD_SIZE
 import com.celsoazevedo.radiohz.playback.recording.OPUS_TAGS_MAGIC
-import com.celsoazevedo.radiohz.playback.recording.STREAM_INFO_AT
-import com.celsoazevedo.radiohz.playback.recording.clearSongFields
 import com.celsoazevedo.radiohz.playback.recording.durationUs
 import com.celsoazevedo.radiohz.playback.recording.sameStream
+import com.celsoazevedo.radiohz.playback.recording.withoutSongFields
 
 /**
  * Media3's Ogg extractor, for a chained stream: one logical stream after another, each with its own
@@ -183,8 +182,7 @@ private class ChainedTrack(private val track: TrackOutput) : TrackOutput by trac
     override fun durationUs(durationUs: Long) = track.durationUs(durationUs)
 
     override fun format(format: Format) {
-        val next =
-            if (format.sampleMimeType == MimeTypes.AUDIO_FLAC) withoutSongFields(format) else format
+        val next = withoutSongFields(format)
         this.format?.let {
             if (
                 next.sampleMimeType == MimeTypes.AUDIO_OPUS &&
@@ -251,22 +249,6 @@ private class ChainedTrack(private val track: TrackOutput) : TrackOutput by trac
         data.position = at
         return durationUs(samples.coerceAtLeast(0).toLong(), format.sampleRate)
     }
-}
-
-/**
- * [format], of FLAC, without what its STREAMINFO says of one song alone: its frame sizes, length
- * and MD5 signature. Songs that differ in those alone are one stream to a decoder, and Android 10's
- * gives nothing after the length it is told.
- */
-@OptIn(UnstableApi::class)
-private fun withoutSongFields(format: Format): Format {
-    val config = format.initializationData.single().copyOf()
-    clearSongFields(config, STREAM_INFO_AT)
-    return format
-        .buildUpon()
-        .setInitializationData(listOf(config))
-        .setMaxInputSize(Format.NO_VALUE)
-        .build()
 }
 
 /** Whether the [length] bytes of the packet at [data]'s position start with [magic]. */

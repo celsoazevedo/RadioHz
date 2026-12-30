@@ -144,6 +144,13 @@ class RecorderDeviceTest {
 
     @Test fun flacInOgg() = recordAndDecode("/flac.oga", RecordingFormat.Flac, samples = null)
 
+    /** 24-bit, in frames larger than the buffers Android's decoder has unless told of them. */
+    @Test
+    fun largeFlacFrames() {
+        recordAndDecode("/flac-big.oga", RecordingFormat.Flac, samples = null)
+        assertHoldsTheStream(rows().single().duration, 6_000)
+    }
+
     @Test
     fun hlsFlacInFragmentedMp4() =
         recordAndDecode("/hls-flac-fmp4/index.m3u8", RecordingFormat.Flac, samples = null)
@@ -196,6 +203,33 @@ class RecorderDeviceTest {
         assertTrue("$streamMs ms", streamMs in 5_900..6_300)
         assertConverted(rows().single(), change, channels = 2)
         assertHoldsTheStream(rows().single().duration, streamMs)
+        assertEquals(emptyList<PlayerMessage>(), messages.toList())
+    }
+
+    /**
+     * A native FLAC song that names its length, 2 seconds, and comes again on the next connection:
+     * both times are converted whole, by a decoder that Android 10 would otherwise end at that
+     * length.
+     */
+    @Test
+    fun aFlacSongSentAgainAfterAReconnectIsConvertedWhole() {
+        settings.value = Settings(recordingConversion = RecordingConversion.AlwaysConvert)
+        runBlocking { recorder.convertedFormats() }
+        startRecording("/flac.flac", hls = false)
+        waitFor(timeoutMs = 60_000) { onMain { exo.playbackState } == Player.STATE_ENDED }
+        onMain {
+            val address = StreamAddress(server.url("/flac.flac").toHttpUrl(), hls = false)
+            exo.setMediaItem(address.mediaItem())
+            exo.prepare()
+        }
+        waitFor(timeoutMs = 60_000) { onMain { exo.playbackState } == Player.STATE_ENDED }
+        onMain { recorder.stop() }
+        waitFor { rows().none { it.inProgress } }
+
+        val recording = rows().single()
+        assertHoldsTheStream(recording.duration, 4_000)
+        val decodedMs = decode(context, recording.uri.toUri()).durationUs / 1000
+        assertTrue("$decodedMs ms", decodedMs in recording.duration.inWholeMilliseconds - 20..4_100)
         assertEquals(emptyList<PlayerMessage>(), messages.toList())
     }
 

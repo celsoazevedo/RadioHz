@@ -6,9 +6,9 @@ Needs ffmpeg with the aac, aac_at (macOS AudioToolbox, for HE-AAC), libmp3lame, 
 vorbis (FFmpeg's own) and flac encoders.
 The output is committed, so the tests and CI never need ffmpeg.
 
-Every file is a 440 Hz sine tone. Each AAC stream is encoded once, as ADTS, and the HLS fixtures
-copy its frames without re-encoding, so a test can compare every captured frame with the frames
-of the ADTS file byte for byte.
+Every file is a 440 Hz sine tone, with noise under it in one. Each AAC stream is encoded once, as
+ADTS, and the HLS fixtures copy its frames without re-encoding, so a test can compare every
+captured frame with the frames of the ADTS file byte for byte.
 
 app/src/test/resources/recording/
   mp3-44k.mp3        MPEG-1 Layer III, 44.1 kHz stereo, 128 kbit/s CBR, 2 s; no ID3 tag, no Xing
@@ -34,6 +34,9 @@ app/src/test/resources/recording/
   flac.oga           the same FLAC frames in Ogg
   flac-chained.oga   three Ogg FLAC streams one after the other, each 0.5 s with its own serial
                      number: two at 44.1 kHz stereo with the same headers, then one at 48 kHz mono
+  flac-big.oga       FLAC in Ogg, 48 kHz stereo, 24-bit, 2 s, blocks of 16,384 samples, with noise
+                     under the tone so that a whole block's frame is over 32,768 bytes, the size of
+                     the buffers Android's decoder takes frames in where it is told no other
   pcm.wav            16-bit PCM in WAV, 32 kHz stereo, 2 s: a format no writer holds, which every
                      phone can decode, so it is recorded by conversion
   pcm-51.wav         16-bit PCM in WAV, 16 kHz, six channels (5.1), 2 s: converted, mixed down
@@ -89,6 +92,13 @@ def chained(name, seconds, codec, streams):
         f.write(b"".join(links))
 
 
+def big_flac():
+    sides = [f"0.125*sin(2*PI*440*t)+0.006*(random({n})-0.5)" for n in range(2)]
+    run(["-f", "lavfi", "-i", "aevalsrc=" + "|".join(sides) + ":s=48000:d=2", "-c:a", "flac",
+         "-sample_fmt", "s32", "-bits_per_raw_sample", "24", "-frame_size", "16384",
+         "-fflags", "+bitexact", "-f", "ogg", path("flac-big.oga")])
+
+
 def encode():
     mp3 = ["-c:a", "libmp3lame", "-write_xing", "0", "-id3v2_version", "0", "-f", "mp3"]
     run(tone(2, 44100) + ["-ac", "2", "-b:a", "128k"] + mp3 + [path("mp3-44k.mp3")])
@@ -125,6 +135,7 @@ def encode():
     run(["-i", path("flac.flac"), "-c", "copy"] + ogg + [path("flac.oga")])
     chained("flac-chained.oga", 0.5, ["-c:a", "flac", "-sample_fmt", "s16"],
             [(44100, 2), (44100, 2), (48000, 1)])
+    big_flac()
     wav = ["-c:a", "pcm_s16le", "-f", "wav"]
     run(tone(2, 32000) + ["-ac", "2"] + wav + [path("pcm.wav")])
     run(tone(2, 16000) + ["-af", "pan=5.1|c0=c0|c1=c0|c2=c0|c3=c0|c4=c0|c5=c0"] + wav +

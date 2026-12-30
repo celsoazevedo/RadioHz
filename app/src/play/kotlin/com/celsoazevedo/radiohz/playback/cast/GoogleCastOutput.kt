@@ -454,7 +454,7 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
         object : RemoteMediaClient.Callback() {
             override fun onStatusUpdated() {
                 followed?.mediaStatus?.let {
-                    castLog(mediaStateForLog(it.playerState, it.idleReason))
+                    castLog(mediaStateForLog(it.playerState, it.idleReason, it.streamPosition))
                 }
                 commands.statusChanged()
             }
@@ -504,9 +504,10 @@ private class GoogleCastOutput(private val context: Context, private val scope: 
 
 /**
  * The player's [state], and why it is [idle], as the debug log writes them: in the names of
- * Google's library, as the app's own client does, or as a number where there is none.
+ * Google's library, as the app's own client does, or as a number where there is none. Then how far
+ * into the stream it says it is, [positionMs]: one that moves on between two states has played.
  */
-internal fun mediaStateForLog(state: Int, idle: Int): String {
+internal fun mediaStateForLog(state: Int, idle: Int, positionMs: Long): String {
     val stateName =
         when (state) {
             MediaStatus.PLAYER_STATE_UNKNOWN -> "UNKNOWN"
@@ -526,7 +527,7 @@ internal fun mediaStateForLog(state: Int, idle: Int): String {
             MediaStatus.IDLE_REASON_ERROR -> "ERROR"
             else -> "$idle"
         }
-    return "media state $stateName, idle reason $idleName"
+    return "media state $stateName, idle reason $idleName, position ${positionMs / 1000} s"
 }
 
 /** The player on the device, as Google's library has it on one connection. */

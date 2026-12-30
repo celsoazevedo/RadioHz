@@ -301,7 +301,7 @@ class FormatChangeWithinAConnectionTest {
             listOf(duration(stereo, 44_100), duration(mono, 48_000)),
             listOf(firstSaved.duration, secondSaved.duration),
         )
-        // Both start in the same minute; the second is named as any recording is, numbered.
+        // Both start in the same second; the second is named as any recording is, numbered.
         assertEquals(
             firstSaved.fileName.replace(".aac", " (1).aac"),
             secondSaved.fileName,

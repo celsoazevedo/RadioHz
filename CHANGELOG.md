@@ -8,6 +8,7 @@ The changes in each version of RadioHz, newest first. Each version has a heading
 
 - "Send play reports" in "Settings › Sources": switch it off, and Radio Browser is never told which stations you listen to.
 - On a keyboard, a clear ring shows what is selected, on every page and in every theme.
+- "About" says which version of the app it is: "foss", with only free software in it, or "play", with Google's Cast library.
 
 ### Changed
 
@@ -22,10 +23,12 @@ The changes in each version of RadioHz, newest first. Each version has a heading
 - The player on tablets shows a larger station logo.
 - A session's songs in "History" are shown as cards, as in "Tracks".
 - On a foldable half open on a table, the card of a ringing alarm stays above the fold.
+- The debug log's lines about what a Chromecast plays give how far into the stream it is.
 
 ### Fixed
 
 - A station whose MP3, Ogg Vorbis or Ogg FLAC stream changes its audio format goes on playing correctly. Before, the sound after the change could be wrong, or missing from a recording.
+- Recordings converted from 24-bit FLAC stations work on newer Android versions. Before, the recording stopped at once with nothing saved. Casting these stations with conversion works too.
 - On Android 10, a station that sends Ogg FLAC songs one after another goes on playing, and its converted recordings are whole. Before, the sound could stop after the first song.
 - On a device held sideways, choosing a session with no songs in "History", or deleting its songs while they show, no longer closes the app.
 - Playing a station from a search closes the keyboard, which covered the mini player.

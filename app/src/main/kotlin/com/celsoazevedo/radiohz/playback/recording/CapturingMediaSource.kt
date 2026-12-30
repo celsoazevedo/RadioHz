@@ -181,7 +181,7 @@ private class CapturingStream(
         val result = child.readData(formatHolder, buffer, readFlags)
         when {
             result == C.RESULT_FORMAT_READ ->
-                formatHolder.format?.let { capture.format(period, it) }
+                formatHolder.format?.let { capture.format(period, withoutSongFields(it)) }
             result != C.RESULT_BUFFER_READ ||
                 buffer.isEndOfStream ||
                 readFlags and (SampleStream.FLAG_PEEK or SampleStream.FLAG_OMIT_SAMPLE_DATA) != 0 ->
