@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">البث</string>
     <string name="cast_button_on">جارٍ البث إلى %1$s</string>
+    <string name="cast_button_on_through_phone">جارٍ البث إلى %1$s عبر هذا الجهاز</string>
     <string name="cast_title">البث</string>
     <string name="cast_choose">البث</string>
     <string name="cast_to">البث إلى</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">ربما تحظر شبكة VPN التي تستخدمها هذا الاتصال. في تطبيق VPN، اسمح بالوصول إلى الشبكة المحلية أو استثنِ هذا التطبيق.</string>
     <string name="cast_connection_lost">انقطع الاتصال بالجهاز الذي تبث إليه</string>
     <string name="cast_plays_here">تعذر على الجهاز الذي تبث إليه الوصول إلى هذا الجهاز. المحطة قيد التشغيل هنا بدلًا من ذلك.</string>
+    <string name="cast_through_phone_now">يجري التشغيل عبر هذا الجهاز</string>
+    <string name="cast_through_phone_now_metered">يجري التشغيل عبر هذا الجهاز. قد يستهلك ذلك بيانات الجوّال.</string>
     <string name="cast_not_available">يحتاج Google Cast إلى خدمات Google Play، وهي غير متوفرة على هذا الجهاز.</string>
     <string name="cast_playing_on">قيد التشغيل على %1$s</string>
 </resources>

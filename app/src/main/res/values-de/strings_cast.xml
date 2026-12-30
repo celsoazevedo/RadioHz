@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">Streamen</string>
     <string name="cast_button_on">Wird auf %1$s gestreamt</string>
+    <string name="cast_button_on_through_phone">Wird über dieses Gerät auf %1$s gestreamt</string>
     <string name="cast_title">Streamen</string>
     <string name="cast_choose">Streamen</string>
     <string name="cast_to">Streamen auf</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">Ihr VPN blockiert dies möglicherweise. Erlauben Sie in der VPN-App den Zugriff auf das lokale Netzwerk oder schließen Sie diese App aus.</string>
     <string name="cast_connection_lost">Die Verbindung zum Zielgerät wurde unterbrochen</string>
     <string name="cast_plays_here">Das Zielgerät konnte dieses Gerät nicht erreichen. Die Wiedergabe erfolgt stattdessen hier.</string>
+    <string name="cast_through_phone_now">Wiedergabe über dieses Gerät</string>
+    <string name="cast_through_phone_now_metered">Wiedergabe über dieses Gerät. Dabei werden möglicherweise mobile Daten verbraucht.</string>
     <string name="cast_not_available">Google Cast benötigt die Google Play-Dienste, die auf diesem Gerät fehlen.</string>
     <string name="cast_playing_on">Wiedergabe auf %1$s</string>
 </resources>

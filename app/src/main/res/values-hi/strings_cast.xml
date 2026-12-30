@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">कास्ट करें</string>
     <string name="cast_button_on">%1$s पर कास्ट हो रहा है</string>
+    <string name="cast_button_on_through_phone">इस डिवाइस के ज़रिए %1$s पर कास्ट हो रहा है</string>
     <string name="cast_title">कास्ट</string>
     <string name="cast_choose">कास्ट करें</string>
     <string name="cast_to">इस पर कास्ट करें</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">हो सकता है कि आपका VPN इसे रोक रहा हो। VPN ऐप में, लोकल नेटवर्क के ऐक्सेस की अनुमति दें या इस ऐप को बाहर रखें।</string>
     <string name="cast_connection_lost">जिस डिवाइस पर आप कास्ट कर रहे थे, उससे कनेक्शन टूट गया</string>
     <string name="cast_plays_here">जिस डिवाइस पर आप कास्ट कर रहे थे, वह इस डिवाइस तक नहीं पहुंच सका। इसकी जगह यहीं चलाया जा रहा है।</string>
+    <string name="cast_through_phone_now">इस डिवाइस के ज़रिए चल रहा है</string>
+    <string name="cast_through_phone_now_metered">इस डिवाइस के ज़रिए चल रहा है। इसमें मोबाइल डेटा का उपयोग हो सकता है।</string>
     <string name="cast_not_available">Google Cast के लिए Google Play सेवाएं ज़रूरी हैं, जो इस डिवाइस में नहीं हैं।</string>
     <string name="cast_playing_on">%1$s पर चल रहा है</string>
 </resources>

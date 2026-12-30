@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">Casten</string>
     <string name="cast_button_on">Casten naar %1$s</string>
+    <string name="cast_button_on_through_phone">Casten naar %1$s via dit apparaat</string>
     <string name="cast_title">Casten</string>
     <string name="cast_choose">Casten</string>
     <string name="cast_to">Casten naar</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">Uw VPN blokkeert dit mogelijk. Sta in de VPN-app toegang tot het lokale netwerk toe of sluit deze app uit.</string>
     <string name="cast_connection_lost">De verbinding met het apparaat waarnaar u castte is verbroken</string>
     <string name="cast_plays_here">Het apparaat waarnaar u cast kon dit apparaat niet bereiken. In plaats daarvan wordt hier afgespeeld.</string>
+    <string name="cast_through_phone_now">Wordt afgespeeld via dit apparaat</string>
+    <string name="cast_through_phone_now_metered">Wordt afgespeeld via dit apparaat. Dit kan mobiele data verbruiken.</string>
     <string name="cast_not_available">Google Cast heeft Google Play-services nodig, die dit apparaat niet heeft.</string>
     <string name="cast_playing_on">Speelt op %1$s</string>
 </resources>

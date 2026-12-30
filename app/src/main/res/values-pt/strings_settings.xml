@@ -235,6 +235,10 @@
 
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">O diretório principal. Sempre utilizado.</string>
+    <string name="sources_play_reports">Enviar relatórios de reprodução</string>
+    <!-- 'Radio Browser' is repeated so that 'its stations' is not read as the user's own stations.
+         -->
+    <string name="sources_play_reports_detail">Indica ao Radio Browser quais das estações do Radio Browser reproduziu, para que contem para as respetivas listas de estações populares. Os relatórios são enviados em conjunto, no máximo uma vez por dia, sem as horas das audições.</string>
     <string name="sources_icecast">Diretório Icecast</string>
     <string name="sources_icecast_detail">Adiciona transmissões do diretório Icecast aos resultados da pesquisa. A sua lista, com cerca de 10MB, é transferida de tempos a tempos enquanto usa a aplicação. As transmissões que reproduz ou adiciona aos favoritos são mantidas neste dispositivo.</string>
     <string name="sources_icecast_update">Atualizar a lista</string>

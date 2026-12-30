@@ -12,6 +12,6 @@ RadioHz speelt internetradiozenders af van radio-browser.info, een vrije directo
 - Kleurthema's, licht en donker.
 - App-gegevens exporteren en importeren.
 
-Geschiedenis en opnemen kunnen worden uitgezet. Geen account nodig.
+Geschiedenis, opnemen, wekkers en casten kunnen worden uitgezet. Geen account nodig.
 
 Android 10 of nieuwer. De interface past zich aan telefoons, tablets en vouwbare apparaten aan. Vrije software onder de MIT-licentie.

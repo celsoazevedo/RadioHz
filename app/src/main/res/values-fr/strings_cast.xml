@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">Caster</string>
     <string name="cast_button_on">Diffusion sur %1$s</string>
+    <string name="cast_button_on_through_phone">Diffusion sur %1$s via cet appareil</string>
     <string name="cast_title">Caster</string>
     <string name="cast_choose">Caster</string>
     <string name="cast_to">Caster sur</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">Il est possible que votre VPN bloque la connexion. Dans l\'application VPN, autorisez l\'accès au réseau local ou excluez cette application.</string>
     <string name="cast_connection_lost">La connexion à l\'appareil sur lequel vous castez a été perdue</string>
     <string name="cast_plays_here">L\'appareil sur lequel vous castez n\'a pas pu joindre cet appareil. Lecture ici à la place.</string>
+    <string name="cast_through_phone_now">Lecture via cet appareil</string>
+    <string name="cast_through_phone_now_metered">Lecture via cet appareil. Cela peut consommer des données mobiles.</string>
     <string name="cast_not_available">Google Cast nécessite les services Google Play, dont cet appareil ne dispose pas.</string>
     <string name="cast_playing_on">Lecture sur %1$s</string>
 </resources>

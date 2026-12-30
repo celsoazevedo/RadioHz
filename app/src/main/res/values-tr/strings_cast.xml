@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">Yayınla</string>
     <string name="cast_button_on">Yayın yapılan cihaz: %1$s</string>
+    <string name="cast_button_on_through_phone">Bu cihaz üzerinden yayın yapılan cihaz: %1$s</string>
     <string name="cast_title">Yayınlama</string>
     <string name="cast_choose">Yayınla</string>
     <string name="cast_to">Şuraya yayınla</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">VPN\'iniz bunu engelliyor olabilir. VPN uygulamasında yerel ağ erişimine izin verin veya bu uygulamayı kapsam dışında bırakın.</string>
     <string name="cast_connection_lost">Yayın yaptığınız cihazla bağlantı koptu</string>
     <string name="cast_plays_here">Yayın yaptığınız cihaz bu cihaza ulaşamadı. Bunun yerine burada oynatılıyor.</string>
+    <string name="cast_through_phone_now">Bu cihaz üzerinden oynatılıyor</string>
+    <string name="cast_through_phone_now_metered">Bu cihaz üzerinden oynatılıyor. Bu işlem mobil veri kullanabilir.</string>
     <string name="cast_not_available">Google Cast için Google Play Hizmetleri gerekir; bu cihazda yok.</string>
     <string name="cast_playing_on">%1$s cihazında oynatılıyor</string>
 </resources>

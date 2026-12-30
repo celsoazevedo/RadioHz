@@ -242,6 +242,8 @@
 
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">الدليل الرئيسي. مستخدم دائمًا.</string>
+    <string name="sources_play_reports">إرسال تقارير التشغيل</string>
+    <string name="sources_play_reports_detail">إبلاغ Radio Browser بمحطاته التي شغّلتها، لكي تُحتسب ضمن قوائمه للمحطات الأكثر استماعًا. تُرسل مجتمعةً مرة واحدة في اليوم على الأكثر، دون الأوقات التي استمعت فيها.</string>
     <string name="sources_icecast">دليل Icecast</string>
     <string name="sources_icecast_detail">يضيف البثوث من دليل Icecast إلى نتائج بحثك. تُنزَّل قائمته، نحو ١٠م.ب، من حين لآخر أثناء استخدامك التطبيق. تُحفظ على هذا الجهاز البثوث التي تشغّلها أو تضيفها إلى المفضلة.</string>
     <string name="sources_icecast_update">تحديث القائمة</string>

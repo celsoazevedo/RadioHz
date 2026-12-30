@@ -2,6 +2,8 @@
 <resources>
     <string name="cast_button">Транслировать</string>
     <string name="cast_button_on">Трансляция на устройство %1$s</string>
+    <!-- Keeps the wording of the existing 'Casting to %1$s', so 'device' appears twice. -->
+    <string name="cast_button_on_through_phone">Трансляция на устройство %1$s через это устройство</string>
     <string name="cast_title">Трансляция</string>
     <string name="cast_choose">Транслировать</string>
     <string name="cast_to">Транслировать на</string>
@@ -54,6 +56,8 @@
     <string name="cast_vpn">Возможно, этому мешает ваш VPN. В приложении VPN разрешите доступ к локальной сети или исключите это приложение.</string>
     <string name="cast_connection_lost">Соединение с устройством, на которое шла трансляция, потеряно</string>
     <string name="cast_plays_here">Устройство, на которое шла трансляция, не смогло связаться с этим устройством. Теперь воспроизводится здесь.</string>
+    <string name="cast_through_phone_now">Воспроизведение через это устройство</string>
+    <string name="cast_through_phone_now_metered">Воспроизведение через это устройство. Может использоваться мобильный интернет.</string>
     <string name="cast_not_available">Для Google Cast нужны сервисы Google Play, которых нет на этом устройстве.</string>
     <string name="cast_playing_on">Воспроизведение на устройстве %1$s</string>
 </resources>

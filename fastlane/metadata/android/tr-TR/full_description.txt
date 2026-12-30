@@ -12,6 +12,6 @@ RadioHz, dünyanın dört bir yanındaki istasyonların özgür dizini olan radi
 - Renk temaları, açık ve koyu.
 - Uygulama verilerini dışa ve içe aktarma.
 
-Geçmiş ve kayıt kapatılabilir. Hesap gerekmez.
+Geçmiş, kayıt, alarmlar ve yayınlama kapatılabilir. Hesap gerekmez.
 
 Android 10 veya daha yenisi. Arayüz telefonlara, tabletlere ve katlanabilir cihazlara uyum sağlar. MIT Lisansı altında özgür yazılım.

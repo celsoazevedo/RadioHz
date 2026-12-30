@@ -231,6 +231,8 @@
 
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">主要目录。始终使用。</string>
+    <string name="sources_play_reports">发送播放报告</string>
+    <string name="sources_play_reports_detail">告知 Radio Browser 您播放过它的哪些电台，以便这些电台计入其热门电台列表。这些信息每天最多合并发送一次，且不包含您收听的具体时间。</string>
     <string name="sources_icecast">Icecast 目录</string>
     <string name="sources_icecast_detail">将 Icecast 目录中的流媒体添加到您的搜索结果中。其列表约 10MB，会在您使用应用期间不时下载。您播放或添加到收藏的流媒体会保留在此设备上。</string>
     <string name="sources_icecast_update">更新列表</string>

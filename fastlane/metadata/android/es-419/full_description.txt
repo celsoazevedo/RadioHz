@@ -12,6 +12,6 @@ RadioHz reproduce estaciones de radio por internet de radio-browser.info, un dir
 - Temas de color, claro y oscuro.
 - Exportar e importar datos de la app.
 
-El historial y la grabación se pueden desactivar. No se necesitan cuentas.
+El historial, la grabación, las alarmas y la función de transmitir a otros dispositivos se pueden desactivar. No se necesitan cuentas.
 
 Android 10 o más reciente. La interfaz se adapta a teléfonos, tabletas y dispositivos plegables. Software libre con licencia MIT.

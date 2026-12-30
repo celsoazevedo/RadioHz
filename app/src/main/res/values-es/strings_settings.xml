@@ -235,6 +235,9 @@
 
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">El directorio principal. Siempre en uso.</string>
+    <string name="sources_play_reports">Enviar informes de reproducción</string>
+    <!-- "Los informes" makes the subject of the second sentence explicit. -->
+    <string name="sources_play_reports_detail">Indica a Radio Browser qué emisoras de su directorio ha reproducido usted, para que cuenten en sus listas de emisoras populares. Los informes se envían juntos como máximo una vez al día, sin indicar a qué hora escuchó cada emisora.</string>
     <string name="sources_icecast">Directorio Icecast</string>
     <string name="sources_icecast_detail">Añade a sus resultados de búsqueda las transmisiones del directorio Icecast. Su lista, de unos 10MB, se descarga de vez en cuando mientras usa la aplicación. Las transmisiones que reproduzca o añada a favoritos se conservan en este dispositivo.</string>
     <string name="sources_icecast_update">Actualizar la lista</string>

@@ -231,6 +231,8 @@
 
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">メインのディレクトリです。常に使用されます。</string>
+    <string name="sources_play_reports">再生レポートを送信</string>
+    <string name="sources_play_reports_detail">Radio Browserの放送局のうち再生したものをRadio Browserに知らせ、人気の放送局リストに反映されるようにします。送信は多くても1日1回にまとめて行われ、聴いた時刻は含まれません。</string>
     <string name="sources_icecast">Icecastディレクトリ</string>
     <string name="sources_icecast_detail">Icecastディレクトリのストリームを検索結果に追加します。約10MBのリストが、アプリの使用中に随時ダウンロードされます。再生またはお気に入りに追加したストリームは、このデバイスに保持されます。</string>
     <string name="sources_icecast_update">リストを更新</string>

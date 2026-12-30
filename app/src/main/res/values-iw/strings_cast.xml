@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">העברה</string>
     <string name="cast_button_on">מתבצעת העברה אל %1$s</string>
+    <string name="cast_button_on_through_phone">מתבצעת העברה אל %1$s דרך המכשיר הזה</string>
     <string name="cast_title">העברה</string>
     <string name="cast_choose">העברה</string>
     <string name="cast_to">העברה אל</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">ייתכן שה-VPN שלך חוסם את זה. באפליקציית ה-VPN, יש לאפשר גישה לרשת המקומית או להחריג את האפליקציה הזו.</string>
     <string name="cast_connection_lost">החיבור למכשיר שאליו מעבירים אבד</string>
     <string name="cast_plays_here">המכשיר שאליו מעבירים לא הצליח להגיע למכשיר הזה. מתנגן כאן במקום זאת.</string>
+    <string name="cast_through_phone_now">ההשמעה מתבצעת דרך המכשיר הזה</string>
+    <string name="cast_through_phone_now_metered">ההשמעה מתבצעת דרך המכשיר הזה. ייתכן שייעשה שימוש בחבילת הגלישה.</string>
     <string name="cast_not_available">כדי להשתמש ב-Google Cast נדרשים שירותי Google Play, שאינם קיימים במכשיר הזה.</string>
     <string name="cast_playing_on">מתנגן ב-%1$s</string>
 </resources>

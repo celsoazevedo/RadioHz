@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">キャスト</string>
     <string name="cast_button_on">%1$sにキャスト中</string>
+    <string name="cast_button_on_through_phone">このデバイス経由で%1$sにキャスト中</string>
     <string name="cast_title">キャスト</string>
     <string name="cast_choose">キャスト</string>
     <string name="cast_to">キャスト先</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">VPNによってブロックされている可能性があります。VPNアプリでローカルネットワークへのアクセスを許可するか、このアプリをVPNの対象から除外してください。</string>
     <string name="cast_connection_lost">キャスト先のデバイスとの接続が切れました</string>
     <string name="cast_plays_here">キャスト先のデバイスがこのデバイスに接続できませんでした。このデバイスで再生します。</string>
+    <string name="cast_through_phone_now">このデバイス経由で再生中</string>
+    <string name="cast_through_phone_now_metered">このデバイス経由で再生中です。モバイルデータを使用する場合があります。</string>
     <string name="cast_not_available">Google CastにはGoogle Play開発者サービスが必要ですが、このデバイスにはありません。</string>
     <string name="cast_playing_on">%1$sで再生中</string>
 </resources>

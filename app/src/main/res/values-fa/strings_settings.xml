@@ -234,6 +234,8 @@
 
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">فهرست اصلی. همیشه استفاده می‌شود.</string>
+    <string name="sources_play_reports">ارسال گزارش‌های پخش</string>
+    <string name="sources_play_reports_detail">به Radio Browser اطلاع می‌دهد کدام‌یک از ایستگاه‌هایش را پخش کرده‌اید تا در فهرست‌های ایستگاه‌های محبوب آن به حساب آیند. این گزارش‌ها یکجا و حداکثر روزی یک بار، بدون زمان‌هایی که گوش داده‌اید، ارسال می‌شوند.</string>
     <string name="sources_icecast">فهرست Icecast</string>
     <string name="sources_icecast_detail">جریان‌های فهرست Icecast را به نتایج جستجوی شما می‌افزاید. فهرست آن، حدود ۱۰MB، هر از چندگاهی هنگام استفاده از برنامه بارگیری می‌شود. جریان‌هایی که پخش می‌کنید یا به علاقه‌مندی‌ها می‌افزایید روی این دستگاه حفظ می‌شوند.</string>
     <string name="sources_icecast_update">به‌روزرسانی فهرست</string>

@@ -233,6 +233,10 @@
 
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">De hoofddirectory. Altijd in gebruik.</string>
+    <!-- "rapporten" rather than "meldingen", which the app uses for notifications. -->
+    <string name="sources_play_reports">Afgespeelde zenders melden</string>
+    <!-- "its" rendered as "daar" and a repeated name to avoid an unclear possessive. -->
+    <string name="sources_play_reports_detail">Geeft aan Radio Browser door welke van zijn zenders u hebt afgespeeld, zodat ze meetellen voor de lijsten met populaire zenders van Radio Browser. Deze gegevens worden hooguit eenmaal per dag samen verzonden, zonder de tijden waarop u hebt geluisterd.</string>
     <string name="sources_icecast">Icecast-directory</string>
     <string name="sources_icecast_detail">Voegt streams uit de Icecast-directory toe aan uw zoekresultaten. De lijst, ongeveer 10MB, wordt van tijd tot tijd gedownload terwijl u de app gebruikt. Streams die u afspeelt of aan uw favorieten toevoegt, blijven op dit apparaat bewaard.</string>
     <string name="sources_icecast_update">De lijst bijwerken</string>

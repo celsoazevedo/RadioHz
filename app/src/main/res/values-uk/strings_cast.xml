@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">Транслювати</string>
     <string name="cast_button_on">Трансляція на пристрій %1$s</string>
+    <string name="cast_button_on_through_phone">Трансляція на пристрій %1$s через цей пристрій</string>
     <string name="cast_title">Трансляція</string>
     <string name="cast_choose">Транслювати</string>
     <string name="cast_to">Транслювати на</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">Можливо, цьому заважає ваш VPN. У застосунку VPN дозвольте доступ до локальної мережі або виключіть цей застосунок.</string>
     <string name="cast_connection_lost">З\'єднання з пристроєм, на який ішла трансляція, втрачено</string>
     <string name="cast_plays_here">Пристрій, на який ішла трансляція, не зміг зв\'язатися з цим пристроєм. Тепер відтворюється тут.</string>
+    <string name="cast_through_phone_now">Відтворення через цей пристрій</string>
+    <string name="cast_through_phone_now_metered">Відтворення через цей пристрій. Може використовуватися мобільний інтернет.</string>
     <string name="cast_not_available">Для Google Cast потрібні сервіси Google Play, яких немає на цьому пристрої.</string>
     <string name="cast_playing_on">Відтворення на пристрої %1$s</string>
 </resources>

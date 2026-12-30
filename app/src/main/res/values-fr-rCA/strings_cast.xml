@@ -2,6 +2,8 @@
 <resources>
     <string name="cast_button">Diffuser</string>
     <string name="cast_button_on">Diffusion vers %1$s</string>
+    <!-- Uses "vers", as the existing Canadian "Diffusion vers %1$s". -->
+    <string name="cast_button_on_through_phone">Diffusion vers %1$s via cet appareil</string>
     <string name="cast_title">Diffuser</string>
     <string name="cast_choose">Diffuser</string>
     <string name="cast_to">Diffuser vers</string>
@@ -12,4 +14,5 @@
     <string name="cast_could_not_connect">Impossible de se connecter à l\'appareil vers lequel vous diffusez</string>
     <string name="cast_connection_lost">La connexion à l\'appareil vers lequel vous diffusez a été perdue</string>
     <string name="cast_plays_here">L\'appareil vers lequel vous diffusez n\'a pas pu joindre cet appareil. Lecture ici à la place.</string>
+    <string name="cast_through_phone_now_metered">Lecture via cet appareil. Cela peut consommer des données cellulaires.</string>
 </resources>

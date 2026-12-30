@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">Transmisikan</string>
     <string name="cast_button_on">Mentransmisikan ke %1$s</string>
+    <string name="cast_button_on_through_phone">Mentransmisikan ke %1$s melalui perangkat ini</string>
     <string name="cast_title">Transmisi</string>
     <string name="cast_choose">Transmisikan</string>
     <string name="cast_to">Transmisikan ke</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">VPN Anda mungkin memblokirnya. Di aplikasi VPN, izinkan akses jaringan lokal atau kecualikan aplikasi ini.</string>
     <string name="cast_connection_lost">Koneksi ke perangkat tujuan transmisi terputus</string>
     <string name="cast_plays_here">Perangkat tujuan transmisi tidak dapat menjangkau perangkat ini. Diputar di sini sebagai gantinya.</string>
+    <string name="cast_through_phone_now">Memutar melalui perangkat ini</string>
+    <string name="cast_through_phone_now_metered">Memutar melalui perangkat ini. Ini mungkin menggunakan data seluler.</string>
     <string name="cast_not_available">Google Cast memerlukan layanan Google Play, yang tidak ada di perangkat ini.</string>
     <string name="cast_playing_on">Diputar di %1$s</string>
 </resources>

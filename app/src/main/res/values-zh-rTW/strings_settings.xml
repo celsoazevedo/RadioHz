@@ -231,6 +231,8 @@
 
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">主要目錄。一律使用。</string>
+    <string name="sources_play_reports">傳送播放回報</string>
+    <string name="sources_play_reports_detail">告知 Radio Browser 您播放過它的哪些電台，讓這些電台計入其熱門電台清單。最多每天彙整傳送一次，不包含您收聽的時間點。</string>
     <string name="sources_icecast">Icecast 目錄</string>
     <string name="sources_icecast_detail">將 Icecast 目錄的串流加入您的搜尋結果。其清單約 10MB，會在您使用應用程式時不定期下載。您播放或加入我的最愛的串流會保留在此裝置。</string>
     <string name="sources_icecast_update">更新清單</string>

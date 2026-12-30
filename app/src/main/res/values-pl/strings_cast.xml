@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">Przesyłanie</string>
     <string name="cast_button_on">Przesyłanie na: %1$s</string>
+    <string name="cast_button_on_through_phone">Przesyłanie przez to urządzenie na: %1$s</string>
     <string name="cast_title">Przesyłanie</string>
     <string name="cast_choose">Przesyłaj</string>
     <string name="cast_to">Przesyłaj na</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">VPN może to blokować. W aplikacji VPN zezwól na dostęp do sieci lokalnej lub wyklucz tę aplikację.</string>
     <string name="cast_connection_lost">Utracono połączenie z urządzeniem docelowym</string>
     <string name="cast_plays_here">Urządzenie docelowe nie mogło połączyć się z tym urządzeniem. Odtwarzanie jest kontynuowane tutaj.</string>
+    <string name="cast_through_phone_now">Odtwarzanie przez to urządzenie</string>
+    <string name="cast_through_phone_now_metered">Odtwarzanie przez to urządzenie. Może to wykorzystywać mobilną transmisję danych.</string>
     <string name="cast_not_available">Google Cast wymaga Usług Google Play, których to urządzenie nie ma.</string>
     <string name="cast_playing_on">Odtwarzanie na: %1$s</string>
 </resources>

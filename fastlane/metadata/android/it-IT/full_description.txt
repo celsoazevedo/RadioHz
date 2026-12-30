@@ -12,6 +12,6 @@ RadioHz riproduce stazioni radio via internet da radio-browser.info, una directo
 - Temi colore, chiari e scuri.
 - Esporta e importa i dati dell'app.
 
-Cronologia e registrazione possono essere disattivate. Nessun account necessario.
+Cronologia, registrazione, sveglie e trasmissione ad altri dispositivi possono essere disattivate. Nessun account necessario.
 
 Android 10 o più recente. L'interfaccia si adatta a telefoni, tablet e dispositivi pieghevoli. Software libero con licenza MIT.

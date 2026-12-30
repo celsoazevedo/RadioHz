@@ -237,6 +237,9 @@
 
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">La directory principale. Sempre in uso.</string>
+    <!-- 'Play report' rendered as 'listening report', the natural Italian wording. -->
+    <string name="sources_play_reports">Invia segnalazioni di ascolto</string>
+    <string name="sources_play_reports_detail">Comunica a Radio Browser quali stazioni di questa directory ha ascoltato, affinché contino per i relativi elenchi delle stazioni popolari. L\'invio è cumulativo, al massimo una volta al giorno, senza gli orari di ascolto.</string>
     <string name="sources_icecast">Directory Icecast</string>
     <string name="sources_icecast_detail">Aggiunge ai risultati di ricerca gli stream della directory Icecast. Il suo elenco, di circa 10MB, viene scaricato di tanto in tanto durante l\'uso dell\'app. Gli stream riprodotti o aggiunti ai preferiti vengono conservati su questo dispositivo.</string>
     <string name="sources_icecast_update">Aggiorna l\'elenco</string>

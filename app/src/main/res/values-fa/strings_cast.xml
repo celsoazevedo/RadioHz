@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">پخش محتوا</string>
     <string name="cast_button_on">در حال پخش محتوا به %1$s</string>
+    <string name="cast_button_on_through_phone">در حال پخش محتوا به %1$s از طریق این دستگاه</string>
     <string name="cast_title">پخش محتوا</string>
     <string name="cast_choose">پخش محتوا</string>
     <string name="cast_to">پخش محتوا به</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">ممکن است VPN شما مانع این کار شده باشد. در برنامه VPN، دسترسی به شبکه محلی را مجاز کنید یا این برنامه را مستثنا کنید.</string>
     <string name="cast_connection_lost">اتصال به دستگاه مقصد پخش محتوا قطع شد</string>
     <string name="cast_plays_here">دستگاه مقصد پخش محتوا نتوانست به این دستگاه دسترسی پیدا کند. به‌جای آن، همین‌جا در حال پخش است.</string>
+    <string name="cast_through_phone_now">در حال پخش از طریق این دستگاه</string>
+    <string name="cast_through_phone_now_metered">در حال پخش از طریق این دستگاه. این کار ممکن است داده تلفن همراه مصرف کند.</string>
     <string name="cast_not_available">برای Google Cast به خدمات Google Play نیاز است که این دستگاه ندارد.</string>
     <string name="cast_playing_on">در حال پخش روی %1$s</string>
 </resources>

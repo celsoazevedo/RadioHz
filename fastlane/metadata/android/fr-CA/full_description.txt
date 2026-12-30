@@ -12,6 +12,6 @@ RadioHz diffuse des stations de radio web de radio-browser.info, un répertoire 
 - Thèmes de couleur, clair et sombre.
 - Exporter et importer les données de l'application.
 
-L'historique et l'enregistrement peuvent être désactivés. Aucun compte requis.
+L'historique, l'enregistrement, les alarmes et la diffusion vers d'autres appareils peuvent être désactivés. Aucun compte requis.
 
 Android 10 ou plus récent. L'interface s'adapte aux téléphones, aux tablettes et aux appareils pliables. Logiciel libre sous licence MIT.

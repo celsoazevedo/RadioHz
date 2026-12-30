@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">Transmitir</string>
     <string name="cast_button_on">A transmitir para %1$s</string>
+    <string name="cast_button_on_through_phone">A transmitir para %1$s através deste dispositivo</string>
     <string name="cast_title">Transmitir</string>
     <string name="cast_choose">Transmitir</string>
     <string name="cast_to">Transmitir para</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">A sua VPN pode estar a bloquear isto. Na aplicação da VPN, permita o acesso à rede local ou exclua esta aplicação.</string>
     <string name="cast_connection_lost">A ligação ao dispositivo para onde transmite foi perdida</string>
     <string name="cast_plays_here">O dispositivo para onde transmite não conseguiu aceder a este dispositivo. A reproduzir aqui em alternativa.</string>
+    <string name="cast_through_phone_now">A reproduzir através deste dispositivo</string>
+    <string name="cast_through_phone_now_metered">A reproduzir através deste dispositivo. Isto pode usar dados móveis.</string>
     <string name="cast_not_available">O Google Cast precisa dos Serviços do Google Play, que este dispositivo não tem.</string>
     <string name="cast_playing_on">A reproduzir em %1$s</string>
 </resources>

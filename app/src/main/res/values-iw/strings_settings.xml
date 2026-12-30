@@ -236,6 +236,9 @@
 
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">הספרייה הראשית. תמיד בשימוש.</string>
+    <string name="sources_play_reports">שליחת דיווחי השמעה</string>
+    <!-- Impersonal 'were played' instead of 'you played', to stay formal and gender-neutral. -->
+    <string name="sources_play_reports_detail">מעדכן את Radio Browser אילו מהתחנות שלו הושמעו, כדי שייספרו ברשימות התחנות הפופולריות שלו. הנתונים נשלחים יחד פעם ביום לכל היותר, ללא זמני ההאזנה.</string>
     <string name="sources_icecast">ספריית Icecast</string>
     <string name="sources_icecast_detail">מוסיפה שידורים מספריית Icecast לתוצאות החיפוש. הרשימה שלה, כ-10MB, מורדת מדי פעם בזמן השימוש באפליקציה. שידורים שהפעלת או הוספת למועדפים נשמרים במכשיר הזה.</string>
     <string name="sources_icecast_update">עדכון הרשימה</string>

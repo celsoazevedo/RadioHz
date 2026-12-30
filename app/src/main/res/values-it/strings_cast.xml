@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">Trasmetti</string>
     <string name="cast_button_on">Trasmissione a %1$s</string>
+    <string name="cast_button_on_through_phone">Trasmissione a %1$s tramite questo dispositivo</string>
     <string name="cast_title">Trasmetti</string>
     <string name="cast_choose">Trasmetti</string>
     <string name="cast_to">Trasmetti a</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">La VPN potrebbe bloccare la connessione. Nell\'app VPN, consenta l\'accesso alla rete locale o escluda questa app.</string>
     <string name="cast_connection_lost">La connessione al dispositivo a cui trasmetteva è stata persa</string>
     <string name="cast_plays_here">Il dispositivo a cui trasmette non ha potuto raggiungere questo dispositivo. La riproduzione prosegue qui.</string>
+    <string name="cast_through_phone_now">Riproduzione tramite questo dispositivo</string>
+    <string name="cast_through_phone_now_metered">Riproduzione tramite questo dispositivo. Potrebbero essere usati dati mobili.</string>
     <string name="cast_not_available">Google Cast richiede Google Play Services, che questo dispositivo non ha.</string>
     <string name="cast_playing_on">In riproduzione su %1$s</string>
 </resources>

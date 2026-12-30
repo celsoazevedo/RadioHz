@@ -2,6 +2,7 @@
 <resources>
     <string name="cast_button">投放</string>
     <string name="cast_button_on">正在投放到 %1$s</string>
+    <string name="cast_button_on_through_phone">正在透過此裝置投放到 %1$s</string>
     <string name="cast_title">投放</string>
     <string name="cast_choose">投放</string>
     <string name="cast_to">投放到</string>
@@ -54,6 +55,8 @@
     <string name="cast_vpn">您的 VPN 可能封鎖了連線。請在 VPN 應用程式中允許存取區域網路，或將本應用程式排除在外。</string>
     <string name="cast_connection_lost">與投放目標裝置的連線已中斷</string>
     <string name="cast_plays_here">投放目標裝置無法連線至此裝置。已改在此播放。</string>
+    <string name="cast_through_phone_now">正在透過此裝置播放</string>
+    <string name="cast_through_phone_now_metered">正在透過此裝置播放。這可能會使用行動數據。</string>
     <string name="cast_not_available">Google Cast 需要 Google Play 服務，但此裝置沒有。</string>
     <string name="cast_playing_on">正在 %1$s 上播放</string>
 </resources>

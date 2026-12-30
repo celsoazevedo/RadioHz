@@ -233,6 +233,8 @@
 
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">Ana dizin. Her zaman kullanılır.</string>
+    <string name="sources_play_reports">Oynatma raporları gönder</string>
+    <string name="sources_play_reports_detail">Radio Browser\'a hangi istasyonlarını oynattığınızı bildirir; böylece bunlar popüler istasyon listelerinde hesaba katılır. Dinlediğiniz saatler belirtilmeden, günde en fazla bir kez toplu olarak gönderilir.</string>
     <string name="sources_icecast">Icecast dizini</string>
     <string name="sources_icecast_detail">Icecast dizinindeki yayınları arama sonuçlarınıza ekler. Yaklaşık 10MB olan listesi, uygulamayı kullandığınız sırada zaman zaman indirilir. Oynattığınız veya favorilerinize eklediğiniz yayınlar bu cihazda saklanır.</string>
     <string name="sources_icecast_update">Listeyi güncelle</string>

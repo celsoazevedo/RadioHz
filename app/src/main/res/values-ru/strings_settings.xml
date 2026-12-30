@@ -237,6 +237,8 @@
 
     <string name="sources_radio_browser">Radio Browser</string>
     <string name="sources_radio_browser_detail">Основной каталог. Используется всегда.</string>
+    <string name="sources_play_reports">Отправлять отчеты о прослушивании</string>
+    <string name="sources_play_reports_detail">Сообщает Radio Browser, какие из его станций вы слушали, чтобы они учитывались в его списках популярных станций. Отчеты отправляются вместе не чаще одного раза в день, без указания того, когда вы слушали.</string>
     <string name="sources_icecast">Каталог Icecast</string>
     <string name="sources_icecast_detail">Добавляет в результаты поиска потоки из каталога Icecast. Его список, около 10МБ, время от времени загружается, пока вы пользуетесь приложением. Потоки, которые вы воспроизводите или добавляете в избранное, сохраняются на этом устройстве.</string>
     <string name="sources_icecast_update">Обновлять список</string>
