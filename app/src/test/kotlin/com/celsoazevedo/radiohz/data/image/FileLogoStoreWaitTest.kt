@@ -62,6 +62,12 @@ class FileLogoStoreWaitTest {
 
     /** The virtual time each call started at, in milliseconds. */
     private val callTimes = CopyOnWriteArrayList<Long>()
+
+    /**
+     * The path each call asks for, in the order they start. The server may see two calls the other
+     * way round: the virtual time between them passes while the first is still on its way.
+     */
+    private val callPaths = CopyOnWriteArrayList<String>()
     private val scope = backgroundWorkScope()
     private lateinit var store: FileLogoStore
 
@@ -77,6 +83,7 @@ class FileLogoStoreWaitTest {
                         override fun callStart(call: Call) {
                             calls.incrementAndGet()
                             callTimes += dispatcher.scheduler.currentTime
+                            callPaths += call.request().url.encodedPath
                         }
                     },
                 )
@@ -169,10 +176,7 @@ class FileLogoStoreWaitTest {
             assertNotNull(new.await())
             assertNotNull(old.await())
 
-            assertEquals(
-                listOf("/1.jpg", "/3.jpg", "/2.jpg"),
-                List(3) { server.takeRequest().url.encodedPath },
-            )
+            assertEquals(listOf("/1.jpg", "/3.jpg", "/2.jpg"), callPaths)
             assertEquals(listOf(300L, 5500L, 10_500L), callTimes)
         }
 

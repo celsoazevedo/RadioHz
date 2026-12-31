@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.ui.theme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.celsoazevedo.radiohz.ui.alarms.ringingSnoozeColour
 import com.celsoazevedo.radiohz.ui.components.menuAccentColour
 import com.celsoazevedo.radiohz.ui.components.menuDangerColour
 import kotlin.math.max
@@ -111,6 +112,18 @@ internal val ColourPairings: List<ColourPairing> =
             TEXT_CONTRAST,
             { it.onPrimary },
             listOf { it.primary },
+        ),
+        ColourPairing(
+            "the ringing alarm's card over the app: its text, icon, Snooze and Keep listening",
+            TEXT_CONTRAST,
+            { it.onPrimary },
+            listOf({ it.primary }, ::ringingSnoozeColour),
+        ),
+        ColourPairing(
+            "Stop on the ringing alarm's card",
+            TEXT_CONTRAST,
+            { it.primary },
+            listOf { it.onPrimary },
         ),
         ColourPairing(
             "hearts, slider, playing line, Play or Pause on Recordings' player panel (shapes)",

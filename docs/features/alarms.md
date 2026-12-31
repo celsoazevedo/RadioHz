@@ -197,7 +197,7 @@ Leaving the page, by Back or Home, leaves the alarm ringing: only the three choi
 
 ### In the app
 
-While the device is in use Android shows the alarm's notification at the top of the screen instead of the page. In the app, a bar over the top of the window says "Alarm" and what plays, with Stop, Snooze and, once the station sounds, Keep listening, on every page and at every window size. It pushes the page down as it opens, and goes once nothing rings. Keep listening opens Now playing over the page shown, where Back returns; beside the pane, which shows it already, the page stays. The status bar over it keeps the page's colour, which its icons are chosen for.
+While the device is in use Android shows the alarm's notification at the top of the screen instead of the page. In the app, a card over the top of the window, in `primary`, says "Alarm" and what plays, on every page and at every window size. Under that are Snooze and Stop, side by side and as wide as each other, and, once the station sounds, Keep listening across the card: last, so that the other two stay in place when it comes. An alarm from Try it, which cannot be snoozed, has Stop across the card. From medium width everything is in one line, with Keep listening, Snooze and Stop at its end. The card pushes the page down as it opens, and goes once nothing rings. Keep listening opens Now playing over the page shown, where Back returns; beside the pane, which shows it already, the page stays. Behind the card and the status bar is the page's colour, for which the status bar's icons are chosen: over Now playing upright on a phone, `primaryContainer`, so that the player's colour starts at the top of the window.
 
 ## Window sizes
 
@@ -218,7 +218,7 @@ While the device is in use Android shows the alarm's notification at the top of 
 - The clock's numbers are read as hours and minutes ("7 hours", "45 minutes"). With 24-hour times Material puts its two rings of hours closer than 48 dp apart, and the minutes between two numbers need a drag: the time can be typed instead.
 - Lengths are read in full, in the rows and the tiles too: "10 minutes", not "10 mins".
 - The ringing page is named by its title as it opens. What plays, on the page and in the bar, is a polite live region, so that the station failing is said. The song is not: it would talk over the alarm.
-- Every other button and row is a target at least 48 dp tall, and the ringing page's two main ones 96 dp. Stop needs no dragging: a second tap stops too, and a screen reader or a switch stops with one press of a plain button "Stop". The time and all text keep their contrast on every sky. At 200% text a card's parts go to further lines, and no word is cut; the ringing page scrolls, and the bar's buttons go to another line.
+- Every other button and row is a target at least 48 dp tall, and the ringing page's two main ones 96 dp. Stop needs no dragging: a second tap stops too, and a screen reader or a switch stops with one press of a plain button "Stop". The time and all text keep their contrast on every sky. At 200% text a card's parts go to further lines, and no word is cut; the ringing page scrolls, and the card's buttons over the app go to further lines.
 - Right to left, the cards and the bar mirror. The hour stays on the left of the minute, as Material has it.
 
 ## Motion
@@ -233,7 +233,8 @@ While the device is in use Android shows the alarm's notification at the top of 
 | An alarm added or deleted, or taking another place with its time | The cards move apart or together (`Modifier.movesInTheList`); the open one is scrolled into view (`Motion.spatial`) |
 | Selecting starting and ending | The selection bar and the header replace each other in place, by fade-through; on each card the switch and the tick cross-fade in the same place, and the arrow fades out and in, its room kept (`OrSelectionBar`, `CrossfadeContent`). The highlight comes and goes at once |
 | A card about something in the way coming or going | As a card opening or closing alone: its room is there at once, and it fades in once the cards below have moved |
-| The bar coming and going | It opens and closes its room, the page moving with its edge (`Motion.expand`, `Motion.collapse`) |
+| The card over the app coming and going | It opens and closes its room, the page moving with its edge (`Motion.expand`, `Motion.collapse`), as Keep listening does in it, across where it is in the line (`Motion.expandAcross`, `Motion.collapseAcross`) |
+| Now playing opening or closing under that card | The colour behind it changes to the page's at the default effects spring |
 | A switch, a day, Vibrate, the windows, the snackbar | Material's own |
 | The sun and the moon of the ringing page | Evenly, over what is left of the time the volume takes to rise (`Motion.withTheVolume`) |
 | The arrows at both ends of Stop's track | They glide from the button towards the edges, 16 dp in 0.8 s, again and again, coming up beside the button and fading out before the edge (`Motion.arrows`); still with animations removed |

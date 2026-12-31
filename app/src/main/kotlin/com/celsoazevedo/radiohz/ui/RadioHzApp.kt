@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.ui
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,6 +54,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
@@ -506,7 +508,15 @@ private fun Frame(
         ProvideFavouriteActions(graph.favourites) {
             // A surface, so pages and their text get the theme's colours, in dark mode too.
             Surface(Modifier.fillMaxSize(), color = background) {
-                UnderRingingBar(graph.alarmControls, openPlayer) {
+                // Now playing's colour starts at the top of the window, behind the alarm too. Not
+                // beside a rail, which has the page's colour, and only the upright player has one.
+                val colourAtTop = playerOpen && !layout.rail && !layout.short && !layout.tabletop
+                UnderRingingBar(
+                    graph.alarmControls,
+                    openPlayer,
+                    behind =
+                        if (colourAtTop) MaterialTheme.colorScheme.primaryContainer else background,
+                ) {
                     Row(Modifier.fillMaxSize()) {
                         if (layout.rail && navigation) {
                             // After the page and the mini player for TalkBack, as in the bottom bar
@@ -671,18 +681,23 @@ private fun Frame(
 /**
  * [content] under the ringing alarm, while one rings ([RingingBar]). The bar keeps clear of the
  * status bar itself, so as much of it as the bar has reached is taken from the content's insets, as
- * the bar opens and closes.
+ * the bar opens and closes. [behind] is the colour the page has at its top, which goes on behind
+ * the bar and the status bar.
  */
 @Composable
 private fun UnderRingingBar(
     controls: AlarmControls,
     openPlayer: () -> Unit,
+    behind: Color,
     content: @Composable () -> Unit,
 ) {
     var height by remember { mutableIntStateOf(0) }
+    val colour by animateColorAsState(behind, Motion.effects())
     Column {
         // Laid out while nothing rings too, at no height, so that the height is 0 once it has gone.
-        Box(Modifier.onSizeChanged { height = it.height }) { RingingBar(controls, openPlayer) }
+        Box(Modifier.onSizeChanged { height = it.height }.drawBehind { drawRect(colour) }) {
+            RingingBar(controls, openPlayer)
+        }
         val reached = with(LocalDensity.current) { height.toDp() }
         Box(Modifier.weight(1f).consumeWindowInsets(PaddingValues(top = reached))) { content() }
     }

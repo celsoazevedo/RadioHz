@@ -6,8 +6,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.Mode
 import com.celsoazevedo.radiohz.data.model.Settings
+import com.celsoazevedo.radiohz.playback.RingingAlarm
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -85,6 +87,47 @@ class RadioHzAppScreenshotTest {
     @Test
     @Config(qualifiers = "+ldrtl")
     fun compactPlayingRightToLeft() = capture("compact_playing_rtl")
+
+    /** An alarm ringing over the page, and over Now playing, whose colour goes on behind it. */
+    @Test fun compactRinging() = ringing("compact_ringing")
+
+    @Test
+    fun compactRingingDark() {
+        graph.settings.settings.value = Settings(mode = Mode.Dark)
+        ringing("compact_ringing_dark")
+    }
+
+    @Test fun compactRingingPlayer() = ringing("compact_ringing_player", openPlayer = true)
+
+    @Test
+    fun compactRingingPlayerDark() {
+        graph.settings.settings.value = Settings(mode = Mode.Dark)
+        ringing("compact_ringing_player_dark", openPlayer = true)
+    }
+
+    /** One from Try it, which cannot be snoozed. */
+    @Test
+    fun compactRingingTrial() = ringing("compact_ringing_trial", openPlayer = true, trial = true)
+
+    @Test @Config(fontScale = 2f) fun compactRingingLargeText() = ringing("compact_ringing_200")
+
+    @Test
+    @Config(qualifiers = "+ldrtl")
+    fun compactRingingRightToLeft() = ringing("compact_ringing_rtl")
+
+    @Test @Config(qualifiers = "en-rGB-w891dp-h411dp") fun shortRinging() = ringing("short_ringing")
+
+    @Test
+    @Config(qualifiers = "en-rGB-w700dp-h1000dp")
+    fun mediumRingingPlayer() = ringing("medium_ringing_player", openPlayer = true)
+
+    private fun ringing(name: String, openPlayer: Boolean = false, trial: Boolean = false) {
+        val station = SampleData.harbourJazz
+        val alarm = Alarm(stationId = station.id, hour = 7, minute = 0)
+        graph.alarmControls.ringing.value =
+            RingingAlarm(alarm, station, phoneSound = false, trial = trial)
+        capture(name, openPlayer = openPlayer)
+    }
 
     @Test
     @Config(qualifiers = "en-rGB-w700dp-h1000dp")
