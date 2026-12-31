@@ -44,8 +44,11 @@ private fun withoutAddresses(line: String): String =
 
 private val IPV4 = Regex("""(?<![\w:])\d{1,3}(?:\.\d{1,3}){3}(?!\d)""")
 
+/**
+ * With its interface, whose name has at most 15 characters, after "%", or "%25" in a web address.
+ */
 private val IPV6 =
     Regex(
         """(?<![\w:])(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|""" +
-            """[0-9A-Fa-f:]*::[0-9A-Fa-f:.]*)(?:%\w+)?""",
+            """[0-9A-Fa-f:]*::[0-9A-Fa-f:.]*)(?:%\w{1,17})?""",
     )

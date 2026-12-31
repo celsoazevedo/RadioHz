@@ -74,25 +74,17 @@ object DebugLog {
 
     /**
      * Writes the report the user saves to [out]: [header], the lines kept, then the app's own lines
-     * of Android's log, under a heading line. Blocks until it is written, so it runs off the main
-     * thread; throws when [out] cannot be written.
+     * of Android's log, under a heading line, all without the device's own address
+     * ([withoutOwnAddress]). Blocks until it is written, so it runs off the main thread; throws
+     * when [out] cannot be written.
      */
     fun writeReport(out: OutputStream, header: String) {
-        val writer = out.bufferedWriter()
-        writer.write(header)
-        writer.write("\n")
-        writer.flush()
         // On the log's thread, after every line added before, and before any added after.
-        disk
-            .submit(
-                Callable {
-                    file.value?.takeIf { it.exists() }?.inputStream()?.use { it.copyTo(out) }
-                },
-            )
-            .get()
-        writer.write("\n$ANDROID_LOG_HEADING\n")
-        writer.write(androidLog())
-        writer.flush()
+        val kept =
+            disk.submit(Callable { file.value?.takeIf { it.exists() }?.readText().orEmpty() }).get()
+        val report = "$header\n$kept\n$ANDROID_LOG_HEADING\n${androidLog()}"
+        out.write(withoutOwnAddress(report).toByteArray())
+        out.flush()
     }
 
     private fun append(to: File, line: String) {
@@ -150,6 +142,20 @@ object DebugLog {
     private const val ANDROID_LOG_HEADING = "--- Android's log of the app, its last 2,000 lines ---"
     private const val LOGCAT = "/system/bin/logcat"
 }
+
+/**
+ * [report] without the device's own address, which can identify the user's connection: the user may
+ * attach the report to a public issue. When a connection fails, Android's message gives both ends,
+ * "failed to connect to host/203.0.113.5 (port 80) from /192.168.1.20 (port 41234)", and the
+ * server's stays, to find the fault by. Taken from the whole report as it is saved, so that it is
+ * in no line, whoever wrote it: the app, an older version of it, or Android. By the look of the
+ * text alone, never by a look-up.
+ */
+private fun withoutOwnAddress(report: String): String =
+    report.replace(OWN_ADDRESS, " from /(this device's address)")
+
+/** Any numeric address after "from /": IPv4, or IPv6 with its interface; but not a file's path. */
+private val OWN_ADDRESS = Regex(""" from /(?:\d|[0-9A-Fa-f]{0,4}:)\S*""")
 
 /** How the debug log writes a time: "2026-12-27 18:32:05.120", in the device's time zone. */
 internal val DEBUG_LOG_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")

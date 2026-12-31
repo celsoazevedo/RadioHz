@@ -174,7 +174,85 @@ class DebugLogTest {
         assertTrue(report[5], report[5].startsWith("Android's log could not be read: "))
     }
 
+    /**
+     * The user may attach the report to a public issue. When a connection fails, Android's message
+     * gives the device's own address after the server's (libcore,
+     * `IoBridge.createMessageForException`): it is not in the report, in any area's line, while the
+     * server's is. A line kept before the app took it out, as by an older version, is written
+     * without it too.
+     */
+    @Test
+    fun theReportNeverHasTheDevicesOwnAddress() {
+        val own =
+            listOf(
+                "192.168.1.20",
+                "2001:db8:1:2:3:4:5:6",
+                "2001:db8::20",
+                "fd00::20",
+                "fe80::1a2b:3c4d%wlan0",
+                "fe80::1a2b:3c4d%v4-rmnet_data0",
+                "::ffff:192.168.1.20",
+                "::",
+            )
+        val failure = { address: String ->
+            "player: connection failed: ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT, " +
+                "androidx.media3.datasource.HttpDataSource\$HttpDataSourceException: " +
+                "java.net.SocketTimeoutException: failed to connect to " +
+                "radio.example/203.0.113.5 (port 80) from /$address (port 41234) after 10000ms: " +
+                "isConnected failed: ETIMEDOUT (Connection timed out)"
+        }
+        file.writeText("2026-12-27 10:00:00.000 ${failure(own.first())}\n")
+
+        DebugLog.keep(true, file)
+        own.forEach { DebugLog.add(failure(it)) }
+        val toIpv6 = "recording: failed to connect to /2001:db8::5 (port 80) from /"
+        DebugLog.add("${toIpv6}fe80::1%wlan0")
+
+        val lines = kept().dropLast(1).filterNot { " debug log: on" in it }
+        val without = failure("(this device's address)")
+        assertEquals(
+            List(own.size + 1) { without } + "$toIpv6(this device's address)",
+            lines.map { it.substringAfter(' ').substringAfter(' ') },
+        )
+    }
+
+    /** A path after "from", casting's words in place of an address and a server's address stay. */
+    @Test
+    fun theReportKeepsWhatIsNoAddress() {
+        val lines =
+            listOf(
+                "relay: failed to connect to /(IPv4 address) (port 80) from /(IPv4 address) (port 9)",
+                "player: loaded from /data/app/base.apk",
+                "player: no stream found at http://203.0.113.5:8000/live: java.io.IOException: " +
+                    "HTTP 404",
+            )
+        DebugLog.keep(true, file)
+        lines.forEach(DebugLog::add)
+
+        assertEquals(
+            lines,
+            kept().drop(1).dropLast(1).map { it.substringAfter(' ').substringAfter(' ') },
+        )
+    }
+
+    /**
+     * A line can hold any text a server sent, of any length: each character is read a few times.
+     */
+    @Test
+    fun aHugeHostileLineIsWrittenInLinearTime() {
+        val hostile =
+            listOf(" from /1", " from /", " from /::", "1:", "f", "from ", " from /a").map {
+                it.repeat(HUGE / it.length)
+            }
+        file.writeText(hostile.joinToString("\n") + "\n" + " from /1" + "1".repeat(HUGE))
+        DebugLog.keep(true, file)
+        kept()
+        withinProcessorTime(HUGE_SECONDS) { kept() }
+    }
+
     private companion object {
+        const val HUGE = 100_000
+        const val HUGE_SECONDS = 5.0
         const val TIME = """\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}"""
     }
 }

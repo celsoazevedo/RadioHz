@@ -77,6 +77,8 @@ class CastLogTest {
                 "found //12345::1 (Chromecast)" to "found //(IPv6 address) (Chromecast)",
                 "found //::1.abc.de (Chromecast)" to "found //(IPv6 address) (Chromecast)",
                 "load http://[fe80::1%25wlan0]:8009/x" to "load http://[(IPv6 address)]:8009/x",
+                // No interface has a name this long: what follows is other text.
+                "found //::1%${"a".repeat(30)}" to "found //(IPv6 address)${"a".repeat(13)}",
                 "load https://radio.example/1.2.3/12:48:10" to
                     "load https://radio.example/1.2.3/12:48:10",
             )
