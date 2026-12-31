@@ -259,29 +259,41 @@ class ConversionDeviceTest {
         // The encoder's own delay and its last frame, padded, are in the file: AAC's 2,048
         // samples of delay or so are not marked in ADTS; Opus's pre-skip is taken off.
         val storedUs = recording.duration.inWholeMicroseconds
-        val slackUs = SLACK_FRAMES * frameUs(target, rate)
+        val frameUs = frameUs(target, rate)
+        val lengthsUs = storedUs - frameUs..storedUs + SLACK_FRAMES * frameUs
         assertTrue(
             "Decoded ${decoded.durationUs} us, stored $storedUs us",
-            decoded.durationUs in storedUs - frameUs(target, rate)..storedUs + slackUs,
+            decoded.durationUs in lengthsUs,
         )
         assertTrue("Over a second: $storedUs us", storedUs > 1_000_000)
 
-        assertRecoveryFindsItsWholeFrames(bytes, format, storedUs)
+        val whole = wholeFrames(bytes.inputStream(), format)
+        assertEquals(bytes.size.toLong(), whole.bytes)
+        assertTrue("Frames: ${whole.durationUs} us of $storedUs", whole.durationUs in lengthsUs)
+        assertRecoveryFindsItsWholeFrames(bytes, format, whole.durationUs, frameUs)
         assertPlaysAndSeeks(recording)
     }
 
-    /** A file cut part-way through a frame keeps its whole frames, and their duration. */
+    /**
+     * A file cut part-way through its last frame, or Ogg page, loses that one alone, and its
+     * duration. The cut is made there because a page can be most of the file: the writer puts what
+     * has waited in as few as it can. It takes the last byte that is not 0, and any after it: a
+     * FLAC frame ends where its CRC-16 checks, and one that ends in 0 checks without that byte too.
+     */
     private fun assertRecoveryFindsItsWholeFrames(
         bytes: ByteArray,
         format: RecordingFormat,
-        storedUs: Long,
+        wholeUs: Long,
+        frameUs: Long,
     ) {
-        val cut = bytes.copyOf(bytes.size * 3 / 4 + 1)
+        val cut = bytes.copyOf(bytes.indexOfLast { it != 0.toByte() })
         val whole = wholeFrames(cut.inputStream(), format)
         assertTrue("Whole frames: ${whole.bytes} of ${cut.size}", whole.bytes in 1 until cut.size)
+        val most = if (format == RecordingFormat.Opus) PAGE_PACKETS else 1
+        // Each duration is rounded down to a microsecond.
         assertTrue(
-            "Duration: ${whole.durationUs} of $storedUs",
-            whole.durationUs in 1 until storedUs,
+            "Duration: ${whole.durationUs} of $wholeUs",
+            whole.durationUs > 0 && wholeUs - whole.durationUs in 1..most * frameUs + 1,
         )
     }
 
@@ -359,6 +371,9 @@ private const val PCM_24_BIT = "pcm-24.wav"
 
 /** Frames of the encoder's delay and padding a decoder may play beyond the stored duration. */
 private const val SLACK_FRAMES = 4
+
+/** The most packets an Ogg page of audio holds: it has 255 lacing values, and each takes one. */
+private const val PAGE_PACKETS = 255
 
 private const val FLAC_24_BIT = "/flac-big.oga"
 

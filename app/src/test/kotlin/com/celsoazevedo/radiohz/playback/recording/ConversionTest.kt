@@ -19,7 +19,9 @@ import com.celsoazevedo.radiohz.playback.fixture
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.transform
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -53,6 +55,11 @@ class ConversionTest {
     private val phone = Codecs(setOf(MimeTypes.AUDIO_MPEG, MimeTypes.AUDIO_MPEG_L2), all)
 
     private val settings = MutableStateFlow(Settings())
+
+    /**
+     * How many times a reader of [settings] in the recorder, on a thread of its own, took a change.
+     */
+    private val changesTaken = AtomicInteger()
     private var real: RealRecorder? = null
     private var rig: PlayerRig<MediaStoreRecorder>? = null
 
@@ -218,7 +225,7 @@ class ConversionTest {
         val first = rig.startRecording()
 
         settings.value = Settings(recordingConversion = RecordingConversion.AlwaysConvert)
-        rig.runUntil { true }
+        rig.runUntil { changesTaken.get() >= settings.subscriptionCount.value }
 
         assertEquals(RecordingFormat.Mp3, first.format)
         assertNull(first.convertedFrom)
@@ -324,7 +331,11 @@ class ConversionTest {
     }
 
     private fun rig(codecs: Codecs): PlayerRig<MediaStoreRecorder> {
-        val recorder = RealRecorder(settings = settings, codecs = codecs).also { real = it }
+        val followed = settings.transform {
+            emit(it)
+            if (it != Settings()) changesTaken.incrementAndGet()
+        }
+        val recorder = RealRecorder(settings = followed, codecs = codecs).also { real = it }
         return PlayerRig(recorder::make).also { rig = it }
     }
 
