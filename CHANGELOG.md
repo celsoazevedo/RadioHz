@@ -2,6 +2,23 @@
 
 The changes in each version of RadioHz, newest first. Each version has a heading with its version name, its version code and its release date, which reads "Unreleased" until the version is published. Under it, the changes are grouped as Added, Changed, Fixed and Removed, leaving out a group with nothing in it.
 
+## 0.8.0 (version code 10) - 2026-12-31
+
+### Added
+
+- Serbian in Latin letters.
+- The app in Filipino shows stations popular in Tagalog.
+
+### Changed
+
+- An alarm that rings while the app is open shows as a card that stands out on every page, "Now playing" too, with larger buttons.
+
+### Fixed
+
+- In right-to-left languages, long station names line up with the rest of the list.
+- The help on alarms calls the settings of Samsung, Xiaomi and Huawei phones by their current names, in most languages.
+- A saved debug log no longer has the device's own network address in the messages of failed connections.
+
 ## 0.7.0 (version code 9) - 2026-12-30
 
 ### Added

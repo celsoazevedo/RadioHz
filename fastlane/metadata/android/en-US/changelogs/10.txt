@@ -1,0 +1,5 @@
+- An alarm that rings while the app is open shows as a card that stands out on every page, with larger buttons.
+- Serbian in Latin letters.
+- The app in Filipino shows stations popular in Tagalog.
+- In right-to-left languages, long station names line up with the rest of the list.
+- The help on alarms calls the settings of Samsung, Xiaomi and Huawei phones by their current names.
