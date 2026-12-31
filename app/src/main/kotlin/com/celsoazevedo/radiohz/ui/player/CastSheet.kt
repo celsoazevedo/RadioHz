@@ -97,6 +97,7 @@ import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
 import com.celsoazevedo.radiohz.ui.theme.Motion
 import com.celsoazevedo.radiohz.ui.theme.focusFromKeyboard
 import com.celsoazevedo.radiohz.ui.theme.rememberLastNonNull
+import com.celsoazevedo.radiohz.ui.theme.startEdge
 import java.text.Collator
 import java.util.Locale
 
@@ -328,6 +329,7 @@ private fun StationCard(
                         Text(
                             it.name,
                             style = MaterialTheme.typography.titleMedium,
+                            textAlign = startEdge,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.semantics { heading() },

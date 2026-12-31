@@ -118,12 +118,19 @@ internal fun countryRow(
  * The language of [languages], radio-browser's, that is the language of [locale], the app's: the
  * one with the same ISO 639 code, or null when radio-browser has none with stations in it. Each
  * code is read as the phone reads a language tag, so that Hebrew's "he" and Indonesian's "id" match
- * a locale that gives them by their old codes, "iw" and "in", as Android's does. Norwegian is the
- * one exception: a device gives it as Bokmål ("nb") or Nynorsk ("nn"), while radio-browser has only
- * Norwegian as a whole ("no"), so both are read as "no".
+ * a locale that gives them by their old codes, "iw" and "in", as Android's does. Two languages are
+ * exceptions. A device gives Norwegian as Bokmål ("nb") or Nynorsk ("nn"), while radio-browser has
+ * only Norwegian as a whole ("no"), so both are read as "no"; and it gives Filipino as "fil", while
+ * radio-browser has it as Tagalog ("tl").
  */
 internal fun languageOf(locale: Locale, languages: List<Language>): Language? {
-    val wanted = if (locale.language == "nb" || locale.language == "nn") "no" else locale.language
+    val wanted =
+        when (locale.language) {
+            "nb",
+            "nn" -> "no"
+            "fil" -> "tl"
+            else -> locale.language
+        }
     return languages.firstOrNull { Locale.forLanguageTag(it.code).language == wanted }
 }
 

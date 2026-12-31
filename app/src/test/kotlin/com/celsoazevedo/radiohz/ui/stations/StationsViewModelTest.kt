@@ -54,6 +54,7 @@ class StationsViewModelTest {
             Language("he", "hebrew"),
             Language("id", "indonesian"),
             Language("no", "norwegian"),
+            Language("tl", "tagalog"),
             Language("yue", "cantonese"),
         )
 
@@ -177,6 +178,9 @@ class StationsViewModelTest {
         assertEquals(Language("no", "norwegian"), of("nb-NO"))
         assertEquals(Language("no", "norwegian"), of("nn-NO"))
         assertEquals(Language("no", "norwegian"), of("no-NO"))
+        // Filipino is radio-browser's Tagalog.
+        assertEquals(Language("tl", "tagalog"), of("fil-PH"))
+        assertEquals(Language("tl", "tagalog"), of("tl-PH"))
         // A three-letter code is matched whole, and never by a two-letter one.
         assertEquals(Language("yue", "cantonese"), of("yue-HK"))
         assertNull(of("zh-HK"))

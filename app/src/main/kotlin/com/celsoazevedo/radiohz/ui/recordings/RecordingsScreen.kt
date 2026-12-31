@@ -107,6 +107,7 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
 import com.celsoazevedo.radiohz.ui.theme.Motion
 import com.celsoazevedo.radiohz.ui.theme.movesInTheList
+import com.celsoazevedo.radiohz.ui.theme.startEdge
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -451,6 +452,7 @@ private fun InProgress(
                     Text(
                         text = recording.station.name,
                         style = MaterialTheme.typography.titleSmall,
+                        textAlign = startEdge,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )

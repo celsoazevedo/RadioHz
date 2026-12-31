@@ -41,6 +41,7 @@ import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.navigation.editStationPage
 import com.celsoazevedo.radiohz.ui.settings.radioBrowserStationAddress
+import com.celsoazevedo.radiohz.ui.theme.startEdge
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -255,6 +256,7 @@ private fun FieldRow(
                         it,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = startEdge,
                     )
                 }
             },

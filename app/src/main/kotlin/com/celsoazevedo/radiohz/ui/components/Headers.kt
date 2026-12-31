@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
@@ -63,6 +62,7 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
 import com.celsoazevedo.radiohz.ui.theme.RingShape
 import com.celsoazevedo.radiohz.ui.theme.rememberLastNonNull
+import com.celsoazevedo.radiohz.ui.theme.startEdge
 
 /** The top inset and the side insets, which a page's header keeps clear of, as a top bar does. */
 private val HeaderInsets: WindowInsets
@@ -292,10 +292,8 @@ private fun BackRow(title: String, onBack: () -> Unit, actions: (@Composable () 
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            // A text aligns to its own start, so one that filled the rest of the row would sit
-            // away from the back button when its direction is not the page's.
-            modifier =
-                Modifier.weight(1f).wrapContentWidth(Alignment.Start).semantics { heading() },
+            textAlign = startEdge,
+            modifier = Modifier.weight(1f).semantics { heading() },
         )
         actions?.invoke()
     }
@@ -437,6 +435,7 @@ fun GroupHeader(text: String, modifier: Modifier = Modifier, overGroup: Boolean 
         text = text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
+        textAlign = startEdge,
         modifier =
             modifier
                 .fillMaxWidth()

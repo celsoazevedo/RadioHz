@@ -72,6 +72,7 @@ import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
 import com.celsoazevedo.radiohz.ui.format.songLine
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.Motion
+import com.celsoazevedo.radiohz.ui.theme.startEdge
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -289,8 +290,15 @@ private fun StationCard(
                     },
                 ) {
                     lines.forEachIndexed { index, line ->
-                        if (index == 0) Text(line, style = MaterialTheme.typography.titleLarge)
-                        else Detail(line, sky)
+                        if (index == 0) {
+                            Text(
+                                line,
+                                style = MaterialTheme.typography.titleLarge,
+                                textAlign = startEdge,
+                            )
+                        } else {
+                            Detail(line, sky)
+                        }
                     }
                 }
                 if (song != null && ringing.phoneSound != true) {
@@ -324,6 +332,7 @@ private fun Detail(text: String, sky: Sky) {
         text,
         style = MaterialTheme.typography.bodyLarge,
         color = sky.soft,
+        textAlign = startEdge,
         modifier = Modifier.padding(top = 2.dp),
     )
 }

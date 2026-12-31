@@ -1,11 +1,16 @@
 package com.celsoazevedo.radiohz.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -22,6 +27,18 @@ import androidx.compose.ui.unit.sp
  */
 
 private val Default = Typography()
+
+/**
+ * How a name, a song or other text from outside the app aligns where it shows at the page's start:
+ * at the page's own start edge, on every line. By default a text aligns to the start of its own
+ * direction ([TextDirection.Content]), as [TextAlign.Start] does too, so a Latin name that wraps,
+ * or fills its row, would stand at the left of a right-to-left page.
+ */
+internal val startEdge: TextAlign
+    @Composable
+    @ReadOnlyComposable
+    get() =
+        if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left
 
 private fun style(
     base: TextStyle,

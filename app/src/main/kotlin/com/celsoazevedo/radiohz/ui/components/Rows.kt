@@ -70,6 +70,7 @@ import com.celsoazevedo.radiohz.ui.theme.Motion
 import com.celsoazevedo.radiohz.ui.theme.RingShape
 import com.celsoazevedo.radiohz.ui.theme.rememberLastNonNull
 import com.celsoazevedo.radiohz.ui.theme.rememberRingShape
+import com.celsoazevedo.radiohz.ui.theme.startEdge
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -182,8 +183,8 @@ fun ListRow(
             ) {
                 // As wide as the lines, so that only its height follows a new value: a width
                 // that followed would cut the value from its end as it fades. The text keeps its
-                // own width at the lines' start, where a text as wide as the lines would be drawn
-                // at the start of its own words' direction.
+                // own width in it: one as wide as the lines loses a pixel at their edge while a
+                // page grows as it comes.
                 FadeThroughContent(
                     line ?: SupportingLine("", null, null),
                     Modifier.fillMaxWidth(),
@@ -445,9 +446,8 @@ fun StationRow(
             Column {
                 Headline(station.name, colour = textColour)
                 // As wide as the lines, so that only its height follows: a width that followed
-                // would cut the line from its end as it fades. The line keeps its own width at
-                // the lines' start, where a text as wide as the lines would be drawn at the start
-                // of its own words' direction.
+                // would cut the line from its end as it fades. The line keeps its own width in it,
+                // as in [ListRow].
                 // In the tallest room, and beside another row, whose room is of this row's place
                 // and tags, the line keeps the room of both, so that the lines, centred in it, do
                 // not move as the station starts or stops playing.
@@ -806,6 +806,7 @@ internal fun Headline(
         modifier = modifier,
         style = MaterialTheme.typography.titleSmall,
         color = colour.takeOrElse { MaterialTheme.colorScheme.onSurface },
+        textAlign = startEdge,
         maxLines = maxLines,
         minLines = minLines,
         overflow = TextOverflow.Ellipsis,
@@ -837,6 +838,7 @@ private fun Supporting(
                 if (accent) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant
             },
+        textAlign = startEdge,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
     )

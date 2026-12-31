@@ -49,6 +49,7 @@ import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.Motion
 import com.celsoazevedo.radiohz.ui.theme.rememberLastNonNull
+import com.celsoazevedo.radiohz.ui.theme.startEdge
 
 /**
  * The ringing alarm over the top of the app, on every page (docs/features/alarms.md): a card that
@@ -168,7 +169,7 @@ private fun WhatRings(ringing: RingingAlarm, modifier: Modifier = Modifier) {
                 modifier = Modifier.semantics { heading() },
             )
             whatPlays(ringing).forEach {
-                Text(it, style = MaterialTheme.typography.bodyMedium)
+                Text(it, style = MaterialTheme.typography.bodyMedium, textAlign = startEdge)
             }
         }
     }

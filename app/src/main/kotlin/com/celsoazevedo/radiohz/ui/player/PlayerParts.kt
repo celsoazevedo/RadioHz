@@ -110,6 +110,7 @@ import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
 import com.celsoazevedo.radiohz.ui.theme.Motion
 import com.celsoazevedo.radiohz.ui.theme.RingShape
+import com.celsoazevedo.radiohz.ui.theme.startEdge
 import kotlin.time.Duration
 import kotlinx.coroutines.flow.Flow
 
@@ -386,6 +387,7 @@ private fun StationLine(parts: PlayerParts) {
             Text(
                 text = station.name,
                 style = MaterialTheme.typography.headlineSmall,
+                textAlign = startEdge,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 // What the chip on the artwork says, read after the name, so that it is read in
@@ -490,6 +492,7 @@ private fun Song(song: SongState, stationName: String, onOpenTracks: (() -> Unit
                     Text(
                         text = songTitle(song.song),
                         style = MaterialTheme.typography.titleMedium,
+                        textAlign = startEdge,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -498,6 +501,7 @@ private fun Song(song: SongState, stationName: String, onOpenTracks: (() -> Unit
                             text = artist,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = startEdge,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                         )

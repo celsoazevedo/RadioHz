@@ -53,6 +53,7 @@ import com.celsoazevedo.radiohz.ui.components.TonalIcon
 import com.celsoazevedo.radiohz.ui.components.scrollingPage
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.theme.Dimens
+import com.celsoazevedo.radiohz.ui.theme.startEdge
 
 /*
  * The parts that a station's form and the Edit station page share
@@ -189,7 +190,7 @@ internal fun FormTextField(
         leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
         trailingIcon = trailing,
         isError = error != null,
-        supportingText = (error ?: supporting)?.let { { Text(it) } },
+        supportingText = (error ?: supporting)?.let { { Text(it, textAlign = startEdge) } },
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = keyboard,
         // The item gives the shape and the colour.
@@ -309,6 +310,7 @@ private fun LogoCard(
                 color =
                     if (lineAccent) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = startEdge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

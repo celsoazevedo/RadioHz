@@ -54,6 +54,7 @@ import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
+import com.celsoazevedo.radiohz.ui.theme.startEdge
 
 /**
  * A listening session's songs on their own page (compact and medium windows), under a header titled
@@ -139,6 +140,7 @@ private fun SessionHeader(session: Session, top: Dp) {
                 Text(
                     text = session.station.name,
                     style = MaterialTheme.typography.titleMedium,
+                    textAlign = startEdge,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

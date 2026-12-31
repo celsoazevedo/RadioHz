@@ -53,6 +53,7 @@ import com.celsoazevedo.radiohz.ui.format.formatSize
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.RingShape
+import com.celsoazevedo.radiohz.ui.theme.startEdge
 import kotlin.time.Duration
 
 /**
@@ -288,6 +289,7 @@ private fun FolderCard(
                 Text(
                     text = folder,
                     style = MaterialTheme.typography.titleSmall,
+                    textAlign = startEdge,
                     modifier = WholeBeside,
                 )
             }

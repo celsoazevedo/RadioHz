@@ -100,6 +100,7 @@ import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.Motion
 import com.celsoazevedo.radiohz.ui.theme.RingShape
 import com.celsoazevedo.radiohz.ui.theme.WithFocusRing
+import com.celsoazevedo.radiohz.ui.theme.startEdge
 import java.time.DayOfWeek
 import java.time.ZonedDateTime
 import java.time.format.TextStyle
@@ -430,6 +431,7 @@ private fun CardTop(
                         alarm.station.name,
                         style = MaterialTheme.typography.bodyMedium,
                         color = text,
+                        textAlign = startEdge,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
