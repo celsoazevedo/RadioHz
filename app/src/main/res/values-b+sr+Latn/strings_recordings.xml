@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="recordings_open_files_app">Otvorite aplikaciju Fajlovi i idite na %1$s</string>
+    <string name="recordings_empty">Još nema snimaka</string>
+    <string name="recordings_empty_detail">Da biste snimili stanicu, pustite je i pritisnite dugme za snimanje u plejeru.</string>
+    <string name="recordings_error">Nije moguće pročitati snimke</string>
+
+    <string name="recordings_saved">Sačuvano</string>
+    <string name="recordings_when_length">%1$s · %2$s</string>
+    <string name="recordings_when_length_size">%1$s · %2$s · %3$s</string>
+    <string name="recordings_sd_card_not_available">SD kartica nije dostupna</string>
+    <string name="recordings_usb_drive_not_available">USB disk nije dostupan</string>
+    <string name="recordings_storage_not_available">Memorija nije dostupna</string>
+    <string name="recordings_insert_sd_card">Ubacite SD karticu da biste pustili ovaj snimak.</string>
+    <string name="recordings_connect_usb_drive">Povežite USB disk da biste pustili ovaj snimak.</string>
+    <string name="recordings_connect_storage">Povežite memoriju na kojoj je ovaj snimak da biste ga pustili.</string>
+    <string name="recordings_place_folder">%1$s · %2$s</string>
+
+    <string name="recordings_open_player">Otvori plejer</string>
+    <string name="recordings_close_player">Zatvori plejer</string>
+    <string name="recordings_more_options">Još opcija za snimak stanice %1$s od %2$s</string>
+    <string name="recordings_menu_share">Deli</string>
+    <string name="recordings_open_with">Otvori drugom aplikacijom</string>
+    <string name="recordings_details">Detalji</string>
+    <string name="recordings_delete">Izbriši</string>
+    <string name="recordings_delete_title">Izbrisati ovaj snimak?</string>
+    <string name="recordings_delete_text">Snimak stanice %1$s od %2$s biće izbrisan sa ovog uređaja. Ovo ne može da se opozove.</string>
+    <plurals name="recordings_delete_selected_title">
+        <item quantity="one">Izbrisati %1$s snimak?</item>
+        <item quantity="few">Izbrisati %1$s snimka?</item>
+        <item quantity="other">Izbrisati %1$s snimaka?</item>
+    </plurals>
+    <!-- "one" also counts 21, 31 and so on, so it names what is selected, not one thing. -->
+    <plurals name="recordings_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Izabrano će biti izbrisano sa ovog uređaja. Ovo ne može da se opozove.</item>
+        <item quantity="few">Biće izbrisani sa ovog uređaja. Ovo ne može da se opozove.</item>
+        <item quantity="other">Biće izbrisani sa ovog uređaja. Ovo ne može da se opozove.</item>
+    </plurals>
+    <string name="recordings_delete_message">Snimak je izbrisan</string>
+    <plurals name="recordings_delete_selected_message">
+        <item quantity="one">%1$s snimak je izbrisan</item>
+        <item quantity="few">%1$s snimka su izbrisana</item>
+        <item quantity="other">%1$s snimaka je izbrisano</item>
+    </plurals>
+
+    <string name="recording_details_title">Detalji o snimku</string>
+    <string name="recording_details_station">Stanica</string>
+    <string name="recording_details_recorded">Snimljeno</string>
+    <string name="recording_details_length">Trajanje</string>
+    <string name="recording_details_size">Veličina</string>
+    <string name="recording_details_status">Status</string>
+    <string name="recording_details_finished">Završeno</string>
+    <string name="recording_details_in_progress">U toku</string>
+    <string name="recording_details_audio">Zvuk</string>
+    <string name="recording_details_format">Format</string>
+    <string name="recording_details_converted_from">Konvertovano iz formata %1$s</string>
+    <string name="recording_details_converted_from_other">Konvertovano iz drugog formata</string>
+    <string name="recording_details_bitrate">Prosečna brzina protoka</string>
+    <string name="recording_details_sample_rate">Frekvencija uzorkovanja</string>
+    <string name="recording_details_kilohertz">%1$s kHz</string>
+    <string name="recording_details_channels">Kanali</string>
+    <string name="recording_details_mono">Mono</string>
+    <string name="recording_details_stereo">Stereo</string>
+    <plurals name="recording_details_channel_count">
+        <item quantity="one">%1$s kanal</item>
+        <item quantity="few">%1$s kanala</item>
+        <item quantity="other">%1$s kanala</item>
+    </plurals>
+    <string name="recording_details_file">Fajl</string>
+    <string name="recording_details_file_name">Naziv fajla</string>
+    <string name="recording_details_place">Sačuvano u</string>
+    <string name="recording_details_chosen_folder">Folder koji ste izabrali</string>
+</resources>

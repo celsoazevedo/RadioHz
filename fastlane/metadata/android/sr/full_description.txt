@@ -1,17 +1,17 @@
-RadioHz пушта интернет радио станице са radio-browser.info, бесплатног директоријума станица из целог света.
+RadioHz pušta internet radio stanice sa radio-browser.info, besplatnog direktorijuma stanica iz celog sveta.
 
-- Популарне станице у Вашој земљи и у свету, жанрови и претрага.
-- Омиљене као листа или мрежа логотипа.
-- Историја онога што сте слушали и песама које сте чули.
-- Снимање у изворном формату станице или уз конверзију у други формат.
-- Тајмер.
-- Аларми који Вас буде уз станицу.
-- Пребацивање на Chromecast или DLNA уређај.
-- Додајте своје станице, које се чувају на уређају.
-- Опционалне станице из Icecast директоријума.
-- Теме у боји, светле и тамне.
-- Извоз и увоз података апликације.
+- Popularne stanice u Vašoj zemlji i u svetu, žanrovi i pretraga.
+- Omiljene kao lista ili mreža logotipa.
+- Istorija onoga što ste slušali i pesama koje ste čuli.
+- Snimanje u izvornom formatu stanice ili uz konverziju u drugi format.
+- Tajmer.
+- Alarmi koji Vas bude uz stanicu.
+- Prebacivanje na Chromecast ili DLNA uređaj.
+- Dodajte svoje stanice, koje se čuvaju na uređaju.
+- Opcionalne stanice iz Icecast direktorijuma.
+- Teme u boji, svetle i tamne.
+- Izvoz i uvoz podataka aplikacije.
 
-Историја, снимање, аларми и пребацивање могу да се искључе. Налози нису потребни.
+Istorija, snimanje, alarmi i prebacivanje mogu da se isključe. Nalozi nisu potrebni.
 
-Android 10 или новији. Кориснички интерфејс се прилагођава телефонима, таблетима и преклопним уређајима. Слободан софтвер под лиценцом MIT License.
+Android 10 ili noviji. Korisnički interfejs se prilagođava telefonima, tabletima i preklopnim uređajima. Slobodan softver pod licencom MIT License.

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stations_search">Pretražite stanice</string>
+
+    <string name="stations_filters">Filteri</string>
+    <string name="stations_close">Zatvori</string>
+    <string name="stations_filter_country">Zemlja</string>
+    <string name="stations_filter_language">Jezik</string>
+    <string name="stations_filter_genre">Žanr</string>
+    <string name="stations_filter_any">Sve</string>
+    <string name="stations_filter_change">Promeni</string>
+    <string name="stations_search_languages">Pretražite jezike</string>
+    <string name="stations_language_no_match">Nijedan jezik nema taj naziv</string>
+    <string name="stations_suggested">Predloženo</string>
+    <string name="stations_your_country">Vaša zemlja</string>
+    <string name="stations_your_language">Vaš jezik</string>
+    <string name="stations_all_countries">Sve zemlje</string>
+    <string name="stations_most_stations_first">Prvo sa najviše stanica</string>
+    <string name="stations_sort_popular">Popularne</string>
+    <string name="stations_sort_name">Naziv</string>
+
+    <string name="stations_popular_in">Popularno u zemlji: %1$s</string>
+    <string name="stations_popular_worldwide">Popularno u svetu</string>
+    <string name="stations_popular_in_language">Popularno na jeziku: %1$s</string>
+    <string name="stations_most_voted">Sa najviše glasova</string>
+    <string name="stations_new">Nove stanice</string>
+
+    <string name="stations_genres">Žanrovi</string>
+    <string name="stations_show_all_genres">Prikaži sve žanrove</string>
+    <string name="stations_countries">Zemlje</string>
+    <string name="stations_show_all_countries">Prikaži sve zemlje</string>
+    <string name="stations_countries_empty">Nisu pronađene zemlje</string>
+    <string name="stations_countries_error">Nije moguće učitati zemlje</string>
+
+    <string name="stations_empty">Nisu pronađene stanice</string>
+    <string name="stations_search_add_hint">Ne možete da je pronađete? Dodajte je iz menija.</string>
+    <string name="stations_error">Nije moguće učitati stanice</string>
+    <string name="stations_languages_empty">Nisu pronađeni jezici</string>
+    <string name="stations_languages_error">Nije moguće učitati jezike</string>
+
+    <string name="stations_genre_pop">Pop</string>
+    <string name="stations_genre_rock">Rok</string>
+    <string name="stations_genre_news">Vesti</string>
+    <string name="stations_genre_talk">Razgovorni program</string>
+    <string name="stations_genre_dance">Dance</string>
+    <string name="stations_genre_oldies">Stari hitovi</string>
+    <string name="stations_genre_classical">Klasična</string>
+    <string name="stations_genre_jazz">Džez</string>
+    <string name="stations_genre_electronic">Elektronska</string>
+    <string name="stations_genre_country">Kantri</string>
+</resources>

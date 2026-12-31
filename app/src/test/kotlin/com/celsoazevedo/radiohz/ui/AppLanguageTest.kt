@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.ui
 
 import android.app.LocaleManager
+import android.content.res.Configuration
 import android.os.LocaleList
 import android.util.LayoutDirection.LTR
 import android.util.LayoutDirection.RTL
@@ -45,6 +46,7 @@ class AppLanguageTest {
                 "en-GB",
                 "ar",
                 "es-419",
+                "sr-Latn",
                 "bg",
                 "bn",
                 "ca",
@@ -156,6 +158,67 @@ class AppLanguageTest {
         }
     }
 
+    /** Before Android 13 each of the two Serbian translations is chosen, shown and kept. */
+    @Test
+    @Config(sdk = [29, 31])
+    fun eachSerbianChosenBeforeAndroid13AppliesAndIsKept() {
+        SERBIAN.forEach { (tag, stations) ->
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { chooseLanguage(it, locale(tag)) }
+                scenario.onActivity { assertEquals(stations, it.getString(R.string.tab_stations)) }
+            }
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.onActivity { assertEquals(stations, it.getString(R.string.tab_stations)) }
+            }
+            assertEquals(stations, app.getString(R.string.tab_stations))
+            assertEquals(locale(tag), chosenLanguage(app, translations(app.resources)))
+        }
+    }
+
+    /** From Android 13 each is Android's per-app language, and read back as the one chosen. */
+    @Test
+    fun eachSerbianChosenFromAndroid13IsAndroidsPerAppLanguage() {
+        val manager = app.getSystemService(LocaleManager::class.java)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            SERBIAN.keys.forEach { tag ->
+                scenario.onActivity { chooseLanguage(it, locale(tag)) }
+                assertEquals(LocaleList(locale(tag)), manager.applicationLocales)
+                assertEquals(locale(tag), chosenLanguage(app, translations(app.resources)))
+            }
+        }
+    }
+
+    /**
+     * A device in Serbian is shown the app in its script, Montenegro's own being Latin, and
+     * Automatic names that translation. The text comes from the app's own resources.
+     */
+    @Test
+    @Config(sdk = [29, 36])
+    fun aDeviceInSerbianIsShownItsScript() {
+        val translations = translations(app.resources)
+        mapOf(
+                "sr-RS" to "sr",
+                "sr-Cyrl-ME" to "sr",
+                "sr-Latn-RS" to "sr-Latn",
+                "sr-ME" to "sr-Latn",
+            )
+            .forEach { (device, translation) ->
+                val configuration = Configuration(app.resources.configuration)
+                configuration.setLocale(locale(device))
+                val resources = app.createConfigurationContext(configuration).resources
+                assertEquals(
+                    device,
+                    SERBIAN[translation],
+                    resources.getString(R.string.tab_stations),
+                )
+                assertEquals(
+                    device,
+                    locale(translation),
+                    shownLanguage(locale(device), translations),
+                )
+            }
+    }
+
     /**
      * A language Android's own per-app setting gives that the app lists only by another region is
      * the translation shown for it; one the app does not have is Automatic.
@@ -260,6 +323,7 @@ class AppLanguageTest {
                 "English (United Kingdom)",
                 "العربية",
                 "Español (Latinoamérica)",
+                "Srpski (latinica)",
                 "Български",
                 "বাংলা",
                 "Català",
@@ -347,6 +411,9 @@ class AppLanguageTest {
     private companion object {
         /** The debug build's pseudo-locales. */
         val PSEUDO = setOf("en-XA", "ar-XB")
+
+        /** The two Serbian translations, each with its name for the Stations tab. */
+        val SERBIAN = mapOf("sr-Latn" to "Stanice", "sr" to "Станице")
     }
 
     private fun locale(tag: String) = Locale.forLanguageTag(tag)

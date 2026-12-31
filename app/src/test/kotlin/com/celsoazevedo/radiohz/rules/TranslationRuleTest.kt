@@ -485,12 +485,13 @@ class TranslationRuleTest {
      * region falls back to its language's base, Latin American Spanish serves Mexico, Argentina and
      * the United States, Traditional Chinese serves Hong Kong and does not fall back to Simplified,
      * and Hebrew and Indonesian are served by the old codes Android looks them up by (ResourcesImpl
-     * gives AssetManager "iw" for "he" and "in" for "id"). Serbian in Cyrillic does not serve
-     * Serbian in Latin letters, Montenegro's among it, nor Bokmål Nynorsk. With US English alone,
-     * English of the United Kingdom, Australia and Canada is served by it, not values/. One
-     * difference: the port's tables, like Android 10's, count Canadian English as International
-     * English, so values-en-rGB would serve it, while Android 16 counts it as near US English and
-     * serves it values-en-rUS, which is why Canada has a folder of its own ([UK_COPIES]).
+     * gives AssetManager "iw" for "he" and "in" for "id"). Serbian goes by script, Montenegro's
+     * being in Latin letters, and neither serves the other; nor does Bokmål serve Nynorsk. With US
+     * English alone, English of the United Kingdom, Australia and Canada is served by it, not
+     * values/. One difference: the port's tables, like Android 10's, count Canadian English as
+     * International English, so values-en-rGB would serve it, while Android 16 counts it as near US
+     * English and serves it values-en-rUS, which is why Canada has a folder of its own
+     * ([UK_COPIES]).
      */
     @Test
     fun theFoldersServeThePhonesLanguages() {
@@ -509,6 +510,7 @@ class TranslationRuleTest {
                 "values-iw",
                 "values-in",
                 "values-sr",
+                "values-b+sr+Latn",
                 "values-nb",
                 "values-fil",
             )
@@ -540,8 +542,9 @@ class TranslationRuleTest {
                 "he-IL" to "values-iw",
                 "id-ID" to "values-in",
                 "sr-RS" to "values-sr",
-                "sr-Latn-RS" to "values",
-                "sr-ME" to "values",
+                "sr-Cyrl-ME" to "values-sr",
+                "sr-Latn-RS" to "values-b+sr+Latn",
+                "sr-ME" to "values-b+sr+Latn",
                 "nb-NO" to "values-nb",
                 "nn-NO" to "values",
                 "fil-PH" to "values-fil",
@@ -554,6 +557,9 @@ class TranslationRuleTest {
         }
         // A Traditional Chinese string missing from values-zh-rTW is not taken from Simplified.
         assertEquals("values", servingFolder("zh-TW", folders - "values-zh-rTW"))
+        // Nor is a Serbian string missing from one script's folder taken from the other's.
+        assertEquals("values", servingFolder("sr-ME", folders - "values-b+sr+Latn"))
+        assertEquals("values", servingFolder("sr-RS", folders - "values-sr"))
         // Hebrew and Indonesian under their new codes serve nothing.
         assertEquals("values", servingFolder("he-IL", listOf("values", "values-he")))
         assertEquals("values", servingFolder("id-ID", listOf("values", "values-id")))

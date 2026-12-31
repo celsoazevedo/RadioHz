@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_stations">Stanice</string>
+    <string name="tab_favourites">Omiljene</string>
+    <string name="tab_history">Istorija</string>
+    <string name="tab_recordings">Snimci</string>
+
+    <string name="more_options">Još opcija</string>
+    <string name="menu_add_station">Dodaj stanicu</string>
+    <string name="menu_settings">Podešavanja</string>
+    <string name="menu_help">Pomoć</string>
+    <string name="menu_about">O aplikaciji</string>
+    <string name="menu_exit">Izađi</string>
+
+    <string name="end_recording_title">Zaustaviti snimanje?</string>
+    <string name="end_recording_text">Snimanje koje je u toku će se zaustaviti. Fajl će biti sačuvan.</string>
+
+    <string name="back">Nazad</string>
+    <string name="cancel">Otkaži</string>
+    <string name="play">Pusti</string>
+    <string name="pause">Pauziraj</string>
+    <string name="open_menu">Otvori meni</string>
+
+    <string name="add_to_favourites">Dodaj u omiljene</string>
+    <string name="remove_from_favourites">Ukloni iz omiljenih</string>
+    <string name="add_station_to_favourites">Dodaj stanicu %1$s u omiljene</string>
+    <string name="remove_station_from_favourites">Ukloni stanicu %1$s iz omiljenih</string>
+    <string name="favourite_added">Stanica %1$s je dodata u omiljene</string>
+    <string name="favourite_removed">Stanica %1$s je uklonjena iz omiljenih</string>
+    <string name="undo">Opozovi</string>
+    <string name="edit_station">Izmeni stanicu</string>
+    <string name="edited_radio_browser_value">Radio Browser: %1$s</string>
+    <string name="edited_radio_browser_none">Radio Browser: nema</string>
+    <string name="edited_icecast_value">Icecast direktorijum: %1$s</string>
+    <string name="edited_icecast_none">Icecast direktorijum: nema</string>
+    <string name="remove_favourite_title">Ukloniti iz omiljenih?</string>
+    <string name="remove_favourite_text">Stanica %1$s će biti uklonjena iz omiljenih.</string>
+    <string name="remove">Ukloni</string>
+    <plurals name="remove_favourites_title">
+        <item quantity="one">Ukloniti %1$s stanicu iz omiljenih?</item>
+        <item quantity="few">Ukloniti %1$s stanice iz omiljenih?</item>
+        <item quantity="other">Ukloniti %1$s stanica iz omiljenih?</item>
+    </plurals>
+    <plurals name="remove_favourites_text">
+        <item quantity="one">%1$s stanica će biti uklonjena iz omiljenih.</item>
+        <item quantity="few">%1$s stanice će biti uklonjene iz omiljenih.</item>
+        <item quantity="other">%1$s stanica će biti uklonjeno iz omiljenih.</item>
+    </plurals>
+    <plurals name="favourites_removed">
+        <item quantity="one">%1$s stanica je uklonjena iz omiljenih</item>
+        <item quantity="few">%1$s stanice su uklonjene iz omiljenih</item>
+        <item quantity="other">%1$s stanica je uklonjeno iz omiljenih</item>
+    </plurals>
+
+    <string name="selection_close">Zatvori izbor</string>
+    <plurals name="selection_count">
+        <item quantity="one">Izabrano: %1$s</item>
+        <item quantity="few">Izabrano: %1$s</item>
+        <item quantity="other">Izabrano: %1$s</item>
+    </plurals>
+    <string name="select_all">Izaberi sve</string>
+    <string name="select">Izaberi</string>
+    <string name="deselect">Opozovi izbor</string>
+
+    <string name="delete_history">Izbriši istoriju</string>
+    <string name="delete_history_listening">Istorija slušanja</string>
+    <string name="delete_history_tracks">Pesme</string>
+    <string name="delete_history_recordings">Snimci</string>
+    <string name="delete">Izbriši</string>
+    <string name="delete_history_confirm_title">Izbrisati zauvek?</string>
+    <string name="delete_history_confirm_all">Istorija slušanja, pesme i snimci biće izbrisani sa ovog uređaja. Ovo ne može da se opozove.</string>
+    <string name="delete_history_confirm_listening_tracks">Istorija slušanja i pesme biće izbrisane sa ovog uređaja. Ovo ne može da se opozove.</string>
+    <string name="delete_history_confirm_listening_recordings">Istorija slušanja i snimci biće izbrisani sa ovog uređaja. Ovo ne može da se opozove.</string>
+    <string name="delete_history_confirm_tracks_recordings">Pesme i snimci biće izbrisani sa ovog uređaja. Ovo ne može da se opozove.</string>
+    <string name="delete_history_confirm_listening">Istorija slušanja biće izbrisana sa ovog uređaja. Ovo ne može da se opozove.</string>
+    <string name="delete_history_confirm_tracks">Pesme će biti izbrisane sa ovog uređaja. Ovo ne može da se opozove.</string>
+    <string name="delete_history_confirm_recordings">Snimci će biti izbrisani sa ovog uređaja. Ovo ne može da se opozove.</string>
+    <string name="history_deleted">Istorija je izbrisana</string>
+
+    <string name="playing_now">Sada se pušta</string>
+    <string name="station_source_own">Vaša stanica</string>
+    <string name="station_source_icecast">Icecast</string>
+
+    <string name="loading">Učitavanje</string>
+    <string name="retry">Pokušaj ponovo</string>
+    <string name="retry_named">Pokušaj ponovo: %1$s</string>
+    <string name="could_not_update">Ažuriranje nije uspelo</string>
+    <string name="could_not_load_more">Nije uspelo učitavanje još stavki</string>
+
+    <string name="no_song_info">Nema podataka o pesmi</string>
+    <string name="song_artist_title">%1$s · %2$s</string>
+    <string name="saved_recording_when">Sačuvan snimak · %1$s</string>
+    <string name="recording_could_not_play">Nije moguće pustiti ovaj snimak</string>
+    <string name="recording_position">Pozicija</string>
+    <string name="recording_position_of">%1$s od %2$s</string>
+    <string name="recording_back_10">10 sekundi unazad</string>
+    <string name="recording_forward_10">10 sekundi unapred</string>
+    <string name="recording_time">Snimanje · %1$s</string>
+    <string name="stop_recording">Zaustavi snimanje</string>
+    <string name="stop">Zaustavi</string>
+
+    <string name="clear_filter">Obriši filter</string>
+
+    <string name="clear_search">Obriši pretragu</string>
+
+    <string name="sort_by">Sortiranje: %1$s</string>
+
+    <string name="show_all">Prikaži sve</string>
+
+    <string name="open_player">Otvori plejer</string>
+
+    <string name="no_browser">Na ovom uređaju nema aplikacije za otvaranje veb-stranica</string>
+
+    <string name="change_failed">Izmena nije uspela. Pokušajte ponovo.</string>
+
+    <string name="copied">Kopirano</string>
+
+    <string name="day_today">Danas</string>
+    <string name="day_yesterday">Juče</string>
+    <string name="day_and_time">%1$s, %2$s</string>
+    <string name="time_range">%1$s - %2$s</string>
+    <string name="time_range_now">%1$s - sada</string>
+
+    <string name="bitrate">%1$s kbps</string>
+    <string name="format_and_bitrate">%1$s %2$s</string>
+
+    <plurals name="files">
+        <item quantity="one">%1$s fajl</item>
+        <item quantity="few">%1$s fajla</item>
+        <item quantity="other">%1$s fajlova</item>
+    </plurals>
+    <string name="files_and_duration">%1$s · %2$s</string>
+    <string name="free_space">Slobodno: %1$s</string>
+    <string name="storage_not_available">Nije dostupno</string>
+    <string name="open_folder">Otvori folder</string>
+
+    <string name="message_low_space">Snimanje je zaustavljeno jer na uređaju nema dovoljno prostora. Fajl je sačuvan.</string>
+    <string name="message_recording_not_started">Snimanje nije moglo da počne. Možda na uređaju nema dovoljno prostora.</string>
+    <string name="message_recording_lost">Druga aplikacija je izbrisala snimak pre nego što je završen.</string>
+    <string name="message_recording_interrupted">Snimanje je zaustavljeno jer se strim promenio ili nije mogao da se sačuva na vreme. Fajl je sačuvan.</string>
+    <string name="message_stopped_after_6_hours">Snimanje je zaustavljeno posle 6 sati.</string>
+    <string name="message_stopped_after_12_hours">Snimanje je zaustavljeno posle 12 sati.</string>
+    <string name="message_stopped_after_24_hours">Snimanje je zaustavljeno posle 24 sata.</string>
+    <string name="message_stopped_after_48_hours">Snimanje je zaustavljeno posle 48 sati.</string>
+    <string name="message_sd_card_not_available">SD kartica nije dostupna, pa se ovaj snimak čuva u folderu Music/RadioHz na ovom uređaju.</string>
+    <string name="message_usb_drive_not_available">USB disk nije dostupan, pa se ovaj snimak čuva u folderu Music/RadioHz na ovom uređaju.</string>
+    <string name="message_folder_not_available">Izabrani folder nije dostupan, pa se ovaj snimak čuva u folderu Music/RadioHz na ovom uređaju.</string>
+    <string name="message_format_changes_converted">Ova stanica menja audio format, pa se njeni snimci konvertuju.</string>
+    <string name="message_converted_to_opus">Audio format ove stanice ne može da se sačuva takav kakav je, pa se njeni snimci konvertuju u Opus.</string>
+    <string name="message_converted_to_aac">Audio format ove stanice ne može da se sačuva takav kakav je, pa se njeni snimci konvertuju u AAC.</string>
+    <string name="message_converted_to_flac">Audio format ove stanice ne može da se sačuva takav kakav je, pa se njeni snimci konvertuju u FLAC.</string>
+    <string name="message_data_lost_some_history">Deo istorije nije mogao da se pročita i izgubljen je. Omiljene stanice i alarmi su sačuvani.</string>
+    <string name="message_data_lost_history">Istorija nije mogla da se pročita i izgubljena je. Omiljene stanice i alarmi su sačuvani.</string>
+    <string name="message_data_lost_some_favourites">Neke omiljene stanice ili alarmi nisu mogli da se pročitaju i izgubljeni su. Istorija je sačuvana.</string>
+    <string name="message_data_lost_some_of_both">Neke omiljene stanice ili alarmi i deo istorije nisu mogli da se pročitaju i izgubljeni su. Ostalo je sačuvano.</string>
+    <string name="message_data_lost_some_favourites_and_history">Istorija i neke omiljene stanice ili alarmi nisu mogli da se pročitaju i izgubljeni su.</string>
+    <string name="message_data_lost_favourites">Omiljene stanice i alarmi nisu mogli da se pročitaju i izgubljeni su. Istorija je sačuvana.</string>
+    <string name="message_data_lost_favourites_and_some_history">Omiljene stanice, alarmi i deo istorije nisu mogli da se pročitaju i izgubljeni su.</string>
+    <string name="message_data_lost_all">Omiljene stanice, alarmi i istorija nisu mogli da se pročitaju i izgubljeni su.</string>
+    <string name="settings_unread">Nije moguće pročitati podešavanja</string>
+    <string name="message_settings_reset">Podešavanja nisu mogla da se pročitaju i vraćena su na podrazumevana.</string>
+</resources>

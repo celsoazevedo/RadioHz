@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favourites_sort_your_order">Vaš redosled</string>
+    <string name="favourites_sort_name">Naziv</string>
+    <string name="favourites_sort_recently_played">Nedavno puštane</string>
+    <string name="favourites_sort_recently_added">Nedavno dodate</string>
+
+    <plurals name="favourites_stations">
+        <item quantity="one">%1$s stanica</item>
+        <item quantity="few">%1$s stanice</item>
+        <item quantity="other">%1$s stanica</item>
+    </plurals>
+
+    <string name="favourites_show_grid">Prikaži kao mrežu</string>
+    <string name="favourites_show_list">Prikaži kao listu</string>
+
+    <string name="favourites_empty">Još nema omiljenih</string>
+    <string name="favourites_empty_detail">Dodirnite srce na stanici da biste je dodali ovde.</string>
+    <string name="favourites_find_stations">Pronađi stanice</string>
+    <string name="favourites_error">Nije moguće pročitati omiljene stanice</string>
+
+    <string name="favourites_reorder">Promeni redosled</string>
+    <string name="favourites_done">Gotovo</string>
+    <string name="favourites_move_up">Pomeri nagore</string>
+    <string name="favourites_move_down">Pomeri nadole</string>
+    <plurals name="favourites_place">
+        <item quantity="one">Mesto %1$s od %2$s</item>
+        <item quantity="few">Mesto %1$s od %2$s</item>
+        <item quantity="other">Mesto %1$s od %2$s</item>
+    </plurals>
+    <plurals name="favourites_playing_place">
+        <item quantity="one">Sada se pušta, mesto %1$s od %2$s</item>
+        <item quantity="few">Sada se pušta, mesto %1$s od %2$s</item>
+        <item quantity="other">Sada se pušta, mesto %1$s od %2$s</item>
+    </plurals>
+</resources>

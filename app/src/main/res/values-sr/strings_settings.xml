@@ -201,7 +201,6 @@
 
     <string name="about_version">Верзија %1$s</string>
     <string name="about_licence">Лиценца</string>
-    <!-- 'кôд' with circumflex is standard Serbian; no dash or quote issue. -->
     <string name="about_source_code">Изворни код</string>
     <string name="about_privacy_policy">Политика приватности</string>
     <string name="about_privacy_policy_detail">Шта напушта уређај и шта се на њему чува</string>

@@ -86,7 +86,7 @@
     <string name="alarms_device_sound">Уместо тога свира звук аларма</string>
 
     <plurals name="alarms_deleted_with_station">
-        <item quantity="one">Биће избрисани и њени аларми: %1$s.</item>
+        <item quantity="one">Биће избрисан и њен аларм: %1$s.</item>
         <item quantity="few">Биће избрисани и њени аларми: %1$s.</item>
         <item quantity="other">Биће избрисани и њени аларми: %1$s.</item>
     </plurals>

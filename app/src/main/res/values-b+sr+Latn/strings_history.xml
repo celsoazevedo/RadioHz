@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="history_tab_listening">Slušanje</string>
+    <string name="history_tab_tracks">Pesme</string>
+    <string name="history_tab_recordings">Snimci</string>
+
+    <string name="history_span_and_songs">%1$s · %2$s</string>
+    <plurals name="history_songs">
+        <item quantity="one">%1$s pesma</item>
+        <item quantity="few">%1$s pesme</item>
+        <item quantity="other">%1$s pesama</item>
+    </plurals>
+    <string name="history_artist_and_station">%1$s · %2$s</string>
+
+    <string name="history_play_station">Pusti stanicu %1$s</string>
+    <string name="history_copy_song">Kopiraj: %1$s</string>
+    <string name="history_show_songs">Prikaži pesme</string>
+    <string name="history_listen">Slušaj</string>
+
+    <string name="history_listening_empty">Još nema istorije slušanja</string>
+    <string name="history_listening_error">Nije moguće pročitati istoriju slušanja</string>
+    <string name="history_tracks_empty">Još nema slušanih pesama</string>
+    <string name="history_tracks_empty_station">Još nema pesama slušanih na ovoj stanici</string>
+    <string name="history_tracks_error">Nije moguće pročitati slušane pesme</string>
+    <string name="history_retry_beside">Pokušaj ponovo da učitaš pesme pored liste</string>
+    <string name="history_session_no_songs">Nema pesama</string>
+    <plurals name="history_delete_sessions_title">
+        <item quantity="one">Izbrisati %1$s stavku iz istorije slušanja?</item>
+        <item quantity="few">Izbrisati %1$s stavke iz istorije slušanja?</item>
+        <item quantity="other">Izbrisati %1$s stavki iz istorije slušanja?</item>
+    </plurals>
+    <plurals name="history_delete_tracks_title">
+        <item quantity="one">Izbrisati %1$s pesmu?</item>
+        <item quantity="few">Izbrisati %1$s pesme?</item>
+        <item quantity="other">Izbrisati %1$s pesama?</item>
+    </plurals>
+    <!-- "one" also counts 21, 31 and so on, so it names what is selected, not one thing. -->
+    <plurals name="history_delete_selected_text" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Izabrano će biti izbrisano sa ovog uređaja. Ovo ne može da se opozove.</item>
+        <item quantity="few">Biće izbrisane sa ovog uređaja. Ovo ne može da se opozove.</item>
+        <item quantity="other">Biće izbrisane sa ovog uređaja. Ovo ne može da se opozove.</item>
+    </plurals>
+    <plurals name="history_delete_sessions_message">
+        <item quantity="one">%1$s stavka je izbrisana iz istorije slušanja</item>
+        <item quantity="few">%1$s stavke su izbrisane iz istorije slušanja</item>
+        <item quantity="other">%1$s stavki je izbrisano iz istorije slušanja</item>
+    </plurals>
+    <plurals name="history_delete_tracks_message">
+        <item quantity="one">%1$s pesma je izbrisana</item>
+        <item quantity="few">%1$s pesme su izbrisane</item>
+        <item quantity="other">%1$s pesama je izbrisano</item>
+    </plurals>
+</resources>

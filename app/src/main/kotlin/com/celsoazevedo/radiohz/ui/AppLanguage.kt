@@ -100,10 +100,11 @@ internal fun offersLanguages(translations: List<Locale>): Boolean = translations
 
 /**
  * [language]'s name in itself, as Settings › Language shows it, with a capital first letter by its
- * own rules: "Deutsch", "Français", "日本語". With its region when another of [translations] has the
- * same language, "English (United Kingdom)", "Português (Brasil)", and a pseudo-locale always, as
- * it is a region of a real language. A language whose speakers call it otherwise than Android does
- * takes their name ([OWN_NAMES]).
+ * own rules: "Deutsch", "Français", "日本語". With its region or script, if it has one, when another
+ * of [translations] has the same language, "English (United Kingdom)", "Português (Brasil)",
+ * "Srpski (latinica)" beside "Српски", and a pseudo-locale always, as it is a region of a real
+ * language. A language whose speakers call it otherwise than Android does takes their name
+ * ([OWN_NAMES]).
  */
 internal fun appLanguageName(language: Locale, translations: List<Locale>): String {
     OWN_NAMES[language.toLanguageTag()]?.let {

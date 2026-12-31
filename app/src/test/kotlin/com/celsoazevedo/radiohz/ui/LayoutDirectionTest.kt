@@ -185,8 +185,8 @@ class LayoutDirectionTest {
      * which Android's Locale gives the phone's language too, Chinese by script, a region by its own
      * folder where the app has one, Latin American Spanish for the countries whose Spanish it is,
      * and otherwise the language's folder with no region. Hebrew, Arabic, Persian and Urdu lay the
-     * app out right to left. Serbian is there in Cyrillic, so in Latin letters, as Montenegro
-     * writes it, it finds none.
+     * app out right to left. Serbian goes by script: Latin letters are Montenegro's own, Cyrillic
+     * Serbia's.
      */
     @Test
     fun eachPhoneLanguageFindsItsTranslation() {
@@ -205,6 +205,7 @@ class LayoutDirectionTest {
             locales(
                 "en-GB",
                 "es-419",
+                "sr-Latn",
                 "zh-CN",
                 "zh-TW",
                 "en-CA",
@@ -249,6 +250,9 @@ class LayoutDirectionTest {
                 "ur-PK" to "ur",
                 "ur-IN" to "ur",
                 "sr-RS" to "sr",
+                "sr-Cyrl-ME" to "sr",
+                "sr-Latn-RS" to "sr-Latn",
+                "sr-ME" to "sr-Latn",
                 "nb-NO" to "nb",
                 "fil-PH" to "fil",
             )
@@ -260,9 +264,6 @@ class LayoutDirectionTest {
                 if (locale(translation) in rightToLeft) RTL else LTR,
                 TextUtils.getLayoutDirectionFromLocale(locale(translation)),
             )
-        }
-        listOf("sr-Latn-RS", "sr-ME").forEach { phone ->
-            assertEquals(phone, Locale.UK, shownLanguage(locale(phone), translations))
         }
     }
 
