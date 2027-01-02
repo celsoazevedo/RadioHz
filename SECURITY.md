@@ -18,7 +18,8 @@ The app's own code in this repository, in particular:
 
 - Handling of untrusted data: radio-browser responses, playlists, stream metadata, station logos and imported backups.
 - The address rules: blocked schemes, private and local addresses, redirects, playlist entries and HLS segments.
-- Any network access outside the app's single HTTP client.
+- Any network access outside the app's one HTTP client factory, other than casting's own connections on the local network.
+- Casting: what the app accepts from devices on the local network, and the server it opens there while what it casts goes through the phone.
 - The media session, the notification, exported components and intents.
 - Recordings and backups: file names, the media store, and what other apps can reach.
 - Anything that sends data off the phone that [PRIVACY.md](PRIVACY.md) does not describe.

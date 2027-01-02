@@ -14,7 +14,7 @@ Main points:
 - **Stations** from [radio-browser.info](https://www.radio-browser.info/), and from the Icecast directory if you switch it on.
 - **Favourites**, shown as a list or as a grid of logos.
 - **History** of the stations you listened to, and of the songs you heard when the station sends them.
-- **Recording.** Save your streams: in the station's own format with no loss of quality (MP3, AAC, Opus, Vorbis or FLAC), or converted to the format you prefer (Opus, AAC or FLAC). Recordings are saved to `Music/RadioHz` on the device or to a folder on an SD card/external storage.
+- **Recording.** Save your streams: in the station's own format with no loss of quality (MP3, AAC, Opus, Vorbis or FLAC), or converted to the format you prefer (Opus, AAC or FLAC). Recordings are saved to `Music/RadioHz` on the device or to a folder on an SD card or a USB drive.
 - **Sleep timer**, in case you fall asleep.
 - **Alarms**, to wake up to a station.
 - **Cast** to a Chromecast or a DLNA device, such as a TV or a speaker.
@@ -47,7 +47,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; AI agents start at [AGENTS.md](AG
 
 ## Building
 
-You need JDK 25 (`JAVA_HOME`) and the Android SDK with the API 37.2 platform and build tools 36.0.0 (`ANDROID_HOME`, or `sdk.dir` in `local.properties`).
+You need Git, JDK 25 (`JAVA_HOME`) and the Android SDK with the API 37.2 platform and build tools 36.0.0 (`ANDROID_HOME`, or `sdk.dir` in `local.properties`). Build from a clone: some checks ask Git for the list of files. Anywhere but on macOS on Apple silicon, add `-Proborazzi.test.verify=false` to `check`: the screenshots it compares are drawn slightly differently there.
 
 ```sh
 ./gradlew check                # every check; a change is finished when it passes

@@ -42,12 +42,12 @@ Everything from the network is untrusted: the API, the Icecast directory's list,
 
 ### Network
 
-- [ ] The app contacts only the radio-browser servers, station streams and their playlists, station logos, song artwork while the user has it switched on ([data.md](data.md#song-artwork)): the picture whose address a station sends, or Bauer Media's document that a station sends the address of and the picture it names; and the Icecast directory's list at dir.xiph.org while the user has it switched on ([data.md](data.md#the-icecast-directory)); and, for casting, the devices it casts to on the local network.
+- [ ] The app contacts only the radio-browser servers, station streams and their playlists, station logos, song artwork while the user has it switched on ([data.md](data.md#song-artwork)): the picture whose address a station sends, or Bauer Media's document that a station sends the address of and the picture it names; and the Icecast directory's list at dir.xiph.org while the user has it switched on ([data.md](data.md#the-icecast-directory)); and, for casting, the devices it casts to on the local network. Google's Cast library is the one exception, below.
 - [ ] Every client comes from the one HTTP client factory. Media3 plays stations through it.
 - [ ] Only one host's documents are followed to a song's picture: Bauer Media's `listenapi.planetradio.co.uk`, over `https`. It is named in the code so that no other station's address can make the app read a document and go where that says; a redirect its server sends is followed and checked as a logo's is, to `http` too; it is asked only when a station sends its address, while Song artwork is on ([data.md](data.md#song-artwork)).
 - [ ] Casting's own connections, the owner's choice, reach only devices on the local network, and only from the files `NetworkRouteRuleTest` names (`LOCAL_NETWORK`, `LOCAL_CLIENT`): the app's own Cast client and its TLS (foss version), the relay's server, which listens on the phone's local network address alone, the route to a device read from a UDP socket that sends nothing, DLNA's search and network, and DLNA's client, the one OkHttp client built outside the factory, which looks no name up, follows no redirect and takes only local addresses. A test fails if a listed file is gone.
 - [ ] No other route to the network exists: no Media3 default data source or artwork loader, no `HttpURLConnection`, no `URL.openConnection` or `openStream`, no Coil network part, and no `MediaPlayer`, but for the phone's own alarm sound, which it is given opened and never as an address, since any app allowed to change the phone's settings can put an address there. A static test forbids them.
-- [ ] No library reaches the network on its own. EmojiCompat's start-up initializer, which would look for a downloadable emoji font, is removed from the manifest; the app shows the system's emoji.
+- [ ] No library reaches the network on its own, with one exception: Google's Cast library, in the Google Play version only, which sends Google data of its own ([PRIVACY.md](../PRIVACY.md#casting)). EmojiCompat's start-up initializer, which would look for a downloadable emoji font, is removed from the manifest; the app shows the system's emoji.
 - [ ] Addresses are `http` or `https` only, checked again on every redirect, playlist entry and HLS segment.
 - [ ] Every address the app connects to is globally routable, whether its host comes from DNS or is written as numbers. The ranges below are refused (see [Addresses](#addresses)).
 - [ ] Accepted limit: when the phone uses a system proxy that resolves names itself, the app never sees the address a name stands for, so only addresses written as numbers can be checked.
@@ -109,7 +109,7 @@ The one home of the address rule. The app connects only to addresses that are gl
 
 ### Build
 
-- [ ] Dependencies are pinned and verified by Gradle.
+- [ ] Dependencies are pinned and verified by Gradle, and kept up to date ([release.md](release.md#library-updates)).
 - [ ] The release build uses R8.
 - [ ] Every regular expression compiles on Android, whose engine is ICU: no flag only the JDK knows, as `(?U)` or `UNICODE_CHARACTER_CLASS`. The JVM tests compile patterns with the JDK, so they cannot catch it, and such a pattern stops the app when its class loads (`RegexRuleTest`).
 - [ ] No keys, keystores, builds or local configuration are committed.

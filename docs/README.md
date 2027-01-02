@@ -18,8 +18,8 @@ These documents are the specification of RadioHz: they describe how it works, an
 | Document | Holds |
 |---|---|
 | [architecture.md](architecture.md) | Stack, libraries and licences, permissions, packages and the import rule, layers, data flow, start-up work, contracts, where code goes |
-| [data.md](data.md) | radio-browser use, caching rules and numbers, what is stored, logos, history, backup, names of saved files, clear cache |
-| [playback.md](playback.md) | The player and its service, streams, song information, the notification, recording |
+| [data.md](data.md) | radio-browser use, the Icecast directory, caching rules and numbers, what is stored, the database's schema, logos and song artwork, history, backup, names of saved files, clear cache |
+| [playback.md](playback.md) | The player and its service, streams, song information and artwork, the notification, other apps' access, the sleep timer, alarms, recording, casting |
 | [design-system.md](design-system.md) | Themes, type, icons, shared components, adaptive layouts |
 | [settings.md](settings.md) | Every setting, its default and its effect |
 
@@ -36,7 +36,7 @@ One document per area. Each gives what the screen shows, every action, its state
 | [features/alarms.md](features/alarms.md) | Alarms: the page and its cards, Add alarm and Set alarm, the ringing alarm, permissions and warnings |
 | [features/history.md](features/history.md) | History: Listening and Tracks |
 | [features/recordings.md](features/recordings.md) | History › Recordings |
-| [features/settings-and-menu.md](features/settings-and-menu.md) | Settings, Appearance, Language, Country, Help, About, Open-source licences, a licence's text |
+| [features/settings-and-menu.md](features/settings-and-menu.md) | Settings and every page under it, Add a station and Edit station, Help, About and its debug log, Open-source licences, a licence's text |
 
 ## How work is checked and shipped
 
@@ -45,4 +45,4 @@ One document per area. Each gives what the screen shows, every action, its state
 | [quality.md](quality.md) | Accessibility, security and performance checklists |
 | [testing.md](testing.md) | Kinds of test, what "covering everything" means, what each change needs |
 | [text.md](text.md) | Writing style, spelling, the hyphen rule, translation rules, glossary |
-| [release.md](release.md) | Versions, build types, the signing certificate, publishing a release, what a release carries, channels, changelog and store listing, F-Droid, before the first release |
+| [release.md](release.md) | Versions, build types, the signing certificate, library updates, publishing a release, what a release carries, channels, changelog and store listing, F-Droid, before the first release |

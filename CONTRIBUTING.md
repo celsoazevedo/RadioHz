@@ -16,9 +16,9 @@ Contributions are licensed under the MIT License, like the project.
 2. **Verify instead of assuming.** Read the code and the library source, run it, test it. Write down the file and line, or the command and its output, behind each thing you rely on.
 3. **Make the smallest change** that does the job.
 4. **Add or update tests.** A bug fix starts with a test that fails without the fix.
-5. **Update the documents** in the same change if behaviour, settings or design changed.
+5. **Update the documents** in the same change if behaviour, settings or design changed. Leave `CHANGELOG.md` alone: its entries are written at the release.
 6. **Review your own change critically**: read the whole diff as a reviewer would, against these rules and the documents.
-7. **Run `./gradlew check`.** It must pass.
+7. **Run `./gradlew check`.** It must pass. Anywhere but on macOS on Apple silicon, add `-Proborazzi.test.verify=false`, which leaves the screenshots to CI, and say so in your report.
 8. **Report with evidence.** Go through the checklist in [.github/pull_request_template.md](.github/pull_request_template.md), the one checklist for every change. Say what you checked and how, list any departure from the documents and any open issue.
 
 ## The rules
@@ -42,7 +42,7 @@ Contributions are licensed under the MIT License, like the project.
    *Check:* you searched for an existing function, component or string before adding one, and nothing in your change duplicates existing code.
 
 7. **Update the documentation in the same change** when behaviour, settings or design change.
-   *Check:* the diff includes the matching edits to `docs/` (and to `PRIVACY.md` if what leaves the phone or what is stored changed).
+   *Check:* you searched all the documents for what you changed, not only the one on its area, and the diff corrects each place that is no longer true. If what leaves the phone or what is stored changed, `PRIVACY.md` is still true. Pages for users follow [docs/text.md](docs/text.md#pages-for-users).
 
 8. **Update and add tests with every change.** A bug fix starts with a failing test. Tests never use the network.
    *Check:* the diff includes tests; for a bug fix, the new test fails without the fix. No test opens a real network connection. See [docs/testing.md](docs/testing.md).
@@ -62,16 +62,16 @@ Contributions are licensed under the MIT License, like the project.
 13. **Data.** Local first; go easy on radio-browser.
     *Check:* screens read from the database only, and every request follows the rules and numbers in [docs/data.md](docs/data.md).
 
-14. **No other network use.** The app contacts only radio-browser, station streams and their playlists, station logos, the pictures stations send for songs and the documents on Bauer Media's server that name them for its stations, both fetched as logos are and only while the user has switched Song artwork on, and the Icecast directory's list at dir.xiph.org, only while the user has switched the Icecast directory on, through the one HTTP client factory; and, for casting, the devices it casts to on the local network, from the files the forbidden-routes test names.
+14. **No other network use.** The app contacts only radio-browser, station streams and their playlists, station logos, the pictures stations send for songs and the documents on Bauer Media's server that name them for its stations, both fetched as logos are and only while the user has switched Song artwork on, and the Icecast directory's list at dir.xiph.org, only while the user has switched the Icecast directory on, through the one HTTP client factory; and, for casting, the devices it casts to on the local network, from the files the forbidden-routes test names. The one exception is Google's Cast library, in the Google Play version only.
     *Check:* your change adds no host, no network library and no route to the network outside the client factory and casting's local-network files, and fetches a song's picture, or the document that names it, only as a logo is, while Song artwork is on. The forbidden-routes test passes.
 
 15. **Text.** UK English with Oxford spelling. Short and direct everywhere. Plain hyphens (-) only: no em dashes or en dashes in anything that goes to the repository, including text in the app. Comments say what the code does, and why it must be so; never what changed. Text in the app is short and formal.
     *Check:* your change follows [docs/text.md](docs/text.md), and the typography check passes.
 
 16. **Translatable.** Every string the user sees is a resource. No joined-up fragments; plurals and formats done properly.
-    *Check:* no user-visible literal in code; plurals use plural resources; values go in through placeholders; see the translation rules in [docs/text.md](docs/text.md).
+    *Check:* no user-visible literal in code; plurals use plural resources; values go in through placeholders; a new string is translated, or listed as not yet translated; see the translation rules in [docs/text.md](docs/text.md).
 
-17. **Dependencies.** Open source under a permissive licence (or MPL-2.0), and worth their weight. A new library needs approval and is recorded with its licence.
+17. **Dependencies.** Open source under a permissive licence (or MPL-2.0), and worth their weight. The one exception is Google's Cast library, in the Google Play version only. A new library needs approval and is recorded with its licence. Those in use are kept up to date as [docs/release.md](docs/release.md#library-updates) says.
     *Check:* you added no library, or you have the owner's approval. The licence check passes, which records every library with its licence ([docs/architecture.md](docs/architecture.md#libraries-and-their-licences)). If you changed a dependency, a plugin or Gradle, you added the new checksums with `scripts/write-dependency-checksums.sh`, from an empty Gradle home, and checked each against its repository ([docs/testing.md](docs/testing.md#dependency-checksums)).
 
 18. **Leave alone:** frozen contracts (without approval), generated files (regenerate them), and anything outside the task.
