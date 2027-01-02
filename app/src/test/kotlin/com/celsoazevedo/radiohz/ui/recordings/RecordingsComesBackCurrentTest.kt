@@ -2,9 +2,17 @@ package com.celsoazevedo.radiohz.ui.recordings
 
 import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -178,9 +186,41 @@ class RecordingsComesBackCurrentTest {
         compose.onNodeWithText("Yesterday, 18:30 · 45:00 · 43MB").assertExists()
     }
 
-    private fun openRecordings() {
+    /**
+     * The logo of a recording on the card is as bright as before once the card is back, also in a
+     * row that was not placed meanwhile, as the list leaves the one it makes ready below the
+     * window. It makes none ready under Robolectric, so here nothing of the app is placed.
+     */
+    @Test
+    fun aRowNotPlacedAsTheCardWasTakenOutAndPutInLooksAsItDid() {
+        graph.recordingIndex.put(SampleData.recordingOnSdCard)
+        graph.player.storage = CARD_IN
+        var placed by mutableStateOf(true)
+        openRecordings(
+            Modifier.layout { measurable, constraints ->
+                val app = measurable.measure(constraints)
+                layout(app.width, app.height) { if (placed) app.place(0, 0) }
+            },
+        )
+        val row = compose.onNode(hasText("Yesterday, 18:30 · 45:00 · 43MB") and hasClickAction())
+        val before = row.captureToImage().asAndroidBitmap()
+
+        placed = false
+        compose.waitForIdle()
+        for (storage in listOf(CARD_OUT, CARD_IN)) {
+            compose.leaveTheAppAndComeBack { graph.player.storage = storage }
+            compose.waitForIdle()
+        }
+        placed = true
+
+        assertTrue("The row changed", row.captureToImage().asAndroidBitmap().sameAs(before))
+    }
+
+    private fun openRecordings(modifier: Modifier = Modifier) {
         compose.setContent {
-            CompositionLocalProvider(LocalClock provides TEST_CLOCK) { RadioHzApp(graph) }
+            CompositionLocalProvider(LocalClock provides TEST_CLOCK) {
+                Box(modifier) { RadioHzApp(graph) }
+            }
         }
         item("History").performClick()
         compose.onNode(hasTab("Recordings")).performClick()

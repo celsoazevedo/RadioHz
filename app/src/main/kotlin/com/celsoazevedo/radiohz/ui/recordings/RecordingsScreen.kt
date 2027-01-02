@@ -42,8 +42,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -558,9 +558,12 @@ private fun SavedRow(
         supportingChanges = inPane,
         accent = playing,
         leading = {
+            // Not alpha(), which has no layer at 1f: a layer added and taken away while the row is
+            // not placed, as one the list makes ready below the window, leaves the logo dimmed.
             StationLogo(
                 recording.station,
-                Modifier.size(Dimens.listRowLogo).alpha(if (reachable) 1f else DISABLED_ALPHA),
+                Modifier.size(Dimens.listRowLogo)
+                    .graphicsLayer(alpha = if (reachable) 1f else DISABLED_ALPHA, clip = true),
             )
         },
         trailing = menu,
