@@ -10,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnySibling
@@ -458,6 +460,28 @@ class AlarmsScreenTest {
         val day = compose.onNode(hasContentDescription("Monday")).bounds()
         val gap = (day.top - time().bottom) / 2
         assertTrue("$gap dp from the time to the days", gap in 0f..16f)
+    }
+
+    /** An open card does not show its logo, which a closed one dims while the alarm is off. */
+    @Test
+    fun aCardSwitchedWhileOpenLooksTheSameClosedAsOneSwitchedClosed() {
+        save(alarm(7))
+        show()
+        fun card() =
+            compose.onNode(hasText("07:00") and hasClickAction()).captureToImage().asAndroidBitmap()
+        val on = card()
+        tap(switch("07:00"))
+        val off = card()
+        tap(switch("07:00"))
+
+        for ((switches, expected) in listOf(2 to on, 1 to off, 2 to off, 1 to on)) {
+            tap(hasText("07:00"))
+            repeat(switches) { tap(switch("07:00")) }
+            top("07:00").performClick()
+            compose.waitForIdle()
+            val now = if (stored().single().on) "on" else "off"
+            assertTrue("Switched $switches times, now $now", card().sameAs(expected))
+        }
     }
 
     /**

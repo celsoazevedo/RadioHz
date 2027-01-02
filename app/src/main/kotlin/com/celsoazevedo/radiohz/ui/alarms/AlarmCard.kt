@@ -47,11 +47,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
@@ -424,9 +424,11 @@ private fun CardTop(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = if (open) Modifier.clearAndSetSemantics {} else Modifier,
                 ) {
+                    // Not alpha(), which has no layer at 1f: a layer added and taken away while the
+                    // station is not placed, in an open card, leaves the logo dimmed.
                     StationLogo(
                         alarm.station,
-                        Modifier.size(24.dp).alpha(if (on) 1f else DISABLED_ALPHA),
+                        Modifier.size(24.dp).graphicsLayer(alpha = if (on) 1f else DISABLED_ALPHA),
                     )
                     Text(
                         alarm.station.name,
