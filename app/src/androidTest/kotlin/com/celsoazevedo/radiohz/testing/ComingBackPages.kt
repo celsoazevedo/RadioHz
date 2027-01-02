@@ -309,12 +309,19 @@ fun filterChip(label: String): SemanticsMatcher =
         !SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
 
 /**
- * Stores a listening session of [station] that ended an hour ago, with the song "Artist Two - Song
- * Two", as the history rules would have kept it (docs/data.md, history).
+ * Stores a listening session of [station], half an hour long, that ended [endedMinutesAgo], with
+ * the song [title] by [artist], as the history rules would have kept it (docs/data.md, history). A
+ * session that ended under 5 minutes ago goes on once the station is played, and so has its song
+ * without the 60 seconds a title must stay.
  */
-fun WholeApp.givenPastSession(station: StationEntity) {
-    val start = System.currentTimeMillis() - 90 * 60_000
-    val end = start + 30 * 60_000
+fun WholeApp.givenPastSession(
+    station: StationEntity,
+    artist: String = "Artist Two",
+    title: String = "Song Two",
+    endedMinutesAgo: Int = 60,
+) {
+    val end = System.currentTimeMillis() - endedMinutesAgo * 60_000
+    val start = end - 30 * 60_000
     execSql(
         "INSERT INTO sessions (station_id, started_at, ended_at, last_heard_at, sent_song_info) " +
             "VALUES ('${station.id}', $start, $end, $end, 1)",
@@ -322,16 +329,8 @@ fun WholeApp.givenPastSession(station: StationEntity) {
     execSql(
         "INSERT INTO tracks (station_id, session_id, played_at, text, artist, title) " +
             "VALUES ('${station.id}', last_insert_rowid(), ${start + 60_000}, " +
-            "'Artist Two - Song Two', 'Artist Two', 'Song Two')",
+            "'$artist - $title', '$artist', '$title')",
     )
-}
-
-/** Plays [station], arranged through the player, until its song is stored. */
-fun WholeApp.playUntilItsSong(station: StationEntity) {
-    play(station)
-    waitFor("the song of ${station.name}", WholeApp.SONG_SAVED_SECONDS) {
-        rows("SELECT id FROM tracks WHERE station_id = '${station.id}'").isNotEmpty()
-    }
 }
 
 /**

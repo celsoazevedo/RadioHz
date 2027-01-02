@@ -15,6 +15,7 @@ import com.celsoazevedo.radiohz.playback.PlayerStatus
 import com.celsoazevedo.radiohz.testing.WholeApp
 import com.celsoazevedo.radiohz.testing.chooseHistoryTab
 import com.celsoazevedo.radiohz.testing.execSql
+import com.celsoazevedo.radiohz.testing.givenPastSession
 import com.celsoazevedo.radiohz.testing.inPlayer
 import com.celsoazevedo.radiohz.testing.openHistory
 import com.celsoazevedo.radiohz.testing.openNowPlaying
@@ -40,9 +41,9 @@ import org.junit.runner.RunWith
  * History through its screens (docs/features/history.md, and docs/data.md, history): the session in
  * progress and its songs, the 30-second and 5-minute rules, Tracks with its station filter and
  * copying, and clearing from Settings (docs/features/settings-and-menu.md). The rules compare the
- * times stored in the database, so the tests arrange those times there rather than wait for them;
- * only the 60 seconds a title must stay to be saved are timed in the player, so they are waited
- * for.
+ * times stored in the database, so the tests arrange those times there, with the songs heard
+ * before, rather than wait for them; only the 60 seconds a title must stay to be saved are timed in
+ * the player, and one test waits for them, to see a song the player saves come into the page.
  */
 @RunWith(AndroidJUnit4::class)
 class HistoryFlowTest {
@@ -53,16 +54,17 @@ class HistoryFlowTest {
     /**
      * While a station plays, Listening shows its session as "start - now", with no play button, and
      * counts its songs as the stream's title changes; the session's songs show newest first, each
-     * with its title and artist (docs/features/history.md, Listening). Each song is saved once its
+     * with its title and artist (docs/features/history.md, Listening). The first song is of the
+     * same session, before a stop of 2 minutes; the second is saved as the page shows, once its
      * title has stayed 60 seconds (docs/data.md, history).
      */
     @Test
     fun theSessionInProgressShowsInListeningAndGetsItsSongs() {
         val title = AtomicReference("Artist One - Song One")
         val station = app.givenStation(1, "Tone FM", title = { title.get() })
+        app.givenPastSession(station, "Artist One", "Song One", endedMinutesAgo = 2)
         app.openApp()
-        app.play(station)
-        app.waitFor("the first song", WholeApp.SONG_SAVED_SECONDS) { tracks() == 1 }
+        playOn(station)
         compose.openHistory(app, R.string.history_tab_listening)
 
         val start = stored(sessions().single()[1])
@@ -82,18 +84,18 @@ class HistoryFlowTest {
     }
 
     /**
-     * A session paused under 30 seconds after it started, as arranged in its stored start once its
-     * song is saved, is dropped, and its song is kept in Tracks without it; one that started over
-     * 30 seconds before, as arranged in its stored start, is kept with its end time, and reads
+     * A session paused under 30 seconds after it started, as arranged in the stored start of one
+     * with a song, is dropped, and its song is kept in Tracks without it; one that started over 30
+     * seconds before, as arranged in its stored start, is kept with its end time, and reads
      * "start - now" while the station paused could go on with it (docs/data.md, history). Pause and
      * Play are the mini player's.
      */
     @Test
     fun aSessionUnder30SecondsIsDroppedAndItsSongKept() {
         val station = app.givenStation(1, "Tone FM", title = { "Artist One - Song One" })
+        app.givenPastSession(station, "Artist One", "Song One", endedMinutesAgo = 2)
         app.openApp()
-        app.play(station)
-        app.waitFor("the song", WholeApp.SONG_SAVED_SECONDS) { tracks() == 1 }
+        playOn(station)
         compose.openHistory(app, R.string.history_tab_listening)
         compose.waitForNode(hasText("Tone FM") and hasClickAction())
 
@@ -169,11 +171,12 @@ class HistoryFlowTest {
      */
     @Test
     fun tracksFilteredFromThePlayerClearedAndCopied() {
-        val one = app.givenStation(1, "Tone FM", title = { "Artist One - Song One" })
+        val one = app.givenStation(1, "Tone FM")
         val two = app.givenStation(2, "Second FM", title = { "Artist Two - Song Two" })
+        app.givenPastSession(one, "Artist One", "Song One")
+        app.givenPastSession(two, endedMinutesAgo = 2)
         app.openApp()
-        playUntilItsSong(one)
-        playUntilItsSong(two)
+        app.play(two)
 
         compose.openNowPlaying(app, "Second FM")
         compose.tapWhenShown(
@@ -268,33 +271,23 @@ class HistoryFlowTest {
 
     /**
      * Stores a session of "Second FM" that ended an hour ago, with the song "Song Two", and plays
-     * "Tone FM" with the app open until its song "Song One" is stored. Returns "Tone FM".
+     * "Tone FM" with the app open in a session that has the song "Song One". Returns "Tone FM".
      */
     private fun givenHistory(): StationEntity {
-        val station = app.givenStation(1, "Tone FM", title = { "Artist One - Song One" })
-        val other = app.givenStation(2, "Second FM")
-        val start = System.currentTimeMillis() - 90 * 60_000
-        val end = start + 30 * 60_000
-        app.execSql(
-            "INSERT INTO sessions (station_id, started_at, ended_at, last_heard_at, " +
-                "sent_song_info) VALUES ('${other.id}', $start, $end, $end, 1)",
-        )
-        app.execSql(
-            "INSERT INTO tracks (station_id, session_id, played_at, text, artist, title) " +
-                "VALUES ('${other.id}', last_insert_rowid(), ${start + 60_000}, " +
-                "'Artist Two - Song Two', 'Artist Two', 'Song Two')",
-        )
+        val station = app.givenStation(1, "Tone FM")
+        app.givenPastSession(app.givenStation(2, "Second FM"))
+        app.givenPastSession(station, "Artist One", "Song One", endedMinutesAgo = 2)
         app.openApp()
-        playUntilItsSong(station)
+        playOn(station)
         return station
     }
 
-    /** Plays [station], arranged through the player, until its song is stored. */
-    private fun playUntilItsSong(station: StationEntity) {
+    /**
+     * Plays [station], whose session ended minutes ago, until that session, the newest, goes on.
+     */
+    private fun playOn(station: StationEntity) {
         app.play(station)
-        app.waitFor("the song of ${station.name}", WholeApp.SONG_SAVED_SECONDS) {
-            app.rows("SELECT id FROM tracks WHERE station_id = '${station.id}'").isNotEmpty()
-        }
+        app.waitFor("the session of ${station.name} going on") { sessions().first()[2] == null }
     }
 
     /** Moves the stored end of the one session to [minutes] ago, as if it ended then. */

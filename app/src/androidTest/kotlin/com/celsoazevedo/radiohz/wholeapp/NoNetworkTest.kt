@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.wholeapp
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.playback.PlayerStatus
+import com.celsoazevedo.radiohz.playback.SongState
 import com.celsoazevedo.radiohz.testing.WholeApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,10 +52,10 @@ class NoNetworkTest {
         app.play(station)
 
         app.waitFor("playing") { app.status() == PlayerStatus.Playing }
-        app.waitFor("a track", WholeApp.SONG_SAVED_SECONDS) {
-            app.rows("SELECT text FROM tracks").isNotEmpty()
+        app.waitFor("its song") {
+            (app.player.state.value.song as? SongState.Known)?.song?.text == "Artist - Song"
         }
-        assertEquals(1, app.rows("SELECT id FROM sessions").size)
+        app.waitFor("its session in History") { app.rows("SELECT id FROM sessions").size == 1 }
         assertTrue("Nothing reached radio-browser", app.radioBrowser.requests.isEmpty())
     }
 }

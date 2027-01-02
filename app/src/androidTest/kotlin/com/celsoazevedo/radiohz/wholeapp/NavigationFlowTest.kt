@@ -36,7 +36,6 @@ import com.celsoazevedo.radiohz.testing.openHistory
 import com.celsoazevedo.radiohz.testing.openNowPlaying
 import com.celsoazevedo.radiohz.testing.openPopularWorldwide
 import com.celsoazevedo.radiohz.testing.openTracksFromNowPlaying
-import com.celsoazevedo.radiohz.testing.playUntilItsSong
 import com.celsoazevedo.radiohz.testing.popularWorldwide
 import com.celsoazevedo.radiohz.testing.resizeWindow
 import com.celsoazevedo.radiohz.testing.resumedActivity
@@ -326,9 +325,10 @@ class NavigationFlowTest {
     @Test
     fun backFromTracksOpenedFromNowPlaying() {
         val station = app.givenStation(1, "Tone FM", title = { "Artist One - Song One" })
+        app.givenPastSession(station, "Artist One", "Song One", endedMinutesAgo = 2)
         app.openApp()
         app.assumeNowPlayingPage()
-        app.playUntilItsSong(station)
+        app.play(station)
         compose.openNowPlaying(app, "Tone FM")
         compose.openTracksFromNowPlaying(app, "Tone FM")
         compose.waitForNode(historyPage())

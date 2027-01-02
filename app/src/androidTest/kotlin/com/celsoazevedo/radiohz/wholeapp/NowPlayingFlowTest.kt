@@ -18,6 +18,7 @@ import com.celsoazevedo.radiohz.playback.station
 import com.celsoazevedo.radiohz.testing.WholeApp
 import com.celsoazevedo.radiohz.testing.assertTabSelected
 import com.celsoazevedo.radiohz.testing.assumeNowPlayingPage
+import com.celsoazevedo.radiohz.testing.givenPastSession
 import com.celsoazevedo.radiohz.testing.onPage
 import com.celsoazevedo.radiohz.testing.openNowPlaying
 import com.celsoazevedo.radiohz.testing.showsPage
@@ -284,14 +285,12 @@ class NowPlayingFlowTest {
     @Test
     fun theSongOpensTracksForTheStationAndBackReturns() {
         val station = app.givenStation(1, name, title = { "Artist One - Song One" })
+        app.givenPastSession(station, "Artist One", "Song One", endedMinutesAgo = 2)
         app.openApp()
         app.play(station)
         compose.openNowPlaying(app, name)
         val song = onNowPlaying and hasText("Song One") and hasClickAction()
         compose.waitForNode(song)
-        app.waitFor("the track stored", WholeApp.SONG_SAVED_SECONDS) {
-            app.rows("SELECT id FROM tracks").isNotEmpty()
-        }
 
         compose.onNode(song).performClick()
 

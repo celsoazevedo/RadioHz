@@ -29,7 +29,6 @@ import com.celsoazevedo.radiohz.testing.openHistory
 import com.celsoazevedo.radiohz.testing.openNowPlaying
 import com.celsoazevedo.radiohz.testing.openPopularWorldwide
 import com.celsoazevedo.radiohz.testing.openTracksFromNowPlaying
-import com.celsoazevedo.radiohz.testing.playUntilItsSong
 import com.celsoazevedo.radiohz.testing.popularWorldwide
 import com.celsoazevedo.radiohz.testing.resizeWindow
 import com.celsoazevedo.radiohz.testing.resumedActivity
@@ -163,12 +162,13 @@ class ComingBackTest {
      */
     @Test
     fun turningThePhoneKeepsHistorysTabAndTracksFilter() {
-        val one = app.givenStation(1, "Tone FM", title = { "Artist One - Song One" })
+        val one = app.givenStation(1, "Tone FM")
         val two = app.givenStation(2, "Second FM", title = { "Artist Two - Song Two" })
+        app.givenPastSession(one, "Artist One", "Song One")
+        app.givenPastSession(two, endedMinutesAgo = 2)
         app.openApp()
         app.assumeNowPlayingPage(turned = true)
-        app.playUntilItsSong(one)
-        app.playUntilItsSong(two)
+        app.play(two)
         compose.openNowPlaying(app, "Second FM")
         compose.openTracksFromNowPlaying(app, "Second FM")
 
@@ -322,13 +322,14 @@ class ComingBackTest {
      */
     @Test
     fun endedInTheBackgroundHistoryComesBackOnTracksWithItsFilter() {
-        val one = app.givenStation(1, "Tone FM", title = { "Artist One - Song One" })
+        val one = app.givenStation(1, "Tone FM")
         val two = app.givenStation(2, "Second FM", title = { "Artist Two - Song Two" })
+        app.givenPastSession(one, "Artist One", "Song One")
+        app.givenPastSession(two, endedMinutesAgo = 2)
         app.keepActivities(false)
         app.openFromTheLauncher()
         app.assumeNowPlayingPage()
-        app.playUntilItsSong(one)
-        app.playUntilItsSong(two)
+        app.play(two)
         compose.openNowPlaying(app, "Second FM")
         compose.openTracksFromNowPlaying(app, "Second FM")
 
