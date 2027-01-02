@@ -79,17 +79,17 @@ class SavedRecordingTest {
         elsewhere.forEachIndexed { index, uri ->
             rig.recordings.put(mp3.copy(id = 100L + index, uri = uri))
             player.playRecording(100L + index)
+            rig.passTime(0)
+            assertNull(uri, player.state.value.item)
         }
-        rig.runUntil { true }
 
-        assertNull(player.state.value.item)
         assertTrue(rig.server.requests.isEmpty())
     }
 
     @Test
     fun aRecordingNotInTheIndexLoadsNothing() {
         player.playRecording(404)
-        rig.runUntil { true }
+        rig.passTime(0)
 
         assertEquals(PlayerState(), player.state.value)
     }

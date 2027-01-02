@@ -197,7 +197,7 @@ class SessionTest {
         rig.server.answer("/live.aac", audio(live))
 
         sessionPlayer.setMediaItem(MediaItem.fromUri(rig.server.url("/live.aac")))
-        rig.runUntil { true }
+        rig.passTime(0)
         assertNull(player.state.value.item)
 
         sessionPlayer.setMediaItem(MediaItem.Builder().setMediaId(station.id).build())
