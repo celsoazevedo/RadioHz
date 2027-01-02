@@ -43,7 +43,7 @@ class HttpClientFactoryAppTest {
                 .execute()
                 .close()
 
-            assertEquals("RadioHz/0.8.0", sent)
+            assertEquals("RadioHz/0.8.1", sent)
         }
     }
 

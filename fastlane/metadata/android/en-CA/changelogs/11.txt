@@ -1,0 +1,6 @@
+- The privacy policy is shorter and easier to read.
+- The libraries the app is built with are up to date.
+- A recording cut off because its SD card or USB drive was removed can no longer be deleted by mistake.
+- In "History", the station you are listening to stays highlighted when you pause it.
+- The notification and a ringing alarm's page change language at once.
+- A change made just before leaving a page is no longer lost.

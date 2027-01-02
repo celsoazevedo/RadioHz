@@ -2,6 +2,27 @@
 
 The changes in each version of RadioHz, newest first. Each version has a heading with its version name, its version code and its release date, which reads "Unreleased" until the version is published. Under it, the changes are grouped as Added, Changed, Fixed and Removed, leaving out a group with nothing in it.
 
+## 0.8.1 (version code 11) - 2027-01-02
+
+### Changed
+
+- The privacy policy is shorter and easier to read.
+- The libraries the app is built with are up to date.
+
+### Fixed
+
+- In "History", the station you are listening to stays highlighted when you pause it or it reconnects.
+- The notification and a ringing alarm's page change language as soon as you change the app's language.
+- In "Alarms", a card no longer jumps with very large text, and logos load sooner in the list of stations.
+- In "Alarms", an alarm's logo no longer stays faded after you turn the alarm off and on with its card open.
+- "Recordings" and "Settings" show when an SD card or USB drive has been connected or removed.
+- A recording cut off because its SD card or USB drive was removed can no longer be deleted by mistake, so it can be recovered.
+- "Export backup" shows the current number of items when you come back to it.
+- A change made just before leaving a page is no longer lost.
+- Opening and closing pages quickly no longer closes the wrong page.
+- Some icons and text are easier to read with Android's higher contrast settings.
+- "Help", and the question before deleting a station, say correctly where recordings are saved.
+
 ## 0.8.0 (version code 10) - 2026-12-31
 
 ### Added
