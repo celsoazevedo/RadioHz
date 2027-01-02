@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.ViewModelStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.DebugLog
 import com.celsoazevedo.radiohz.testing.TestAppGraph
@@ -21,6 +22,7 @@ import com.celsoazevedo.radiohz.ui.navigation.Destination
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -137,6 +139,23 @@ class AboutDebugLogTest {
         assertTrue(saved, saved.startsWith("Header\n"))
         assertTrue(saved, saved.contains(" player: Playing\n"))
         assertTrue(saved, saved.contains("--- Android's log of the app, its last 2,000 lines ---"))
+    }
+
+    /** The document the picker made is not left empty when the page is left at once. */
+    @Test
+    fun aSaveRunsToItsEndOnceThePageIsLeft() {
+        documents.pickerMade(LOG)
+        val io = StandardTestDispatcher()
+        val model = AboutViewModel(graph.settings, documents, { "Header" }, io)
+
+        compose.runOnUiThread {
+            model.save(LOG)
+            ViewModelStore().apply { put("page", model) }.clear()
+        }
+        io.scheduler.runCurrent()
+
+        val saved = documents.files.getValue(LOG).decodeToString()
+        assertTrue(saved, saved.startsWith("Header\n"))
     }
 
     @Test

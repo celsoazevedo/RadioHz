@@ -24,9 +24,11 @@ import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.ui.components.DeleteHistoryViewModel
 import com.celsoazevedo.radiohz.ui.components.LocalWindowLayout
+import com.celsoazevedo.radiohz.ui.components.TEST_CLOCK
 import com.celsoazevedo.radiohz.ui.components.WidthClass
 import com.celsoazevedo.radiohz.ui.components.WindowLayout
 import com.celsoazevedo.radiohz.ui.components.showComponents
+import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.navigation.Features
 import com.celsoazevedo.radiohz.ui.navigation.HistoryTab
 import com.celsoazevedo.radiohz.ui.navigation.LocalFeatures
@@ -34,6 +36,7 @@ import com.celsoazevedo.radiohz.ui.navigation.LocalTabReselections
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.navigation.Tab
 import com.celsoazevedo.radiohz.ui.theme.SchemeStyle
+import java.time.Clock
 import java.time.Duration
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -89,7 +92,7 @@ val RecordingsStandIn: @Composable () -> Unit = {
  * of [width], [short] when it is under 480 dp tall, with [recordings] under the Recordings tab, the
  * History and Recording switches read from [features] and the page told it was asked for again by
  * [reopened], with [reselections] sending the tabs tapped while their first page shows, as the
- * frame does, and returns its view model.
+ * frame does, and the time read from [clock], and returns its view model.
  */
 fun ComposeContentTestRule.showHistory(
     graph: TestAppGraph,
@@ -107,6 +110,7 @@ fun ComposeContentTestRule.showHistory(
     features: () -> Features = { Features() },
     reopened: Flow<Unit> = emptyFlow(),
     reselections: Flow<Tab> = emptyFlow(),
+    clock: Clock = TEST_CLOCK,
 ): HistoryViewModel {
     val model = HistoryViewModel(history, stations, SavedStateHandle(), stationId)
     showComponents(style = style, logos = graph.logoStore, player = graph.player) {
@@ -114,6 +118,7 @@ fun ComposeContentTestRule.showHistory(
             LocalWindowLayout provides WindowLayout(width, short = short),
             LocalFeatures provides features(),
             LocalTabReselections provides reselections,
+            LocalClock provides clock,
         ) {
             HistoryScreen(model, deleteHistory, navigator, tab, recordings, reopened = reopened)
         }

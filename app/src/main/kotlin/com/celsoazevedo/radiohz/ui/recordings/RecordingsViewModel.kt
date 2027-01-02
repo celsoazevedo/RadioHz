@@ -73,8 +73,8 @@ data class RecordingsState(
     val loaded: LoadedRecording? = null,
     val message: ScreenMessage? = null,
     /**
-     * The saved recordings selected, while the tab is selecting; empty otherwise. Only saved ones
-     * still listed: one that is deleted leaves it.
+     * The saved recordings selected, while the tab is selecting; empty otherwise. Only finished
+     * ones still listed: one that is deleted leaves it, and one left in progress is never in it.
      */
     val selected: Set<Long> = emptySet(),
 )
@@ -112,7 +112,10 @@ class RecordingsViewModel(recordings: RecordingRepository, private val player: R
     private val retries = MutableStateFlow(0)
     private val message = MutableStateFlow<ScreenMessage?>(null)
 
-    /** The recordings selected, as chosen; [state] keeps only saved ones still listed. */
+    /** How many times the tab has come to the front, each of which reads the storage. */
+    private val storageReads = MutableStateFlow(0)
+
+    /** The recordings selected, as chosen; [state] keeps only finished ones still listed. */
     private val chosen = MutableStateFlow<Set<Long>>(emptySet())
 
     init {
@@ -125,15 +128,21 @@ class RecordingsViewModel(recordings: RecordingRepository, private val player: R
 
     /**
      * The list, and the storage with its free space read again each time the list changes: after a
-     * delete, when a recording starts or stops, and every 30 seconds while one is made. Room reads
-     * the list again on every write to the recordings or the stations table, as when a list of
-     * stations is fetched; a read that gives the list as it was reads no storage. Both run in the
-     * state's collector, which runs in [viewModelScope].
+     * delete, when a recording starts or stops, and every 30 seconds while one is made; and as the
+     * tab comes to the front ([readStorage]). Room reads the list again on every write to the
+     * recordings or the stations table, as when a list of stations is fetched; a read that gives
+     * the list as it was reads no storage. Both run in the state's collector, which runs in
+     * [viewModelScope].
      */
     private val listAndSpace: Flow<ListState<RecordingsList>> =
-        retries
-            .flatMapLatest { recordings.recordings.asListState() }
-            .distinctUntilChanged()
+        combine(
+                retries
+                    .flatMapLatest { recordings.recordings.asListState() }
+                    .distinctUntilChanged(),
+                storageReads,
+            ) { state, _ ->
+                state
+            }
             .map { state ->
                 when (state) {
                     is ListState.Showing -> {
@@ -172,12 +181,17 @@ class RecordingsViewModel(recordings: RecordingRepository, private val player: R
      * is shown, also while another of History's tabs or a page opened over History shows, so that
      * the tab coming back shows on its first frame what changed while it was away, never what it
      * showed when it was left, nor loading. What it reads is [listAndSpace]: the list, each time
-     * Room reads it again, and the free space when the list has changed; the player's state is in
-     * memory.
+     * Room reads it again, and the storage when the list has changed; the player's state is in
+     * memory. The storage read as the tab comes to the front shows as soon as it is read.
      */
     val state: StateFlow<RecordingsState> =
         combine(listAndSpace, loaded, message, chosen) { list, loaded, message, chosen ->
-                val selected = chosen.keepListed(list) { it.saved.map(Recording::id) }
+                // One left in progress on storage that went is listed as saved, but its row is what
+                // recovers its file once the storage is back, so it must not be deleted.
+                val selected =
+                    chosen.keepListed(list) {
+                        it.saved.filterNot(Recording::inProgress).map(Recording::id)
+                    }
                 if (selected.size != chosen.size) this.chosen.value = selected
                 RecordingsState(list, loaded, message, selected)
             }
@@ -195,6 +209,9 @@ class RecordingsViewModel(recordings: RecordingRepository, private val player: R
 
     /** Where [recording] is now, read at once: [RadioPlayer.recordingPositionNow]. */
     fun positionNow(recording: Recording): Duration = player.recordingPositionNow(recording)
+
+    /** Reads the storage again, as the tab comes to the front. */
+    fun readStorage() = storageReads.update { it + 1 }
 
     /** Reads the list again after it could not be read. */
     fun retry() {
@@ -244,7 +261,7 @@ class RecordingsViewModel(recordings: RecordingRepository, private val player: R
         chosen.update { if (recordingId in it) it - recordingId else it + recordingId }
     }
 
-    /** Select all: every saved recording; the one in progress cannot be. */
+    /** Select all: every saved recording, of which [state] keeps those that can be selected. */
     fun selectAll() {
         val list = (state.value.list as? ListState.Showing)?.items ?: return
         chosen.value = list.saved.mapTo(HashSet()) { it.id }

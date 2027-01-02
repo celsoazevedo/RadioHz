@@ -13,6 +13,7 @@ import com.celsoazevedo.radiohz.data.validation.cleanText
 import com.celsoazevedo.radiohz.data.validation.webAddressOrNull
 import com.celsoazevedo.radiohz.playback.StreamCheck
 import com.celsoazevedo.radiohz.ui.components.launchWrite
+import com.celsoazevedo.radiohz.ui.components.readOrNull
 import com.celsoazevedo.radiohz.ui.components.stateForPage
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -140,7 +141,9 @@ class StationFormViewModel(
 
     /**
      * Save: checks the fields, then the stream address, as the class says. Does nothing until the
-     * fields are loaded, or while a Save is under way.
+     * fields are loaded, or while a Save is under way. Leaving the page gives up the try of the
+     * address, and nothing is saved, once the page has moved away: a try that ends in the moment
+     * that takes, about 0.3 seconds, still saves the station.
      */
     fun save() {
         val values = fields.current ?: return
@@ -148,9 +151,15 @@ class StationFormViewModel(
         local.value = local.value.copy(checked = values)
         if (wrongIn(values).isNotEmpty()) return
         step(FormStep.Checking)
-        write {
-            val same = ownStations.sameAddress(values.streamAddress, except = stationId)
-            if (same.isEmpty()) checkThenStore() else step(FormStep.SameAddress(same.first().name))
+        viewModelScope.launch {
+            val same = readOrNull {
+                ownStations.sameAddress(values.streamAddress, except = stationId)
+            }
+            when {
+                same == null -> failed(R.string.change_failed)
+                same.isEmpty() -> checkThenStore()
+                else -> step(FormStep.SameAddress(same.first().name))
+            }
         }
     }
 
@@ -159,11 +168,11 @@ class StationFormViewModel(
         when (current.step) {
             is FormStep.SameAddress -> {
                 step(FormStep.Checking)
-                write { checkThenStore() }
+                viewModelScope.launch { checkThenStore() }
             }
             FormStep.Unplayable -> {
                 step(FormStep.Checking)
-                write { store() }
+                store()
             }
             else -> {}
         }
@@ -181,16 +190,23 @@ class StationFormViewModel(
         if (streamCheck.plays(current.streamAddress)) store() else step(FormStep.Unplayable)
     }
 
-    private suspend fun store() {
-        val form = current
-        val logo = form.image ?: form.logoAddress
-        if (stationId == null) {
-            ownStations.add(form.name, form.streamAddress, logo, form.website)
-        } else {
-            ownStations.update(stationId, form.name, form.streamAddress, logo, form.website)
+    /** Stores the station, to the end even if the page is left meanwhile ([launchWrite]). */
+    private fun store() =
+        launchWrite(::failed) {
+            val form = current
+            val logo = form.image ?: form.logoAddress
+            if (stationId == null) {
+                ownStations.add(form.name, form.streamAddress, logo, form.website)
+            } else {
+                ownStations.update(stationId, form.name, form.streamAddress, logo, form.website)
+            }
+            step(
+                FormStep.Saved(
+                    cleanText(form.name, TextCap.StationName),
+                    added = stationId == null,
+                ),
+            )
         }
-        step(FormStep.Saved(cleanText(form.name, TextCap.StationName), added = stationId == null))
-    }
 
     /**
      * The fields' first values: the station's when editing, empty otherwise. A station that cannot
@@ -225,13 +241,10 @@ class StationFormViewModel(
         local.value = local.value.copy(step = step)
     }
 
-    /** Runs a write; a failure says so and goes back to the form. */
-    private fun write(block: suspend () -> Unit) =
-        launchWrite({ message ->
-            local.value = local.value.copy(step = FormStep.Editing, message = message)
-        }) {
-            block()
-        }
+    /** A save that failed: [message] says so, over the form as it was. */
+    private fun failed(message: Int) {
+        local.value = local.value.copy(step = FormStep.Editing, message = message)
+    }
 
     private fun formState(fields: StationFields.Values?, local: Local): StationFormState {
         val values = fields ?: StationFields.Values()

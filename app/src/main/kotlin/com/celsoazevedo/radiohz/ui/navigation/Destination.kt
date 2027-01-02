@@ -97,7 +97,7 @@ sealed interface Destination : NavKey {
     /** Settings › Sources: radio-browser, always used, and the stations the user added. */
     @Serializable data object Sources : Destination
 
-    /** Settings › Playback: Buffer before playing and Keep trying for. */
+    /** Settings › Playback: Buffer before playing, Keep trying for and Song artwork. */
     @Serializable data object Playback : Destination
 
     /**
@@ -158,15 +158,15 @@ sealed interface Destination : NavKey {
 /**
  * Whether this page is opened from [page] in the app's structure (docs/features), directly or by
  * way of the pages between: Settings › Appearance, Language, Country, Sources, Playback, Recording
- * options, Cast options, Export backup and Import backup; Settings › Sources › a station's form to
- * edit it; Add a station › the form of a station to add; About › Open-source licences › a licence's
- * text, which About's Licence row also opens; History › a session's songs, and a recording's
- * details, whichever tab and station History shows; Now playing › a station's details; Stations ›
- * Genres, Countries and Your stations; Stations › a full list, also by way of Genres for a genre's
- * and Countries for a country's. A page any page can open, as Now playing, Settings, Set alarm, Add
- * a station and Edit station, and the tabs' first pages, Tracks that Now playing opens among them,
- * are opened from none. A page brought up from further down the back stack comes without the pages
- * opened from it ([BackStackNavigator]).
+ * options, Alarm defaults, Cast options, Export backup and Import backup; Settings › Sources › a
+ * station's form to edit it; Add a station › the form of a station to add; About › Open-source
+ * licences › a licence's text, which About's Licence row also opens; History › a session's songs,
+ * and a recording's details, whichever tab and station History shows; Now playing › a station's
+ * details; Stations › Genres, Countries and Your stations; Stations › a full list, also by way of
+ * Genres for a genre's and Countries for a country's. A page any page can open, as Now playing,
+ * Settings, Set alarm, Add a station and Edit station, and the tabs' first pages, Tracks that Now
+ * playing opens among them, are opened from none. A page brought up from further down the back
+ * stack comes without the pages opened from it ([BackStackNavigator]).
  */
 fun Destination.isOpenedFrom(page: Destination): Boolean =
     when (this) {

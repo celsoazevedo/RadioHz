@@ -15,6 +15,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.ConvertedFormat
@@ -60,6 +62,8 @@ fun RecordingOptionsScreen(model: RecordingOptionsViewModel, navigator: Navigato
             model.chooseFolder(it?.toString())
         }
 
+    // An SD card or a USB drive may be put in or taken out while the page is not in front.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.readStorage() }
     SnackbarMessage(state.message?.let { stringResource(it) }, model::messageShown)
 
     SubPage(

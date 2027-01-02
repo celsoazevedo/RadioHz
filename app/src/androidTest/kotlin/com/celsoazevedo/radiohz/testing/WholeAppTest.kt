@@ -2,19 +2,21 @@ package com.celsoazevedo.radiohz.testing
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.isOnline
+import com.celsoazevedo.radiohz.playback.PlayerStatus
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The rig's own promises: for the network it changes, and for its waits under a Compose rule
- * (docs/testing.md, how it is wired).
+ * The rig's own promises: for the network it changes, for its waits under a Compose rule, and for
+ * what it takes as playing on (docs/testing.md, how it is wired).
  */
 @RunWith(AndroidJUnit4::class)
 class WholeAppTest {
@@ -55,5 +57,48 @@ class WholeAppTest {
         screens.launch { ranInHoldsFor.set(true) }
         app.holdsFor("a second", seconds = 1) { true }
         assertTrue("holdsFor left the screens' work undone", ranInHoldsFor.get())
+    }
+
+    /**
+     * [WholeApp.keepsPlaying] lets the sound break for a moment, and fails when it does not come
+     * back and when the station is stopped and started again.
+     */
+    @Test
+    fun keepsPlayingAllowsAShortBreakAndNothingElse() {
+        val silent = AtomicBoolean()
+        // The stream asks for the title as it goes, so waiting here holds the stream.
+        val station =
+            app.givenStation(
+                1,
+                title = {
+                    while (silent.get()) Thread.sleep(50)
+                    null
+                },
+            )
+        app.openApp()
+        app.play(station)
+        app.waitFor("playing") { app.status() == PlayerStatus.Playing }
+
+        silent.set(true)
+        app.keepsPlaying("playing through a break", seconds = 6) {
+            if (app.status() == PlayerStatus.Reconnecting) silent.set(false)
+            true
+        }
+        assertFalse("The sound never broke", silent.get())
+
+        silent.set(true)
+        assertThrows(IllegalStateException::class.java) {
+            app.keepsPlaying("playing with the stream lost", seconds = 20)
+        }
+        silent.set(false)
+        app.waitFor("playing") { app.status() == PlayerStatus.Playing }
+
+        app.onMain {
+            app.player.pause()
+            app.player.play()
+        }
+        assertThrows(IllegalStateException::class.java) {
+            app.keepsPlaying("playing though started again", seconds = 2)
+        }
     }
 }

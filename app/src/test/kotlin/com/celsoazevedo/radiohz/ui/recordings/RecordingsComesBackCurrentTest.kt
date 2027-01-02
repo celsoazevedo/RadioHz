@@ -2,17 +2,32 @@ package com.celsoazevedo.radiohz.ui.recordings
 
 import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.RecordingPlace
+import com.celsoazevedo.radiohz.playback.PHONE_VOLUME
+import com.celsoazevedo.radiohz.playback.RecordingStorage
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.ui.RadioHzApp
+import com.celsoazevedo.radiohz.ui.components.TEST_CLOCK
+import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.history.hasTab
+import com.celsoazevedo.radiohz.ui.settings.leaveTheAppAndComeBack
 import java.time.Duration
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
@@ -29,7 +44,8 @@ import org.robolectric.annotation.Config
  * docs/features/recordings.md, what it shows): once it has shown, its list and the free space read
  * with it are kept current while another of History's tabs shows, so that it comes back showing
  * what changed while it was away from its first frame, never what it showed when it was left, and
- * never loading.
+ * never loading. The storage is read again as it comes to the front, from another tab, page or app,
+ * as the place chosen or the storage there may have changed with the list as it was.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
@@ -100,7 +116,100 @@ class RecordingsComesBackCurrentTest {
         assertTrue("Recordings was never drawn", drawn > 0)
     }
 
+    /**
+     * The place chosen in Recording options, opened over the tab, is the folder card's on return.
+     */
+    @Test
+    fun theFolderCardNamesThePlaceChosenInRecordingOptions() {
+        graph.player.storage = RecordingStorage(sdCard = true)
+        openRecordings()
+        compose.onNodeWithText("Music/RadioHz").assertIsDisplayed()
+
+        openSettings()
+        item("Recording options").performScrollTo().performClick()
+        item("Save recordings to").performClick()
+        compose.onNode(hasText("SD card") and hasAnyAncestor(isDialog())).performClick()
+        graph.player.storage = CARD_IN
+        back()
+        back()
+
+        compose.onNodeWithText("SD card · Music/RadioHz").assertIsDisplayed()
+        compose.onNodeWithText("7GB free").assertIsDisplayed()
+    }
+
+    @Test
+    fun aCardTakenOutOrPutInWhileAnotherPageShowsIsAsItIsThere() = aCardSwapped { meanwhile ->
+        openSettings()
+        meanwhile()
+        back()
+    }
+
+    @Test
+    fun aCardTakenOutOrPutInWhileAnotherTabShowsIsAsItIsThere() = aCardSwapped { meanwhile ->
+        compose.onNode(hasTab("Tracks")).performClick()
+        compose.waitForIdle()
+        meanwhile()
+        compose.onNode(hasTab("Recordings")).performClick()
+    }
+
+    @Test
+    fun aCardTakenOutOrPutInWhileAnotherAppShowsIsAsItIsThere() =
+        aCardSwapped(compose::leaveTheAppAndComeBack)
+
+    /**
+     * The folder card and the row of a recording on the SD card say whether the card is there,
+     * after it is taken out, and then put back, while the tab is [away] from the front.
+     */
+    private fun aCardSwapped(away: (meanwhile: () -> Unit) -> Unit) {
+        graph.recordingIndex.put(SampleData.recordingOnSdCard)
+        graph.player.storage = CARD_IN
+        openRecordings()
+        compose.onNodeWithText("7GB free").assertIsDisplayed()
+        compose.onNodeWithText("Yesterday, 18:30 · 45:00 · 43MB").assertExists()
+
+        away { graph.player.storage = CARD_OUT }
+        compose.waitForIdle()
+        compose.onNodeWithText("Not available").assertIsDisplayed()
+        compose.onNodeWithText("Yesterday, 18:30 · SD card not available").assertExists()
+
+        away { graph.player.storage = CARD_IN }
+        compose.waitForIdle()
+        compose.onNodeWithText("7GB free").assertIsDisplayed()
+        compose.onNodeWithText("Yesterday, 18:30 · 45:00 · 43MB").assertExists()
+    }
+
+    private fun openRecordings() {
+        compose.setContent {
+            CompositionLocalProvider(LocalClock provides TEST_CLOCK) { RadioHzApp(graph) }
+        }
+        item("History").performClick()
+        compose.onNode(hasTab("Recordings")).performClick()
+        compose.waitForIdle()
+    }
+
+    private fun openSettings() {
+        compose.onAllNodesWithContentDescription("More options").onFirst().performClick()
+        item("Settings").performClick()
+        compose.waitForIdle()
+    }
+
+    private fun back() {
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitForIdle()
+    }
+
+    private fun item(text: String) = compose.onNode(hasClickAction() and hasText(text))
+
     private companion object {
+        val CARD_IN =
+            RecordingStorage(
+                place = RecordingPlace.SdCard,
+                freeBytes = 7_000_000_000,
+                volumes = setOf(PHONE_VOLUME, SampleData.SD_CARD_VOLUME),
+                sdCard = true,
+            )
+        val CARD_OUT = RecordingStorage(place = RecordingPlace.SdCard, available = false)
+
         /** Longer than a page's state is read once nothing shows it (5 seconds). */
         const val AWAY_MILLIS = 6_000L
 

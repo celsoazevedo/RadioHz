@@ -233,10 +233,7 @@ class FakeHistoryRepository(
                     rows.value.sessions
                         .filter { it.station.id == stationId }
                         .maxWithOrNull(compareBy<SessionRow> { it.startedAt }.thenBy { it.id })
-                if (
-                    last != null &&
-                        within(last.endedAt ?: last.lastHeardAt, at, CONTINUATION_WINDOW, true)
-                ) {
+                if (last != null && continuesSession(last.endedAt ?: last.lastHeardAt, at)) {
                     replace(last.copy(endedAt = null, lastHeardAt = at))
                     StartedSession(last.id, isNew = false)
                 } else {

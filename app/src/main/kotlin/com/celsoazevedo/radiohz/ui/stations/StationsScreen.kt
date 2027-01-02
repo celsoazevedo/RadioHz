@@ -107,14 +107,14 @@ fun StationsScreen(model: StationsViewModel, navigator: Navigator, modifier: Mod
     val state by model.state.collectAsStateWithLifecycle()
     val open = { list: ListKey -> navigator.navigate(Destination.StationList(list)) }
     // A row's menu's Edit station and Set alarm, on the home page and in the search results alike.
-    val edit = { station: Station ->
-        model.openStored(station) { navigator.navigate(editStationPage(station)) }
+    // An Icecast entry is copied first: their page then opens only if this one is still on top,
+    // never over a page the user has opened meanwhile.
+    val place = LocalPagePlace.current
+    val openFor = { station: Station, page: Destination ->
+        model.openStored(station) { if (place.onTop) navigator.navigate(page) }
     }
-    val setAlarm = { station: Station ->
-        model.openStored(station) {
-            navigator.navigate(Destination.SetAlarm(station.id))
-        }
-    }
+    val edit = { station: Station -> openFor(station, editStationPage(station)) }
+    val setAlarm = { station: Station -> openFor(station, Destination.SetAlarm(station.id)) }
     val text = rememberTextFieldState()
     // How many times Back has cleared a search. Each time the home page is a new one, shown from
     // its top as the page opens; the number is kept with the page, so that after the process ends
@@ -180,7 +180,7 @@ fun StationsScreen(model: StationsViewModel, navigator: Navigator, modifier: Mod
     // While Stations is the page the user is on, the top of the back stack, with the app shown, its
     // short lists are kept fresh: each is checked as the page shows, and so again each time it
     // shows again, and when the phone comes back online meanwhile.
-    val current = LocalPagePlace.current.onTop
+    val current = place.onTop
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(model, current, lifecycle) {
         if (current) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.keepListsFresh() }

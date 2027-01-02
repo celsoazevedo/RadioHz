@@ -80,9 +80,13 @@ class PlayerRigTest {
 
     private companion object {
         /** How long the playback thread is held, in seconds. */
-        const val HOLD_S = 2L
+        const val HOLD_S = 1L
 
-        /** When the rest of the stream comes, in seconds after the first part. */
-        const val REST_S = 4L
+        /**
+         * When the rest of the stream comes, in seconds after the first part: once the playback
+         * thread runs again, and well within the 5 seconds with no byte after which the stream
+         * client ends a connection, since a busy machine makes the wait longer.
+         */
+        const val REST_S = 2L
     }
 }

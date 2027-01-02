@@ -22,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,6 +50,7 @@ import com.celsoazevedo.radiohz.ui.components.StationLogo
 import com.celsoazevedo.radiohz.ui.components.SubPage
 import com.celsoazevedo.radiohz.ui.components.TonalIcon
 import com.celsoazevedo.radiohz.ui.components.scrollingPage
+import com.celsoazevedo.radiohz.ui.navigation.ClosePage
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.startEdge
@@ -95,13 +95,13 @@ internal fun StationFormPage(
 
 /**
  * Once [step] is [FormStep.Saved], the frame says so, as [AddStationFrame.saved] does, and [close]
- * closes the page.
+ * closes the page, while it is the one on top ([ClosePage]).
  */
 @Composable
 internal fun ClosesOnceSaved(step: FormStep, close: () -> Unit) {
     val frame = LocalAddStation.current
     (step as? FormStep.Saved)?.let { saved ->
-        LaunchedEffect(saved) {
+        ClosePage {
             frame?.saved(saved.name, saved.added)
             close()
         }

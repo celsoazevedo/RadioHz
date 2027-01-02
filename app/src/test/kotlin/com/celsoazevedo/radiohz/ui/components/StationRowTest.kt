@@ -10,7 +10,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -20,6 +22,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
@@ -185,6 +188,41 @@ class StationRowTest {
             colours("64 kbps"),
         )
         assertEquals(scheme.onSurfaceVariant to scheme.outlineVariant, colours("320 kbps"))
+    }
+
+    /**
+     * docs/design-system.md, which colour roles to use: while selecting, a playing row that is not
+     * ticked keeps its highlight, and its empty tick takes the highlight's own colour, as the rest
+     * of the row does; the secondary text colour, which the tick of a row on the group's colour
+     * takes, falls short on it. A station's row, as in Favourites, and a list row, as Recordings'.
+     */
+    @Test
+    fun aPlayingRowsEmptyTickTakesTheHighlightsColour() {
+        compose.showComponents {
+            GroupItem(GroupPlace.First, Modifier.testTag("station")) {
+                StationRow(SampleData.harbourJazz, true, {}, {}, playing = true, ticked = false)
+            }
+            GroupItem(GroupPlace.Middle, Modifier.testTag("recording")) {
+                ListRow("FIP", supporting = "Playing now", accent = true, ticked = false)
+            }
+            GroupItem(GroupPlace.Last, Modifier.testTag("plain")) {
+                StationRow(SampleData.nowherePop, true, {}, {}, ticked = false)
+            }
+        }
+        val scheme = themeColorScheme(Theme.Blue, ContrastLevel.Standard, SchemeStyle.Light)
+        /** The fill of the row tagged [row] and the colour of its tick, the darkest at its end. */
+        fun colours(row: String): Pair<Color, Color> {
+            val pixels = compose.onNodeWithTag(row).captureToImage().toPixelMap()
+            val middle = pixels.height / 2
+            // The tick is within the last 72 dp of the item, 144 px at xhdpi.
+            val end = (pixels.width - 144 until pixels.width).map { pixels[it, middle] }
+            return pixels[pixels.width / 2, 8] to end.minBy { it.luminance() }
+        }
+
+        val highlighted = scheme.primaryContainer to scheme.onPrimaryContainer
+        assertEquals(highlighted, colours("station"))
+        assertEquals(highlighted, colours("recording"))
+        assertEquals(scheme.surfaceContainer to scheme.onSurfaceVariant, colours("plain"))
     }
 
     private fun id(n: Int) = "0a1b2c3d-0000-4000-8000-400000000%03d".format(Locale.ROOT, n)

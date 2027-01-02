@@ -68,6 +68,7 @@ import com.celsoazevedo.radiohz.ui.components.identity
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.HistoryTab
 import com.celsoazevedo.radiohz.ui.navigation.LocalFeatures
+import com.celsoazevedo.radiohz.ui.navigation.LocalPagePlace
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
 import com.celsoazevedo.radiohz.ui.theme.FadeThroughContent
@@ -296,11 +297,16 @@ private fun TopBar(
     castSheet: CastSheetState,
     height: Dp = Dimens.headerHeight,
 ) {
+    // A second tap, as the page sinks, would leave the page under it too.
+    val place = LocalPagePlace.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().heightIn(min = height).padding(horizontal = 4.dp),
     ) {
-        IconButton(onClick = navigator::back, shapes = IconButtonDefaults.shapes()) {
+        IconButton(
+            onClick = { if (place.onTop) navigator.back() },
+            shapes = IconButtonDefaults.shapes(),
+        ) {
             Icon(
                 painterResource(R.drawable.ic_keyboard_arrow_down),
                 contentDescription = stringResource(R.string.player_close),

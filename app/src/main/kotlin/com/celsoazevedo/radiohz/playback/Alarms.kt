@@ -630,6 +630,12 @@ internal class Alarms(
         service?.show()
     }
 
+    /** The app's text is in another language: the notification and its channel follow. */
+    fun languageChanged() {
+        notifications.renameChannel()
+        service?.show()
+    }
+
     private fun stayAwake() = wakeLock.acquire(RING_WAKE_LOCK_MS)
 
     private fun letSleep() {

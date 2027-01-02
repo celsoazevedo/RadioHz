@@ -634,7 +634,7 @@ interface HistoryDao {
     @Query("SELECT id FROM tracks WHERE station_id = :stationId")
     suspend fun stationTrackIds(stationId: String): List<Long>
 
-    /** Deletes the sessions with [ids] that have ended: never the one in progress. */
+    /** Deletes the sessions with [ids] that have ended: never the one with sound. */
     @Query("DELETE FROM sessions WHERE id IN (:ids) AND ended_at IS NOT NULL")
     suspend fun deleteEndedSessions(ids: List<Long>)
 

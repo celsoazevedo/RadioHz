@@ -46,6 +46,11 @@ object SourceTree {
         }
     }
 
+    /** Kotlin sources of the JVM tests, those of one flavour among them. */
+    val jvmTests: List<String> by lazy {
+        files.filter { it.startsWith("app/src/test") && it.endsWith(".kt") }
+    }
+
     fun read(path: String): String = File(root, path).readText()
 
     /** The text of the Kotlin or Java source at [path], comments blanked out by [codeOf]. */

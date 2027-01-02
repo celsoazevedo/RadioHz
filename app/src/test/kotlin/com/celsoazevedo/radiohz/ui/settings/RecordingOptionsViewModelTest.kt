@@ -18,6 +18,7 @@ import java.time.Clock
 import java.time.ZoneOffset
 import kotlin.time.Duration.Companion.days
 import kotlin.time.toJavaDuration
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -58,13 +59,17 @@ class RecordingOptionsViewModelTest {
         Dispatchers.resetMain()
     }
 
-    /** A view model whose state is collected, as the screen does, until the test ends. */
+    /**
+     * A view model whose state is collected, and the storage read as the page opens, as the screen
+     * does, until the test ends.
+     */
     private fun TestScope.model(
         settings: SettingsRepository = graph.settings,
         player: RadioPlayer = graph.player,
     ): RecordingOptionsViewModel {
         val model = RecordingOptionsViewModel(settings, graph.recordings, player, clock)
         backgroundScope.launch { model.state.collect {} }
+        model.readStorage()
         runCurrent()
         return model
     }
@@ -111,9 +116,12 @@ class RecordingOptionsViewModelTest {
         assertEquals(RecordingStorage(RecordingPlace.SdCard), offers?.storage)
     }
 
-    /** The storage is read as the page opens and again when the place chosen changes. */
+    /**
+     * The storage is read as the page opens, and again when the place chosen changes and as the
+     * page comes to the front.
+     */
     @Test
-    fun theStorageIsReadAgainWhenThePlaceChanges() = runTest {
+    fun theStorageIsReadAgainWhenThePlaceChangesAndAsThePageComesBack() = runTest {
         graph.player.storage = RecordingStorage(sdCard = true)
         val model = model()
         assertEquals(true, model.state.value.offers?.storage?.sdCard)
@@ -123,6 +131,38 @@ class RecordingOptionsViewModelTest {
         runCurrent()
 
         assertEquals(false, model.state.value.offers?.storage?.available)
+
+        graph.player.storage = RecordingStorage(place = RecordingPlace.SdCard, sdCard = true)
+        model.readStorage()
+        runCurrent()
+
+        assertEquals(true, model.state.value.offers?.storage?.available)
+    }
+
+    /** What was read stays while the storage is read again: nothing goes, and no guess shows. */
+    @Test
+    fun whatWasReadStaysWhileTheStorageIsReadAgain() = runTest {
+        val there = RecordingStorage(place = RecordingPlace.SdCard, sdCard = true)
+        val gone = RecordingStorage(place = RecordingPlace.SdCard, available = false)
+        graph.settings.settings.value = Settings(recordingPlace = RecordingPlace.SdCard)
+        var read = CompletableDeferred(there)
+        val model =
+            model(
+                player =
+                    object : RadioPlayer by graph.player {
+                        override suspend fun recordingStorage() = read.await()
+                    },
+            )
+        assertEquals(there, model.state.value.offers?.storage)
+
+        read = CompletableDeferred()
+        model.readStorage()
+        runCurrent()
+        assertEquals(there, model.state.value.offers?.storage)
+
+        read.complete(gone)
+        runCurrent()
+        assertEquals(gone, model.state.value.offers?.storage)
     }
 
     /** docs/settings.md: each choice is written at once. */

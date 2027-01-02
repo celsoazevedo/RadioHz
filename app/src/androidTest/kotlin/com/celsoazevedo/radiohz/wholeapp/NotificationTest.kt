@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.wholeapp
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Notification
+import android.app.NotificationManager
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
@@ -23,7 +24,9 @@ import com.celsoazevedo.radiohz.playback.STOP_RECORDING
 import com.celsoazevedo.radiohz.playback.SongState
 import com.celsoazevedo.radiohz.testing.WholeApp
 import com.celsoazevedo.radiohz.testing.WholeApp.Companion.centreIs
+import com.celsoazevedo.radiohz.ui.chooseLanguage
 import com.celsoazevedo.radiohz.ui.format.stationDetails
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -85,8 +88,8 @@ class NotificationTest {
 
         app.shell("input keyevent KEYCODE_HOME")
 
-        app.holdsFor("playing in the foreground service", seconds = 130) {
-            app.status() == PlayerStatus.Playing && app.serviceInForeground()
+        app.keepsPlaying("playing in the foreground service", seconds = 130) {
+            app.serviceInForeground()
         }
     }
 
@@ -254,7 +257,7 @@ class NotificationTest {
         val uri = Uri.parse(app.rows("SELECT uri FROM recordings").single()[0])
         val size = app.application.contentResolver.openFileDescriptor(uri, "r").use { it?.statSize }
         assertTrue("The file holds audio: $size bytes", (size ?: 0) > 0)
-        assertEquals(PlayerStatus.Playing, app.status())
+        app.keepsPlaying("playing on", seconds = 1)
     }
 
     /**
@@ -312,11 +315,57 @@ class NotificationTest {
             forge(STOP_RECORDING.customAction)
         }
 
-        app.holdsFor("playing and recording", seconds = 3) {
-            app.status() == PlayerStatus.Playing && recording() == RecordingState.InProgress
+        app.keepsPlaying("playing and recording", seconds = 3) {
+            recording() == RecordingState.InProgress
         }
         assertEquals(Lifecycle.State.RESUMED, screen.state)
     }
+
+    /**
+     * A language chosen in the app while the service lives changes the notification's buttons, its
+     * text and its channel's name at once, and Automatic brings the device's language back
+     * (docs/settings.md, Language).
+     */
+    @Test
+    fun theNotificationFollowsTheLanguageChosen() {
+        val station = app.givenStation(1)
+        val screen = app.openApp()
+        app.play(station)
+        app.waitFor("\"No song info\"") { notificationSays() == listOf("No song info", "Close") }
+        assertEquals("Playback", channelName())
+
+        try {
+            screen.onActivity { chooseLanguage(it, Locale.forLanguageTag("sr-Latn")) }
+
+            app.waitFor("the notification in Serbian") {
+                notificationSays() == listOf("Nema podataka o pesmi", "Zatvori")
+            }
+            app.waitFor("Pause in Serbian") { actionTitles().first() == pause }
+            app.waitFor("the channel in Serbian") { channelName() == "Reprodukcija" }
+        } finally {
+            screen.onActivity { chooseLanguage(it, null) }
+        }
+
+        app.waitFor("the notification in English") {
+            notificationSays() == listOf("No song info", "Close")
+        }
+        app.waitFor("the channel in English") { channelName() == "Playback" }
+    }
+
+    /** The notification's text and its last button's name. */
+    private fun notificationSays(): List<String?> =
+        listOf(
+            app.mediaNotification()?.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
+            actionTitles().lastOrNull(),
+        )
+
+    /** The name of the notification's channel, as Android's settings show it. */
+    private fun channelName(): String? =
+        app.application
+            .getSystemService(NotificationManager::class.java)
+            .getNotificationChannel(checkNotNull(app.mediaNotification()).channelId)
+            .name
+            ?.toString()
 
     @Test
     fun pauseAndPlayFromTheNotification() {

@@ -97,6 +97,7 @@ import com.celsoazevedo.radiohz.ui.format.TimeFormats
 import com.celsoazevedo.radiohz.ui.theme.CrossfadeContent
 import com.celsoazevedo.radiohz.ui.theme.DISABLED_ALPHA
 import com.celsoazevedo.radiohz.ui.theme.Dimens
+import com.celsoazevedo.radiohz.ui.theme.KeptRoom
 import com.celsoazevedo.radiohz.ui.theme.Motion
 import com.celsoazevedo.radiohz.ui.theme.RingShape
 import com.celsoazevedo.radiohz.ui.theme.WithFocusRing
@@ -503,6 +504,8 @@ private fun BesideOrUnder(
 private class Words(
     /** Its days, or that it rings once and when. */
     val days: String,
+    /** What [days] is once the alarm is switched on or off. */
+    val daysSwitched: String,
     /** That it rings now, or the end of its snooze, in place of its days. */
     val now: String?,
 )
@@ -515,15 +518,12 @@ private fun words(
     formats: TimeFormats,
 ): Words {
     val snoozed = alarm.snoozedUntil?.takeIf { alarm.on && it.isAfter(now.toInstant()) }
+    val resources = LocalResources.current
+    val locale = LocalConfiguration.current.locales[0]
+    fun days(alarm: Alarm) = daysText(resources, locale, alarm.days, now, alarm.nextRing(now))
     return Words(
-        days =
-            daysText(
-                LocalResources.current,
-                LocalConfiguration.current.locales[0],
-                alarm.days,
-                now,
-                alarm.nextRing(now),
-            ),
+        days = days(alarm),
+        daysSwitched = days(alarm.copy(on = !alarm.on)),
         now =
             when {
                 ringing -> stringResource(R.string.alarms_ringing)
@@ -595,13 +595,25 @@ private fun DaysToRead(alarm: Alarm, words: Words, highlighted: Boolean) {
             }
         }
         if (beside != null) {
-            Text(
-                beside,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (words.now != null && !highlighted) colours.primary else quiet,
-                textAlign = TextAlign.End,
+            val style = MaterialTheme.typography.bodyMedium
+            // Room for what it says of an alarm that rings once both on and off, so that it stays
+            // beside the letters, or under them, as the alarm is switched.
+            KeptRoom(
+                room = {
+                    if (alarm.days.isEmpty()) {
+                        Text(words.days, style = style)
+                        Text(words.daysSwitched, style = style)
+                    }
+                },
                 modifier = Modifier.weight(1f),
-            )
+            ) {
+                Text(
+                    beside,
+                    style = style,
+                    color = if (words.now != null && !highlighted) colours.primary else quiet,
+                    textAlign = TextAlign.End,
+                )
+            }
         }
     }
 }

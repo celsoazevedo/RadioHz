@@ -117,7 +117,7 @@ class RecordingFlowTest {
             app.rows("SELECT in_progress FROM recordings") == listOf(listOf("0"))
         }
         assertEquals(RecordingState.Available, app.player.state.value.recording)
-        assertEquals(PlayerStatus.Playing, app.status())
+        app.keepsPlaying("playing on", seconds = 1)
         compose.waitForNode(
             hasContentDescription(app.string(R.string.player_record)) and isEnabled(),
         )
@@ -278,7 +278,7 @@ class RecordingFlowTest {
         compose.waitForNode(hasText("Tone FM") and hasText(rowLine(savedRecording())))
         compose.waitForNoNode(hasContentDescription(app.string(R.string.stop_recording)))
         assertEquals(RecordingState.Available, app.player.state.value.recording)
-        assertEquals(PlayerStatus.Playing, app.status())
+        app.keepsPlaying("playing on", seconds = 1)
     }
 
     /**
@@ -307,7 +307,7 @@ class RecordingFlowTest {
         val recording = savedRecording()
         assertEquals("0", mediaStore(recording.uri, MediaStore.Audio.Media.IS_PENDING))
         assertEquals(ContentUris.parseId(recording.uri), inMusicRadioHz(recording.fileName))
-        assertEquals(PlayerStatus.Playing, app.status())
+        app.keepsPlaying("playing on", seconds = 1)
         compose.waitForNoNode(hasText(app.string(R.string.settings_keep_recordings)))
         // Each Back leaves Settings: the mini player and the tabs used next work over it too.
         app.systemBack()

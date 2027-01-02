@@ -20,8 +20,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.BackupType
+import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.assertAccessible
 import com.celsoazevedo.radiohz.ui.components.TRANSFER_PROGRESS_TAG
@@ -29,6 +31,7 @@ import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.theme.SchemeStyle
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -122,6 +125,33 @@ class ExportBackupScreenTest {
         row("Settings").performScrollTo().assertIsDisplayed()
         button().performScrollTo().assertIsEnabled()
         compose.assertAccessible()
+    }
+
+    /** Now playing's pane, beside the page, can change the favourites while the page shows. */
+    @Test
+    fun aFavouriteAddedWhileThePageShowsIsCounted() {
+        show()
+        row("Favourites").assert(hasText("12 stations"))
+
+        graph.backup.phoneCounts += BackupType.Favourites to 13
+        runBlocking { graph.favourites.add(SampleData.quietHours.id) }
+
+        compose.waitForIdle()
+        row("Favourites").assert(hasText("13 stations"))
+    }
+
+    /** History grows while the file picker, or another app, is over the page. */
+    @Test
+    fun theCountsAreReadAgainWhenTheAppComesBack() {
+        show()
+        row("Tracks").performScrollTo().assert(hasText("1,200 songs"))
+
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        graph.backup.phoneCounts += BackupType.Tracks to 1_201
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+
+        compose.waitForIdle()
+        row("Tracks").assert(hasText("1,201 songs"))
     }
 
     @Test

@@ -106,50 +106,12 @@ fun Sheet(
 }
 
 /**
- * The top of a sheet, or of a page of one: [icon], a button labelled [iconLabel], then the [title].
- * With a keyboard, the button takes the focus as its page opens, so that Tab and Enter go on from
- * there.
+ * The top of a sheet, or of a page of one: [icon], a button labelled [iconLabel], then the [title],
+ * with [supporting] under it when given. With a keyboard, the button takes the focus as its page
+ * opens, so that Tab and Enter go on from there.
  */
 @Composable
 fun SheetHeader(
-    title: String,
-    @DrawableRes icon: Int,
-    iconLabel: String,
-    onIconClick: () -> Unit,
-) {
-    val inputMode = LocalInputModeManager.current
-    val button = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (inputMode.inputMode == InputMode.Keyboard) button.requestFocus() }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            Modifier.fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .padding(start = Dimens.iconButtonEnd, end = Dimens.pageMargin, top = 8.dp),
-    ) {
-        IconButton(
-            onClick = onIconClick,
-            shapes = IconButtonDefaults.shapes(),
-            modifier = Modifier.focusRequester(button),
-        ) {
-            Icon(painterResource(icon), iconLabel)
-        }
-        Spacer(Modifier.width(4.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-    }
-}
-
-/**
- * The top of a page of a sheet: [icon], a button labelled [iconLabel], then the [title], with
- * [supporting] under it when given. With a keyboard, the button takes the focus as its page opens,
- * so that Tab and Enter go on from there.
- */
-@Composable
-internal fun SheetHeader(
     title: String,
     @DrawableRes icon: Int,
     iconLabel: String,

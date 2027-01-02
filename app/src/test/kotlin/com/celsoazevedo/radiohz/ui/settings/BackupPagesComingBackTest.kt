@@ -25,11 +25,13 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.BackupRepository
+import com.celsoazevedo.radiohz.data.BackupType
 import com.celsoazevedo.radiohz.data.FakeBackupRepository
 import com.celsoazevedo.radiohz.data.TransferOutcome
 import com.celsoazevedo.radiohz.data.export
@@ -37,11 +39,13 @@ import com.celsoazevedo.radiohz.data.model.Mode
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
+import com.celsoazevedo.radiohz.ui.FrameTags
 import com.celsoazevedo.radiohz.ui.RadioHzApp
 import com.celsoazevedo.radiohz.ui.components.LocalSnackbarHostState
 import com.celsoazevedo.radiohz.ui.components.TEST_CLOCK
 import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.navigation.Destination
+import com.celsoazevedo.radiohz.ui.player.NOW_PLAYING_TAG
 import com.celsoazevedo.radiohz.ui.theme.RadioHzTheme
 import java.io.ByteArrayOutputStream
 import java.io.OutputStream
@@ -173,7 +177,10 @@ class BackupPagesComingBackTest {
         val hold = CompletableDeferred<Unit>()
         graph.backup.hold = hold
         val tester =
-            show(true, { ExportBackupViewModel(graph.backup, documents, TEST_IO) }) {
+            show(
+                true,
+                { ExportBackupViewModel(graph.backup, graph.favourites, documents, TEST_IO) },
+            ) {
                 ExportBackupScreen(it, RecordingNavigator())
             }
         clickable("Export backup").performScrollTo().performClick()
@@ -199,7 +206,11 @@ class BackupPagesComingBackTest {
         var backup: BackupRepository =
             FakeBackupRepository(graph.settings, graph.favourites).apply { this.hold = hold }
         val tester =
-            show(false, { ExportBackupViewModel(backup, documents, TEST_IO) }, { backup }) {
+            show(
+                false,
+                { ExportBackupViewModel(backup, graph.favourites, documents, TEST_IO) },
+                { backup },
+            ) {
                 ExportBackupScreen(it, RecordingNavigator())
             }
         clickable("Export backup").performScrollTo().performClick()
@@ -262,6 +273,28 @@ class BackupPagesComingBackTest {
         } finally {
             release.countDown()
         }
+    }
+
+    /**
+     * The songs heard while Now playing was over the page are counted when the page comes back.
+     * They alone change: a favourite added there would have every count read again by itself.
+     */
+    @Test
+    fun theCountsAreCurrentWhenThePageComesBackFromNowPlaying() {
+        graph.backup.phoneCounts = mapOf(BackupType.Tracks to 20)
+        graph.player.state.value = SampleData.playing
+        compose.setContent { RadioHzApp(graph) }
+        openSettings()
+        clickable("Export backup").performScrollTo().performClick()
+        compose.onNodeWithText("20 songs").assertExists()
+
+        compose.onNodeWithTag(FrameTags.MINI_PLAYER).performClick()
+        compose.onNodeWithTag(NOW_PLAYING_TAG).assertIsDisplayed()
+        graph.backup.phoneCounts = mapOf(BackupType.Tracks to 21)
+        compose.onNodeWithContentDescription("Close player").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("21 songs").assertExists()
     }
 
     private fun openSettings() {

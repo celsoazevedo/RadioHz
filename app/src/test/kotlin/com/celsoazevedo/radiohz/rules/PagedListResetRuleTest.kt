@@ -263,9 +263,7 @@ class PagedListResetRuleTest {
                 .associateWith { codeOf(SourceTree.read(it), blankStrings = true) }
 
         private fun testSources() =
-            SourceTree.files
-                .filter { it.startsWith("app/src/test/") && it.endsWith(".kt") }
-                .associateWith { codeOf(SourceTree.read(it), blankStrings = true) }
+            SourceTree.jvmTests.associateWith { codeOf(SourceTree.read(it), blankStrings = true) }
 
         /** A test source holding one test class whose body is [body]. */
         private fun testClass(body: String) =

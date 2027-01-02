@@ -7,9 +7,12 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.BackupRepository
 import com.celsoazevedo.radiohz.data.BackupType
+import com.celsoazevedo.radiohz.data.ReadResult
 import com.celsoazevedo.radiohz.data.Transfer
 import com.celsoazevedo.radiohz.data.TransferOutcome
+import com.celsoazevedo.radiohz.testing.Reads
 import com.celsoazevedo.radiohz.testing.TestAppGraph
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.OutputStream
 import kotlinx.coroutines.CompletableDeferred
@@ -54,7 +57,7 @@ class ExportBackupViewModelTest {
 
     /** A view model whose state is collected, as the screen does, until the test ends. */
     private fun TestScope.model(backup: BackupRepository = graph.backup): ExportBackupViewModel {
-        val model = ExportBackupViewModel(backup, documents, main)
+        val model = ExportBackupViewModel(backup, graph.favourites, documents, main)
         backgroundScope.launch { model.state.collect {} }
         runCurrent()
         return model
@@ -85,6 +88,58 @@ class ExportBackupViewModelTest {
         val model = model(backup = failing)
 
         assertEquals(emptyMap<BackupType, Int>(), model.state.value.counts)
+    }
+
+    /** Favourites that cannot be read tell of no change; the counts still show. */
+    @Test
+    fun favouritesThatCannotBeReadLeaveTheCounts() = runTest {
+        val counts = mapOf(BackupType.Tracks to 340)
+        graph.backup.phoneCounts = counts
+        graph.favourites.reads.value = Reads.Fail
+
+        assertEquals(counts, model().state.value.counts)
+    }
+
+    /** An import runs on when its page is left, so it can end while this page shows. */
+    @Test
+    fun anImportThatEndsWhileThePageShowsIsCounted() = runTest {
+        val written = ByteArrayOutputStream()
+        graph.backup.export(setOf(BackupType.Tracks)) { written }
+        val read = graph.backup.read(null) { written.toByteArray().inputStream() }
+        val hold = CompletableDeferred<Unit>()
+        graph.backup.hold = hold
+        graph.backup.phoneCounts = mapOf(BackupType.Tracks to 20)
+        launch { graph.backup.import((read as ReadResult.Read).file, setOf(BackupType.Tracks)) }
+        val model = model()
+        assertEquals(mapOf(BackupType.Tracks to 20), model.state.value.counts)
+
+        val imported = mapOf(BackupType.Tracks to 340)
+        graph.backup.phoneCounts = imported
+        hold.complete(Unit)
+        runCurrent()
+
+        assertEquals(imported, model.state.value.counts)
+    }
+
+    /** An export changes nothing that is counted, so nothing is read for it. */
+    @Test
+    fun anExportDoesNotReadTheCountsAgain() = runTest {
+        var reads = 0
+        val counting =
+            object : BackupRepository by graph.backup {
+                override suspend fun counts(): Map<BackupType, Int> {
+                    reads++
+                    return emptyMap()
+                }
+            }
+        val model = model(backup = counting)
+        val before = reads
+
+        model.export(BACKUP)
+        runCurrent()
+
+        assertEquals(1, graph.backup.exports)
+        assertEquals(before, reads)
     }
 
     @Test
@@ -261,7 +316,9 @@ class ExportBackupViewModelTest {
         ViewModelProvider.create(
                 store,
                 viewModelFactory {
-                    initializer { ExportBackupViewModel(graph.backup, documents, main) }
+                    initializer {
+                        ExportBackupViewModel(graph.backup, graph.favourites, documents, main)
+                    }
                 },
             )[ExportBackupViewModel::class]
 

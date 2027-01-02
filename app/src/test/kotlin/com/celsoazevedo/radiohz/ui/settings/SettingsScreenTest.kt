@@ -238,6 +238,39 @@ class SettingsScreenTest {
         item("Recording options").assert(hasText("6 months · Radio · Always convert"))
     }
 
+    /**
+     * An SD card taken out or put in while another app is in front shows when the app comes back.
+     */
+    @Test
+    fun theSummarySaysWhetherTheCardIsThereWhenTheAppComesBack() {
+        graph.settings.settings.value = Settings(recordingPlace = RecordingPlace.SdCard)
+        graph.player.storage = RecordingStorage(place = RecordingPlace.SdCard, sdCard = true)
+        show()
+        item("Recording options").performScrollTo().assert(hasText("Forever · SD card · Automatic"))
+
+        compose.leaveTheAppAndComeBack {
+            graph.player.storage =
+                RecordingStorage(place = RecordingPlace.SdCard, available = false)
+        }
+        item("Recording options").assert(hasText("Forever · SD card not available · Automatic"))
+
+        compose.leaveTheAppAndComeBack {
+            graph.player.storage = RecordingStorage(place = RecordingPlace.SdCard, sdCard = true)
+        }
+        item("Recording options").assert(hasText("Forever · SD card · Automatic"))
+    }
+
+    /** Opening the page reads the storage once, and coming back to it once more. */
+    @Test
+    fun theStorageIsReadOnceOnOpeningAndOnceOnComingBack() {
+        show()
+        assertEquals("on opening", 1, graph.player.storageReads)
+
+        compose.leaveTheAppAndComeBack {}
+
+        assertEquals("once back", 2, graph.player.storageReads)
+    }
+
     /** A phone that cannot convert has no recording format to sum up. */
     @Test
     fun withNoEncoderTheSummaryHasNoFormat() {

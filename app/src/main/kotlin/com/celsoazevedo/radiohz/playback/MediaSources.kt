@@ -70,12 +70,12 @@ internal fun builtOffload(): AudioOffloadPreferences =
 /**
  * Builds the one ExoPlayer (docs/playback.md, the player and its service): audio only, through
  * [recorder]'s audio renderer, with a metadata renderer for song information; stations through
- * [connections]' client alone, each source wrapped by [recorder], and saved recordings from the
- * media store alone; both wrapped by [relay], which can send them to a Cast device; [loadControl],
- * which starts the sound after Buffer before playing; and the four settings Media3 leaves off by
- * default: audio focus, pausing when headphones are unplugged, the network wake lock and audio
- * offload. Its track selector can offload the audio beside song information. It runs on the main
- * thread. Tests add a clock with [configure].
+ * [connections]' client alone, each source wrapped by [recorder], and saved recordings from
+ * recordings' addresses alone; both wrapped by [relay], which can send them to a Cast device;
+ * [loadControl], which starts the sound after Buffer before playing; and the four settings Media3
+ * leaves off by default: audio focus, pausing when headphones are unplugged, the network wake lock
+ * and audio offload. Its track selector can offload the audio beside song information. It runs on
+ * the main thread. Tests add a clock with [configure].
  *
  * Outside debug builds Media3 logs nothing: it logs every playback error with its message, which
  * can quote a stream's address or a line of its playlist, and some addresses carry listener IDs.

@@ -289,6 +289,9 @@ private fun ListeningTab(
     val expanded = LocalWindowLayout.current.width == WidthClass.Expanded
     // Beside the songs, on expanded windows, the list's Retry and theirs can show at once.
     val retryLabel = retryNamed(stringResource(R.string.history_tab_listening))
+    if (state.selectedSessions.isNotEmpty()) {
+        LeaveOutSessionWithSound(sessions, state.selectedSessions, model::leaveOutSession)
+    }
     ListStateContent(
         state = sessions.listState,
         emptyText = stringResource(R.string.history_listening_empty),
@@ -316,6 +319,21 @@ private fun ListeningTab(
             )
         }
     }
+}
+
+/**
+ * Takes a session [selected] while its sound had stopped out of the selection, by [leaveOut], once
+ * its sound is back, as its row then has no tick to leave it out by. It is looked for among the
+ * rows loaded; far down the list, where it is not, Delete keeps it all the same.
+ */
+@Composable
+private fun LeaveOutSessionWithSound(
+    sessions: LazyPagingItems<Session>,
+    selected: Set<Long>,
+    leaveOut: (Long) -> Unit,
+) {
+    val withSound = sessions.itemSnapshotList.items.find { it.endedAt == null }?.id ?: return
+    if (withSound in selected) SideEffect { leaveOut(withSound) }
 }
 
 /**
@@ -369,6 +387,7 @@ private fun ListAndDetail(
                         tracks.takeIf { id == state.chosenId },
                         model::retryChosen,
                         retryLabel = stringResource(R.string.history_retry_beside),
+                        isNext = sessions::isNextOfItsStation,
                     )
                 }
             }

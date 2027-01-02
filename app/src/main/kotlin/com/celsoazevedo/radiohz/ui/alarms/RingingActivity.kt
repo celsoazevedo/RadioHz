@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.media.AudioManager
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -35,6 +36,7 @@ import com.celsoazevedo.radiohz.ui.settings.appearance
 import com.celsoazevedo.radiohz.ui.shownConfiguration
 import com.celsoazevedo.radiohz.ui.theme.RadioHzTheme
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -78,6 +80,13 @@ class RingingActivity : ComponentActivity() {
         lifecycleScope.launch {
             ringing.first { it == null }
             finishAndRemoveTask()
+        }
+        // Before Android 13 the app applies a language chosen in Settings itself, and makes only
+        // the page it was chosen on again (chooseLanguage). From then on Android makes both again.
+        if (Build.VERSION.SDK_INT < 33) {
+            lifecycleScope.launch {
+                (application as RadioHzApplication).languages.drop(1).collect { recreate() }
+            }
         }
         volumeControlStream = AudioManager.STREAM_ALARM
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

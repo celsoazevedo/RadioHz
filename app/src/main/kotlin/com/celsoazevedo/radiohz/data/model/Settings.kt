@@ -208,7 +208,7 @@ enum class Mode {
     Dark,
 }
 
-/** The country of the first section and the checked chip on the Stations page. */
+/** The country the Stations page puts first, and that of its "Popular in" section. */
 sealed interface CountryChoice {
     /** From the SIM or network, then the phone's region. */
     data object Automatic : CountryChoice

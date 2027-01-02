@@ -712,13 +712,19 @@ internal class MediaStoreRecorder(
      * in a new file, made where that one was once it is finished: converted, as the settings at
      * Record choose, where the phone can decode it, otherwise copied; still one recording in
      * progress, whose time, size and limit count both, so the screens never show it stopped in
-     * between. The user is told of the conversion, twice at most for the station. A format that can
-     * be neither ends the recording. Under the lock.
+     * between. The user is told of the conversion, twice at most for the station, and never where
+     * Always convert is their own choice. A format that can be neither ends the recording. Under
+     * the lock.
      */
     private fun nextFile(recording: Session, frame: ByteArray, frameFormat: Format) {
         val writer = recordingWriter(frameFormat, recording.settings, codecsIfRead(), true)
         if (writer == null) return end(recording, PlayerMessage.RecordingInterrupted)
-        if (writer is ConvertingWriter) toldOfChanges(learntOf(recording.station))?.let(send)
+        if (
+            writer is ConvertingWriter &&
+                recording.settings.recordingConversion == RecordingConversion.Automatic
+        ) {
+            toldOfChanges(learntOf(recording.station))?.let(send)
+        }
         val next =
             Session(
                 recording.station,

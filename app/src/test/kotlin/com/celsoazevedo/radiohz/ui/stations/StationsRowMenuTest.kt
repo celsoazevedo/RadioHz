@@ -7,9 +7,12 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
@@ -17,6 +20,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.rightClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.AppGraph
+import com.celsoazevedo.radiohz.data.StationRepository
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.ListKey
 import com.celsoazevedo.radiohz.data.model.ListState
@@ -30,8 +35,11 @@ import com.celsoazevedo.radiohz.testing.UiDispatcherReset
 import com.celsoazevedo.radiohz.testing.answerRemoveQuestion
 import com.celsoazevedo.radiohz.testing.assertAccessible
 import com.celsoazevedo.radiohz.testing.assertRemoveQuestion
+import com.celsoazevedo.radiohz.ui.FrameTags
+import com.celsoazevedo.radiohz.ui.RadioHzApp
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -98,13 +106,17 @@ class StationsRowMenuTest {
 
     /** Searches for "jazz", whose results are the Icecast directory's [entry] alone. */
     private fun showSearch(navigator: Navigator = this.navigator) {
+        putSearch()
+        showHome(navigator)
+        compose.searchFor("jazz")
+        compose.awaitRow("Jazz Stream")
+    }
+
+    private fun putSearch() {
         graph.stations.putIcecastEntries(entry)
         graph.stations.setList(jazzSearch, ListState.Showing(listOf(entry)))
         // Shown by the search, not stored.
         graph.stations.remove(entry.id)
-        showHome(navigator)
-        compose.searchFor("jazz")
-        compose.awaitRow("Jazz Stream")
     }
 
     private fun menuItem(text: String) = compose.onNodeWithText(text)
@@ -244,6 +256,52 @@ class StationsRowMenuTest {
         assertEquals(listOf<Any>(Destination.EditStation(entry.id)), navigator.calls)
         assertEquals(entry, graph.stations.storedOrNull(entry.id))
     }
+
+    @Test
+    fun editStationOpensNothingOverAPageOpenedWhileTheEntryIsCopied() =
+        assertOpensNothingOverFavourites("Edit station", Destination.EditStation(entry.id))
+
+    @Test
+    fun setAlarmOpensNothingOverAPageOpenedWhileTheEntryIsCopied() =
+        assertOpensNothingOverFavourites("Set alarm", Destination.SetAlarm(entry.id))
+
+    /**
+     * In the app, chooses [item] in the menu of the Icecast directory's [entry], then Favourites
+     * while the entry is copied: [page] does not open over it once the copy ends.
+     */
+    private fun assertOpensNothingOverFavourites(item: String, page: Destination) {
+        val copy = CompletableDeferred<Unit>()
+        val slow =
+            object : AppGraph by graph {
+                override val stations =
+                    object : StationRepository by graph.stations {
+                        override suspend fun copyIcecastEntry(stationId: String) {
+                            copy.await()
+                            graph.stations.copyIcecastEntry(stationId)
+                        }
+                    }
+            }
+        putSearch()
+        compose.setContent { RadioHzApp(slow) }
+        tab("Stations").performClick()
+        compose.searchFor("jazz")
+        compose.awaitRow("Jazz Stream")
+        compose.row("Jazz Stream").hold()
+        menuItem(item).performClick()
+
+        tab("Favourites").performClick()
+        compose.waitForIdle()
+        copy.complete(Unit)
+        compose.waitForIdle()
+
+        assertEquals(entry, graph.stations.storedOrNull(entry.id))
+        compose.onNodeWithTag(page.toString()).assertDoesNotExist()
+        compose.onNodeWithTag(Destination.Favourites.toString()).assertIsDisplayed()
+    }
+
+    /** A tab of the bottom bar. */
+    private fun tab(name: String) =
+        compose.onNode(hasText(name) and hasAnyAncestor(hasTestTag(FrameTags.BOTTOM_BAR)))
 
     /** Screen readers open the menu by the rows' long click, "Open menu", as in Favourites. */
     @Test

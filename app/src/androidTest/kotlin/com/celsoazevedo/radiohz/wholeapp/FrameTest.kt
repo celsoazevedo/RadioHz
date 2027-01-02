@@ -131,7 +131,7 @@ class FrameTest {
             KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SPACE, 0),
         )
 
-        app.holdsFor("playing", seconds = 2) { app.status() == PlayerStatus.Playing }
+        app.keepsPlaying("playing", seconds = 2)
     }
 
     /**

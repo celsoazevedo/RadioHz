@@ -1,5 +1,6 @@
 package com.celsoazevedo.radiohz.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -13,7 +14,11 @@ import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.UiDispatcherReset
 import com.celsoazevedo.radiohz.testing.assertNoTextCutOff
+import com.celsoazevedo.radiohz.ui.components.TEST_CLOCK
+import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.github.takahirom.roborazzi.captureRoboImage
+import java.time.Clock
+import java.time.Duration
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -36,9 +41,14 @@ class TabArrangementsScreenshotTest {
 
     private val graph = TestAppGraph().withSampleData()
 
+    /** Two weeks after the sample data, in its year: its days show as dates without a year. */
+    private val clock = Clock.offset(TEST_CLOCK, Duration.ofDays(14))
+
     private fun capture(name: String, settings: Settings) {
         graph.settings.settings.value = settings
-        compose.setContent { RadioHzApp(graph) }
+        compose.setContent {
+            CompositionLocalProvider(LocalClock provides clock) { RadioHzApp(graph) }
+        }
         val tab =
             when {
                 settings.history -> "History"

@@ -308,6 +308,18 @@ class RulesSelfTest {
         accepted.forEach { assertAccepted(it, PackageImportRuleTest::rootPackageUses) }
     }
 
+    /** The rules for JVM tests read the tests of each flavour too, and no emulator test. */
+    @Test
+    fun theJvmTestsHoldEachFlavoursOwn() {
+        for (folder in listOf("test", "testFoss", "testPlay")) {
+            assertTrue(folder, SourceTree.jvmTests.any { it.startsWith("app/src/$folder/") })
+        }
+        assertEquals(
+            emptyList<String>(),
+            SourceTree.jvmTests.filter { it.startsWith("app/src/androidTest/") },
+        )
+    }
+
     @Test
     fun composeAccessibilityChecksInJvmTestsAreFound() {
         val (enable, perform) = JvmAccessibilityRuleTest.FUNCTIONS
@@ -910,6 +922,21 @@ class RulesSelfTest {
         val workflow =
             "jobs:\n  check:\n    timeout-minutes: 45\n  other:\n    timeout-minutes: 60\n"
         assertEquals(45, BuildRuleTest.workflowMinutes(workflow))
+    }
+
+    @Test
+    fun partsOfTheTestsLeftOutOfTheWorkflowAreFound() {
+        val command =
+            "./gradlew test\${{ matrix.flavour }}DebugUnitTest -PtestPart=\${{ matrix.part }}/2"
+        val good =
+            "      matrix:\n        flavour: [Foss, Play]\n        part: [1, 2]\n" +
+                "        run: >-\n          $command\n          -Dorg.gradle.workers.max=3\n"
+        val check = { workflow: String -> BuildRuleTest.testParts("w", workflow).map { it.line } }
+        assertEquals(emptyList<Int>(), check(good))
+        assertEquals(listOf(5), check(good.replace("}}/2", "}}/3")))
+        assertEquals(listOf(5), check(good.replace("[1, 2]", "[1]")))
+        assertEquals(listOf(5), check(good.replace("[Foss, Play]", "[Foss]")))
+        assertEquals(listOf(1), check(good.replace("./gradlew", "# ./gradlew")))
     }
 
     @Test

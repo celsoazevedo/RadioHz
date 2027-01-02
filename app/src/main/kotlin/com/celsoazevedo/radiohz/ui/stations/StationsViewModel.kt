@@ -22,6 +22,7 @@ import com.celsoazevedo.radiohz.playback.RadioPlayer
 import com.celsoazevedo.radiohz.ui.components.heartIds
 import com.celsoazevedo.radiohz.ui.components.launchWrite
 import com.celsoazevedo.radiohz.ui.components.playingStationId
+import com.celsoazevedo.radiohz.ui.components.readOrNull
 import com.celsoazevedo.radiohz.ui.components.stateForPage
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
@@ -168,9 +169,9 @@ data class StationsState(
  * are read while no search shows, with the app shown, whatever page is open ([stateForPage]), and
  * its list is fetched only when its saved copy is missing or old, as it is first read, each time
  * the page shows again and when the phone comes back online while it shows ([keepListsFresh]); a
- * full list is never read here; the languages are read only while their page of the filters is
- * open; and a search is read only once it is due. The stations the user added are read from the
- * phone alone, with the home page.
+ * full list is never read here; the languages are read only for the home page's "Popular in
+ * <language>" and while their page of the filters is open; and a search is read only once it is
+ * due. The stations the user added are read from the phone alone, with the home page.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class StationsViewModel(
@@ -447,12 +448,14 @@ class StationsViewModel(
      * [station] from the device's own, after copying it into the stations when it is an entry of
      * the Icecast directory, as playing it does (docs/data.md, the Icecast directory). A copy that
      * fails opens the page all the same, which then says it could not read the station, as for any
-     * station the device cannot read.
+     * station the device cannot read. [open] is called once the copy ends, whatever page the user
+     * is on by then: Stations stays under the other tabs, and its view model with it, so [open]
+     * looks whether the page is still on top.
      */
     fun openStored(station: Station, open: () -> Unit) {
         if (station.source != StationSource.Icecast) return open()
-        launchWrite(onFailure = { open() }) {
-            stations.copyIcecastEntry(station.id)
+        viewModelScope.launch {
+            readOrNull { stations.copyIcecastEntry(station.id) }
             open()
         }
     }

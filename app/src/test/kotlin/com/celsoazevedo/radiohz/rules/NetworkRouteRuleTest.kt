@@ -167,7 +167,7 @@ class NetworkRouteRuleTest {
         /**
          * ExoPlayer.Builder's public constructors take (context), (context, renderers factory),
          * (context, media source factory), or three or more arguments of which the third is the
-         * media source factory (media3-exoplayer 1.11.1, ExoPlayer.java). A two-argument call is
+         * media source factory (media3-exoplayer 1.11.2, ExoPlayer.java). A two-argument call is
          * taken to pass the media source factory when that argument's text names one.
          */
         private fun setsMediaSourceFactory(arguments: List<Argument>): Boolean =

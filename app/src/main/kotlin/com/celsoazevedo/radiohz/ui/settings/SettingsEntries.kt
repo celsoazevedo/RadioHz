@@ -75,7 +75,9 @@ fun EntryProviderScope<NavKey>.settingsEntries(graph: AppGraph, navigator: Navig
     }
     entry<Destination.ExportBackup> {
         val resolver = LocalContext.current.applicationContext.contentResolver
-        val model = viewModel { ExportBackupViewModel(graph.backup, ContentDocuments(resolver)) }
+        val model = viewModel {
+            ExportBackupViewModel(graph.backup, graph.favourites, ContentDocuments(resolver))
+        }
         ExportBackupScreen(model, navigator)
     }
     entry<Destination.ImportBackup> {

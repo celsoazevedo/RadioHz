@@ -405,9 +405,8 @@ class SettingsFlowTest {
         compose.onNode(item(R.string.settings_clear_cache)).performScrollTo().performClick()
 
         compose.waitForNode(hasTextLike(R.string.settings_cache_cleared))
-        app.holdsFor("still playing", seconds = 3) {
-            app.status() == PlayerStatus.Playing &&
-                app.player.state.value.item?.station?.id == first.id
+        app.keepsPlaying("still playing", seconds = 3) {
+            app.player.state.value.item?.station?.id == first.id
         }
         assertEquals(1, app.rows("SELECT id FROM stations WHERE id = '${first.id}'").size)
     }
@@ -608,8 +607,9 @@ class SettingsFlowTest {
 
     /** [station] is still the one loaded, playing. */
     private fun stillPlaying(station: StationEntity) {
-        assertEquals(station.id, app.player.state.value.item?.station?.id)
-        assertEquals(PlayerStatus.Playing, app.status())
+        app.keepsPlaying("still playing", seconds = 1) {
+            app.player.state.value.item?.station?.id == station.id
+        }
     }
 
     private fun settings(): Settings = runBlocking { app.graph.settings.settings.first() }

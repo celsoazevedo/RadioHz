@@ -39,6 +39,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.joinAll
@@ -136,6 +137,7 @@ class DamagedStorageTest {
                 context,
                 data,
                 alarmsIn(context),
+                emptyFlow(),
                 playingOn = { it },
                 stationDetails = { _, _ -> "" },
                 castDetails = { null },

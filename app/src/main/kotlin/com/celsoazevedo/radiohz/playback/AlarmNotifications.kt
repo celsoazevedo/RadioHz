@@ -88,7 +88,13 @@ internal class AlarmNotifications(private val context: Context) {
         }
     }
 
-    private fun builder(): NotificationCompat.Builder {
+    /** Gives the channel, if there is one yet, its name in the language of the app's text now. */
+    fun renameChannel() {
+        if (manager.getNotificationChannel(ALARM_CHANNEL_ID) != null) createChannel()
+    }
+
+    /** Creates the channel, or gives the one there is its name again. */
+    private fun createChannel() =
         manager.createNotificationChannel(
             NotificationChannelCompat.Builder(
                     ALARM_CHANNEL_ID,
@@ -99,6 +105,9 @@ internal class AlarmNotifications(private val context: Context) {
                 .setVibrationEnabled(false)
                 .build(),
         )
+
+    private fun builder(): NotificationCompat.Builder {
+        createChannel()
         return NotificationCompat.Builder(context, ALARM_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_alarm)
             .setCategory(NotificationCompat.CATEGORY_ALARM)

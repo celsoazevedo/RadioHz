@@ -12,7 +12,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -49,6 +48,7 @@ import com.celsoazevedo.radiohz.ui.format.formatSize
 import com.celsoazevedo.radiohz.ui.format.isolated
 import com.celsoazevedo.radiohz.ui.format.label
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
+import com.celsoazevedo.radiohz.ui.navigation.ClosePage
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
@@ -93,9 +93,9 @@ internal fun RecordingDetailsScreen(
 }
 
 /**
- * Closes the page once its recording has gone, [leaving] saying why: deleted here, it says
- * "Recording deleted" in the app's snackbar, from the activity's scope, so that the message stays
- * on as the page leaves, over Recordings.
+ * Closes the page once its recording has gone ([ClosePage]), [leaving] saying why: deleted here, it
+ * says "Recording deleted" in the app's snackbar, from the activity's scope, so that the message
+ * stays on as the page leaves, over Recordings.
  */
 @Composable
 private fun LeavesWhenGone(leaving: Leaving?, navigator: Navigator) {
@@ -104,7 +104,7 @@ private fun LeavesWhenGone(leaving: Leaving?, navigator: Navigator) {
     val activity = LocalActivity.current as? ComponentActivity
     val deleted = stringResource(R.string.recordings_delete_message)
     val why by rememberUpdatedState(leaving)
-    LaunchedEffect(Unit) {
+    ClosePage {
         if (why == Leaving.Deleted)
             activity?.lifecycleScope?.launch { snackbars.showSnackbar(deleted) }
         navigator.back()

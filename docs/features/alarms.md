@@ -55,7 +55,7 @@ A tap on a card opens it where it is, with every choice inside. One card is open
 **Closed**, it is for reading, but for its switch:
 
 - The time, large; beside it an arrow, which says that the card opens; the station's logo, small, and its name; and the switch. The arrow keeps to the time, open or closed, away from the switch: a finger that misses it must not turn the alarm off. The name takes two lines at most, and goes under the time, with its logo, when its longest word does not fit beside the arrow.
-- The seven days as letters, from the first day of the week in the language and region the app is shown in, those it rings on in a circle. Beside them, or under them when there is no room, what the letters do not say: "Today" or "Tomorrow" ("Once" while it is off) with no day chosen; "Snoozed until 07:10", or "Ringing now", in the accent colour.
+- The seven days as letters, from the first day of the week in the language and region the app is shown in, those it rings on in a circle. Beside them, or under them when there is no room, what the letters do not say: "Today" or "Tomorrow" ("Once" while it is off) with no day chosen; "Snoozed until 07:10", or "Ringing now", in the accent colour. With no day chosen it has the same place on and off: room is kept for the longer of its two texts.
 
 An alarm that is off is in the quieter colour, its logo dimmed.
 
@@ -74,7 +74,7 @@ An alarm that is off is in the quieter colour, its logo dimmed.
    A new alarm starts with those of [Settings › Alarm defaults](settings-and-menu.md#settings--alarm-defaults).
 5. **Delete** and **Try it**, two tonal buttons side by side, or one above the other when a label does not fit its half on a line: Delete in the error colour (`errorContainer`), Try it in the accent colour (`primaryContainer`).
    - **Delete** deletes at once, and "Alarm deleted" offers Undo, which puts the alarm back as it was.
-   - **Try it** rings the alarm one minute later, on or off, so that the user can check it with the screen off. A message says that it is coming, until it rings. It needs the permission for alarms, and asks for it when it is missing.
+   - **Try it** rings the alarm one minute later, on or off, so that the user can check it with the screen off. A message says that it is coming, until it rings: "Rings in 1 minute. You can turn off the screen." It needs the permission for alarms, and asks for it when it is missing.
 
 The card open, the choices open in it, a window open and what it asks for stay through a rotation, and come back after Android ends the app in the background. A card that opens, or takes another place with its new time, is scrolled into view.
 
@@ -197,7 +197,7 @@ Leaving the page, by Back or Home, leaves the alarm ringing: only the three choi
 
 ### In the app
 
-While the device is in use Android shows the alarm's notification at the top of the screen instead of the page. In the app, a card over the top of the window, in `primary`, says "Alarm" and what plays, on every page and at every window size. Under that are Snooze and Stop, side by side and as wide as each other, and, once the station sounds, Keep listening across the card: last, so that the other two stay in place when it comes. An alarm from Try it, which cannot be snoozed, has Stop across the card. From medium width everything is in one line, with Keep listening, Snooze and Stop at its end. The card pushes the page down as it opens, and goes once nothing rings. Keep listening opens Now playing over the page shown, where Back returns; beside the pane, which shows it already, the page stays. Behind the card and the status bar is the page's colour, for which the status bar's icons are chosen: over Now playing upright on a phone, `primaryContainer`, so that the player's colour starts at the top of the window.
+While the device is in use Android shows the alarm's notification at the top of the screen instead of the page. In the app, a card over the top of the window, in `primary`, says "Alarm" ("Test alarm" for Try it) and what plays, on every page and at every window size. Under that are Snooze and Stop, side by side and as wide as each other, and, once the station sounds, Keep listening across the card: last, so that the other two stay in place when it comes. An alarm from Try it, which cannot be snoozed, has Stop across the card. From medium width everything is in one line, with Keep listening, Snooze and Stop at its end. The card pushes the page down as it opens, and goes once nothing rings. Keep listening opens Now playing over the page shown, where Back returns; beside the pane, which shows it already, the page stays. Behind the card and the status bar is the page's colour, for which the status bar's icons are chosen: over Now playing upright on a phone, `primaryContainer`, so that the player's colour starts at the top of the window.
 
 ## Window sizes
 
@@ -217,9 +217,9 @@ While the device is in use Android shows the alarm's notification at the top of 
 - The rows of the choices say whether their choices are open, and these read as one group of radio buttons.
 - The clock's numbers are read as hours and minutes ("7 hours", "45 minutes"). With 24-hour times Material puts its two rings of hours closer than 48 dp apart, and the minutes between two numbers need a drag: the time can be typed instead.
 - Lengths are read in full, in the rows and the tiles too: "10 minutes", not "10 mins".
-- The ringing page is named by its title as it opens. What plays, on the page and in the bar, is a polite live region, so that the station failing is said. The song is not: it would talk over the alarm.
+- The ringing page is named by its title as it opens. What plays, on the page and in the card in the app, is a polite live region, so that the station failing is said. The song is not: it would talk over the alarm.
 - Every other button and row is a target at least 48 dp tall, and the ringing page's two main ones 96 dp. Stop needs no dragging: a second tap stops too, and a screen reader or a switch stops with one press of a plain button "Stop". The time and all text keep their contrast on every sky. At 200% text a card's parts go to further lines, and no word is cut; the ringing page scrolls, and the card's buttons over the app go to further lines.
-- Right to left, the cards and the bar mirror. The hour stays on the left of the minute, as Material has it.
+- Right to left, the alarms' cards and the ringing alarm's card mirror. The hour stays on the left of the minute, as Material has it.
 
 ## Motion
 
@@ -249,5 +249,5 @@ While the device is in use Android shows the alarm's notification at the top of 
 - The view model keeps in its saved state the ID of the card open and, as JSON, what the time window and the sheet of stations were opened for. What another version of the app left there and cannot be read is taken for nothing.
 - The pages set, try and end alarms only through `AlarmControls` (`playback`), and keep them only through `AlarmRepository` (`data`).
 - `Sky` (`RingingSky.kt`) holds the skies' colours, the only ones in the app that no theme gives; `RingingScreenTest` checks their contrast.
-- `RingingActivity` is opened only by the app's own notification: it is not exported. Its own window theme, `Theme.RadioHz.Ringing`, makes black the window that Android shows as it starts, before any of the app's code runs. It is a task of its own (`singleInstance`, with no affinity). `MainActivity` is `singleTop`, so that `SHOW_ALARMS`, and `SHOW_NOW_PLAYING` from `RingingActivity`'s Keep listening, reach the app as it is while it is in front. Recent apps sends the intent that opened the app the last time again, which it ignores (`FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`).
+- `RingingActivity` is opened only by the app's own notification: it is not exported. Its own window theme, `Theme.RadioHz.Ringing`, makes black the window that Android shows as it starts, before any of the app's code runs. It is a task of its own (`singleInstance`, with no affinity), so before Android 13, where the app applies a language chosen in Settings itself, it makes itself again when that changes; the alarm rings on. `MainActivity` is `singleTop`, so that `SHOW_ALARMS`, and `SHOW_NOW_PLAYING` from `RingingActivity`'s Keep listening, reach the app as it is while it is in front. Recent apps sends the intent that opened the app the last time again, which it ignores (`FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`).
 - The shortcut is a dynamic one (`AlarmsShortcut`), which the frame adds or takes away as it opens and as the switch in Settings or the app's language changes: Android lets no app take away a shortcut its manifest declares.

@@ -164,7 +164,12 @@ class HistoryViewModel(
         selectedSessions.update { if (id in it) it - id else it + id }
     }
 
-    /** Select all in Listening: every session but the one in progress. */
+    /** Leaves out [id], if selected: a session whose sound came back; none left ends. */
+    fun leaveOutSession(id: Long) {
+        selectedSessions.update { it - id }
+    }
+
+    /** Select all in Listening: every session but the one with sound. */
     fun selectAllSessions() =
         launchWrite(::failed) {
             val ids = history.endedSessionIds()
@@ -197,14 +202,18 @@ class HistoryViewModel(
 
     /**
      * Delete, once confirmed: deletes the sessions selected, and the selection ends; then says how
-     * many, "3 items deleted from listening history".
+     * many, "3 items deleted from listening history". One whose sound has just come back is kept
+     * and not counted, and when it was the only one nothing is said.
      */
     fun deleteSelectedSessions() {
         val ids = selectedSessions.value
         selectedSessions.value = emptySet()
         launchWrite(::failed) {
-            history.deleteSessions(ids)
-            message.value = ScreenMessage.Count(R.plurals.history_delete_sessions_message, ids.size)
+            val ended = history.endedSessionIds().filter { it in ids }
+            if (ended.isEmpty()) return@launchWrite
+            history.deleteSessions(ended)
+            message.value =
+                ScreenMessage.Count(R.plurals.history_delete_sessions_message, ended.size)
         }
     }
 

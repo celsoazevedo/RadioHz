@@ -18,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +49,7 @@ import com.celsoazevedo.radiohz.ui.components.collectAsLazyPagingItemsWhileStart
 import com.celsoazevedo.radiohz.ui.components.listState
 import com.celsoazevedo.radiohz.ui.components.withoutBottom
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
+import com.celsoazevedo.radiohz.ui.navigation.ClosePage
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import com.celsoazevedo.radiohz.ui.navigation.Navigator
 import com.celsoazevedo.radiohz.ui.theme.Dimens
@@ -64,7 +64,7 @@ import com.celsoazevedo.radiohz.ui.theme.startEdge
 fun SessionScreen(model: SessionViewModel, navigator: Navigator) {
     val state by model.state.collectAsStateWithLifecycle()
     val tracks = model.tracks.collectAsLazyPagingItemsWhileStarted()
-    if (state == SessionState.Gone) LaunchedEffect(Unit) { navigator.back() }
+    if (state == SessionState.Gone) ClosePage(navigator::back)
     SubPage(
         Destination.Session(model.sessionId),
         stringResource(R.string.tab_history),
@@ -88,7 +88,8 @@ fun SessionScreen(model: SessionViewModel, navigator: Navigator) {
  * exists. One state replaces another in place, by fade-through. Beside the list, whose own Retry
  * can show at the same time, [retryLabel] is what screen readers read for its Retry; without
  * [tracks], as while it gives way to another session's, it shows its header alone. [top] is the
- * space over the header.
+ * space over the header. [isNext] tells the list's session in progress from the others of its
+ * station ([shownEnd]); a session's own page, with no list, takes its session for it.
  */
 @Composable
 internal fun SessionDetail(
@@ -97,6 +98,7 @@ internal fun SessionDetail(
     onRetry: () -> Unit,
     retryLabel: String? = null,
     top: Dp = 8.dp,
+    isNext: (Session) -> Boolean = { true },
 ) {
     // One state replaces another in place, by kind, as a list's states do (ListStateContent): the
     // session read again, as when a song is heard, is not a new state. The loading indicator goes
@@ -118,14 +120,14 @@ internal fun SessionDetail(
                     retryLabel,
                 )
             SessionState.Gone -> Unit
-            is SessionState.Showing -> SessionSongs(shown.session, tracks, retryLabel, top)
+            is SessionState.Showing -> SessionSongs(shown.session, tracks, retryLabel, top, isNext)
         }
     }
 }
 
 /** The station's logo and name, the day and span, then Listen. */
 @Composable
-private fun SessionHeader(session: Session, top: Dp) {
+private fun SessionHeader(session: Session, top: Dp, isNext: (Session) -> Boolean) {
     val formats = rememberTimeFormats()
     val actions = LocalPlayerActions.current
     Column(Modifier.padding(start = Dimens.pageMargin, end = Dimens.pageMargin, top = top)) {
@@ -145,7 +147,7 @@ private fun SessionHeader(session: Session, top: Dp) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = formats.dayAndRange(session.startedAt, session.endedAt),
+                    text = formats.dayAndRange(session.startedAt, shownEnd(session, isNext)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -183,8 +185,9 @@ private fun SessionSongs(
     tracks: LazyPagingItems<Track>?,
     retryLabel: String?,
     top: Dp,
+    isNext: (Session) -> Boolean,
 ) {
-    if (tracks == null) return SessionHeader(session, top)
+    if (tracks == null) return SessionHeader(session, top, isNext)
     val formats = rememberTimeFormats()
     val timeWidth = rememberTimeWidth(formats)
     val songs = tracks.listState
@@ -200,7 +203,7 @@ private fun SessionSongs(
     // a height of its own.
     val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     Column(Modifier.fillMaxSize().then(scroll)) {
-        if (!headerInList) SessionHeader(session, top)
+        if (!headerInList) SessionHeader(session, top, isNext)
         ListStateContent(
             state = songs,
             emptyText =
@@ -219,7 +222,7 @@ private fun SessionSongs(
                 Track::id,
                 Modifier.heightIn(max = window).fillMaxSize(),
                 row = { SongRow(it, formats, timeWidth, supporting = it.song.artist) },
-                header = if (headerInList) ({ SessionHeader(session, top) }) else null,
+                header = if (headerInList) ({ SessionHeader(session, top, isNext) }) else null,
                 groupPlace = { GroupPlace.of(it, items.itemCount) },
                 retryLabel = retryLabel,
             )

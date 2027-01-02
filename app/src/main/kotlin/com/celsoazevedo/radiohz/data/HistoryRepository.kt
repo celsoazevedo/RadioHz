@@ -27,7 +27,7 @@ interface HistoryRepository {
     fun tracks(stationId: String?): Flow<PagingData<Track>>
 
     /**
-     * Deletes every session except the one in progress. Tracks are kept. Each favourite's
+     * Deletes every session except the one with sound. Tracks are kept. Each favourite's
      * last-played time follows the sessions left, as with every delete of sessions: the start of
      * its station's latest session left, never later than it was, or none (docs/data.md, history).
      * The searches stored as lists go too, and the stations to report as played (docs/data.md, play
@@ -41,14 +41,14 @@ interface HistoryRepository {
      */
     suspend fun clearTracks()
 
-    /** The IDs of every session but the one in progress: those [deleteSessions] can delete. */
+    /** The IDs of every session but the one with sound: those [deleteSessions] can delete. */
     suspend fun endedSessionIds(): List<Long>
 
     /** The IDs of every track, or of those heard on [stationId], as [tracks] lists them. */
     suspend fun trackIds(stationId: String?): List<Long>
 
     /**
-     * Deletes the sessions with [ids], however many, but never the one in progress, then the
+     * Deletes the sessions with [ids], however many, but never the one with sound, then the
      * stations nothing else refers to, as [clearTracks] does. Their tracks are kept, and the
      * favourites' last-played times follow, as with [clearSessions]. An ID that no longer exists is
      * passed over.
@@ -63,7 +63,7 @@ interface HistoryRepository {
 
     /**
      * Keep history (docs/data.md, retention): deletes the sessions that ended before [cutoff],
-     * never the one in progress, and the tracks heard before it. The favourites last played before
+     * never the one with sound, and the tracks heard before it. The favourites last played before
      * it follow the sessions left, as with [clearSessions].
      */
     suspend fun deleteOlderThan(cutoff: Instant)

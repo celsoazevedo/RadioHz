@@ -1046,8 +1046,7 @@ private data class MiniPlayerState(
  * Shows the player's messages in snackbars, one at a time, while the app is on screen, and marks
  * each shown once its snackbar has gone (docs/playback.md, messages). One cut short because the app
  * left the screen shows again next time. Those saying that a station's recordings are converted
- * have Settings as their action, which calls [openRecordingOptions], while [recording] is on, as
- * Recording options is only there then.
+ * have Settings as their action, which calls [openRecordingOptions], while [recording] is on.
  */
 @Composable
 private fun PlayerMessages(

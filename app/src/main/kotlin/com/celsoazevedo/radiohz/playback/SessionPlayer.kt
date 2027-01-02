@@ -71,6 +71,9 @@ internal class SessionPlayer(
         }
     }
 
+    /** The app's text is in another language: the second line, which is made of it, follows. */
+    fun languageChanged() = invalidateState()
+
     /**
      * Has the session show the picture at [address] in place of [station]'s logo, or with none the
      * logo again, once its bitmap is ready: until then it keeps the picture it shows. Media3 asks

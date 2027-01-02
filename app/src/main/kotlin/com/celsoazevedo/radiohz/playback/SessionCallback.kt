@@ -1,5 +1,7 @@
 package com.celsoazevedo.radiohz.playback
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
@@ -223,6 +225,21 @@ internal class NotificationProvider(
         if (extras.getString(TOKEN_KEY) == NOTIFICATION_TOKEN) carryOut(command, player, alarm)
         return true
     }
+
+    /**
+     * Creates the notification's channel, as Media3 does, or gives the one there is its name in the
+     * language of the app's text now: Media3 leaves a channel that exists as it is.
+     */
+    fun nameChannel() =
+        context
+            .getSystemService(NotificationManager::class.java)
+            .createNotificationChannel(
+                NotificationChannel(
+                    notificationChannelInfo.id,
+                    notificationChannelInfo.name,
+                    NotificationManager.IMPORTANCE_LOW,
+                ),
+            )
 
     override fun getNotificationChannelInfo(): MediaNotification.Provider.NotificationChannelInfo =
         default.notificationChannelInfo

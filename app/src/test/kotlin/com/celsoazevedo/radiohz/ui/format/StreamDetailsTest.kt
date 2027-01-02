@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
  * the stream's format. The format is the stream's, where the app has a label for it, the bitrate
  * the stream's, where it declares one, and otherwise radio-browser's; AAC that may be HE-AAC
  * signalled implicitly keeps radio-browser's "AAC+". Each stream's format is built as Media3 builds
- * it for that kind of stream (Media3 1.11.1), and read by the player's own [streamFormatOf].
+ * it for that kind of stream (Media3 1.11.2), and read by the player's own [streamFormatOf].
  *
  * The listings: Harbour Jazz "Bristol · MP3 128 kbps", Meadow Talk "Ireland · AAC 64 kbps", Nowhere
  * Pop "AAC+ 48 kbps", Riverside Classical "Porto" (`UNKNOWN`, 0).

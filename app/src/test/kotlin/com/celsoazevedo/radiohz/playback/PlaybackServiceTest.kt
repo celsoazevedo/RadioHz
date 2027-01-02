@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.playback
 
 import android.app.ActivityManager
 import android.app.Notification
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.ComponentName
@@ -20,6 +21,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.Player
 import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaController
 import androidx.media3.test.utils.robolectric.ShadowMediaCodecConfig
 import androidx.room.Room
@@ -38,8 +40,10 @@ import com.celsoazevedo.radiohz.data.networkCapabilities
 import com.celsoazevedo.radiohz.data.toEntity
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.testHttpClientFactory
+import com.celsoazevedo.radiohz.ui.LANGUAGE_FILE
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import java.io.File
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.runBlocking
@@ -54,6 +58,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.annotation.Config
@@ -81,7 +86,7 @@ class PlaybackServiceTest {
      * The app, with a graph over an in-memory database and the test client factory, on a phone that
      * is online.
      */
-    class App : RadioHzApplication() {
+    open class App : RadioHzApplication() {
         lateinit var database: RadioHzDatabase
             private set
 
@@ -106,6 +111,21 @@ class PlaybackServiceTest {
                     443,
                 )
             return RadioHzGraph(this, data)
+        }
+
+        /**
+         * Android changes the process's configuration to the language [qualifier], and tells the
+         * application.
+         */
+        fun androidChangesTheLanguage(qualifier: String) {
+            RuntimeEnvironment.setQualifiers("+$qualifier")
+            onConfigurationChanged(resources.configuration)
+        }
+
+        /** Before Android 13, the language [tag] is chosen in Settings. */
+        fun theLanguageIsChosen(tag: String) {
+            File(noBackupFilesDir, LANGUAGE_FILE).writeText(tag)
+            followChosenLanguage()
         }
     }
 
@@ -486,6 +506,119 @@ class PlaybackServiceTest {
     }
 
     /**
+     * The language the app is shown in changes while the service lives (docs/settings.md,
+     * Language): the names of the notification's buttons, its text and its channel's name follow at
+     * once. From Android 13 Android gives the process its new configuration.
+     */
+    @Test
+    fun theNotificationFollowsTheLanguage() = assertTheNotificationFollowsTheLanguage {
+        app.androidChangesTheLanguage("de")
+    }
+
+    /** Before Android 13 the app applies the language itself, and the service's text follows it. */
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.Q, Build.VERSION_CODES.S])
+    fun theNotificationFollowsTheLanguageBeforeAndroid13() =
+        assertTheNotificationFollowsTheLanguage {
+            app.theLanguageIsChosen("de")
+        }
+
+    private fun assertTheNotificationFollowsTheLanguage(toGerman: () -> Unit) {
+        // Nothing is known of the station, so the second line is the app's own text.
+        val station = stationAt("/missing.aac").copy(state = "", countryCode = "", codec = "")
+        store(station.copy(bitrate = 0))
+        pausedInTheForeground(station)
+        assertNotificationSays("Live radio", listOf("Play", "Close"), "Playback")
+
+        toGerman()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertNotificationSays("Live-Radio", listOf("Wiedergabe", "Schließen"), "Wiedergabe")
+    }
+
+    /**
+     * Two languages can share the names of the app's own buttons and the second line, and differ in
+     * Media3's Play and Pause, which it names only as it posts the notification.
+     */
+    @Test
+    fun playFollowsTheLanguageAlone() = assertPlayFollowsTheLanguageAlone {
+        app.androidChangesTheLanguage(if (it == "fr") "fr" else "fr-rCA")
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.Q, Build.VERSION_CODES.S])
+    fun playFollowsTheLanguageAloneBeforeAndroid13() = assertPlayFollowsTheLanguageAlone {
+        app.theLanguageIsChosen(it)
+    }
+
+    private fun assertPlayFollowsTheLanguageAlone(choose: (String) -> Unit) {
+        choose("fr-CA")
+        pausedInTheForeground()
+        val before = checkNotNull(mediaNotification())
+        val text = before.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+        assertNotificationSays(text, listOf("Lire", "Fermer"), "Lecture")
+
+        choose("fr")
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertNotificationSays(text, listOf("Lecture", "Fermer"), "Lecture")
+    }
+
+    /** A phone with the notification's channel from before, named in German. */
+    class ChannelInGermanApp : App() {
+        override fun onCreate() {
+            getSystemService(NotificationManager::class.java)
+                .createNotificationChannel(
+                    NotificationChannel(
+                        DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID,
+                        "Wiedergabe",
+                        NotificationManager.IMPORTANCE_LOW,
+                    ),
+                )
+            super.onCreate()
+        }
+    }
+
+    /**
+     * Android keeps a channel's name, as when the language changed while the app did not run: the
+     * service names it again as it starts, before anything plays.
+     */
+    @Test
+    @Config(application = ChannelInGermanApp::class)
+    fun aChannelInAnotherLanguageIsNamedAgainAsTheServiceStarts() {
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val channel =
+            app.getSystemService(NotificationManager::class.java)
+                .getNotificationChannel(DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID)
+        assertEquals("Playback", channel.name.toString())
+    }
+
+    /** With nothing loaded, the service's start shows nothing and leaves the foreground alone. */
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.Q, Build.VERSION_CODES.BAKLAVA])
+    fun theServicesStartWithNothingLoadedShowsNoNotification() {
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertNull(mediaNotification())
+        assertTrue(Shadow.extract<ServiceRecord>(service.get()).shown.isEmpty())
+        assertFalse(shadowOf(service.get()).isStoppedBySelf)
+    }
+
+    private fun assertNotificationSays(text: String, buttons: List<String>, channel: String) {
+        val shown = checkNotNull(mediaNotification())
+        assertEquals(text, shown.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
+        assertEquals(buttons, shown.actions.map { it.title.toString() })
+        val session = service.get().sessions.single()
+        assertEquals(
+            buttons.drop(1),
+            session.mediaButtonPreferences.map { it.displayName.toString() },
+        )
+        val channels = app.getSystemService(NotificationManager::class.java)
+        assertEquals(channel, channels.getNotificationChannel(shown.channelId).name.toString())
+    }
+
+    /**
      * Another app can put in a start intent an extra that cannot be read, such as one of a class
      * the app does not have. Reading it throws, which would crash the app: such an intent is
      * ignored, and playback goes on. Android 10 to 12 read every extra at once, later versions only
@@ -693,9 +826,9 @@ class PlaybackServiceTest {
      * Plays a station that never gives sound, with the notification in the foreground, and pauses:
      * Media3 keeps the service in the foreground for a while after a pause.
      */
-    private fun pausedInTheForeground() {
+    private fun pausedInTheForeground(station: Station = stationAt("/missing.aac")) {
         val shadow = shadowOf(service.get())
-        playStation(stationAt("/missing.aac"))
+        playStation(station)
         runMainLooperUntil { mediaNotification() != null && shadow.isForegroundAttached() }
         player.pause()
         shadowOf(Looper.getMainLooper()).idle()

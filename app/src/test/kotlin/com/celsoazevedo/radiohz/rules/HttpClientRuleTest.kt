@@ -71,8 +71,7 @@ class HttpClientRuleTest {
                 "Use testHttpClientFactory(...) from the testing package, which reaches only " +
                     "loopback and resolves names only from the map it is given.",
             violations =
-                SourceTree.files
-                    .filter { it.startsWith("app/src/test/") && it.endsWith(".kt") }
+                SourceTree.jvmTests
                     .filterNot { it.endsWith("/$PRODUCTION_DEFAULT_TEST.kt") }
                     // String literals are blanked: rule tests name the constructor in their text.
                     .flatMap {

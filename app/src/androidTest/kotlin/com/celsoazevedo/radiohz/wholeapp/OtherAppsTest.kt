@@ -107,8 +107,8 @@ class OtherAppsTest {
 
         startInTheForeground()
 
-        app.holdsFor("playing in the foreground", seconds = FOREGROUND_TIME_OUT_SECONDS) {
-            app.status() == PlayerStatus.Playing && app.serviceInForeground()
+        app.keepsPlaying("playing in the foreground", seconds = FOREGROUND_TIME_OUT_SECONDS) {
+            app.serviceInForeground()
         }
     }
 

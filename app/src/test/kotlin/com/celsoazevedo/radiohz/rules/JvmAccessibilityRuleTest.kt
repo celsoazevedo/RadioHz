@@ -12,13 +12,11 @@ class JvmAccessibilityRuleTest {
     @Test
     fun jvmTestsDoNotCallComposeAccessibilityChecks() {
         val violations =
-            SourceTree.files
-                .filter { it.startsWith("app/src/test/") && it.endsWith(".kt") }
-                .flatMap { path -> accessibilityChecks(path, SourceTree.read(path)) }
+            SourceTree.jvmTests.flatMap { path -> accessibilityChecks(path, SourceTree.read(path)) }
         assertNoViolations(
             rule =
                 "${FUNCTIONS.joinToString(" and ") { "$it()" }} do nothing under Robolectric and " +
-                    "must not be called in src/test.",
+                    "must not be called in JVM tests.",
             fix = "Use assertAccessible() from com.celsoazevedo.radiohz.testing in JVM tests.",
             violations = violations,
         )

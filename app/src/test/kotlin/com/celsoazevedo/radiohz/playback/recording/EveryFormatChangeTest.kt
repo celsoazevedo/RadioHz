@@ -201,6 +201,27 @@ class EveryFormatChangeTest {
     }
 
     /**
+     * Always convert had to copy the first format, which the phone cannot decode, and the recording
+     * goes on converted in the one it can: nothing is said, as that is the user's own choice.
+     */
+    @Test
+    fun aCopyThatAlwaysConvertHadToMakeGoesOnConvertedWithoutAMessage() {
+        settings.value = Settings(recordingConversion = RecordingConversion.AlwaysConvert)
+        val vorbis = fixture("vorbis.ogg")
+        val rig = rig(decoders = setOf(MimeTypes.AUDIO_OPUS))
+        val first = rig.record(vorbis + fixture("opus.ogg"))
+
+        rig.runUntil { rig.recordings.current.size == 2 }
+        rig.runUntilTheWriterWakes(checkNotNull(real))
+
+        assertEquals(packets(vorbis), framesOf(checkNotNull(rig.finished(first.id))))
+        val converted = rig.recordings.current.single { it.id != first.id }
+        assertEquals(SourceFormat.Opus, converted.convertedFrom)
+        assertEquals(emptySet<PlayerMessage>(), rig.player.messages.value)
+        rig.stopRecording(converted.id)
+    }
+
+    /**
      * Records [stream] on a phone that cannot decode it: one file for each of [files], each whole,
      * holding just those frames or packets, and nothing said.
      */
@@ -301,20 +322,28 @@ class EveryFormatChangeTest {
     }
 
     /** The rig, on a phone that can convert every format or, unless it [canDecode], none. */
-    private fun rig(canDecode: Boolean): PlayerRig<MediaStoreRecorder> {
+    private fun rig(canDecode: Boolean): PlayerRig<MediaStoreRecorder> =
+        rig(
+            if (canDecode) {
+                setOf(
+                    MimeTypes.AUDIO_MPEG,
+                    MimeTypes.AUDIO_OPUS,
+                    MimeTypes.AUDIO_VORBIS,
+                    MimeTypes.AUDIO_FLAC,
+                )
+            } else {
+                emptySet()
+            },
+        )
+
+    /** The rig, on a phone that can convert the formats it has [decoders] for. */
+    private fun rig(decoders: Set<String>): PlayerRig<MediaStoreRecorder> {
         val encoders = ConvertedFormat.entries.associateWith { "c2.android.${it.name}.encoder" }
-        val decoders =
-            setOf(
-                MimeTypes.AUDIO_MPEG,
-                MimeTypes.AUDIO_OPUS,
-                MimeTypes.AUDIO_VORBIS,
-                MimeTypes.AUDIO_FLAC,
-            )
         val real =
             RealRecorder(
                 flushEveryMs = 10,
                 settings = settings,
-                codecs = Codecs(if (canDecode) decoders else emptySet(), encoders),
+                codecs = Codecs(decoders, encoders),
             )
         this.real = real
         return PlayerRig(real::make).also {

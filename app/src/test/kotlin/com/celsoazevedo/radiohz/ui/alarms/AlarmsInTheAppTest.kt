@@ -128,6 +128,10 @@ class AlarmsInTheAppTest {
             graph.backup.import((read as ReadResult.Read).file, setOf(BackupType.Alarms))
         }
 
+        // The import's own message shows first, for 6 seconds. The clock goes past them at once, as
+        // the wait would run them a frame at a time, for seconds of its limit.
+        compose.waitUntil(5_000) { shows("Backup imported") }
+        compose.mainClock.advanceTimeBy(6_000)
         compose.waitUntil(30_000) { shows("Your alarms cannot ring") }
     }
 

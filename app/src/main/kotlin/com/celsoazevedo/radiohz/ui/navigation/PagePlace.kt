@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.ui.navigation
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation3.runtime.NavEntry
@@ -63,4 +64,17 @@ val LocalPagePlace = staticCompositionLocalOf { PagePlace.Alone }
 fun PageBackHandler(enabled: Boolean, onBack: () -> Unit) {
     val place = LocalPagePlace.current
     BackHandler(enabled && place.onTop) { if (place.onTop) onBack() else place.back() }
+}
+
+/**
+ * Closes the page by itself, with [close], for a page that calls this once it has nothing more to
+ * show: at once while it is the top of the back stack ([LocalPagePlace]), or as it comes back to
+ * the top from under another page. Once the page has been left it closes nothing, though it is
+ * still composed until the move ends: [close] would go back from the page the user is on.
+ */
+@Composable
+fun ClosePage(close: () -> Unit) {
+    val place = LocalPagePlace.current
+    // Asked again as the effect runs: a page can be left in the frame that composed it on top.
+    if (place.onTop) LaunchedEffect(Unit) { if (place.onTop) close() }
 }

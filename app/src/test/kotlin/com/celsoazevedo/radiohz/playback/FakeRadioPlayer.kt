@@ -42,6 +42,10 @@ class FakeRadioPlayer(private val recordings: FakeRecordingIndex = FakeRecording
     /** What [recordingStorage] answers: the phone, with 41 GB free, unless set. */
     var storage = RecordingStorage(freeBytes = 41_000_000_000)
 
+    /** How many times [recordingStorage] was asked. */
+    var storageReads = 0
+        private set
+
     /** The free space [recordingStorage] gives. */
     var freeSpace: Long
         get() = checkNotNull(storage.freeBytes)
@@ -123,7 +127,10 @@ class FakeRadioPlayer(private val recordings: FakeRecordingIndex = FakeRecording
         recordings.clearConversions()
     }
 
-    override suspend fun recordingStorage(): RecordingStorage = storage
+    override suspend fun recordingStorage(): RecordingStorage {
+        storageReads++
+        return storage
+    }
 
     override suspend fun chooseRecordingFolder(tree: String): Boolean {
         received += Command.ChooseRecordingFolder(tree)

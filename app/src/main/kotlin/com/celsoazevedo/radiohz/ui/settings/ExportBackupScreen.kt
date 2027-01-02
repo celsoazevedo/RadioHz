@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.BackupType
@@ -39,6 +41,8 @@ fun ExportBackupScreen(model: ExportBackupViewModel, navigator: Navigator) {
             model.export(it?.toString())
         }
 
+    // Songs are heard, and other pages change what is counted, while the page is not in front.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.readCounts() }
     SnackbarMessage(state.message?.let { stringResource(it) }, model::messageShown)
 
     SubPage(

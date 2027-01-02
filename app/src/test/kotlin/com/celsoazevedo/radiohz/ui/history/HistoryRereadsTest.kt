@@ -197,13 +197,24 @@ class HistoryRereadsTest {
             flow.collectLatest { presenter.collectFrom(it) }
         }
 
-    private suspend fun awaitReads(sessionCounts: Int, trackCounts: Int) =
+    /**
+     * Waits until the lists have been read this often, and the last reads have ended. A statement
+     * is counted as it is sent, and Room's paging source passes over a change it is told of before
+     * its first load has ended, on the main thread (`refreshComplete`, LimitOffsetPagingSource.kt
+     * in Room 2.8.5): a write made as soon as the page is asked for could be one the list never
+     * reads. Once the database's work has ended, the load's end is on the main thread already, so
+     * what is run there next runs after it.
+     */
+    private suspend fun awaitReads(sessionCounts: Int, trackCounts: Int) {
         await("$sessionCounts and $trackCounts counts") {
             sessionCounts() == sessionCounts &&
                 trackCounts() == trackCounts &&
                 sessionPages() == sessionCounts &&
-                trackPages() == trackCounts
+                trackPages() == trackCounts &&
+                rig.databaseIdle()
         }
+        withContext(Dispatchers.Main) {}
+    }
 
     /** Waits for [condition], checked again and again; a guard ends a test that hangs. */
     private suspend fun await(what: String, condition: suspend () -> Boolean) {

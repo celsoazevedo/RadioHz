@@ -103,7 +103,7 @@ fun ComposeTestRule.assertAccessible() {
     // Each window's Compose view is checked as a view, whose capture is of its own window. Checked
     // as a semantics node, a popup's root is captured from the activity's window instead, so the
     // framework would judge a menu's colours by the page at the window's corner, where its bounds
-    // start under Robolectric (SemanticsNode.fetchImage and View.fetchImage, roborazzi 1.81.0).
+    // start under Robolectric (SemanticsNode.fetchImage and View.fetchImage, roborazzi 1.85.0).
     val windows = roots()
     windows.forEachIndexed { index, root ->
         val view = (root.root as ViewRootForTest).view

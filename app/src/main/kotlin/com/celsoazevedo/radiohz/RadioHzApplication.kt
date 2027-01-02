@@ -4,9 +4,13 @@ import android.app.Application
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.os.LocaleList
 import android.os.UserManager
 import com.celsoazevedo.radiohz.ui.chosenLocales
 import com.celsoazevedo.radiohz.ui.forgetLanguageKeptBeforeAndroid13
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * The application object, created once per process before any other component. It is open only for
@@ -41,6 +45,14 @@ open class RadioHzApplication : Application() {
      */
     @Volatile private var chosenResources: Resources? = null
 
+    private val mutableLanguages = MutableStateFlow(LocaleList.getEmptyLocaleList())
+
+    /**
+     * The languages the application's text is in now, as its resources have them. Text made once
+     * and shown for longer, as the notifications' is, is made again when they change.
+     */
+    internal val languages: StateFlow<LocaleList> = mutableLanguages.asStateFlow()
+
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
         startedLocked = !unlocked
@@ -52,6 +64,15 @@ open class RadioHzApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         buildGraphIfUnlocked()
+    }
+
+    /**
+     * The device's language changed, or from Android 13 the app's own: Android has given the
+     * application's resources the new one by now.
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        mutableLanguages.value = resources.configuration.locales
     }
 
     /** Builds the graph, unless it is built or the phone was not unlocked since it started. */
@@ -72,6 +93,7 @@ open class RadioHzApplication : Application() {
             chosenLocales(base, base.resources)?.let {
                 base.createConfigurationContext(Configuration().apply { setLocales(it) }).resources
             }
+        mutableLanguages.value = resources.configuration.locales
     }
 
     /** Builds the app graph, once, for [graph]. Overridden only by the emulator tests. */

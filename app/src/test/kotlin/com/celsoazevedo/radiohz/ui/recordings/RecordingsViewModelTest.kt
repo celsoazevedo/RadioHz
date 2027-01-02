@@ -454,6 +454,41 @@ class RecordingsViewModelTest {
         assertEquals(emptySet<Long>(), model.state.value.selected)
     }
 
+    /**
+     * One left in progress on storage that went is never selected, and so never deleted: its row is
+     * what its file is recovered by once the storage is back.
+     */
+    @Test
+    fun aRecordingLeftInProgressOnStorageThatWentCannotBeSelectedNorDeleted() = runTest {
+        val card = SampleData.recordingOnSdCard
+        val left = card.copy(id = 7, inProgress = true)
+        graph.recordingIndex.put(card, left)
+        val model = model()
+        runCurrent()
+
+        model.select(left.id)
+        runCurrent()
+        assertEquals(emptySet<Long>(), model.state.value.selected)
+
+        model.select(card.id)
+        model.toggle(left.id)
+        runCurrent()
+        assertEquals(setOf(card.id), model.state.value.selected)
+
+        model.selectAll()
+        runCurrent()
+        val saved = setOf(SampleData.recordingAac.id, card.id, SampleData.recordingLongName.id)
+        assertEquals(saved, model.state.value.selected)
+
+        model.deleteSelected()
+        runCurrent()
+        assertEquals(
+            saved.map { Command.DeleteRecording(it) }.toSet(),
+            graph.player.commands.filterIsInstance<Command.DeleteRecording>().toSet(),
+        )
+        assertEquals(listOf(left), model.list().saved)
+    }
+
     /** Deleting what is selected goes through the player, one recording at a time. */
     @Test
     fun deletingTheRecordingsSelectedGoesThroughThePlayer() = runTest {

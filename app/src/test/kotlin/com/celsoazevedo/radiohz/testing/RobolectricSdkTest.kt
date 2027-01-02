@@ -10,8 +10,9 @@ import org.robolectric.annotation.Config
 /**
  * Proves that every Android jar in robolectricSdk (app/build.gradle.kts) is resolved and usable:
  * API 36, the default, one below the target (docs/testing.md says why), API 29, the minimum, and
- * API 30 and 31. Behaviour that differs across an API threshold (30, 31 or 33) is tested on 29 and
- * 36, and the wallpaper colours' (31) on 30 and 31 too, so that moving the threshold by one shows.
+ * API 30 and 31. Behaviour that differs across an API threshold up to 36 (30, 31, 33 or 34) is
+ * tested on 29 and 36, and the wallpaper colours' (31) on 30 and 31 too, so that moving the
+ * threshold by one shows.
  */
 @RunWith(AndroidJUnit4::class)
 class RobolectricSdkTest {

@@ -14,6 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,16 +30,20 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.paging.compose.LazyPagingItems
 import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.data.continuesSession
 import com.celsoazevedo.radiohz.data.model.Session
 import com.celsoazevedo.radiohz.data.model.Track
 import com.celsoazevedo.radiohz.ui.components.CopyButton
 import com.celsoazevedo.radiohz.ui.components.GroupPlace
 import com.celsoazevedo.radiohz.ui.components.ListRow
 import com.celsoazevedo.radiohz.ui.components.LocalPlayerActions
+import com.celsoazevedo.radiohz.ui.components.LocalStationActivity
 import com.celsoazevedo.radiohz.ui.components.PlayingIcon
 import com.celsoazevedo.radiohz.ui.components.PrefetchLogos
 import com.celsoazevedo.radiohz.ui.components.StationLogo
 import com.celsoazevedo.radiohz.ui.components.loaded
+import com.celsoazevedo.radiohz.ui.components.rememberNow
+import com.celsoazevedo.radiohz.ui.format.LocalClock
 import com.celsoazevedo.radiohz.ui.format.TimeFormats
 import com.celsoazevedo.radiohz.ui.format.copyText
 import com.celsoazevedo.radiohz.ui.format.formatCount
@@ -63,8 +70,8 @@ internal class RowSelection(
 /**
  * What a row does for [selection]: whether it is ticked, null while its list is not selecting; and
  * its tap, which is [tap] unless selecting, labelled [tapLabel], and press and hold, each with what
- * screen readers say they do. A row that [canBeSelected] says cannot be, as the session in
- * progress, has no tick, and does nothing on a tap while selecting.
+ * screen readers say they do. A row that [canBeSelected] says cannot be, as the session with sound,
+ * has no tick, and does nothing on a tap while selecting.
  */
 private class RowPresses(
     val ticked: Boolean?,
@@ -120,34 +127,78 @@ internal fun SessionList(
     val resources = LocalResources.current
     PrefetchLogos(listState, Dimens.listRowLogo) { sessions.loaded(it)?.station }
     DayList(sessions, listState, Session::id, Session::startedAt, modifier, retryLabel) { session ->
-        SessionRow(session, sessionLine(resources, formats, session), chosenId, onOpen, selection)
+        val end = shownEnd(session, sessions::isNextOfItsStation)
+        val line = sessionLine(resources, formats, session, end)
+        SessionRow(session, inProgress = end == null, line, chosenId, onOpen, selection)
     }
 }
 
 /**
- * A session: the logo, the station, the span and the songs heard; a play button, or for the session
- * in progress the playing icon and its span in the accent colour. The one whose songs show beside
- * the list is highlighted and outlined, so that it stands apart from the session in progress, which
- * it may be too. A tap shows its songs, and screen readers say so ("Show songs"). While selecting
- * it shows its tick in place of its play button, but for the session in progress, which cannot be
- * selected.
+ * When [session] ended, as History shows it: null, shown as "now", for the session in progress
+ * (docs/features/history.md). That is the session with sound, and, since the player's writes end a
+ * session each time the sound stops, also one whose station is still loaded, paused, connecting or
+ * failed, for as long as playing it would go on with it: with [isNext], the one of its station that
+ * can go on ([isNextOfItsStation]), and by the time ([continuesSession]). The time is read again as
+ * each minute begins, so it ends by itself, within a minute after that. A session that could not go
+ * on when it was first shown is not looked at again while it shows, whatever the clock is set to,
+ * so that the station's old sessions read no time.
+ */
+@Composable
+internal fun shownEnd(session: Session, isNext: (Session) -> Boolean = { true }): Instant? {
+    val endedAt = session.endedAt ?: return null
+    val activity = LocalStationActivity.current
+    val stationId = session.station.id
+    // Read as an answer, so that what the player does with a station composes no row again.
+    val loaded by
+        remember(activity, stationId) {
+            derivedStateOf { activity.value?.stationId == stationId }
+        }
+    if (!loaded) return endedAt
+    val clock = LocalClock.current
+    val old = remember(endedAt, clock) { !continuesSession(endedAt, clock.instant()) }
+    if (old || !isNext(session)) return endedAt
+    // Read anew for each end, since the time last read can be from before it.
+    val now = key(endedAt) { rememberNow(clock) }
+    return endedAt.takeUnless { continuesSession(it, now) }
+}
+
+/**
+ * Whether [session] is the one of its station that has the sound or, when none has, that playing it
+ * can go on with: its last, by the time it started, as these sessions list them. It looks only at
+ * those loaded, and loads none: newer ones not loaded, as in a list read again far from its top,
+ * are not seen. So one of a station's sessions at most is in progress, also when several ended a
+ * moment ago, as after an import or after the clock was set back.
+ */
+internal fun LazyPagingItems<Session>.isNextOfItsStation(session: Session): Boolean {
+    val ofStation = itemSnapshotList.items.filter { it.station.id == session.station.id }
+    val next = ofStation.firstOrNull { it.endedAt == null } ?: ofStation.firstOrNull()
+    return next == null || next.id == session.id
+}
+
+/**
+ * A session: the logo, the station, the span and the songs heard, as [line] says them; a play
+ * button, or for the session [inProgress] the playing icon and its span in the accent colour. The
+ * one whose songs show beside the list is highlighted and outlined, so that it stands apart from
+ * the session in progress, which it may be too. A tap shows its songs, and screen readers say so
+ * ("Show songs"). While selecting it shows its tick in place of its play button, but for the
+ * session with sound, which cannot be selected.
  */
 @Composable
 private fun SessionRow(
     session: Session,
+    inProgress: Boolean,
     line: String,
     chosenId: Long?,
     onOpen: (Long) -> Unit,
     selection: RowSelection?,
 ) {
     val actions = LocalPlayerActions.current
-    val inProgress = session.endedAt == null
     val selected = session.id == chosenId
     val presses =
         rowPresses(
             session.id,
             selection,
-            canBeSelected = !inProgress,
+            canBeSelected = session.endedAt != null,
             tap = { onOpen(session.id) },
             tapLabel = stringResource(R.string.history_show_songs),
         )
@@ -214,11 +265,17 @@ internal fun sessionIconColour(scheme: ColorScheme, inProgress: Boolean, selecte
     }
 
 /**
- * A session's second line: "18:20 - 19:05 · 7 songs"; "No song info" in place of the count when the
- * station sent none; the span alone when it sent some but they were cleared.
+ * A session's second line, ending at [end] ([shownEnd]): "18:20 - 19:05 · 7 songs"; "No song info"
+ * in place of the count when the station sent none; the span alone when it sent some but they were
+ * cleared.
  */
-private fun sessionLine(resources: Resources, formats: TimeFormats, session: Session): String {
-    val span = formats.range(session.startedAt, session.endedAt)
+private fun sessionLine(
+    resources: Resources,
+    formats: TimeFormats,
+    session: Session,
+    end: Instant?,
+): String {
+    val span = formats.range(session.startedAt, end)
     return when {
         !session.sentSongInfo ->
             resources.getString(
@@ -329,7 +386,8 @@ internal fun rememberTimeWidth(formats: TimeFormats): Dp {
  * A song: the time it was heard, in a room of [timeWidth] ([rememberTimeWidth]), its title (or the
  * station's text when it could not be split), [supporting] under it, and the copy button, labelled
  * with the song. With [selection], press and hold selects it, and while selecting its tick stands
- * in place of the copy button.
+ * in place of the copy button; while it is ticked, its time is in the highlight's own colour, as
+ * its title is.
  */
 @Composable
 internal fun SongRow(
@@ -350,7 +408,9 @@ internal fun SongRow(
                 Text(
                     text = formats.time(track.playedAt),
                     style = songTimeStyle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color =
+                        if (presses.ticked == true) MaterialTheme.colorScheme.onSecondaryContainer
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },

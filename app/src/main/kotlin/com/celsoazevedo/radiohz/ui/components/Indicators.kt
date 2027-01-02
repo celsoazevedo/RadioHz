@@ -101,7 +101,7 @@ fun FavouriteButton(
 
 /**
  * Recording text in the recording red, after a dot, so recording is shown by the dot and the words
- * as well as the colour: "Recording · 12:48 · 12.3 MB". With [contained], for a timer on a coloured
+ * as well as the colour: "Recording · 12:48 · 12MB". With [contained], for a timer on a coloured
  * container such as the mini player's, it is drawn in a small pill of the recording colour instead,
  * which keeps its contrast at every contrast level. [contentDescription], when given, is read
  * instead of [text], for a timer shown without words.
@@ -238,7 +238,7 @@ fun PlayingIcon(stationId: String?, tint: Color, modifier: Modifier = Modifier) 
     ) { ring ->
         // The ring as large as the glyph's bars are tall, 20 of its 24.
         if (ring) LoadingRing(tint, Modifier.fillMaxSize(GLYPH_LIVE))
-        else EqualiserIcon(moving = activity != null && !activity.loading, tint)
+        else EqualiserIcon(moving = activity?.playing == true, tint)
     }
 }
 

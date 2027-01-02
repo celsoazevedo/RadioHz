@@ -84,6 +84,9 @@ class SettingsViewModel(
 ) : ViewModel() {
     private val message = MutableStateFlow<SettingsMessage?>(null)
 
+    /** How many times the page has come to the front, each of which reads the storage. */
+    private val storageReads = MutableStateFlow(0)
+
     val state: StateFlow<SettingsState> =
         combine(
                 settings.settings,
@@ -97,7 +100,7 @@ class SettingsViewModel(
                 cache.usedBytes.map<Long, Long?> { it }.catch { emit(null) },
                 combine(
                     backup.transfer,
-                    readRecordingOffers(viewModelScope, settings, player),
+                    readRecordingOffers(viewModelScope, settings, player, storageReads),
                     // Recordings that cannot be read give none to delete.
                     recordings.recordings
                         .map { list -> list.any { !it.inProgress } }
@@ -119,6 +122,9 @@ class SettingsViewModel(
                 )
             }
             .stateForPage(viewModelScope, SettingsState())
+
+    /** Reads again which storage is there for recordings, as the page comes to the front. */
+    fun readStorage() = storageReads.update { it + 1 }
 
     /** The History switch: off, nothing more is saved, and what is saved is kept. */
     fun setHistory(on: Boolean) = change { it.copy(history = on) }

@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.data
 import com.celsoazevedo.radiohz.data.model.Country
 import com.celsoazevedo.radiohz.data.model.CountryChoice
 import com.celsoazevedo.radiohz.data.model.Settings
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -10,7 +11,8 @@ import kotlinx.coroutines.flow.update
 
 /**
  * The settings, in memory, starting at their defaults. A test sets [settings] directly to start a
- * screen in a given state, and [automaticCountry] for the country Automatic finds.
+ * screen in a given state, and [automaticCountry] for the country Automatic finds. A test holds
+ * back the changes with [hold].
  */
 class FakeSettingsRepository : SettingsRepository {
     override val settings = MutableStateFlow(Settings())
@@ -20,7 +22,11 @@ class FakeSettingsRepository : SettingsRepository {
 
     override val pendingMessages = MutableStateFlow<Set<String>>(emptySet())
 
+    /** While set and not complete, [update] waits for it, as for a slow device. */
+    var hold: CompletableDeferred<Unit>? = null
+
     override suspend fun update(transform: (Settings) -> Settings) {
+        hold?.await()
         settings.update(transform)
     }
 

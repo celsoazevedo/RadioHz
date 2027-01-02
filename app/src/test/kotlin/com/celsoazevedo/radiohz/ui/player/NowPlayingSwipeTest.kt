@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.ui.player
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assertIsDisplayed
@@ -15,7 +16,10 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeUp
@@ -388,4 +392,142 @@ class NowPlayingSwipeTest {
         drag(bottom / 2 + 400f)
         assertClosed()
     }
+
+    /** Opens Now playing over Settings, itself over Stations. */
+    private fun openOverSettings() {
+        show()
+        compose.onNodeWithContentDescription("More options").performClick()
+        compose.onNodeWithText("Settings").performClick()
+        compose.waitForIdle()
+        reopen()
+    }
+
+    private fun reopen() {
+        compose.onNodeWithTag(FrameTags.MINI_PLAYER).performClick()
+        compose.waitForIdle()
+        assertOpen()
+    }
+
+    /** A swipe that closes the player, if it is still there. */
+    private fun fling() {
+        if (top() == null) return
+        player().performTouchInput {
+            swipe(Offset(centerX, height * 0.3f), Offset(centerX, height * 0.3f + 60f), 50)
+        }
+    }
+
+    /** Close, if the player is still there. */
+    private fun tapClose() {
+        if (top() == null) return
+        compose
+            .onNodeWithContentDescription("Close player")
+            .performSemanticsAction(SemanticsActions.OnClick)
+    }
+
+    /**
+     * Does [first], lets some frames pass, then does [second]: only Now playing closes, to
+     * Settings, with the page under that never seen on the way, and it opens again as it should.
+     */
+    private fun assertClosesOnlyThePlayer(first: () -> Unit, second: () -> Unit) {
+        for (between in 0..16 step 2) {
+            val stations = mutableListOf<Float?>()
+            fun frames(count: Int) =
+                repeat(count) {
+                    frame()
+                    stations += top(Destination.Stations)
+                }
+            compose.mainClock.autoAdvance = false
+            first()
+            frames(between)
+            second()
+            frames(40)
+            compose.mainClock.autoAdvance = true
+            compose.waitForIdle()
+
+            player().assertDoesNotExist()
+            val said = "$between frames between"
+            assertEquals(said, 0f, top(Destination.Settings))
+            assertTrue("$said, Stations: $stations", stations.all { it == null })
+            reopen()
+        }
+    }
+
+    /** The swipe is on the player as it sinks, which it moves no more. */
+    @Test
+    fun aSwipeAfterCloseClosesOnlyThePlayer() {
+        openOverSettings()
+        assertClosesOnlyThePlayer(::tapClose, ::fling)
+    }
+
+    @Test
+    fun closeAfterASwipeClosesOnlyThePlayer() {
+        openOverSettings()
+        assertClosesOnlyThePlayer(::fling, ::tapClose)
+    }
+
+    /** A swipe let go too soon to close, as the player returns to its place. */
+    @Test
+    fun closeAfterAHalfSwipeClosesOnlyThePlayer() {
+        openOverSettings()
+        assertClosesOnlyThePlayer(
+            {
+                player().performTouchInput {
+                    down(Offset(centerX, height / 3f))
+                    slowly(90f, 100f)
+                    up()
+                }
+            },
+            ::tapClose,
+        )
+    }
+
+    /** The finger still holds the player as it is closed, and lets go once it has gone on. */
+    @Test
+    fun closeWhileTheFingerHoldsItClosesOnlyThePlayer() {
+        openOverSettings()
+        assertClosesOnlyThePlayer(
+            {
+                compose.onRoot().performTouchInput {
+                    down(Offset(centerX, height / 3f))
+                    slowly(400f, 400f)
+                }
+                tapClose()
+            },
+            {
+                compose.onRoot().performTouchInput {
+                    slowly(100f, 400f)
+                    up()
+                }
+            },
+        )
+    }
+
+    private fun tab(name: String) =
+        compose.onNode(hasText(name) and hasAnyAncestor(hasTestTag(FrameTags.BOTTOM_BAR)))
+
+    private fun tapFavourites() {
+        tab("Favourites").performSemanticsAction(SemanticsActions.OnClick)
+    }
+
+    /** From the player over Stations, [first] and [second], one of them the Favourites tab. */
+    private fun assertOpensFavourites(first: () -> Unit, second: () -> Unit) {
+        open()
+        for (between in 0..16 step 2) {
+            compose.mainClock.autoAdvance = false
+            first()
+            repeat(between) { frame() }
+            second()
+            compose.mainClock.autoAdvance = true
+            compose.waitForIdle()
+
+            player().assertDoesNotExist()
+            assertEquals("$between frames between", 0f, top(Destination.Favourites))
+            tab("Stations").performClick()
+            reopen()
+        }
+    }
+
+    @Test fun aTabAfterASwipeIsTheOneOpened() = assertOpensFavourites(::fling, ::tapFavourites)
+
+    @Test fun aTabBeforeASwipeIsTheOneOpened() = assertOpensFavourites(::tapFavourites, ::fling)
 }

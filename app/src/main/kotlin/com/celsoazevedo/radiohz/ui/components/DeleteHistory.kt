@@ -48,12 +48,12 @@ data class DeleteHistoryState(
 /**
  * Delete history (docs/features/history.md, delete history), the same in History's title bar and in
  * Settings: a window with Listening history, Tracks and Recordings, all ticked, then "Delete
- * forever?", then the deletion. The session in progress and the recording in progress are kept, as
+ * forever?", then the deletion. The session with sound and the recording in progress are kept, as
  * [HistoryRepository.clearSessions] keeps the one and only saved recordings are deleted. Recordings
  * are deleted through the player, which owns the files and stops one that plays. With listening
  * history or recordings goes what the recorder learned of stations, which says which were recorded.
  * Where it is and what is ticked are kept in [savedState], so the window outlasts a rotation and
- * Android ending the app; the deletion runs in the view model's scope, so it outlasts the page.
+ * Android ending the app; the deletion runs to its end even if the page is left meanwhile.
  */
 class DeleteHistoryViewModel(
     private val history: HistoryRepository,

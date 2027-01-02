@@ -16,8 +16,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.db.StationEntity
 import com.celsoazevedo.radiohz.data.model.Alarm
+import com.celsoazevedo.radiohz.playback.ACTION_SHOW_RINGING
 import com.celsoazevedo.radiohz.playback.ALARM_NOTIFICATION_ID
 import com.celsoazevedo.radiohz.playback.PlayerStatus
+import com.celsoazevedo.radiohz.playback.showIntent
 import com.celsoazevedo.radiohz.testing.WholeApp
 import com.celsoazevedo.radiohz.testing.hasPane
 import com.celsoazevedo.radiohz.testing.resumedActivity
@@ -25,6 +27,8 @@ import com.celsoazevedo.radiohz.testing.showsPage
 import com.celsoazevedo.radiohz.testing.string
 import com.celsoazevedo.radiohz.testing.tapWhenShown
 import com.celsoazevedo.radiohz.testing.waitForNode
+import com.celsoazevedo.radiohz.ui.alarms.RingingActivity
+import com.celsoazevedo.radiohz.ui.chooseLanguage
 import com.celsoazevedo.radiohz.ui.navigation.Destination
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -213,8 +217,8 @@ class AlarmFlowTest {
         app.waitFor("the player's own service") {
             app.mediaNotification() != null && app.serviceInForeground()
         }
-        app.holdsFor("playing on in the player's service", seconds = 10) {
-            app.status() == PlayerStatus.Playing && app.serviceInForeground()
+        app.keepsPlaying("playing on in the player's service", seconds = 10) {
+            app.serviceInForeground()
         }
         if (!app.hasPane()) compose.showsPage(Destination.NowPlaying)
     }
@@ -238,8 +242,40 @@ class AlarmFlowTest {
         // notification's intent: the window's layout can be read only once it is back.
         app.waitFor("the app back on screen") { app.resumedActivity() != null }
         if (!app.hasPane()) compose.showsPage(Destination.NowPlaying)
-        app.holdsFor("playing on in the player's service", seconds = 10) {
-            app.status() == PlayerStatus.Playing && app.serviceInForeground()
+        app.keepsPlaying("playing on in the player's service", seconds = 10) {
+            app.serviceInForeground()
+        }
+    }
+
+    /**
+     * A language chosen in the app while an alarm rings reaches the alarm's page, a task of its
+     * own, and its notification; the station plays on.
+     */
+    @Test
+    fun theRingingPageFollowsTheLanguageChosen() {
+        ringsSoon(app.givenStation(1, "Tone FM"))
+        waitForPlaying()
+        compose.waitForNode(button(R.string.alarms_snooze), millis = 20_000)
+        app.shell("wm dismiss-keyguard")
+        val screen = app.openApp()
+
+        try {
+            screen.onActivity { chooseLanguage(it, Locale.forLanguageTag("sr-Latn")) }
+            app.waitFor("the notification in Serbian") {
+                "Odloži" in alarmNotification()?.actions.orEmpty().map { it.title.toString() }
+            }
+            app.application.startActivity(showIntent(app.application, ACTION_SHOW_RINGING))
+
+            app.waitFor("the page in Serbian") {
+                val page = app.resumedActivity() as? RingingActivity
+                page?.getString(R.string.alarms_snooze) == "Odloži"
+            }
+            compose.waitForNode(hasText("Odloži") and hasClickAction())
+            app.keepsPlaying("ringing with its station", seconds = 3) {
+                ringing?.phoneSound == false
+            }
+        } finally {
+            screen.onActivity { chooseLanguage(it, null) }
         }
     }
 

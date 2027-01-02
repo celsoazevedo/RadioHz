@@ -10,6 +10,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -28,12 +29,16 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import com.celsoazevedo.radiohz.ui.navigation.LocalPagePlace
+import com.celsoazevedo.radiohz.ui.navigation.PagePlace
 import com.celsoazevedo.radiohz.ui.theme.Motion
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * How Now playing opens and closes as a page (docs/features/player.md, opening and closing), as a
@@ -65,22 +70,33 @@ private val VelocityThreshold = 125.dp
  *
  * The swipe is a back gesture to the navigation library: its progress, the distance moved over the
  * player's height, moves the player by Now playing's predictive back transition, which shows the
- * page behind; completed, it closes the player, as Back does. Without a navigation event
- * dispatcher, as when the player is shown on its own, it does nothing.
+ * page behind; completed, it closes the player, as Back does. Only while the player is the page on
+ * top ([LocalPagePlace]): closed already and still sinking, it is not moved, and no step back is
+ * taken from the page under it. Without a navigation event dispatcher, as when the player is shown
+ * on its own, it does nothing.
  */
 @Composable
 internal fun Modifier.swipeToClose(): Modifier {
     val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
+    val place = LocalPagePlace.current
     val swipe =
-        remember(density, scope) {
+        remember(density, scope, place) {
             SwipeToClose(
                 scope,
+                place,
                 with(density) { PositionalThreshold.toPx() },
                 with(density) { VelocityThreshold.toPx() },
             )
         }
+    // A swipe under way ends as the player closes some other way, before the next frame composes:
+    // its progress would otherwise show a step back from the page that is then on top.
+    LaunchedEffect(swipe) {
+        withContext(Dispatchers.Main.immediate) {
+            snapshotFlow { place.onTop }.collect { if (!it) swipe.cancel() }
+        }
+    }
     if (dispatcher != null) {
         DisposableEffect(dispatcher, swipe) {
             dispatcher.addInput(swipe.input)
@@ -119,6 +135,7 @@ private fun closes(
 /** The state of a swipe to close: see [swipeToClose]. */
 private class SwipeToClose(
     private val scope: CoroutineScope,
+    private val place: PagePlace,
     private val positionalThreshold: Float,
     private val velocityThreshold: Float,
 ) {
@@ -164,9 +181,10 @@ private class SwipeToClose(
 
     /**
      * Moves the player [delta] pixels, down when positive, between its place and its height below
-     * it, and returns how far it moved.
+     * it, and returns how far it moved: nowhere once it is not the page on top.
      */
     fun moveBy(delta: Float): Float {
+        if (!place.onTop) return 0f
         val moved = (offset + delta).coerceIn(0f, height) - offset
         if (moved == 0f) return 0f
         settling?.cancel()
@@ -194,7 +212,7 @@ private class SwipeToClose(
             settling = null
             swiping = false
             offset = 0f
-            if (close) input.backCompleted() else input.backCancelled()
+            if (close && place.onTop) input.backCompleted() else input.backCancelled()
         }
     }
 

@@ -64,7 +64,10 @@ class SettingsViewModelTest {
         Dispatchers.resetMain()
     }
 
-    /** A view model whose state is collected, as the screen does, until the test ends. */
+    /**
+     * A view model whose state is collected, and the storage read as the page opens, as the screen
+     * does, until the test ends.
+     */
     private fun TestScope.model(
         cache: CacheRepository = graph.cache,
         backup: BackupRepository = graph.backup,
@@ -80,6 +83,7 @@ class SettingsViewModelTest {
                 graph.player,
             )
         backgroundScope.launch { model.state.collect {} }
+        model.readStorage()
         runCurrent()
         return model
     }
@@ -249,10 +253,11 @@ class SettingsViewModelTest {
 
     /**
      * What the player offers for recordings, for the Recording options item: read as the page
-     * opens, and the storage again when the place chosen changes.
+     * opens, and the storage again when the place chosen changes and as the page comes to the
+     * front.
      */
     @Test
-    fun theRecordingOffersAreReadAndTheStorageAgainWhenThePlaceChanges() = runTest {
+    fun theRecordingOffersAreReadAndTheStorageAgainAsItMayHaveChanged() = runTest {
         graph.player.converted = listOf(ConvertedFormat.Aac)
         graph.player.storage = RecordingStorage(sdCard = true)
         val model = model()
@@ -265,6 +270,12 @@ class SettingsViewModelTest {
         runCurrent()
 
         assertEquals(false, model.state.value.recordingOffers?.storage?.available)
+
+        graph.player.storage = RecordingStorage(place = RecordingPlace.SdCard, sdCard = true)
+        model.readStorage()
+        runCurrent()
+
+        assertEquals(true, model.state.value.recordingOffers?.storage?.available)
     }
 
     @Test

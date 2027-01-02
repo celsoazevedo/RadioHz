@@ -47,16 +47,19 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
-        playback = (application as RadioHzApplication).graph.playback
+        // The buttons and the notification take their text from the application, not the service,
+        // whose own resources before Android 13 are in the device's language, not the one chosen.
+        val app = application as RadioHzApplication
+        playback = app.graph.playback
         val player = playback.radioPlayer
-        notificationProvider = NotificationProvider(this, player, playback.alarms)
+        notificationProvider = NotificationProvider(app, player, playback.alarms)
         setMediaNotificationProvider(notificationProvider)
         setForegroundServiceTimeoutMs(playback.foregroundTimeoutMs)
         val builder =
             MediaSession.Builder(this, playback.sessionPlayer)
                 .setBitmapLoader(playback.artwork)
                 .setCallback(playback.sessionCallback)
-                .setMediaButtonPreferences(notificationButtons(this, recording = false))
+                .setMediaButtonPreferences(notificationButtons(app, recording = false))
                 // Controllers work out the position from the last one sent, which the session
                 // sends again with each change of the player's state and each seek it is asked
                 // for. Media3 would also send it every 3 seconds while something plays, waking the
@@ -81,13 +84,24 @@ class PlaybackService : MediaSessionService() {
         // Playing from the app's own screen does neither, so it is added here.
         addSession(session)
         scope.launch {
-            player.state
-                .map { it.recording == RecordingState.InProgress }
-                .distinctUntilChanged()
-                .combine(playback.alarms.ringing) { recording, ringing ->
-                    notificationButtons(this@PlaybackService, recording, ringing)
+            val recording =
+                player.state
+                    .map { it.recording == RecordingState.InProgress }
+                    .distinctUntilChanged()
+            // With the languages, as the buttons' names are in the one they were made in.
+            combine(recording, playback.alarms.ringing, app.languages) { records, ringing, _ ->
+                    notificationButtons(app, records, ringing)
                 }
                 .collect { session.setMediaButtonPreferences(it) }
+        }
+        scope.launch {
+            app.languages.collect {
+                notificationProvider.nameChannel()
+                playback.sessionPlayer.languageChanged()
+                // Media3 names Play and Pause only as it posts the notification, which it does by
+                // itself only when the texts above differ between the two languages.
+                triggerNotificationUpdate()
+            }
         }
         scope.launch {
             player.state

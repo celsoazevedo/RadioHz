@@ -81,6 +81,7 @@ class RadioHzGraph internal constructor(context: Context, private val data: Data
             context,
             data,
             (context.applicationContext as RadioHzApplication).alarms,
+            (context.applicationContext as RadioHzApplication).languages,
             playingOn = { device ->
                 val locale = context.resources.configuration.locales[0]
                 context.getString(R.string.cast_playing_on, isolated(device, locale))

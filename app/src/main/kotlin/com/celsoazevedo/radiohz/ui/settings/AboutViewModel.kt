@@ -18,6 +18,7 @@ import java.time.LocalDateTime
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -55,13 +56,14 @@ class AboutViewModel(
      * Writes the debug log to the document at [address], which the file picker gave; null when the
      * picker was closed without one, which does nothing. A save that fails deletes the document it
      * opened, or one the picker made for it, which is empty, so that no part of a log is left; a
-     * file the user chose to replace, which it did not open, is kept as it was.
+     * file the user chose to replace, which it did not open, is kept as it was. It runs to its end
+     * even if the page is left meanwhile, so that no document is left empty.
      */
     fun save(address: String?) {
         if (address == null) return
         viewModelScope.launch {
             message.value =
-                withContext(io) {
+                withContext(io + NonCancellable) {
                     val made = documents.size(address) == 0L
                     var opened = false
                     try {

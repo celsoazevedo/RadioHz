@@ -24,6 +24,14 @@ import kotlinx.coroutines.launch
 /** Returning to a station within this time continues its last session (docs/data.md, history). */
 internal val CONTINUATION_WINDOW: Duration = Duration.ofMinutes(5)
 
+/**
+ * Whether sound that starts at [at] on the station of a session that ended at [endedAt] goes on
+ * with that session (docs/data.md, history). The one rule for it: History shows an ended session as
+ * in progress by it too (docs/features/history.md, the session in progress).
+ */
+internal fun continuesSession(endedAt: Instant, at: Instant): Boolean =
+    within(endedAt, at, CONTINUATION_WINDOW, inclusive = true)
+
 /** Sessions shorter than this are dropped. */
 internal val SHORTEST_SESSION: Duration = Duration.ofSeconds(30)
 
@@ -163,10 +171,7 @@ internal class RoomHistoryRepository(
         return database.withTransaction {
             val last = dao.lastSession(stationId)
             val started =
-                if (
-                    last != null &&
-                        within(last.endedAt ?: last.lastHeardAt, at, CONTINUATION_WINDOW, true)
-                ) {
+                if (last != null && continuesSession(last.endedAt ?: last.lastHeardAt, at)) {
                     dao.continueSession(last.id, at)
                     StartedSession(last.id, isNew = false)
                 } else {

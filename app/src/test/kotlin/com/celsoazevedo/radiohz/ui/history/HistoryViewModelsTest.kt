@@ -351,7 +351,7 @@ class HistoryViewModelsTest {
         assertEquals(emptySet<Long>(), model.state.value.selectedSessions)
     }
 
-    /** Select all is every session but the one in progress, which cannot be deleted. */
+    /** Select all is every session but the one with sound, which cannot be deleted. */
     @Test
     fun selectAllSessionsLeavesOutTheOneInProgress() = runTest {
         val model = history()
@@ -386,6 +386,37 @@ class HistoryViewModelsTest {
             ScreenMessage.Count(R.plurals.history_delete_sessions_message, 2),
             model.state.value.message,
         )
+    }
+
+    /**
+     * Delete just as a paused session has its sound again, before the list shows it: the session is
+     * kept and not counted, and with none deleted nothing is said.
+     */
+    @Test
+    fun deletingASessionWhoseSoundCameBackKeepsItAndDoesNotCountIt() = runTest {
+        val model = history()
+        val paused = SampleData.sessionInProgress
+        val other = SampleData.sessions.last()
+        for ((selected, said) in
+            listOf(
+                listOf(paused.id, other.id) to
+                    ScreenMessage.Count(R.plurals.history_delete_sessions_message, 1),
+                listOf(paused.id) to null,
+            )) {
+            graph.history.endSession(paused.id, SampleData.NOW)
+            selected.forEach(model::toggleSession)
+            graph.history.startSession(paused.station.id, SampleData.NOW)
+
+            model.deleteSelectedSessions()
+            runCurrent()
+
+            assertEquals(emptySet<Long>(), model.state.value.selectedSessions)
+            assertEquals(said, model.state.value.message)
+            val left = model.sessions.asSnapshot().map { it.id }
+            assertTrue(paused.id in left)
+            assertFalse(other.id in left)
+            model.messageShown()
+        }
     }
 
     @Test

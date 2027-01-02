@@ -208,7 +208,7 @@ class SourcesScreenTest {
         compose
             .onNodeWithText(
                 "Harbour Jazz will be deleted from this device, with its favourite, its listening " +
-                    "history and its tracks. Its recordings will stay in Music/RadioHz. This " +
+                    "history and its tracks. Its recordings will stay where they are saved. This " +
                     "cannot be undone.",
                 substring = true,
             )

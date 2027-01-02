@@ -61,6 +61,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.model.ListState
@@ -127,6 +129,9 @@ private val InlineButtons = PlayerButtonSizes(side = 48.dp)
 @Composable
 internal fun RecordingsScreen(model: RecordingsViewModel, navigator: Navigator) {
     val state by model.state.collectAsStateWithLifecycle()
+    // The place may be changed, or an SD card or a USB drive put in or taken out, while the tab is
+    // not in front.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.readStorage() }
     SnackbarMessage(state.message, model::messageShown)
     var openId by rememberSaveable { mutableStateOf<Long?>(null) }
     // The recording whose player is closing as another opens, until its room has closed.
@@ -276,6 +281,8 @@ private fun Recordings(
             val reachable = recordings.reachable(recording)
             val open = recording.id == openId && reachable && !pane
             val closing = recording.id == closingId
+            // One left in progress on storage that went cannot be selected, as the one in progress.
+            val selectable = !recording.inProgress
             // One player opening as another closes: their rooms change in step.
             val inStep = closingId != null
             // Whether its player was opened by a tap here, so that it fades in; composed open, as
@@ -311,8 +318,10 @@ private fun Recordings(
                                 else -> model.notReachable(recording)
                             }
                         },
-                        ticked = if (selecting) recording.id in state.selected else null,
-                        onSelect = { onSelect(recording.id) },
+                        selecting = selecting,
+                        ticked =
+                            if (selecting && selectable) recording.id in state.selected else null,
+                        onSelect = if (selectable) ({ onSelect(recording.id) }) else null,
                         onToggle = { model.toggle(recording.id) },
                         menu = {
                             RecordingMenu(
@@ -514,10 +523,11 @@ internal class LiveRecordingColours(scheme: ColorScheme) {
  * Now playing pane, a tap plays or pauses it instead, by [onOpen], and says so ("Play", "Pause");
  * while [playing], it is highlighted in the playing colour and its second line reads "Playing now",
  * which fades through in place, as the playing station's row does. Press and hold starts selecting
- * with it, by [onSelect]. While [ticked] is not null, the tab is selecting: its tick stands in
- * place of the menu, and a tap or press and hold selects it or leaves it out, by [onToggle]. A
- * recording whose storage is not [reachable] is dimmed: its logo faded, and "Today, 18:32 · SD card
- * not available" in place of its length and size; a tap, by [onOpen], says what to connect.
+ * with it, by [onSelect]. While the tab is [selecting], its tick, [ticked], stands in place of the
+ * menu, and a tap or press and hold selects it or leaves it out, by [onToggle]; one that cannot be
+ * selected has no [onSelect] and no tick, and a tap does nothing. A recording whose storage is not
+ * [reachable] is dimmed: its logo faded, and "Today, 18:32 · SD card not available" in place of its
+ * length and size; a tap, by [onOpen], says what to connect.
  */
 @Composable
 private fun SavedRow(
@@ -528,8 +538,9 @@ private fun SavedRow(
     inPane: Boolean,
     playing: Boolean,
     onOpen: () -> Unit,
+    selecting: Boolean,
     ticked: Boolean?,
-    onSelect: () -> Unit,
+    onSelect: (() -> Unit)?,
     onToggle: () -> Unit,
     menu: @Composable () -> Unit,
 ) {
@@ -553,7 +564,12 @@ private fun SavedRow(
             )
         },
         trailing = menu,
-        onClick = if (ticked == null) onOpen else onToggle,
+        onClick =
+            when {
+                ticked != null -> onToggle
+                selecting -> null
+                else -> onOpen
+            },
         onClickLabel =
             when {
                 ticked != null -> toggleLabel

@@ -53,6 +53,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.AlarmRepository
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.data.model.AlarmChoices
+import com.celsoazevedo.radiohz.data.model.Favourite
 import com.celsoazevedo.radiohz.data.model.ListState
 import com.celsoazevedo.radiohz.data.model.Mode
 import com.celsoazevedo.radiohz.data.model.Station
@@ -69,6 +70,7 @@ import com.celsoazevedo.radiohz.testing.performServiceAction
 import com.celsoazevedo.radiohz.testing.screenReaderStops
 import com.celsoazevedo.radiohz.testing.textLayouts
 import com.celsoazevedo.radiohz.testing.throughAParcel
+import com.celsoazevedo.radiohz.ui.components.LocalLogoLoader
 import com.celsoazevedo.radiohz.ui.components.LocalSnackbarHostState
 import com.celsoazevedo.radiohz.ui.components.TEST_CLOCK
 import com.celsoazevedo.radiohz.ui.format.LocalClock
@@ -225,6 +227,53 @@ class AlarmsScreenTest {
         }
         compose.mainClock.autoAdvance = true
         compose.waitUntil(5_000) { compose.onAllNodes(none).fetchSemanticsNodes().size == 1 }
+    }
+
+    /**
+     * The logos of the five stations past the last on screen are asked for too (docs/data.md,
+     * fetching), of the favourites and of what a search finds under them.
+     */
+    @Test
+    fun theSheetAsksForTheLogosOfTheStationsAboutToShow() {
+        fun stations(name: String) =
+            List(30) { jazz.copy(id = "$name $it", name = "$name $it", favicon = "$name/$it.png") }
+        val favourites = stations("Favourite")
+        val found = stations("Riverside")
+        graph.favourites.put(
+            favourites.mapIndexed { n, it -> Favourite(it, n, SampleData.NOW, null) },
+        )
+        graph.stations.setList(
+            checkNotNull(searchFor("Riverside", SearchFilters())),
+            ListState.Showing(found),
+        )
+        save(alarm(7))
+        show()
+        tap(hasText("07:00"))
+        tap(hasText(jazz.name) and hasText("Station"))
+
+        assertAsksForTheNextFive(favourites)
+        // One favourite's name holds it too, so its heading and row are above what is found.
+        graph.favourites.put(
+            listOf(Favourite(jazz.copy(name = "Riverside Jazz"), 0, SampleData.NOW, null)),
+        )
+        compose.onNode(hasSetTextAction() and inWindow).performTextInput("Riverside")
+        compose.waitUntil(5_000) { shown(found) > 0 }
+        compose.waitForIdle()
+        assertAsksForTheNextFive(found)
+    }
+
+    /** How many of [stations], a list's first on, are on screen in the sheet, whole or in part. */
+    private fun shown(stations: List<Station>) = stations.count { station ->
+        val rows = compose.onAllNodes(hasText(station.name) and isSelectable() and inWindow)
+        rows.fetchSemanticsNodes().any { !it.boundsInRoot.isEmpty }
+    }
+
+    private fun assertAsksForTheNextFive(stations: List<Station>) {
+        val asked = graph.logoStore.requested.map { it.id }.toSet()
+        assertEquals(
+            stations.take(shown(stations) + 5).map { it.id },
+            stations.map { it.id }.filter { it in asked },
+        )
     }
 
     /** The sheet is named by the alarm's time, and each station is a radio button. */
@@ -1224,6 +1273,7 @@ class AlarmsScreenTest {
                 CompositionLocalProvider(
                     LocalClock provides TEST_CLOCK,
                     LocalSnackbarHostState provides snackbars,
+                    LocalLogoLoader provides graph.logoStore.imageLoader,
                 ) {
                     val model = remember {
                         if (shown && processEnds) {

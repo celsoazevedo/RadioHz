@@ -52,9 +52,9 @@ class CoroutineScopeRuleTest {
                 "Stop the graph in an @After function (runBlocking { graph.stopBackgroundWork() }), " +
                     "or the scope (scope.stopAndJoin()).",
             violations =
-                SourceTree.files
-                    .filter { it.startsWith("app/src/test/") && it.endsWith(".kt") }
-                    .flatMap { unstopped(it, codeOf(SourceTree.read(it), blankStrings = true)) },
+                SourceTree.jvmTests.flatMap {
+                    unstopped(it, codeOf(SourceTree.read(it), blankStrings = true))
+                },
         )
     }
 

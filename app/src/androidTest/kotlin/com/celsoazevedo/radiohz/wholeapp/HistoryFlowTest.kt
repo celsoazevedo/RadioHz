@@ -84,8 +84,9 @@ class HistoryFlowTest {
     /**
      * A session paused under 30 seconds after it started, as arranged in its stored start once its
      * song is saved, is dropped, and its song is kept in Tracks without it; one that started over
-     * 30 seconds before, as arranged in its stored start, is kept with its end time (docs/data.md,
-     * history). Pause and Play are the mini player's.
+     * 30 seconds before, as arranged in its stored start, is kept with its end time, and reads
+     * "start - now" while the station paused could go on with it (docs/data.md, history). Pause and
+     * Play are the mini player's.
      */
     @Test
     fun aSessionUnder30SecondsIsDroppedAndItsSongKept() {
@@ -110,11 +111,11 @@ class HistoryFlowTest {
         pause()
 
         app.waitFor("the session kept") { sessions().singleOrNull()?.get(2) != null }
-        val (_, start, end) = sessions().single()
+        val start = sessions().single()[1]
         compose.chooseHistoryTab(app, R.string.history_tab_listening)
         // Its title did not stay 60 seconds, so this session counts as one that sent none.
         compose.waitForNode(
-            hasText("Tone FM") and hasText(app.sessionLine(stored(start), stored(end), false, 0)),
+            hasText("Tone FM") and hasText(app.sessionLine(stored(start), null, false, 0)),
         )
     }
 
@@ -207,7 +208,7 @@ class HistoryFlowTest {
 
     /**
      * Settings › Delete history with Listening history alone ticked, once confirmed, deletes every
-     * session but the one in progress, which goes on, and keeps the tracks without their session
+     * session but the one with sound, which goes on, and keeps the tracks without their session
      * (docs/features/settings-and-menu.md; docs/data.md, history).
      */
     @Test
@@ -226,7 +227,7 @@ class HistoryFlowTest {
             listOf(listOf<String?>(null), listOf(session[0])),
             app.rows("SELECT session_id FROM tracks ORDER BY played_at"),
         )
-        assertEquals(PlayerStatus.Playing, app.status())
+        app.keepsPlaying("playing on", seconds = 1)
         app.systemBack()
         compose.waitForNode(
             hasText("Tone FM") and hasText(app.sessionLine(stored(session[1]), null, true, 1)),

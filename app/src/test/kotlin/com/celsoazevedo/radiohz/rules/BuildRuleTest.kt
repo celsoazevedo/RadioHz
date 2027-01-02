@@ -6,9 +6,10 @@ import org.junit.Test
  * The release build leaves out of the APK what would make it differ between two builds of one
  * commit, what F-Droid rejects, and files that nothing in it reads (docs/release.md, Building).
  * Both flavours' releases are one app, and the previews install beside them and each other (Build
- * types). And the JVM tests stop before the CI workflow does (docs/testing.md, Running the checks).
- * Each check reads the comment-free text of app/build.gradle.kts and finds the setting in its
- * block; a failure names the line of the block that should hold it.
+ * types). And the JVM tests stop before the CI workflow does, which runs every part of them
+ * (docs/testing.md, Running the checks). Each check reads the comment-free text of
+ * app/build.gradle.kts and finds the setting in its block; a failure names the line of the block
+ * that should hold it.
  */
 class BuildRuleTest {
     @Test
@@ -133,6 +134,20 @@ class BuildRuleTest {
                     "Duration.ofMinutes(n) with n at most ${limit - MINUTES_AROUND_TESTS}, and " +
                     "set it nowhere else, as docs/testing.md says.",
             violations = testTimeout(BUILD_FILE, SourceTree.code(BUILD_FILE), limit),
+        )
+    }
+
+    @Test
+    fun theWorkflowRunsEveryPartOfTheTests() {
+        assertNoViolations(
+            rule =
+                "The CI workflow leaves the JVM tests out of its check job, so its tests job must " +
+                    "run every part of them, for both flavours: a part left out would never fail.",
+            fix =
+                "In $WORKFLOW, give the matrix flavour: [Foss, Play] and part: [1, ..., n], and " +
+                    "the command test\${{ matrix.flavour }}DebugUnitTest " +
+                    "-PtestPart=\${{ matrix.part }}/n.",
+            violations = testParts(WORKFLOW, SourceTree.read(WORKFLOW)),
         )
     }
 
@@ -331,6 +346,19 @@ class BuildRuleTest {
                 "The workflow sets no timeout-minutes"
             }
 
+        /**
+         * Where [workflow], the text of the GitHub workflow at [path], does not run every part of
+         * both flavours' JVM tests: its matrix names both flavours, and each part from 1 to the
+         * number its command divides the tests into.
+         */
+        fun testParts(path: String, workflow: String): List<Violation> {
+            val command = TESTS_COMMAND.find(workflow)
+            val parts = command?.groupValues?.get(1)?.toInt() ?: 0
+            val matrix = "flavour: [Foss, Play]\n        part: ${(1..parts).toList()}\n"
+            return if (command != null && matrix in workflow) emptyList()
+            else listOf(violationAt(path, workflow, command?.range?.first ?: 0))
+        }
+
         /** Where [code], the comment-free text of [path], uses a multi-process DataStore. */
         fun multiProcessStores(path: String, code: String): List<Violation> =
             MULTI_PROCESS.findAll(code).map { violationAt(path, code, it.range.first) }.toList()
@@ -382,9 +410,9 @@ class BuildRuleTest {
             Regex("""\btasks\s*\.\s*withType\s*<\s*Test\s*>\s*\(\s*\)\s*\.\s*configureEach\s*\{""")
 
         /**
-         * The minutes a CI job needs besides the JVM tests' task: up to 8.5 before it (compiling
-         * and the other checks, with nothing cached), then Gradle stopping the task and the job
-         * keeping its reports (docs/testing.md, Running the checks).
+         * The minutes a CI job needs besides the JVM tests' task: up to 10.5 before it (compiling,
+         * with nothing cached), then Gradle stopping the task and the job keeping its reports
+         * (docs/testing.md, Running the checks).
          */
         const val MINUTES_AROUND_TESTS = 15
 
@@ -405,6 +433,13 @@ class BuildRuleTest {
 
         private val WORKFLOW_TIMEOUT =
             Regex("""^\s*timeout-minutes:\s*(\d+)\s*$""", RegexOption.MULTILINE)
+
+        private val TESTS_COMMAND =
+            Regex(
+                """^ +\./gradlew test\$\{\{ matrix\.flavour }}DebugUnitTest """ +
+                    """-PtestPart=\$\{\{ matrix\.part }}/(\d+)$""",
+                RegexOption.MULTILINE,
+            )
 
         private val MULTI_PROCESS =
             Regex("""\b(MultiProcessDataStoreFactory|createMultiProcessCoordinator)\b""")

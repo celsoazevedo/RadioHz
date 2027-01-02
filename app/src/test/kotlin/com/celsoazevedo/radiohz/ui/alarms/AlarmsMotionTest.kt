@@ -1,11 +1,13 @@
 package com.celsoazevedo.radiohz.ui.alarms
 
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
@@ -15,14 +17,18 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.data.model.Alarm
 import com.celsoazevedo.radiohz.playback.AlarmObstacle
+import com.celsoazevedo.radiohz.playback.RingingAlarm
 import com.celsoazevedo.radiohz.testing.AFTER_MOVE_MILLIS
+import com.celsoazevedo.radiohz.testing.AnimationsRemoved
 import com.celsoazevedo.radiohz.testing.MotionRule
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
+import com.celsoazevedo.radiohz.testing.assertInstant
 import com.celsoazevedo.radiohz.testing.assertMotion
 import com.celsoazevedo.radiohz.ui.components.showComponents
 import com.celsoazevedo.radiohz.ui.navigation.Destination
+import java.time.DayOfWeek
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -31,16 +37,50 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
+/** The walks with the motion check ([assertMotion]). */
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
+open class AlarmsMotionTest : AlarmsWalks() {
+    @get:Rule override val compose = createComposeRule()
+
+    override fun check(rule: MotionRule, change: () -> Unit) = compose.assertMotion(rule, change)
+}
+
 /**
- * The cards of the page of alarms keep the motion rules (docs/features/alarms.md, motion), each
- * change checked with the motion check ([assertMotion]): a card opened alone and closed, one opened
- * as another closes, below it and above it, the choices inside an open one, an alarm deleted and
- * put back, selecting, and what stands in the way of alarms as the last goes off and on.
+ * The same walks at 420 dpi (a density of 2.625), where sizes in dp round to pixels unlike text.
+ */
+@Config(qualifiers = "en-rGB-w411dp-h891dp-420dpi")
+class AlarmsMotionAt420DpiTest : AlarmsMotionTest()
+
+/** The same walks with text at 200%. */
+@Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi", fontScale = 2f)
+class AlarmsMotionAtLargeTextTest : AlarmsMotionTest()
+
+/**
+ * The same walks with Android's Remove animations setting on (docs/quality.md): each change is
+ * there at once ([assertInstant]).
  */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "en-rGB-w411dp-h891dp-xhdpi")
-class AlarmsMotionTest {
-    @get:Rule val compose = createComposeRule()
+class AlarmsMotionWithoutAnimationsTest : AlarmsWalks() {
+    @get:Rule
+    override val compose = createComposeRule(ComposeUiTestConfig(effectContext = AnimationsRemoved))
+
+    override fun check(rule: MotionRule, change: () -> Unit) =
+        compose.assertInstant(change = change)
+}
+
+/**
+ * The cards of the page of alarms keep the motion rules (docs/features/alarms.md, motion), each
+ * change checked by [check]: a card opened alone and closed, one opened as another closes, below it
+ * and above it, the choices inside an open one, an alarm deleted and put back, selecting, and what
+ * stands in the way of alarms as the last goes off and on.
+ */
+abstract class AlarmsWalks {
+    abstract val compose: ComposeContentTestRule
+
+    /** Runs [change] and checks that it keeps [rule], or that it is instant. */
+    protected abstract fun check(rule: MotionRule, change: () -> Unit)
 
     private val graph = TestAppGraph().withSampleData()
 
@@ -86,6 +126,7 @@ class AlarmsMotionTest {
 
     /** The card below keeps its distance: it does not slide over a card whose height changes. */
     @Test
+    @Config(qualifiers = OPEN_CARD_AND_BELOW)
     fun aRowTappedAsAnotherOpensKeepsTheNextCardBelow() {
         open("07:00")
         compose.waitForIdle()
@@ -105,6 +146,7 @@ class AlarmsMotionTest {
     }
 
     @Test
+    @Config(qualifiers = OPEN_CARD_AND_BELOW)
     fun aCardOpeningAsAnotherClosesMovesTheCardsWithTheRooms() {
         open("07:00")
         compose.waitForIdle()
@@ -161,6 +203,31 @@ class AlarmsMotionTest {
         walk("On") { runBlocking { graph.alarms.setOn(listOf(first.id), true) } }
     }
 
+    /** What a card says of an alarm that rings once, beside its days' letters or under them. */
+    @Test fun whatACardSaysOfAnAlarmThatRingsOnceChangesSteadily() = walkWhatItSays(emptySet())
+
+    /** And of one that rings on days, which says more only while it rings or is snoozed. */
+    @Test
+    fun whatACardSaysOfAnAlarmThatRingsOnDaysComesAndGoesSteadily() =
+        walkWhatItSays(setOf(DayOfWeek.MONDAY))
+
+    private fun walkWhatItSays(days: Set<DayOfWeek>) {
+        val id = graph.alarms.current.value.first().id
+        fun change(change: (Alarm) -> Alarm) = runBlocking { graph.alarms.change(id, change) }
+        change { it.copy(days = days) }
+        compose.waitForIdle()
+
+        walk("Off") { change { it.copy(on = false) } }
+        walk("On") { change { it.copy(on = true) } }
+        walk("Snoozed") { change { it.copy(snoozedUntil = SampleData.NOW.plusSeconds(600)) } }
+        walk("Snooze over") { change { it.copy(snoozedUntil = null) } }
+        walk("Ringing") {
+            val alarm = graph.alarms.current.value.single { it.id == id }
+            graph.alarmControls.ringing.value = RingingAlarm(alarm, SampleData.harbourJazz)
+        }
+        walk("Rung") { graph.alarmControls.ringing.value = null }
+    }
+
     private fun save(hour: Int) = runBlocking {
         graph.alarms.save(Alarm(stationId = SampleData.harbourJazz.id, hour = hour, minute = 0))
     }
@@ -175,13 +242,16 @@ class AlarmsMotionTest {
         change: () -> Unit,
     ) {
         try {
-            compose.assertMotion(rule, change)
+            check(rule, change)
         } catch (failure: AssertionError) {
             throw AssertionError("$what: ${failure.message}", failure)
         }
     }
 
     private companion object {
+        /** Tall enough for an open card and those below it with text at 200% too. */
+        const val OPEN_CARD_AND_BELOW = "+h1800dp"
+
         /** How long a fade-through lasts. */
         const val FADE_THROUGH_MILLIS = 300L
     }

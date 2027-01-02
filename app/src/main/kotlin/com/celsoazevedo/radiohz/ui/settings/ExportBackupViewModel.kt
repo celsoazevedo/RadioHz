@@ -6,17 +6,21 @@ import androidx.lifecycle.viewModelScope
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.BackupRepository
 import com.celsoazevedo.radiohz.data.BackupType
+import com.celsoazevedo.radiohz.data.FavouriteRepository
 import com.celsoazevedo.radiohz.data.Transfer
 import com.celsoazevedo.radiohz.ui.components.readOrNull
 import com.celsoazevedo.radiohz.ui.components.stateForPage
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 /** What the Export backup page shows (docs/features/settings-and-menu.md, export backup). */
 data class ExportBackupState(
@@ -32,12 +36,15 @@ data class ExportBackupState(
 
 /**
  * The logic of the Export backup page: the types the backup holds, each with how many records of it
- * the phone has, all ticked at first; and the export of those ticked through [backup] to the
- * document the file picker gives, opened through [documents] on [io]. An export runs to its end
- * even if the page is left; how it went is the frame's to tell ([TransferMessages]).
+ * the phone has, all ticked at first, read again as the page comes to the front ([readCounts]) and
+ * as the [favourites] change, which Now playing's pane can do beside the page, and as an import
+ * ends; and the export of those ticked through [backup] to the document the file picker gives,
+ * opened through [documents] on [io]. An export runs to its end even if the page is left; how it
+ * went is the frame's to tell ([TransferMessages]).
  */
 class ExportBackupViewModel(
     private val backup: BackupRepository,
+    favourites: FavouriteRepository,
     private val documents: Documents,
     io: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
@@ -45,16 +52,29 @@ class ExportBackupViewModel(
 
     private val local = MutableStateFlow(ExportBackupState())
 
+    /** How many times the page has come to the front, each of which reads the counts. */
+    private val countReads = MutableStateFlow(0)
+
+    private val counts: Flow<Map<BackupType, Int>> =
+        combine(
+            countReads,
+            favourites.ids.catch { emit(emptySet()) },
+            // An import, begun on its own page, can end here; an export changes no count.
+            backup.transfer.map { it?.kind == Transfer.Kind.Import }.distinctUntilChanged(),
+        ) { _, _, _ ->
+            // Counts that cannot be read leave the rows without them.
+            readOrNull { backup.counts() } ?: emptyMap()
+        }
+
     val state: StateFlow<ExportBackupState> =
-        combine(local, transfers.shown) { local, transfer -> local.copy(transfer = transfer) }
+        combine(local, transfers.shown, counts) { local, transfer, counts ->
+                local.copy(transfer = transfer, counts = counts)
+            }
             .stateForPage(viewModelScope, ExportBackupState())
 
-    init {
-        viewModelScope.launch {
-            // Counts that cannot be read leave the rows without them.
-            val counts = readOrNull { backup.counts() } ?: emptyMap()
-            local.update { it.copy(counts = counts) }
-        }
+    /** Reads the counts again, as the page comes to the front. */
+    fun readCounts() {
+        countReads.update { it + 1 }
     }
 
     /** Ticks [type], or unticks it. */

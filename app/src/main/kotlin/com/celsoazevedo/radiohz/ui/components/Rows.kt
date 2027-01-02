@@ -21,10 +21,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -155,7 +157,7 @@ fun ListRow(
         leading = leading,
         trailing =
             if (trailing == null && ticked == null) null
-            else ({ TrailingOrTick(ticked, trailing) }),
+            else ({ TrailingOrTick(ticked, textColour, trailing) }),
         steadyLines = supportingChanges,
         ringShape = if (outlined) ringWithin(outline) else null,
     ) {
@@ -275,15 +277,27 @@ private fun ringWithin(outlined: Boolean): Shape {
 /**
  * A row's [trailing] control, or, while [ticked] is not null, a [SelectionTick] in its place, each
  * cross-fading into the other. The tick takes an icon button's 48 dp, as the controls at a row's
- * end do, so that the row keeps its width and its lines their lines.
+ * end do, so that the row keeps its width and its lines their lines. The tick, and what a control
+ * draws in no colour of its own, as a three-dot button, are in [colour] when given (a highlighted
+ * row's).
  */
 @Composable
-private fun TrailingOrTick(ticked: Boolean?, trailing: (@Composable () -> Unit)?) {
+private fun TrailingOrTick(
+    ticked: Boolean?,
+    colour: Color,
+    trailing: (@Composable () -> Unit)?,
+) {
     CrossfadeContent(ticked, contentKey = { it != null }) {
         if (it != null) {
-            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { SelectionTick(it) }
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                SelectionTick(it, tint = colour)
+            }
         } else {
-            trailing?.invoke()
+            CompositionLocalProvider(
+                LocalContentColor provides colour.takeOrElse { LocalContentColor.current },
+            ) {
+                trailing?.invoke()
+            }
         }
     }
 }
@@ -291,11 +305,16 @@ private fun TrailingOrTick(ticked: Boolean?, trailing: (@Composable () -> Unit)?
 /**
  * The tick of an item that can be selected, while its list's items are being selected: a filled
  * tick in a circle while [ticked], in the selected row's colour, and an empty circle otherwise, in
- * the secondary text colour; the one cross-fades into the other. A picture only: the item tells
- * screen readers whether it is selected.
+ * the secondary text colour; the one cross-fades into the other. [tint], when given, colours the
+ * tick in both states, for a tick on a highlight, as the playing row's is while not ticked. A
+ * picture only: the item tells screen readers whether it is selected.
  */
 @Composable
-fun SelectionTick(ticked: Boolean, modifier: Modifier = Modifier) {
+fun SelectionTick(
+    ticked: Boolean,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
+) {
     CrossfadeContent(ticked, modifier) {
         Icon(
             painterResource(
@@ -303,8 +322,10 @@ fun SelectionTick(ticked: Boolean, modifier: Modifier = Modifier) {
             ),
             contentDescription = null,
             tint =
-                if (it) MaterialTheme.colorScheme.onSecondaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint.takeOrElse {
+                    if (it) MaterialTheme.colorScheme.onSecondaryContainer
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                },
         )
     }
 }
@@ -416,7 +437,7 @@ fun StationRow(
             if (chosen != null) null
             else
                 ({
-                    TrailingOrTick(ticked) {
+                    TrailingOrTick(ticked, textColour) {
                         CrossfadeContent(
                             isFavourite,
                             contentKey = { it != null },

@@ -26,9 +26,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -47,23 +49,27 @@ data class RecordingOffers(
 
 /**
  * Reads in [scope] what [player] offers for recordings: the converted formats once, and the storage
- * now and again each time the place chosen in [settings] changes; null until both are read. A phone
- * whose codecs cannot be read offers no conversion, and storage that cannot be read offers the
- * phone and a folder, with the place chosen there.
+ * each time [storageReads] changes, which the page counts up from 0 as it comes to the front, as it
+ * opens too, since an SD card may have been put in or taken out meanwhile, and from then on each
+ * time the place chosen in [settings] changes. At 0 the page has not shown and the storage is not
+ * read, as it would be read again at once. Null until both are read, and the last read until the
+ * next is done. A phone whose codecs cannot be read offers no conversion, and storage that cannot
+ * be read offers the phone and a folder, with the place chosen there.
  */
 internal fun readRecordingOffers(
     scope: CoroutineScope,
     settings: SettingsRepository,
     player: RadioPlayer,
+    storageReads: StateFlow<Int>,
 ): StateFlow<RecordingOffers?> {
     val formats = MutableStateFlow<List<ConvertedFormat>?>(null)
     val storage = MutableStateFlow<RecordingStorage?>(null)
     scope.launch { formats.value = readOrNull { player.convertedFormats() } ?: emptyList() }
     scope.launch {
-        settings.settings
-            .map { it.recordingPlace to it.recordingFolder }
-            .distinctUntilChanged()
-            .collect { (place, _) ->
+        val chosen =
+            settings.settings.map { it.recordingPlace to it.recordingFolder }.distinctUntilChanged()
+        combine(chosen, storageReads.filter { it > 0 }) { (place, _), _ -> place }
+            .collect { place ->
                 storage.value = readOrNull { player.recordingStorage() } ?: RecordingStorage(place)
             }
     }
@@ -103,14 +109,20 @@ class RecordingOptionsViewModel(
 ) : ViewModel() {
     private val message = MutableStateFlow<Int?>(null)
 
+    /** How many times the page has come to the front, each of which reads the storage. */
+    private val storageReads = MutableStateFlow(0)
+
     val state: StateFlow<RecordingOptionsState> =
         combine(
                 settings.settings,
-                readRecordingOffers(viewModelScope, settings, player),
+                readRecordingOffers(viewModelScope, settings, player, storageReads),
                 message,
                 ::RecordingOptionsState,
             )
             .stateForPage(viewModelScope, RecordingOptionsState())
+
+    /** Reads again which storage is there, as the page comes to the front. */
+    fun readStorage() = storageReads.update { it + 1 }
 
     /**
      * Keep recordings, once confirmed for a period: writes it, then deletes the saved recordings

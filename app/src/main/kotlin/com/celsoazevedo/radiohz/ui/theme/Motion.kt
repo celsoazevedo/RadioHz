@@ -124,8 +124,8 @@ object Motion {
      * Material's shared X axis, for going [forward] into a page opened from another and back: the
      * page left slides [distance] pixels towards the start of the way travelled as it fades out,
      * and the page opened slides in by as much from the other side as it fades in, after it, as in
-     * the fade-through. Back is the mirror of forward. Right to left Compose mirrors the slide
-     * itself, as it places the pages.
+     * the fade-through. Back is the mirror of forward. Right to left the caller gives a negative
+     * [distance], since Compose does not mirror the slide.
      */
     fun sharedAxisX(forward: Boolean, distance: Int): ContentTransform {
         val sign = if (forward) 1 else -1

@@ -79,29 +79,26 @@ val LocalPlayerActions =
     staticCompositionLocalOf<PlayerActions> { error("The app frame provides the player actions") }
 
 /**
- * The live station the player has loaded, by its [stationId], while it has sound from it, its
- * status playing, or while it is [loading] ([PlayerStatus.loading]). The playing icon of that
- * station moves while it has sound and shows the loading ring while it loads ([PlayingIcon]).
+ * The live station the player has loaded, by its [stationId], and whether it has sound from it, its
+ * status [playing], or is [loading] it ([PlayerStatus.loading]); neither while it is paused or
+ * failed. The playing icon of that station moves while it has sound and shows the loading ring
+ * while it loads ([PlayingIcon]).
  */
-data class StationActivity(val stationId: String, val loading: Boolean)
+data class StationActivity(val stationId: String, val playing: Boolean, val loading: Boolean)
 
 /**
- * A state of the [StationActivity] of the live station the player has loaded; null while it is
- * paused or failed, while a saved recording plays and while nothing is loaded. A state the frame
- * provides, which only the playing icon reads, so a change of it composes nothing else. None
- * without the frame, so the icon is still.
+ * A state of the [StationActivity] of the live station the player has loaded; null while a saved
+ * recording or nothing is loaded. A state the frame provides, which only the playing icon reads,
+ * and History for which station is loaded, so a change of it composes nothing else. None without
+ * the frame, so the icon is still.
  */
 val LocalStationActivity =
     staticCompositionLocalOf<State<StationActivity?>> { mutableStateOf(null) }
 
 /** [LocalStationActivity]'s answer for this state. */
 private val PlayerState.stationActivity: StationActivity?
-    get() = liveStationId?.let { id ->
-        when {
-            status == PlayerStatus.Playing -> StationActivity(id, loading = false)
-            status.loading -> StationActivity(id, loading = true)
-            else -> null
-        }
+    get() = liveStationId?.let {
+        StationActivity(it, playing = status == PlayerStatus.Playing, loading = status.loading)
     }
 
 /**

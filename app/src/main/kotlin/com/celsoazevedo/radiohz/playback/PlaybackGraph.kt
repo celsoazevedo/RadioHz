@@ -3,6 +3,7 @@ package com.celsoazevedo.radiohz.playback
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.os.LocaleList
 import androidx.annotation.OptIn
 import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
@@ -45,9 +46,9 @@ import kotlinx.coroutines.withContext
  * the background, then deletes those Keep recordings no longer keeps; each other part is built when
  * first used, on the main thread, and nothing starts the service until something plays. It gives
  * [alarms], which may ring before there is a graph, the app's data, and they are set for Android
- * again. [stationDetails] gives a station's details as the player shows them under its name, with
- * the stream's format once known, and [playingOn] the line that names the Cast device, both for the
- * media session ([SessionPlayer]).
+ * again; their notifications follow the app's [languages]. [stationDetails] gives a station's
+ * details as the player shows them under its name, with the stream's format once known, and
+ * [playingOn] the line that names the Cast device, both for the media session ([SessionPlayer]).
  */
 @OptIn(UnstableApi::class)
 class PlaybackGraph
@@ -55,6 +56,7 @@ internal constructor(
     private val context: Context,
     private val data: DataGraph,
     internal val alarms: Alarms,
+    languages: Flow<LocaleList>,
     private val playingOn: (String) -> String,
     private val stationDetails: (Station, StreamFormat?) -> String,
     castDetails: (Station) -> String?,
@@ -264,6 +266,7 @@ internal constructor(
                 scope,
             ),
         )
+        scope.launch { languages.collect { alarms.languageChanged() } }
     }
 
     val alarmControls: AlarmControls

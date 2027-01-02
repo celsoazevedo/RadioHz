@@ -8,13 +8,12 @@ import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.ExoPlayer
-import com.celsoazevedo.radiohz.data.CONTINUATION_WINDOW
 import com.celsoazevedo.radiohz.data.HistoryRepository
 import com.celsoazevedo.radiohz.data.SHORTEST_SESSION
 import com.celsoazevedo.radiohz.data.StationRepository
+import com.celsoazevedo.radiohz.data.continuesSession
 import com.celsoazevedo.radiohz.data.model.Song
 import com.celsoazevedo.radiohz.data.sessionIsKept
-import com.celsoazevedo.radiohz.data.within
 import com.celsoazevedo.radiohz.playback.recording.LONGEST_LOOP_WAIT_US
 import java.time.Duration
 import java.time.Instant
@@ -223,9 +222,7 @@ internal class ListeningHistory(
             is Started -> {
                 val at = write.report.at
                 // A stop ahead of this start, as after the clock was set back, is not within it.
-                stops.values.removeIf {
-                    !within(it.at, at, CONTINUATION_WINDOW, inclusive = true)
-                }
+                stops.values.removeIf { !continuesSession(it.at, at) }
                 val last = stops[write.stationId]
                 // A title whose sound stopped on this station within the window waits for its
                 // song to be reported again.

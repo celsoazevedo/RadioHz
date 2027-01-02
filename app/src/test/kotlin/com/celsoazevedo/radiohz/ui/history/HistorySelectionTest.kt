@@ -140,7 +140,7 @@ class HistorySelectionTest {
         compose.onNode(hasText("History")).assertIsDisplayed()
     }
 
-    /** The session in progress cannot be selected: no long click, and a tap does nothing. */
+    /** The session with sound cannot be selected: no long click, and a tap does nothing. */
     @Test
     fun inListeningTheSessionInProgressCannotBeSelected() {
         compose.showHistory(graph)
@@ -197,6 +197,38 @@ class HistorySelectionTest {
         )
         compose.onNodeWithText("2 selected").assertDoesNotExist()
         compose.onNodeWithText("2 recordings deleted").assertIsDisplayed()
+    }
+
+    /**
+     * A recording left in progress on storage that went cannot be selected, as the one in progress:
+     * no long click, and while selecting no tick, and a tap does nothing.
+     */
+    @Test
+    fun inRecordingsOneLeftInProgressOnStorageThatWentCannotBeSelected() {
+        val left = SampleData.recordingOnSdCard.copy(id = 7, inProgress = true)
+        graph.recordingIndex.put(left)
+        compose.showHistory(
+            graph,
+            tab = HistoryTab.Recordings,
+            recordings = { RecordingsTab(graph, RecordingNavigator()) },
+        )
+        val row = compose.onNode(hasText("SD card not available", substring = true))
+        row.assert(hasClickAction())
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnLongClick))
+
+        compose.onNodeWithText("Today, 16:30 · 32:10 · 23MB").performTouchInput { longClick() }
+        compose.onNodeWithText("1 selected").assertIsDisplayed()
+        row.assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnLongClick))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
+        compose.assertAccessible()
+
+        bar("Select all").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("2 selected").assertIsDisplayed()
+        bar("Delete").performClick()
+        confirm("Delete 2 recordings?")
+        row.assertIsDisplayed()
     }
 
     @Test

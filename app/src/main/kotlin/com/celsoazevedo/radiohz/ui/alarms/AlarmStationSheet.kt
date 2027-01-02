@@ -29,6 +29,7 @@ import com.celsoazevedo.radiohz.ui.components.ErrorState
 import com.celsoazevedo.radiohz.ui.components.GroupHeader
 import com.celsoazevedo.radiohz.ui.components.LoadingState
 import com.celsoazevedo.radiohz.ui.components.NameSearch
+import com.celsoazevedo.radiohz.ui.components.PrefetchLogos
 import com.celsoazevedo.radiohz.ui.components.Sheet
 import com.celsoazevedo.radiohz.ui.components.SheetHeader
 import com.celsoazevedo.radiohz.ui.components.StationRow
@@ -36,10 +37,12 @@ import com.celsoazevedo.radiohz.ui.components.StationRowPlaceholder
 import com.celsoazevedo.radiohz.ui.components.collectAsLazyPagingItemsWhileStarted
 import com.celsoazevedo.radiohz.ui.components.couldNotLoadMore
 import com.celsoazevedo.radiohz.ui.components.listState
+import com.celsoazevedo.radiohz.ui.components.loaded
 import com.celsoazevedo.radiohz.ui.format.namesHolding
 import com.celsoazevedo.radiohz.ui.format.rememberTimeFormats
 import com.celsoazevedo.radiohz.ui.stations.SearchFilters
 import com.celsoazevedo.radiohz.ui.stations.searchFor
+import com.celsoazevedo.radiohz.ui.theme.Dimens
 import java.time.LocalTime
 
 /**
@@ -110,10 +113,17 @@ private fun Stations(
     }
     val results = model.results.collectAsLazyPagingItemsWhileStarted()
     val listState = rememberLazyListState()
-    // The headings and the rows above the results.
-    val before = listOf(favourites, yours).sumOf { if (it.isEmpty()) 0 else it.size + 1 } + 1
-    if (state.searching) AskForRowsOnScreen(results, listState, before)
+    // What is above the results: each row's station, and null for each heading.
+    val above =
+        remember(favourites, yours) {
+            listOf(favourites, yours).filter { it.isNotEmpty() }.flatMap { listOf(null) + it } +
+                null
+        }
+    if (state.searching) AskForRowsOnScreen(results, listState, above.size)
     val found = if (soon) ListState.Loading else results.listState
+    PrefetchLogos(listState, Dimens.stationRowLogo) { index ->
+        above.getOrNull(index) ?: (found as? ListState.Showing)?.items?.loaded(index - above.size)
+    }
     val loadMore = results.couldNotLoadMore()
     LazyColumn(
         state = listState,

@@ -18,6 +18,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.data.Transfer
@@ -51,14 +53,14 @@ import com.celsoazevedo.radiohz.ui.offersLanguages
 
 /**
  * Settings (docs/features/settings-and-menu.md, settings): Appearance, Language while the app has
- * more than one, Country, Start page, Sources and Playback; History, with its switch, Keep history
- * while it is on, and Delete history, which opens the window [deleteHistory] shows, as History's
- * title bar does; Recording, with its switch, Recording options while it is on, which opens its
- * page, and Delete recordings, asked first; Alarms, with its switch, and the Alarms tab switch and
- * Alarm defaults while it is on; Cast, with its switch, and Cast options, which opens its page,
- * while it is on; App data, with Clear cache, which does not ask, and Export backup and Import
- * backup, which open their pages and show a backup transfer running. Language opens its page; Start
- * page and Keep history each open a window of their choices.
+ * more than one, Country, Start page, Sources and Playback; History, with its switch, Keep history,
+ * and Delete history, which opens the window [deleteHistory] shows, as History's title bar does;
+ * Recording, with its switch, Recording options, which opens its page, and Delete recordings, asked
+ * first; Alarms, with its switch, and the Alarms tab switch and Alarm defaults while it is on;
+ * Cast, with its switch, and Cast options, which opens its page, while it is on; App data, with
+ * Clear cache, which does not ask, and Export backup and Import backup, which open their pages and
+ * show a backup transfer running. Language opens its page; Start page and Keep history each open a
+ * window of their choices.
  */
 @Composable
 fun SettingsScreen(
@@ -77,6 +79,8 @@ fun SettingsScreen(
     var choosing by rememberSaveable { mutableStateOf<SettingsChoice?>(null) }
     var deletingRecordings by rememberSaveable { mutableStateOf(false) }
 
+    // An SD card or a USB drive may be put in or taken out while the page is not in front.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.readStorage() }
     SnackbarMessage(
         when (val message = state.message) {
             null -> null

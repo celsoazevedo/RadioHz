@@ -1,6 +1,7 @@
 package com.celsoazevedo.radiohz.ui.settings
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -14,12 +15,18 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.celsoazevedo.radiohz.data.model.RecordingPlace
+import com.celsoazevedo.radiohz.data.model.Settings
+import com.celsoazevedo.radiohz.playback.RecordingStorage
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.assertAccessible
 import com.celsoazevedo.radiohz.ui.FrameTags
 import com.celsoazevedo.radiohz.ui.RadioHzApp
 import com.celsoazevedo.radiohz.ui.navigation.Destination
+import kotlinx.coroutines.CompletableDeferred
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,6 +56,50 @@ class SettingsInTheAppTest {
 
     private fun back() {
         compose.onNodeWithContentDescription("Back").performClick()
+    }
+
+    /**
+     * An SD card taken out or put in while Recording options shows is as it is there on Settings.
+     */
+    @Test
+    fun backFromRecordingOptionsSettingsSaysWhetherTheCardIsThere() {
+        graph.settings.settings.value = Settings(recordingPlace = RecordingPlace.SdCard)
+        graph.player.storage = RecordingStorage(place = RecordingPlace.SdCard, sdCard = true)
+        compose.setContent { RadioHzApp(graph) }
+        openFromMenu("Settings")
+
+        item("Recording options").performScrollTo().performClick()
+        graph.player.storage = RecordingStorage(place = RecordingPlace.SdCard, available = false)
+        back()
+        page(Destination.Settings)
+        item("Recording options").assert(hasText("Forever · SD card not available · Automatic"))
+
+        item("Recording options").performClick()
+        graph.player.storage = RecordingStorage(place = RecordingPlace.SdCard, sdCard = true)
+        back()
+        page(Destination.Settings)
+        item("Recording options").assert(hasText("Forever · SD card · Automatic"))
+    }
+
+    /** Back straight after a tap on a switch: the change is made, however slow the device is. */
+    @Test
+    fun aSwitchTappedJustBeforeBackIsSwitched() {
+        val hold = CompletableDeferred<Unit>()
+        graph.settings.hold = hold
+        compose.setContent { RadioHzApp(graph) }
+        openFromMenu("Settings")
+        page(Destination.Settings)
+
+        item("Recording").performScrollTo().performClick()
+        back()
+        compose.waitForIdle()
+        compose.onNodeWithTag(Destination.Settings.toString()).assertDoesNotExist()
+        assertTrue(graph.settings.settings.value.recording)
+
+        hold.complete(Unit)
+        compose.waitForIdle()
+
+        assertFalse(graph.settings.settings.value.recording)
     }
 
     @Test

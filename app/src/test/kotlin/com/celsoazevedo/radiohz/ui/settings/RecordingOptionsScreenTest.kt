@@ -416,6 +416,41 @@ class RecordingOptionsScreenTest {
     }
 
     /**
+     * An SD card taken out or put in while another app is in front shows when the app comes back.
+     */
+    @Test
+    fun theStorageThereIsReadAgainWhenTheAppComesBack() {
+        graph.player.storage = RecordingStorage(place = RecordingPlace.SdCard, sdCard = true)
+        graph.settings.settings.value = Settings(recordingPlace = RecordingPlace.SdCard)
+        show()
+        row("Save recordings to").assert(hasText("SD card · Music/RadioHz"))
+
+        compose.leaveTheAppAndComeBack {
+            graph.player.storage =
+                RecordingStorage(place = RecordingPlace.SdCard, available = false)
+        }
+        row("Save recordings to").assert(hasText("Not available"))
+
+        compose.leaveTheAppAndComeBack {
+            graph.player.storage =
+                RecordingStorage(place = RecordingPlace.SdCard, sdCard = true, usbDrive = true)
+        }
+        row("Save recordings to").assert(hasText("SD card · Music/RadioHz")).performClick()
+        choice("USB drive").assertIsNotSelected()
+    }
+
+    /** Opening the page reads the storage once, and coming back to it once more. */
+    @Test
+    fun theStorageIsReadOnceOnOpeningAndOnceOnComingBack() {
+        show()
+        assertEquals("on opening", 1, graph.player.storageReads)
+
+        compose.leaveTheAppAndComeBack {}
+
+        assertEquals("once back", 2, graph.player.storageReads)
+    }
+
+    /**
      * Choose a folder… opens the system's folder picker, at the folder chosen before; a folder the
      * player takes is chosen and named; one it refuses says so.
      */

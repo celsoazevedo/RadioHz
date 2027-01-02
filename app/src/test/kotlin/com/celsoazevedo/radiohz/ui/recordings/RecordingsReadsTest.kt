@@ -37,9 +37,10 @@ import org.junit.runner.RunWith
 
 /**
  * What the Recordings tab reads (docs/features/recordings.md, what it shows): the free space is
- * read with the list and again only when the list changes. Room reads the list again on every write
- * to a table its query reads, the stations table too, which lists of stations fetched write; a list
- * read again as it was reads no free space. Run on the real database and the real view model.
+ * read with the list and again only when the list changes or the tab comes to the front. Room reads
+ * the list again on every write to a table its query reads, the stations table too, which lists of
+ * stations fetched write; a list read again as it was reads no free space. Run on the real database
+ * and the real view model.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -51,6 +52,7 @@ class RecordingsReadsTest {
     /** The state's collector, as the screen's, on the main dispatcher. */
     private val collecting = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val freeSpaceReads = AtomicInteger()
+    private val fake = FakeRadioPlayer()
     private lateinit var model: RecordingsViewModel
     private var recordingId = 0L
 
@@ -70,7 +72,6 @@ class RecordingsReadsTest {
                 "content://media/1",
                 "a.mp3",
             )
-        val fake = FakeRadioPlayer()
         val player =
             object : RadioPlayer by fake {
                 override suspend fun recordingStorage(): RecordingStorage {
@@ -125,6 +126,24 @@ class RecordingsReadsTest {
             2,
             freeSpaceReads.get(),
         )
+    }
+
+    /** The tab coming to the front reads the storage once, and the list not at all. */
+    @Test
+    fun comingToTheFrontReadsTheStorageOnceAndNoList() = runBlocking {
+        collecting.launch { model.state.collect {} }
+        await("the list") { model.state.value.list is ListState.Showing }
+        val reads = listReads()
+
+        fake.freeSpace = 40_000_000_000
+        model.readStorage()
+        await("the free space read again") {
+            val list = model.state.value.list as? ListState.Showing
+            list?.items?.storage?.freeBytes == 40_000_000_000
+        }
+
+        assertEquals("storage reads", 2, freeSpaceReads.get())
+        assertEquals("list reads", reads, listReads())
     }
 
     private fun listReads() = rig.statements.count { it.startsWith(RecordingDao.RECORDINGS) }

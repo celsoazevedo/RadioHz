@@ -1,7 +1,9 @@
 package com.celsoazevedo.radiohz.ui
 
 import android.content.Intent
+import android.media.AudioManager
 import android.net.ConnectivityManager
+import android.view.WindowManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -13,6 +15,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.celsoazevedo.radiohz.R
 import com.celsoazevedo.radiohz.RadioHzApplication
 import com.celsoazevedo.radiohz.RadioHzGraph
 import com.celsoazevedo.radiohz.data.DataGraph
@@ -34,10 +37,12 @@ import com.celsoazevedo.radiohz.ui.navigation.Destination
 import java.net.UnknownHostException
 import java.time.Duration
 import java.time.Instant
+import java.util.Locale
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -189,6 +194,36 @@ class AppStartTest {
                     .isNotEmpty()
             }
             scenario.onActivity { assertNull(shadowOf(it).nextStartedActivity) }
+        }
+        app.graph.alarmControls.stop()
+    }
+
+    /**
+     * The ringing alarm's page is a task of its own beside the app's: before Android 13 it is made
+     * again in the language chosen in Settings, and the alarm rings on.
+     */
+    @Test
+    @Config(sdk = [29, 31])
+    fun theRingingPageFollowsTheLanguageChosenBeforeAndroid13() {
+        setOnline(false)
+        val ringing = app.graph.alarmControls.ringing
+        app.alarms.ringTrial(Alarm(stationId = "gone", hour = 7, minute = 0))
+        runMainLooperUntil { ringing.value?.phoneSound == true }
+
+        ActivityScenario.launch(RingingActivity::class.java).use { page ->
+            page.onActivity { assertEquals("Snooze", it.getString(R.string.alarms_snooze)) }
+            ActivityScenario.launch(MainActivity::class.java).use { screen ->
+                screen.onActivity { chooseLanguage(it, Locale.forLanguageTag("de")) }
+            }
+
+            page.onActivity {
+                assertEquals("Schlummern", it.getString(R.string.alarms_snooze))
+                val flags = it.window.attributes.flags
+                assertTrue(flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0)
+                assertEquals(AudioManager.STREAM_ALARM, it.volumeControlStream)
+                assertFalse(it.isFinishing)
+            }
+            assertNotNull(ringing.value)
         }
         app.graph.alarmControls.stop()
     }

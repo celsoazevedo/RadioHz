@@ -117,7 +117,7 @@ class ControllerTest {
     }
 
     @Ignore(
-        "The record of a Media3 1.11.1 bug, not fixed in the app: on Android 10 a media key that " +
+        "The record of a Media3 1.11.2 bug, not fixed in the app: on Android 10 a media key that " +
             "arrives with no package name crashes the app (MediaSessionLegacyStub." +
             "onMediaButtonEvent: packageName should be nonempty). Only the shell's media " +
             "dispatch sends such a key; real hardware keys work (mediaKeysPlayAndPause). Passes " +
@@ -154,9 +154,7 @@ class ControllerTest {
             val reply = foreign(token, command)
             assertNotEquals(Process.myUid(), reply.getInt(ForeignController.UID))
             assertEquals("Tone FM", reply.getString(ForeignController.TITLE))
-            app.holdsFor("still playing after $command", seconds = 2) {
-                app.status() == PlayerStatus.Playing
-            }
+            app.keepsPlaying("still playing after $command", seconds = 2)
         }
 
         app.onMain { app.player.pause() }

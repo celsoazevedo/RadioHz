@@ -1,12 +1,16 @@
 package com.celsoazevedo.radiohz.ui.settings
 
+import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.celsoazevedo.radiohz.data.BackupRepository
 import com.celsoazevedo.radiohz.testing.RecordingNavigator
 import com.celsoazevedo.radiohz.testing.TestAppGraph
@@ -114,7 +118,9 @@ fun ComposeContentTestRule.showSettingsPage(
                     CastOptionsScreen(viewModel { CastOptionsViewModel(graph.settings) }, navigator)
                 Destination.ExportBackup ->
                     ExportBackupScreen(
-                        viewModel { ExportBackupViewModel(backup, documents, io) },
+                        viewModel {
+                            ExportBackupViewModel(backup, graph.favourites, documents, io)
+                        },
                         navigator,
                     )
                 Destination.ImportBackup ->
@@ -168,6 +174,15 @@ fun ComposeContentTestRule.showSettingsPage(
             }
         }
     }
+}
+
+/** Leaves the app, as another app opens over it, does [meanwhile], and comes back to the page. */
+fun AndroidComposeTestRule<ActivityScenarioRule<ComponentActivity>, ComponentActivity>
+    .leaveTheAppAndComeBack(meanwhile: () -> Unit) {
+    activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+    meanwhile()
+    activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+    waitForIdle()
 }
 
 /**

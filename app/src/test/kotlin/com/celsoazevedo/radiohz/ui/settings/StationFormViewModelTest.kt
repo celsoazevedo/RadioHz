@@ -3,16 +3,20 @@ package com.celsoazevedo.radiohz.ui.settings
 import android.graphics.ImageDecoder
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.R
+import com.celsoazevedo.radiohz.data.OwnStationRepository
 import com.celsoazevedo.radiohz.data.image.TestImages
 import com.celsoazevedo.radiohz.data.model.FavouritesSort
 import com.celsoazevedo.radiohz.data.model.StationSource
+import com.celsoazevedo.radiohz.playback.StreamCheck
 import com.celsoazevedo.radiohz.testing.SampleData
 import com.celsoazevedo.radiohz.testing.SnapshotWrites
 import com.celsoazevedo.radiohz.testing.TestAppGraph
 import com.celsoazevedo.radiohz.testing.throughAParcel
 import java.nio.ByteBuffer
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -58,8 +62,10 @@ class StationFormViewModelTest {
     private fun TestScope.form(
         stationId: String? = null,
         saved: SavedStateHandle = SavedStateHandle(),
+        ownStations: OwnStationRepository = graph.ownStations,
+        streamCheck: StreamCheck = graph.streamCheck,
     ): StationFormViewModel {
-        val model = StationFormViewModel(stationId, graph.ownStations, graph.streamCheck, saved)
+        val model = StationFormViewModel(stationId, ownStations, streamCheck, saved)
         backgroundScope.launch { model.state.collect {} }
         runCurrent()
         return model
@@ -137,6 +143,66 @@ class StationFormViewModelTest {
         runCurrent()
         assertEquals(FormStep.Saved("Harbour Jazz", added = true), model.state.value.step)
         assertEquals(1, graph.ownStations.stations.first().size)
+    }
+
+    /** Back while the address is tried leaves the form as Cancel would: nothing is saved. */
+    @Test
+    fun leavingWhileTheAddressIsTriedSavesNothing() = runTest {
+        val hold = CompletableDeferred<Boolean>()
+        val model = form(streamCheck = { hold.await() })
+        fill(model)
+        model.save()
+        runCurrent()
+        assertEquals(FormStep.Checking, model.state.value.step)
+
+        leave(model)
+        hold.complete(true)
+        runCurrent()
+
+        assertEquals(emptyList<Any>(), graph.ownStations.stations.first())
+    }
+
+    /** Once the address has played, the station is saved, also when the page is left meanwhile. */
+    @Test
+    fun leavingWhileTheStationIsStoredStillSavesIt() = runTest {
+        val hold = CompletableDeferred<Unit>()
+        val slow =
+            object : OwnStationRepository by graph.ownStations {
+                override suspend fun add(
+                    name: String,
+                    streamAddress: String,
+                    logo: String,
+                    website: String,
+                ): String {
+                    hold.await()
+                    return graph.ownStations.add(name, streamAddress, logo, website)
+                }
+            }
+        val model = form(ownStations = slow)
+        fill(model)
+        model.save()
+        runCurrent()
+
+        leave(model)
+        hold.complete(Unit)
+        runCurrent()
+
+        assertEquals("Harbour Jazz", graph.ownStations.stations.first().single().name)
+    }
+
+    /** Saved stations that cannot be compared with fail the save, and the form stays as it was. */
+    @Test
+    fun aSaveWhoseStationsCannotBeReadSaysSo() = runTest {
+        val model = form()
+        fill(model)
+        graph.ownStations.unreadable = true
+
+        model.save()
+        runCurrent()
+
+        assertEquals(FormStep.Editing, model.state.value.step)
+        assertEquals(R.string.change_failed, model.state.value.message)
+        assertEquals(emptyList<String>(), graph.checkedStreams)
     }
 
     @Test
@@ -288,6 +354,11 @@ class StationFormViewModelTest {
         assertEquals("Harbour Jazz", restored.state.value.name)
         assertEquals("https://jazz.example/live", restored.state.value.streamAddress)
         assertEquals(image, restored.state.value.image)
+    }
+
+    /** Ends [model], as leaving its page does. */
+    private fun leave(model: StationFormViewModel) {
+        ViewModelStore().apply { put("page", model) }.clear()
     }
 
     private fun image() = ImageDecoder.createSource(ByteBuffer.wrap(TestImages.png(8, 8)))

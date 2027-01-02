@@ -384,9 +384,33 @@ class WholeApp : ExternalResource() {
     fun holdsFor(what: String, seconds: Int, condition: () -> Boolean) {
         val end = System.nanoTime() + seconds * 1_000_000_000L
         while (System.nanoTime() < end) {
-            check(condition()) { "Expected $what for $seconds s" }
+            check(condition()) {
+                "Expected $what for $seconds s; the player: ${player.state.value}"
+            }
             pause()
         }
+    }
+
+    /**
+     * Checks that the station playing plays on for the whole of [seconds], with [also] holding at
+     * every look, and that its sound is there at the end. The sound may break for less than
+     * [BREAK_SECONDS]: the player holds only about two and a half seconds of the tone, so on a busy
+     * emulator it runs out for a moment with nothing wrong, and the player is Reconnecting. Nothing
+     * else passes: a station started again is Connecting until it sounds, and one that is paused or
+     * held by a call is Paused.
+     */
+    fun keepsPlaying(what: String, seconds: Int, also: () -> Boolean = { true }) {
+        var sounded = System.nanoTime()
+        holdsFor(what, seconds) {
+            val status = status()
+            val now = System.nanoTime()
+            if (status == PlayerStatus.Playing) sounded = now
+            val shortBreak =
+                status == PlayerStatus.Reconnecting &&
+                    now - sounded < BREAK_SECONDS * 1_000_000_000L
+            (status == PlayerStatus.Playing || shortBreak) && also()
+        }
+        waitFor("sound", BREAK_SECONDS) { status() == PlayerStatus.Playing }
     }
 
     /**
@@ -400,6 +424,9 @@ class WholeApp : ExternalResource() {
 
     companion object {
         private const val PAUSE_MILLIS = 50L
+
+        /** How long the sound of a station that plays on may break ([keepsPlaying]). */
+        private const val BREAK_SECONDS = 10
 
         /**
          * How long a wait for a song saved to Tracks takes at most: its title must stay 60 seconds
