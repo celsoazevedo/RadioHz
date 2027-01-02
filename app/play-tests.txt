@@ -1,0 +1,35 @@
+# The JVM test classes that testPlayDebugUnitTest runs, by full name: Google Play's own, from
+# app/src/testPlay, and the shared ones, from app/src/test, whose result can differ from the FOSS
+# version's. PlayTestsRuleTest says which those are, and fails when one is missing here or a name
+# here is no longer a test class. -PallPlayTests runs every class (docs/testing.md, Google Play's
+# JVM tests).
+
+# Google Play's own.
+com.celsoazevedo.radiohz.playback.cast.CastCommandsTest
+com.celsoazevedo.radiohz.playback.cast.CastMediaInfoTest
+com.celsoazevedo.radiohz.playback.cast.GoogleCastSwitchedOffTest
+com.celsoazevedo.radiohz.playback.cast.MediaStateForLogTest
+
+# Shared: on the app's real graph, which makes the version's own way to cast to a Chromecast.
+com.celsoazevedo.radiohz.DamagedStorageTest
+com.celsoazevedo.radiohz.OneNetworkWatchTest
+com.celsoazevedo.radiohz.StopBackgroundWorkTest
+com.celsoazevedo.radiohz.playback.AlarmServiceTest
+com.celsoazevedo.radiohz.playback.ImportThenStartUpTest
+com.celsoazevedo.radiohz.playback.PlaybackServiceTest
+com.celsoazevedo.radiohz.playback.StartUpRetentionTest
+com.celsoazevedo.radiohz.ui.AppLanguageTest
+com.celsoazevedo.radiohz.ui.AppStartTest
+com.celsoazevedo.radiohz.ui.EscapeKeyTest
+com.celsoazevedo.radiohz.ui.LayoutDirectionTest
+com.celsoazevedo.radiohz.ui.SpaceKeyTest
+
+# Shared: on the merged manifest, the list of libraries' licences or the version's name.
+com.celsoazevedo.radiohz.ManifestTest
+com.celsoazevedo.radiohz.rules.SecurityRuleTest
+com.celsoazevedo.radiohz.ui.settings.AboutDebugLogTest
+com.celsoazevedo.radiohz.ui.settings.HelpAndAboutInEveryWindowTest
+com.celsoazevedo.radiohz.ui.settings.HelpAndAboutScreenTest
+com.celsoazevedo.radiohz.ui.settings.LicencePagesTest
+com.celsoazevedo.radiohz.ui.settings.LicenceTextsTest
+com.celsoazevedo.radiohz.ui.settings.SettingsScreenshotTest

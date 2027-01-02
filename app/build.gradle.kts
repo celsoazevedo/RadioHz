@@ -118,8 +118,9 @@ android {
 kotlin { compilerOptions { allWarningsAsErrors = true } }
 
 // check runs both flavours' JVM tests, and AGP's lint task lints only one variant, so check lints
-// both flavours' debug builds itself (docs/testing.md, Running the checks).
-tasks.named("check") { dependsOn("lintFossDebug", "lintPlayDebug") }
+// both flavours' debug builds itself (docs/testing.md, Running the checks). The comparison of the
+// two flavours' libraries is SharedLibraryVersions, below.
+tasks.named("check") { dependsOn("lintFossDebug", "lintPlayDebug", "checkSharedLibraryVersions") }
 
 // The model types are immutable; telling Compose so lets list rows skip recomposition.
 composeCompiler {
@@ -151,8 +152,8 @@ kover {
     reports { total { verify { onCheck = false } } }
 }
 
-// Baselines are committed, one set for both flavours. check verifies both against them;
-// recordRoborazziFossDebug rewrites them.
+// Baselines are committed, one set for both flavours. check verifies what each flavour's tests draw
+// against them; recordRoborazziFossDebug rewrites them.
 roborazzi { outputDir = layout.projectDirectory.dir("src/test/screenshots") }
 
 // Checks the licences of what ships in the APK (test dependencies do not ship). Only permissive
@@ -233,6 +234,40 @@ val robolectricDeps =
 // Each flavour's release merged manifest, libraries' components included, by flavour, which
 // SecurityRuleTest reads in that flavour's tests: what ships is what other apps can reach.
 val releaseManifests = mutableMapOf<String, Provider<RegularFile>>()
+
+/**
+ * Fails when a library that both flavours ship has another version in each. Google Play's JVM tests
+ * run only where the two can differ (play-tests.txt), which is safe only while the libraries under
+ * the shared code are the same in both (docs/testing.md, Google Play's JVM tests).
+ */
+abstract class SharedLibraryVersions : DefaultTask() {
+    /** The version of each library the flavour's release ships, by group:name. */
+    @get:Input abstract val foss: MapProperty<String, String>
+
+    @get:Input abstract val play: MapProperty<String, String>
+
+    @TaskAction
+    fun compare() {
+        val inPlay = play.get()
+        val shared = foss.get().filterKeys { it in inPlay }
+        check(shared.isNotEmpty()) { "The two versions share no library: nothing was compared." }
+        val different = shared.filter { (name, version) -> inPlay[name] != version }
+        check(different.isEmpty()) {
+            "Libraries that have one version in FOSS and another in Google Play, whose JVM tests " +
+                "run only where the two can differ. Give both the same version, as by a " +
+                "constraint in app/build.gradle.kts:\n" +
+                different.entries.joinToString("\n") { (name, version) ->
+                    "  $name: $version in FOSS, ${inPlay[name]} in Google Play"
+                }
+        }
+    }
+}
+
+val sharedLibraryVersions =
+    tasks.register<SharedLibraryVersions>("checkSharedLibraryVersions") {
+        description = "Checks that the libraries both flavours ship have one version."
+        group = "verification"
+    }
 
 /**
  * The key and certificate of the emulator tests' local radio-browser, which the app reaches over
@@ -321,6 +356,14 @@ androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         releaseManifests[variant.flavorName!!] =
             variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+        val libraries = provider {
+            variant.runtimeConfiguration.incoming.resolutionResult.allComponents
+                .mapNotNull { it.id as? ModuleComponentIdentifier }
+                .associate { "${it.group}:${it.module}" to it.version }
+        }
+        sharedLibraryVersions.configure {
+            (if (variant.flavorName == "play") play else foss).set(libraries)
+        }
         // Files that nothing in the shrunk release reads. The debug build keeps them, for tools.
         // kotlinx-coroutines' debug agent alone reads this, through JVM instrumentation, which
         // Android does not have.
@@ -349,6 +392,29 @@ androidComponents {
             test.jvmArgumentProviders.add(
                 CommandLineArgumentProvider { listOf("-Dradiohz.releaseManifest=${path.get()}") },
             )
+            // Google Play's tests run only the classes play-tests.txt names; -PallPlayTests runs
+            // every class (docs/testing.md, Google Play's JVM tests).
+            if (flavour == "play" && !providers.gradleProperty("allPlayTests").isPresent) {
+                val list = layout.projectDirectory.file("play-tests.txt")
+                val names =
+                    providers
+                        .fileContents(list)
+                        .asText
+                        .get()
+                        .lines()
+                        .filter { it.isNotBlank() && !it.startsWith("#") }
+                        .toSet()
+                test.exclude { file ->
+                    val topClass = file.path.removeSuffix(".class").substringBefore('$')
+                    !file.isDirectory && topClass.replace('/', '.') !in names
+                }
+                test.doFirst {
+                    logger.lifecycle(
+                        "Running only the ${names.size} test classes in app/play-tests.txt; " +
+                            "-PallPlayTests runs every class.",
+                    )
+                }
+            }
         }
     }
     onVariants { variant ->
