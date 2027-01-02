@@ -1,4 +1,4 @@
-# Every library and plugin version used by the build. Newest stable versions, checked on 6 December 2026.
+# Every library and plugin version used by the build. Newest stable versions, checked on 1 January 2027.
 # Material3 and the adaptive library take their versions from the Compose BOM (material3 1.5.0, adaptive 1.3.0).
 # After changing anything here, add the new checksums to gradle/verification-metadata.xml with
 # scripts/write-dependency-checksums.sh, which builds from an empty Gradle user home, and check them as
@@ -9,23 +9,23 @@
 agp = "9.5.3"
 kotlin = "2.5.0"
 # KSP 2.3 and later are not tied to a Kotlin version.
-ksp = "2.3.15"
+ksp = "2.3.16"
 compose-bom = "2026.12.00"
-activity = "1.13.0"
-core = "1.19.1"
+activity = "1.13.1"
+core = "1.20.0"
 lifecycle = "2.11.1"
 navigation3 = "1.2.2"
 # Not used directly. Navigation 3 1.2.2 asks for 1.1.1, the most any library asks for (Compose UI 1.13.1 asks for
-# 1.1.0, Activity 1.13.0 for 1.0.0; in debug builds Compose's ui-tooling asks for 1.1.1 too), and 1.1.1 throws when
+# 1.1.0, Activity 1.13.1 for 1.0.0; in debug builds Compose's ui-tooling asks for 1.1.1 too), and 1.1.1 throws when
 # a back gesture goes on after a menu has closed and ends the app. 1.2.0, the first release that ignores such
 # events (1.1.2 does not), is set as a constraint in app/build.gradle.kts until a library asks for it itself.
 navigationevent = "1.2.0"
-media3 = "1.11.1"
+media3 = "1.11.2"
 room = "2.8.5"
 paging = "3.5.3"
 datastore = "1.3.0"
 okhttp = "5.5.1"
-coil = "3.6.3"
+coil = "3.7.0"
 coroutines = "1.11.0"
 serialization = "1.13.0"
 junit = "4.13.2"
@@ -38,13 +38,13 @@ androidx-test-orchestrator = "1.6.1"
 robolectric = "4.18.1"
 # The Android jars that Robolectric 4.18.1 asks for (DefaultSdkProvider, PREINSTRUMENTED_VERSION 7): API 36, one
 # below the target (docs/testing.md says why), and API 29, the minimum. Together they cover both sides of the app's
-# API thresholds (30, 31 and 33). Change them together with robolectric.
+# API thresholds up to 36 (30, 31, 33 and 34). Change them together with robolectric.
 robolectric-android-all-api36 = "16-robolectric-13921718-2-i7"
 robolectric-android-all-api29 = "10-robolectric-5803371-i7"
 # API 30 and 31, either side of the wallpaper colours' threshold (Android 12), where a test must show the side it is on.
 robolectric-android-all-api31 = "12-robolectric-7732740-i7"
 robolectric-android-all-api30 = "11-robolectric-6757853-i7"
-roborazzi = "1.81.0"
+roborazzi = "1.85.0"
 turbine = "1.2.1"
 licensee = "1.14.1"
 kover = "0.9.11"

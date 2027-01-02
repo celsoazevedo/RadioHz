@@ -18,8 +18,10 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
-# Two jobs, each on a runner of its own, so they run side by side: every check, and the release
-# build. Each runner has 3 cores and 7 GB, too few for the tests and R8 at once.
+# Six jobs, each on a runner of its own, so they run side by side (GitHub runs five on macOS at
+# once, and the sixth as one ends): every check but the JVM tests, each flavour's JVM tests in two
+# halves, and the release build. Each runner has 3 cores and 7 GB, too few for the tests and R8 at
+# once, or for both flavours' JVM tests within the limit.
 #
 # Each job's limit of 100 minutes, and the JVM tests' own time-out of 75 (app/build.gradle.kts),
 # are set from the times of a run on GitHub's runner: docs/testing.md, Running the checks.
@@ -53,17 +55,21 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
 
       # Validates the wrapper jar and caches Gradle's downloads with the open-source cache. On main
-      # this job writes the cache, as it needs more of the downloads than the release job does.
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      # this job writes the cache, as it needs more of the downloads than the others do.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: basic
 
       # gradle.properties is sized for a 48 GB machine; GitHub's arm64 macOS runner has 3 cores and
       # 7 GB, so the build gets a 3 GB heap and 3 workers here (the test JVM's 2 GB is set in
       # app/build.gradle.kts).
-      - name: Run every check
+      #
+      # writeRobolectricDeps downloads Robolectric's Android versions, which only the JVM tests use,
+      # so that the cache holds them for the tests' jobs.
+      - name: Run every check but the JVM tests
         run: >-
-          ./gradlew check
+          ./gradlew check writeRobolectricDeps
+          -x testFossDebugUnitTest -x testPlayDebugUnitTest
           "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8"
           -Dorg.gradle.workers.max=3
 
@@ -72,6 +78,44 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reports
+          path: app/build/reports/
+          retention-days: 7
+
+  # The parts' number is in the command too: BuildRuleTest checks that no part is left out.
+  tests:
+    runs-on: macos-latest
+    timeout-minutes: 100
+    strategy:
+      # Every part's failures show in one run.
+      fail-fast: false
+      matrix:
+        flavour: [Foss, Play]
+        part: [1, 2]
+    steps:
+      - *checkout
+      - *java
+      - *sdk
+
+      # The jobs' caches have one key, and the first job to end would keep only its own downloads,
+      # so this job and the release job read the check job's cache and write none.
+      - &gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+          cache-read-only: true
+
+      # The same heap and workers as the check job, for the same runner.
+      - name: Run a half of the JVM tests
+        run: >-
+          ./gradlew test${{ matrix.flavour }}DebugUnitTest -PtestPart=${{ matrix.part }}/2
+          "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8"
+          -Dorg.gradle.workers.max=3
+
+      - name: Keep the reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-${{ matrix.flavour }}-${{ matrix.part }}
           path: |
             app/build/reports/
             app/build/outputs/roborazzi/
@@ -87,13 +131,7 @@ jobs:
       - *checkout
       - *java
       - *sdk
-
-      # Both jobs' caches have one key, and the first job to end would keep only its own
-      # downloads, so this job reads the check job's cache and writes none.
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          cache-provider: basic
-          cache-read-only: true
+      - *gradle
 
       # The same heap and workers as the check job, for the same runner.
       - name: Build the release
@@ -109,5 +147,5 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-mapping
-          path: app/build/outputs/mapping/release/
+          path: app/build/outputs/mapping/
           retention-days: 7

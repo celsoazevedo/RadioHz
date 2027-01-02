@@ -21,8 +21,7 @@ android {
     compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
-        // Provisional: the only place the application ID is set. It must be confirmed before the
-        // first release.
+        // The only place the application ID is set. It can never change (docs/release.md, App ID).
         applicationId = "com.celsoazevedo.radiohz"
         minSdk = 29
         targetSdk = 37
@@ -371,6 +370,16 @@ tasks.withType<Test>().configureEach {
     // build until CI stops it at 100 minutes. Past this, Gradle stops the task and fails it by name
     // ("Timeout has been exceeded"). Why 75 minutes: docs/testing.md, Running the checks.
     timeout = Duration.ofMinutes(75)
+    // -PtestPart=1/2 runs the first half of the test classes, 2/2 the other: CI gives each a runner
+    // of its own. A class is in one part alone, by its path, with the classes nested in it.
+    providers.gradleProperty("testPart").orNull?.let { testPart ->
+        val (part, parts) = testPart.split("/").map(String::toInt)
+        require(part in 1..parts) { "No such part of the tests: $testPart" }
+        exclude { file ->
+            val topClass = file.path.removeSuffix(".class").substringBefore('$')
+            !file.isDirectory && Math.floorMod(topClass.hashCode(), parts) != part - 1
+        }
+    }
     // Robolectric loads its native graphics library; JDK 24 and later warn unless this is allowed.
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     inputs.files(robolectricDeps).withPathSensitivity(PathSensitivity.NONE)

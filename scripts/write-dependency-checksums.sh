@@ -8,9 +8,9 @@
 # that has built the app before keeps each dependency's resolved metadata and does not read the
 # parent POMs and BOMs behind it again, so a run there leaves them out, and a clean machine then
 # fails. This script therefore builds with a new, empty Gradle user home, deleted at the end, and
-# without a daemon, so that nothing is left running. It downloads every dependency and runs every
-# JVM test, so it takes as long as a first ./gradlew check. JAVA_HOME and ANDROID_HOME are set as
-# for any build.
+# without a daemon, so that nothing is left running. It downloads every dependency, runs every JVM
+# test and builds both releases, so it takes longer than a first ./gradlew check. JAVA_HOME and
+# ANDROID_HOME are set as for any build.
 #
 # The tasks are those a contributor, CI and a release run, so that each configuration they resolve
 # is resolved here. With ANDROID_SERIAL naming a running emulator, the emulator tests run too, for
