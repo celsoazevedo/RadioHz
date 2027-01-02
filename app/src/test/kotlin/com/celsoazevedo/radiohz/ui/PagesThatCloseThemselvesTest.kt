@@ -2,6 +2,7 @@ package com.celsoazevedo.radiohz.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -9,9 +10,11 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.celsoazevedo.radiohz.AppGraph
 import com.celsoazevedo.radiohz.data.StationEditRepository
@@ -197,5 +200,30 @@ class PagesThatCloseThemselvesTest {
         compose.waitForIdle()
 
         page(Destination.AddStation).assertIsDisplayed()
+    }
+
+    /**
+     * The second tap comes once Now playing has sunk from under the finger, where the page beneath
+     * has its Back: it is still for no page. Once Now playing has gone, Back takes a tap again.
+     */
+    @Test
+    fun aSecondTapWhereNowPlayingsCloseWasLeavesThePageBeneathOpen() {
+        show(Destination.AddStation, Destination.NowPlaying)
+
+        compose.mainClock.autoAdvance = false
+        val close = compose.onNodeWithContentDescription("Close player")
+        val finger = close.fetchSemanticsNode().boundsInRoot.center
+        close.performClick()
+        compose.mainClock.advanceTimeBy(200)
+        compose.onRoot().performTouchInput { click(finger) }
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+
+        page(Destination.AddStation).assertIsDisplayed()
+
+        compose.onRoot().performTouchInput { click(finger) }
+
+        page(Destination.AddStation).assertDoesNotExist()
     }
 }

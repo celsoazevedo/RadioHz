@@ -56,7 +56,7 @@ The mini player is described in [frame-and-navigation.md](frame-and-navigation.m
 
 | Action | Result |
 |---|---|
-| Close (down arrow) | Returns to the page underneath, the player sliding down ([Opening and closing](#opening-and-closing)). A second tap as it slides does nothing more |
+| Close (down arrow) | Returns to the page underneath, the player sliding down ([Opening and closing](#opening-and-closing)). A second tap as it slides does nothing more, and the page underneath takes no tap until the player has gone |
 | Swipe down | Closes the player, or springs back, as Material's bottom sheet decides ([Opening and closing](#opening-and-closing)) |
 | Favourite button | Adds the station to favourites, with "<Station> added to favourites" and Undo; on a favourite, asks first, then removes it, with "<Station> removed from favourites" and Undo, which puts it back in its place. As on every page ([favourites.md](favourites.md#adding-and-removing)) |
 | Song, or its arrow | Opens History › Tracks, filtered to this station, also when that page is already open or further back with its filter cleared or another tab chosen ([history.md](history.md#who-builds-what)) |

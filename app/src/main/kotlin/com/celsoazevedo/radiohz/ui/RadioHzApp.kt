@@ -110,6 +110,7 @@ import com.celsoazevedo.radiohz.ui.alarms.AlarmsShortcut
 import com.celsoazevedo.radiohz.ui.alarms.LocalAlarmsFrame
 import com.celsoazevedo.radiohz.ui.alarms.RingingBar
 import com.celsoazevedo.radiohz.ui.alarms.alarmsEntries
+import com.celsoazevedo.radiohz.ui.alarms.notPressedWhile
 import com.celsoazevedo.radiohz.ui.components.AppMenuActions
 import com.celsoazevedo.radiohz.ui.components.AppShown
 import com.celsoazevedo.radiohz.ui.components.ErrorState
@@ -804,12 +805,13 @@ private fun Modifier.aboveMiniPlayer(height: IntState): Modifier =
  * top. Each is a traversal group, so screen readers go through a page's parts in its own order,
  * right to left as well. Each remembers the logos that failed in it ([ProvideFailedLogos]). Each is
  * in [onScreen], by content key, while it is drawn. Each takes its [room] beside the mini player.
- * And in a back gesture's preview ([pageModifier]), unless the page it leaves is Now playing
- * ([leavingPlayer]), which has a preview of its own, the page being left has its corners rounded as
- * it shrinks, and fades out once the gesture is completed, and the page beneath is dimmed under
- * [scrim], lighter as the gesture goes on. Whether the gesture was completed is told by the
- * [backStack], which it shortens; any other change to it ends the preview, and after a gesture
- * taken back tells its pages apart by the [contentKey] of each destination.
+ * None under Now playing takes a tap until that has gone: a second tap on its Close would land on
+ * the Back of the page it uncovers. And in a back gesture's preview ([pageModifier]), unless the
+ * page it leaves is Now playing ([leavingPlayer]), which has a preview of its own, the page being
+ * left has its corners rounded as it shrinks, and fades out once the gesture is completed, and the
+ * page beneath is dimmed under [scrim], lighter as the gesture goes on. Whether the gesture was
+ * completed is told by the [backStack], which it shortens; any other change to it ends the preview,
+ * and after a gesture taken back tells its pages apart by the [contentKey] of each destination.
  */
 @Composable
 private fun rememberPageNavEntryDecorator(
@@ -848,6 +850,10 @@ private fun rememberPageNavEntryDecorator(
                         },
                     )
                     .fillMaxSize()
+                    .then(
+                        if (entry.contentKey == pageRoom.playerKey) Modifier
+                        else Modifier.notPressedWhile(onScreen) { pageRoom.playerKey in onScreen },
+                    )
                     .then(inPreview)
                     .background(colour)
                     .semantics { isTraversalGroup = true },
