@@ -505,9 +505,22 @@ A real process death cannot happen inside one instrumented run: Android force-st
 
 ### When to run them
 
-- Before every release: the whole suite once, on Android 10, 14, 16 and 17, on the Android 16 tablet, sideways and upright, and on the Android 16 foldable, folded and open ([Every window](#every-window)). `./gradlew check` and CI do not run it, so a test that goes stale shows only here.
+- **Before every release,** the whole suite on the oldest Android version and the newest, and on the others the classes whose result can depend on the version or the window, as the table below has it. `./gradlew check` and CI do not run it, so a test that goes stale shows only here.
+- **Once for each version, when its libraries have been updated** ([release.md](release.md#library-updates)): the whole suite on Android 10, 14, 16 and 17, on the Android 16 tablet, sideways and upright, and on the Android 16 foldable, folded and open ([Every window](#every-window)), and every JVM test for the Google Play version ([Running the checks](#running-the-checks)). The same when the minimum or the target Android version changes.
 - For a change whose effect the JVM tests cannot show, such as one that needs the phone's own codecs, its alarms, its storage or another app: the classes that cover it, on Android 16, and on the other versions where they behave differently: `-Pandroid.testInstrumentationRunnerArguments.class` with a class or `Class#method`, below.
-- The whole suite takes about an hour on an emulator, with three to six of them at work at once on a Mac with Apple silicon. Two emulators can each run half of it, with the instrumentation arguments `numShards` (2) and `shardIndex` (0 or 1), in about half an hour. On a busy computer a test that depends on time can fail by chance: run it again on its own before looking for a fault. Each test starts the app in a process of its own; the longest waits for real time are playback going on for two minutes after leaving the app and the error after two minutes without sound.
+- The whole suite takes about an hour on an emulator, with three to six of them at work at once on a Mac with Apple silicon. Two emulators can each run half of it, with the instrumentation arguments `numShards` (2) and `shardIndex` (0 or 1), in about half an hour. On a busy computer a test that depends on time can fail by chance: run it again on its own before looking for a fault, and if it then passes, still look once at why it failed: a fault that comes and goes looks the same. Each test starts the app in a process of its own; the longest waits for real time are playback going on for two minutes after leaving the app and the error after two minutes without sound.
+
+Before a release:
+
+| Emulator | Runs | Why |
+|---|---|---|
+| Android 10 phone | Everything | The minimum: its own storage, keyboard, notifications, decoders and SQLite |
+| Android 17 phone | Everything, then the tests that take two runs ([The process killed](#the-process-killed)) and the one that needs an SD card ([Every window](#every-window)) | The target, which the JVM tests do not run on |
+| Android 14 phone | `AlarmFlowTest`, `NotificationTest`, `OtherAppsTest`, `BackGestureOverMenuTest`, `ControllerTest`, `SessionActivityTest`, `TaskRemovedTest`, `MainActivityTest`, `TouchTargetDeviceTest`, `MediaStoreFilesDeviceTest`, `RecordingPlacesDeviceTest`, `DamagedDatabaseDeviceTest`; then, with the Google Play version, `CastRelayDeviceTest` and `NowPlayingFlowTest` | What the app asks of Android and Android changes between versions; that the Google Play version plays and serves a device |
+| Android 16 tablet, sideways | `AddStationFlowTest`, `ComingBackTest`, `FavouritesFlowTest`, `FrameTest`, `HistoryFlowTest`, `HistorySwipeTest`, `NavigationFlowTest`, `NowPlayingFlowTest`, `NowPlayingTest`, `RecordingFlowTest`, `SettingsFlowTest`, `StationsFlowTest`; `AlarmFlowTest` and `NotificationTest` | The rail and the pane; alarms and notifications on Android 16 |
+| Android 16 foldable, open | `ComingBackTest`, `FrameTest`, `HistoryFlowTest`, `HistorySwipeTest`, `NavigationFlowTest`, `RecordingFlowTest` | The rail with the mini player |
+
+The foldable folded has the phone's layout, and the tablet upright has the rail with the mini player, as the open foldable does, so before a release neither has a run of its own.
 
 `ANDROID_SERIAL=emulator-<port> ./gradlew connectedFossDebugAndroidTest` runs the suite on one emulator. To run some classes, add `-Pandroid.testInstrumentationRunnerArguments.class=com.celsoazevedo.radiohz.wholeapp.StationsFlowTest`. The emulators need no internet: the app reaches only the local servers. They need Wi-Fi or mobile data on all the same, since the app requests nothing while Android has the phone offline; the rule waits up to 30 seconds for it to be online before each test.
 
