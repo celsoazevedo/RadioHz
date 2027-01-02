@@ -926,17 +926,25 @@ class RulesSelfTest {
 
     @Test
     fun partsOfTheTestsLeftOutOfTheWorkflowAreFound() {
-        val command =
-            "./gradlew test\${{ matrix.flavour }}DebugUnitTest -PtestPart=\${{ matrix.part }}/2"
+        val command = "./gradlew testFossDebugUnitTest -PtestPart=\${{ matrix.part }}/2"
         val good =
-            "      matrix:\n        flavour: [Foss, Play]\n        part: [1, 2]\n" +
+            "        run: >-\n          ./gradlew check -x testFossDebugUnitTest\n" +
+                "      matrix:\n        part: [1, 2]\n" +
                 "        run: >-\n          $command\n          -Dorg.gradle.workers.max=3\n"
         val check = { workflow: String -> BuildRuleTest.testParts("w", workflow).map { it.line } }
         assertEquals(emptyList<Int>(), check(good))
-        assertEquals(listOf(5), check(good.replace("}}/2", "}}/3")))
-        assertEquals(listOf(5), check(good.replace("[1, 2]", "[1]")))
-        assertEquals(listOf(5), check(good.replace("[Foss, Play]", "[Foss]")))
-        assertEquals(listOf(1), check(good.replace("./gradlew", "# ./gradlew")))
+        assertEquals(listOf(6), check(good.replace("}}/2", "}}/3")))
+        assertEquals(listOf(6), check(good.replace("[1, 2]", "[1]")))
+        assertEquals(listOf(1), check(good.replace("./gradlew test", "# ./gradlew test")))
+        assertEquals(listOf(1), check(good.replace("./gradlew check", "./gradlew lint")))
+        // Google Play's tests, left out by name, with every test task, and by the option's long
+        // form.
+        val left = { more: String ->
+            check(good.replace("-x testFossDebugUnitTest", "-x testFossDebugUnitTest$more"))
+        }
+        assertEquals(listOf(2), left(" -x testPlayDebugUnitTest"))
+        assertEquals(listOf(3), left("\n          -x test"))
+        assertEquals(listOf(2), left(" --exclude-task=testPlayDebugUnitTest"))
     }
 
     @Test

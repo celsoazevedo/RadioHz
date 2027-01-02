@@ -436,8 +436,9 @@ tasks.withType<Test>().configureEach {
     // build until CI stops it at 100 minutes. Past this, Gradle stops the task and fails it by name
     // ("Timeout has been exceeded"). Why 75 minutes: docs/testing.md, Running the checks.
     timeout = Duration.ofMinutes(75)
-    // -PtestPart=1/2 runs the first half of the test classes, 2/2 the other: CI gives each a runner
-    // of its own. A class is in one part alone, by its path, with the classes nested in it.
+    // -PtestPart=1/3 runs the first third of the test classes, and 2/3 and 3/3 the others: CI gives
+    // each a runner of its own. A class is in one part alone, by its path, with the classes nested
+    // in it.
     providers.gradleProperty("testPart").orNull?.let { testPart ->
         val (part, parts) = testPart.split("/").map(String::toInt)
         require(part in 1..parts) { "No such part of the tests: $testPart" }

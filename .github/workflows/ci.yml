@@ -18,10 +18,11 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
-# Six jobs, each on a runner of its own, so they run side by side (GitHub runs five on macOS at
-# once, and the sixth as one ends): every check but the JVM tests, each flavour's JVM tests in two
-# halves, and the release build. Each runner has 3 cores and 7 GB, too few for the tests and R8 at
-# once, or for both flavours' JVM tests within the limit.
+# Five jobs, each on a runner of its own, so they run side by side (GitHub runs five on macOS at
+# once): every check but the FOSS version's JVM tests, those tests in three parts, and the release
+# build. Each runner has 3 cores and 7 GB, too few for the tests and R8 at once, or for every check
+# within the limit. Google Play's JVM tests, which run only where the two versions can differ
+# (app/play-tests.txt), take about a minute on a Mac, so the check job runs them too.
 #
 # Each job's limit of 100 minutes, and the JVM tests' own time-out of 75 (app/build.gradle.kts),
 # are set from the times of a run on GitHub's runner: docs/testing.md, Running the checks.
@@ -64,12 +65,12 @@ jobs:
       # 7 GB, so the build gets a 3 GB heap and 3 workers here (the test JVM's 2 GB is set in
       # app/build.gradle.kts).
       #
-      # writeRobolectricDeps downloads Robolectric's Android versions, which only the JVM tests use,
-      # so that the cache holds them for the tests' jobs.
-      - name: Run every check but the JVM tests
+      # Google Play's JVM tests download Robolectric's Android versions, so the cache holds them for
+      # the tests' jobs. BuildRuleTest checks that this job leaves out the FOSS version's tests
+      # alone.
+      - name: Run every check but the FOSS version's JVM tests
         run: >-
-          ./gradlew check writeRobolectricDeps
-          -x testFossDebugUnitTest -x testPlayDebugUnitTest
+          ./gradlew check -x testFossDebugUnitTest
           "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8"
           -Dorg.gradle.workers.max=3
 
@@ -78,7 +79,10 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reports
-          path: app/build/reports/
+          path: |
+            app/build/reports/
+            app/build/outputs/roborazzi/
+            app/build/test-results/
           retention-days: 7
 
   # The parts' number is in the command too: BuildRuleTest checks that no part is left out.
@@ -89,8 +93,7 @@ jobs:
       # Every part's failures show in one run.
       fail-fast: false
       matrix:
-        flavour: [Foss, Play]
-        part: [1, 2]
+        part: [1, 2, 3]
     steps:
       - *checkout
       - *java
@@ -105,9 +108,9 @@ jobs:
           cache-read-only: true
 
       # The same heap and workers as the check job, for the same runner.
-      - name: Run a half of the JVM tests
+      - name: Run a third of the FOSS version's JVM tests
         run: >-
-          ./gradlew test${{ matrix.flavour }}DebugUnitTest -PtestPart=${{ matrix.part }}/2
+          ./gradlew testFossDebugUnitTest -PtestPart=${{ matrix.part }}/3
           "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8"
           -Dorg.gradle.workers.max=3
 
@@ -115,7 +118,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: reports-${{ matrix.flavour }}-${{ matrix.part }}
+          name: reports-${{ matrix.part }}
           path: |
             app/build/reports/
             app/build/outputs/roborazzi/

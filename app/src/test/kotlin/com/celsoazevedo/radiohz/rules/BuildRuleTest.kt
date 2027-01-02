@@ -141,12 +141,13 @@ class BuildRuleTest {
     fun theWorkflowRunsEveryPartOfTheTests() {
         assertNoViolations(
             rule =
-                "The CI workflow leaves the JVM tests out of its check job, so its tests job must " +
-                    "run every part of them, for both flavours: a part left out would never fail.",
+                "The CI workflow's check job must run check, leaving out the FOSS version's JVM " +
+                    "tests alone, and its tests job every part of those: tests left out would " +
+                    "never fail.",
             fix =
-                "In $WORKFLOW, give the matrix flavour: [Foss, Play] and part: [1, ..., n], and " +
-                    "the command test\${{ matrix.flavour }}DebugUnitTest " +
-                    "-PtestPart=\${{ matrix.part }}/n.",
+                "In $WORKFLOW, give the check job the command ./gradlew check -x " +
+                    "testFossDebugUnitTest, and the tests job the matrix part: [1, ..., n] and " +
+                    "the command ./gradlew testFossDebugUnitTest -PtestPart=\${{ matrix.part }}/n.",
             violations = testParts(WORKFLOW, SourceTree.read(WORKFLOW)),
         )
     }
@@ -347,16 +348,23 @@ class BuildRuleTest {
             }
 
         /**
-         * Where [workflow], the text of the GitHub workflow at [path], does not run every part of
-         * both flavours' JVM tests: its matrix names both flavours, and each part from 1 to the
-         * number its command divides the tests into.
+         * Where [workflow], the text of the GitHub workflow at [path], does not run every JVM test.
+         * One command runs check, and with it Google Play's tests; the only task any command leaves
+         * out is the FOSS version's tests; and the matrix names each part of those, from 1 to the
+         * number their command divides them into.
          */
         fun testParts(path: String, workflow: String): List<Violation> {
             val command = TESTS_COMMAND.find(workflow)
             val parts = command?.groupValues?.get(1)?.toInt() ?: 0
-            val matrix = "flavour: [Foss, Play]\n        part: ${(1..parts).toList()}\n"
-            return if (command != null && matrix in workflow) emptyList()
-            else listOf(violationAt(path, workflow, command?.range?.first ?: 0))
+            val matrix = "matrix:\n        part: ${(1..parts).toList()}\n"
+            val places = buildList {
+                if (command == null || matrix !in workflow) add(command?.range?.first ?: 0)
+                if (!CHECK_COMMAND.containsMatchIn(workflow)) add(0)
+                LEFT_OUT.findAll(workflow)
+                    .filter { it.groupValues[1] != "testFossDebugUnitTest" }
+                    .forEach { add(it.range.first) }
+            }
+            return places.distinct().map { violationAt(path, workflow, it) }
         }
 
         /** Where [code], the comment-free text of [path], uses a multi-process DataStore. */
@@ -436,10 +444,14 @@ class BuildRuleTest {
 
         private val TESTS_COMMAND =
             Regex(
-                """^ +\./gradlew test\$\{\{ matrix\.flavour }}DebugUnitTest """ +
-                    """-PtestPart=\$\{\{ matrix\.part }}/(\d+)$""",
+                """^ +\./gradlew testFossDebugUnitTest -PtestPart=\$\{\{ matrix\.part }}/(\d+)$""",
                 RegexOption.MULTILINE,
             )
+
+        private val CHECK_COMMAND = Regex("""^ +\./gradlew check(?=\s)""", RegexOption.MULTILINE)
+
+        /** A task a command leaves out, in either form of Gradle's option. */
+        private val LEFT_OUT = Regex("""(?<=\s)(?:-x|--exclude-task)[ =]*(\S+)""")
 
         private val MULTI_PROCESS =
             Regex("""\b(MultiProcessDataStoreFactory|createMultiProcessCoordinator)\b""")
