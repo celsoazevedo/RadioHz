@@ -8,92 +8,24 @@ import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
  * docs/quality.md, performance, and docs/testing.md, scale: every query a screen reads, every query
  * that runs over a whole table, and the look-ups the player's history writes make, as the DAOs run
- * them, over 100,000 tracks, 10,000 sessions, 5,000 favourites, 10,000 stations, 200 of them edited
- * by the user, 10,000 logos and 13,100 Icecast entries. Each must use its index and read one page
- * or a bounded set, or say which table it reads whole and when; checked by query plan, not by
- * stopwatch. Paged queries are run the way Room's paging source runs them: wrapped in `LIMIT` and
- * `OFFSET` for a page, and in `COUNT(*)` for the size, which it reads again on the first load after
- * every change to a table the query reads (LimitOffsetPagingSource.kt, RoomPagingUtil.kt).
+ * them. Each must use its index and read one page or a bounded set, or say which table it reads
+ * whole and when; checked by query plan, not by stopwatch. The tables are empty: SQLite plans by
+ * the schema and the query alone unless `ANALYZE` has counted the rows, which the app never has it
+ * do, so the plans are those for 100,000 tracks too. Paged queries are run the way Room's paging
+ * source runs them: wrapped in `LIMIT` and `OFFSET` for a page, and in `COUNT(*)` for the size,
+ * which it reads again on the first load after every change to a table the query reads
+ * (LimitOffsetPagingSource.kt, RoomPagingUtil.kt).
  */
 @RunWith(AndroidJUnit4::class)
 class QueryPlanTest {
     private val database = inMemoryDatabase()
     private val db = database.openHelper.writableDatabase
-
-    @Before
-    fun fillToScale() {
-        db.execSQL(
-            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $STATIONS) " +
-                "INSERT INTO stations SELECT printf('00000000-0000-4000-8000-%012d', i), " +
-                "'Station ' || i, 'https://stream.example/' || i, '', '', " +
-                "'https://logo.example/' || i, '', '', '', '', 0, 0, " +
-                "CASE i % 100 WHEN 0 THEN 'own' WHEN 1 THEN 'icecast' " +
-                "ELSE 'radio_browser' END FROM n",
-        )
-        // Every 50th station edited, many more than a user edits by hand.
-        db.execSQL(
-            "WITH RECURSIVE n(i) AS (SELECT 50 UNION ALL SELECT i + 50 FROM n " +
-                "WHERE i < $STATIONS) " +
-                "INSERT INTO station_edits SELECT printf('00000000-0000-4000-8000-%012d', i), " +
-                "'Mine ' || i, NULL, NULL FROM n",
-        )
-        db.execSQL(
-            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $FAVOURITES)" +
-                " INSERT INTO favourites SELECT printf('00000000-0000-4000-8000-%012d', i), " +
-                "i - 1, i * 1000, CASE WHEN i % 3 = 0 THEN NULL ELSE i * 2000 END FROM n",
-        )
-        db.execSQL(
-            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $SESSIONS) " +
-                "INSERT INTO sessions SELECT i, printf('00000000-0000-4000-8000-%012d', " +
-                "(i % $STATIONS) + 1), i * 60000, i * 60000 + 30000, i * 60000 + 30000, 1 FROM n",
-        )
-        db.execSQL(
-            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $TRACKS) " +
-                "INSERT INTO tracks SELECT i, printf('00000000-0000-4000-8000-%012d', " +
-                "(i % $STATIONS) + 1), (i % $SESSIONS) + 1, i * 1000, 'Song ' || i, NULL, NULL " +
-                "FROM n",
-        )
-        db.execSQL("INSERT INTO lists VALUES (1, 'list', 0, 0, 50)")
-        db.execSQL(
-            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 1000) " +
-                "INSERT INTO list_entries SELECT 1, i, printf('00000000-0000-4000-8000-%012d', i) " +
-                "FROM n",
-        )
-        db.execSQL(
-            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 100) " +
-                "INSERT INTO recordings SELECT i, printf('00000000-0000-4000-8000-%012d', i), " +
-                "i * 1000, 60000, 1000000, 'mp3', 'content://media/' || i, i || '.mp3', 0, " +
-                "'phone', 'external_primary', NULL FROM n",
-        )
-        // The Icecast directory's list, as many entries with a stream address as it has.
-        db.execSQL(
-            "WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < $ICECAST) " +
-                "INSERT INTO icecast_entries SELECT i, " +
-                "printf('00000000-0000-3000-8000-%012d', i), 'Station ' || i, " +
-                "'https://icecast.example/' || i, '', 'MP3', 128 FROM n",
-        )
-        // Many more alarms than a user makes by hand.
-        db.execSQL(
-            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 50) " +
-                "INSERT INTO alarms SELECT i, printf('00000000-0000-4000-8000-%012d', i), " +
-                "i % 24, 0, 0, 1, 60, 10, NULL, 30, 0, NULL, 0, i * 1000 FROM n",
-        )
-        // Every station's logo, about 15 KB each, and every tenth a failure record.
-        db.execSQL(
-            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $STATIONS) " +
-                "INSERT INTO logos SELECT 'https://logo.example/' || i, " +
-                "CASE WHEN i % 10 = 0 THEN 0 ELSE 15000 END, i * 1000, " +
-                "CASE WHEN i % 10 = 0 THEN i * 1000 ELSE NULL END FROM n",
-        )
-        assertEquals(TRACKS.toString(), single("SELECT COUNT(*) FROM tracks"))
-    }
 
     @After fun close() = database.close()
 
@@ -333,8 +265,8 @@ class QueryPlanTest {
 
     /**
      * No index may hold the Name order, which follows the language (StationEntity), so every
-     * favourite is read and sorted, each station looked up by its key: the 5,000 favourites here,
-     * never the 10,000 stations.
+     * favourite is read and sorted, each station looked up by its key: the favourites, never every
+     * station.
      */
     @Test
     fun favouritesByNameReadEveryFavouriteAndLookUpEachStation() {
@@ -660,19 +592,7 @@ class QueryPlanTest {
         }
     }
 
-    private fun single(sql: String): String =
-        db.query(sql).use {
-            it.moveToFirst()
-            it.getString(0)
-        }
-
     private companion object {
-        const val STATIONS = 10_000
-        const val FAVOURITES = 5_000
-        const val SESSIONS = 10_000
-        const val TRACKS = 100_000
-        const val ICECAST = 13_100
-
         const val LOGO_KEY = "sqlite_autoindex_logos_1"
 
         /** The favourites' logo addresses: their key index, and each station by its key. */

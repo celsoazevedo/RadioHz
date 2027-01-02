@@ -822,7 +822,10 @@ class AlarmsTest(post: Boolean) {
         next.ring(null)
         rig.runUntil { next.ringing.value?.phoneSound == true }
 
-        assertFalse(rig.holdsSoon { next.ringing.value == null })
+        // The pause has reached Media3, and what it says of it the player and the alarm.
+        rig.runUntilMedia3HasHandledItsCommands()
+        rig.passTime(0)
+        assertNotNull(next.ringing.value)
         assertFalse(rig.player.wantsToPlay.value)
         TestMediaStore.files.clear()
     }

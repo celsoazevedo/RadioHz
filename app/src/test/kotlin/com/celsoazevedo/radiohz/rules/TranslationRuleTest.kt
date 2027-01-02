@@ -29,14 +29,6 @@ import org.xml.sax.InputSource
  */
 @RunWith(AndroidJUnit4::class)
 class TranslationRuleTest {
-    private val tree by lazy {
-        Translations.of(
-            SourceTree.files
-                .filter { it.startsWith(RES) && VALUES_FILE.matches(it.removePrefix(RES)) }
-                .associate { it.removePrefix(RES) to SourceTree.read(it) },
-        )
-    }
-
     private val untranslated by lazy { untranslatedOf(SourceTree.read(UNTRANSLATED)) }
 
     @Test
@@ -580,6 +572,15 @@ class TranslationRuleTest {
 
         /** A file of a values folder, relative to [RES]. */
         private val VALUES_FILE = Regex("""values[^/]*/[^/]+\.xml""")
+
+        /** The real tree, read once for every test. */
+        private val tree by lazy {
+            Translations.of(
+                SourceTree.files
+                    .filter { it.startsWith(RES) && VALUES_FILE.matches(it.removePrefix(RES)) }
+                    .associate { it.removePrefix(RES) to SourceTree.read(it) },
+            )
+        }
 
         /**
          * The regions of Android's pseudo-locales, en-XA, ar-XB and en-XC, which are not
