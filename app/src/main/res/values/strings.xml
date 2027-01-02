@@ -4,7 +4,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="app_name" translatable="false">RadioHz</string>
 
-    <!-- The three tabs, also the titles of their pages. -->
+    <!-- Three of the four tabs, also the titles of their pages; the fourth is alarms_title. -->
     <string name="tab_stations">Stations</string>
     <string name="tab_favourites">Favourites</string>
     <string name="tab_history">History</string>
@@ -14,8 +14,8 @@
 
     <!-- The app menu, opened by the three-dot button on every main page. -->
     <string name="more_options">More options</string>
-    <!-- App menu item: opens a window with two ways to add a station, searching the directory or
-         entering its address. Also the title of that window and of the page with the form. -->
+    <!-- App menu item: opens a page with two ways to add a station, searching the directory or
+         entering its address. Also the title of that page and of the one with the form. -->
     <string name="menu_add_station">Add a station</string>
     <!-- App menu item that opens Settings, and the title of that page. Also the action of the
          messages saying that a station's recordings are converted, which opens Settings ›

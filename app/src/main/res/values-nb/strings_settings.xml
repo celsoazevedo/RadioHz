@@ -177,7 +177,7 @@
     <string name="help_favourites_title">Favoritter</string>
     <string name="help_favourites">Trykk på hjertet på en stasjon for å legge den til i favorittene. Du kan sortere dem, vise dem som liste eller rutenett, eller ordne dem i din egen rekkefølge: trykk og hold på en favoritt, og velg \"Endre rekkefølgen\".</string>
     <string name="help_now_playing_title">Spilles nå</string>
-    <string name="help_now_playing">Trykk på spilleren nederst for å åpne \"Spilles nå\". På større skjermer står den åpen ved siden av listen. Trykk på låten for å se hva mer stasjonen har spilt. Menyen har detaljer om stasjonen. Stasjonen fortsetter å spille med skjermen av, og du kan styre den fra varselet.</string>
+    <string name="help_now_playing">Trykk på spilleren nederst for å åpne \"Spilles nå\". På større skjermer står den åpen ved siden av listen. Trykk på låten for å se låtene du har hørt på stasjonen. Menyen har detaljer om stasjonen. Stasjonen fortsetter å spille med skjermen av, og du kan styre den fra varselet.</string>
     <string name="help_sleep_timer_title">Innsovningstimer</string>
     <string name="help_sleep_timer">Timerknappen i \"Spilles nå\" stopper radioen etter en viss tid, eller på et klokkeslett du velger.</string>
     <string name="help_add_station_title">Legge til en stasjon</string>
@@ -189,11 +189,11 @@
     <string name="help_history_title">Logg</string>
     <string name="help_history">\"Logg › Lytting\" viser hva du har lyttet til, dag for dag. \"Logg › Låter\" lister opp låtene du har hørt, når stasjonen deler dem. Du kan tømme loggen eller slå den av i \"Innstillinger\".</string>
     <string name="help_recording_title">Opptak</string>
-    <string name="help_recording">Trykk på opptaksknappen i \"Spilles nå\" for å ta opp det som spilles. Opptaket fortsetter med skjermen av. Opptak lagres i mappen Music/RadioHz, der andre apper kan spille dem av, og vises i \"Logg › Opptak\". Du kan angi en tidsgrense i \"Innstillinger › Opptaksalternativer\".</string>
+    <string name="help_recording">Trykk på opptaksknappen i \"Spilles nå\" for å ta opp det som spilles. Opptaket fortsetter med skjermen av. Opptak lagres i mappen Music/RadioHz, der andre apper kan spille dem av, og vises i \"Logg › Opptak\". Du kan velge en annen mappe og angi en tidsgrense i \"Innstillinger › Opptaksalternativer\".</string>
     <string name="help_not_recordable_title">Stasjoner som ikke kan tas opp</string>
     <string name="help_not_recordable">De fleste stasjoner kan tas opp. Noen få bruker et format denne enheten ikke kan håndtere, og da sier \"Spilles nå\" fra om det.</string>
     <string name="help_backup_title">Sikkerhetskopier</string>
-    <string name="help_backup">\"Innstillinger › Eksporter sikkerhetskopi\" lagrer favorittene, stasjonene du har lagt til, alarmene, loggen og innstillingene dine i en fil. Bruk \"Importer sikkerhetskopi\", på denne enheten eller en ny, for å hente dem tilbake. Opptak er ikke med.</string>
+    <string name="help_backup">\"Innstillinger › Eksporter sikkerhetskopi\" lagrer favorittene, stasjonene du har lagt til eller redigert, alarmene, loggen og innstillingene dine i en fil. Bruk \"Importer sikkerhetskopi\", på denne enheten eller en ny, for å hente dem tilbake. Opptak er ikke med.</string>
     <string name="help_exit_title">Avslutt</string>
     <string name="help_exit">Avslutt i menyen stopper radioen og eventuelle opptak, og lukker appen. Forlater du appen på en annen måte, fortsetter radioen å spille.</string>
 
@@ -256,7 +256,7 @@
     <string name="sources_add_to_radio_browser">Legg til i Radio Browser</string>
     <string name="sources_delete">Slett</string>
     <string name="sources_delete_title">Vil du slette denne stasjonen?</string>
-    <string name="sources_delete_text">%1$s slettes fra denne enheten, sammen med favoritten, lytteloggen og låtene. Opptakene blir liggende i Music/RadioHz. Dette kan ikke angres.</string>
+    <string name="sources_delete_text">%1$s slettes fra denne enheten, sammen med favoritten, lytteloggen og låtene. Opptakene blir liggende der de er lagret. Dette kan ikke angres.</string>
     <string name="sources_deleted">%1$s er slettet</string>
     <string name="sources_in_player">Denne stasjonen er i spilleren. Spill av en annen stasjon, og slett den deretter.</string>
 

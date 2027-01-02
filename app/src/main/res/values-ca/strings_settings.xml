@@ -179,7 +179,7 @@
     <string name="help_favourites_title">Preferits</string>
     <string name="help_favourites">Toqui el cor d\'una emissora per afegir-la als preferits. Pot ordenar-los, mostrar-los com a llista o quadrícula, o posar-los en l\'ordre que vulgui: mantingui premut un preferit i triï \"Reordena\".</string>
     <string name="help_now_playing_title">Ara sona</string>
-    <string name="help_now_playing">Toqui el reproductor de la part inferior per obrir \"Ara sona\". En pantalles més grans es manté obert al costat de la llista. Toqui la cançó per veure què més ha emès l\'emissora. El menú té els detalls de l\'emissora. L\'emissora continua sonant amb la pantalla apagada, i la pot controlar des de la notificació.</string>
+    <string name="help_now_playing">Toqui el reproductor de la part inferior per obrir \"Ara sona\". En pantalles més grans es manté obert al costat de la llista. Toqui la cançó per veure les cançons que ha escoltat a l\'emissora. El menú té els detalls de l\'emissora. L\'emissora continua sonant amb la pantalla apagada, i la pot controlar des de la notificació.</string>
     <string name="help_sleep_timer_title">Temporitzador d\'apagada</string>
     <string name="help_sleep_timer">El botó del temporitzador a \"Ara sona\" atura la ràdio al cap d\'un temps determinat o a l\'hora que triï.</string>
     <string name="help_add_station_title">Afegir una emissora</string>
@@ -191,11 +191,11 @@
     <string name="help_history_title">Historial</string>
     <string name="help_history">\"Historial › Escoltes\" mostra el que ha escoltat, dia per dia. \"Historial › Cançons\" llista les cançons que ha escoltat, quan l\'emissora les indica. Pot esborrar l\'historial o desactivar-lo a \"Configuració\".</string>
     <string name="help_recording_title">Gravació</string>
-    <string name="help_recording">Toqui el botó de gravació a \"Ara sona\" per gravar el que sona. Continua gravant amb la pantalla apagada. Les gravacions es desen a la carpeta Music/RadioHz, on altres aplicacions les poden reproduir, i es llisten a \"Historial › Gravacions\". Pot definir un límit de temps a \"Configuració › Opcions de gravació\".</string>
+    <string name="help_recording">Toqui el botó de gravació a \"Ara sona\" per gravar el que sona. Continua gravant amb la pantalla apagada. Les gravacions es desen a la carpeta Music/RadioHz, on altres aplicacions les poden reproduir, i es llisten a \"Historial › Gravacions\". Pot triar una altra carpeta i definir un límit de temps a \"Configuració › Opcions de gravació\".</string>
     <string name="help_not_recordable_title">Emissores que no es poden gravar</string>
     <string name="help_not_recordable">La majoria d\'emissores es poden gravar. Unes poques fan servir un format que aquest dispositiu no admet, i \"Ara sona\" ho indica.</string>
     <string name="help_backup_title">Còpies de seguretat</string>
-    <string name="help_backup">\"Configuració › Exporta la còpia de seguretat\" desa en un fitxer els preferits, les emissores que ha afegit, les alarmes, l\'historial i la configuració. Faci servir \"Importa una còpia de seguretat\", en aquest dispositiu o en un de nou, per recuperar-los. Les gravacions no s\'hi inclouen.</string>
+    <string name="help_backup">\"Configuració › Exporta la còpia de seguretat\" desa en un fitxer els preferits, les emissores que ha afegit o editat, les alarmes, l\'historial i la configuració. Faci servir \"Importa una còpia de seguretat\", en aquest dispositiu o en un de nou, per recuperar-los. Les gravacions no s\'hi inclouen.</string>
     <string name="help_exit_title">Sortir</string>
     <string name="help_exit">L\'opció \"Surt\" del menú atura la ràdio i qualsevol gravació i tanca l\'aplicació. Si surt de l\'aplicació d\'una altra manera, la ràdio continua sonant.</string>
 
@@ -258,7 +258,7 @@
     <string name="sources_add_to_radio_browser">Afegeix a Radio Browser</string>
     <string name="sources_delete">Suprimeix</string>
     <string name="sources_delete_title">Vol suprimir aquesta emissora?</string>
-    <string name="sources_delete_text">%1$s se suprimirà d\'aquest dispositiu, amb el preferit, l\'historial d\'escolta i les cançons. Les gravacions es mantindran a Music/RadioHz. Aquesta acció no es pot desfer.</string>
+    <string name="sources_delete_text">%1$s se suprimirà d\'aquest dispositiu, amb el preferit, l\'historial d\'escolta i les cançons. Les gravacions es mantindran on estan desades. Aquesta acció no es pot desfer.</string>
     <string name="sources_deleted">S\'ha suprimit %1$s</string>
     <string name="sources_in_player">Aquesta emissora és al reproductor. Reprodueixi una altra emissora i després suprimeixi aquesta.</string>
 

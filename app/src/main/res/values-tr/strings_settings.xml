@@ -177,7 +177,7 @@
     <string name="help_favourites_title">Favoriler</string>
     <string name="help_favourites">Bir istasyonu favorilerinize eklemek için üzerindeki kalbe dokunun. Favorileri sıralayabilir, liste veya ızgara olarak gösterebilir ya da kendi sıranıza koyabilirsiniz: bir favoriye basılı tutun, ardından \"Yeniden sırala\" öğesini seçin.</string>
     <string name="help_now_playing_title">Şimdi çalıyor</string>
-    <string name="help_now_playing">\"Şimdi çalıyor\" sayfasını açmak için alttaki oynatıcıya dokunun. Büyük ekranlarda listenin yanında açık kalır. İstasyonun başka neler çaldığını görmek için şarkıya dokunun. İstasyonun ayrıntıları menüdedir. İstasyon ekran kapalıyken de çalmaya devam eder ve bildirimden denetlenebilir.</string>
+    <string name="help_now_playing">\"Şimdi çalıyor\" sayfasını açmak için alttaki oynatıcıya dokunun. Büyük ekranlarda listenin yanında açık kalır. İstasyonda duyduğunuz şarkıları görmek için şarkıya dokunun. İstasyonun ayrıntıları menüdedir. İstasyon ekran kapalıyken de çalmaya devam eder ve bildirimden denetlenebilir.</string>
     <string name="help_sleep_timer_title">Uyku zamanlayıcısı</string>
     <string name="help_sleep_timer">\"Şimdi çalıyor\" sayfasındaki zamanlayıcı düğmesi radyoyu belirli bir süre sonra veya seçtiğiniz saatte durdurur.</string>
     <string name="help_add_station_title">İstasyon ekleme</string>
@@ -189,11 +189,11 @@
     <string name="help_history_title">Geçmiş</string>
     <string name="help_history">\"Geçmiş › Dinlemeler\" dinlediklerinizi gün gün gösterir. \"Geçmiş › Parçalar\", istasyon paylaştığında duyduğunuz şarkıları listeler. Geçmişinizi \"Ayarlar\" bölümünden temizleyebilir veya kapatabilirsiniz.</string>
     <string name="help_recording_title">Kayıt</string>
-    <string name="help_recording">Çalanı kaydetmek için \"Şimdi çalıyor\" sayfasındaki kayıt düğmesine dokunun. Ekran kapalıyken de kayıt sürer. Kayıtlar, başka uygulamaların da oynatabileceği Music/RadioHz klasörüne kaydedilir ve \"Geçmiş › Kayıtlar\" bölümünde listelenir. Süre sınırını \"Ayarlar › Kayıt seçenekleri\" bölümünden belirleyebilirsiniz.</string>
+    <string name="help_recording">Çalanı kaydetmek için \"Şimdi çalıyor\" sayfasındaki kayıt düğmesine dokunun. Ekran kapalıyken de kayıt sürer. Kayıtlar, başka uygulamaların da oynatabileceği Music/RadioHz klasörüne kaydedilir ve \"Geçmiş › Kayıtlar\" bölümünde listelenir. \"Ayarlar › Kayıt seçenekleri\" bölümünden başka bir klasör seçebilir ve süre sınırı belirleyebilirsiniz.</string>
     <string name="help_not_recordable_title">Kaydedilemeyen istasyonlar</string>
     <string name="help_not_recordable">Çoğu istasyon kaydedilebilir. Bazıları bu cihazın işleyemediği bir biçim kullanır; \"Şimdi çalıyor\" sayfası bunu belirtir.</string>
     <string name="help_backup_title">Yedekler</string>
-    <string name="help_backup">\"Ayarlar › Yedeği dışa aktar\" favorilerinizi, eklediğiniz istasyonları, alarmlarınızı, geçmişinizi ve ayarlarınızı bir dosyaya kaydeder. Bunları bu cihazda veya yeni bir cihazda geri getirmek için \"Yedeği içe aktar\" öğesini kullanın. Kayıtlar dahil değildir.</string>
+    <string name="help_backup">\"Ayarlar › Yedeği dışa aktar\" favorilerinizi, eklediğiniz veya düzenlediğiniz istasyonları, alarmlarınızı, geçmişinizi ve ayarlarınızı bir dosyaya kaydeder. Bunları bu cihazda veya yeni bir cihazda geri getirmek için \"Yedeği içe aktar\" öğesini kullanın. Kayıtlar dahil değildir.</string>
     <string name="help_exit_title">Çıkış</string>
     <string name="help_exit">Menüdeki Çıkış, radyoyu ve süren kaydı durdurur, uygulamayı kapatır. Uygulamadan başka bir yolla çıkarsanız radyo çalmaya devam eder.</string>
 
@@ -257,7 +257,7 @@
     <string name="sources_add_to_radio_browser">Radio Browser\'a ekle</string>
     <string name="sources_delete">Sil</string>
     <string name="sources_delete_title">Bu istasyon silinsin mi?</string>
-    <string name="sources_delete_text">%1$s, favorisiyle, dinleme geçmişiyle ve şarkılarıyla birlikte bu cihazdan silinecek. Kayıtları Music/RadioHz klasöründe kalacak. Bu işlem geri alınamaz.</string>
+    <string name="sources_delete_text">%1$s, favorisiyle, dinleme geçmişiyle ve şarkılarıyla birlikte bu cihazdan silinecek. Kayıtları kaydedildikleri yerde kalacak. Bu işlem geri alınamaz.</string>
     <string name="sources_deleted">%1$s silindi</string>
     <string name="sources_in_player">Bu istasyon oynatıcıda. Başka bir istasyonu oynatın, ardından bunu silin.</string>
 

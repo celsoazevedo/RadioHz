@@ -383,7 +383,7 @@
     <string name="country_automatic_detail">From the SIM, the network or the device\'s region</string>
     <!-- Under the title of Settings › Country: what the country is for. "Popular in" is the start
          of the Stations tab's section title (stations_popular_in, "Popular in Portugal"); use the
-         same words as its translation. The chip is the one that opens that section's list. -->
+         same words as its translation. -->
     <string name="country_explained">Sets the country the \"Stations\" tab puts first, and its \"Popular in\" section. \"Automatic\" takes it from the SIM, the network or the device\'s region.</string>
     <!-- The placeholder in the search bar that narrows the list of countries by name. -->
     <string name="country_search">Search countries</string>
@@ -395,7 +395,7 @@
     <string name="help_favourites_title">Favourites</string>
     <string name="help_favourites">Tap the heart on a station to add it to your favourites. You can sort them, show them as a list or a grid, or put them in your own order: press and hold a favourite, then choose \"Reorder\".</string>
     <string name="help_now_playing_title">Now playing</string>
-    <string name="help_now_playing">Tap the player at the bottom to open \"Now playing\". On larger screens it stays open beside the list. Tap the song to see what else the station played. The menu has the station\'s details. The station keeps playing with the screen off, and you can control it from the notification.</string>
+    <string name="help_now_playing">Tap the player at the bottom to open \"Now playing\". On larger screens it stays open beside the list. Tap the song to see the songs you heard on the station. The menu has the station\'s details. The station keeps playing with the screen off, and you can control it from the notification.</string>
     <string name="help_sleep_timer_title">Sleep timer</string>
     <string name="help_sleep_timer">The timer button in \"Now playing\" stops the radio after a set time, or at a time you choose.</string>
     <string name="help_add_station_title">Adding a station</string>
@@ -411,11 +411,11 @@
     <string name="help_history">\"History › Listening\" shows what you listened to, day by day. \"History › Tracks\" lists the songs you heard, when the station shares them. You can clear your history or turn it off in \"Settings\".</string>
     <string name="help_recording_title">Recording</string>
     <!-- "Music/RadioHz" is a folder name on the device and is not translated. -->
-    <string name="help_recording">Tap the record button in \"Now playing\" to record what is playing. It keeps recording with the screen off. Recordings are saved in the Music/RadioHz folder, where other apps can play them, and are listed in \"History › Recordings\". You can set a time limit in \"Settings › Recording options\".</string>
+    <string name="help_recording">Tap the record button in \"Now playing\" to record what is playing. It keeps recording with the screen off. Recordings are saved in the Music/RadioHz folder, where other apps can play them, and are listed in \"History › Recordings\". You can choose another folder and set a time limit in \"Settings › Recording options\".</string>
     <string name="help_not_recordable_title">Stations that cannot be recorded</string>
     <string name="help_not_recordable">Most stations can be recorded. A few use a format this device cannot handle, and \"Now playing\" says so.</string>
     <string name="help_backup_title">Backups</string>
-    <string name="help_backup">\"Settings › Export backup\" saves your favourites, the stations you added, your alarms, your history and your settings to a file. Use \"Import backup\", on this device or a new one, to bring them back. Recordings are not included.</string>
+    <string name="help_backup">\"Settings › Export backup\" saves your favourites, the stations you added or edited, your alarms, your history and your settings to a file. Use \"Import backup\", on this device or a new one, to bring them back. Recordings are not included.</string>
     <string name="help_exit_title">Exit</string>
     <string name="help_exit">Exit, in the menu, stops the radio and any recording, and closes the app. If you leave the app any other way, the radio keeps playing.</string>
 
@@ -568,9 +568,9 @@
     <string name="sources_delete">Delete</string>
     <!-- Asked before deleting one of the user's stations. Its buttons are Cancel and Delete. -->
     <string name="sources_delete_title">Delete this station?</string>
-    <!-- %1$s: the station's name, for example "Harbour Jazz". "Music/RadioHz" is the folder the
-         recordings are in, and is not translated. -->
-    <string name="sources_delete_text">%1$s will be deleted from this device, with its favourite, its listening history and its tracks. Its recordings will stay in Music/RadioHz. This cannot be undone.</string>
+    <!-- %1$s: the station's name, for example "Harbour Jazz". Its recordings are wherever each was
+         saved: on the device, an SD card or a USB drive, or in a folder the user chose. -->
+    <string name="sources_delete_text">%1$s will be deleted from this device, with its favourite, its listening history and its tracks. Its recordings will stay where they are saved. This cannot be undone.</string>
     <!-- After deleting one of the user's stations. %1$s: the station's name, for example "Harbour
          Jazz". -->
     <string name="sources_deleted">%1$s deleted</string>

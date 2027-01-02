@@ -175,7 +175,7 @@
     <string name="help_favourites_title">收藏</string>
     <string name="help_favourites">点按电台上的心形图标即可将其添加到收藏。您可以对收藏排序，以列表或网格显示，也可以按自己的顺序排列：长按某个收藏，然后选择\"调整顺序\"。</string>
     <string name="help_now_playing_title">正在播放</string>
-    <string name="help_now_playing">点按底部的播放器即可打开\"正在播放\"。在较大的屏幕上，它会保持打开并显示在列表旁边。点按歌曲可查看电台还播放过什么。菜单中有电台详情。屏幕关闭后电台会继续播放，您也可以通过通知进行控制。</string>
+    <string name="help_now_playing">点按底部的播放器即可打开\"正在播放\"。在较大的屏幕上，它会保持打开并显示在列表旁边。点按歌曲可查看您在该电台听过的歌曲。菜单中有电台详情。屏幕关闭后电台会继续播放，您也可以通过通知进行控制。</string>
     <string name="help_sleep_timer_title">定时关闭</string>
     <string name="help_sleep_timer">\"正在播放\"中的定时按钮可在设定的时间后或您选择的时间停止播放。</string>
     <string name="help_add_station_title">添加电台</string>
@@ -187,11 +187,11 @@
     <string name="help_history_title">历史</string>
     <string name="help_history">\"历史 › 收听记录\"按天显示您收听过的内容。\"历史 › 曲目\"列出您听过的歌曲（电台提供时）。您可以在\"设置\"中清除历史记录或将其关闭。</string>
     <string name="help_recording_title">录音</string>
-    <string name="help_recording">点按\"正在播放\"中的录音按钮即可录制正在播放的内容。屏幕关闭后仍会继续录制。录音保存在 Music/RadioHz 文件夹中，其他应用可以播放，并列在\"历史 › 录音\"中。您可以在\"设置 › 录音选项\"中设定时间上限。</string>
+    <string name="help_recording">点按\"正在播放\"中的录音按钮即可录制正在播放的内容。屏幕关闭后仍会继续录制。录音保存在 Music/RadioHz 文件夹中，其他应用可以播放，并列在\"历史 › 录音\"中。您可以在\"设置 › 录音选项\"中选择其他文件夹并设定时间上限。</string>
     <string name="help_not_recordable_title">无法录制的电台</string>
     <string name="help_not_recordable">大多数电台都可以录音。少数电台使用此设备无法处理的格式，\"正在播放\"会对此作出提示。</string>
     <string name="help_backup_title">备份</string>
-    <string name="help_backup">\"设置 › 导出备份\"会将您的收藏、您添加的电台、闹钟、历史记录和设置保存到文件中。在此设备或新设备上使用\"导入备份\"即可恢复。录音不包括在内。</string>
+    <string name="help_backup">\"设置 › 导出备份\"会将您的收藏、您添加或编辑的电台、闹钟、历史记录和设置保存到文件中。在此设备或新设备上使用\"导入备份\"即可恢复。录音不包括在内。</string>
     <string name="help_exit_title">退出</string>
     <string name="help_exit">菜单中的\"退出\"会停止电台和所有录音，并关闭应用。若以其他方式离开应用，电台会继续播放。</string>
 
@@ -255,7 +255,7 @@
     <string name="sources_add_to_radio_browser">添加到 Radio Browser</string>
     <string name="sources_delete">删除</string>
     <string name="sources_delete_title">删除此电台？</string>
-    <string name="sources_delete_text">%1$s 将从此设备中删除，连同其收藏、收听记录和曲目。其录音将保留在 Music/RadioHz 中。此操作无法撤销。</string>
+    <string name="sources_delete_text">%1$s 将从此设备中删除，连同其收藏、收听记录和曲目。其录音将保留在原保存位置。此操作无法撤销。</string>
     <string name="sources_deleted">已删除 %1$s</string>
     <string name="sources_in_player">此电台在播放器中。请先播放其他电台，再将其删除。</string>
 

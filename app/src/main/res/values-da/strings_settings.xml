@@ -177,7 +177,7 @@
     <string name="help_favourites_title">Favoritter</string>
     <string name="help_favourites">Tryk på hjertet på en station for at føje den til dine favoritter. Du kan sortere dem, vise dem som liste eller gitter eller lægge dem i din egen rækkefølge: Tryk på en favorit, og hold den nede, og vælg derefter \"Skift rækkefølge\".</string>
     <string name="help_now_playing_title">Afspilles nu</string>
-    <string name="help_now_playing">Tryk på afspilleren nederst for at åbne \"Afspilles nu\". På større skærme bliver den stående ved siden af listen. Tryk på sangen for at se, hvad stationen ellers har spillet. Menuen indeholder stationens oplysninger. Stationen spiller videre, når skærmen er slukket, og du kan styre den fra notifikationen.</string>
+    <string name="help_now_playing">Tryk på afspilleren nederst for at åbne \"Afspilles nu\". På større skærme bliver den stående ved siden af listen. Tryk på sangen for at se de sange, du har hørt på stationen. Menuen indeholder stationens oplysninger. Stationen spiller videre, når skærmen er slukket, og du kan styre den fra notifikationen.</string>
     <string name="help_sleep_timer_title">Sleeptimer</string>
     <string name="help_sleep_timer">Timerknappen i \"Afspilles nu\" stopper radioen efter en bestemt tid eller på et tidspunkt, du vælger.</string>
     <string name="help_add_station_title">Tilføj en station</string>
@@ -189,11 +189,11 @@
     <string name="help_history_title">Historik</string>
     <string name="help_history">\"Historik › Lyttet\" viser, hvad du har lyttet til, dag for dag. \"Historik › Numre\" viser de sange, du har hørt, når stationen deler dem. Du kan rydde din historik eller slå den fra i \"Indstillinger\".</string>
     <string name="help_recording_title">Optagelse</string>
-    <string name="help_recording">Tryk på optageknappen i \"Afspilles nu\" for at optage det, der afspilles. Optagelsen fortsætter, når skærmen er slukket. Optagelser gemmes i mappen Music/RadioHz, hvor andre apps kan afspille dem, og vises i \"Historik › Optagelser\". Du kan angive en tidsgrænse i \"Indstillinger › Indstillinger for optagelse\".</string>
+    <string name="help_recording">Tryk på optageknappen i \"Afspilles nu\" for at optage det, der afspilles. Optagelsen fortsætter, når skærmen er slukket. Optagelser gemmes i mappen Music/RadioHz, hvor andre apps kan afspille dem, og vises i \"Historik › Optagelser\". Du kan vælge en anden mappe og angive en tidsgrænse i \"Indstillinger › Indstillinger for optagelse\".</string>
     <string name="help_not_recordable_title">Stationer, der ikke kan optages</string>
     <string name="help_not_recordable">De fleste stationer kan optages. Nogle få bruger et format, som denne enhed ikke kan håndtere, og så fremgår det af \"Afspilles nu\".</string>
     <string name="help_backup_title">Sikkerhedskopier</string>
-    <string name="help_backup">\"Indstillinger › Eksportér sikkerhedskopi\" gemmer dine favoritter, de stationer, du har tilføjet, dine alarmer, din historik og dine indstillinger i en fil. Brug \"Importér sikkerhedskopi\" på denne enhed eller en ny for at få dem tilbage. Optagelser er ikke med.</string>
+    <string name="help_backup">\"Indstillinger › Eksportér sikkerhedskopi\" gemmer dine favoritter, de stationer, du har tilføjet eller redigeret, dine alarmer, din historik og dine indstillinger i en fil. Brug \"Importér sikkerhedskopi\" på denne enhed eller en ny for at få dem tilbage. Optagelser er ikke med.</string>
     <string name="help_exit_title">Afslut</string>
     <string name="help_exit">Afslut i menuen stopper radioen og eventuelle optagelser og lukker appen. Hvis du forlader appen på en anden måde, spiller radioen videre.</string>
 
@@ -256,7 +256,7 @@
     <string name="sources_add_to_radio_browser">Føj til Radio Browser</string>
     <string name="sources_delete">Slet</string>
     <string name="sources_delete_title">Vil du slette denne station?</string>
-    <string name="sources_delete_text">%1$s slettes fra denne enhed sammen med favoritten, lyttehistorikken og numrene. Optagelserne bliver i Music/RadioHz. Dette kan ikke fortrydes.</string>
+    <string name="sources_delete_text">%1$s slettes fra denne enhed sammen med favoritten, lyttehistorikken og numrene. Optagelserne bliver liggende, hvor de er gemt. Dette kan ikke fortrydes.</string>
     <string name="sources_deleted">%1$s er slettet</string>
     <string name="sources_in_player">Denne station er i afspilleren. Afspil en anden station, og slet den derefter.</string>
 

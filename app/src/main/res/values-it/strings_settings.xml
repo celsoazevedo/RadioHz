@@ -181,7 +181,7 @@
     <string name="help_favourites_title">Preferiti</string>
     <string name="help_favourites">Tocchi il cuore su una stazione per aggiungerla ai preferiti. Può ordinarli, mostrarli come elenco o griglia, oppure disporli nel Suo ordine: tenga premuto un preferito e scelga \"Riordina\".</string>
     <string name="help_now_playing_title">In riproduzione</string>
-    <string name="help_now_playing">Tocchi il lettore in basso per aprire \"In riproduzione\". Sugli schermi più grandi resta aperto accanto all\'elenco. Tocchi il brano per vedere cos\'altro ha trasmesso la stazione. Il menu contiene i dettagli della stazione. La stazione continua a riprodursi a schermo spento e può controllarla dalla notifica.</string>
+    <string name="help_now_playing">Tocchi il lettore in basso per aprire \"In riproduzione\". Sugli schermi più grandi resta aperto accanto all\'elenco. Tocchi il brano per vedere i brani ascoltati sulla stazione. Il menu contiene i dettagli della stazione. La stazione continua a riprodursi a schermo spento e può controllarla dalla notifica.</string>
     <string name="help_sleep_timer_title">Timer di spegnimento</string>
     <string name="help_sleep_timer">Il pulsante del timer in \"In riproduzione\" ferma la radio dopo un tempo stabilito o all\'ora che sceglie.</string>
     <string name="help_add_station_title">Aggiungere una stazione</string>
@@ -193,11 +193,11 @@
     <string name="help_history_title">Cronologia</string>
     <string name="help_history">\"Cronologia › Ascolti\" mostra ciò che ha ascoltato, giorno per giorno. \"Cronologia › Brani\" elenca i brani ascoltati, quando la stazione li comunica. Può eliminare la cronologia o disattivarla in \"Impostazioni\".</string>
     <string name="help_recording_title">Registrazione</string>
-    <string name="help_recording">Tocchi il pulsante di registrazione in \"In riproduzione\" per registrare ciò che è in riproduzione. La registrazione continua a schermo spento. Le registrazioni vengono salvate nella cartella Music/RadioHz, dove altre app possono riprodurle, e sono elencate in \"Cronologia › Registrazioni\". Può impostare un limite di tempo in \"Impostazioni › Opzioni di registrazione\".</string>
+    <string name="help_recording">Tocchi il pulsante di registrazione in \"In riproduzione\" per registrare ciò che è in riproduzione. La registrazione continua a schermo spento. Le registrazioni vengono salvate nella cartella Music/RadioHz, dove altre app possono riprodurle, e sono elencate in \"Cronologia › Registrazioni\". Può scegliere un\'altra cartella e impostare un limite di tempo in \"Impostazioni › Opzioni di registrazione\".</string>
     <string name="help_not_recordable_title">Stazioni non registrabili</string>
     <string name="help_not_recordable">La maggior parte delle stazioni si può registrare. Alcune usano un formato che questo dispositivo non può gestire, e \"In riproduzione\" lo segnala.</string>
     <string name="help_backup_title">Backup</string>
-    <string name="help_backup">\"Impostazioni › Esporta backup\" salva in un file i preferiti, le stazioni aggiunte, le sveglie, la cronologia e le impostazioni. Usi \"Importa backup\", su questo dispositivo o su uno nuovo, per ripristinarli. Le registrazioni non sono incluse.</string>
+    <string name="help_backup">\"Impostazioni › Esporta backup\" salva in un file i preferiti, le stazioni aggiunte o modificate, le sveglie, la cronologia e le impostazioni. Usi \"Importa backup\", su questo dispositivo o su uno nuovo, per ripristinarli. Le registrazioni non sono incluse.</string>
     <string name="help_exit_title">Esci</string>
     <string name="help_exit">Esci, nel menu, interrompe la radio e ogni registrazione e chiude l\'app. Se lascia l\'app in un altro modo, la radio continua a riprodursi.</string>
 
@@ -262,7 +262,7 @@
     <string name="sources_add_to_radio_browser">Aggiungi a Radio Browser</string>
     <string name="sources_delete">Elimina</string>
     <string name="sources_delete_title">Eliminare questa stazione?</string>
-    <string name="sources_delete_text">%1$s verrà eliminata da questo dispositivo, insieme al preferito, alla cronologia degli ascolti e ai brani. Le sue registrazioni resteranno in Music/RadioHz. L\'operazione non può essere annullata.</string>
+    <string name="sources_delete_text">%1$s verrà eliminata da questo dispositivo, insieme al preferito, alla cronologia degli ascolti e ai brani. Le sue registrazioni resteranno dove sono salvate. L\'operazione non può essere annullata.</string>
     <string name="sources_deleted">%1$s eliminata</string>
     <string name="sources_in_player">Questa stazione è nel lettore. Riproduca un\'altra stazione, quindi la elimini.</string>
 

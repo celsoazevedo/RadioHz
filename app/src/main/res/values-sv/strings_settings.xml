@@ -177,7 +177,7 @@
     <string name="help_favourites_title">Favoriter</string>
     <string name="help_favourites">Tryck på hjärtat på en station för att lägga till den i dina favoriter. Du kan sortera dem, visa dem som lista eller rutnät, eller ordna dem själv: tryck länge på en favorit och välj \"Ändra ordning\".</string>
     <string name="help_now_playing_title">Spelas nu</string>
-    <string name="help_now_playing">Tryck på spelaren längst ned för att öppna \"Spelas nu\". På större skärmar är den öppen bredvid listan. Tryck på låten för att se vad mer stationen har spelat. I menyn finns information om stationen. Stationen fortsätter spela med skärmen av, och du kan styra den från aviseringen.</string>
+    <string name="help_now_playing">Tryck på spelaren längst ned för att öppna \"Spelas nu\". På större skärmar är den öppen bredvid listan. Tryck på låten för att se låtarna du har hört på stationen. I menyn finns information om stationen. Stationen fortsätter spela med skärmen av, och du kan styra den från aviseringen.</string>
     <string name="help_sleep_timer_title">Insomningstimer</string>
     <string name="help_sleep_timer">Timerknappen i \"Spelas nu\" stoppar radion efter en viss tid, eller vid en tid du väljer.</string>
     <string name="help_add_station_title">Lägga till en station</string>
@@ -189,11 +189,11 @@
     <string name="help_history_title">Historik</string>
     <string name="help_history">\"Historik › Lyssnat\" visar vad du har lyssnat på, dag för dag. \"Historik › Låtar\" listar låtarna du har hört, när stationen delar dem. Du kan radera din historik eller stänga av den i \"Inställningar\".</string>
     <string name="help_recording_title">Inspelning</string>
-    <string name="help_recording">Tryck på inspelningsknappen i \"Spelas nu\" för att spela in det som spelas upp. Inspelningen fortsätter med skärmen av. Inspelningar sparas i mappen Music/RadioHz, där andra appar kan spela upp dem, och listas i \"Historik › Inspelningar\". Du kan ange en tidsgräns i \"Inställningar › Inspelningsalternativ\".</string>
+    <string name="help_recording">Tryck på inspelningsknappen i \"Spelas nu\" för att spela in det som spelas upp. Inspelningen fortsätter med skärmen av. Inspelningar sparas i mappen Music/RadioHz, där andra appar kan spela upp dem, och listas i \"Historik › Inspelningar\". Du kan välja en annan mapp och ange en tidsgräns i \"Inställningar › Inspelningsalternativ\".</string>
     <string name="help_not_recordable_title">Stationer som inte kan spelas in</string>
     <string name="help_not_recordable">De flesta stationer kan spelas in. Några använder ett format som enheten inte kan hantera, och då står det i \"Spelas nu\".</string>
     <string name="help_backup_title">Säkerhetskopior</string>
-    <string name="help_backup">\"Inställningar › Exportera säkerhetskopia\" sparar dina favoriter, stationerna du har lagt till, dina alarm, din historik och dina inställningar i en fil. Använd \"Importera säkerhetskopia\", på den här enheten eller en ny, för att få tillbaka dem. Inspelningar ingår inte.</string>
+    <string name="help_backup">\"Inställningar › Exportera säkerhetskopia\" sparar dina favoriter, stationerna du har lagt till eller redigerat, dina alarm, din historik och dina inställningar i en fil. Använd \"Importera säkerhetskopia\", på den här enheten eller en ny, för att få tillbaka dem. Inspelningar ingår inte.</string>
     <string name="help_exit_title">Avsluta</string>
     <string name="help_exit">\"Avsluta\" i menyn stoppar radion och eventuell inspelning och stänger appen. Om du lämnar appen på något annat sätt fortsätter radion att spela.</string>
 
@@ -256,7 +256,7 @@
     <string name="sources_add_to_radio_browser">Lägg till i Radio Browser</string>
     <string name="sources_delete">Radera</string>
     <string name="sources_delete_title">Radera den här stationen?</string>
-    <string name="sources_delete_text">%1$s raderas från den här enheten, tillsammans med dess favorit, lyssningshistorik och låtar. Inspelningarna finns kvar i Music/RadioHz. Det går inte att ångra.</string>
+    <string name="sources_delete_text">%1$s raderas från den här enheten, tillsammans med dess favorit, lyssningshistorik och låtar. Inspelningarna finns kvar där de är sparade. Det går inte att ångra.</string>
     <string name="sources_deleted">%1$s har raderats</string>
     <string name="sources_in_player">Stationen finns i spelaren. Spela upp en annan station och radera den sedan.</string>
 

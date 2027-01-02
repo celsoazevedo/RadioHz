@@ -179,7 +179,7 @@
     <string name="help_favourites_title">Omiljene</string>
     <string name="help_favourites">Dodirnite srce na stanici da biste je dodali u omiljene. Možete da ih sortirate, prikažete kao listu ili mrežu, ili da ih poređate svojim redosledom: pritisnite i zadržite omiljenu stanicu, pa izaberite \"Promeni redosled\".</string>
     <string name="help_now_playing_title">Sada se pušta</string>
-    <string name="help_now_playing">Dodirnite plejer na dnu da biste otvorili \"Sada se pušta\". Na većim ekranima ostaje otvoren pored liste. Dodirnite pesmu da vidite šta je još stanica puštala. U meniju su detalji o stanici. Stanica nastavlja da svira i kada je ekran isključen, a možete da je kontrolišete iz obaveštenja.</string>
+    <string name="help_now_playing">Dodirnite plejer na dnu da biste otvorili \"Sada se pušta\". Na većim ekranima ostaje otvoren pored liste. Dodirnite pesmu da vidite pesme koje ste čuli na stanici. U meniju su detalji o stanici. Stanica nastavlja da svira i kada je ekran isključen, a možete da je kontrolišete iz obaveštenja.</string>
     <string name="help_sleep_timer_title">Tajmer za spavanje</string>
     <string name="help_sleep_timer">Dugme tajmera u \"Sada se pušta\" zaustavlja radio posle zadatog vremena ili u vreme koje izaberete.</string>
     <string name="help_add_station_title">Dodavanje stanice</string>
@@ -191,11 +191,11 @@
     <string name="help_history_title">Istorija</string>
     <string name="help_history">\"Istorija › Slušanje\" prikazuje šta ste slušali, po danima. \"Istorija › Pesme\" navodi pesme koje ste čuli, kada ih stanica objavljuje. Istoriju možete da obrišete ili isključite u \"Podešavanja\".</string>
     <string name="help_recording_title">Snimanje</string>
-    <string name="help_recording">Dodirnite dugme za snimanje u \"Sada se pušta\" da biste snimili ono što se pušta. Snimanje se nastavlja i kada je ekran isključen. Snimci se čuvaju u folderu Music/RadioHz, gde druge aplikacije mogu da ih puštaju, a navedeni su u \"Istorija › Snimci\". Vremensko ograničenje možete da podesite u \"Podešavanja › Opcije snimanja\".</string>
+    <string name="help_recording">Dodirnite dugme za snimanje u \"Sada se pušta\" da biste snimili ono što se pušta. Snimanje se nastavlja i kada je ekran isključen. Snimci se čuvaju u folderu Music/RadioHz, gde druge aplikacije mogu da ih puštaju, a navedeni su u \"Istorija › Snimci\". U \"Podešavanja › Opcije snimanja\" možete da izaberete drugi folder i da podesite vremensko ograničenje.</string>
     <string name="help_not_recordable_title">Stanice koje ne mogu da se snimaju</string>
     <string name="help_not_recordable">Većina stanica može da se snima. Nekoliko njih koristi format koji ovaj uređaj ne podržava, i to piše u \"Sada se pušta\".</string>
     <string name="help_backup_title">Rezervne kopije</string>
-    <string name="help_backup">\"Podešavanja › Izvezi rezervnu kopiju\" čuva u fajl Vaše omiljene stanice, stanice koje ste dodali, alarme, istoriju i podešavanja. Koristite \"Uvezi rezervnu kopiju\", na ovom ili novom uređaju, da biste ih vratili. Snimci nisu obuhvaćeni.</string>
+    <string name="help_backup">\"Podešavanja › Izvezi rezervnu kopiju\" čuva u fajl Vaše omiljene stanice, stanice koje ste dodali ili izmenili, alarme, istoriju i podešavanja. Koristite \"Uvezi rezervnu kopiju\", na ovom ili novom uređaju, da biste ih vratili. Snimci nisu obuhvaćeni.</string>
     <string name="help_exit_title">Izlaz</string>
     <string name="help_exit">Opcija \"Izađi\" u meniju zaustavlja radio i svako snimanje i zatvara aplikaciju. Ako aplikaciju napustite na drugi način, radio nastavlja da svira.</string>
 
@@ -258,7 +258,7 @@
     <string name="sources_add_to_radio_browser">Dodaj na Radio Browser</string>
     <string name="sources_delete">Izbriši</string>
     <string name="sources_delete_title">Izbrisati ovu stanicu?</string>
-    <string name="sources_delete_text">Stanica %1$s biće izbrisana sa ovog uređaja i iz omiljenih, zajedno sa istorijom slušanja i pesmama. Njeni snimci ostaju u folderu Music/RadioHz. Ovo ne može da se opozove.</string>
+    <string name="sources_delete_text">Stanica %1$s biće izbrisana sa ovog uređaja i iz omiljenih, zajedno sa istorijom slušanja i pesmama. Njeni snimci ostaju tamo gde su sačuvani. Ovo ne može da se opozove.</string>
     <string name="sources_deleted">Stanica %1$s je izbrisana</string>
     <string name="sources_in_player">Ova stanica je u plejeru. Pustite drugu stanicu, a zatim je izbrišite.</string>
 

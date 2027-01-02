@@ -175,7 +175,7 @@
     <string name="help_favourites_title">Yêu thích</string>
     <string name="help_favourites">Nhấn vào trái tim trên một đài để thêm vào mục yêu thích. Bạn có thể sắp xếp, hiển thị dạng danh sách hoặc dạng lưới, hoặc đặt theo thứ tự của riêng mình: nhấn và giữ một mục yêu thích, rồi chọn \"Sắp xếp lại\".</string>
     <string name="help_now_playing_title">Đang phát</string>
-    <string name="help_now_playing">Nhấn vào trình phát ở dưới cùng để mở \"Đang phát\". Trên màn hình lớn, mục này luôn mở bên cạnh danh sách. Nhấn vào bài hát để xem đài đã phát những bài nào khác. Trình đơn có thông tin chi tiết về đài. Đài vẫn tiếp tục phát khi tắt màn hình, và bạn có thể điều khiển từ thông báo.</string>
+    <string name="help_now_playing">Nhấn vào trình phát ở dưới cùng để mở \"Đang phát\". Trên màn hình lớn, mục này luôn mở bên cạnh danh sách. Nhấn vào bài hát để xem các bài hát bạn đã nghe trên đài. Trình đơn có thông tin chi tiết về đài. Đài vẫn tiếp tục phát khi tắt màn hình, và bạn có thể điều khiển từ thông báo.</string>
     <string name="help_sleep_timer_title">Hẹn giờ ngủ</string>
     <string name="help_sleep_timer">Nút hẹn giờ trong \"Đang phát\" tắt đài sau một khoảng thời gian đã đặt, hoặc vào giờ bạn chọn.</string>
     <string name="help_add_station_title">Thêm đài</string>
@@ -187,11 +187,11 @@
     <string name="help_history_title">Lịch sử</string>
     <string name="help_history">\"Lịch sử › Đã nghe\" hiển thị những gì bạn đã nghe, theo từng ngày. \"Lịch sử › Bài hát\" liệt kê các bài hát bạn đã nghe, khi đài cung cấp thông tin. Bạn có thể xóa lịch sử hoặc tắt lịch sử trong \"Cài đặt\".</string>
     <string name="help_recording_title">Ghi âm</string>
-    <string name="help_recording">Nhấn nút ghi âm trong \"Đang phát\" để ghi âm nội dung đang phát. Việc ghi âm vẫn tiếp tục khi tắt màn hình. Bản ghi âm được lưu trong thư mục Music/RadioHz, nơi các ứng dụng khác có thể phát, và được liệt kê trong \"Lịch sử › Bản ghi âm\". Bạn có thể đặt giới hạn thời gian trong \"Cài đặt › Tùy chọn ghi âm\".</string>
+    <string name="help_recording">Nhấn nút ghi âm trong \"Đang phát\" để ghi âm nội dung đang phát. Việc ghi âm vẫn tiếp tục khi tắt màn hình. Bản ghi âm được lưu trong thư mục Music/RadioHz, nơi các ứng dụng khác có thể phát, và được liệt kê trong \"Lịch sử › Bản ghi âm\". Bạn có thể chọn thư mục khác và đặt giới hạn thời gian trong \"Cài đặt › Tùy chọn ghi âm\".</string>
     <string name="help_not_recordable_title">Đài không thể ghi âm</string>
     <string name="help_not_recordable">Hầu hết các đài đều có thể ghi âm. Một số ít dùng định dạng mà thiết bị này không xử lý được, và \"Đang phát\" sẽ cho biết điều đó.</string>
     <string name="help_backup_title">Sao lưu</string>
-    <string name="help_backup">\"Cài đặt › Xuất bản sao lưu\" lưu vào một tệp các mục yêu thích, đài bạn đã thêm, báo thức, lịch sử và cài đặt của bạn. Dùng \"Nhập bản sao lưu\" trên thiết bị này hoặc thiết bị mới để khôi phục. Bản sao lưu không bao gồm bản ghi âm.</string>
+    <string name="help_backup">\"Cài đặt › Xuất bản sao lưu\" lưu vào một tệp các mục yêu thích, đài bạn đã thêm hoặc chỉnh sửa, báo thức, lịch sử và cài đặt của bạn. Dùng \"Nhập bản sao lưu\" trên thiết bị này hoặc thiết bị mới để khôi phục. Bản sao lưu không bao gồm bản ghi âm.</string>
     <string name="help_exit_title">Thoát</string>
     <string name="help_exit">Mục Thoát trong trình đơn sẽ tắt đài, dừng mọi quá trình ghi âm và đóng ứng dụng. Nếu bạn rời ứng dụng theo cách khác, đài vẫn tiếp tục phát.</string>
 
@@ -254,7 +254,7 @@
     <string name="sources_add_to_radio_browser">Thêm vào Radio Browser</string>
     <string name="sources_delete">Xóa</string>
     <string name="sources_delete_title">Xóa đài này?</string>
-    <string name="sources_delete_text">%1$s sẽ bị xóa khỏi thiết bị này, cùng với mục yêu thích, lịch sử nghe và bài hát của đài. Các bản ghi âm của đài vẫn nằm trong Music/RadioHz. Bạn không thể hoàn tác thao tác này.</string>
+    <string name="sources_delete_text">%1$s sẽ bị xóa khỏi thiết bị này, cùng với mục yêu thích, lịch sử nghe và bài hát của đài. Các bản ghi âm của đài vẫn nằm ở nơi đã lưu. Bạn không thể hoàn tác thao tác này.</string>
     <string name="sources_deleted">Đã xóa %1$s</string>
     <string name="sources_in_player">Đài này đang ở trong trình phát. Hãy phát đài khác rồi xóa đài này.</string>
 

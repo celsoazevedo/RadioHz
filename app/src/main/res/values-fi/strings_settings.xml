@@ -177,7 +177,7 @@
     <string name="help_favourites_title">Suosikit</string>
     <string name="help_favourites">Lisää asema suosikkeihin napauttamalla sen sydäntä. Voit lajitella suosikit, näyttää ne luettelona tai ruudukkona tai asettaa ne omaan järjestykseesi: paina suosikkia pitkään ja valitse \"Järjestä uudelleen\".</string>
     <string name="help_now_playing_title">Nyt toistetaan</string>
-    <string name="help_now_playing">Avaa \"Nyt toistetaan\" napauttamalla alareunan soitinta. Suuremmilla näytöillä se pysyy auki luettelon vieressä. Napauta kappaletta, niin näet, mitä muuta asemalla on soinut. Valikosta löydät aseman tiedot. Asema soi, vaikka näyttö on sammutettu, ja voit ohjata sitä ilmoituksesta.</string>
+    <string name="help_now_playing">Avaa \"Nyt toistetaan\" napauttamalla alareunan soitinta. Suuremmilla näytöillä se pysyy auki luettelon vieressä. Napauta kappaletta, niin näet asemalla kuulemasi kappaleet. Valikosta löydät aseman tiedot. Asema soi, vaikka näyttö on sammutettu, ja voit ohjata sitä ilmoituksesta.</string>
     <string name="help_sleep_timer_title">Uniajastin</string>
     <string name="help_sleep_timer">Näkymän \"Nyt toistetaan\" ajastinpainike lopettaa radion valitsemasi ajan kuluttua tai valitsemaasi kellonaikaan.</string>
     <string name="help_add_station_title">Aseman lisääminen</string>
@@ -189,11 +189,11 @@
     <string name="help_history_title">Historia</string>
     <string name="help_history">\"Historia › Kuuntelu\" näyttää päivittäin, mitä olet kuunnellut. \"Historia › Kappaleet\" näyttää kuulemasi kappaleet, kun asema kertoo ne. Voit tyhjentää historian tai poistaa sen käytöstä kohdassa \"Asetukset\".</string>
     <string name="help_recording_title">Nauhoitus</string>
-    <string name="help_recording">Nauhoita toistettava lähetys napauttamalla nauhoituspainiketta näkymässä \"Nyt toistetaan\". Nauhoitus jatkuu, vaikka näyttö on sammutettu. Nauhoitteet tallennetaan kansioon Music/RadioHz, josta muut sovellukset voivat toistaa niitä, ja ne näkyvät kohdassa \"Historia › Nauhoitteet\". Voit asettaa aikarajan kohdassa \"Asetukset › Nauhoitusasetukset\".</string>
+    <string name="help_recording">Nauhoita toistettava lähetys napauttamalla nauhoituspainiketta näkymässä \"Nyt toistetaan\". Nauhoitus jatkuu, vaikka näyttö on sammutettu. Nauhoitteet tallennetaan kansioon Music/RadioHz, josta muut sovellukset voivat toistaa niitä, ja ne näkyvät kohdassa \"Historia › Nauhoitteet\". Voit valita toisen kansion ja asettaa aikarajan kohdassa \"Asetukset › Nauhoitusasetukset\".</string>
     <string name="help_not_recordable_title">Asemat, joita ei voi nauhoittaa</string>
     <string name="help_not_recordable">Useimpia asemia voi nauhoittaa. Muutamat käyttävät muotoa, jota tämä laite ei pysty käsittelemään, ja \"Nyt toistetaan\" kertoo siitä.</string>
     <string name="help_backup_title">Varmuuskopiot</string>
-    <string name="help_backup">\"Asetukset › Vie varmuuskopio\" tallentaa tiedostoon suosikkisi, lisäämäsi asemat, herätyksesi, historiasi ja asetuksesi. Voit palauttaa ne tälle tai uudelle laitteelle valitsemalla \"Tuo varmuuskopio\". Nauhoitteet eivät sisälly varmuuskopioon.</string>
+    <string name="help_backup">\"Asetukset › Vie varmuuskopio\" tallentaa tiedostoon suosikkisi, lisäämäsi tai muokkaamasi asemat, herätyksesi, historiasi ja asetuksesi. Voit palauttaa ne tälle tai uudelle laitteelle valitsemalla \"Tuo varmuuskopio\". Nauhoitteet eivät sisälly varmuuskopioon.</string>
     <string name="help_exit_title">Poistu</string>
     <string name="help_exit">Valikon kohta \"Poistu\" lopettaa toiston ja mahdollisen nauhoituksen ja sulkee sovelluksen. Jos poistut sovelluksesta muulla tavoin, radio jatkaa soimista.</string>
 
@@ -256,7 +256,7 @@
     <string name="sources_add_to_radio_browser">Lisää Radio Browseriin</string>
     <string name="sources_delete">Poista</string>
     <string name="sources_delete_title">Poistetaanko tämä asema?</string>
-    <string name="sources_delete_text">%1$s poistetaan tältä laitteelta, samoin sen suosikkimerkintä, kuunteluhistoria ja kappaleet. Sen nauhoitteet jäävät kansioon Music/RadioHz. Tätä ei voi kumota.</string>
+    <string name="sources_delete_text">%1$s poistetaan tältä laitteelta, samoin sen suosikkimerkintä, kuunteluhistoria ja kappaleet. Sen nauhoitteet jäävät sinne, minne ne on tallennettu. Tätä ei voi kumota.</string>
     <string name="sources_deleted">%1$s poistettu</string>
     <string name="sources_in_player">Tämä asema on soittimessa. Toista toinen asema ja poista tämä sitten.</string>
 

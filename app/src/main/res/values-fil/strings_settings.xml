@@ -177,7 +177,7 @@
     <string name="help_favourites_title">Mga Paborito</string>
     <string name="help_favourites">I-tap ang puso sa isang istasyon para idagdag ito sa iyong mga paborito. Puwede mong pagbukud-bukurin ang mga ito, ipakita bilang listahan o grid, o ilagay sa sarili mong ayos: pindutin nang matagal ang isang paborito, pagkatapos ay piliin ang \"Baguhin ang ayos\".</string>
     <string name="help_now_playing_title">Nagpe-play ngayon</string>
-    <string name="help_now_playing">I-tap ang player sa ibaba para buksan ang \"Nagpe-play ngayon\". Sa mas malalaking screen, nananatili itong bukas sa tabi ng listahan. I-tap ang kanta para makita kung ano pa ang na-play ng istasyon. Nasa menu ang mga detalye ng istasyon. Patuloy na nagpe-play ang istasyon kahit naka-off ang screen, at makokontrol mo ito mula sa notification.</string>
+    <string name="help_now_playing">I-tap ang player sa ibaba para buksan ang \"Nagpe-play ngayon\". Sa mas malalaking screen, nananatili itong bukas sa tabi ng listahan. I-tap ang kanta para makita ang mga kantang narinig mo sa istasyon. Nasa menu ang mga detalye ng istasyon. Patuloy na nagpe-play ang istasyon kahit naka-off ang screen, at makokontrol mo ito mula sa notification.</string>
     <string name="help_sleep_timer_title">Sleep timer</string>
     <string name="help_sleep_timer">Inihihinto ng button ng timer sa \"Nagpe-play ngayon\" ang radyo pagkalipas ng takdang tagal, o sa oras na pipiliin mo.</string>
     <string name="help_add_station_title">Pagdaragdag ng istasyon</string>
@@ -189,11 +189,11 @@
     <string name="help_history_title">History</string>
     <string name="help_history">Ipinapakita ng \"History › Pakikinig\" ang mga pinakinggan mo, sa bawat araw. Inililista ng \"History › Mga Track\" ang mga kantang narinig mo, kapag ibinabahagi ng istasyon ang mga ito. Puwede mong i-clear ang iyong history o i-off ito sa \"Mga Setting\".</string>
     <string name="help_recording_title">Pag-record</string>
-    <string name="help_recording">I-tap ang button na i-record sa \"Nagpe-play ngayon\" para i-record ang pine-play. Patuloy itong nagre-record kahit naka-off ang screen. Sine-save ang mga recording sa folder na Music/RadioHz, kung saan puwedeng i-play ng ibang app ang mga ito, at nakalista ang mga ito sa \"History › Mga Recording\". Puwede kang magtakda ng limitasyon sa oras sa \"Mga Setting › Mga opsyon sa pag-record\".</string>
+    <string name="help_recording">I-tap ang button na i-record sa \"Nagpe-play ngayon\" para i-record ang pine-play. Patuloy itong nagre-record kahit naka-off ang screen. Sine-save ang mga recording sa folder na Music/RadioHz, kung saan puwedeng i-play ng ibang app ang mga ito, at nakalista ang mga ito sa \"History › Mga Recording\". Puwede kang pumili ng ibang folder at magtakda ng limitasyon sa oras sa \"Mga Setting › Mga opsyon sa pag-record\".</string>
     <string name="help_not_recordable_title">Mga istasyong hindi mare-record</string>
     <string name="help_not_recordable">Mare-record ang karamihan ng istasyon. May ilang gumagamit ng format na hindi kaya ng device na ito, at sinasabi ito ng \"Nagpe-play ngayon\".</string>
     <string name="help_backup_title">Mga backup</string>
-    <string name="help_backup">Sine-save ng \"Mga Setting › I-export ang backup\" sa isang file ang iyong mga paborito, ang mga istasyong idinagdag mo, ang iyong mga alarm, history at mga setting. Gamitin ang \"I-import ang backup\", sa device na ito o sa bago, para maibalik ang mga ito. Hindi kasama ang mga recording.</string>
+    <string name="help_backup">Sine-save ng \"Mga Setting › I-export ang backup\" sa isang file ang iyong mga paborito, ang mga istasyong idinagdag o in-edit mo, ang iyong mga alarm, history at mga setting. Gamitin ang \"I-import ang backup\", sa device na ito o sa bago, para maibalik ang mga ito. Hindi kasama ang mga recording.</string>
     <string name="help_exit_title">Lumabas</string>
     <string name="help_exit">Inihihinto ng \"Lumabas\" sa menu ang radyo at anumang pag-record, at isinasara ang app. Kung aalis ka sa app sa ibang paraan, patuloy na magpe-play ang radyo.</string>
 
@@ -256,7 +256,7 @@
     <string name="sources_add_to_radio_browser">Idagdag sa Radio Browser</string>
     <string name="sources_delete">I-delete</string>
     <string name="sources_delete_title">I-delete ang istasyong ito?</string>
-    <string name="sources_delete_text">Made-delete sa device na ito ang %1$s, pati ang pagiging paborito nito, ang history ng pakikinig at mga track nito. Mananatili sa Music/RadioHz ang mga recording nito. Hindi ito maa-undo.</string>
+    <string name="sources_delete_text">Made-delete sa device na ito ang %1$s, pati ang pagiging paborito nito, ang history ng pakikinig at mga track nito. Mananatili ang mga recording nito kung saan naka-save ang mga ito. Hindi ito maa-undo.</string>
     <string name="sources_deleted">Na-delete ang %1$s</string>
     <string name="sources_in_player">Nasa player ang istasyong ito. Mag-play ng ibang istasyon, pagkatapos ay i-delete ito.</string>
 

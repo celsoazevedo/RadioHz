@@ -179,7 +179,7 @@
     <string name="help_favourites_title">Favorite</string>
     <string name="help_favourites">Atingeți inima de la un post pentru a-l adăuga la favorite. Le puteți sorta, afișa ca listă sau grilă ori le puteți pune în ordinea dorită: apăsați lung pe un post favorit, apoi alegeți \"Reordonați\".</string>
     <string name="help_now_playing_title">În redare</string>
-    <string name="help_now_playing">Atingeți playerul din partea de jos pentru a deschide \"În redare\". Pe ecranele mari, rămâne deschis lângă listă. Atingeți melodia pentru a vedea ce s-a mai redat la acel post. Meniul conține detaliile postului. Postul se redă și cu ecranul oprit și îl puteți controla din notificare.</string>
+    <string name="help_now_playing">Atingeți playerul din partea de jos pentru a deschide \"În redare\". Pe ecranele mari, rămâne deschis lângă listă. Atingeți melodia pentru a vedea melodiile ascultate la acel post. Meniul conține detaliile postului. Postul se redă și cu ecranul oprit și îl puteți controla din notificare.</string>
     <string name="help_sleep_timer_title">Temporizator de somn</string>
     <string name="help_sleep_timer">Butonul temporizatorului din \"În redare\" oprește radioul după un timp stabilit sau la o oră aleasă de dvs.</string>
     <string name="help_add_station_title">Adăugarea unui post</string>
@@ -191,11 +191,11 @@
     <string name="help_history_title">Istoric</string>
     <string name="help_history">\"Istoric › Ascultare\" afișează ce ați ascultat, zi de zi. \"Istoric › Piese\" enumeră melodiile ascultate, atunci când postul le transmite. Puteți șterge istoricul sau îl puteți dezactiva din \"Setări\".</string>
     <string name="help_recording_title">Înregistrare</string>
-    <string name="help_recording">Atingeți butonul de înregistrare din \"În redare\" pentru a înregistra ce se redă. Înregistrarea continuă și cu ecranul oprit. Înregistrările se salvează în dosarul Music/RadioHz, de unde le pot reda și alte aplicații, și apar în \"Istoric › Înregistrări\". Puteți stabili o limită de timp în \"Setări › Opțiuni de înregistrare\".</string>
+    <string name="help_recording">Atingeți butonul de înregistrare din \"În redare\" pentru a înregistra ce se redă. Înregistrarea continuă și cu ecranul oprit. Înregistrările se salvează în dosarul Music/RadioHz, de unde le pot reda și alte aplicații, și apar în \"Istoric › Înregistrări\". Puteți alege alt dosar și stabili o limită de timp în \"Setări › Opțiuni de înregistrare\".</string>
     <string name="help_not_recordable_title">Posturi care nu pot fi înregistrate</string>
     <string name="help_not_recordable">Majoritatea posturilor pot fi înregistrate. Câteva folosesc un format pe care acest dispozitiv nu îl poate procesa, iar \"În redare\" indică acest lucru.</string>
     <string name="help_backup_title">Copii de rezervă</string>
-    <string name="help_backup">\"Setări › Exportați copia de rezervă\" salvează într-un fișier favoritele, posturile adăugate de dvs., alarmele, istoricul și setările. Folosiți \"Importați copia de rezervă\", pe acest dispozitiv sau pe unul nou, pentru a le restabili. Înregistrările nu sunt incluse.</string>
+    <string name="help_backup">\"Setări › Exportați copia de rezervă\" salvează într-un fișier favoritele, posturile adăugate sau editate de dvs., alarmele, istoricul și setările. Folosiți \"Importați copia de rezervă\", pe acest dispozitiv sau pe unul nou, pentru a le restabili. Înregistrările nu sunt incluse.</string>
     <string name="help_exit_title">Ieșire</string>
     <string name="help_exit">\"Ieșiți\", din meniu, oprește radioul și orice înregistrare și închide aplicația. Dacă părăsiți aplicația în alt mod, radioul se aude în continuare.</string>
 
@@ -258,7 +258,7 @@
     <string name="sources_add_to_radio_browser">Adăugați în Radio Browser</string>
     <string name="sources_delete">Ștergeți</string>
     <string name="sources_delete_title">Ștergeți acest post?</string>
-    <string name="sources_delete_text">%1$s va fi șters de pe acest dispozitiv și din favorite, împreună cu istoricul de ascultare și piesele sale. Înregistrările sale vor rămâne în Music/RadioHz. Această acțiune nu poate fi anulată.</string>
+    <string name="sources_delete_text">%1$s va fi șters de pe acest dispozitiv și din favorite, împreună cu istoricul de ascultare și piesele sale. Înregistrările sale vor rămâne acolo unde sunt salvate. Această acțiune nu poate fi anulată.</string>
     <string name="sources_deleted">%1$s a fost șters</string>
     <string name="sources_in_player">Acest post este în player. Redați alt post, apoi ștergeți-l.</string>
 

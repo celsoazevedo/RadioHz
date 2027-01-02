@@ -177,7 +177,7 @@
     <string name="help_favourites_title">Kedvencek</string>
     <string name="help_favourites">Koppintson egy állomás szív ikonjára, hogy a kedvencekhez adja. A kedvenceket rendezheti, megjelenítheti listában vagy rácsban, vagy saját sorrendbe állíthatja: tartson lenyomva egy kedvencet, majd válassza az \"Átrendezés\" lehetőséget.</string>
     <string name="help_now_playing_title">Most szól</string>
-    <string name="help_now_playing">A \"Most szól\" megnyitásához koppintson az alul lévő lejátszóra. Nagyobb képernyőn a lista mellett nyitva marad. A dalra koppintva megnézheti, mi szólt még az állomáson. A menüben megtalálja az állomás adatait. Az állomás kikapcsolt képernyőnél is szól, és az értesítésből vezérelheti.</string>
+    <string name="help_now_playing">A \"Most szól\" megnyitásához koppintson az alul lévő lejátszóra. Nagyobb képernyőn a lista mellett nyitva marad. A dalra koppintva megnézheti az állomáson hallott dalokat. A menüben megtalálja az állomás adatait. Az állomás kikapcsolt képernyőnél is szól, és az értesítésből vezérelheti.</string>
     <string name="help_sleep_timer_title">Elalvásidőzítő</string>
     <string name="help_sleep_timer">A \"Most szól\" időzítő gombja a beállított idő elteltével vagy a választott időpontban leállítja a rádiót.</string>
     <string name="help_add_station_title">Állomás hozzáadása</string>
@@ -189,11 +189,11 @@
     <string name="help_history_title">Előzmények</string>
     <string name="help_history">Az \"Előzmények › Hallgatás\" napokra bontva mutatja, mit hallgatott. Az \"Előzmények › Dalok\" a hallott dalokat sorolja fel, ha az állomás megadja őket. Az előzményeket a \"Beállítások\" alatt törölheti vagy kapcsolhatja ki.</string>
     <string name="help_recording_title">Felvétel</string>
-    <string name="help_recording">Az éppen szóló adás felvételéhez koppintson a \"Most szól\" felvétel gombjára. A felvétel kikapcsolt képernyőnél is folytatódik. A felvételek a Music/RadioHz mappába kerülnek, ahol más alkalmazások is lejátszhatják őket, és itt jelennek meg: \"Előzmények › Felvételek\". Időkorlátot itt állíthat be: \"Beállítások › Felvételi beállítások\".</string>
+    <string name="help_recording">Az éppen szóló adás felvételéhez koppintson a \"Most szól\" felvétel gombjára. A felvétel kikapcsolt képernyőnél is folytatódik. A felvételek a Music/RadioHz mappába kerülnek, ahol más alkalmazások is lejátszhatják őket, és itt jelennek meg: \"Előzmények › Felvételek\". A \"Beállítások › Felvételi beállítások\" alatt másik mappát választhat, és időkorlátot állíthat be.</string>
     <string name="help_not_recordable_title">Fel nem vehető állomások</string>
     <string name="help_not_recordable">A legtöbb állomás felvehető. Néhány olyan formátumot használ, amelyet ez az eszköz nem tud kezelni, ezt a \"Most szól\" jelzi.</string>
     <string name="help_backup_title">Biztonsági mentések</string>
-    <string name="help_backup">A \"Beállítások › Biztonsági mentés exportálása\" fájlba menti a kedvenceit, az Ön által hozzáadott állomásokat, az ébresztőit, az előzményeit és a beállításait. A visszaállításukhoz ezen vagy egy új eszközön használja a \"Biztonsági mentés importálása\" lehetőséget. A felvételek nem részei a mentésnek.</string>
+    <string name="help_backup">A \"Beállítások › Biztonsági mentés exportálása\" fájlba menti a kedvenceit, az Ön által hozzáadott vagy szerkesztett állomásokat, az ébresztőit, az előzményeit és a beállításait. A visszaállításukhoz ezen vagy egy új eszközön használja a \"Biztonsági mentés importálása\" lehetőséget. A felvételek nem részei a mentésnek.</string>
     <string name="help_exit_title">Kilépés</string>
     <string name="help_exit">A menü Kilépés eleme leállítja a rádiót és az esetleges felvételt, majd bezárja az alkalmazást. Ha más módon lép ki az alkalmazásból, a rádió tovább szól.</string>
 
@@ -256,7 +256,7 @@
     <string name="sources_add_to_radio_browser">Felvétel a Radio Browserbe</string>
     <string name="sources_delete">Törlés</string>
     <string name="sources_delete_title">Törli ezt az állomást?</string>
-    <string name="sources_delete_text">%1$s törlődik erről az eszközről, a kedvencbejegyzésével, a hallgatási előzményeivel és a dalaival együtt. A felvételei a Music/RadioHz mappában maradnak. Ez a művelet nem vonható vissza.</string>
+    <string name="sources_delete_text">%1$s törlődik erről az eszközről, a kedvencbejegyzésével, a hallgatási előzményeivel és a dalaival együtt. A felvételei ott maradnak, ahová mentette őket. Ez a művelet nem vonható vissza.</string>
     <string name="sources_deleted">%1$s törölve</string>
     <string name="sources_in_player">Ez az állomás a lejátszóban van. Játsszon le egy másik állomást, majd törölje ezt.</string>
 

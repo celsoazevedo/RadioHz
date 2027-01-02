@@ -175,7 +175,7 @@
     <string name="help_favourites_title">Favorit</string>
     <string name="help_favourites">Ketuk hati pada stasiun untuk menambahkannya ke favorit. Anda dapat mengurutkan favorit, menampilkannya sebagai daftar atau kisi, atau menyusunnya sesuai urutan Anda sendiri: tekan lama sebuah favorit, lalu pilih \"Ubah urutan\".</string>
     <string name="help_now_playing_title">Sedang diputar</string>
-    <string name="help_now_playing">Ketuk pemutar di bagian bawah untuk membuka \"Sedang diputar\". Pada layar yang lebih besar, pemutar tetap terbuka di samping daftar. Ketuk lagu untuk melihat apa lagi yang diputar stasiun. Detail stasiun ada di menu. Stasiun tetap diputar saat layar mati, dan Anda dapat mengontrolnya dari notifikasi.</string>
+    <string name="help_now_playing">Ketuk pemutar di bagian bawah untuk membuka \"Sedang diputar\". Pada layar yang lebih besar, pemutar tetap terbuka di samping daftar. Ketuk lagu untuk melihat lagu-lagu yang Anda dengar di stasiun itu. Detail stasiun ada di menu. Stasiun tetap diputar saat layar mati, dan Anda dapat mengontrolnya dari notifikasi.</string>
     <string name="help_sleep_timer_title">Timer tidur</string>
     <string name="help_sleep_timer">Tombol timer di \"Sedang diputar\" menghentikan radio setelah waktu tertentu, atau pada pukul yang Anda pilih.</string>
     <string name="help_add_station_title">Menambahkan stasiun</string>
@@ -187,11 +187,11 @@
     <string name="help_history_title">Riwayat</string>
     <string name="help_history">\"Riwayat › Mendengarkan\" menampilkan apa yang Anda dengarkan, hari demi hari. \"Riwayat › Lagu\" mencantumkan lagu yang Anda dengar, jika stasiun membagikannya. Anda dapat menghapus riwayat atau mematikannya di \"Setelan\".</string>
     <string name="help_recording_title">Perekaman</string>
-    <string name="help_recording">Ketuk tombol rekam di \"Sedang diputar\" untuk merekam apa yang sedang diputar. Perekaman berlanjut saat layar mati. Rekaman disimpan di folder Music/RadioHz, tempat aplikasi lain dapat memutarnya, dan tercantum di \"Riwayat › Rekaman\". Anda dapat menetapkan batas waktu di \"Setelan › Opsi perekaman\".</string>
+    <string name="help_recording">Ketuk tombol rekam di \"Sedang diputar\" untuk merekam apa yang sedang diputar. Perekaman berlanjut saat layar mati. Rekaman disimpan di folder Music/RadioHz, tempat aplikasi lain dapat memutarnya, dan tercantum di \"Riwayat › Rekaman\". Anda dapat memilih folder lain dan menetapkan batas waktu di \"Setelan › Opsi perekaman\".</string>
     <string name="help_not_recordable_title">Stasiun yang tidak dapat direkam</string>
     <string name="help_not_recordable">Sebagian besar stasiun dapat direkam. Beberapa menggunakan format yang tidak dapat ditangani perangkat ini, dan \"Sedang diputar\" memberitahukannya.</string>
     <string name="help_backup_title">Cadangan</string>
-    <string name="help_backup">\"Setelan › Ekspor cadangan\" menyimpan favorit, stasiun yang Anda tambahkan, alarm, riwayat, dan setelan Anda ke sebuah file. Gunakan \"Impor cadangan\", di perangkat ini atau yang baru, untuk mengembalikannya. Rekaman tidak disertakan.</string>
+    <string name="help_backup">\"Setelan › Ekspor cadangan\" menyimpan favorit, stasiun yang Anda tambahkan atau edit, alarm, riwayat, dan setelan Anda ke sebuah file. Gunakan \"Impor cadangan\", di perangkat ini atau yang baru, untuk mengembalikannya. Rekaman tidak disertakan.</string>
     <string name="help_exit_title">Keluar</string>
     <string name="help_exit">Keluar, di menu, menghentikan radio dan perekaman apa pun, lalu menutup aplikasi. Jika Anda meninggalkan aplikasi dengan cara lain, radio terus diputar.</string>
 
@@ -255,7 +255,7 @@
     <string name="sources_add_to_radio_browser">Tambahkan ke Radio Browser</string>
     <string name="sources_delete">Hapus</string>
     <string name="sources_delete_title">Hapus stasiun ini?</string>
-    <string name="sources_delete_text">%1$s akan dihapus dari perangkat ini, beserta favorit, riwayat mendengarkan, dan lagunya. Rekamannya tetap ada di Music/RadioHz. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="sources_delete_text">%1$s akan dihapus dari perangkat ini, beserta favorit, riwayat mendengarkan, dan lagunya. Rekamannya tetap ada di tempat penyimpanannya. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="sources_deleted">%1$s dihapus</string>
     <string name="sources_in_player">Stasiun ini ada di pemutar. Putar stasiun lain, lalu hapus stasiun ini.</string>
 

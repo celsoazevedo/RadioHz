@@ -13,7 +13,7 @@
     <string name="appearance_wallpaper_colours_detail">Use your device\'s colors instead</string>
     <string name="help_favourites_title">Favorites</string>
     <string name="help_favourites">Tap the heart on a station to add it to your favorites. You can sort them, show them as a list or a grid, or put them in your own order: press and hold a favorite, then choose \"Reorder\".</string>
-    <string name="help_backup">\"Settings › Export backup\" saves your favorites, the stations you added, your alarms, your history and your settings to a file. Use \"Import backup\", on this device or a new one, to bring them back. Recordings are not included.</string>
+    <string name="help_backup">\"Settings › Export backup\" saves your favorites, the stations you added or edited, your alarms, your history and your settings to a file. Use \"Import backup\", on this device or a new one, to bring them back. Recordings are not included.</string>
     <string name="about_licence">License</string>
     <string name="about_licences_detail">Licenses for what we use</string>
     <string name="licences_title">Open-source licenses</string>
@@ -22,6 +22,6 @@
     <string name="licence_text_error">Could not read the license</string>
     <string name="sources_play_reports_detail">Tells Radio Browser which of its stations you played, so that they count toward its lists of popular stations. Sent together at most once a day, without the times you listened.</string>
     <string name="sources_icecast_detail">Adds streams from the Icecast directory to your search results. Its list, around 10MB, is downloaded from time to time while you use the app. Streams you play or add to your favorites are kept on this device.</string>
-    <string name="sources_delete_text">%1$s will be deleted from this device, with its favorite, its listening history and its tracks. Its recordings will stay in Music/RadioHz. This cannot be undone.</string>
+    <string name="sources_delete_text">%1$s will be deleted from this device, with its favorite, its listening history and its tracks. Its recordings will stay where they are saved. This cannot be undone.</string>
     <string name="station_form_added">%1$s added to favorites. Help others find this station: add it to Radio Browser.</string>
 </resources>

@@ -41,11 +41,10 @@
     <string name="recordings_place_folder">%1$s · %2$s</string>
 
     <!-- What tapping a saved recording does, read by screen readers after the recording: it
-         opens a small player for it in place of its row, with a slider and Play. -->
+         opens a small player for it under its row, with a slider and Play. -->
     <string name="recordings_open_player">Open the player</string>
-    <!-- What tapping the open recording's line (its logo, station and time, at the top of its
-         small player) does, read by screen readers after the line: it closes the player and shows
-         the recording's row again. -->
+    <!-- What tapping the open recording's row does, read by screen readers after the row: it
+         closes the small player under it. -->
     <string name="recordings_close_player">Close the player</string>
     <!-- The three-dot button of a saved recording, read by screen readers. %1$s: the station
          name, for example "Harbour Jazz". %2$s: when it started, for example "Today, 18:32". -->

@@ -181,7 +181,7 @@
     <string name="help_favourites_title">Ulubione</string>
     <string name="help_favourites">Dotknij serca przy stacji, aby dodać ją do ulubionych. Można je sortować, wyświetlać jako listę lub siatkę albo ułożyć we własnej kolejności: przytrzymaj ulubioną stację i wybierz \"Zmień kolejność\".</string>
     <string name="help_now_playing_title">Teraz odtwarzane</string>
-    <string name="help_now_playing">Dotknij odtwarzacza na dole, aby otworzyć \"Teraz odtwarzane\". Na większych ekranach pozostaje on otwarty obok listy. Dotknij utworu, aby zobaczyć, co jeszcze grała stacja. W menu są szczegóły stacji. Stacja gra dalej przy wyłączonym ekranie i można nią sterować z powiadomienia.</string>
+    <string name="help_now_playing">Dotknij odtwarzacza na dole, aby otworzyć \"Teraz odtwarzane\". Na większych ekranach pozostaje on otwarty obok listy. Dotknij utworu, aby zobaczyć utwory usłyszane na tej stacji. W menu są szczegóły stacji. Stacja gra dalej przy wyłączonym ekranie i można nią sterować z powiadomienia.</string>
     <string name="help_sleep_timer_title">Wyłącznik czasowy</string>
     <string name="help_sleep_timer">Przycisk wyłącznika czasowego w \"Teraz odtwarzane\" zatrzymuje radio po ustawionym czasie lub o wybranej godzinie.</string>
     <string name="help_add_station_title">Dodawanie stacji</string>
@@ -193,11 +193,11 @@
     <string name="help_history_title">Historia</string>
     <string name="help_history">\"Historia › Słuchanie\" pokazuje dzień po dniu, czego słuchano. \"Historia › Utwory\" zawiera usłyszane utwory, jeśli stacja je udostępnia. Historię można usunąć lub wyłączyć w \"Ustawienia\".</string>
     <string name="help_recording_title">Nagrywanie</string>
-    <string name="help_recording">Dotknij przycisku nagrywania w \"Teraz odtwarzane\", aby nagrać to, co jest odtwarzane. Nagrywanie trwa przy wyłączonym ekranie. Nagrania są zapisywane w folderze Music/RadioHz, gdzie mogą je odtwarzać inne aplikacje, i są widoczne w \"Historia › Nagrania\". Limit czasu można ustawić w \"Ustawienia › Opcje nagrywania\".</string>
+    <string name="help_recording">Dotknij przycisku nagrywania w \"Teraz odtwarzane\", aby nagrać to, co jest odtwarzane. Nagrywanie trwa przy wyłączonym ekranie. Nagrania są zapisywane w folderze Music/RadioHz, gdzie mogą je odtwarzać inne aplikacje, i są widoczne w \"Historia › Nagrania\". W \"Ustawienia › Opcje nagrywania\" można wybrać inny folder i ustawić limit czasu.</string>
     <string name="help_not_recordable_title">Stacje, których nie można nagrywać</string>
     <string name="help_not_recordable">Większość stacji można nagrywać. Nieliczne używają formatu, którego to urządzenie nie obsługuje, i \"Teraz odtwarzane\" o tym informuje.</string>
     <string name="help_backup_title">Kopie zapasowe</string>
-    <string name="help_backup">\"Ustawienia › Eksportuj kopię zapasową\" zapisuje w pliku ulubione, dodane stacje, alarmy, historię i ustawienia. Użyj opcji \"Importuj kopię zapasową\" na tym lub nowym urządzeniu, aby je przywrócić. Nagrania nie są uwzględniane.</string>
+    <string name="help_backup">\"Ustawienia › Eksportuj kopię zapasową\" zapisuje w pliku ulubione, stacje dodane lub edytowane przez Ciebie, alarmy, historię i ustawienia. Użyj opcji \"Importuj kopię zapasową\" na tym lub nowym urządzeniu, aby je przywrócić. Nagrania nie są uwzględniane.</string>
     <string name="help_exit_title">Zakończ</string>
     <string name="help_exit">Opcja Zakończ w menu zatrzymuje radio i nagrywanie oraz zamyka aplikację. Jeśli opuścisz aplikację w inny sposób, radio gra dalej.</string>
 
@@ -263,7 +263,7 @@
     <string name="sources_add_to_radio_browser">Dodaj do Radio Browser</string>
     <string name="sources_delete">Usuń</string>
     <string name="sources_delete_title">Usunąć tę stację?</string>
-    <string name="sources_delete_text">Stacja %1$s zostanie usunięta z tego urządzenia razem z ulubionym wpisem, historią słuchania i utworami. Jej nagrania pozostaną w Music/RadioHz. Tej operacji nie można cofnąć.</string>
+    <string name="sources_delete_text">Stacja %1$s zostanie usunięta z tego urządzenia razem z ulubionym wpisem, historią słuchania i utworami. Jej nagrania pozostaną tam, gdzie są zapisane. Tej operacji nie można cofnąć.</string>
     <string name="sources_deleted">Usunięto: %1$s</string>
     <string name="sources_in_player">Ta stacja jest w odtwarzaczu. Odtwórz inną stację, a następnie usuń tę.</string>
 

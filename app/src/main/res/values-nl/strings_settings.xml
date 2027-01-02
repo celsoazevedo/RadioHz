@@ -177,7 +177,7 @@
     <string name="help_favourites_title">Favorieten</string>
     <string name="help_favourites">Tik op het hart bij een zender om deze aan uw favorieten toe te voegen. U kunt ze sorteren, als lijst of raster weergeven of in uw eigen volgorde zetten: houd een favoriet ingedrukt en kies \"Volgorde wijzigen\".</string>
     <string name="help_now_playing_title">Wordt nu afgespeeld</string>
-    <string name="help_now_playing">Tik onderaan op de speler om \"Wordt nu afgespeeld\" te openen. Op grotere schermen blijft dit naast de lijst geopend. Tik op het nummer om te zien wat de zender nog meer speelde. In het menu vindt u de details van de zender. De zender blijft spelen als het scherm uit is, en u kunt deze bedienen via de melding.</string>
+    <string name="help_now_playing">Tik onderaan op de speler om \"Wordt nu afgespeeld\" te openen. Op grotere schermen blijft dit naast de lijst geopend. Tik op het nummer om de nummers te zien die u op de zender hebt gehoord. In het menu vindt u de details van de zender. De zender blijft spelen als het scherm uit is, en u kunt deze bedienen via de melding.</string>
     <string name="help_sleep_timer_title">Slaaptimer</string>
     <string name="help_sleep_timer">De timerknop in \"Wordt nu afgespeeld\" stopt de radio na een ingestelde tijd, of op een tijdstip dat u kiest.</string>
     <string name="help_add_station_title">Een zender toevoegen</string>
@@ -189,11 +189,11 @@
     <string name="help_history_title">Geschiedenis</string>
     <string name="help_history">\"Geschiedenis › Luisteren\" toont per dag wat u hebt beluisterd. \"Geschiedenis › Nummers\" toont de nummers die u hebt gehoord, als de zender die doorgeeft. U kunt uw geschiedenis verwijderen of uitzetten in \"Instellingen\".</string>
     <string name="help_recording_title">Opnemen</string>
-    <string name="help_recording">Tik op de opnameknop in \"Wordt nu afgespeeld\" om op te nemen wat er speelt. De opname gaat door als het scherm uit is. Opnamen worden opgeslagen in de map Music/RadioHz, waar andere apps ze kunnen afspelen, en staan in \"Geschiedenis › Opnamen\". U kunt een tijdslimiet instellen in \"Instellingen › Opname-opties\".</string>
+    <string name="help_recording">Tik op de opnameknop in \"Wordt nu afgespeeld\" om op te nemen wat er speelt. De opname gaat door als het scherm uit is. Opnamen worden opgeslagen in de map Music/RadioHz, waar andere apps ze kunnen afspelen, en staan in \"Geschiedenis › Opnamen\". U kunt een andere map kiezen en een tijdslimiet instellen in \"Instellingen › Opname-opties\".</string>
     <string name="help_not_recordable_title">Zenders die niet kunnen worden opgenomen</string>
     <string name="help_not_recordable">De meeste zenders kunnen worden opgenomen. Enkele gebruiken een indeling die dit apparaat niet aankan, en \"Wordt nu afgespeeld\" meldt dat.</string>
     <string name="help_backup_title">Back-ups</string>
-    <string name="help_backup">\"Instellingen › Back-up exporteren\" slaat uw favorieten, de door u toegevoegde zenders, uw wekkers, uw geschiedenis en uw instellingen op in een bestand. Gebruik \"Back-up importeren\", op dit apparaat of een nieuw apparaat, om ze terug te zetten. Opnamen zijn niet inbegrepen.</string>
+    <string name="help_backup">\"Instellingen › Back-up exporteren\" slaat uw favorieten, de door u toegevoegde of bewerkte zenders, uw wekkers, uw geschiedenis en uw instellingen op in een bestand. Gebruik \"Back-up importeren\", op dit apparaat of een nieuw apparaat, om ze terug te zetten. Opnamen zijn niet inbegrepen.</string>
     <string name="help_exit_title">Afsluiten</string>
     <string name="help_exit">Afsluiten in het menu stopt de radio en elke opname, en sluit de app. Als u de app op een andere manier verlaat, blijft de radio spelen.</string>
 
@@ -259,7 +259,7 @@
     <string name="sources_add_to_radio_browser">Toevoegen aan Radio Browser</string>
     <string name="sources_delete">Verwijderen</string>
     <string name="sources_delete_title">Deze zender verwijderen?</string>
-    <string name="sources_delete_text">%1$s wordt van dit apparaat verwijderd, samen met de favoriet, de luistergeschiedenis en de nummers. De opnamen blijven in Music/RadioHz staan. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="sources_delete_text">%1$s wordt van dit apparaat verwijderd, samen met de favoriet, de luistergeschiedenis en de nummers. De opnamen blijven staan waar ze zijn opgeslagen. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="sources_deleted">%1$s verwijderd</string>
     <string name="sources_in_player">Deze zender staat in de speler. Speel eerst een andere zender af. Daarna kunt u deze zender verwijderen.</string>
 

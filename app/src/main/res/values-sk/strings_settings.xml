@@ -181,7 +181,7 @@
     <string name="help_favourites_title">Obľúbené</string>
     <string name="help_favourites">Klepnutím na srdce pri stanici ju pridáte do obľúbených. Môžete ich zoradiť, zobraziť ako zoznam alebo mriežku, prípadne ich usporiadať po svojom: pridržte obľúbenú stanicu a potom vyberte \"Zmeniť poradie\".</string>
     <string name="help_now_playing_title">Práve sa prehráva</string>
-    <string name="help_now_playing">Klepnutím na prehrávač dole otvoríte obrazovku \"Práve sa prehráva\". Na väčších displejoch zostáva otvorená vedľa zoznamu. Klepnutím na skladbu zistíte, čo ešte stanica hrala. V ponuke nájdete podrobnosti o stanici. Stanica hrá aj pri vypnutej obrazovke a môžete ju ovládať z upozornenia.</string>
+    <string name="help_now_playing">Klepnutím na prehrávač dole otvoríte obrazovku \"Práve sa prehráva\". Na väčších displejoch zostáva otvorená vedľa zoznamu. Klepnutím na skladbu zobrazíte skladby, ktoré ste na stanici počuli. V ponuke nájdete podrobnosti o stanici. Stanica hrá aj pri vypnutej obrazovke a môžete ju ovládať z upozornenia.</string>
     <string name="help_sleep_timer_title">Časovač spánku</string>
     <string name="help_sleep_timer">Tlačidlo časovača na obrazovke \"Práve sa prehráva\" zastaví rádio po nastavenom čase alebo v čase, ktorý vyberiete.</string>
     <string name="help_add_station_title">Pridanie stanice</string>
@@ -193,11 +193,11 @@
     <string name="help_history_title">História</string>
     <string name="help_history">\"História › Počúvanie\" zobrazuje po dňoch, čo ste počúvali. \"História › Skladby\" obsahuje skladby, ktoré ste počuli, ak ich stanica zdieľa. Históriu môžete vymazať alebo vypnúť v časti \"Nastavenia\".</string>
     <string name="help_recording_title">Nahrávanie</string>
-    <string name="help_recording">Klepnutím na tlačidlo nahrávania na obrazovke \"Práve sa prehráva\" nahráte to, čo práve hrá. Nahrávanie pokračuje aj pri vypnutej obrazovke. Nahrávky sa ukladajú do priečinka Music/RadioHz, kde ich môžu prehrávať iné aplikácie, a nájdete ich v časti \"História › Nahrávky\". Časový limit nastavíte v časti \"Nastavenia › Možnosti nahrávania\".</string>
+    <string name="help_recording">Klepnutím na tlačidlo nahrávania na obrazovke \"Práve sa prehráva\" nahráte to, čo práve hrá. Nahrávanie pokračuje aj pri vypnutej obrazovke. Nahrávky sa ukladajú do priečinka Music/RadioHz, kde ich môžu prehrávať iné aplikácie, a nájdete ich v časti \"História › Nahrávky\". V časti \"Nastavenia › Možnosti nahrávania\" môžete vybrať iný priečinok a nastaviť časový limit.</string>
     <string name="help_not_recordable_title">Stanice, ktoré sa nedajú nahrávať</string>
     <string name="help_not_recordable">Väčšinu staníc možno nahrávať. Niektoré používajú formát, ktorý toto zariadenie nezvládne, a vtedy sa to zobrazí na obrazovke \"Práve sa prehráva\".</string>
     <string name="help_backup_title">Zálohy</string>
-    <string name="help_backup">\"Nastavenia › Exportovať zálohu\" uloží do súboru obľúbené, stanice, ktoré ste pridali, budíky, históriu a nastavenia. Pomocou položky \"Importovať zálohu\" ich obnovíte v tomto alebo novom zariadení. Nahrávky nie sú súčasťou zálohy.</string>
+    <string name="help_backup">\"Nastavenia › Exportovať zálohu\" uloží do súboru obľúbené, stanice, ktoré ste pridali alebo upravili, budíky, históriu a nastavenia. Pomocou položky \"Importovať zálohu\" ich obnovíte v tomto alebo novom zariadení. Nahrávky nie sú súčasťou zálohy.</string>
     <string name="help_exit_title">Ukončiť</string>
     <string name="help_exit">Položka Ukončiť v ponuke zastaví rádio aj nahrávanie a zavrie aplikáciu. Ak aplikáciu opustíte iným spôsobom, rádio bude hrať ďalej.</string>
 
@@ -260,7 +260,7 @@
     <string name="sources_add_to_radio_browser">Pridať do Radio Browser</string>
     <string name="sources_delete">Odstrániť</string>
     <string name="sources_delete_title">Odstrániť túto stanicu?</string>
-    <string name="sources_delete_text">Stanica %1$s bude odstránená z tohto zariadenia spolu so záznamom v obľúbených, históriou počúvania a skladbami. Jej nahrávky zostanú v priečinku Music/RadioHz. Táto akcia sa nedá vrátiť späť.</string>
+    <string name="sources_delete_text">Stanica %1$s bude odstránená z tohto zariadenia spolu so záznamom v obľúbených, históriou počúvania a skladbami. Jej nahrávky zostanú tam, kde sú uložené. Táto akcia sa nedá vrátiť späť.</string>
     <string name="sources_deleted">Stanica %1$s bola odstránená</string>
     <string name="sources_in_player">Táto stanica je v prehrávači. Spustite inú stanicu a potom ju odstráňte.</string>
 

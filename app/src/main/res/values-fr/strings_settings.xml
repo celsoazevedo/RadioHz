@@ -181,7 +181,7 @@
     <string name="help_favourites_title">Favoris</string>
     <string name="help_favourites">Touchez le cœur d\'une station pour l\'ajouter à vos favoris. Vous pouvez les trier, les afficher en liste ou en grille, ou les placer dans l\'ordre de votre choix\u00A0: maintenez un favori appuyé, puis choisissez \"Réorganiser\".</string>
     <string name="help_now_playing_title">En cours de lecture</string>
-    <string name="help_now_playing">Touchez le lecteur en bas de l\'écran pour ouvrir \"En cours de lecture\". Sur les grands écrans, il reste ouvert à côté de la liste. Touchez le morceau pour voir ce que la station a diffusé d\'autre. Le menu donne les détails de la station. La lecture continue écran éteint, et vous pouvez la contrôler depuis la notification.</string>
+    <string name="help_now_playing">Touchez le lecteur en bas de l\'écran pour ouvrir \"En cours de lecture\". Sur les grands écrans, il reste ouvert à côté de la liste. Touchez le morceau pour voir les morceaux entendus sur la station. Le menu donne les détails de la station. La lecture continue écran éteint, et vous pouvez la contrôler depuis la notification.</string>
     <string name="help_sleep_timer_title">Minuteur de veille</string>
     <string name="help_sleep_timer">Le bouton du minuteur dans \"En cours de lecture\" arrête la radio après une durée définie, ou à l\'heure de votre choix.</string>
     <string name="help_add_station_title">Ajouter une station</string>
@@ -193,11 +193,11 @@
     <string name="help_history_title">Historique</string>
     <string name="help_history">\"Historique › Écoutes\" affiche ce que vous avez écouté, jour par jour. \"Historique › Morceaux\" liste les morceaux entendus, lorsque la station les communique. Vous pouvez effacer votre historique ou le désactiver dans \"Paramètres\".</string>
     <string name="help_recording_title">Enregistrement</string>
-    <string name="help_recording">Touchez le bouton d\'enregistrement dans \"En cours de lecture\" pour enregistrer ce qui est diffusé. L\'enregistrement continue écran éteint. Les enregistrements sont sauvegardés dans le dossier Music/RadioHz, où d\'autres applications peuvent les lire, et figurent dans \"Historique › Enregistrements\". Vous pouvez définir une durée limite dans \"Paramètres › Options d\'enregistrement\".</string>
+    <string name="help_recording">Touchez le bouton d\'enregistrement dans \"En cours de lecture\" pour enregistrer ce qui est diffusé. L\'enregistrement continue écran éteint. Les enregistrements sont sauvegardés dans le dossier Music/RadioHz, où d\'autres applications peuvent les lire, et figurent dans \"Historique › Enregistrements\". Vous pouvez choisir un autre dossier et définir une durée limite dans \"Paramètres › Options d\'enregistrement\".</string>
     <string name="help_not_recordable_title">Stations impossibles à enregistrer</string>
     <string name="help_not_recordable">La plupart des stations peuvent être enregistrées. Quelques-unes utilisent un format que cet appareil ne peut pas traiter, et \"En cours de lecture\" l\'indique.</string>
     <string name="help_backup_title">Sauvegardes</string>
-    <string name="help_backup">\"Paramètres › Exporter une sauvegarde\" enregistre dans un fichier vos favoris, les stations que vous avez ajoutées, vos alarmes, votre historique et vos paramètres. Utilisez \"Importer une sauvegarde\", sur cet appareil ou sur un nouveau, pour les restaurer. Les enregistrements ne sont pas inclus.</string>
+    <string name="help_backup">\"Paramètres › Exporter une sauvegarde\" enregistre dans un fichier vos favoris, les stations que vous avez ajoutées ou modifiées, vos alarmes, votre historique et vos paramètres. Utilisez \"Importer une sauvegarde\", sur cet appareil ou sur un nouveau, pour les restaurer. Les enregistrements ne sont pas inclus.</string>
     <string name="help_exit_title">Quitter</string>
     <string name="help_exit">Quitter, dans le menu, arrête la radio et tout enregistrement, puis ferme l\'application. Si vous quittez l\'application autrement, la lecture continue.</string>
 
@@ -263,7 +263,7 @@
     <string name="sources_add_to_radio_browser">Ajouter à Radio Browser</string>
     <string name="sources_delete">Supprimer</string>
     <string name="sources_delete_title">Supprimer cette station\u202F?</string>
-    <string name="sources_delete_text">%1$s sera supprimée de cet appareil, avec son favori, son historique d\'écoute et ses morceaux. Ses enregistrements resteront dans Music/RadioHz. Cette action est irréversible.</string>
+    <string name="sources_delete_text">%1$s sera supprimée de cet appareil, avec son favori, son historique d\'écoute et ses morceaux. Ses enregistrements resteront là où ils sont sauvegardés. Cette action est irréversible.</string>
     <string name="sources_deleted">%1$s supprimée</string>
     <string name="sources_in_player">Cette station est dans le lecteur. Lisez une autre station, puis supprimez celle-ci.</string>
 

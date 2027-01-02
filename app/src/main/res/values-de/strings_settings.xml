@@ -178,7 +178,7 @@
     <string name="help_favourites_title">Favoriten</string>
     <string name="help_favourites">Tippen Sie bei einem Sender auf das Herz, um ihn zu Ihren Favoriten hinzuzufügen. Sie können sie sortieren, als Liste oder Raster anzeigen oder in eine eigene Reihenfolge bringen: Halten Sie einen Favoriten gedrückt und wählen Sie \"Neu anordnen\".</string>
     <string name="help_now_playing_title">Jetzt läuft</string>
-    <string name="help_now_playing">Tippen Sie unten auf den Player, um \"Jetzt läuft\" zu öffnen. Auf größeren Bildschirmen bleibt die Ansicht neben der Liste geöffnet. Tippen Sie auf den Song, um zu sehen, was der Sender noch gespielt hat. Im Menü finden Sie die Details zum Sender. Der Sender spielt bei ausgeschaltetem Bildschirm weiter, und Sie können ihn über die Benachrichtigung steuern.</string>
+    <string name="help_now_playing">Tippen Sie unten auf den Player, um \"Jetzt läuft\" zu öffnen. Auf größeren Bildschirmen bleibt die Ansicht neben der Liste geöffnet. Tippen Sie auf den Song, um die Songs zu sehen, die Sie auf dem Sender gehört haben. Im Menü finden Sie die Details zum Sender. Der Sender spielt bei ausgeschaltetem Bildschirm weiter, und Sie können ihn über die Benachrichtigung steuern.</string>
     <string name="help_sleep_timer_title">Sleep-Timer</string>
     <string name="help_sleep_timer">Die Timer-Taste in \"Jetzt läuft\" stoppt das Radio nach einer festgelegten Dauer oder zu einer Uhrzeit Ihrer Wahl.</string>
     <string name="help_add_station_title">Sender hinzufügen</string>
@@ -190,11 +190,11 @@
     <string name="help_history_title">Verlauf</string>
     <string name="help_history">\"Verlauf › Gehört\" zeigt Tag für Tag, was Sie gehört haben. \"Verlauf › Songs\" listet die gehörten Songs auf, wenn der Sender sie übermittelt. Unter \"Einstellungen\" können Sie Ihren Verlauf löschen oder ausschalten.</string>
     <string name="help_recording_title">Aufnahme</string>
-    <string name="help_recording">Tippen Sie in \"Jetzt läuft\" auf die Aufnahmetaste, um aufzunehmen, was gerade läuft. Die Aufnahme läuft bei ausgeschaltetem Bildschirm weiter. Aufnahmen werden im Ordner Music/RadioHz gespeichert, wo andere Apps sie abspielen können, und unter \"Verlauf › Aufnahmen\" aufgelistet. Unter \"Einstellungen › Aufnahmeoptionen\" können Sie ein Zeitlimit festlegen.</string>
+    <string name="help_recording">Tippen Sie in \"Jetzt läuft\" auf die Aufnahmetaste, um aufzunehmen, was gerade läuft. Die Aufnahme läuft bei ausgeschaltetem Bildschirm weiter. Aufnahmen werden im Ordner Music/RadioHz gespeichert, wo andere Apps sie abspielen können, und unter \"Verlauf › Aufnahmen\" aufgelistet. Unter \"Einstellungen › Aufnahmeoptionen\" können Sie einen anderen Ordner wählen und ein Zeitlimit festlegen.</string>
     <string name="help_not_recordable_title">Nicht aufnehmbare Sender</string>
     <string name="help_not_recordable">Die meisten Sender können aufgenommen werden. Einige verwenden ein Format, das dieses Gerät nicht verarbeiten kann; \"Jetzt läuft\" weist darauf hin.</string>
     <string name="help_backup_title">Backups</string>
-    <string name="help_backup">\"Einstellungen › Backup exportieren\" speichert Ihre Favoriten, die von Ihnen hinzugefügten Sender, Ihre Wecker, Ihren Verlauf und Ihre Einstellungen in einer Datei. Mit \"Backup importieren\" stellen Sie sie auf diesem oder einem neuen Gerät wieder her. Aufnahmen sind nicht enthalten.</string>
+    <string name="help_backup">\"Einstellungen › Backup exportieren\" speichert Ihre Favoriten, die von Ihnen hinzugefügten oder bearbeiteten Sender, Ihre Wecker, Ihren Verlauf und Ihre Einstellungen in einer Datei. Mit \"Backup importieren\" stellen Sie sie auf diesem oder einem neuen Gerät wieder her. Aufnahmen sind nicht enthalten.</string>
     <string name="help_exit_title">Beenden</string>
     <string name="help_exit">Beenden im Menü stoppt das Radio und jede Aufnahme und schließt die App. Verlassen Sie die App auf anderem Weg, läuft das Radio weiter.</string>
 
@@ -258,7 +258,7 @@
     <string name="sources_add_to_radio_browser">Zu Radio Browser hinzufügen</string>
     <string name="sources_delete">Löschen</string>
     <string name="sources_delete_title">Diesen Sender löschen?</string>
-    <string name="sources_delete_text">%1$s wird von diesem Gerät gelöscht, mit seinem Favoriteneintrag, seinem Hörverlauf und seinen Songs. Seine Aufnahmen bleiben in Music/RadioHz. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="sources_delete_text">%1$s wird von diesem Gerät gelöscht, mit seinem Favoriteneintrag, seinem Hörverlauf und seinen Songs. Seine Aufnahmen bleiben an ihrem Speicherort. Das kann nicht rückgängig gemacht werden.</string>
     <string name="sources_deleted">%1$s gelöscht</string>
     <string name="sources_in_player">Dieser Sender ist im Player. Spielen Sie einen anderen Sender ab und löschen Sie diesen dann.</string>
 

@@ -179,7 +179,7 @@
     <string name="help_favourites_title">Favoritos</string>
     <string name="help_favourites">Toque no coração de uma estação para adicioná-la aos favoritos. Você pode ordená-los, mostrá-los em lista ou em grade, ou colocá-los na ordem que quiser: toque e segure um favorito e escolha \"Reordenar\".</string>
     <string name="help_now_playing_title">Tocando agora</string>
-    <string name="help_now_playing">Toque no player na parte inferior para abrir \"Tocando agora\". Em telas maiores, ele fica aberto ao lado da lista. Toque na música para ver o que mais a estação tocou. O menu tem os detalhes da estação. A estação continua tocando com a tela desligada, e você pode controlá-la pela notificação.</string>
+    <string name="help_now_playing">Toque no player na parte inferior para abrir \"Tocando agora\". Em telas maiores, ele fica aberto ao lado da lista. Toque na música para ver as músicas que você ouviu na estação. O menu tem os detalhes da estação. A estação continua tocando com a tela desligada, e você pode controlá-la pela notificação.</string>
     <string name="help_sleep_timer_title">Timer de sono</string>
     <string name="help_sleep_timer">O botão do timer em \"Tocando agora\" para o rádio após um tempo definido ou no horário que você escolher.</string>
     <string name="help_add_station_title">Adicionar uma estação</string>
@@ -191,11 +191,11 @@
     <string name="help_history_title">Histórico</string>
     <string name="help_history">\"Histórico › Audição\" mostra o que você ouviu, dia a dia. \"Histórico › Faixas\" lista as músicas que você ouviu, quando a estação as compartilha. Você pode limpar seu histórico ou desativá-lo em \"Configurações\".</string>
     <string name="help_recording_title">Gravação</string>
-    <string name="help_recording">Toque no botão de gravar em \"Tocando agora\" para gravar o que está tocando. A gravação continua com a tela desligada. As gravações são salvas na pasta Music/RadioHz, onde outros apps podem tocá-las, e aparecem em \"Histórico › Gravações\". Você pode definir um limite de tempo em \"Configurações › Opções de gravação\".</string>
+    <string name="help_recording">Toque no botão de gravar em \"Tocando agora\" para gravar o que está tocando. A gravação continua com a tela desligada. As gravações são salvas na pasta Music/RadioHz, onde outros apps podem tocá-las, e aparecem em \"Histórico › Gravações\". Você pode escolher outra pasta e definir um limite de tempo em \"Configurações › Opções de gravação\".</string>
     <string name="help_not_recordable_title">Estações que não podem ser gravadas</string>
     <string name="help_not_recordable">A maioria das estações pode ser gravada. Algumas usam um formato que este dispositivo não consegue processar, e \"Tocando agora\" informa isso.</string>
     <string name="help_backup_title">Backups</string>
-    <string name="help_backup">\"Configurações › Exportar backup\" salva em um arquivo seus favoritos, as estações que você adicionou, seus alarmes, seu histórico e suas configurações. Use \"Importar backup\", neste dispositivo ou em um novo, para recuperá-los. As gravações não são incluídas.</string>
+    <string name="help_backup">\"Configurações › Exportar backup\" salva em um arquivo seus favoritos, as estações que você adicionou ou editou, seus alarmes, seu histórico e suas configurações. Use \"Importar backup\", neste dispositivo ou em um novo, para recuperá-los. As gravações não são incluídas.</string>
     <string name="help_exit_title">Sair</string>
     <string name="help_exit">Sair, no menu, interrompe o rádio e qualquer gravação e fecha o app. Se você sair do app de outra forma, o rádio continua tocando.</string>
 
@@ -260,7 +260,7 @@
     <string name="sources_add_to_radio_browser">Adicionar ao Radio Browser</string>
     <string name="sources_delete">Excluir</string>
     <string name="sources_delete_title">Excluir esta estação?</string>
-    <string name="sources_delete_text">%1$s será excluída deste dispositivo, com o seu favorito, o seu histórico de audição e as suas músicas. As gravações dela permanecerão em Music/RadioHz. Esta ação não pode ser desfeita.</string>
+    <string name="sources_delete_text">%1$s será excluída deste dispositivo, com o seu favorito, o seu histórico de audição e as suas músicas. As gravações dela permanecerão onde estão salvas. Esta ação não pode ser desfeita.</string>
     <string name="sources_deleted">%1$s excluída</string>
     <string name="sources_in_player">Esta estação está no player. Ouça outra estação e depois exclua esta.</string>
 
